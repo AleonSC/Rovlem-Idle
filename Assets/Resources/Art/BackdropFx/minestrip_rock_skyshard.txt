@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_skyshard.
+twinkle 65 14 #fff2cc
+twinkle 132 30 #fff2cc
+twinkle 254 26 #fff2cc
+twinkle 310 26 #fff2cc
+twinkle 433 28 #fff2cc
+twinkle 455 40 #fff2cc
+twinkle 572 14 #fff2cc
+twinkle 618 16 #fff2cc
+twinkle 725 18 #fff2cc
+twinkle 837 31 #fff2cc
+twinkle 858 34 #fff2cc
+scene 960 72

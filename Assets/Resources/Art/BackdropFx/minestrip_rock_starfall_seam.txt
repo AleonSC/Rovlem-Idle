@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_starfall_seam.
+twinkle 104 18 #fff2cc
+twinkle 122 31 #fff2cc
+twinkle 259 24 #fff2cc
+twinkle 340 38 #fff2cc
+twinkle 380 31 #fff2cc
+twinkle 452 36 #fff2cc
+twinkle 598 33 #fff2cc
+twinkle 618 16 #fff2cc
+twinkle 721 23 #fff2cc
+twinkle 814 18 #fff2cc
+twinkle 878 39 #fff2cc
+scene 960 72

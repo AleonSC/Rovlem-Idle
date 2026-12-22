@@ -12,8 +12,8 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-22: Woodcutting's, Farming's and Fishing's scenes as close as Mining (mockups/wood-strip/8-closer.png, farm-chores/7-closer.png, fishing-strip/8-closer.png)
-- Decision: Woodcutting's bar is drawn at Mining's size: you at 3x in the centre, moving over as workers are added. It keeps its places, plates and tall trees (your crown runs off the top).
+## 2026-12-22: Woodcutting's, Farming's and Fishing's scenes zoomed in (mockups/wood-strip/8-closer.png, farm-chores/7-closer.png, fishing-strip/8-closer.png)
+- Decision: Woodcutting's bar is drawn at the size Mining had then: you at 3x in the centre, moving over as workers are added. It keeps its places, plates and tall trees (your crown runs off the top). Mining keeps its own new mine at the workers' size (entry below).
 - Why: the owner: "its far too zoomed out. i want it to follow the other nodes like mining where it starts with you in the center and alters as workers are added".
   Then: "the issue is the same with the farming animation bar where its too zoomed out" (its chores and its plots), and "Zoom in Fishing too".
 - Rejected: the 2x view with you left of the middle, from the entry below.
@@ -25,7 +25,17 @@ Entry format:
 
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
-- Why: not given ("remove the "you" bar under the player in the animation bars").
+- Why: not given ("remove the "you" bar under the player in the animation bars"). Mining, merged after, follows it too.
+
+## 2026-12-22: Mining's scene is a living mine (mockups/mining-strip)
+- Decision: build the mockup: Mining's work scene takes the plot strip's look, with the mine moving in lantern light, the ore in the wall, an ore cart, and a plate under each miner with the ore, seconds left and swing. You're drawn at the workers' size, as in the mockup.
+- Why: the owner asked for "a living plot strip for mining", then approved the mockup ("Build it in game").
+- Rejected: keeping you bigger than the workers (offered with the mockup).
+
+## 2026-12-22: Mining strip mockup: no boarded-off spots (mockups/mining-strip)
+- Decision: in the Mining strip mockup, workers you haven't hired leave no mark: no boards, locks or HIRE plates.
+- Why: "the other spots dont need to be visually boarded off or anything".
+- Rejected: boarded-off spots with the level that opens each hire. (Claude then spread the miners evenly, as today, so one alone stands in the middle.)
 
 ## 2026-12-22: Fishing's scene in the farm strips' style (mockups/fishing-strip)
 - Decision: Fishing's animation bar takes the same look: a living water per spot, a cast, a bite that bends the rod, and the catch swung into a creel that fills over five. The Shrimp Spot hauls a pot.

@@ -41,6 +41,9 @@ namespace Lemrov.Unity.UI
     /// the worker ("&lt;tree&gt;_tall", a notch deeper with every cut), shakes at a cut, and on the 5th falls and regrows.
     /// So is Fishing (mockups/fishing-strip, art/fish_strip.py, fish_poses.py), each spot its own water: the line and float
     /// are "&lt;spot&gt;_work", and the catch ("_find") flies into a creel by the worker that fills over five ("_creel").
+    ///
+    /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): everyone at 2x, evenly
+    /// spread, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -101,6 +104,9 @@ namespace Lemrov.Unity.UI
             /// <summary>Fishing: the basket by the worker, over them.</summary>
             public AnimSprite Creel;
             public VisualElement BarIcon;
+            /// <summary>Mining: the seconds left on the plate, and the tenths it shows (-1 none yet).</summary>
+            public Label BarTime;
+            public int BarTenths = -1;
             /// <summary>Strip mode: where the pointer finds the target (its frame can be far bigger than what's drawn in it).</summary>
             public VisualElement Hover;
             public int BarShown = -1;
@@ -119,14 +125,21 @@ namespace Lemrov.Unity.UI
         // Strip mode: the farm behind (null for every other skill; ".close-scene" draws it at 3x) and the chore's name.
         readonly FarmStripSky strip;
         readonly Label caption;
+        readonly MineStrip mine; // Mining's mine behind (null for every other skill)
+        /// <summary>Each hired worker's swing on a plate (Farming's chores, Woodcutting, Fishing, Mining), not a thin bar at their feet.</summary>
+        bool Plates { get { return strip != null || mine != null; } }
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
         Clip creelClip; // the shown spot's creel with 0-5 fish in it (null: no creel)
         Clip tallClip; // the shown tree with 0-4 cuts in it (null: an ordinary 48 px target)
         /// <summary>The trunk's middle: in a tall tree's frame (wood_strip.py TRUNK), and where it stands in the worker's (the
         /// axe's reach), in units.</summary>
         const int TallTrunk = 32, TrunkAt = 43;
+        /// <summary>The size you (and the foreman) are drawn at; hired workers are always <see cref="HelperScale"/>.</summary>
+        readonly int mainScale = MainScale;
         // A worker's plate width and its middle in the lane (units).
         const int PlateHelper = 72, PlateMiddle = 32;
+        // Mining: the plates' width, how wide a miner and their rock are (2x), and how far the frame's edge is empty.
+        const int PlateMine = 92, MinerWidth = 116, MinerInset = 4;
 
         // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
         const float HopSeconds = 0.35f, IdleHopEvery = 5f;
@@ -168,6 +181,19 @@ namespace Lemrov.Unity.UI
                 Root.Add(back);
                 strip = FarmStripSky.For(back);
             }
+            else if (skill.Id == SkillIds.Mining)
+            {
+                var back = Ui.Div("scene-daynight");
+                back.pickingMode = PickingMode.Ignore;
+                mine = MineStrip.For(back);
+                if (mine != null)
+                {
+                    Root.AddToClassList("chore-scene");
+                    Root.AddToClassList("mine-scene");
+                    mainScale = HelperScale;
+                    Root.Add(back);
+                }
+            }
             if (strip != null)
             {
                 Root.AddToClassList("chore-scene");
@@ -178,7 +204,7 @@ namespace Lemrov.Unity.UI
             windowLight = WindowLight.Load("Anim", "bglight_" + skill.Id);
             bgStrip = SceneKit.BgStrip(bgTiles, glowTiles);
             SetBackground(bg, skill.Id);
-            if (strip == null) Root.Add(bgStrip);
+            if (!Plates) Root.Add(bgStrip);
 
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
@@ -357,9 +383,10 @@ namespace Lemrov.Unity.UI
             while (lanes.Count < b.Crew)
             {
                 int i = lanes.Count;
-                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? MainScale : HelperScale);
+                var lane = NewLane(i == 0 ? "player" : SceneKit.HelperLooks[(i - 1) % SceneKit.HelperLooks.Length], i == 0 ? mainScale : HelperScale);
                 lanes.Add(lane);
-                stage.Add(lane.Root);
+                if (mine != null && i % 2 == 1) stage.Insert(0, lane.Root); // on a phone these stand a step back (PlaceMiners)
+                else stage.Add(lane.Root);
                 if (node != null) SetTree(lane, TreeState.Idle);
             }
             foreach (var l in lanes)
@@ -482,6 +509,7 @@ namespace Lemrov.Unity.UI
             var shown = Ship ? new List<Lane> { lanes[0] } : new List<Lane>(lanes);
             if (foremanMode && !Ship) shown[0] = foremanLane;
             int n = shown.Count;
+            if (mine != null) { PlaceMiners(shown, w); return; }
             float total = 0;
             foreach (var l in shown) total += LaneWidth(l);
             // The pet stands 34 px left of the player's lane: when the lanes are pinned to the edges (narrow portrait
@@ -510,6 +538,35 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        /// <summary>
+        /// Mining: each lane in the middle of its even share of the strip, its plate under it. Where they don't fit (a
+        /// phone, or the pet needs room on the left) they run from edge to edge, and if they'd overlap every other miner
+        /// stands a step back, behind the rocks; the plates keep to their even shares, so they never touch.
+        /// </summary>
+        void PlaceMiners(List<Lane> shown, float w)
+        {
+            int n = shown.Count;
+            float share = w / n, step = share, x = share / 2f - PlateMiddle * HelperScale;
+            float least = petShown && petSprite.parent == shown[0].Root ? PetOverhang : -MinerInset;
+            if (n > 1 && x < least)
+            {
+                x = least;
+                step = (w - MinerWidth - 2 * MinerInset - least) / (n - 1);
+            }
+            for (int i = 0; i < n; i++)
+            {
+                var l = shown[i];
+                float left = Mathf.Round(x + i * step);
+                l.Root.EnableInClassList("lane-back", step < MinerWidth && i % 2 == 1);
+                if (l == foremanLane) { l.Root.style.left = left + PlateMiddle * HelperScale - 24 * l.Scale; continue; } // no rock
+                l.Root.style.left = left;
+                if (l.Bar == null) continue; // you have no plate
+                float width = Mathf.Floor(Mathf.Min(PlateMine, share - 6));
+                l.Bar.style.width = width;
+                l.Bar.style.left = Mathf.Round((i + 0.5f) * share - width / 2f) - left;
+            }
+        }
+
         /// <summary>Strip mode: a worker's plate (you have none), as wide as the space to the next one allows.</summary>
         void PlacePlate(Lane l, float step)
         {
@@ -526,8 +583,8 @@ namespace Lemrov.Unity.UI
         Lane ForemanLane()
         {
             if (foremanLane != null) return foremanLane;
-            int frame = 48 * MainScale;
-            var l = new Lane { Who = "foreman", Scale = MainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
+            int frame = 48 * mainScale;
+            var l = new Lane { Who = "foreman", Scale = mainScale, Root = Ui.Div("scene-lane", "lane-main", "lane-foreman") };
             l.Worker = new AnimSprite(frame, "scene-player");
             var u = game.ForemanUpgrade(skill.Id);
             if (u != null) HoverCard.Attach(l.Worker, () => new HoverRef(WikiKind.Upgrade, u.Id));
@@ -582,8 +639,8 @@ namespace Lemrov.Unity.UI
             l.Popups.Add(l.Streak);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Tree);
-            // In a strip only the workers have a plate: yours was removed (the page header shows your progress).
-            if (strip == null || who != "player")
+            // In a strip or the mine only the workers have a plate: yours was removed (the page header shows your progress).
+            if (!Plates || who != "player")
             {
                 l.Bar = Ui.Div("lane-bar");
                 l.Bar.pickingMode = PickingMode.Ignore;
@@ -612,6 +669,15 @@ namespace Lemrov.Unity.UI
                     SetPlateIcon(l);
                 }
             }
+            else if (mine != null && l.Bar != null)
+            {
+                l.BarIcon = Ui.Div("sprite", "farm-plate-icon");
+                l.Bar.Add(l.BarIcon);
+                l.BarTime = Ui.Text("", "farm-plate-text");
+                l.Bar.Add(l.BarTime);
+                Ui.NoPicking(l.Bar);
+                SetPlateIcon(l);
+            }
             if (l.Bar != null)
             {
                 Ui.Show(l.Bar, false);
@@ -622,7 +688,7 @@ namespace Lemrov.Unity.UI
             return l;
         }
 
-        /// <summary>Strip mode: the plate shows what the chore gives most often.</summary>
+        /// <summary>The plate shows what the node gives most often.</summary>
         void SetPlateIcon(Lane l)
         {
             if (l.BarIcon == null || node == null || node.Outputs.Count == 0) return;
@@ -959,6 +1025,7 @@ namespace Lemrov.Unity.UI
                 if (nodeBg != null) SetBackground(nodeBg, node.Id); else SetBackground(skillBg, skill.Id); // not ??: Unity's null check
                 SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
                 hits = sessionLogs = 0;
+                if (mine != null && node != null) mine.Show(node.Id);
                 if (strip != null && node != null)
                 {
                     workClip = Clip.Load(node.Id + "_work");
@@ -1029,6 +1096,12 @@ namespace Lemrov.Unity.UI
             {
                 strip.Tick(dt);
                 TintSprites(strip.Tint);
+                return;
+            }
+            if (mine != null)
+            {
+                mine.Tick(dt);
+                TintSprites(MineStrip.Tint);
                 return;
             }
             var dn = DayNightFor();
@@ -1150,6 +1223,11 @@ namespace Lemrov.Unity.UI
         void SyncLaneBar(Lane l, SkillAction sa, int i)
         {
             double stun = sa.MemberStunLeft(i);
+            if (l.BarTime != null)
+            {
+                int tenths = (int)Math.Ceiling(sa.MemberSecondsLeft(i) * 10 - 1e-6);
+                if (tenths != l.BarTenths) { l.BarTenths = tenths; Ui.SetText(l.BarTime, Format.Tenths(tenths)); }
+            }
             if (stun <= 0) { SyncBar(l, true, sa.MemberProgress01(i), 0); return; }
             bool ko = sa.MemberKnockedOut(i);
             double total = ko ? PlayerHealth.KnockoutSeconds(game.Content, game.State) : sa.Node.Theft != null ? sa.Node.Theft.StunSeconds : stun;

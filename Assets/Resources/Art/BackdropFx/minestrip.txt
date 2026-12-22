@@ -1,0 +1,34 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip.
+scene 960 72
+loop minestrip_tunnel_0 62 16 12 24 24
+loop minestrip_tunnel_1 313 16 12 24 24
+loop minestrip_tunnel_2 559 16 12 24 24
+loop minestrip_tunnel_3 808 16 12 24 24
+loop minestrip_puddle_0 433 62 12 24 24
+loop minestrip_drip_0 446 10 12 24 24
+loop minestrip_puddle_1 685 62 12 24 24
+loop minestrip_drip_1 698 10 12 24 24
+loop minestrip_puddle_2 879 62 12 24 24
+loop minestrip_drip_2 892 10 12 24 24
+loop minestrip_lantern_0 99 0 12 24 24
+loop minestrip_lantern_1 223 0 12 24 24
+loop minestrip_lantern_0 351 0 12 24 24
+loop minestrip_lantern_1 471 0 12 24 24
+loop minestrip_lantern_0 593 0 12 24 24
+loop minestrip_lantern_1 719 0 12 24 24
+loop minestrip_lantern_0 843 0 12 24 24
+loop minestrip_dust_0 54 12 12 24 19
+loop minestrip_dust_1 178 12 12 24 19
+loop minestrip_dust_0 306 12 12 24 19
+loop minestrip_dust_1 426 12 12 24 19
+loop minestrip_dust_0 548 12 12 24 19
+loop minestrip_dust_1 674 12 12 24 19
+loop minestrip_dust_0 798 12 12 24 19
+cart 56
+lamp 106 17
+lamp 230 17
+lamp 358 17
+lamp 478 17
+lamp 600 17
+lamp 726 17
+lamp 850 17
