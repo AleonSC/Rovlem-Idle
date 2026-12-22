@@ -9,3 +9,11 @@ Rows in `portraits.png` and `poses.png`:
 - **floating, wrists**: no arms; a short wrist carries the outfit's sleeve and cuff (gold cuffs, bracers, gauntlets, glow).
 
 Render: `python3 mockups/floating-hands/proposed.py` (swaps `Tools/ArtGen/art/arms.py` functions at run time).
+
+## Hands only
+
+"mockup some floating hands only": no arms or wrists. `hands-only-portraits.png`, `hands-only-poses.png`,
+`hands-only-walk.gif`, a row per hand style: **small** and **big** (thumb and fingers) and **round** (plain mitts).
+Outfits show as gloves: leather for the ranger, grey for the bandit, plate for the knight, gold or cord rims, glowing rims
+on circuit armour. Standing and walking in side view show both hands. Not done: pulling in the long reaches (brew, fletch).
+Render: `python3 mockups/floating-hands/hands_only.py`.
