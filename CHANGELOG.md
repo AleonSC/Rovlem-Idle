@@ -6,6 +6,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 - Achievements pop up once: a skill's achievement no longer also shows a second, smaller banner over the skill's scene. The big card at the bottom with the UNLOCKED stamp and the coins stays
 - Pets are announced once too: no more small "Pet found" banner over the skill's scene on top of the full-screen NEW PET! moment (or the toast, with those moments off). The pet still hops in beside you
+- Proficiency milestones (25, 50, 75, 99) are announced once: the banner over the scene, with what you gained, while you're on that skill's page, or a small pop-up message when you're anywhere else. Every other 10th level is still a message
 - Living light backdrops now include the Reaper's Hall and the Trading Post, on PC and phones held upright. In the Hall the Reaper stands before the glowing tear while souls stream into his jars, scales and hourglass. The Trading Post is an open-air market with striped stalls, a horse and wagon and a windmill, and it follows the time of day (lanterns and fireflies after dark). The cards show the scene through frosted glass
 - Trading Post: the picked stall's card has its thin inner line again, like the other cards
 - Questing with living light backdrops on: the guild hall behind your quests is no longer cut off at the sides on PC. The room is redrawn taller, so the whole quest board and the whole hearth show, and its top fades out softly, on phones too

@@ -1183,11 +1183,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses over the shoulder. The fist and the basket are drawn empty: what's picked is in the
     plant's own clips (above).
-  - Pet and proficiency (`WorkScene.SyncPet` / `Announce`): once the skill's pet is found it sits left of the player
+  - Pet and proficiency (`WorkScene.SyncPet` / `ShowMilestone`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
     and now and then on its own; hover it for its card. Reaching a proficiency milestone
     shows a banner across the top of the scene (`.scene-banner`, banner kit: framed icon, "◆ HEADING ◆", the name on a
-    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up. Pets and
+    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up. When
+    the scene isn't on screen the milestone is a toast instead (`GameScreen.OnProficiencyLevelUp`), never both. Pets and
     achievements don't: `RareFindFx` (or a toast) and `AchievementFx`'s plaque already announce them.
   - Tool heads show the best tool tier bought (Cartography: the worn spyglass, `SkillBoosts.ToolMaterial`). Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.

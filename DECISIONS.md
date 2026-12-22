@@ -12,9 +12,9 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-22: Achievements and pets are announced once
-- Decision: no "Achievement" or "Pet found" banner over the skill scene. Achievements keep the plaque at the bottom; pets keep the full-screen moment (or the toast with it off). The scene banner (2026-12-21) now only shows proficiency milestones.
-- Why: the owner noticed achievements popping up twice in two different ways, then chose to remove the pet banner too.
+## 2026-12-22: Achievements, pets and proficiency milestones are announced once
+- Decision: no "Achievement" or "Pet found" banner over the skill scene. Achievements keep the plaque at the bottom; pets keep the full-screen moment (or the toast with it off). The scene banner (2026-12-21) now only shows proficiency milestones, and a milestone is a toast only when that scene isn't on screen.
+- Why: the owner noticed achievements popping up twice in two different ways, then chose to remove the pet banner and to show milestones once too.
 
 ## 2026-12-22: The Reaper's Hall and the Trading Post get living light backdrops at 60% (mockups/hall-post-living)
 - Decision: build both mockups at 60% strength with frosted cards (skill pages show theirs at 20%). The Hall has one scene; the Trading Post one per time of day. Part of the Living light backdrops setting.
