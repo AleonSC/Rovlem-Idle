@@ -11,3 +11,4 @@ loop farmstrip_muck_out_dusk_6 546 28 12 24 24
 loop farmstrip_muck_out_dusk_7 600 28 12 24 24
 loop farmstrip_muck_out_dusk_8 631 28 12 24 24
 loop farmstrip_muck_out_dusk_9 672 24 12 24 24
+top top_muck_out_dusk 280 -48 1 1 1

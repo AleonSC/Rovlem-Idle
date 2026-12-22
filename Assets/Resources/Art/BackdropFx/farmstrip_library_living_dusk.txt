@@ -1,3 +1,4 @@
 # Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_library_living_dusk.
 scene 960 72
 loop farmstrip_library_dusk 0 0 6 24 2
+roof top_library_dusk 280 -48 1 1 1

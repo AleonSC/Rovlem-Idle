@@ -10,3 +10,4 @@ slide farmstrip_crew_ferry_dusk_mirror0_3 745 39 6 24 24 0.60
 slide farmstrip_crew_ferry_dusk_mirror0 449 36 6 1 1 0.60
 loop farmstrip_crew_ferry_dusk_front_0 250 22 6 24 4
 loop farmstrip_crew_ferry_dusk_front 0 0 6 1 1
+roof top_crew_ferry_dusk 280 -48 1 1 1

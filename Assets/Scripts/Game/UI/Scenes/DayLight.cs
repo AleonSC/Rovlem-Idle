@@ -215,15 +215,15 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Where a sun or moon is on its arc at <paramref name="hour"/>: up at <paramref name="up"/>, down at
         /// <paramref name="down"/> (may pass 24), rising on the right of a <paramref name="sceneW"/>-wide scene and
-        /// setting on the left, peaking <paramref name="horizon"/> − 14 above <paramref name="horizon"/> + 4. Whole scene
-        /// px. False while it is down.</summary>
-        public static bool OrbAt(float hour, float up, float down, float sceneW, float horizon, out float x, out float y)
+        /// setting on the left, peaking <paramref name="horizon"/> − 14 above <paramref name="horizon"/> + 4, never
+        /// nearer the sides than <paramref name="margin"/>. Whole scene px. False while it is down.</summary>
+        public static bool OrbAt(float hour, float up, float down, float sceneW, float horizon, out float x, out float y, float margin = 40f)
         {
             float h = hour < up ? hour + 24f : hour;
             float t = (h - up) / (down - up);
             x = y = 0f;
             if (t < 0f || t > 1f) return false;
-            x = Mathf.Round(Mathf.Lerp(sceneW - 40f, 40f, t));
+            x = Mathf.Round(Mathf.Lerp(sceneW - margin, margin, t));
             y = Mathf.Round(horizon + 4 - Mathf.Sin(Mathf.PI * t) * (horizon - 14));
             return true;
         }

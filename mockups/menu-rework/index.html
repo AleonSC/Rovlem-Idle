@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lemrov title screen</title><meta name="claude:search" content="Interactive mockup of the Lemrov title screen and loading screen. Switch between today and new, dawn to night, desktop and phone; pick adventurers and replay the loading screen. Pixel art with a gold wordmark, wooden name planks and the city's gate seen from the road.">
+<link rel="stylesheet" href="menu.css">
+<style>
+html,body{height:100%;background:#060504;color:#efe3cc;font-family:Inter,system-ui,sans-serif}
+body{display:flex;flex-direction:column;min-height:100vh}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;padding:12px 16px}
+nav div{display:flex;border:1px solid #8a6a2c;background:#0d0b09}
+nav button{border:0;background:none;color:#a8977e;font:700 13px Inter,system-ui,sans-serif;padding:9px 14px;cursor:pointer}
+nav button+button{border-left:1px solid #3e342b}nav button:hover{color:#f3cd75}nav button.on{background:#8a6a2c;color:#fff6e2}
+nav button:focus-visible{outline:2px solid #fff0c4;outline-offset:1px}
+main{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:0 16px 16px}#fit{position:relative}#fit>.scr{transform-origin:0 0;position:absolute;left:0;top:0}
+</style></head><body>
+<nav><div id="ver"><button data-v="0">Today</button><button data-v="1" class="on">New</button></div>
+<div id="hour"><button data-v="1">Dawn</button><button data-v="2">Day</button><button data-v="3" class="on">Dusk</button><button data-v="0">Night</button></div>
+<div id="dev"><button data-v="0" class="on">Desktop</button><button data-v="1">Phone</button></div>
+<div><button id="again">Play the loading screen</button></div></nav>
+<main><div id="fit"><div id="r"></div></div></main>
+<script src="assets.js"></script><script src="scene.js"></script><script src="city.js"></script><script src="menu.js"></script>
+<script>
+const O = { ver: 1, hour: 3, dev: innerWidth < 700 ? 1 : 0 }, $i = i => document.getElementById(i); let M, last = 0;
+const fit = () => { const w = O.dev ? 480 : 1600, h = O.dev ? 1040 : 900, nav = document.querySelector('nav').offsetHeight, s = Math.min((innerWidth - 32) / w, Math.max(O.dev ? 560 : 200, innerHeight - nav - 18) / h); $i('fit').style.width = w * s + 'px'; $i('fit').style.height = h * s + 'px'; $i('r').style.transform = `scale(${s})`; };
+const start = play => { M = Menu($i('r'), { today: !O.ver, phone: !!O.dev, look: O.hour }); M.tick(performance.now() / 1000); if (play) M.play(); fit(); };
+for (const g of ['ver', 'hour', 'dev']) { const mark = () => $i(g).querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v == O[g]); b.setAttribute('aria-pressed', +b.dataset.v == O[g]); }); mark();
+  $i(g).onclick = e => { if (!e.target.dataset.v) return; O[g] = +e.target.dataset.v; mark(); if (g == 'hour') M.look(O.hour); else start(); }; }
+$i('again').onclick = () => M.play(); addEventListener('resize', fit);
+ready.then(() => { start(true); const f = n => { if (n - last > 48) { last = n; M.tick(n / 1000); } requestAnimationFrame(f); }; requestAnimationFrame(f); });
+</script></body></html>

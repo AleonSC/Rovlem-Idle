@@ -11,3 +11,4 @@ loop farmstrip_lab_day_6 546 25 12 24 24
 loop farmstrip_lab_day_7 558 16 12 24 24
 loop farmstrip_lab_day_8 634 16 12 24 24
 loop farmstrip_lab_day_9 678 24 12 24 24
+roof top_transmute_logs_coal_day 280 -48 1 1 1

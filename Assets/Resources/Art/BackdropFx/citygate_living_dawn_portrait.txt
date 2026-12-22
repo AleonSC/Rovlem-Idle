@@ -1,0 +1,5 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/citygate_living_dawn_portrait.
+scene 160 290
+loop citygate_dawn_tall 0 0 12 1 1
+loop citygate_dawn_tall_flag0 4 6 12 48 48
+loop citygate_dawn_tall_flag1 156 6 12 48 48

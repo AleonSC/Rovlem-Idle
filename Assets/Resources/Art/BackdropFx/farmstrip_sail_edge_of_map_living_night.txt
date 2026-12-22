@@ -18,3 +18,4 @@ loop farmstrip_sail_edge_of_map_night_rain 320 10 12 12 12
 loop farmstrip_sail_edge_of_map_night_rain 480 10 12 12 12
 loop farmstrip_sail_edge_of_map_night_rain 640 10 12 12 12
 loop farmstrip_sail_edge_of_map_night_rain 800 10 12 12 12
+roof top_sail_edge_of_map_night 280 -48 1 1 1

@@ -1,3 +1,4 @@
 # Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_smithy_living_night.
 scene 960 72
 loop farmstrip_smithy_night 0 0 6 24 2
+roof top_smithy_night 280 -48 1 1 1

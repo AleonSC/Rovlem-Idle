@@ -10,3 +10,4 @@ loop farmstrip_palace_dawn_5 552 7 6 24 24
 loop farmstrip_palace_dawn_6 721 7 6 24 24
 loop farmstrip_palace_dawn_7 781 1 6 24 24
 loop farmstrip_palace_dawn_8 886 7 6 24 24
+top top_npc_treasurer_dawn 280 -48 1 1 1

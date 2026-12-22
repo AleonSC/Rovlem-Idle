@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/citygate_fire0.
+scene 480 180
+loop citygate_fire0 146 93 12 48 48
+embers 14 153 167 118 16 #ffffa3 #ffff3c #ffcf2a
