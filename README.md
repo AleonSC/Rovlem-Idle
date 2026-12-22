@@ -954,7 +954,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
 - Appearance layout (`AppearancePanel.cs`): one `Banner.Card` with two page tabs, Character (always what the page opens
   on) and UI. Character: the hero (the front portrait, `Characters/player`, which `PlayerLook` keeps in the worn look;
-  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles and a `.seg` of weapon
+  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles (Everyday or Mastery) and a `.seg` of weapon
   icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
   line), a grid of small tiles (preview, name, Equipped / Owned / price; click to pick) and one detail bar with the picked
   tile's description and Equip / Buy in shop (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
@@ -976,6 +976,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
   its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), rebuild (a core test checks every player
   sprite has a copy). Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
+- Mastery outfits (same page, the Everyday / Mastery switch): one per skill, free at level 99 in it
+  (`Core/Cosmetics/MasteryOutfits.cs`: `Locked`, `Unseen`; `CharacterLooks.Outfits` with a `SkillId`, ids `mastery_<skill>`).
+  Colours are fixed except the skin. Each `Holds` a weapon: `"tool"` is its own golden one (`ToolName`, icon
+  `Ui/look_tool_<skill>`), offered only while it is worn. Picking another sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`);
+  the everyday weapon is kept for when the outfit comes off. `MasteryUnlock` (Windows/) pops up once per outfit
+  (`GameState.MasterySeen`, saved as `"masterySeen"`), from the state, so offline levels and older profiles count too.
+  Art: `Tools/ArtGen/art/mastery_art.py`, a palette and pixel rows (front, side) per outfit, and the tools.
 - Hands: nobody has arms, only big floating hands (the player's gloved by outfit; workers', the foreman's and the First
   Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
   tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit

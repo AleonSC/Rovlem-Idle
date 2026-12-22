@@ -152,6 +152,9 @@ pass. Finish the content instead.
 - [ ] At least one node, and at least one node at level 1.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
 - [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
+- [ ] A mastery outfit (the level 99 look): a `Mastery(...)` line in `CharacterLooks.Outfits`, its pixels in `OUTFITS`
+      (and its tool in `TOOLS`) in `Tools/ArtGen/art/mastery_art.py`, same order, gold trim as the 99 mark.
+      `Validate()` checks every skill has one, a core test its sprites. Combat skills and Questing need one too.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
       `Upgrades/<upgradeId>`. A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName

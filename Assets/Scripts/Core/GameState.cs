@@ -75,6 +75,8 @@ namespace Lemrov
         public readonly CosmeticState Cosmetics = new CosmeticState();
         /// <summary>The character customizer's colours (Appearance → Character).</summary>
         public readonly CharacterLook Look = new CharacterLook();
+        /// <summary>Skills whose mastery outfit was announced (<see cref="MasteryOutfits.Unseen"/>).</summary>
+        public readonly HashSet<string> MasterySeen = new HashSet<string>();
 
         public int UpgradeLevel(string upgradeId)
         {

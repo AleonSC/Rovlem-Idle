@@ -52,6 +52,7 @@
     --steel: #6489b3;
     --steel-light: #a9c3e0;
     --silhouette: rgba(8, 6, 5, 0.92);
+    --mastery-locked: rgb(70, 66, 62); /* a level 99 outfit not earned yet: dimmed, its shape still readable */
     --scrim: rgba(5, 4, 3, 0.75);
     --scrim-light: rgba(0, 0, 0, 0.45);
     --scrim-panel: rgba(18, 16, 14, 0.7);

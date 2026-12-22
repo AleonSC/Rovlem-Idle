@@ -117,7 +117,7 @@ namespace Lemrov
         /// <summary>Whether a relic is bought.</summary>
         public static bool Owns(GameState s, string offerId) { return s.Hall.Relics.Contains(offerId); }
 
-        /// <summary>The hood's outfit can be picked in Appearance only once bought.</summary>
+        /// <summary>The hood's outfit can be picked in Appearance only once bought (MasteryOutfits.Locked asks this too).</summary>
         public static bool OutfitLocked(GameState s, string outfitId) { return outfitId == HoodOutfit && !Owns(s, Hood); }
     }
 }
