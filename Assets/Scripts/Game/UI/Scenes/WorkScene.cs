@@ -37,8 +37,8 @@ namespace Lemrov.Unity.UI
     /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
     /// right. What they work moves with their hands ("&lt;node&gt;_work", the worker clip's frames) and what flies off is
     /// drawn over both ("&lt;node&gt;_burst"; a sift that finds a seed: "_find").
-    /// Woodcutting is a strip too (mockups/wood-strip, art/wood_strip.py), each tree in its own forest: the tree towers over
-    /// the worker ("&lt;tree&gt;_tall", a notch deeper with every cut), shakes at a cut, and on the 5th falls and regrows.
+    /// Woodcutting is a strip too (mockups/wood-strip, art/wood_strip.py), each tree in its own forest: the tree reaches
+    /// the bar's top edge ("&lt;tree&gt;_tall", a notch deeper with every cut), shakes at a cut, and on the 5th falls and regrows.
     /// So is Fishing (mockups/fishing-strip, art/fish_strip.py, fish_poses.py), each spot its own water: the line and float
     /// are "&lt;spot&gt;_work", and the catch ("_find") flies into a creel by the worker that fills over five ("_creel").
     /// And Foraging (mockups/forage-strip, art/forage_strip.py, forage_plants.py), each plant its own place: a pick strips a
