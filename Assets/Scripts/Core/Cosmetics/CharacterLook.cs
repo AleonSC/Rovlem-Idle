@@ -25,7 +25,7 @@ namespace Lemrov
     /// <summary>
     /// An outfit shape the character wears (Appearance → Outfit): its own art, drawn by Tools/ArtGen art/wardrobe.py
     /// into Art/Outfits/&lt;id&gt;/ (the default is the art in Art/Anim and Art/Characters). The part colours still apply
-    /// to it; <see cref="Uses"/> says which parts it shows (a hood hides the helm).
+    /// to it; <see cref="Uses"/> says which parts it shows (a hood hides the helm, a knight's gauntlets the skin).
     /// </summary>
     public sealed class Outfit
     {
@@ -138,14 +138,14 @@ namespace Lemrov
             new Outfit("hooded", "Hooded", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             new Outfit("robe", "Robe", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             new Outfit("wizard", "Wizard", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
-            new Outfit("knight", "Knight", LookPart.Skin, LookPart.Tunic, LookPart.Helm),
+            new Outfit("knight", "Knight", LookPart.Tunic, LookPart.Helm),
             new Outfit("pirate", "Pirate", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
             new Outfit("ranger", "Ranger", LookPart.Skin, LookPart.Tunic, LookPart.Helm, LookPart.Trousers),
             new Outfit("bandit", "Bandit", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             // The Reaper's Hall only (ReaperHall.Hood): picked in Appearance once bought with souls.
-            new Outfit("gravecloth", "Gravecloth", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
-            new Outfit("circuit", "Circuit suit", LookPart.Skin, LookPart.Glow),
-            new Outfit("sentinel", "Grid sentinel", LookPart.Skin, LookPart.Glow),
+            new Outfit("gravecloth", "Gravecloth", LookPart.Tunic, LookPart.Trousers),
+            new Outfit("circuit", "Circuit suit", LookPart.Glow),
+            new Outfit("sentinel", "Grid sentinel", LookPart.Glow),
         };
 
         /// <summary>Look weapons; the first is the default. Same ids and order as ArtGen art/wardrobe.py WEAPONS. Saved: never rename.</summary>

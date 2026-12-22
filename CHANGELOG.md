@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Your character is redrawn: proper arms with sleeves, cuffs and hands in every pose (no more long, detached arm when empty-handed), a hand gripping the weapon in the portrait (guard and blade in front of it), and a trimmer tunic with a belt buckle, longer legs and boots. Each outfit has its own touch: knight's gauntlets, pirate's gold cuffs, ranger's bracers, bandit's wrist wraps, bone hands in Gravecloth, gloves on circuit armour. Workers match. Outfits that cover all skin no longer show the Skin colour
 - Quests: click "Quest log" to fold the list away or open it again (it remembers). No quest is picked when you open the page, so the right side stays empty until you click one
 - Daily tasks with living light backdrops on: the tasks are now parchment notices pinned to the guild's board instead of dark strips over it, side by side or stacked in portrait. The pay shows until a task is ready, then a gold Claim ribbon, then a red DONE stamp; the bonus hangs on a wooden plank with a wax seal for each task claimed
 - The Combat page has a scene behind its list, like the skill pages: the area you pick on the route, fading over when you pick another (Settings → Effects → Skill backdrops turns it off)
