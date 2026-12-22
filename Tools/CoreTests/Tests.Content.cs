@@ -323,7 +323,7 @@ static partial class Tests
             {
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
-                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, checked below
+                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees and Fishing's waters, checked below
                 bool page = id == "daily"; // the Daily tasks page (living_daily.py): solid cards, no still scene, so no blurs
                 Check(page || File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
                 foreach (var look in new[] { "night", "dawn", "dusk" })
@@ -447,6 +447,16 @@ static partial class Tests
             string water = File.Exists(art + "Underwater/" + n.Id + ".png") ? n.Id : (n.Group ?? "").ToLowerInvariant();
             if (!File.Exists(art + "Underwater/" + water + ".png")) missing.Add("Underwater/" + n.Id + " (or its Group)");
             else if (!File.Exists(art + "UnderwaterBlur/" + water + ".png")) missing.Add("UnderwaterBlur/" + water);
+            // The work scene (fish_strip.py, fish_poses.py; WorkScene.cs strip mode): its water at every look, the line frame for
+            // frame with the angler, the splash, the catch and the creel.
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt");
+            foreach (var clip in new[] { "work", "burst", "find", "creel" })
+                if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            string line = art + "Anim/" + n.Id + "_work.png", angler = art + "Anim/player_" + n.Id + "_strip.png";
+            if (!File.Exists(angler)) angler = art + "Anim/player_fish_strip.png";
+            if (!File.Exists(angler)) missing.Add("Anim/player_fish_strip");
+            else if (File.Exists(line)) Check(PngWidth(line) == PngWidth(angler), n.Id + ": its line has the angler clip's frames");
             Check(n.Outputs.Exists(d => d.ItemId != null && d.ItemId.StartsWith("raw_")), n.Id + " catches no raw fish to swim in its water");
         }
         // Button cosmetics are 9-sliced sprites (ArtGen buttons()): main button in three states.

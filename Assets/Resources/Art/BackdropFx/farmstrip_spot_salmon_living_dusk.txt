@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_salmon_living_dusk.
+scene 960 72
+loop farmstrip_spot_salmon_dusk 0 0 6 1 1
+loop farmstrip_spot_salmon_dusk_water 0 36 6 24 2
+loop farmstrip_spot_salmon_dusk_0 28 15 6 24 24
+loop farmstrip_spot_salmon_dusk_1 241 15 6 24 24
+loop farmstrip_spot_salmon_dusk_2 358 31 6 24 24
+loop farmstrip_spot_salmon_dusk_3 498 15 6 24 24
+loop farmstrip_spot_salmon_dusk_4 582 31 6 24 24
+loop farmstrip_spot_salmon_dusk_5 668 15 6 24 24
+loop farmstrip_spot_salmon_dusk_6 881 15 6 24 24
+loop farmstrip_spot_salmon_dusk_motes 0 10 6 24 6
+loop farmstrip_spot_salmon_dusk_motes 320 10 6 24 6
+loop farmstrip_spot_salmon_dusk_motes 640 10 6 24 6

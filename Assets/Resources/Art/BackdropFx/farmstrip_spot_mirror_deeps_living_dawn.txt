@@ -1,0 +1,9 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_mirror_deeps_living_dawn.
+scene 960 72
+loop farmstrip_spot_mirror_deeps_dawn 0 0 6 1 1
+loop farmstrip_spot_mirror_deeps_dawn_water 0 36 6 24 2
+loop farmstrip_spot_mirror_deeps_dawn_0 1 33 6 24 8
+loop farmstrip_spot_mirror_deeps_dawn_1 247 33 6 24 5
+loop farmstrip_spot_mirror_deeps_dawn_2 605 33 6 24 13
+loop farmstrip_spot_mirror_deeps_dawn_3 766 33 6 24 18
+loop farmstrip_spot_mirror_deeps_dawn_4 886 33 6 24 24

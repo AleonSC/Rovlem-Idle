@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_ferry_landing_living_night.
+scene 960 72
+loop farmstrip_spot_ferry_landing_night 0 0 6 1 1
+loop farmstrip_spot_ferry_landing_night_water 0 36 6 24 2
+loop farmstrip_spot_ferry_landing_night_0 524 26 6 24 24
+loop farmstrip_spot_ferry_landing_night_motes 0 10 6 24 6
+loop farmstrip_spot_ferry_landing_night_motes 320 10 6 24 6
+loop farmstrip_spot_ferry_landing_night_motes 640 10 6 24 6

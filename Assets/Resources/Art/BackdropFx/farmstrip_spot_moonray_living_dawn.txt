@@ -1,0 +1,20 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_moonray_living_dawn.
+scene 960 72
+loop farmstrip_spot_moonray_dawn 0 0 6 1 1
+loop farmstrip_spot_moonray_dawn_water 0 36 6 24 2
+loop farmstrip_spot_moonray_dawn_0 36 33 6 24 24
+loop farmstrip_spot_moonray_dawn_1 66 35 6 24 24
+loop farmstrip_spot_moonray_dawn_2 112 35 6 24 24
+loop farmstrip_spot_moonray_dawn_3 154 33 6 24 24
+loop farmstrip_spot_moonray_dawn_4 220 33 6 24 24
+loop farmstrip_spot_moonray_dawn_5 265 34 6 24 24
+loop farmstrip_spot_moonray_dawn_6 329 35 6 24 24
+loop farmstrip_spot_moonray_dawn_7 465 33 6 24 24
+loop farmstrip_spot_moonray_dawn_8 605 33 6 24 24
+loop farmstrip_spot_moonray_dawn_9 677 33 6 24 24
+loop farmstrip_spot_moonray_dawn_10 742 33 6 24 24
+loop farmstrip_spot_moonray_dawn_11 799 34 6 24 24
+loop farmstrip_spot_moonray_dawn_12 842 35 6 24 24
+loop farmstrip_spot_moonray_dawn_13 856 35 6 24 24
+loop farmstrip_spot_moonray_dawn_14 870 34 6 24 24
+loop farmstrip_spot_moonray_dawn_15 908 35 6 24 24
