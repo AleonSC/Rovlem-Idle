@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/combat_living_astral_rift.
+loop living_combat_astral_rift 0 0 12 48 4

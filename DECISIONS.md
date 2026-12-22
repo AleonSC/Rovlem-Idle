@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Combat areas in living light (mockups/combat-areas-living)
+- Decision: build the mockup's 11 scenes as the fight's backdrop, and also put a scene behind the Combat page itself that changes with the combat area chosen.
+- Why: the owner asked to "do these for the animation bars but also make backgrounds for the skill window itself that change based on what combat area is chosen".
+- Rejected: none given.
+
 ## 2026-12-22: Equipment box gradient on skill nodes
 - Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.
 - Why: the owner asked to "apply this to skill nodes" after picking it for the shop.

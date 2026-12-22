@@ -3,6 +3,9 @@
 The fight scene's backdrop for all 11 areas redrawn: one clear light per place, lit per pixel and dithered, as 4 s loops
 that close without a jump.
 
+Built: `Tools/ArtGen/art/living_combat.py` and `living_combat_scenes.py`, with a second view of each place behind the
+Combat page (`page-backgrounds.png`).
+
 | Area | Light | What moves |
 |---|---|---|
 | Training Yard | Torch and brazier light at dusk | Banners ripple, flames and sparks, clouds behind the battlements |
@@ -23,6 +26,6 @@ that close without a jump.
 - Lightning (Wyvern Crags) is two soft swells per loop, not a strobe.
 - The light is fixed per area: these scenes don't follow the day and night cycle.
 
-Files: `0-today-vs-living.png`, `<nn>-<area>.gif` (scene only), `preview.html` (a fight in any area, today vs living;
+Files: `page-backgrounds.png`, `0-today-vs-living.png`, `<nn>-<area>.gif` (scene only), `preview.html` (a fight in any area, today vs living;
 built from `page.html`). Code: `kit.py` (lighting), `scenes.py` (the places), `make.py`.
 Run: `python3 mockups/combat-areas-living/make.py`.

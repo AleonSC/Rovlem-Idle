@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/combat_living_deep_quarry.
+loop living_combat_deep_quarry 0 0 12 48 4

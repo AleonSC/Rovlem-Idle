@@ -7,6 +7,7 @@ import io
 import json
 import multiprocessing
 import os
+import sys
 
 import numpy as np
 from PIL import Image
@@ -88,9 +89,39 @@ def render(k):
                      strip=uri(strip, "WEBP", lossless=True, quality=60, method=4))
 
 
+def behind(k):
+    """The scene behind the Combat page in this area, as the game's art draws it: (still, wide strip, tall strip)."""
+    sys.path.insert(0, os.path.join(ROOT, "Tools", "ArtGen"))
+    from art import living_combat as art
+    out = []
+    for tall in (False, True):
+        frames = art.page(AREAS[k][0], tall)
+        w, h = frames[0].size
+        strip = Image.new("RGBA", (w, h * N // 2))               # every other frame: the preview stays under 16 MB
+        for i, f in enumerate(frames[::2]):
+            strip.paste(f, (0, i * h))
+        out += [frames[art.STILL], uri(strip, "WEBP", quality=40, method=3)]
+    return out
+
+
+def page_sheet(scenes):
+    """page-backgrounds.png: every area's scene behind the page, wide and upright, at full strength."""
+    w, h, t = 432, 150, 144
+    sheet = Image.new("RGB", ((w + PAD) * 3 + PAD, (h + PAD) * 4 + 256 + PAD * 2), (13, 11, 9))
+    for k, (wide, _, tall, _) in enumerate(scenes):
+        sheet.paste(wide, (PAD + k % 3 * (w + PAD), PAD + k // 3 * (h + PAD)), wide)
+        small = tall.resize((112, 199), Image.LANCZOS)
+        sheet.paste(small, (PAD + k * 120, PAD + 4 * (h + PAD) + 20), small)
+    sheet.save(os.path.join(OUT, "page-backgrounds.png"))
+
+
 def main():
     with multiprocessing.Pool() as pool:
         rows, data = zip(*pool.map(render, range(len(AREAS)), 1))
+        scenes = pool.map(behind, range(len(AREAS)), 1)
+    page_sheet(scenes)
+    for d, s in zip(data, scenes):
+        d["wide"], d["tall"] = s[1], s[3]
     hero = you()
     sheet = Image.new("RGB", (1152 * 2 + PAD * 3, (144 + PAD) * len(AREAS) + PAD), (13, 11, 9))
     for k, row in enumerate(rows):

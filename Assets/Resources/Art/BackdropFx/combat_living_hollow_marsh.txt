@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/combat_living_hollow_marsh.
+loop living_combat_hollow_marsh 0 0 12 48 4

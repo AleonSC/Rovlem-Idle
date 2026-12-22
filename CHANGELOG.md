@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- The Combat page has a scene behind its list, like the skill pages: the area you pick on the route, fading over when you pick another (Settings → Effects → Skill backdrops turns it off)
+- Living light backdrops now include Combat: all 11 areas come alive behind the fight and behind the Combat page, each with its own light, which also falls on you and the monster; portrait too
 - Skill node cards, farm plots and pens have the equipment boxes' soft gradient too, a little brighter while hovered or being worked
 - The shop's tabs, section boxes and item cards have the same soft top-to-bottom gradient as the equipment boxes (Trading Post cards too)
 - Cartography: zoomed right out, the fog and the starry sky past the ice wall now run to the edges of the map screen instead of stopping at plain blue bars

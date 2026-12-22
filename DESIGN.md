@@ -352,7 +352,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   minutes from the Bandit on. Leather and robes soak less than plate (from tier 5 they get extra defence: leather ×1.2,
   robes ×1.6); with a shield they hold at the suggested tier. Robes without a shield are risky early (Bandit to Troll).
   The Deadly tag means an hour of it will likely knock you out.
-- **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next.
+- **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next. The page shows the area you pick behind its
+  list, fading from one to the next. With Settings → Effects → Living light backdrops on, that scene and the fight's
+  backdrop come alive, each area with its own light, which also falls on you and your foe: torches and a brazier in the
+  yard, a low sun past the turning windmill, shafts through the pines, grave light, cloud shadows, storm light, swinging
+  lanterns, drifting wisps, the aurora, lava and the rift.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 - **The Reaper's Hall** (after the quest Beyond the Tear): every kill gives souls, one per armour tier of the monster
