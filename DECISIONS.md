@@ -34,6 +34,10 @@ Entry format:
 - Why: the owner asked to "rework the player character designs", as with no weapon "the arms look really long and detatched", then approved the mockup ("Build it in game").
 - Rejected: fixing only the arms.
 
+## 2026-12-22: Picked quest can be closed
+- Decision: the picked quest's box beside the quest log has a close button, which leaves the right side empty again.
+- Why: not given ("make it so we can close quest description boxes").
+
 ## 2026-12-22: Quest log folds, no quest picked by default
 - Decision: the quest log folds from its title, and no quest is selected when the page opens, so the right side starts empty.
 - Why: not given ("make the quest log collapsible from the header and make no quest selected by default so the right side is empty").
