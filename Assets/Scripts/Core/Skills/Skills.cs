@@ -525,18 +525,40 @@ namespace Lemrov
             new SkillUnlock(100, SkillUnlockKind.Yield, 0.05),
         };
 
+        /// <summary>Questing's unlocks, for the percent its finished quests add up to (<see cref="Quests.Percent"/>). It has
+        /// no nodes to speed up or double, so every step is more Questing XP.</summary>
+        public static readonly SkillUnlock[] QuestUnlocks =
+        {
+            new SkillUnlock(5, SkillUnlockKind.Xp, 0.02),
+            new SkillUnlock(25, SkillUnlockKind.Xp, 0.03),
+            new SkillUnlock(40, SkillUnlockKind.Xp, 0.05),
+            new SkillUnlock(50, SkillUnlockKind.Xp, 0.05),
+            new SkillUnlock(75, SkillUnlockKind.Xp, 0.05),
+            new SkillUnlock(100, SkillUnlockKind.Xp, 0.10),
+        };
+
+        /// <summary>The unlocks a skill's overall proficiency has: <see cref="QuestUnlocks"/> for Questing, else
+        /// <see cref="SkillUnlocks"/>.</summary>
+        public static SkillUnlock[] UnlocksFor(string skillId) { return skillId == SkillIds.Questing ? QuestUnlocks : SkillUnlocks; }
+
         /// <summary>The total bonus of one kind a skill at <paramref name="percent"/> proficiency has unlocked (0.07 = +7%).</summary>
-        public static double SkillBonus(int percent, SkillUnlockKind kind)
+        public static double SkillBonus(int percent, SkillUnlockKind kind) { return SkillBonus(SkillUnlocks, percent, kind); }
+
+        /// <summary><see cref="SkillBonus(int, SkillUnlockKind)"/> from a given list (<see cref="UnlocksFor"/>).</summary>
+        public static double SkillBonus(SkillUnlock[] unlocks, int percent, SkillUnlockKind kind)
         {
             double sum = 0;
-            foreach (var u in SkillUnlocks) if (u.Kind == kind && percent >= u.Percent) sum += u.Amount;
+            foreach (var u in unlocks) if (u.Kind == kind && percent >= u.Percent) sum += u.Amount;
             return sum;
         }
 
         /// <summary>The next unlock above <paramref name="percent"/>, or null once all are reached.</summary>
-        public static SkillUnlock NextSkillUnlock(int percent)
+        public static SkillUnlock NextSkillUnlock(int percent) { return NextSkillUnlock(SkillUnlocks, percent); }
+
+        /// <summary><see cref="NextSkillUnlock(int)"/> in a given list (<see cref="UnlocksFor"/>).</summary>
+        public static SkillUnlock NextSkillUnlock(SkillUnlock[] unlocks, int percent)
         {
-            foreach (var u in SkillUnlocks) if (u.Percent > percent) return u;
+            foreach (var u in unlocks) if (u.Percent > percent) return u;
             return null;
         }
 

@@ -50,7 +50,7 @@ namespace Lemrov
             // ---- The Lantern in the Reeds (Hollow Marsh) ----
             var q = c.AddQuest(new QuestDef
             {
-                Id = "lantern_in_the_reeds", Name = "The Lantern in the Reeds", Giver = "maren", AreaId = "hollow_marsh", Xp = 3000,
+                Id = "lantern_in_the_reeds", Name = "The Lantern in the Reeds", Giver = "maren", AreaId = "hollow_marsh", Xp = 3000, Proficiency = 4,
                 Summary = "Maren's brother Tobin followed the marsh-lights three nights ago and never came back. She can't leave the ferry. You can.",
             });
             q.Requires.Add(Requirement.AreaOpen("hollow_marsh"));
@@ -154,7 +154,7 @@ namespace Lemrov
             Npc(c, "hollow_star", "The Hollow Star", "What fell up");
             var q = c.AddQuest(new QuestDef
             {
-                Id = "the_hollow_star", Name = "The Hollow Star", Giver = "seren", AreaId = "astral_rift", Xp = 8000,
+                Id = "the_hollow_star", Name = "The Hollow Star", Giver = "seren", AreaId = "astral_rift", Xp = 8000, Proficiency = 6,
                 Summary = "Every night the rift above the Spire is a little wider, and a little more of the sky is missing. Seren Ashby thinks she knows why.",
             });
             q.Requires.Add(Requirement.AreaOpen("astral_rift"));
@@ -255,7 +255,7 @@ namespace Lemrov
             Npc(c, "reaper", "The Reaper", "Collector of what's owed");
             var q = c.AddQuest(new QuestDef
             {
-                Id = "beyond_the_tear", Name = "Beyond the Tear", Giver = "hale", AreaId = "astral_rift", Xp = 8000,
+                Id = "beyond_the_tear", Name = "Beyond the Tear", Giver = "hale", AreaId = "astral_rift", Xp = 8000, Proficiency = 3,
                 Summary = "There's a tear in the sky above the Spire. Foreman Hale says nobody who's gone up has come back. Not yet.",
             });
             q.Requires.Add(Requirement.AreaOpen("astral_rift"));
@@ -291,7 +291,7 @@ namespace Lemrov
             const string you = DialogueLine.Player;
             var q = c.AddQuest(new QuestDef
             {
-                Id = "hen_thief", Name = "The Hen Thief", Giver = "odda", AreaId = "town_outskirts", Xp = 400,
+                Id = "hen_thief", Name = "The Hen Thief", Giver = "odda", AreaId = "town_outskirts", Xp = 400, Proficiency = 2,
                 Summary = "Something keeps stealing Farmer Odda's hens. Six gone this week, and nobody's seen a thing.",
             });
             q.Requires.Add(Requirement.AreaOpen("town_outskirts"));

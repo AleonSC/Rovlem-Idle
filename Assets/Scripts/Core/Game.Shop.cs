@@ -105,13 +105,14 @@ namespace Lemrov
         }
 
         /// <summary>A skill's overall proficiency in percent (<see cref="Proficiency.SkillPercent"/>), cached per
-        /// StatVersion (a node's proficiency level-up bumps it).</summary>
+        /// StatVersion (a node's proficiency level-up bumps it). Questing's comes from finished quests
+        /// (<see cref="Quests.Percent"/>).</summary>
         public int SkillProficiency(string skillId)
         {
             SkillProfCache e;
             if (skillProfCache.TryGetValue(skillId, out e) && e.Version == StatVersion) return e.Percent;
             var def = Content.Skill(skillId);
-            int pct = def == null ? 0 : Proficiency.SkillPercent(def, State.Skill(skillId));
+            int pct = skillId == SkillIds.Questing ? Quests.Percent(Content, State) : def == null ? 0 : Proficiency.SkillPercent(def, State.Skill(skillId));
             skillProfCache[skillId] = new SkillProfCache { Version = StatVersion, Percent = pct };
             return pct;
         }

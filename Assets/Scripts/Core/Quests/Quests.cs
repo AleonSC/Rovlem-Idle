@@ -190,6 +190,9 @@ namespace Lemrov
         public readonly List<QuestStep> Steps = new List<QuestStep>();
         /// <summary>Questing XP for finishing the quest (on top of each step's).</summary>
         public double Xp;
+        /// <summary>Questing proficiency for finishing it, in percent of the whole skill (2 = +2%): more for a longer quest
+        /// with higher requirements. Fixed per quest, so adding quests never lowers what players have.</summary>
+        public int Proficiency;
         /// <summary>What everyone gets on finishing; a choice can add its own.</summary>
         public readonly QuestReward Reward = new QuestReward();
 
@@ -234,6 +237,14 @@ namespace Lemrov
         {
             var p = Progress(s, questId);
             return p != null && p.Done;
+        }
+
+        /// <summary>Questing's overall proficiency (0-100): the <see cref="QuestDef.Proficiency"/> of every finished quest.</summary>
+        public static int Percent(GameContent c, GameState s)
+        {
+            int sum = 0;
+            foreach (var q in c.QuestList) if (IsDone(s, q.Id)) sum += q.Proficiency;
+            return Math.Min(100, sum);
         }
 
         public static QuestStatus Status(GameContent c, GameState s, QuestDef q)

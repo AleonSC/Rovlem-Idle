@@ -37,6 +37,9 @@ and, at 99, gloves with a perk of their own.
   proficiency earned on its nodes, each counting up to an even share of 400 hours of work, so 100% takes about 400 hours
   (less with speed boosts) in every skill, however many nodes it has, and needs every node; a node's own level goes on
   to 99 past its share. It unlocks bonuses for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
+  Questing's comes from quests instead: each one you finish adds a fixed amount by its length and requirements (The Hen
+  Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%), and every unlock is Questing XP (+2% at
+  5%, +3% at 25%, +5% at 40, 50 and 75%, +10% at 100%).
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
   - Practitioner (40): claim it with a rank item another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
