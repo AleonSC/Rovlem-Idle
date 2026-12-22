@@ -16,6 +16,10 @@ Entry format:
 - Decision: the workshop cat must not be see-through, must look better as it moves and walk a little faster; the red rug on the floor is redrawn. Built as a grey tabby on its own solid layer, walking 14 px a second instead of 9, with a patterned, fringed rug; the scene above the recipes matches.
 - Why: the owner: the cat "is semi transparent", "needs to look better during its animations and it needs to walk a little faster", and the red carpet "looks bad".
 
+## 2026-12-22: A more detailed Cartography map (mockups/detailed-map)
+- Decision: build the mockup: the same world painted at 32 px a tile instead of 10. Points of interest are drawn as places, with a small corner sign while open and none once explored, and show only once their tile is charted. The ice wall and the sky keep their old art.
+- Why: the owner asked for "a more detailed version of the current cartography map", then approved the mockup ("Build detailed map").
+
 ## 2026-12-22: A mastery outfit for level 99 in each skill (mockups/mastery-outfits)
 - Decision: build the mockup: 23 outfits, one per skill, free and unlocked at 99 (skills already there count). Look only. Colours are fixed except the skin, gold trim is the shared 99 mark, and the trade's tool is an extra weapon choice while the outfit is worn.
 - Why: the owner asked for "a character cosmetic for 99 in each skill as an unlock", "an outfit", then approved the mockup ("Build it in game").

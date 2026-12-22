@@ -137,6 +137,7 @@ namespace Lemrov.Unity.UI
                 rimPicked.style.top = Length.Percent(100f * (edgePick == EdgeSite.Wall ? wallRow : skyRow) / WorldMap.Rows);
             }
             if (!EdgeMarker(out col, out row)) return;
+            Ui.Show(marker, true); // it may have been hidden on a point of interest
             marker.style.left = Length.Percent(100f * (col + 0.5f) / WorldMap.Cols);
             marker.style.top = Length.Percent(100f * (row + 0.6f) / WorldMap.Rows);
             marker.EnableInClassList("idle", ActiveEdge() == null);
