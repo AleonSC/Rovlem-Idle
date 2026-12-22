@@ -31,8 +31,8 @@ namespace Lemrov.Unity.UI
     /// thief sways dazed with stars circling the head ("player_steal_stunned") and clicks do nothing.
     ///
     /// The skill's pet, once found, sits beside the player (its Pets/ sprite, turned to face the work) and hops when
-    /// the player lands an action or clicks. Finding the pet and unlocking one of the skill's achievements show a
-    /// banner across the scene.
+    /// the player lands an action or clicks. A proficiency milestone shows a banner across
+    /// the scene (pets and achievements are announced by the game screen: RareFindFx, AchievementFx).
     ///
     /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead (you at 3x, workers at 2x), at the chore's
     /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
@@ -374,8 +374,6 @@ namespace Lemrov.Unity.UI
             game.ForemanCompleted += OnForeman;
             game.LevelUp += OnLevelUp;
             game.PetFound += OnPetFound;
-            game.ProficiencyLevelUp += OnProficiency;
-            game.AchievementUnlocked += OnAchievement;
             game.ActiveClicked += OnActiveClicked;
         }
 
@@ -385,8 +383,6 @@ namespace Lemrov.Unity.UI
             game.ForemanCompleted -= OnForeman;
             game.LevelUp -= OnLevelUp;
             game.PetFound -= OnPetFound;
-            game.ProficiencyLevelUp -= OnProficiency;
-            game.AchievementUnlocked -= OnAchievement;
             game.ActiveClicked -= OnActiveClicked;
         }
 
@@ -1061,52 +1057,36 @@ namespace Lemrov.Unity.UI
             Ui.FloatUp(layer, Ui.Text("LEVEL " + level, "level-pop"), "level-pop-rise", 1.8f);
         }
 
-        // ---------------- Pet and achievements ----------------
+        // ---------------- Pet and proficiency ----------------
 
         void OnPetFound(PetDef found)
         {
             if (game.IsSimulating || found.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
             SyncPet();
-            petHop = 0;
-            Announce(Art.Load("Pets", found.Id), found.Name, "Pet found", null, "scene-banner-pet");
+            petHop = 0; // it hops in; the game screen announces it (RareFindFx, or a toast)
         }
 
-        /// <summary>A proficiency milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives.</summary>
-        void OnProficiency(string skillId, string nodeId, int level)
+        /// <summary>A proficiency milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives. False
+        /// when the scene can't show it now (not on screen, or the last banner is still up): the game screen shows a toast.</summary>
+        public bool ShowMilestone(string nodeId, int level)
         {
-            if (game.IsSimulating || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
-            if (Array.IndexOf(Proficiency.Milestones, level) < 0) return;
-            var n = game.Content.Node(skillId, nodeId);
-            if (n == null) return;
+            if (lanes.Count == 0 || !FxPaint.Visible(Root) || Time.unscaledTime < bannerFreeAt) return false;
+            var n = game.Content.Node(skill.Id, nodeId);
+            if (n == null) return false;
             string gives = null;
             foreach (var step in Proficiency.Tree(n)) if (step.Level == level && step.Lines.Count > 0) gives = step.Lines[0];
-            Announce(Art.Node(n), n.Name, "Proficiency " + level, gives, "scene-banner-proficiency");
+            bannerFreeAt = Time.unscaledTime + BannerTurn;
+            ShowBanner(Art.Node(n), n.Name, "Proficiency " + level, gives, "scene-banner-proficiency");
+            return true;
         }
 
-        void OnAchievement(AchievementDef a)
-        {
-            if (game.IsSimulating || a.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
-            Announce(Art.Skill(a.SkillId), a.Name, "Achievement", null, "scene-banner-achievement");
-        }
-
-        /// <summary>When the banner showing now has risen out of the way: the next one waits until then, so they
-        /// take turns instead of piling up on the same spot.</summary>
+        /// <summary>When the banner showing now has risen out of the way, so two never pile up on the same spot.</summary>
         float bannerFreeAt;
-        const float BannerTurn = 2.9f, MaxBannerWait = 4 * BannerTurn;
+        const float BannerTurn = 2.9f;
 
         /// <summary>A banner across the top of the scene, in the banner kit: the icon in a frame, the heading in small caps
         /// between ◆ gems, the name on a small plank and an optional detail line (what a proficiency step gives); rises and
-        /// fades. Several at once (achievement + proficiency + pet) play one after another.</summary>
-        void Announce(Texture2D icon, string name, string heading, string detail, string tone)
-        {
-            float now = Time.unscaledTime;
-            float wait = Mathf.Max(0f, bannerFreeAt - now);
-            if (wait > MaxBannerWait) return; // a flood: the toasts and the achievements list still have them
-            bannerFreeAt = now + wait + BannerTurn;
-            if (wait <= 0f) ShowBanner(icon, name, heading, detail, tone);
-            else UiRoot.After(wait, () => { if (Root.panel != null) ShowBanner(icon, name, heading, detail, tone); });
-        }
-
+        /// fades.</summary>
         void ShowBanner(Texture2D icon, string name, string heading, string detail, string tone)
         {
             var b = Banner.Card("scene-banner", tone);

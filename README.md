@@ -753,7 +753,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Total level and proficiency milestones.
   - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
-    announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
+    announced once, by the plaque (`AchievementFx`) or the welcome-back window. The panel's "Next up" shows the closest ones.
 - **Daily tasks** (`Core/Daily/Dailies.cs`, sidebar → Activity → `DailyPanel`; the entry reads "2 ready" and, in portrait, the More tab carries the count): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
@@ -1201,11 +1201,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses over the shoulder. The fist and the basket are drawn empty: what's picked is in the
     plant's own clips (above).
-  - Pet and achievements (`WorkScene.SyncPet` / `Announce`): once the skill's pet is found it sits left of the player
+  - Pet and proficiency (`WorkScene.SyncPet` / `ShowMilestone`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
-    and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
+    and now and then on its own; hover it for its card. Reaching a proficiency milestone
     shows a banner across the top of the scene (`.scene-banner`, banner kit: framed icon, "◆ HEADING ◆", the name on a
-    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up.
+    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up. When
+    the scene isn't on screen the milestone is a toast instead (`GameScreen.OnProficiencyLevelUp`), never both. Pets and
+    achievements don't: `RareFindFx` (or a toast) and `AchievementFx`'s plaque already announce them.
   - Tool heads show the best tool tier bought (Cartography: the worn spyglass, `SkillBoosts.ToolMaterial`). Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
@@ -1252,7 +1254,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
   seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
-  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, `questing_living`, played behind the quest list by `QuestsPanel.Living`; the page has no still scene), the Reaper's Hall and the Trading Post (`living_hall.py`, `reaperhall_living`, and `living_market.py`, `trading_living_<look>`, on the kit `living_pages.py`; `PageScene` shows them behind their pages at 60%, no still scene, and blurred in the cards given to `PageScene.Frost`) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
+  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_<scene>_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, `questing_living`, played behind the quest list by `QuestsPanel.Living`; the page has no still scene), the Reaper's Hall and the Trading Post (`living_hall.py`, `reaperhall_living`, and `living_market.py`, `trading_living_<look>`, on the kit `living_pages.py`; `PageScene` shows them behind their pages at 60%, no still scene, and blurred in the cards given to `PageScene.Frost`) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
   `SkillPanel.Living.cs` builds them the first time a page shows with the setting on (off, the default, loads none of
   their textures) and plays them on their own layer over the per-node scenes, clears the still while it's on and
@@ -1281,17 +1283,20 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   A tap on the water (not a card) lets out bubbles (`Scenes/TapBubbles`, wired in `SkillPanel.Bubbles`; `Art/Bubbles` from
   `art/underwater.py`), on their own layer between the scene and the node list.
   Sailing's backdrop is built from layers (`Scenes/SailingBackdrop`, inside the backdrop element; `Art/Voyage` from
-  `art/voyage.py`): each voyage's vessel (`vessel_<kind>_<0..3>` furled to full sail, `lights_<kind>`, `wake_<kind>_<n>`)
-  moored at the harbour (`harbour_`, `pier_`) or on that voyage's open sea (`sea_<scenery>_`, the scrolled `crests`),
-  each scene drawn at the four looks (`_night/_dawn/_day/_dusk`) and blended for the hour, with DayNight's sun and moon
-  behind the land, the lighthouse's `beam` swept round its lamp after dark and `gull_<n>` drifting over by day.
-  The pier's lamps are their own sprite (`pier_lamp`, placed on each lamp) so they flicker like the vessel's lights.
-  The clouds are sprites over the sun and moon (`cloud_<n>` with `cloud_rim_<n>`, the storm's `cloud_storm_<n>`), drifting
-  left and wrapping round; `clouds.txt` gives each look's colours and each cloud's place and speed. The cards' blurs
-  (`BackdropBlur/sailing`, `sailing_<scenery>`) are the scenery only, without the vessel, which moves.
-  Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
-  the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
-  `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
+  `art/voyage.py`): the harbour and each voyage's own place (`art/sail_places.py`, drawn unlit; `art/sail_light.py` lights them
+  per pixel over water that mirrors them; `art/living_sailing.py` makes the loops), as a loop per look or, with living light
+  off, its still (`sea_<scene>_<look>`, under the scrolled `crests`), the sky left see-through so the game's sky, drifting
+  clouds (`cloud_<n>`, `cloud_rim_<n>` its lit top, `cloud_storm_<n>`; `clouds.txt`: colours, places, speeds) and DayNight's
+  sun and moon move on behind the land, their `glitter_<f>` path on the water. The dome at The Firmament is solid.
+  Over it: the vessel (`art/sail_vessels.py`; `vessel_<kind>_<look>`, a sheet lit per look, a row per sail state), her
+  reflection (`mirror_`), `wake_<kind>` and lantern glow (`lights_<kind>`), the pier (`pier_<look>`, its `pier_lamp`s
+  flickering, the `cat_<n>`), the lighthouse's `beam` after dark and `gull_<n>` by day. The storm and the dome have their own
+  light (`SailingBackdrop.OwnLight`): no sun or moon, the ship drawn in it, lamps always lit.
+  Each look's light comes from where `DayLight.OrbAt` has the sun or moon then (`LOOKS` in `sail_light.py`).
+  Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour slides out as the sea slides in;
+  another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scene:
+  `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scene>`, scenery only, tinted).
+  Portrait: `SkillPanel.ShowSailingTall` fades in the voyage's upright loop, vessel and all.
   Farming's backdrop is a living farm built from layers the same way (`Scenes/FarmBackdrop`; `Art/Farm` from
   `art/farm_backdrop.py`, `farm.txt` saying where each sits and the clouds' and smoke's colours per look): the sky at
   the four looks blended for the hour, the land tinted, DayNight's sun and moon behind drifting clouds (`cloud_<n>_hi/body/shade`).
