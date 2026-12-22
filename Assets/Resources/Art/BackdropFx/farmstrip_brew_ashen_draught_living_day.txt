@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_ashen_draught_living_day.
+scene 960 72
+loop farmstrip_brew_burners_day 0 0 6 1 1
+loop farmstrip_brew_burners_day_0 0 13 6 24 24
+loop farmstrip_brew_burners_day_1 46 0 6 24 24
+loop farmstrip_brew_burners_day_2 127 13 6 24 24
+loop farmstrip_brew_burners_day_3 193 12 6 24 24
+loop farmstrip_brew_burners_day_4 259 12 6 24 24
+loop farmstrip_brew_burners_day_5 307 0 6 24 24
+loop farmstrip_brew_burners_day_6 391 12 6 24 24
+loop farmstrip_brew_burners_day_7 457 13 6 24 24
+loop farmstrip_brew_burners_day_8 523 12 6 24 24
+loop farmstrip_brew_burners_day_9 570 0 6 24 24
+loop farmstrip_brew_burners_day_10 655 12 6 24 24
+loop farmstrip_brew_burners_day_11 721 12 6 24 24
+loop farmstrip_brew_burners_day_12 774 0 6 24 24
+loop farmstrip_brew_burners_day_13 853 12 6 24 24
+loop farmstrip_brew_burners_day_14 919 13 6 24 24

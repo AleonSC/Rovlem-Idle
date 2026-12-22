@@ -1,0 +1,30 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_glowcap_fury_living_dusk.
+scene 960 72
+loop farmstrip_brew_deepwood_dusk 0 0 6 1 1
+loop farmstrip_brew_deepwood_dusk_0 0 33 6 24 24
+loop farmstrip_brew_deepwood_dusk_1 23 19 6 24 24
+loop farmstrip_brew_deepwood_dusk_2 52 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_3 77 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_4 139 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_5 168 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_6 197 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_7 226 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_8 313 19 6 24 24
+loop farmstrip_brew_deepwood_dusk_9 342 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_10 371 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_11 400 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_12 424 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_13 487 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_14 516 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_15 545 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_16 574 19 6 24 24
+loop farmstrip_brew_deepwood_dusk_17 603 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_18 661 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_19 690 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_20 719 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_21 745 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_22 806 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_23 835 19 6 24 24
+loop farmstrip_brew_deepwood_dusk_24 864 19 6 24 24
+loop farmstrip_brew_deepwood_dusk_25 893 18 6 24 24
+loop farmstrip_brew_deepwood_dusk_26 915 18 6 24 24

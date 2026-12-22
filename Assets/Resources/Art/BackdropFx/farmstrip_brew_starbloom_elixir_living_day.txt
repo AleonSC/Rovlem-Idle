@@ -1,0 +1,6 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_starbloom_elixir_living_day.
+scene 960 72
+loop farmstrip_brew_circle_day 0 0 6 1 1
+loop farmstrip_brew_circle_day_0 0 9 6 24 4
+loop farmstrip_brew_circle_day_1 476 18 6 24 24
+loop farmstrip_brew_circle_day_2 513 9 6 24 4

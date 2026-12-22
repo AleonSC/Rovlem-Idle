@@ -755,14 +755,14 @@ def palace(s, r):
 
 PLACES = dict(farmstead=farmstead, docks=docks, guardhouse=guardhouse, market=market, warehouses=warehouses, estate=estate,
               bank=bank, barracks=barracks, tower=tower, palace=palace)
-OTHERS = {}  # other skills' places drawn with this kit (shrine_strip.py): drawn here, not a theft's
+MORE = {}  # other skills' places drawn with this kit and light (brew_strip.py adds Herblore's, shrine_strip.py Devotion's)
 VEIL = {"tower": (88, 48, 150, 62)}  # over the sky: colour and alpha
 HAZE = {"market": .2, "warehouses": .2, "guardhouse": .2}  # how far the busy ones sink back
 
 
 def draw(place, t):
     s = Scene(t)
-    (PLACES.get(place) or OTHERS[place])(s, random.Random(place))
+    (PLACES.get(place) or MORE[place])(s, random.Random(place))
     for i, (x, y) in enumerate(s.smoke):
         for k in range(3 if i % 3 == 0 else 0):
             p = (t + k / 3 + i * .21) % 1
@@ -836,7 +836,7 @@ def frame(place, look, t):
 MOTES = {"tower": (206, 170, 255), "farmstead": (222, 255, 130), "estate": (222, 255, 130)}  # drifting sparks, fireflies
 
 
-def fx(places, sheet="farmstrip_%s_%s", jobs=JOBS):
+def fx(places, jobs=JOBS, sheet="farmstrip_%s_%s"):
     """Spec name -> its BackdropFx loops, as farm_strip.fx(), for these places (backdrops.py draws one per job).
     sheet: what the pictures are called; jobs: place -> the ids that show it."""
     from .farm_chores import _boxes

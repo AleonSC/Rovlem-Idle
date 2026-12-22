@@ -478,11 +478,11 @@ def morvaine(s, r):
 
 
 PLACES = dict(none=none, solenne=solenne, aurel=aurel, meridane=meridane, varkhul=varkhul, pellwick=pellwick, korrath=korrath, morvaine=morvaine)
-ts.OTHERS.update(PLACES)
+ts.MORE.update(PLACES)
 ts.HAZE.update(none=.12, pellwick=.06, varkhul=.06)
 ts.VEIL.update(varkhul=(96, 34, 26, 90), morvaine=(66, 56, 92, 96))
 
 
 def fx(ids):
     """Spec name -> its BackdropFx loops for these gods' shrines (backdrops.py draws one per job)."""
-    return ts.fx(ids, "farmstrip_shrine_%s_%s", {god: ("shrine_" + god,) for god in ids})
+    return ts.fx(ids, {god: ("shrine_" + god,) for god in ids}, "farmstrip_shrine_%s_%s")
