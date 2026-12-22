@@ -1,0 +1,5 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brush_horses_living_day.
+scene 960 72
+loop farmstrip_brush_horses_day 0 0 12 1 1
+loop farmstrip_brush_horses_day_0 92 28 12 24 4
+loop farmstrip_brush_horses_day_1 605 28 12 24 7

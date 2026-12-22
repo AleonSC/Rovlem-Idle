@@ -291,7 +291,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       are sure amounts (Min == Max): a harvest gives floor(Min × the pen's happiness). `Validate()` checks the stock is
       sold in the skill's shop, the feed has a source, and the tier. Art: `ANIMALS` in `art/husbandry.py` (saved to both
       `Items/<id>` and `Nodes/<id>`; its moves in the pen strip are made from it). A new feed crop needs its mash colour in
-      `MASH` (`art/pen_strip.py`). Barn chores are plain nodes with art from `BARN_CHORES`. A full pen stays under 75%
+      `MASH` (`art/pen_strip.py`). Barn chores are plain nodes with art from `BARN_CHORES`; their work
+      scene needs a place in `PLACES` (`art/barn_strip.py`), and in `art/barn_poses.py` an entry in `NODES`, what the worker holds (`hold`),
+      the job's five stages (`TARGET`) and a `PUFF`. A full pen stays under 75%
       of an item's home rate (the `GatheringSideRates` test checks).
       Every plain animal has a rare variant from `Rare(...)` (`RareOf`/`Rare` link both ways, same pen and feed, twice
       the produce, not sold: `Validate()` checks); its art is an entry in `RARES` in `art/husbandry.py` (a recolour).
