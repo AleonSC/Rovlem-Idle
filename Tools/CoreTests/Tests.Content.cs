@@ -500,6 +500,20 @@ static partial class Tests
         foreach (var metal in new[] { "", "_bronze", "_iron", "_steel", "_duskite", "_starsteel" })
             foreach (var clip in new[] { "player_cast_strip", "player_cast_strip_idle", "worker5_cast_strip" })
                 if (!File.Exists(art + "Anim/" + clip + metal + ".png")) missing.Add("Anim/" + clip + metal);
+        // Herblore's brews (brew_strip.py, brew_poses.py; WorkScene.cs strip mode): the place at every look, and the cauldron and
+        // the brew frame for frame with the brewer.
+        foreach (var clip in new[] { "player_brew_strip", "player_brew_strip_idle", "brew_rack" })
+            if (!File.Exists(art + "Anim/" + clip + ".png")) missing.Add("Anim/" + clip);
+        foreach (var n in content.Skill("herblore").Nodes)
+        {
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt");
+            foreach (var clip in new[] { "work", "rest", "glow", "simmer", "creel", "burst", "find0", "find1", "find2", "find3", "find4" })
+                if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            foreach (var clip in new[] { "work", "glow" })
+                if (File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png"))
+                    Check(PngWidth(art + "Anim/" + n.Id + "_" + clip + ".png") == 26 * 48, n.Id + ": its " + clip + " clip has the brewer's 26 frames");
+        }
         // Devotion's backdrop follows the patron (Devotion.BackdropId, SkillPanel): every god has their dressing of the temple.
         foreach (var g in content.GodList)
         {

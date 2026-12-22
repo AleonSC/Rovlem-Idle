@@ -1,0 +1,25 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_ashen_draught_living_night.
+scene 960 72
+loop farmstrip_brew_burners_night 0 0 6 1 1
+loop farmstrip_brew_burners_night_0 0 13 6 24 24
+loop farmstrip_brew_burners_night_1 28 0 6 24 24
+loop farmstrip_brew_burners_night_2 127 13 6 24 24
+loop farmstrip_brew_burners_night_3 160 12 6 24 24
+loop farmstrip_brew_burners_night_4 193 12 6 24 24
+loop farmstrip_brew_burners_night_5 226 13 6 24 24
+loop farmstrip_brew_burners_night_6 259 12 6 24 24
+loop farmstrip_brew_burners_night_7 292 0 6 24 24
+loop farmstrip_brew_burners_night_8 391 12 6 24 24
+loop farmstrip_brew_burners_night_9 424 12 6 24 24
+loop farmstrip_brew_burners_night_10 457 13 6 24 24
+loop farmstrip_brew_burners_night_11 490 12 6 24 24
+loop farmstrip_brew_burners_night_12 523 12 6 24 24
+loop farmstrip_brew_burners_night_13 556 0 6 24 24
+loop farmstrip_brew_burners_night_14 655 12 6 24 24
+loop farmstrip_brew_burners_night_15 688 13 6 24 24
+loop farmstrip_brew_burners_night_16 721 12 6 24 24
+loop farmstrip_brew_burners_night_17 754 0 6 24 24
+loop farmstrip_brew_burners_night_18 853 12 6 24 24
+loop farmstrip_brew_burners_night_19 886 12 6 24 24
+loop farmstrip_brew_burners_night_20 919 13 6 24 24
+loop farmstrip_brew_burners_night_21 952 12 6 24 24

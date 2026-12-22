@@ -755,13 +755,14 @@ def palace(s, r):
 
 PLACES = dict(farmstead=farmstead, docks=docks, guardhouse=guardhouse, market=market, warehouses=warehouses, estate=estate,
               bank=bank, barracks=barracks, tower=tower, palace=palace)
+MORE = {}  # other skills' places drawn with this kit and light (brew_strip.py adds Herblore's)
 VEIL = {"tower": (88, 48, 150, 62)}  # over the sky: colour and alpha
 HAZE = {"market": .2, "warehouses": .2, "guardhouse": .2}  # how far the busy ones sink back
 
 
 def draw(place, t):
     s = Scene(t)
-    PLACES[place](s, random.Random(place))
+    (PLACES.get(place) or MORE[place])(s, random.Random(place))
     for i, (x, y) in enumerate(s.smoke):
         for k in range(3 if i % 3 == 0 else 0):
             p = (t + k / 3 + i * .21) % 1
@@ -835,7 +836,7 @@ def frame(place, look, t):
 MOTES = {"tower": (206, 170, 255), "farmstead": (222, 255, 130), "estate": (222, 255, 130)}  # drifting sparks, fireflies
 
 
-def fx(places):
+def fx(places, jobs=JOBS):
     """Spec name -> its BackdropFx loops, as farm_strip.fx(), for these places (backdrops.py draws one per job)."""
     from .farm_chores import _boxes
     out = {}
@@ -852,6 +853,6 @@ def fx(places):
             loops.insert(0, (name, 0, 0, FPS, [pic(still)]))
             if place in MOTES and (place == "tower" or look in ("night", "dusk")):
                 loops += [(name + "_motes", x, 10, FPS, motes(place, look, MOTES[place])) for x in range(0, W, MOTE_W)]
-            for job in JOBS[place]:
+            for job in jobs[place]:
                 out["farmstrip_%s_living_%s" % (job, look)] = {"scene_w": W, "scene_h": H, "loops": loops}
     return out
