@@ -37,6 +37,8 @@ namespace Lemrov.Unity.UI
         float safeWidth;
         static float insetL, insetR, insetT, insetB;
         static bool portraitNow;
+        /// <summary>The layout is upright now (the ".portrait" USS).</summary>
+        public static bool Portrait { get { return portraitNow; } }
 
         /// <summary>
         /// Makes a full-size backdrop layer (absolute, left/top/right/bottom 0) reach past the app's safe-area insets to

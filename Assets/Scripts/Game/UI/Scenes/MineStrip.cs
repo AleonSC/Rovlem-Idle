@@ -20,7 +20,12 @@ namespace Lemrov.Unity.UI
         /// <summary>Lantern light on the crew and their rocks.</summary>
         public static readonly Color Tint = new Color(246 / 255f, 228 / 255f, 210 / 255f, 1f);
 
-        readonly VisualElement host, still, glow;
+        /// <summary>At least this many rows show, from the floor up (the title screen's view is taller than the wall; its roof is
+        /// "minestrip"'s own "roof" line).</summary>
+        public int Rows;
+        /// <summary>px to a scene px, as last drawn (0 before the first <see cref="Tick"/>).</summary>
+        public float Scale { get; private set; }
+        readonly VisualElement outer, host, still, glow;
         readonly VisualElement[] lamps;
         readonly BackdropFx moving;
         readonly Dictionary<string, KeyValuePair<VisualElement, BackdropFx>> glints = new Dictionary<string, KeyValuePair<VisualElement, BackdropFx>>();
@@ -30,21 +35,26 @@ namespace Lemrov.Unity.UI
         float time;
 
         /// <summary>Null when the strip's art is missing.</summary>
-        public static MineStrip For(VisualElement host)
+        public static MineStrip For(VisualElement host, int rows = SceneH)
         {
-            return Art.Load("MineStrip", "lamp") != null ? new MineStrip(host) : null;
+            return Art.Load("MineStrip", "lamp") != null ? new MineStrip(host, rows) : null;
         }
 
         /// <summary>Whether a rock has its wall drawn.</summary>
         public static bool Has(string rockId) { return Art.Load("MineStrip", rockId) != null; }
 
-        MineStrip(VisualElement host)
+        MineStrip(VisualElement outer, int rows)
         {
-            this.host = host;
+            // Along the bottom of what's shown, 72 rows high: everything in it fits itself to that.
+            host = Ui.Div("living-look");
+            host.pickingMode = PickingMode.Ignore;
+            outer.Add(host);
+            this.outer = outer;
+            Rows = rows;
             still = Add("backdrop-fx");
             glow = Add("backdrop-fx");
             var under = Add("living-look");
-            moving = BackdropFx.For(Add("living-look"), "minestrip");
+            moving = BackdropFx.For(Add("living-look"), "minestrip", rows > SceneH);
             lamps = new VisualElement[moving != null ? moving.Lamps.Count : 0];
             for (int i = 0; i < lamps.Length; i++)
             {
@@ -86,7 +96,14 @@ namespace Lemrov.Unity.UI
         public void Tick(float dt)
         {
             float s, ox, oy;
-            if (!SceneKit.Fit(host, SceneW, SceneH, out s, out ox, out oy)) return;
+            if (!SceneKit.Fit(outer, SceneW, Rows, out s, out ox, out oy)) return;
+            Scale = s;
+            if (Rows > SceneH)
+            {
+                SceneKit.Size(host, outer.resolvedStyle.width, SceneH * s);
+                SceneKit.Move(host, 0f, outer.resolvedStyle.height - SceneH * s);
+                oy = 0f;
+            }
             time += Mathf.Min(dt, 0.25f);
             Place(still, ox, oy, SceneW * s, SceneH * s);
             Place(glow, ox, oy, SceneW * s, SceneH * s);
