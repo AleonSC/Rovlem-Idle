@@ -75,6 +75,7 @@ namespace Lemrov.Unity.UI
             var relics = Ui.Div("hall-stack");
             relicCol = Column(relics, "Relics", "one of each, for good");
             cols.Add(relics);
+            Ui.MarkEnds(cols);
             var scroll = new Carousel("panel-scroll", "hall-scroll");
             scroll.Add(cols);
             body.Add(scroll);

@@ -830,6 +830,19 @@ static partial class Tests
         return sb.ToString();
     }
 
+    /// <summary>Unity warns about a pseudo-class it doesn't know and ignores it (so the rule isn't limited to that child).</summary>
+    static void UssPseudoClasses()
+    {
+        var known = new HashSet<string> { "hover", "active", "inactive", "focus", "disabled", "enabled", "checked", "root" };
+        foreach (var f in Directory.GetFiles("Assets/Resources/UI", "*.uss", SearchOption.AllDirectories))
+        {
+            var uss = System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(f), @"/\*.*?\*/", "", System.Text.RegularExpressions.RegexOptions.Singleline);
+            foreach (System.Text.RegularExpressions.Match selector in System.Text.RegularExpressions.Regex.Matches(uss, @"[^{};]+(?=\{)"))
+                foreach (System.Text.RegularExpressions.Match p in System.Text.RegularExpressions.Regex.Matches(selector.Value, @":([\w-]+)"))
+                    Check(known.Contains(p.Groups[1].Value), Path.GetFileName(f) + ": USS has no :" + p.Groups[1].Value + " (first/last child: Ui.MarkEnds)");
+        }
+    }
+
     static void UssColours()
     {
         // Every cosmetic and item category has its rules; skill colours come from content (SkillDef.Color).

@@ -119,6 +119,7 @@ namespace Lemrov.Unity.UI
             sellEach = SellStat(stats, "EACH");
             sellAllWorth = SellStat(stats, "ALL WORTH");
             sellAllWorth.AddToClassList("gold-text");
+            Ui.MarkEnds(stats);
             sellCardBody.Add(stats);
 
             sellCardBody.Add(Banner.Section("Amount", null, "sell-amount-title"));
@@ -161,6 +162,7 @@ namespace Lemrov.Unity.UI
             QuickPick(quick, "Half", h => h / 2);
             QuickPick(quick, "Keep 1", h => h - 1);
             QuickPick(quick, "All", h => h);
+            Ui.MarkEnds(quick);
             sellCardBody.Add(quick);
 
             sellCardBody.Add(Ui.Div("sell-card-spacer")); // pushes the Sell button to the card's bottom
