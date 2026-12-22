@@ -257,11 +257,12 @@ the rest) stay landscape-only.
   Bronze Nails), Hang a new door (9, 12 Planks + 6 Bronze Nails); each shows on the shack when done, and the action
   stops after it. Planks can be sawn meanwhile; furniture recipes and furnishing wait for all four, then the shack
   is the Hall. Saves that already had Construction XP or furniture placed keep their house (claimed and repaired).
-  With Settings → Graphics → Living light on, the backdrop is a building site that grows with your level, lit
-  by a low evening sun: ruins at 1, cleared with the foundation laid at 10, the timber frame at 20, walls at 35, the
-  roof timbers at 50, a finished cottage at 65, a new wing, fence and well at 80 and a manor with a flagged tower at 99.
-  Builders hammer and carry planks and the hoist swings while it's going up; then the chimney smokes, the flag waves
-  and the windows glow. Clouds and their shadows drift over it all.
+  With Settings → Graphics → Living light on, the backdrop is a building site that grows with your level, in a valley with
+  a lake, snowy peaks, a village and a windmill: an ivied ruin at 1, the footings at 10, the timber frame at 20, walls going in at
+  35, the roof at 50, the finished house and its garden at 65, a workshop wing, fence and well at 80 and a manor with a flagged
+  tower at 99. The time of day moves on with it, from a misty dawn over the ruin to a starry dusk at the manor, whatever the
+  game's hour. It shows as bright as Woodcutting's places (45%). Builders hammer and saw and a treadwheel crane lifts beams,
+  stone, then tiles while it's going up; then the chimney smokes, hens peck, a cat sleeps, the windows glow and the flag waves.
   The scene above the list is one builder's yard in the open air at the time of day (a brick kiln, sawyers, a lumber rack, a tent
   and fire, Mortar the Badger digging), with your own house going up behind you at those same eight levels. Planks are sawn off a log,
   bricks moulded, glass rolled out as it cools, furniture and repairs framed and boarded, hearths laid course by course, paintings,
