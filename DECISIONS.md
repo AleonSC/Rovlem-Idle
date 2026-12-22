@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Daily tasks are notices on the guild board (mockups/daily-notices)
+- Decision: with living light backdrops on, each task is a parchment pinned inside the notice board (three side by side, stacked in portrait), with the pay shown until it is ready, a gold ribbon to claim and a DONE stamp after; the bonus is a wooden plank with a wax seal per task claimed. Portrait loses its painted notices and the title's icon. Backdrops off, the page stays as it was.
+- Why: the owner said the page "doesnt sit well with the background in either orientation", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Farming's plot strip redrawn (mockups/farm-strip)
 - Decision: build the mockup: a living light farm at the plots' own pixel size, five fixed plot spots (unopened ones staked out with their level), a plate under each plot instead of the floating "+", and workers behind the plots on phones. The sun, moon and clouds move on the day/night cycle (the Sailing decision below), not fixed as in the mockup.
 - Why: the owner asked for "a better look" for the bar that "looks good with all 5", then approved the mockup ("Build it in game").

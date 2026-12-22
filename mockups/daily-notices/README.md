@@ -1,4 +1,4 @@
-# Daily tasks as notices on the board (mockup, waiting for the owner)
+# Daily tasks as notices on the board (mockup, approved and built 2026-12-22)
 
 The page's dark theme-coloured strips clashed with the guild hall and ran over its board. Here the tasks are the notices.
 

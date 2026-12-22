@@ -204,7 +204,7 @@ namespace UnityEngine.UIElements
     }
     public class IStyle
     {
-        public StyleLength flexBasis, width, height, left, top, right, bottom, marginLeft, marginBottom, paddingBottom, letterSpacing, minHeight;
+        public StyleLength flexBasis, width, height, left, top, right, bottom, marginLeft, marginTop, marginBottom, paddingBottom, letterSpacing, minHeight;
         public StyleColor backgroundColor, color, borderTopColor, borderBottomColor, borderLeftColor, borderRightColor, unityBackgroundImageTintColor;
         public StyleFloat opacity, flexGrow, flexShrink;
         public StyleTranslate translate;
