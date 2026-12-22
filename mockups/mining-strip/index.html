@@ -1,0 +1,88 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Mining strip mockup</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#efe3cc;background:#12100e}
+.sheet{width:1310px;padding:20px 24px 24px;background:#12100e}
+.sheet.phone{width:1262px}
+h3{font-size:12px;letter-spacing:2.5px;color:#d9ad55;margin:16px 0 7px}h3:first-child{margin-top:0}
+.phones{display:flex;gap:28px;margin-bottom:20px}
+.card{position:relative;border:1px solid #d9ad55;padding:5px;background:#1c1815}
+.card::before{content:'';position:absolute;inset:3px;border:1px solid #5a4b3c}
+.scene{position:relative;height:144px;overflow:hidden}
+.scene canvas{position:absolute;left:0;top:0;image-rendering:pixelated}
+/* the plate under each spot */
+.plate{position:absolute;top:120px;height:20px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;
+ min-width:92px;padding:0 8px;background:rgba(13,11,9,.88);border:1px solid #8a6a2c;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden}
+.plate i{position:absolute;left:0;top:0;bottom:0;background:rgba(217,173,85,.42)}
+.plate b{position:relative;font-weight:600}
+.plate img{position:relative;width:16px;height:16px;margin-right:4px;image-rendering:pixelated}
+.plate.you{border-color:#f3cd75}
+.plate.hire{border-color:#79a85a;background:rgba(34,42,28,.94);color:#92c46e}.plate.hire b{font-weight:800;letter-spacing:1.2px}
+.plate.locked{border-color:#5a4b3c;color:#a8977e}
+.narrow .plate{min-width:68px;padding:0 3px;font-size:10.5px}.narrow .plate img{margin-right:2px}
+.bar{position:absolute;background:#1b1510;border:1px solid #000}.bar i{display:block;height:100%;background:#d9ad55;border-top:1px solid #f3cd75}
+.pop{position:absolute;display:flex;align-items:center;font-size:18px;font-weight:700;color:#f3cd75;text-shadow:0 2px 2px #000;transform:translateX(-50%)}
+.pop img{width:28px;height:28px;margin-right:4px;image-rendering:pixelated}
+</style></head><body><script>
+const ART='../../Assets/Resources/Art/',cache={},T=36,TOTAL=108; // a swing is 36 frames; three to the loop
+const ITEM={copper:'ore_copper',gold:'ore_gold',coal:'coal',ruby:'ruby',aurorite:'ore_aurorite',rift_vein:'ore_astralite'};
+const SECS={copper:2.9,gold:5.8,coal:2.9,ruby:5.8,aurorite:10.1,rift_vein:10.8};
+const WHO=['player','worker2','worker3','worker4','worker5'],PH=[0,22,9,29,15],LV=['','Lv 60','Lv 70','Lv 80','Lv 90'];
+function img(p){return cache[p]||(cache[p]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{console.error('missing '+p);no(p)};i.src=p}))}
+const el=(p,c,h)=>{const e=document.createElement('div');e.className=c;if(h)e.innerHTML=h;p.appendChild(e);return e};
+async function sprite(g,name,f,x,y,k=1,tint){
+ const i=await img(ART+'Anim/'+name+'.png'),c=document.createElement('canvas');c.width=c.height=48;const q=c.getContext('2d');q.drawImage(i,f*48,0,48,48,0,0,48,48);
+ if(tint){q.globalCompositeOperation='multiply';q.fillStyle=tint;q.fillRect(0,0,48,48);q.globalCompositeOperation='destination-in';q.drawImage(i,f*48,0,48,48,0,0,48,48)}
+ g.drawImage(c,Math.round(x),Math.round(y),48*k,48*k)}
+// WorkScene.Pose: ready, two raises, high, swing, impact, recover
+const pose=(since,p)=>since<2?5:since<4?6:p<.2?0:p<.4?1:p<.6?2:p<.88?3:4;
+function rock(id,fr,ph,crumble){ // the rock's clip after the last blow
+ const at=((fr+ph)%TOTAL+TOTAL)%TOTAL,since=at%T,swing=at/T|0;
+ if(crumble&&swing==0){if(since<9)return[id+'_deplete',since/1.5|0];if(since<16)return[id+'_empty',0];if(since<22)return[id+'_respawn',(since-16)/1.5|0]}
+ return since<6?[id+'_hit',since/1.5|0]:[id+'_idle',(fr/4|0)%4]}
+async function scene(o,fr=0){
+ const w=o.w,n=o.n||1,ore=o.ore||'copper',id='rock_'+ore,metal=o.metal?'_'+o.metal:'',narrow=w<700,TINT='#f6e4d2';
+ const s=document.createElement('div');s.className='scene'+(narrow?' narrow':'');s.style.width=w+'px';
+ const c=document.createElement('canvas');s.appendChild(c);const g=c.getContext('2d');
+ const st=i=>{const at=((fr+PH[i])%T+T)%T;return[at,at/T]};
+ const popup=(i,x,y)=>{const[a]=st(i);if(a<12){const e=el(s,'pop',`<img src="${ART}Items/${ITEM[ore]}.png">+1`);e.style.left=x+'px';e.style.top=(y-a*3)+'px';e.style.opacity=a>7?(12-a)/5:1}};
+ if(o.old){ // today's strip, as WorkScene.PlaceLanes lays it out
+  c.width=w;c.height=144;g.imageSmoothingEnabled=false;const bg=await img(ART+'Anim/bg_'+id+'.png');
+  for(let x=0;x<w;x+=384)g.drawImage(bg,x,0,384,144);
+  const pad=narrow?4:12,sw=w-pad*2,W=i=>70*(i?2:3);let tot=0;for(let i=0;i<n;i++)tot+=W(i);
+  const spare=sw-tot,fits=spare>=0||n==1,gap=fits?spare/(n+1):spare/(n-1);let x=pad+(fits?gap:0);
+  for(let i=0;i<n;i++){const k=i?2:3,y=144-48*k-(i?20:8),[a,p]=st(i),r=rock(id,fr,PH[i],i==1);
+   await sprite(g,r[0],r[1],x+22*k,y,k);await sprite(g,WHO[i]+'_mine'+metal,pose(a,p),x,y,k);
+   const b=el(s,'bar',`<i style="width:${p*100}%"></i>`);b.style.cssText=`left:${x+(i?5:8)}px;top:${144-(i?21:9)}px;width:${i?46:68}px;height:${i?6:8}px`;
+   popup(i,x+46*k,i?30:20);x+=W(i)+gap}
+  return s}
+ c.width=w/2;c.height=72;c.style.width=w+'px';c.style.height='144px';g.imageSmoothingEnabled=false;
+ g.drawImage(await img('bg_'+ore+'.png'),(640-w/2)/2|0,(fr%24)*72,w/2,72,0,0,w/2,72);
+ // the ore cart rolls past behind the crew (two, half a loop's run apart, so the loop has no seam)
+ const cart=await img(ART+'BackdropFx/minecart.png');
+ for(let j=0;j<2;j++)g.drawImage(cart,((fr/4|0)%2)*26,0,26,26,Math.round(((fr/TOTAL+j)*360+(o.cart||0))%720-40),31,26,26);
+ const step=w/5,cx=i=>step*(i+.5),// phones: the lanes overlap evenly from edge to edge (all of you in view), every other miner a step back
+  order=narrow?[4,3,2,1,0].filter(i=>i>=n).concat([1,3,0,2,4].filter(i=>i<n)):[0,1,2,3,4],L=i=>narrow?Math.round(-2+i*(w/2-60)/4):Math.round((cx(i)-70)/2),Y=i=>narrow&&i<n?(i%2?8:14):13;
+ for(const i of order){
+  if(i>=n){const b=await img(narrow?'spot_locked_phone.png':'spot_locked.png');g.drawImage(b,Math.round((cx(i)-b.width)/2),Y(i)-1);continue}
+  const[a,p]=st(i),r=rock(id,fr,PH[i],i==1||i==3),x=L(i);
+  await sprite(g,r[0],r[1],x+22,Y(i),1,TINT);await sprite(g,WHO[i]+'_mine'+metal,pose(a,p),x,Y(i),1,TINT)}
+ for(let i=0;i<5;i++){const[a,p]=st(i),left=((1-p)*SECS[ore]).toFixed(1)+'s';
+  const kind=i>=n?(i==n&&o.hire?'hire':'locked'):i?'':'you';
+  el(s,'plate '+kind,i<n?`<i style="width:${p*100}%"></i><img src="${ART}Items/${ITEM[ore]}.png"><b>${left}</b>`:kind=='hire'?`<img src="${ART}Ui/icon_plus.png"><b>HIRE</b>`:`<img src="${ART}Ui/lock.png"><b>${LV[i]}</b>`).style.left=cx(i)+'px';
+  if(i<n)popup(i,L(i)*2+88,narrow?26:34)}
+ return s}
+async function add(host,o,title,fr){if(title){const h=document.createElement('h3');h.textContent=title;host.appendChild(h)}
+ const c=el(host,'card');c.style.width=(o.w+12)+'px';c.appendChild(await scene(o,fr));return c}
+const W=1250,sheets={
+ '1-before-after':async h=>{await add(h,{w:W,metal:'bronze',old:1},'TODAY · JUST YOU',11);await add(h,{w:W,metal:'bronze'},'NEW · JUST YOU (the other four spots are boarded off, with the level that opens each hire)',11);
+  await add(h,{w:W,n:5,metal:'steel',old:1},'TODAY · FULL CREW',11);await add(h,{w:W,n:5,metal:'steel'},'NEW · FULL CREW',11)},
+ '2-ores':async h=>{await add(h,{w:W,n:2,ore:'gold',metal:'steel',hire:1},'GOLD · 1 WORKER, THE NEXT READY TO HIRE',20);await add(h,{w:W,n:3,ore:'coal',metal:'iron'},'COAL · 2 WORKERS',31);
+  await add(h,{w:W,n:4,ore:'ruby',metal:'duskite',cart:200},'RUBY · 3 WORKERS',5);await add(h,{w:W,n:5,ore:'aurorite',metal:'starsteel'},'AURORITE · FULL CREW (glows)',16);await add(h,{w:W,n:5,ore:'rift_vein',metal:'starsteel',cart:90},'RIFT VEIN · FULL CREW (glows)',26)},
+ '3-phone':async h=>{h.classList.add('phone');for(const [t,row] of [['TODAY',[[1,'copper','bronze',1],[3,'coal','iron',1],[5,'aurorite','starsteel',1]]],['NEW',[[1,'copper','bronze'],[3,'coal','iron'],[5,'aurorite','starsteel']]]]){
+  const t3=document.createElement('h3');t3.textContent=t;h.appendChild(t3);const r=el(h,'phones');for(const [n,ore,metal,old] of row)await add(r,{w:374,n,ore,metal,old},'',11)}},
+};
+window.sheet=async n=>{document.body.innerHTML='';const h=el(document.body,'sheet');await sheets[n](h);await document.fonts.ready;await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})))};
+window.anim=async(fr,ore='copper')=>{const h=document.createElement('div');h.style.cssText='width:1262px';await add(h,{w:W,n:5,ore,metal:'steel'},'',fr);await Promise.all([...h.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));document.body.replaceChildren(h)};
+if(!location.hash)(async()=>{let f=0;for(;;){await anim(f%TOTAL);f++;await new Promise(r=>setTimeout(r,70))}})(); // open the file: the loop plays
+</script></body></html>
