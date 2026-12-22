@@ -221,10 +221,13 @@ the rest) stay landscape-only.
   moth circles the lantern after dark; the cat still wanders about.
 - **Fletching**: strings bows, makes 8 tiers of arrows. With Settings → Effects → Living light backdrops on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
-  finishes staves. Its scene is a scriptorium where magic happens at the desk: rune rings turn round the tablet, light
-  rises off it and sparks spiral up in the glyph's colour, with a flash when it's done. Behind the list is a mystical
-  library: bookshelves floor to ceiling, tall windows, books flying across. In both, only the windows follow the time of
-  day: their sky, the sun or moon arcing across them, and the light rays they cast, which swing with it.
+  finishes staves. Its scene, in the farm scenes' style, is one tower library for every recipe that follows the
+  time of day: a star gate with a galaxy turning in it, a rune circle glowing in the floor, floating candles and crystals,
+  writing flowing through the air, books that reshelve themselves and an owl. You conduct with open hands: the piece hangs
+  over an altar in a magic circle of its own colour, the glyphs it uses circling it, and a quill writes on it by itself.
+  Done, a pillar of light takes it into a case that five fill. Behind the list is a mystical library: bookshelves floor
+  to ceiling, tall windows, books flying across. There only the windows follow the time of day: their sky, the sun or moon
+  arcing across them, and the light rays they cast, which swing with it.
   With Settings → Effects → Living light backdrops on, the library is lit by its own lights through the day: the
   window shafts lean with the sun or moon and dust drifts down them, books flap across the room, an open grimoire floats
   over the rug turning its pages with letters of light rising off it, the rug's rune ring turns, floating candles bob
