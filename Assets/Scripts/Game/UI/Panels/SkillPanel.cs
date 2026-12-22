@@ -986,7 +986,7 @@ namespace Lemrov.Unity.UI
         bool StepFade(float dt)
         {
             if (sceneFade >= 1f) return false;
-            sceneFade = Math.Min(1f, sceneFade + Math.Min(dt, 0.1f) / SceneFadeSeconds);
+            sceneFade = opening > 0 ? 1f : Math.Min(1f, sceneFade + Math.Min(dt, 0.1f) / SceneFadeSeconds);
             float k = sceneFade * sceneFade * (3f - 2f * sceneFade); // smoothstep
             SetSceneOpacity(sceneOn, BackdropOpacity * k);
             SetSceneOpacity(1 - sceneOn, BackdropOpacity * (1f - k));
@@ -1286,6 +1286,7 @@ namespace Lemrov.Unity.UI
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             if (overtime != null) { try { overtime.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
+            if (opening > 0) opening--;
             if (rankBtn != null)
             {
                 rankBtn.EnableInClassList("ready", ranks.Ready);
@@ -1423,9 +1424,14 @@ namespace Lemrov.Unity.UI
             else if (Open != null) Open(maker.SkillId);
         }
 
+        /// <summary>Refreshes left of the page opening (GameScreen.SwapPage: both unseen): its scenes go straight to what
+        /// you're doing now instead of cross-fading from what they last showed.</summary>
+        int opening;
+
         public override void OnShow()
         {
             base.OnShow();
+            opening = 2;
             if (focusNodeId != null) UiRoot.After(0.05f, FocusPending); // after layout, so the scroll lands
         }
 

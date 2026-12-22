@@ -895,6 +895,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - `SlotButton`: a skill's slot (the censer, the compost bin) as a square icon top right of its scene that opens the
     slot's window; grey when empty, gold while filled (bar and count), a gold pulse and "!" while empty and you hold
     something for it. A new skill slot uses it, not a strip in the list.
+  - Page switches (`GameScreen.SwapPage`): the old page stays on screen while the new one loads its art and is laid out
+    over it, unseen, then takes its place a frame later. So a page's `Refresh` runs once before its first layout pass:
+    anything placed from an element's size must cope with having none yet, and may be placed on the next `Refresh`.
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
 - Palette: modern medieval fantasy. Dark stone panels, parchment text, gold accents. The palette lives

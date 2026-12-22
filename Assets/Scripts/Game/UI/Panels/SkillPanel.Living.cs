@@ -157,7 +157,7 @@ namespace Lemrov.Unity.UI
             if (!shown) return;
             float dt = UnityEngine.Time.unscaledDeltaTime;
             float target = sceneNode == null ? 1f : 0f;
-            float step = Math.Min(dt, 0.1f) / SceneFadeSeconds;
+            float step = opening > 0 ? 1f : Math.Min(dt, 0.1f) / SceneFadeSeconds;
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
             float a = (farm != null ? FarmOpacity : BackdropOpacity) * k;
