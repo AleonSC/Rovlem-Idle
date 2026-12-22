@@ -133,8 +133,8 @@ static partial class Tests
         Check(full == "12,345,678", "full numbers: " + full);
     }
 
-    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED): one clip per worker, no tool tiers.</summary>
-    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass" };
+    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Inscription's open hands, art/scribe_altar.py): one clip per worker, no tool tiers.</summary>
+    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "scribe_glyph", "scribe_staff", "scribe_sheet" };
 
     /// <summary>A PNG's width, from its header.</summary>
     static int PngWidth(string path)
@@ -388,6 +388,21 @@ static partial class Tests
             foreach (var need in new[] { "player_" + verb, "player_" + verb + "_idle" })
                 if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
             if (File.Exists(smith)) Check(PngWidth(smith) == 64 * 5 * 12, verb + ": a 12-frame loop of the hands per part (WorkScene.CraftWorker)");
+        }
+        // Inscription's strip (scribe_strip.py, scribe_altar.py; WorkScene.cs): one library at every look, and each recipe's piece
+        // over the altar in 5 parts of the hands' 12 frames, the spell with it, its flight and its case.
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            if (!File.Exists(art + "BackdropFx/farmstrip_library_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_library_living_" + look + ".txt");
+        foreach (var n in content.Skill("inscription").Nodes)
+        {
+            Check(n.SceneVerb != null && n.SceneVerb.StartsWith("scribe_"), n.Id + ": worked over the library's altar (ContentDb.ScribeVerb)");
+            Check((n.SceneVerb == "scribe_staff") == (n.Group == "Staves") && (n.SceneVerb == "scribe_sheet") == (n.Outputs[0].ItemId == "parchment"), n.Id + ": the right kind of writing: " + n.SceneVerb);
+            foreach (var need in new[] { n.Id + "_work", n.Id + "_spell", n.Id + "_find", n.Id + "_creel" })
+                if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
+            foreach (var clip in new[] { n.Id + "_work", n.Id + "_spell" })
+                if (File.Exists(art + "Anim/" + clip + ".png")) Check(PngWidth(art + "Anim/" + clip + ".png") == 48 * 60, clip + ": 5 parts of 12 frames (WorkScene.CraftPart)");
+            string scribe = art + "Anim/player_" + n.SceneVerb + ".png";
+            if (File.Exists(scribe)) Check(PngWidth(scribe) == 48 * 12, n.SceneVerb + ": the hands loop over 12 frames (WorkScene.CraftSteps)");
         }
         // Husbandry's pen strip (pen_strip.py; PenScene.cs): each pen's place at every look, every animal's moves (24 frames,
         // and the mud on them), a trough of each feed (5 fills) and the bits round them.

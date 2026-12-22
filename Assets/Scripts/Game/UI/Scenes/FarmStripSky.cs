@@ -30,6 +30,10 @@ namespace Lemrov.Unity.UI
         public const string Forge = "farmstrip_smithy";
         static readonly Color[] ForgeTints = { Rgb(214, 198, 200), Rgb(244, 224, 216), Color.white, Rgb(240, 208, 192) };
 
+        /// <summary>Inscription's library, whatever is written in it (scribe_strip.py LOOKS).</summary>
+        public const string Library = "farmstrip_library";
+        static readonly Color[] LibraryTints = { Rgb(208, 200, 222), Rgb(246, 228, 226), Color.white, Rgb(238, 208, 198) };
+
         readonly VisualElement host;
         readonly VisualElement[] sky = new VisualElement[2], stars = new VisualElement[2], light = new VisualElement[2], shade = new VisualElement[2];
         readonly VisualElement sun, sunHalo, moon, moonHalo;
@@ -130,7 +134,7 @@ namespace Lemrov.Unity.UI
                 Place(stars[i], ox, oy, SceneW * s, SceneH * s);
             }
             SceneKit.Opacity(sky[1], a == b ? 0f : t); // the next look fades in over this one
-            var tints = landId == Workshop ? IndoorTints : landId == Forge ? ForgeTints : Tints;
+            var tints = landId == Workshop ? IndoorTints : landId == Forge ? ForgeTints : landId == Library ? LibraryTints : Tints;
             Tint = Color.Lerp(tints[a], tints[b], t);
 
             // The arcs span what the strip shows, so a phone sees them too.

@@ -16,6 +16,11 @@ Entry format:
 - Decision: build the mockup: one forge for every recipe, a furnace and pallet for bars, an anvil and crate for gear. Still no hearth, tool rack or weapon wall behind the smiths (2026-12-18).
 - Why: the owner asked for Smithing's animation bar "to match the recent upgrades", with "only one" location, then approved the mockup ("Build it in game").
 
+## 2026-12-22: Inscription's scene is one magical library (mockups/inscription-strip)
+- Decision: build the second mockup: one tower library for every recipe, magic over desk work (open hands conduct, the work hangs over an altar, the quill writes by itself).
+- Why: the owner: "it only needs to be in one place, not many settings", then of the first version "i want inscription to be more magical", then approved the second ("Build it in game").
+- Rejected: the first version (a scribe writing at a desk with a quill in hand).
+
 ## 2026-12-22: Arcana's spells are living strips (mockups/arcana-strip)
 - Decision: build the mockup: a living place per well and a laboratory the six alchemy recipes share, the glyph over the hand, and a job that five casts finish. Workers have the floating hands, as the barn chores' do.
 - Why: the owner asked for "a rework for the arcana animation bar art to match the recent upgrades", then approved the mockup ("Build it in game").
