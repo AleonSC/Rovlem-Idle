@@ -434,6 +434,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
+The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, button style and cursor sold for coins;
+Appearance only equips them) and Sell items. One search box at the top right filters all four by name.
 
 ## Buying by the amount
 Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
