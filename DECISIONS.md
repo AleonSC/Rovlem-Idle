@@ -16,6 +16,10 @@ Entry format:
 - Decision: Foraging's animation bar takes the same look: a living place per plant, a plant stripped bare over five picks that grows back, each pick tossed into the basket (which fills with the real item) and weeds thrown away past it. No plate under the player. Drawn as close up as the other scenes (you at 3x, workers at 2x), per the zoom entry below.
 - Why: the owner asked for "a living plot strip for foraging", then approved the mockup ("Build it in game"), knowing that five workers on a phone hide most of each other's plants.
 
+## 2026-12-22: The title screen shows the new skill scenes
+- Decision: the title screen plays the same scenes as the skill pages for Woodcutting, Fishing, Mining and farming chores, instead of the older small clips that were kept for it.
+- Why: the owner noticed "the main menu still uses the old action animations for skills with updated looks".
+
 ## 2026-12-22: Faster art check
 - Decision: CI skips the art check when it already passed on the same art and generator, and the generator draws on every core when it does run.
 - Why: not given ("Build faster check", from the art efficiency audit). It took 4-8 minutes on every push, art changed or not.
@@ -48,6 +52,10 @@ Entry format:
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).
 - Rejected: the side-view preview and the character column beside the cosmetics.
+
+## 2026-12-22: Daily tasks' guild hall sits like a skill backdrop
+- Decision: the guild hall stops short of the page's sides and fades at the top and bottom, as the skill backdrops do. It stays at full strength (theirs are dimmed).
+- Why: the owner asked for it to "share the properties of skill backgrounds where the sides dont touch the edges and the top and bottom are faded".
 
 ## 2026-12-22: No "YOU" bar under the player in the strips
 - Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
