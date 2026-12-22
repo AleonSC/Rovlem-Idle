@@ -223,6 +223,8 @@ namespace Lemrov.Save
             if (look.Count > 0) d["look"] = look;
             if (s.Look.Outfit != null) d["outfit"] = s.Look.Outfit; // additive: none = the default outfit
             if (s.Look.Weapon != null) d["lookWeapon"] = s.Look.Weapon; // additive: none = the default weapon
+            if (s.Look.OwnWeapon) d["ownWeapon"] = true; // additive: none = a mastery outfit shows its own
+            if (s.MasterySeen.Count > 0) d["masterySeen"] = new List<object>(s.MasterySeen); // additive: none = none announced yet
         }
 
         /// <summary>Combat, thieving, stances, worn gear and gear sets, talents, areas and the Reaper.</summary>
@@ -545,6 +547,9 @@ namespace Lemrov.Save
                 }
             s.Look.Outfit = Json.GetString(d, "outfit"); // an unknown id reads as the default (Game.OutfitOf)
             s.Look.Weapon = Json.GetString(d, "lookWeapon"); // likewise (Game.WeaponOf)
+            s.Look.OwnWeapon = Json.GetBool(d, "ownWeapon");
+            var mastery = Json.GetArray(d, "masterySeen");
+            if (mastery != null) foreach (var o in mastery) if (o is string) s.MasterySeen.Add((string)o);
         }
 
         /// <summary>Locked items, bank tabs and order, placeholders, what's been seen, and node materials. Needs the bank read first.</summary>
