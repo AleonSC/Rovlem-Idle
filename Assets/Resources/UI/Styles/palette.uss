@@ -152,6 +152,9 @@
     --parchment-ink: #3a2c1b;
     /* Daily tasks' notices on the guild board: soft ink, the well and bar's sunk paper, the bar's fills. */
     --note-ink-soft: #5c4526; --note-well: rgba(110, 76, 34, 0.2); --note-bar: #8c6a1e; --note-bar-ready: #4f7a34;
+    /* The Bank's vault and the Shop's store (rooms.uss): the iron rack and its tabs; the shelves' wood, a dark board. */
+    --vault-rack: rgba(17, 16, 21, 0.93); --vault-tab: #1c1a20; --vault-steel: #6a6e7e; --vault-steel-dark: #4c4e5c; --vault-steel-inner: #2c2e38;
+    --store-wood: #9a6236; --store-wood-light: #d0905a; --store-wood-dark: #4a2a14; --store-shade: rgba(24, 14, 8, 0.88);
     /* The wiki's open book (wiki.uss): page and ink, faint rules, a lighter patch, red headings and links, green for
        good; then a cloth colour per bookmark tab. */
     --book-paper: #e6d2a6; --book-ink: #3a2614; --book-ink-soft: #6d5136; --book-line: #b99a68; --book-rule: rgba(150, 115, 65, 0.3);

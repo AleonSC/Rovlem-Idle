@@ -20,6 +20,7 @@ namespace Lemrov.Unity.UI
     /// buttons under it. It rebuilds for a new selection; when the item's count changes only the count on its icon
     /// changes, so the buttons stay put while you click them. Portrait: the detail is a sheet over the grid (closed
     /// by its ✕ or by tapping the item again), and the tabs and sort chips scroll sideways (<see cref="SetPortrait"/>).
+    /// With living light backdrops on, the page stands in a vault (<see cref="RoomBackdrop"/>).
     /// </summary>
     public sealed partial class BankPanel : Panel
     {
@@ -51,6 +52,8 @@ namespace Lemrov.Unity.UI
         readonly Button deleteTabBtn;
         readonly TextField search;
         readonly Carousel scroll;
+        /// <summary>The vault behind the page (living light).</summary>
+        readonly RoomBackdrop room;
         readonly VisualElement grid;
         readonly VisualElement detail, detailBody, detailFoot;
         readonly Button wikiBtn;
@@ -241,6 +244,17 @@ namespace Lemrov.Unity.UI
             emptyText = Ui.Text("Your bank is empty. Everything you gather ends up here.", "dim", "empty-text");
             scroll.Add(emptyText);
             main.Add(scroll);
+            // The vault's iron rack round the grid (living light only, rooms.uss).
+            var rack = Ui.Div("bank-rack-frame");
+            rack.pickingMode = PickingMode.Ignore;
+            main.Insert(0, rack);
+            foreach (var side in new[] { "left", "right" })
+                foreach (var end in new[] { "top", "bottom" })
+                {
+                    var corner = Ui.Div("bank-rack-corner", side, end);
+                    corner.pickingMode = PickingMode.Ignore;
+                    main.Add(corner);
+                }
             split.Add(main);
 
             // Landscape: a column right of the grid. Portrait: a sheet over the bottom of the grid (USS), with a
@@ -276,6 +290,7 @@ namespace Lemrov.Unity.UI
             // Only our own capture ending (a tab button loses its capture to Root when a drag starts).
             Root.RegisterCallback<PointerCaptureOutEvent>(e => { if (e.target == Root) CancelDrag(); });
             MarkTabs();
+            room = new RoomBackdrop(Root, "bank", 48f, 36f);
         }
 
         static Label Stat(VisualElement strip, string label)
@@ -472,6 +487,7 @@ namespace Lemrov.Unity.UI
 
         public override void Refresh()
         {
+            room.Tick(portrait);
             if (dragKind != DragKind.None && !dragging && touchPress && Time.unscaledTime - pressTime >= TouchHold) StartDrag();
             // Normalise the query only when the typed text changed, not every frame.
             string typed = search.value ?? "";
