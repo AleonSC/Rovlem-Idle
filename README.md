@@ -1237,7 +1237,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - `Tools/ArtGen/anim.py` makes the animation strips (`Art/Anim/<clip>.png`, square frames side by side, played by
   `AnimSprite`). `python3 Tools/ArtGen/anim.py preview` writes `chop_preview.gif` from the same frames;
   `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
-- `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression.
+- `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression. One exception:
+  on Android and iOS the dimmed whole-scene loops (`BackdropFx/living_*` and `style_*`, shown at 20-45%) are ASTC 4x4, a quarter
+  of the memory. Loops shown at full strength (`living_combat_bar_*`, `living_daily_*`) stay exact: add any new one to `DimmedLoop`.
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 - Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a

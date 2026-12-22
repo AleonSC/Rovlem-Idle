@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Compress the dimmed animated backdrops, on phones only
+- Decision: on Android and iOS the living light and combat style backdrops shown at 20-45% strength are compressed to a quarter of the memory. Loops at full strength (fight bars, the Daily tasks hall) and everything on PC stay pixel-exact.
+- Why: not given; picked "Phones only" after an art efficiency audit and a side-by-side page. Phones are where memory is short, and the PC format showed the clearer flaws.
+- Rejected: compressing on PC too.
+
 ## 2026-12-22: Appearance is one window with Character and UI tabs
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).
