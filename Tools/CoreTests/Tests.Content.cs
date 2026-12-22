@@ -133,8 +133,8 @@ static partial class Tests
         Check(full == "12,345,678", "full numbers: " + full);
     }
 
-    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED): one clip per worker, no tool tiers.</summary>
-    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass" };
+    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Fletching's bowstring, art/fletch_bench.py): one clip per worker, no tool tiers.</summary>
+    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow" };
 
     /// <summary>A PNG's width, from its header.</summary>
     static int PngWidth(string path)
@@ -368,6 +368,20 @@ static partial class Tests
             string piece = art + "Anim/" + n.Id + "_work.png", crafter = art + "Anim/player_" + n.SceneVerb + ".png";
             if (File.Exists(piece)) Check(PngWidth(piece) == 48 * (n.SceneVerb == "craft_clay" ? 20 : 5), n.Id + ": its piece takes shape in 5 parts");
             if (File.Exists(crafter)) Check(PngWidth(crafter) == 48 * 12, n.SceneVerb + ": the hands loop over 12 frames (WorkScene.CraftSteps)");
+        }
+        // Fletching's strip (fletch_strip.py, fletch_bench.py; WorkScene.cs): one workshop at every look, and each recipe's piece
+        // frame for frame with the hands, its rack or barrel (0-5) and its way to each of the five places.
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            if (!File.Exists(art + "BackdropFx/farmstrip_fletchery_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_fletchery_living_" + look + ".txt");
+        foreach (var n in content.Skill("fletching").Nodes)
+        {
+            Check(n.SceneVerb == (n.Id.StartsWith("fletch_arrow_") ? "fletch_arrow" : "fletch_bow"), n.Id + ": worked at the bowyer's bench (ContentDb.FletchScenes)");
+            foreach (var need in new[] { n.Id + "_work", n.Id + "_creel", n.Id + "_find0", n.Id + "_find1", n.Id + "_find2", n.Id + "_find3", n.Id + "_find4", "player_" + n.SceneVerb, "player_" + n.SceneVerb + "_idle" })
+                if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
+            string piece = art + "Anim/" + n.Id + "_work.png", hands = art + "Anim/player_" + n.SceneVerb + ".png", full = art + "Anim/" + n.Id + "_creel.png";
+            if (File.Exists(piece)) Check(PngWidth(piece) == 26 * 48, n.Id + ": its piece has the hands' 26 frames");
+            if (File.Exists(hands)) Check(PngWidth(hands) == 26 * 64, n.SceneVerb + ": 26 frames of 64 px");
+            if (File.Exists(full)) Check(PngWidth(full) == 6 * 40, n.Id + ": its rack holds 0 to 5");
         }
         // Husbandry's pen strip (pen_strip.py; PenScene.cs): each pen's place at every look, every animal's moves (24 frames,
         // and the mud on them), a trough of each feed (5 fills) and the bits round them.

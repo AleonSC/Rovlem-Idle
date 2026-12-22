@@ -54,6 +54,10 @@ namespace Lemrov.Unity.UI
     /// (a totem can take minutes) while the piece takes shape over the action ("&lt;recipe&gt;_work"), and done it hops ("_find")
     /// into the crate beside the bench ("_creel").
     ///
+    /// And Fletching (mockups/fletch-strip, art/fletch_strip.py, fletch_bench.py), every recipe in the one bowyer's workshop: a bow is strung or an
+    /// arrow shaved, feathered and tipped over the action ("&lt;recipe&gt;_work", frame for frame with the hands), then goes to its
+    /// place ("_find0" to "_find4") in a rack or barrel of five ("_creel").
+    ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
     /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
     /// </summary>
@@ -116,7 +120,7 @@ namespace Lemrov.Unity.UI
             public AnimSprite Creel;
             /// <summary>Crafting: seconds into the hands' loop.</summary>
             public float Stroke;
-            /// <summary>Thieving: no cover or sack; Crafting: no crate; Herblore: no potion rack. There's no room for them (a crowded phone).</summary>
+            /// <summary>Thieving: no cover or sack; Crafting: no crate; Herblore: no potion rack; Fletching: no rack or barrel. There's no room for them (a crowded phone).</summary>
             public bool Bare;
             /// <summary>Herblore: the brew and its light, and the fire and what bubbles up, over the worker; and the empty rack
             /// (its potions are the Creel). Null elsewhere.</summary>
@@ -142,7 +146,7 @@ namespace Lemrov.Unity.UI
         readonly FarmStripSky strip;
         readonly Label caption;
         readonly MineStrip mine; // Mining's mine behind (null for every other skill)
-        /// <summary>Each hired worker's swing on a plate (Farming's and Husbandry's chores, Woodcutting, Fishing, Foraging, Thieving, Herblore, Mining), not a thin bar at their feet.</summary>
+        /// <summary>Each hired worker's swing on a plate (Farming's and Husbandry's chores, Woodcutting, Fishing, Foraging, Thieving, Crafting, Fletching, Herblore, Mining), not a thin bar at their feet.</summary>
         bool Plates { get { return strip != null || mine != null; } }
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
         Clip creelClip; // the shown spot's creel, or the forager's basket, with 0-5 things in it (null: neither)
@@ -164,6 +168,13 @@ namespace Lemrov.Unity.UI
         bool Craft { get { return strip != null && workClip != null && node != null && IsCraft(node); } }
         /// <summary>Whether a node is worked at the workshop's bench (Crafting's strip).</summary>
         internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal); }
+        /// <summary>Whether a node is worked at the bowyer's bench (Fletching's strip). Its rack stands where Crafting's crate does; a
+        /// finished piece's flight starts FletchHopAt units into the worker's frame, and FletchRoom holds it all (fletch_bench.py HOP_AT).</summary>
+        internal static bool IsFletch(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("fletch_", StringComparison.Ordinal); }
+        internal const int FletchHopAt = 30, FletchRoom = 90;
+        bool Fletch { get { return strip != null && workClip != null && node != null && IsFletch(node); } }
+        /// <summary>A worker's frame that is bigger only for room to swing or reach: they stand at its bottom left as ever.</summary>
+        bool RoomyFrame { get { return jobClip != null || Brew || Fletch; } }
         /// <summary>A barn chore's job (barn_poses.py FRAMES, COLS, AT, WIDE): frames per go, a sheet's frames to a row, and where
         /// its frame starts in the worker's and how wide it is, in units (48 high).</summary>
         const int JobFrames = 40, JobCols = 20;
@@ -312,7 +323,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode: a node's own place behind the scene.</summary>
-        internal static string LandId(NodeDef n) { return IsCraft(n) ? FarmStripSky.Workshop : "farmstrip_" + n.Id; }
+        internal static string LandId(NodeDef n) { return IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : "farmstrip_" + n.Id; }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
         bool HasArt(NodeDef n)
@@ -460,8 +471,7 @@ namespace Lemrov.Unity.UI
                 // A whole-boat clip (Sailing's "steer", "ship") has bigger frames: the worker grows to fill the lane
                 // and the target (the bow's spray) sits at its right end, on top. 48px clips: TREE_OFFSET in.
                 l.Units = l.Chop != null ? l.Chop.Size : 48;
-                // A barn chore's worker and a brewer have a bigger frame too, only for room to swing: they stand at its bottom left as ever.
-                l.TargetAt = l.Units > 48 && jobClip == null && !Brew ? l.Units - 48 : 48 - 26;
+                l.TargetAt = l.Units > 48 && !RoomyFrame ? l.Units - 48 : 48 - 26;
                 int px = l.Units * l.Scale;
                 l.Worker.style.width = px;
                 l.Worker.style.height = px;
@@ -474,7 +484,7 @@ namespace Lemrov.Unity.UI
                 l.Tree.style.width = treeWide;
                 l.Tree.style.height = treePx;
                 // The lane is as tall as the tree, reaching past the scene's top: keep the pop-ups on the worker's frame.
-                l.Popups.style.top = jobClip != null || Brew ? px - 48 * l.Scale : Math.Max(0, treePx - px);
+                l.Popups.style.top = RoomyFrame ? px - 48 * l.Scale : Math.Max(0, treePx - px);
                 bool front = !aboard && (strip != null || WorkerInFront.Contains(v));
                 if (front) l.Tree.PlaceBehind(l.Worker); else l.Worker.PlaceBehind(l.Tree);
                 l.Tree.style.marginLeft = front ? at : at - px;
@@ -491,6 +501,11 @@ namespace Lemrov.Unity.UI
                     PlaceExtra(l, l.Rack, creelClip, RackAt);
                     PlaceExtra(l, l.Burst, Clip.Load(node.Id + "_burst"), FlaskAt);
                 }
+                else if (Fletch)
+                {
+                    PlaceExtra(l, l.Creel, creelClip, CraftCrateAt);
+                    PlaceExtra(l, l.Burst, Clip.Load(node.Id + "_find0"), FletchHopAt);
+                }
                 else if (Craft)
                 {
                     PlaceExtra(l, l.Creel, creelClip, CraftCrateAt);
@@ -501,10 +516,10 @@ namespace Lemrov.Unity.UI
             PlaceLanes();
         }
 
-        /// <summary>Thieving's sack, Crafting's crate, Herblore's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
+        /// <summary>Thieving's sack, Crafting's crate, Herblore's or Fletching's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
         void PlaceExtra(Lane l, AnimSprite s, Clip clip, int ownAt)
         {
-            bool own = (Theft || Craft || Brew) && clip != null;
+            bool own = (Theft || Craft || Brew || Fletch) && clip != null;
             int px = (own ? clip.Size : 48) * l.Scale;
             s.style.width = px;
             s.style.height = px;
@@ -635,7 +650,7 @@ namespace Lemrov.Unity.UI
                 {
                     float step = n == 1 ? w : LaneWidth(l) + gap - PlateMiddle * (l.Scale - HelperScale);
                     PlacePlate(l, step);
-                    bool bare = l != lanes[0] && ((Theft || Craft) && step < TheftCrowded || Brew && laneUnits < RackRoom);
+                    bool bare = l != lanes[0] && ((Theft || Craft || Fletch) && step < TheftCrowded || Brew && laneUnits < RackRoom);
                     if (bare != l.Bare) { l.Bare = bare; FillCreel(l); }
                 }
                 if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", Theft && x >= TheftPetRoom);
@@ -953,7 +968,7 @@ namespace Lemrov.Unity.UI
             bool junk = node.Forage != null && info.Gained.Count > 0 && info.Gained[0].ItemId == node.Forage.JunkItemId;
             if (info.Gained.Count > 0 && !junk) lane.Kept++;
             if (strip == null) particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
-            else if (Brew) Shelve(lane);
+            else if (Brew || Fletch) Shelve(lane);
             else if (jobClip == null) BurstOff(lane, junk ? "_weed" : info.Gained.Count > 0 ? "_find" : "_burst"); // (a job's own frames show the go landing)
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
@@ -983,7 +998,7 @@ namespace Lemrov.Unity.UI
             l.Burst.Play(clip, TargetHitFps, false, l.BurstDone);
         }
 
-        /// <summary>Fishing, Foraging, Thieving, Crafting and Herblore: the catches, picks, hauls, pieces or potions so far in the creel, basket, sack, crate or rack, five to a load (then a fresh one).</summary>
+        /// <summary>Fishing, Foraging, Thieving, Crafting, Fletching and Herblore: the catches, picks, hauls, pieces or potions so far in the creel, basket, sack, crate or rack, five to a load (then a fresh one).</summary>
         void FillCreel(Lane l)
         {
             if (l.Creel == null) return;
@@ -992,8 +1007,8 @@ namespace Lemrov.Unity.UI
             if (creelClip != null) l.Creel.Show(creelClip, Brew ? l.Kept % FellEvery : CreelFrame(creelClip, l.Kept));
         }
 
-        /// <summary>Herblore: the new potion flies to its place on the rack; the fifth fills it, it sparkles, and it starts empty
-        /// again (FillCreel, once the potion's clip has played).</summary>
+        /// <summary>Herblore and Fletching: the new potion, bow or arrow flies to its place on the rack. The fifth fills it: a potion rack sparkles and
+        /// starts empty again (FillCreel, once the clip has played), a bow rack stays full until the next one.</summary>
         void Shelve(Lane l)
         {
             if (l.Bare || l.Kept == 0) return;
@@ -1049,8 +1064,8 @@ namespace Lemrov.Unity.UI
         {
             var e = lane.Streak;
             Ui.SetText(e, "SESSION STREAK: " + sessionLogs);
-            e.style.left = (Craft ? CraftCrateAt : Plant || jobClip != null || Brew ? PlantRight : tallClip != null ? TrunkAt + 10 : lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
-            e.style.top = (Craft ? 14 : 24) * lane.Scale; // half way up the frame (USS shifts it up by half its height); clear of the crate
+            e.style.left = (Craft || Fletch ? CraftCrateAt : Plant || jobClip != null || Brew ? PlantRight : tallClip != null ? TrunkAt + 10 : lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
+            e.style.top = (Craft || Fletch ? 14 : 24) * lane.Scale; // half way up the frame (USS shifts it up by half its height); clear of the crate
             if (lane.StreakLeft > 0) Ui.Pulse(e, "scene-streak-pop", 0.1f); // renewed while still out
             lane.StreakLeft = StreakHold;
             e.AddToClassList("scene-streak-out");
@@ -1089,8 +1104,8 @@ namespace Lemrov.Unity.UI
             if (Craft) { lanes[0].Stroke = (lanes[0].Stroke + CraftTap) % (CraftSteps / CraftFps); return; }
             // Show the hit even if it didn't finish the action.
             var main = lanes[0];
-            // (A theft, a barn chore or a brew only throws up a puff: the impact is the purse coming away, the bale landing on the cart.)
-            if (!Theft && !Brew && jobClip == null && main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
+            // (At the bowyer's bench it would clear the bench: nothing. A theft, a barn chore or a brew only throws up a puff: the impact is the purse coming away, the bale landing on the cart.)
+            if (!Theft && !Brew && !Fletch && jobClip == null && main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
             if (strip != null && !main.Bursting) BurstOff(main, "_burst");
             if (workClip == null && jobClip == null && main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
@@ -1123,7 +1138,7 @@ namespace Lemrov.Unity.UI
             switch (s)
             {
                 case TreeState.Idle:
-                    if (Craft) l.Tree.Show(workClip, 0); // the raw piece, waiting on the bench
+                    if (Craft || Fletch) l.Tree.Show(workClip, 0); // the raw piece, waiting on the bench
                     else if (jobClip != null) l.Tree.Show(jobClip, JobFrame(l.Logs, 99f, 0));
                     else if (Plant) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
                     else if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);

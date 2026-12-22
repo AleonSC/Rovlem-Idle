@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Fletching's scene is one bowyer's workshop (mockups/fletch-strip)
+- Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.
+- Why: the owner asked for Fletching's bar "to match the recent upgrades", adding "it doesnt need to be in many settings, only one", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Herblore's scene is a living strip (mockups/herblore-strip)
 - Decision: build the mockup: six living places shared by the 14 potions, a brew that shows the recipe's herbs, the stir and the dipped flask, and a rack that five potions fill. As close up as the other scenes; a crowded phone shows only your rack.
 - Why: the owner asked for Herblore's animation bar "to match the recent upgrades", then approved the mockup ("Build it in game").

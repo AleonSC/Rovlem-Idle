@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The title screen's scene: what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/> shows
-    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, farming and barn
+    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Crafting, Fletching, farming and barn
     /// chores: a node with a "farmstrip_&lt;node&gt;" land) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
@@ -72,6 +72,8 @@ namespace Lemrov.Unity.UI
         // Crafting's strip: the hands loop by the clock, the crate stands right of the bench.
         bool craft;
         float stroke;
+        // Fletching's strip: a roomy frame, and the rack or barrel right of the bench.
+        bool fletch;
         // A barn chore's job of five goes (else null): WorkScene.JobClip.
         Clip job;
         /// <summary>How far a theft's sack reaches left of the worker's frame (units).</summary>
@@ -133,7 +135,7 @@ namespace Lemrov.Unity.UI
         public bool Set(GameContent content, ProfileSummary p)
         {
             swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null;
-            workerInFront = strip = theft = round = craft = false;
+            workerInFront = strip = theft = round = craft = fletch = false;
             bool mine = false;
             Texture2D bg = null;
             string land = null;
@@ -172,12 +174,14 @@ namespace Lemrov.Unity.UI
                 if (job != null) burstClip = null; // its own frames show each go landing
                 theft = strip && nodeWork != null && node.Theft != null;
                 craft = strip && nodeWork != null && WorkScene.IsCraft(node);
+                fletch = strip && nodeWork != null && WorkScene.IsFletch(node);
+                if (fletch) burstClip = Clip.Load(node.Id + "_find0"); // Land picks the place
                 round = theft && node.Theft.Kind != TheftKind.Pickpocket;
                 workerInFront = ship == null && beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
             }
             bool ok = (strip || mine || bg != null) && swing != null && nodeIdle != null;
-            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null; strip = mine = theft = round = craft = false; }
+            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = null; strip = mine = theft = round = craft = fletch = false; }
             var l = layers[front];
             l.Living = strip;
             l.Mining = mine;
@@ -196,7 +200,7 @@ namespace Lemrov.Unity.UI
             }
 
             units = swing.Size;
-            targetAt = units > Frame && !Brew ? units - Frame : Frame - NodeOffset;
+            targetAt = units > Frame && !Brew && !fletch ? units - Frame : Frame - NodeOffset;
             progress = 0f;
             sinceImpact = 99f;
             landed = 0;
@@ -289,7 +293,7 @@ namespace Lemrov.Unity.UI
         void Land()
         {
             landed++;
-            if (Brew)
+            if (Brew || fletch)
             {
                 int slot = (landed - 1) % WorkScene.FellEvery;
                 creel.Show(creelClip, slot);
@@ -348,8 +352,8 @@ namespace Lemrov.Unity.UI
             var r = Figure.parent.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
             int at = theft ? SackRoom : 0; // where the worker stands in the figure
-            int wide = craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
-            int high = job != null || Brew ? Frame : units; // a stablehand's or brewer's frame is only bigger for room to swing
+            int wide = craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : fletch ? WorkScene.FletchRoom : Math.Max(units, targetAt + Frame);
+            int high = job != null || Brew || fletch ? Frame : units; // a stablehand's, brewer's or fletcher's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
             scale = s;
@@ -370,6 +374,13 @@ namespace Lemrov.Unity.UI
                 Put(rack, Frame, WorkScene.RackAt);
                 Put(creel, Frame, WorkScene.RackAt);
                 Put(burst, WorkScene.FlaskPx, WorkScene.FlaskAt);
+                return;
+            }
+            if (fletch)
+            {
+                Put(target, Frame, targetAt);
+                Put(creel, creelClip != null ? creelClip.Size : Frame, WorkScene.CraftCrateAt);
+                Put(burst, burstClip != null ? burstClip.Size : Frame, WorkScene.FletchHopAt);
                 return;
             }
             if (theft)

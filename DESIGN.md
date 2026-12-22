@@ -218,7 +218,7 @@ the rest) stay landscape-only.
   workshop is relit through the day: the lantern swings on its chain with its warm light, the candles flicker, the
   spinning wheel turns, the windmill turns and clouds drift past the window, dust drifts in the window's light and a
   moth circles the lantern after dark; the cat still wanders about.
-- **Fletching**: strings bows, makes 8 tiers of arrows. With Settings → Effects → Living light backdrops on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
+- **Fletching**: strings bows, makes 8 tiers of arrows. The scene above the recipes is one living bowyer's workshop, open onto an archery range: each bow is strung and bent, each arrow shaved, feathered and tipped, and a rack or barrel fills over five. With Settings → Effects → Living light backdrops on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves. Its scene is a scriptorium where magic happens at the desk: rune rings turn round the tablet, light
   rises off it and sparks spiral up in the glyph's colour, with a flash when it's done. Behind the list is a mystical
