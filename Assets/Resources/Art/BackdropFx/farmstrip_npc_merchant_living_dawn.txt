@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_merchant_living_dawn.
+scene 960 72
+loop farmstrip_market_dawn 0 0 6 1 1
+loop farmstrip_market_dawn_0 0 0 6 24 2

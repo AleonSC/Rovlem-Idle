@@ -44,6 +44,9 @@ namespace Lemrov.Unity.UI
     /// And Foraging (mockups/forage-strip, art/forage_strip.py, forage_plants.py), each plant its own place: a pick strips a
     /// fifth of the plant ("_tall", swaying: "_sway&lt;n&gt;"), and flies over the shoulder into the basket on the worker's
     /// back ("_find", "_creel"; a weed is thrown away past it: "_weed"); picked bare it grows again.
+    /// And Thieving (mockups/thieving-strip, art/thief_strip.py, thief_poses.py), its jobs sharing ten places: the thief
+    /// creeps out from cover, kneels at a lock, pries shutters or heaves a vault's wheel (<see cref="TheftVerb"/>); the mark,
+    /// chest or front is "&lt;job&gt;_work" ("_rest", "_caught"), and the loot flies to the sack by the cover ("_creel").
     ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
     /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
@@ -105,6 +108,8 @@ namespace Lemrov.Unity.UI
             public Action BurstDone; // built once per lane
             /// <summary>Fishing: the basket by the worker, over them. Foraging: what's in the one on their back, behind them.</summary>
             public AnimSprite Creel;
+            /// <summary>Thieving: no cover or sack, there's no room for them (a crowded phone).</summary>
+            public bool Bare;
             /// <summary>What went into the creel or basket since the node was chosen (a weed doesn't).</summary>
             public int Kept;
             public VisualElement BarIcon;
@@ -126,7 +131,7 @@ namespace Lemrov.Unity.UI
         readonly FarmStripSky strip;
         readonly Label caption;
         readonly MineStrip mine; // Mining's mine behind (null for every other skill)
-        /// <summary>Each hired worker's swing on a plate (Farming's chores, Woodcutting, Fishing, Foraging, Mining), not a thin bar at their feet.</summary>
+        /// <summary>Each hired worker's swing on a plate (Farming's chores, Woodcutting, Fishing, Foraging, Thieving, Mining), not a thin bar at their feet.</summary>
         bool Plates { get { return strip != null || mine != null; } }
         Clip workClip; // the shown chore's target, frame for frame with the worker's hands
         Clip creelClip; // the shown spot's creel, or the forager's basket, with 0-5 things in it (null: neither)
@@ -134,6 +139,12 @@ namespace Lemrov.Unity.UI
         /// <summary>The trunk's middle: in a tall tree's frame (wood_strip.py TRUNK), and where it stands in the worker's (the
         /// axe's reach), in units.</summary>
         internal const int TallTrunk = 32, TrunkAt = 43;
+        /// <summary>A theft (Thieving's strip): its clips' frames are bigger than 48 px and start here in the worker's, in units
+        /// (thief_poses.py WORK, SACK, BURST).</summary>
+        internal const int TheftWorkAt = 18, TheftSackAt = -20, TheftBurstAt = -22;
+        /// <summary>Workers this close together (px) go without cover and sack; the pet stands clear of yours given this much room.</summary>
+        const float TheftCrowded = 150f, TheftPetRoom = 94f, TheftSackRoom = 38f;
+        bool Theft { get { return strip != null && workClip != null && node != null && node.Theft != null; } }
         /// <summary>A plant's toss: where its frame starts in the worker's, and its size (forage_plants.py TOSS, TALL); and
         /// the plant's right edge, in units.</summary>
         internal const int TossAt = -24, TossPx = 96, PlantRight = 74;
@@ -400,7 +411,7 @@ namespace Lemrov.Unity.UI
                 l.Root.EnableInClassList("lane-barred", !aboard); // aboard ship: no bar, the boat sits on the water
                 l.Chop = aboard ? Clip.Load(ship) : SceneKit.WorkerClip(l.Who, v, mat);
                 l.Idle = aboard ? Clip.Load(ship + "_idle") : SceneKit.WorkerClip(l.Who, v + "_idle", mat);
-                l.Stunned = aboard ? null : SceneKit.WorkerClip(l.Who, v + "_stunned", mat);
+                l.Stunned = aboard ? null : SceneKit.WorkerClip(l.Who, (strip != null ? verb : v) + "_stunned", mat);
                 // A whole-boat clip (Sailing's "steer", "ship") has bigger frames: the worker grows to fill the lane
                 // and the target (the bow's spray) sits at its right end, on top. 48px clips: TREE_OFFSET in.
                 l.Units = l.Chop != null ? l.Chop.Size : 48;
@@ -411,8 +422,8 @@ namespace Lemrov.Unity.UI
                 // Mining, woodcutting and smithing land the tool on the front of the target, so the worker is drawn over it (target first,
                 // then the worker pulled back over it); other verbs keep the target in front.
                 // A tall tree's frame is bigger, its trunk standing where the axe lands.
-                int at = (tallClip != null ? TrunkAt - TallTrunk : l.TargetAt) * l.Scale;
-                int treePx = (tallClip != null ? tallClip.Size : 48) * l.Scale;
+                int at = (tallClip != null ? TrunkAt - TallTrunk : Theft ? TheftWorkAt : l.TargetAt) * l.Scale;
+                int treePx = (tallClip != null ? tallClip.Size : Theft ? workClip.Size : 48) * l.Scale;
                 l.Tree.style.width = treePx;
                 l.Tree.style.height = treePx;
                 // The lane is as tall as the tree, reaching past the scene's top: keep the pop-ups on the worker's frame.
@@ -422,9 +433,24 @@ namespace Lemrov.Unity.UI
                 l.Tree.style.marginLeft = front ? at : at - px;
                 l.Worker.style.marginLeft = front ? -(at + treePx) : 0;
                 l.Worker.pickingMode = front ? PickingMode.Ignore : PickingMode.Position; // the rock keeps its hover card
+                if (strip != null && node.Theft != null)
+                {
+                    PlaceExtra(l, l.Creel, creelClip, TheftSackAt);
+                    PlaceExtra(l, l.Burst, Clip.Load(node.Id + "_find"), TheftBurstAt);
+                }
             }
             ApplyVisibility();
             PlaceLanes();
+        }
+
+        /// <summary>Thieving: the sack or what flies off, over the target's frame; in the strip they are as big as its clip, from theftAt.</summary>
+        void PlaceExtra(Lane l, AnimSprite s, Clip clip, int theftAt)
+        {
+            bool theft = Theft && clip != null;
+            int px = (theft ? clip.Size : 48) * l.Scale;
+            s.style.width = px;
+            s.style.height = px;
+            s.style.left = (theft ? theftAt : l.TargetAt) * l.Scale;
         }
 
         /// <summary>
@@ -468,12 +494,25 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode's own worker clips where there are any (art/fish_poses.py): the node's (the shrimp spot hauls
-        /// a pot), else the verb's.</summary>
+        /// a pot), else the verb's; a theft's by its kind.</summary>
         internal static string StripVerb(string v, NodeDef node)
         {
+            if (node.Theft != null && Clip.Load("player_" + TheftVerb(node.Theft.Kind)) != null) return TheftVerb(node.Theft.Kind);
             foreach (var s in new[] { node.Id + "_strip", v + "_strip" })
                 if (Clip.Load("player_" + s) != null) return s;
             return v;
+        }
+
+        /// <summary>Thieving's motions (thief_poses.py VERBS).</summary>
+        static string TheftVerb(TheftKind kind)
+        {
+            switch (kind)
+            {
+                case TheftKind.Chest: return "pick_strip";
+                case TheftKind.BreakIn: return "pry_strip";
+                case TheftKind.Heist: return "wheel_strip";
+                default: return "creep_strip";
+            }
         }
 
         /// <summary>The worker's verb for a node: the care kind's (care, or null) when its clips exist, else the node's own
@@ -518,15 +557,22 @@ namespace Lemrov.Unity.UI
             // The pet stands 34 px left of the player's lane: when the lanes are pinned to the edges (narrow portrait
             // stage), keep that strip clear so the pet isn't cut in half.
             float petRoom = petShown && petSprite.parent == shown[0].Root ? PetOverhang : 0;
+            if (Theft) petRoom = Mathf.Max(petRoom, TheftSackRoom); // your sack stands left of your lane
             float spare = w - total;
-            bool fits = spare >= 0 || n == 1;
+            bool fits = n == 1 || (Theft ? spare >= petRoom * (n + 1) : spare >= 0); // a theft: the gap has to hold the sack
             if (!fits) spare -= petRoom;
             float gap = fits ? spare / (n + 1) : spare / (n - 1);
             float x = fits ? gap : petRoom;
             if (Plates)
             {
                 foreach (var l in shown) // the way to the next worker's middle (they all stand at 2x)
-                    PlacePlate(l, n == 1 ? w : LaneWidth(l) + gap - PlateMiddle * (l.Scale - HelperScale));
+                {
+                    float step = n == 1 ? w : LaneWidth(l) + gap - PlateMiddle * (l.Scale - HelperScale);
+                    PlacePlate(l, step);
+                    bool bare = Theft && l != lanes[0] && step < TheftCrowded;
+                    if (bare != l.Bare) { l.Bare = bare; FillCreel(l); }
+                }
+                if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", Theft && x >= TheftPetRoom);
             }
             // A single lane wider than the stage (a Captain's ship on a portrait phone): shrink it to fit, from its
             // bottom-left corner (.scene-lane transform-origin), instead of cutting off the stern and the bow spray.
@@ -858,11 +904,11 @@ namespace Lemrov.Unity.UI
             l.Burst.Play(clip, TargetHitFps, false, l.BurstDone);
         }
 
-        /// <summary>Fishing and Foraging: the catches or picks so far in the creel or basket, five to a load (then a fresh one).</summary>
+        /// <summary>Fishing, Foraging and Thieving: the catches, picks or hauls so far in the creel, basket or sack, five to a load (then a fresh one).</summary>
         void FillCreel(Lane l)
         {
             if (l.Creel == null) return;
-            Ui.Show(l.Creel, creelClip != null);
+            Ui.Show(l.Creel, creelClip != null && !l.Bare);
             if (creelClip != null) l.Creel.Show(creelClip, CreelFrame(creelClip, l.Kept));
         }
 
@@ -872,8 +918,10 @@ namespace Lemrov.Unity.UI
         /// <summary>Strip mode: the target moves with the worker's hands.</summary>
         void Swing(Lane l, double progress)
         {
-            l.Worker.Show(l.Chop, Frame(l, progress));
-            if (workClip != null) l.Tree.Show(workClip, Pose(workClip, l.SinceImpact, progress));
+            // A chest, break-in or heist can take a minute: its work goes round by the clock, not over the progress.
+            bool round = Theft && node.Theft.Kind != TheftKind.Pickpocket;
+            l.Worker.Show(l.Chop, round ? RoundPose(l.Chop, l.SinceImpact) : Frame(l, progress));
+            if (workClip != null) l.Tree.Show(workClip, round ? RoundPose(workClip, l.SinceImpact) : Pose(workClip, l.SinceImpact, progress));
         }
 
         /// <summary>Seconds the streak hangs beside the target after a harvest before fading (the next harvest renews it).</summary>
@@ -923,7 +971,8 @@ namespace Lemrov.Unity.UI
             if (petHop > HopSeconds) petHop = 0;
             // Show the hit even if it didn't finish the action.
             var main = lanes[0];
-            if (main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
+            // (A theft only glints: the impact is the purse coming away.)
+            if (!Theft && main.SinceImpact > ImpactSeconds + RecoverSeconds) main.SinceImpact = 0;
             if (strip != null && !main.Bursting) BurstOff(main, "_burst");
             if (workClip == null && main.State == TreeState.Idle) SetTree(main, TreeState.Hit);
         }
@@ -957,21 +1006,23 @@ namespace Lemrov.Unity.UI
                 case TreeState.Idle:
                     if (Plant) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
                     else if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);
-                    else if (creelClip != null) l.Tree.Drop(); // nobody fishing: the line is reeled in
-                    else l.Tree.Play(IdleClip(), TargetIdleFps, true);
+                    else if (creelClip != null && !Theft) l.Tree.Drop(); // nobody fishing: the line is reeled in
+                    else l.Tree.Play(IdleClip(), Theft ? TheftIdleFps : TargetIdleFps, true);
                     break;
                 case TreeState.Hit: l.Tree.Play(TreeClip(tallClip != null ? "shake" + l.Logs % FellEvery : "hit"), TargetHitFps, false, l.ToIdle); break;
                 case TreeState.Deplete: l.Tree.Play(TreeClip(tallClip != null ? "fell" : "deplete"), FellFps, false, l.ToEmpty); break;
                 case TreeState.Empty: l.Tree.Play(TreeClip(tallClip != null ? "stump" : "empty"), 0f, false); break;
                 case TreeState.Respawn: l.Tree.Play(TreeClip(tallClip != null ? "grow" : "respawn"), tallClip != null ? TallGrowFps : RespawnFps, false, l.ToIdle); break;
-                case TreeState.Alert: l.Tree.Play(TreeClip("alert"), 6f, false, l.ToIdle); break;
+                case TreeState.Alert: l.Tree.Play(TreeClip(Theft ? "caught" : "alert"), 6f, false, l.ToIdle); break;
             }
         }
 
-        /// <summary>The target at rest: a fishing spot nobody fishes has a "rest" clip (no float out); else "idle".</summary>
+        const float TheftIdleFps = 1.5f;
+
+        /// <summary>The target at rest: a fishing spot nobody fishes, and a theft's mark in the strip, have a "rest" clip; else "idle".</summary>
         Clip IdleClip()
         {
-            return (!working ? Clip.Load(node.Id + "_rest") : null) ?? TreeClip("idle");
+            return (!working || Theft ? Clip.Load(node.Id + "_rest") : null) ?? TreeClip("idle");
         }
 
         Clip TreeClip(string name)
@@ -1248,6 +1299,17 @@ namespace Lemrov.Unity.UI
             if (HandFrames + cast < n && progress < CastUntil) return HandFrames + cast;
             n = Math.Min(n, HandFrames);
             return Math.Max(0, Math.Min(n - 3, (int)(progress * (n - 2))));
+        }
+
+        /// <summary>A long theft's frame: the impact, the recovery and the frames after them by the clock, then its wind-up
+        /// round and round (thief_poses.py: 24 frames that loop).</summary>
+        internal static int RoundPose(Clip clip, float sinceImpact)
+        {
+            if (clip == null || clip.Count <= HandFrames) return Pose(clip, sinceImpact, 0);
+            if (sinceImpact < ImpactSeconds) return HandFrames - 2;
+            if (sinceImpact < ImpactSeconds + RecoverSeconds) return HandFrames - 1;
+            int f = (int)((sinceImpact - ImpactSeconds - RecoverSeconds) * CastFps), after = clip.Count - HandFrames;
+            return f < after ? HandFrames + f : (f - after) % (HandFrames - 2);
         }
 
         /// <summary><see cref="Frame"/> from the seconds since the tool last landed and the swing's progress (0-1). The

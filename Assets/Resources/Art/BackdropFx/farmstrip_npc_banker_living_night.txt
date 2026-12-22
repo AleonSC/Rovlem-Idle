@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_banker_living_night.
+scene 960 72
+loop farmstrip_bank_night 0 0 6 1 1
+loop farmstrip_bank_night_0 83 7 6 24 22
+loop farmstrip_bank_night_1 262 35 6 24 24
+loop farmstrip_bank_night_2 417 7 6 24 15
+loop farmstrip_bank_night_3 596 35 6 24 24
+loop farmstrip_bank_night_4 753 7 6 24 22

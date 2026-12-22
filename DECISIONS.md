@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Thieving's scene is a living strip (mockups/thieving-strip)
+- Decision: build the mockup: ten living places shared by the 25 jobs, a motion for each kind of job (creep, pick, pry, spin), and a loot sack. Every break-in and heist gets its own front. It is as close up as Woodcutting, Farming and Fishing (entry below), not at the mockup's 2x.
+- Why: the owner asked for "a living plot strip for thieving", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: Foraging's scene in the farm strips' style (mockups/forage-strip)
 - Decision: Foraging's animation bar takes the same look: a living place per plant, a plant stripped bare over five picks that grows back, each pick tossed into the basket (which fills with the real item) and weeds thrown away past it. No plate under the player. Drawn as close up as the other scenes (you at 3x, workers at 2x), per the zoom entry below.
 - Why: the owner asked for "a living plot strip for foraging", then approved the mockup ("Build it in game"), knowing that five workers on a phone hide most of each other's plants.

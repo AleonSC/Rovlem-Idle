@@ -139,7 +139,12 @@ the rest) stay landscape-only.
   puddles, a cat on the wall), and each job fades in its own place while you work it: the farmstead, the docks, the
   guardhouse, the market, the warehouses, a noble's estate, the bank, the barracks, the archmage's tower or the palace, each
   lit by its own lamps and torches with things moving (a lighthouse beam, a pacing guard, a strutting peacock, circling
-  orbs...). With it off, the jobs keep the alley. Success is stealth against the mark's perception; mastering a
+  orbs...). With it off, the jobs keep the alley. The scene above the list is
+  its own close-up, living version of those ten places (you large in the middle, workers smaller behind), following the time of day (windows, lamps and fires light up at dusk). Pockets: you hide
+  behind something, creep out, freeze when the mark looks round ("?"), lift the purse and toss it in your sack, which fills up over five
+  hauls. Chests: you kneel and work the lock until the lid springs open. Break-ins: a crowbar on the shutters, each building with its own
+  front. Heists: you heave the vault's wheel round. Caught: a red "!" and stars over your head. A plate under each worker fills with their
+  own progress. Success is stealth against the mark's perception; mastering a
   mark makes it never fail. Each job card has a stealth bar: it fills with your stealth toward the job's perception
   ("STEALTH 88 / 161", the success chance at the right in red under 70%, gold under 85%, green above) and turns gold
   ("UNSEEN" with a closed eye and the double-loot bonus) once stealth reaches it; hovering it shows the sum. Under it,

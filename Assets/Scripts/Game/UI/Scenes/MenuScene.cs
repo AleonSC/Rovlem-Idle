@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The title screen's scene: what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/> shows
-    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, farming
+    /// it (backdrop, verb, tool and pace), large and without a crew. Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, farming
     /// chores: a node with a "farmstrip_&lt;node&gt;" land) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
@@ -64,6 +64,10 @@ namespace Lemrov.Unity.UI
         /// <summary>A plant to pick: as tall as a tree's, with a basket on your back (WorkScene.Plant).</summary>
         bool Plant { get { return tall != null && creelClip != null; } }
         bool strip, felling;
+        // Thieving's strip: clips bigger than 48 px, a sack left of the worker, and (all but pockets) work that goes round by the clock.
+        bool theft, round;
+        /// <summary>How far a theft's sack reaches left of the worker's frame (units).</summary>
+        const int SackRoom = 12;
         int landed;
         float stumpLeft;
         // The worker is drawn over the node for verbs whose tool lands on top of it (WorkScene.WorkerInFront), and in strips.
@@ -118,7 +122,7 @@ namespace Lemrov.Unity.UI
         public bool Set(GameContent content, ProfileSummary p)
         {
             swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = null;
-            workerInFront = strip = false;
+            workerInFront = strip = theft = round = false;
             bool mine = false;
             Texture2D bg = null;
             string land = null;
@@ -151,11 +155,13 @@ namespace Lemrov.Unity.UI
                     // Every cast here lands a fish; other finds (a seed in the sieve) are the odd ones out.
                     burstClip = (creelClip != null ? Clip.Load(node.Id + "_find") : null) ?? Clip.Load(node.Id + "_burst");
                 }
+                theft = strip && nodeWork != null && node.Theft != null;
+                round = theft && node.Theft.Kind != TheftKind.Pickpocket;
                 workerInFront = ship == null && beast == null && (strip || nodeWork != null || WorkScene.WorkerInFront.Contains(verb));
                 cycle = Math.Max(MinSwing, Math.Min(MaxSwing, (float)(beast != null ? GameRules.TendSeconds[node.PenTier] : node.ActionSeconds)));
             }
             bool ok = (strip || mine || bg != null) && swing != null && nodeIdle != null;
-            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = null; strip = mine = false; }
+            if (!ok) { swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = null; strip = mine = theft = round = false; }
             var l = layers[front];
             l.Living = strip;
             l.Mining = mine;
@@ -228,7 +234,7 @@ namespace Lemrov.Unity.UI
                 sinceImpact = 0f;
                 Land();
             }
-            worker.Show(swing, Math.Min(swing.Count - 1, WorkScene.Pose(swing, sinceImpact, progress)));
+            worker.Show(swing, Math.Min(swing.Count - 1, PoseOf(swing)));
             if (beast != null)
             {
                 beastClock = (beastClock + dt) % 60f;
@@ -236,7 +242,12 @@ namespace Lemrov.Unity.UI
             }
             // Outside the strips what's worked shakes first, then follows the hands again.
             if (nodeWork != null && (strip || sinceImpact * WorkScene.TargetHitFps >= nodeHit.Count))
-                target.Show(nodeWork, WorkScene.Pose(nodeWork, sinceImpact, progress));
+                target.Show(nodeWork, PoseOf(nodeWork));
+        }
+
+        int PoseOf(Clip clip)
+        {
+            return round ? WorkScene.RoundPose(clip, sinceImpact) : WorkScene.Pose(clip, sinceImpact, progress);
         }
 
         /// <summary>The tool lands: what's worked reacts, and in a strip bits fly off.</summary>
@@ -294,13 +305,21 @@ namespace Lemrov.Unity.UI
             if (Figure.parent == null) return;
             var r = Figure.parent.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
-            int wide = Math.Max(units, targetAt + Frame);
+            int at = theft ? SackRoom : 0; // where the worker stands in the figure
+            int wide = theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : Math.Max(units, targetAt + Frame);
             int s = Math.Max(1, Math.Min((int)(r.height / units), (int)(r.width / wide)));
             if (s == scale) return;
             scale = s;
             Figure.style.width = wide * s;
             Figure.style.height = units * s;
-            Put(worker, units, 0);
+            Put(worker, units, at);
+            if (theft)
+            {
+                Put(target, nodeWork.Size, at + WorkScene.TheftWorkAt);
+                Put(creel, creelClip != null ? creelClip.Size : Frame, at + WorkScene.TheftSackAt);
+                Put(burst, burstClip != null ? burstClip.Size : Frame, at + WorkScene.TheftBurstAt);
+                return;
+            }
             if (tall != null) Put(target, tall.Size, WorkScene.TrunkAt - WorkScene.TallTrunk);
             else Put(target, Frame, targetAt);
             straw.style.width = StrawW * s;

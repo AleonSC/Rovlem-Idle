@@ -1,0 +1,20 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_breakin_barracks_living_dawn.
+scene 960 72
+loop farmstrip_barracks_dawn 0 0 6 1 1
+loop farmstrip_barracks_dawn_0 0 31 6 24 24
+loop farmstrip_barracks_dawn_1 25 15 6 24 24
+loop farmstrip_barracks_dawn_2 149 14 6 24 24
+loop farmstrip_barracks_dawn_3 195 14 6 24 24
+loop farmstrip_barracks_dawn_4 246 33 6 24 24
+loop farmstrip_barracks_dawn_5 295 31 6 24 24
+loop farmstrip_barracks_dawn_6 325 31 6 24 24
+loop farmstrip_barracks_dawn_7 355 31 6 24 24
+loop farmstrip_barracks_dawn_8 385 22 6 24 22
+loop farmstrip_barracks_dawn_9 491 14 6 24 24
+loop farmstrip_barracks_dawn_10 537 14 6 24 24
+loop farmstrip_barracks_dawn_11 615 31 6 24 24
+loop farmstrip_barracks_dawn_12 645 31 6 24 24
+loop farmstrip_barracks_dawn_13 675 15 6 24 24
+loop farmstrip_barracks_dawn_14 777 14 6 24 24
+loop farmstrip_barracks_dawn_15 823 14 6 24 24
+loop farmstrip_barracks_dawn_16 875 15 6 24 24

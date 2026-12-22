@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_archmage_living_dawn.
+scene 960 72
+loop farmstrip_tower_dawn 0 0 6 1 1
+loop farmstrip_tower_dawn_0 93 14 6 24 24
+loop farmstrip_tower_dawn_1 172 14 6 24 24
+loop farmstrip_tower_dawn_2 339 14 6 24 24
+loop farmstrip_tower_dawn_3 454 14 6 24 24
+loop farmstrip_tower_dawn_4 519 14 6 24 24
+loop farmstrip_tower_dawn_5 683 14 6 24 24
+loop farmstrip_tower_dawn_6 761 14 6 24 24
+loop farmstrip_tower_dawn_7 875 14 6 24 24
+loop farmstrip_tower_dawn_motes 0 10 6 24 6
+loop farmstrip_tower_dawn_motes 320 10 6 24 6
+loop farmstrip_tower_dawn_motes 640 10 6 24 6

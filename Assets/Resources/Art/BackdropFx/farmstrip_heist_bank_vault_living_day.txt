@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_heist_bank_vault_living_day.
+scene 960 72
+loop farmstrip_bank_day 0 0 6 1 1
+loop farmstrip_bank_day_0 105 27 6 24 24
+loop farmstrip_bank_day_1 124 7 6 24 24
+loop farmstrip_bank_day_2 149 27 6 24 24
+loop farmstrip_bank_day_3 262 35 6 24 24
+loop farmstrip_bank_day_4 439 27 6 24 24
+loop farmstrip_bank_day_5 458 7 6 24 23
+loop farmstrip_bank_day_6 596 35 6 24 24
+loop farmstrip_bank_day_7 775 27 6 24 24
+loop farmstrip_bank_day_8 794 7 6 24 24
+loop farmstrip_bank_day_9 819 27 6 24 24

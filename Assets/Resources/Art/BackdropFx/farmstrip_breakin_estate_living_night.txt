@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_breakin_estate_living_night.
+scene 960 72
+loop farmstrip_estate_night 0 0 6 1 1
+loop farmstrip_estate_night_0 79 37 6 24 24
+loop farmstrip_estate_night_1 191 29 6 24 24
+loop farmstrip_estate_night_2 258 29 6 24 24
+loop farmstrip_estate_night_3 421 37 6 24 24
+loop farmstrip_estate_night_4 533 29 6 24 24
+loop farmstrip_estate_night_5 594 29 6 24 24
+loop farmstrip_estate_night_6 749 37 6 24 24
+loop farmstrip_estate_night_7 907 29 6 24 24
+loop farmstrip_estate_night_motes 0 10 6 24 6
+loop farmstrip_estate_night_motes 320 10 6 24 6
+loop farmstrip_estate_night_motes 640 10 6 24 6

@@ -1,0 +1,7 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_guard_living_dusk.
+scene 960 72
+loop farmstrip_guardhouse_dusk 0 0 6 1 1
+loop farmstrip_guardhouse_dusk_0 39 4 6 24 14
+loop farmstrip_guardhouse_dusk_1 285 5 6 24 10
+loop farmstrip_guardhouse_dusk_2 519 5 6 24 14
+loop farmstrip_guardhouse_dusk_3 709 5 6 24 11

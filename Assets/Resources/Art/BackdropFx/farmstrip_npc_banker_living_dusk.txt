@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_banker_living_dusk.
+scene 960 72
+loop farmstrip_bank_dusk 0 0 6 1 1
+loop farmstrip_bank_dusk_0 82 7 6 24 22
+loop farmstrip_bank_dusk_1 262 35 6 24 24
+loop farmstrip_bank_dusk_2 414 7 6 24 15
+loop farmstrip_bank_dusk_3 596 35 6 24 24
+loop farmstrip_bank_dusk_4 755 7 6 24 22

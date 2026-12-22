@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_npc_treasurer_living_day.
+scene 960 72
+loop farmstrip_palace_day 0 0 6 1 1
+loop farmstrip_palace_day_0 52 7 6 24 24
+loop farmstrip_palace_day_1 117 1 6 24 24
+loop farmstrip_palace_day_2 223 7 6 24 24
+loop farmstrip_palace_day_3 386 7 6 24 24
+loop farmstrip_palace_day_4 447 1 6 24 24
+loop farmstrip_palace_day_5 552 7 6 24 24
+loop farmstrip_palace_day_6 721 7 6 24 24
+loop farmstrip_palace_day_7 781 1 6 24 24
+loop farmstrip_palace_day_8 886 7 6 24 24

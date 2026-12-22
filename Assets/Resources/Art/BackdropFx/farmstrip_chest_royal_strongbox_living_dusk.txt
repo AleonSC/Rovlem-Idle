@@ -1,0 +1,12 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_chest_royal_strongbox_living_dusk.
+scene 960 72
+loop farmstrip_palace_dusk 0 0 6 1 1
+loop farmstrip_palace_dusk_0 52 7 6 24 24
+loop farmstrip_palace_dusk_1 117 1 6 24 24
+loop farmstrip_palace_dusk_2 223 7 6 24 24
+loop farmstrip_palace_dusk_3 386 7 6 24 24
+loop farmstrip_palace_dusk_4 447 1 6 24 24
+loop farmstrip_palace_dusk_5 552 7 6 24 24
+loop farmstrip_palace_dusk_6 721 7 6 24 24
+loop farmstrip_palace_dusk_7 781 1 6 24 24
+loop farmstrip_palace_dusk_8 886 7 6 24 24

@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_breakin_townhouse_living_day.
+scene 960 72
+loop farmstrip_market_day 0 0 6 1 1
+loop farmstrip_market_day_0 0 0 6 24 2
