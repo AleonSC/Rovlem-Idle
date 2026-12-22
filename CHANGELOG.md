@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Shop: a Cosmetics tab sells every frame, background, button style and cursor that costs coins, with a live preview, Buy, and Equip once it's yours. Buying one puts it on. Appearance no longer sells them: it still shows them all, and "Buy in shop" takes you there
+- Shop: the coin counter in its header is gone; the one in the top bar shows your coins
+- Shop: a search box at the top right (under the title on phones) finds things by name in all four tabs: supplies, upgrades and gear, cosmetics, and the items you can sell. If a tab has no match it says which ones do. It replaces the Sell tab's own filter box
 - Woodcutting: the scene above the tree list is zoomed in. You stand large in the middle and shift over as workers join, who stand smaller and a little further back. The tree's name no longer covers you on phones
 - Fishing: the scene above the spot list is zoomed in the same way: you stand large in the middle and shift over as workers join
 - Farming: the plots and all seven chores are zoomed in the same way: you, the plots and the farm are larger, with farmhands smaller behind. During chores you start in the middle. On phones the five plots keep their size so they still fit side by side
@@ -21,6 +24,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Farming chores: each of the seven has its own animated scene in the style of the plot strip, at its own spot on the farm and with its own motion (pulling weeds up by the roots, shaking a sieve, hauling a bucket up the well, casting seed, hammering a rail level, tossing vegetables in a crate) instead of everyone swinging a hoe. It follows the time of day, and a plate under you and each worker fills with their own progress
 - Daily tasks with living light backdrops on: the title sits on the notice board, below its wooden frame, instead of overlapping the frame
 - Your character is redrawn: proper arms with sleeves, cuffs and hands in every pose (no more long, detached arm when empty-handed), a hand gripping the weapon in the portrait (guard and blade in front of it), and a trimmer tunic with a belt buckle, longer legs and boots. Each outfit has its own touch: knight's gauntlets, pirate's gold cuffs, ranger's bracers, bandit's wrist wraps, bone hands in Gravecloth, gloves on circuit armour. Workers match. Outfits that cover all skin no longer show the Skin colour
+- Quests: the picked quest's box has a close button in its top right corner, which leaves the right side empty again
 - Quests: click "Quest log" to fold the list away or open it again (it remembers). No quest is picked when you open the page, so the right side stays empty until you click one
 - Daily tasks with living light backdrops on: the tasks are now parchment notices pinned to the guild's board instead of dark strips over it, side by side or stacked in portrait. The pay shows until a task is ready, then a gold Claim ribbon, then a red DONE stamp; the bonus hangs on a wooden plank with a wax seal for each task claimed
 - The Combat page has a scene behind its list, like the skill pages: the area you pick on the route, fading over when you pick another (Settings → Effects → Skill backdrops turns it off)

@@ -29,7 +29,7 @@ namespace Lemrov.Unity.UI
             heldNext = null;
             heldStamp = 0;
             var list = HeldTools.For(game.Content, skillId);
-            if (list.Count == 0) return;
+            if (!list.Exists(it => HitFor(skillId, it.Name))) return; // none, or none the search matches
             var skill = game.Content.Skill(skillId);
             string worn = game.GearSetItem(skillId, HeldTools.Slot);
             int owned = 0;

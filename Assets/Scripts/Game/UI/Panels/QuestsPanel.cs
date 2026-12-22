@@ -125,6 +125,16 @@ namespace Lemrov.Unity.UI
             layer = Popup.Open(Root, Art.Load("Quests", q.Id), q.Name, Meta(q), detail, "quest-popup");
         }
 
+        /// <summary>Landscape: close the picked quest's card, leaving the side empty again.</summary>
+        void Unpick()
+        {
+            picked = null;
+            sideDetail.Clear();
+            live.Clear();
+            detailStamp = 0;
+            listStamp = 0;
+        }
+
         /// <summary>Close the portrait popup, if one is open.</summary>
         void ClosePopup()
         {
@@ -213,6 +223,7 @@ namespace Lemrov.Unity.UI
             {
                 card = Banner.Card("quest-card");
                 detail.Add(card);
+                card.Add(Ui.CloseBtn(Unpick, "Close", "quest-close"));
                 Label kickerText;
                 card.Add(Banner.Kicker("QUEST", out kickerText, "quest-kicker"));
                 var plankRow = Ui.Div("quest-plank-row");

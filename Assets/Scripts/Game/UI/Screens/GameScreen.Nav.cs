@@ -345,7 +345,7 @@ namespace Lemrov.Unity.UI
             {
                 if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id), OpenGearSet);
                 else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(game.CombatSet, sl); }, Select);
-                else if (key == ShopKey) { var shop = new ShopPanel(game, toasts, shopNews); shop.CoinSlot.Add(shopCoinBox); p = shop; }
+                else if (key == ShopKey) p = new ShopPanel(game, toasts, shopNews);
                 else if (key == PetsKey) p = new PetsPanel(game);
                 else if (key == HallKey) p = new ReaperHallPanel(game, toasts);
                 else if (key == TradingKey) p = new TradingPostPanel(game, toasts);
