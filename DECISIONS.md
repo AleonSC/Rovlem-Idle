@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Smithing's scene is one living forge (mockups/smith-strip)
+- Decision: build the mockup: one forge for every recipe, a furnace and pallet for bars, an anvil and crate for gear. Still no hearth, tool rack or weapon wall behind the smiths (2026-12-18).
+- Why: the owner asked for Smithing's animation bar "to match the recent upgrades", with "only one" location, then approved the mockup ("Build it in game").
+
 ## 2026-12-22: The wiki is an open book (mockups/wiki-book)
 - Decision: build the mockup: the list on the left page (it turns pages instead of scrolling), the entry on the right with a picture of its place, bookmark tabs for the kinds, one page at a time on an upright phone. Replaces the results grid and slim card of 2026-12-20.
 - Why: the owner asked for a wiki "that is a book with the list on the left page and the description on the right", then approved the mockup ("Build it in game").

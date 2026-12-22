@@ -69,7 +69,7 @@ namespace Lemrov.Unity.UI
         // Herblore: the brew by its own light, the fire and bubbles, and the rack (WorkScene.Brew); null for everything else.
         Clip glowClip, simmerClip;
         bool Brew { get { return glowClip != null; } }
-        // Crafting's, Inscription's and Cooking's strips: the hands loop by the clock, the crate stands right of the bench.
+        // Crafting's, Smithing's, Inscription's and Cooking's strips: the hands loop by the clock, the crate stands right of the bench.
         bool craft, cook;
         Clip spellClip; // Inscription: over the scribe, by its own light (WorkScene.Scribe); null for everything else
         float stroke;
@@ -223,7 +223,7 @@ namespace Lemrov.Unity.UI
             }
 
             units = swing.Size;
-            targetAt = units > Frame && !Brew && job == null && boatKind == null ? units - Frame : Frame - NodeOffset;
+            targetAt = units > Frame && !Brew && !craft && job == null && boatKind == null ? units - Frame : Frame - NodeOffset;
             progress = 0f;
             sinceImpact = 99f;
             landed = 0;
@@ -337,7 +337,7 @@ namespace Lemrov.Unity.UI
             {
                 int hand = WorkScene.CraftHand(stroke);
                 if (cook && clip == nodeWork) return WorkScene.CookPart(progress, hand, sinceImpact);
-                return clip == nodeWork || clip == spellClip ? WorkScene.CraftPart(clip, progress, hand) : hand;
+                return clip == nodeWork || clip == spellClip ? WorkScene.CraftPart(clip, progress, hand) : WorkScene.CraftWorker(clip, progress, hand);
             }
             return round ? WorkScene.RoundPose(clip, sinceImpact) : WorkScene.Pose(clip, sinceImpact, progress);
         }
@@ -411,7 +411,7 @@ namespace Lemrov.Unity.UI
             if (float.IsNaN(r.width) || r.width <= 0) return;
             int at = theft ? SackRoom : job != null ? Math.Max(0, -WorkScene.JobAt(shown)) : 0; // where the worker stands in the figure
             int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
-            int high = boatKind != null ? boatKind.H : job != null || Brew ? Frame : units; // a stablehand's or brewer's frame is only bigger for room to swing
+            int high = boatKind != null ? boatKind.H : job != null || Brew || craft ? Frame : units; // a stablehand's, brewer's or smith's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
             scale = s;
