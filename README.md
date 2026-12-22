@@ -1302,10 +1302,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   with a `.backdrop-veil` (80% of `--bg`): UI Toolkit fades each child by its parent's opacity on its own, so layers at
   the backdrop's 0.2 would show through each other and wash the scene out. Farming's shows brighter (`.farm-backdrop`
   on the node area: a lighter veil and stronger card blurs).
-  Crafting's backdrop is a workshop with window light (above) and a cat (`Scenes/CraftingCat`, over the light layers;
-  `Art/Workshop/cat_<pose>_<l|r>` and `z` from `art/workshop.py`, its props traced from the approved mockup into
-  `art/workshop_props.py`): `CraftingCat.Routine` is its walk round the room (nap by the barrel with z's, stretch, sniff
-  the bench leg and the rug, the bench, the window sill to look out and nap, and back), tinted for the hour.
+  Crafting's backdrop is a workshop with window light (above) and a cat (`Scenes/CraftingCat`; the room from
+  `art/workshop.py`, its props traced from the approved mockup into `art/workshop_props.py`). The cat's clips are one grid,
+  `Art/Workshop/cat` with its list `cat.txt`, from a small rig in `art/workshop_cat.py` (hip, chest, head, paws, tail:
+  poses blend, so every move has in-betweens); `craft_strip.py` bakes the same cat into the work scene. It has its own
+  layer over the backdrop and the living loop: its shape in the page's colour (`cat_solid`) under the cat at 30%, so the
+  room doesn't show through it. `CraftingCat.Routine` is its walk round the room (nap by the barrel with z's, stretch,
+  sniff the bench leg and the rug, the bench, the window sill to look out and nap, and back), tinted for the hour.
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
   `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes

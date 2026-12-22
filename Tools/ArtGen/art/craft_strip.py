@@ -13,7 +13,7 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from . import library, workshop
+from . import library, workshop, workshop_cat
 from .backdrop_styles import BAYER
 from .core import hexc
 
@@ -281,17 +281,7 @@ def room():
     d.line((0, 18, W, 18), fill=(128, 84, 52))
     for x in range(7, W, 41):
         d.point((x, 17), fill=(60, 38, 26))
-    # a rag rug where you stand
-    for y in range(54, 66):
-        k = math.sqrt(max(0, 1 - ((y - 59.5) / 6.2) ** 2))
-        a = int(62 * k)
-        t = abs(y - 59.5)
-        c = (128, 58, 52) if t > 4 else (178, 138, 84) if t > 3 else (92, 66, 80) if t > 1.6 else (138, 66, 56)
-        d.line((480 - a, y, 480 + a, y), fill=c)
-        for x in range(480 - a + (y % 2), 480 + a, 3):
-            d.point((x, y), fill=mul(c, .88))
-        if a:
-            d.point([(480 - a - 1, y), (480 + a + 1, y)], fill=(66, 38, 32))
+    workshop.rug(im, (480, 54, 65, 54, 63))  # where you stand
     return im
 
 
@@ -473,17 +463,23 @@ def back(look, f, place=None):
 
 
 def cat(im, look, t, f):
-    """The workshop's cat: asleep by the kiln after dark, sat in the window's sun by day."""
+    """The workshop's cat (workshop_cat.py): asleep by the kiln after dark, sat in the window's sun by day, pacing
+    there and back at dawn (2 px a frame, so its walk's frames keep its feet on the floor)."""
+    side = "r"
     if look in ("night", "dusk"):
-        p, x, y = "sleep_%d_l" % (f // 12 % 2), 566, 56
+        clip, i, side, x, y = "sleep", f * 16 // N, "l", 566, 56
     elif look == "day":
-        p, x, y = ("sit_r", 398, 56)
+        clip, i, x, y = "sit", f * 16 // N, 398, 56
     else:
-        p, x, y = "walk_%d_r" % (f // 2 % 2), 386 + int(t * 40), 56
-    a = np.asarray(workshop.cat(p[:-2], p[-1])).astype(np.float64)
+        k = f % 12
+        out = min(k, 10) * 2
+        clip, i = ("walk", k * 2) if k < 10 else ("front", 0)
+        x, y = (392 + out, 56) if f < 12 else (412 - out, 56)
+        side = "r" if f < 12 else "l"
+    a = np.asarray(workshop_cat.frame(clip, i, side)).astype(np.float64)
     a[..., :3] *= np.array(LOOKS[look][3]) / 255 * (1.15 if look == "day" else 1)
     a = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
-    im.paste(a, (x - 20, y - 24), a)
+    im.paste(a, (x - workshop_cat.AX, y - workshop_cat.AY), a)
 
 
 WORKSHOP = Indoors(room, glass_mask, moving, cat, WINDOWS, LAMPS, KILN, LOOKS)
