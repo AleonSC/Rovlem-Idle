@@ -11,16 +11,19 @@ namespace Lemrov.Unity.UI
     /// tile overlays are made only for revealed tiles, as the fog lifts. The minimap (bottom right) shows the world, the
     /// fog and the view; a click on it centres the view there. Past the map's edges lies the rim (WorldEdge: the ice wall
     /// and the firmament, Art/Ui/world_rim, <see cref="WorldEdge.Rim"/> tiles a side): the camera can look out over it,
-    /// and the fog covers it too until the map's border is charted (MapScene.Edge.cs).
+    /// and the fog covers it too until the map's border is charted (MapScene.Edge.cs). Zoomed right out, a card of another
+    /// shape than the world shows more: the firmament (Art/Ui/world_sky, repeated) and the fog run on to its edges.
     /// </summary>
     public sealed partial class MapScene
     {
         const int FogPx = 8; // fog texture pixels per tile (bilinear: soft edges)
         const float MaxScale = 8f; // 80 px a tile
+        const int SkyStep = 4, MaxSky = 40; // tiles of sky past the rim: grown in steps, up to this a side
         const float DragSlop = 6f; // px a press may move and still be a click
 
-        VisualElement fog, mini, miniFog, miniView;
-        Texture2D fogTex;
+        VisualElement sky, fog, mini, miniFog, miniView;
+        Texture2D fogTex, skyArt;
+        int skyX, skyY; // tiles of sky and fog past the rim, left and right, top and bottom (GrowSky)
         bool[] revealed;
         long revealStamp;
         float scale = 1f, panX, panY;
@@ -29,12 +32,18 @@ namespace Lemrov.Unity.UI
         Vector2 pressAt;
         float pinchFrom;
         static float[] fogNoise;
+        static int noiseX, noiseY; // the skyX, skyY fogNoise was made for
 
         void BuildView()
         {
+            sky = Ui.Div("map-sky");
+            skyArt = Art.Load("Ui", "world_sky");
+            if (skyArt != null) sky.style.backgroundImage = new StyleBackground(skyArt);
+            Ui.NoPicking(sky);
+            view.Insert(0, sky); // behind the map and its rim
             fog = Ui.Div("map-fog");
             Ui.NoPicking(fog);
-            OverRim(fog); // the fog covers the rim too
+            OverRim(fog); // the fog covers the rim too (and the sky past it: GrowSky)
             canvas.Add(fog);
             view.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
             view.RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
@@ -81,13 +90,35 @@ namespace Lemrov.Unity.UI
         static float RimPx { get { return WorldEdge.Rim * TilePx; } }
 
         /// <summary>Sizes a child of the canvas (or the minimap) to cover the map and its rim.</summary>
-        static void OverRim(VisualElement el)
+        static void OverRim(VisualElement el) { Over(el, WorldEdge.Rim, WorldEdge.Rim); }
+
+        /// <summary>Sizes a child of the canvas (or the minimap) to cover the map and this many tiles past its sides.</summary>
+        static void Over(VisualElement el, int past, int pastY)
         {
-            el.style.left = Length.Percent(-100f * WorldEdge.Rim / WorldMap.Cols);
-            el.style.top = Length.Percent(-100f * WorldEdge.Rim / WorldMap.Rows);
-            el.style.width = Length.Percent(100f * (WorldMap.Cols + 2 * WorldEdge.Rim) / WorldMap.Cols);
-            el.style.height = Length.Percent(100f * (WorldMap.Rows + 2 * WorldEdge.Rim) / WorldMap.Rows);
+            el.style.left = Length.Percent(-100f * past / WorldMap.Cols);
+            el.style.top = Length.Percent(-100f * pastY / WorldMap.Rows);
+            el.style.width = Length.Percent(100f * (WorldMap.Cols + 2 * past) / WorldMap.Cols);
+            el.style.height = Length.Percent(100f * (WorldMap.Rows + 2 * pastY) / WorldMap.Rows);
         }
+
+        /// <summary>Makes the sky and the fog reach the view's edges when zoomed right out. Only ever grows, so opening
+        /// the drawer or resizing seldom repaints the fog.</summary>
+        void GrowSky()
+        {
+            float min = MinScale();
+            int x = Mathf.Max(skyX, SkyTiles(ViewW / min - ExtW)), y = Mathf.Max(skyY, SkyTiles(ViewH / min - ExtH));
+            if (x == skyX && y == skyY) return;
+            skyX = x;
+            skyY = y;
+            if (revealed != null) PaintFog(); // else RefreshFog paints it
+        }
+
+        /// <summary>Tiles of sky each side needs to fill this gap (map pixels, both sides together).</summary>
+        static int SkyTiles(float gap)
+        {
+            return gap < 1 ? 0 : Mathf.Min(MaxSky, Mathf.CeilToInt((gap / 2 / TilePx + 0.5f) / SkyStep) * SkyStep);
+        }
+
         float ViewW { get { return view.resolvedStyle.width; } }
         float ViewH { get { return view.resolvedStyle.height; } }
         Vector2 ViewCentre() { return new Vector2(ViewW / 2, ViewH / 2); }
@@ -137,6 +168,7 @@ namespace Lemrov.Unity.UI
         {
             float w = ViewW, h = ViewH;
             if (float.IsNaN(w) || w <= 0 || float.IsNaN(h) || h <= 0) return;
+            GrowSky();
             scale = Mathf.Clamp(scale, MinScale(), MaxScale);
             float cw = WorldW * scale, ch = WorldH * scale, ew = ExtW * scale, eh = ExtH * scale, rim = RimPx * scale;
             panX = (ew <= w ? (w - ew) / 2 : Mathf.Clamp(panX - rim, w - ew, 0)) + rim;
@@ -145,6 +177,12 @@ namespace Lemrov.Unity.UI
             canvas.style.top = Mathf.Round(panY);
             canvas.style.width = Mathf.Round(cw);
             canvas.style.height = Mathf.Round(ch);
+            float skyW = skyX * TilePx * scale, skyH = skyY * TilePx * scale;
+            sky.style.left = Mathf.Round(panX - rim - skyW);
+            sky.style.top = Mathf.Round(panY - rim - skyH);
+            sky.style.width = Mathf.Round(ew + 2 * skyW);
+            sky.style.height = Mathf.Round(eh + 2 * skyH);
+            if (skyArt != null) sky.style.backgroundSize = new BackgroundSize(skyArt.width * scale, skyArt.height * scale);
             marker.style.width = 12 * Mathf.Max(1, scale);
             marker.style.height = 16 * Mathf.Max(1, scale);
             miniView.style.left = Length.Percent(100f * Mathf.Max(0, -panX) / cw);
@@ -217,18 +255,27 @@ namespace Lemrov.Unity.UI
             queueStamp = 0;
         }
 
-        /// <summary>The fog texture covers the map and its rim (<see cref="OverRim"/>): the rim clears where the map's
-        /// border next to it is revealed.</summary>
+        /// <summary>The fog texture covers the map, its rim and the sky past it (<see cref="GrowSky"/>): out there it
+        /// clears where the map's border next to it is revealed.</summary>
         void PaintFog()
         {
-            int w = (WorldMap.Cols + 2 * WorldEdge.Rim) * FogPx, h = (WorldMap.Rows + 2 * WorldEdge.Rim) * FogPx;
-            if (fogTex == null)
+            int past = WorldEdge.Rim + skyX, pastY = WorldEdge.Rim + skyY;
+            int w = (WorldMap.Cols + 2 * past) * FogPx, h = (WorldMap.Rows + 2 * pastY) * FogPx;
+            if (fogTex == null || fogTex.width != w || fogTex.height != h)
             {
+                if (fogTex != null) Object.Destroy(fogTex);
                 fogTex = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
                 fog.style.backgroundImage = new StyleBackground(fogTex);
                 miniFog.style.backgroundImage = new StyleBackground(fogTex);
+                Over(fog, past, pastY);
+                Over(miniFog, past, pastY);
             }
-            if (fogNoise == null) fogNoise = Noise(w, h);
+            if (fogNoise == null || noiseX != skyX || noiseY != skyY)
+            {
+                noiseX = skyX;
+                noiseY = skyY;
+                fogNoise = Noise(w, h, skyX * FogPx, skyY * FogPx);
+            }
             var px = new Color32[w * h];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
@@ -248,22 +295,20 @@ namespace Lemrov.Unity.UI
             fogTex.Apply(false);
         }
 
-        /// <summary>1 for fog at a tile of the fog texture (its columns and rows start <see cref="WorldEdge.Rim"/> out
-        /// from the map's corner); the rim takes the map's nearest border tile.</summary>
+        /// <summary>1 for fog at a tile of the fog texture (its columns and rows start past the rim, at the sky's corner);
+        /// the rim and the sky take the map's nearest border tile.</summary>
         float Fog(int c, int r)
         {
-            c -= WorldEdge.Rim;
-            r -= WorldEdge.Rim;
-            if (c < -WorldEdge.Rim || r < -WorldEdge.Rim || c >= WorldMap.Cols + WorldEdge.Rim || r >= WorldMap.Rows + WorldEdge.Rim) return 1;
-            return revealed[WorldEdge.BorderTile(c, r)] ? 0 : 1;
+            return revealed[WorldEdge.BorderTile(c - WorldEdge.Rim - skyX, r - WorldEdge.Rim - skyY)] ? 0 : 1;
         }
 
-        static float[] Noise(int w, int h)
+        /// <summary>Cloud noise, starting (ox, oy) px before the rim's corner so the clouds stay put as the sky grows.</summary>
+        static float[] Noise(int w, int h, int ox, int oy)
         {
             var n = new float[w * h];
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
-                    n[y * w + x] = Value(x, y, FogPx * 1.6f) * 0.6f + Value(x, y, FogPx * 0.5f) * 0.4f;
+                    n[y * w + x] = Value(x - ox, y - oy, FogPx * 1.6f) * 0.6f + Value(x - ox, y - oy, FogPx * 0.5f) * 0.4f;
             return n;
         }
 
