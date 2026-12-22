@@ -15,7 +15,7 @@ import random
 from PIL import Image, ImageDraw
 
 from art import arms
-from artgen import hexc, shade, OUTLINE
+from .core import OUTLINE, hexc, shade
 
 IRON = hexc("#5a5e66")
 ANVIL = (18, 44)        # the anvil's base centre (anim.PIVOT)

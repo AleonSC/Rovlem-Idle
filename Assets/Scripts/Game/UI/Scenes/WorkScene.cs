@@ -56,6 +56,8 @@ namespace Lemrov.Unity.UI
     /// And Crafting (mockups/craft-strip, art/craft_strip.py, craft_bench.py), every recipe in the one workshop: the hands loop by the clock
     /// (a totem can take minutes) while the piece takes shape over the action ("&lt;recipe&gt;_work"), and done it hops ("_find")
     /// into the crate beside the bench ("_creel").
+    /// And Smithing the same way (mockups/smith-strip, art/forge_strip.py, forge_bench.py), every recipe in the one forge: bars melt
+    /// at a furnace and are poured, gear is beaten out on an anvil; the hands' loop changes with the part of the work.
     /// Cooking is the same in its one kitchen (mockups/cook-strip, art/cook_strip.py, cook_station.py), at five stations: the food cooks
     /// over the action, the dish hops onto the serving table, and a burnt one goes up in smoke ("cook_burnt") and isn't served.
     /// And Devotion (mockups/devotion-strip, art/shrine_strip.py, rite_poses.py), at your patron god's shrine whatever is burned: a rite of
@@ -130,9 +132,9 @@ namespace Lemrov.Unity.UI
             public AnimSprite Creel;
             /// <summary>Devotion: the fire, the offering and the god's answer (null elsewhere).</summary>
             public RiteFx Rite;
-            /// <summary>Crafting, Inscription: seconds into the hands' loop.</summary>
+            /// <summary>Crafting, Smithing, Cooking, Inscription: seconds into the hands' loop.</summary>
             public float Stroke;
-            /// <summary>Thieving: no cover or sack; Crafting, Inscription: no crate or case; Herblore: no potion rack; Fletching: no rack or barrel. There's no room for them (a crowded phone).</summary>
+            /// <summary>Thieving: no cover or sack; Crafting, Smithing, Inscription: no crate or case; Herblore: no potion rack; Fletching: no rack or barrel. There's no room for them (a crowded phone).</summary>
             public bool Bare;
             /// <summary>Herblore: the brew and its light, and the fire and what bubbles up, over the worker; and the empty rack
             /// (its potions are the Creel). Inscription: Glow is the spell over the scribe. Null elsewhere.</summary>
@@ -176,7 +178,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Workers this close together (px) go without cover and sack; the pet stands clear of yours given this much room.</summary>
         const float TheftCrowded = 150f, TheftPetRoom = 94f, TheftSackRoom = 38f;
         bool Theft { get { return strip != null && workClip != null && node != null && node.Theft != null; } }
-        /// <summary>Crafting: where the crate stands in the worker's frame and what's shown beside the bench goes, in units, and
+        /// <summary>Crafting and Smithing: where the crate stands in the worker's frame and what's shown beside the bench goes, in units, and
         /// the piece's steps from raw to done (craft_bench.py CRATE, PARTS, STEPS).</summary>
         internal const int CraftCrateAt = 64, CraftParts = 5, CraftSteps = 12;
         internal const float CraftFps = 12f;
@@ -187,8 +189,9 @@ namespace Lemrov.Unity.UI
         internal const float CookEmpty = 0.35f;
         bool Craft { get { return strip != null && workClip != null && node != null && IsCraft(node); } }
         /// <summary>Whether a node is worked by the clock with its piece in <see cref="CraftParts"/> parts and a crate beside it: at
-        /// Crafting's bench, over Inscription's altar, or in Cooking's kitchen.</summary>
-        internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal) || IsScribe(n) || IsCook(n); }
+        /// Crafting's bench, in Smithing's forge, over Inscription's altar, or in Cooking's kitchen.</summary>
+        internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal) || IsForge(n) || IsScribe(n) || IsCook(n); }
+        static bool IsForge(NodeDef n) { return n.Id.StartsWith("smelt_", StringComparison.Ordinal) || n.Id.StartsWith("smith_", StringComparison.Ordinal); }
         /// <summary>Whether a node is worked over Inscription's altar (scribe_altar.py).</summary>
         internal static bool IsScribe(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("scribe_", StringComparison.Ordinal); }
         /// <summary>Inscription: the quill, sparks and glyphs going in, over the scribe, frame for frame with the piece (null: not
@@ -203,7 +206,7 @@ namespace Lemrov.Unity.UI
         internal const int FletchHopAt = 30, FletchRoom = 90;
         bool Fletch { get { return strip != null && workClip != null && node != null && IsFletch(node); } }
         /// <summary>A worker's frame that is bigger only for room to swing or reach: they stand at its bottom left as ever.</summary>
-        bool RoomyFrame { get { return jobClip != null || Brew || Fletch; } }
+        bool RoomyFrame { get { return jobClip != null || Brew || Craft || Fletch; } }
         /// <summary>A barn chore's or a spell's job (barn_poses.py FRAMES, COLS): frames per go, and a sheet's frames to a row.</summary>
         const int JobFrames = 40, JobCols = 20;
         /// <summary>Where a job's frame starts in the worker's, and how wide it is, in units (48 high): AT and WIDE in barn_poses.py,
@@ -390,7 +393,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Strip mode: a node's own place behind the scene; Devotion's is the patron god's (null: no patron yet).</summary>
         internal static string LandId(NodeDef n, string patron)
         {
-            return IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none") : "farmstrip_" + n.Id;
+            return IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsForge(n) ? FarmStripSky.Forge : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none") : "farmstrip_" + n.Id;
         }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
@@ -536,7 +539,6 @@ namespace Lemrov.Unity.UI
                 // The fallback skiff (Sailing's "steer" without its strip) has bigger frames: the worker grows to fill the lane
                 // and the target (the bow's spray) sits at its right end, on top. 48px clips: TREE_OFFSET in.
                 l.Units = l.Chop != null ? l.Chop.Size : 48;
-                // A barn chore's worker, a brewer and a sailor have a bigger frame too, only for room to swing: they stand at its bottom left as ever.
                 l.TargetAt = l.Units > 48 && !RoomyFrame && !sails ? l.Units - 48 : 48 - 26;
                 int px = l.Units * l.Scale;
                 l.Worker.style.width = px;
@@ -683,7 +685,7 @@ namespace Lemrov.Unity.UI
             if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", false);
         }
 
-        /// <summary>Thieving's sack, Crafting's crate, Cooking's table, Herblore's or Fletching's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
+        /// <summary>Thieving's sack, Crafting's and Smithing's crate, Cooking's table, Herblore's or Fletching's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
         void PlaceExtra(Lane l, AnimSprite s, Clip clip, int ownAt)
         {
             bool own = (Theft || Craft || Brew || Fletch) && clip != null;
@@ -779,7 +781,7 @@ namespace Lemrov.Unity.UI
         /// stands in front of the previous lane's target and stays visible.
         /// </summary>
         /// <summary>Where the first lane's target stands, in world x (yours; while the foreman runs things, the first
-        /// hired worker's): the furnace's middle while smelting (art/forge.py FURN), the anvil's while smithing, else the
+        /// hired worker's): the furnace's middle while smelting (art/forge.py FURN; in the strip forge_bench.py FX0, FX1), the anvil's while smithing, else the
         /// frame's middle. NaN before layout. SkillPanel lines Smithing's backdrop up with it.</summary>
         public float TargetWorldX()
         {
@@ -789,7 +791,7 @@ namespace Lemrov.Unity.UI
             if (l == null) return float.NaN;
             var b = l.Tree.worldBound;
             if (float.IsNaN(b.width) || b.width <= 0) return float.NaN;
-            float at = laneVerb == "smelt" ? 28.5f : laneVerb == "smith" ? 18.5f : 24f;
+            float at = laneVerb == "smelt_strip" ? 30.5f : laneVerb == "smith_strip" ? 23f : laneVerb == "smelt" ? 28.5f : laneVerb == "smith" ? 18.5f : 24f;
             return b.xMin + at * b.width / 48f;
         }
 
@@ -902,7 +904,7 @@ namespace Lemrov.Unity.UI
         {
             int frame = 48 * scale;
             var l = new Lane { Who = who, Scale = scale, Root = Ui.Div("scene-lane", who == "player" ? "lane-main" : "lane-helper") };
-            l.Stroke = lanes.Count * 0.37f; // the crew's hands aren't in step (Crafting)
+            l.Stroke = lanes.Count * 0.37f; // the crew's hands aren't in step (Crafting, Smithing)
             l.Worker = new AnimSprite(frame, "scene-player");
             l.Tree = new AnimSprite(frame, "scene-tree");
             // Hovering a target (tree, rock, spot, anvil, fire, NPC) shows the node's card.
@@ -1202,7 +1204,7 @@ namespace Lemrov.Unity.UI
             l.Burst.Play(clip, TargetHitFps, false, l.BurstDone);
         }
 
-        /// <summary>Fishing, Foraging, Thieving, Crafting, Fletching, Cooking, Inscription and Herblore: the catches, picks, hauls, pieces, dishes or potions so far in the creel, basket, sack, crate, table, case or rack, five to a load (then a fresh one).</summary>
+        /// <summary>Fishing, Foraging, Thieving, Crafting, Smithing, Fletching, Cooking, Inscription and Herblore: the catches, picks, hauls, pieces, dishes or potions so far in the creel, basket, sack, crate, table, case or rack, five to a load (then a fresh one).</summary>
         void FillCreel(Lane l)
         {
             if (l.Creel == null) return;
@@ -1246,7 +1248,7 @@ namespace Lemrov.Unity.UI
             if (Craft)
             {
                 int hand = CraftHand(l.Stroke);
-                l.Worker.Show(l.Chop, hand);
+                l.Worker.Show(l.Chop, CraftWorker(l.Chop, progress, hand));
                 l.Tree.Show(workClip, IsCook(node) ? CookPart(progress, hand, l.SinceImpact) : CraftPart(workClip, progress, hand));
                 if (Scribe) CastSpell(l, true, CraftPart(spellClip, progress, hand));
                 return;
@@ -1276,10 +1278,13 @@ namespace Lemrov.Unity.UI
             foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); if (l.Rite != null) l.Rite.Show(node, shrine); }
         }
 
-        /// <summary>Crafting: the hands' frame this many seconds into their loop.</summary>
+        /// <summary>Crafting, Smithing: the hands' frame this many seconds into their loop.</summary>
         internal static int CraftHand(float seconds) { return (int)(seconds * CraftFps) % CraftSteps; }
 
-        /// <summary>Crafting: the piece's frame at this progress; clay and Inscription have a few per part, the wheel or circle turning with the hands.</summary>
+        /// <summary>The worker's frame: a crafter's hands are one loop, a smith's a loop per part of the work.</summary>
+        internal static int CraftWorker(Clip clip, double progress, int hand) { return clip.Count > CraftSteps ? CraftPart(clip, progress, hand) : hand; }
+
+        /// <summary>Crafting, Smithing, Inscription: the piece's frame at this progress; clay, a furnace and the altar have a few per part, moving with the hands.</summary>
         internal static int CraftPart(Clip clip, double progress, int hand)
         {
             int spin = Math.Max(1, clip.Count / CraftParts), part = Math.Max(0, Math.Min(CraftParts - 1, (int)(progress * CraftParts)));
@@ -1379,7 +1384,7 @@ namespace Lemrov.Unity.UI
             switch (s)
             {
                 case TreeState.Idle:
-                    if (Craft || Fletch) l.Tree.Show(workClip, 0); // the raw piece, waiting on the bench or stove
+                    if (Craft || Fletch) l.Tree.Show(Clip.Load(node.Id + "_rest") ?? workClip, 0); // the raw piece, waiting on the bench or stove (a cold bar on the anvil)
                     else if (jobClip != null) l.Tree.Show(jobClip, JobFrame(node, l.Logs, 99f, 0));
                     else if (Plant) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
                     else if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);

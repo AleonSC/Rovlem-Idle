@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
-    /// and of Woodcutting, Fishing, Foraging, Thieving, Crafting, Fletching, Sailing and Devotion (<see cref="WorkScene"/>, each at its own place, Crafting's and Fletching's all in one workshop, Devotion's a shrine per god: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py, fletch_strip.py, sail_strip.py, shrine_strip.py,
+    /// and of Woodcutting, Fishing, Foraging, Thieving, Crafting, Smithing, Fletching, Sailing and Devotion (<see cref="WorkScene"/>, each at its own place, Crafting's and Fletching's all in one workshop, Smithing's in one forge, Devotion's a shrine per god: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py, fletch_strip.py, forge_strip.py, sail_strip.py, shrine_strip.py,
     /// <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows
@@ -30,6 +30,9 @@ namespace Lemrov.Unity.UI
         /// <summary>Cooking's kitchen, whatever is cooked: as the workshop (cook_strip.py).</summary>
         public const string Kitchen = "farmstrip_kitchen";
         static readonly Color[] IndoorTints = { Rgb(212, 200, 206), Rgb(246, 228, 220), Color.white, Rgb(238, 208, 192) };
+        /// <summary>Smithing's forge, whatever is made in it: the lava keeps its smiths warm at any hour (forge_strip.py LOOKS).</summary>
+        public const string Forge = "farmstrip_smithy";
+        static readonly Color[] ForgeTints = { Rgb(214, 198, 200), Rgb(244, 224, 216), Color.white, Rgb(240, 208, 192) };
 
         /// <summary>Inscription's library, whatever is written in it (scribe_strip.py LOOKS).</summary>
         public const string Library = "farmstrip_library";
@@ -144,7 +147,7 @@ namespace Lemrov.Unity.UI
                 Place(stars[i], ox, oy, SceneW * s, SceneH * s);
             }
             SceneKit.Opacity(sky[1], a == b ? 0f : t); // the next look fades in over this one
-            var tints = landId == Workshop || landId == Fletchery || landId == Kitchen ? IndoorTints : landId == Library ? LibraryTints : Tints;
+            var tints = landId == Workshop || landId == Fletchery || landId == Kitchen ? IndoorTints : landId == Forge ? ForgeTints : landId == Library ? LibraryTints : Tints;
             Tint = Color.Lerp(tints[a], tints[b], t);
             FireGlow = Mathf.Lerp(Fires[a], Fires[b], t);
 

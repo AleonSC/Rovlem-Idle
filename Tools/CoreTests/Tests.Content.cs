@@ -329,7 +329,7 @@ static partial class Tests
             {
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
-                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places and Crafting's workshop, checked below
+                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places, Crafting's workshop and Smithing's forge, checked below
                 bool page = id == "daily"; // the Daily tasks page (living_daily.py): solid cards, no still scene, so no blurs
                 Check(page || File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
                 foreach (var look in new[] { "night", "dawn", "dusk" })
@@ -384,6 +384,26 @@ static partial class Tests
             if (File.Exists(piece)) Check(PngWidth(piece) == 26 * 48, n.Id + ": its piece has the hands' 26 frames");
             if (File.Exists(hands)) Check(PngWidth(hands) == 26 * 64, n.SceneVerb + ": 26 frames of 64 px");
             if (File.Exists(full)) Check(PngWidth(full) == 6 * 40, n.Id + ": its rack holds 0 to 5");
+        }
+        // Smithing's strip (forge_strip.py, forge_bench.py; WorkScene.cs): one forge at every look, and each recipe's piece in
+        // 5 parts (a furnace: 12 frames each, with the hands), at rest, its hop and its pile, by a smith with a loop of the hands per part.
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            if (!File.Exists(art + "BackdropFx/farmstrip_smithy_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_smithy_living_" + look + ".txt");
+        foreach (var n in content.Skill("smithing").Nodes)
+        {
+            bool smelt = n.Id.StartsWith("smelt_");
+            Check(smelt || n.Id.StartsWith("smith_"), n.Id + ": a Smithing recipe's id starts with smelt_ or smith_ (WorkScene.IsForge)");
+            foreach (var clip in new[] { "work", "rest", "find", "creel" })
+                if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
+            string piece = art + "Anim/" + n.Id + "_work.png";
+            if (File.Exists(piece)) Check(PngWidth(piece) == 48 * 5 * (smelt ? 12 : 1), n.Id + ": its piece takes shape in 5 parts");
+        }
+        foreach (var verb in new[] { "smelt_strip", "smith_strip" })
+        {
+            string smith = art + "Anim/player_" + verb + ".png";
+            foreach (var need in new[] { "player_" + verb, "player_" + verb + "_idle" })
+                if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
+            if (File.Exists(smith)) Check(PngWidth(smith) == 64 * 5 * 12, verb + ": a 12-frame loop of the hands per part (WorkScene.CraftWorker)");
         }
         // Cooking's strip (cook_strip.py, cook_station.py; WorkScene.cs): one kitchen at every look, and each recipe at its station: the
         // food in 5 steps and the station empty, 6 frames of movement each, the dish's hop and its table; one burnt dish for all.

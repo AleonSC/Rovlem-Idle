@@ -16,6 +16,15 @@ Entry format:
 - Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.
 - Why: the owner asked for Fletching's bar "to match the recent upgrades", adding "it doesnt need to be in many settings, only one", then approved the mockup ("Build it in game").
 
+## 2026-12-22: Smithing's scene is one living forge (mockups/smith-strip)
+- Decision: build the mockup: one forge for every recipe, a furnace and pallet for bars, an anvil and crate for gear. Still no hearth, tool rack or weapon wall behind the smiths (2026-12-18).
+- Why: the owner asked for Smithing's animation bar "to match the recent upgrades", with "only one" location, then approved the mockup ("Build it in game").
+
+## 2026-12-22: The wiki is an open book (mockups/wiki-book)
+- Decision: build the mockup: the list on the left page (it turns pages instead of scrolling), the entry on the right with a picture of its place, bookmark tabs for the kinds, one page at a time on an upright phone. Replaces the results grid and slim card of 2026-12-20.
+- Why: the owner asked for a wiki "that is a book with the list on the left page and the description on the right", then approved the mockup ("Build it in game").
+- Details (Claude's choice): the flavour line replaces only summaries that repeat the page; crops, animals, thieving, gear, food and skills keep their rules text under it. A tab's count shows when you point at it.
+
 ## 2026-12-22: Sailing's scene is a living strip (mockups/sailing-strip)
 - Decision: build the mockup: a place and motion for each of the 16 jobs, a shore that slides past on voyages, workers in their own skiffs, and one ship with you at the wheel and each hired sailor at a station. As close up as the other scenes; phones get a shorter ship so the whole of it fits.
 - Why: the owner asked for "a rework for the sailing animation bar art to match the recent upgrades", then approved the mockup ("Build it in game").
