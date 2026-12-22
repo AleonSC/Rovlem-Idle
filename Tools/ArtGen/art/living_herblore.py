@@ -205,10 +205,10 @@ class Cellar:
                 mx = px + 10 + k * 4
                 d.line([mx, py, mx, py - 3 - k], fill=c("#e0d8c8"))
                 d.ellipse([mx - 2, py - 5 - k, mx + 2, py - 2 - k], fill=c(("#c83a3a", "#d8a040", "#b07ae2")[k]))
-        # the cauldron on its fire: logs, a squat iron pot, three legs
+        # the cauldron on its fire: logs, a deep round-bellied iron pot, three legs
         d.rectangle([cx - 16, base - 2, cx + 16, base + 1], fill=c("#3a2414"))
         d.line([cx - 18, base, cx + 14, base - 4], fill=c("#4a3020"), width=2)
-        pot_top = base - 32
+        pot_top = base - 44
         d.ellipse([cx - rx, pot_top - 4, cx + rx, base - 4], fill=c("#16141a"))
         d.arc([cx - rx + 2, pot_top - 2, cx + rx - 2, base - 6], 120, 200, fill=c("#4a4852"), width=2)  # a sheen
         d.arc([cx - rx + 2, pot_top - 2, cx + rx - 2, base - 6], 340, 380, fill=c("#3a3842"), width=1)
@@ -378,7 +378,7 @@ class Cellar:
         out.alpha_composite(sm)
         d = ImageDraw.Draw(out)
         if brew:
-            ringy = sy + 14  # a ring of runes turning round the cauldron, in perspective
+            ringy = sy + 20  # a ring of runes turning round the cauldron, in perspective
             rrx, rry = srx + 16, 7
             for j in range(60):  # its faint line
                 a = TAU * j / 60
