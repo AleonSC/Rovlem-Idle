@@ -100,7 +100,7 @@ def rest_points(b=0.0, swing=0.0):
 # ---- the portrait (basics.player, front view)
 
 # Where the hand holds each look weapon (wardrobe.front_weapon draws them).
-GRIP = {"sword": (0.78, 0.76), "axe": (0.80, 0.70), "spear": (0.80, 0.66), "staff": (0.80, 0.66), "blade": (0.80, 0.77),
+GRIP = {"sword": (0.795, 0.815), "axe": (0.80, 0.70), "spear": (0.80, 0.66), "staff": (0.80, 0.66), "blade": (0.80, 0.79),
         "bow": (0.88, 0.60)}
 
 
@@ -114,8 +114,15 @@ def front_rest(c, skin, cloth):
         arm(c, [(0.665, 0.535), (0.725, 0.64), (0.735, 0.735)], skin, cloth, FRONT_W)
 
 
-def front_grip(c, skin, cloth):
-    """The weapon arm, over the weapon it holds."""
+def front_reach(c, skin, cloth):
+    """The weapon arm, before the weapon: the weapon lies over the sleeve."""
     at = GRIP.get(wardrobe.WEAPON[0])
     if at:
         arm(c, [(0.665, 0.535), (0.72, 0.65), at], skin, cloth, FRONT_W)
+
+
+def front_grip(c, skin, cloth):
+    """Only the hand, closed over the weapon's grip (under a sword's guard, so the guard and blade stay in front)."""
+    at = GRIP.get(wardrobe.WEAPON[0])
+    if at:
+        hand(c, at[0], at[1], skin, cloth, width=FRONT_W)
