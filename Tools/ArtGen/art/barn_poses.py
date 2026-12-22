@@ -104,7 +104,7 @@ def hold(im, node, f, steel):
 HAUL = [(0, 29, 37, 0), (5, 29, 45, 3), (8, 29, 45, 3), (15, 20, 32, 0), (19, 19, 33, 1), (23, 22, 27, 0), (24, 34, 20, -1), (25, 33, 21, 0)]
 
 
-def worker(verb, f, body, skin, cloth, steel, bob=0, idle=False):
+def worker(verb, f, body, skin, steel, bob=0, idle=False):
     """One WPX px frame. body(dy, kneel): draws the worker without arms, dy px lower."""
     node, kneel = NODES[VERBS.index(verb)], verb == VERBS[-1]
     f = 0 if idle else f
@@ -114,15 +114,8 @@ def worker(verb, f, body, skin, cloth, steel, bob=0, idle=False):
     sx, sy = 17 + PX, 29 + bob + (4 if kneel else 0)
     for hx, hy in hold(im, node, f, steel):
         hx += PX
-        if arms.floats(cloth):  # the player: only the hand
-            px = arms.hand_pixels(hx, hy, skin, way=(hx - sx, hy - sy))
-            im.alpha_composite(lay(lambda d: [d.point(q, fill=c) for q, c in px.items()]))
-            continue
-        along = lambda t: (sx + (hx - sx) * t, sy + (hy - sy) * t)
-        im.alpha_composite(lay(lambda d: d.line((sx, sy, hx, hy), fill=skin, width=2),
-                               lambda d: d.line((sx, sy) + along(0.70), fill=cloth, width=3),
-                               lambda d: d.line(along(0.58) + along(0.70), fill=arms.tone((cloth, 0.6)), width=3),
-                               lambda d: d.rectangle((hx - 1, hy - 1, hx + 1, hy + 1), fill=skin)))
+        px = arms.hand_pixels(hx, hy, skin, way=(hx - sx, hy - sy))  # floating hands, the crew's as yours
+        im.alpha_composite(lay(lambda d: [d.point(q, fill=c) for q, c in px.items()]))
     out = Image.new("RGBA", (WPX, WPX))
     out.alpha_composite(im.crop((PX, 0, PX + WPX, 48)), (0, WPX - 48))
     return out

@@ -1,5 +1,5 @@
 """Woodcutting in the strip over the list (WorkScene.cs strip mode; mockups/wood-strip): the farm strips' look, each tree in
-its own forest at 2x, and a tall tree to fell in the game's own time of day.
+its own forest at 2x, and a tree to fell, whole under the bar's top edge, in the game's own time of day.
 
 - fx(): each forest per look, "farmstrip_<tree>_living_<look>" (BackdropFx, cross-faded by LivingLooks): a still, a slow
   loop of only what a gust and the light through the crowns change, small loops where the place moves (deer, a banner,
@@ -66,8 +66,9 @@ CLUMPS = {
 
 
 @lru_cache(None)
-def tree(tid, h, seed, tw):
-    """(image, the trunk's middle x): the whole tree, h px tall, its trunk tw px wide at the base."""
+def tree(tid, h, seed, tw, wide=1):
+    """(image, the trunk's middle x): the whole tree, h px tall, its trunk tw px wide at the base; wide: a conifer's or
+    ironwood's boughs this much wider (and the trunk ends lower, hidden in them)."""
     t = KINDS[tid]
     r, shape, half = random.Random(seed * 31 + h), t["shape"], int(h * .5) + 3
     a = np.zeros((h + 2, half * 2 + 1, 4), np.uint8)
@@ -86,7 +87,7 @@ def tree(tid, h, seed, tw):
                 q = (j + .5) / w
                 put(round(x - w / 2) + j, y, t["bark"][2 if q < .3 and w > 2 else 1 if q < .68 else 0])
 
-    top = {"conifer": .8, "iron": .85, "birch": .86, "elder": .55}.get(shape, .62)
+    top = {"conifer": .8, "iron": .85, "birch": .86, "elder": .55}.get(shape, .62) if wide == 1 else .55
     if shape == "elder":
         limb(half, base, half - tw * .5, base - h * .3, tw, tw * .8)
         limb(half - tw * .5, base - h * .3, half + 1, base - h * .56, tw * .8, tw * .6)
@@ -129,7 +130,7 @@ def tree(tid, h, seed, tw):
         n = max(4, h // 9)
         for i in range(n):  # boughs, from the lowest up
             k = i / (n - 1)
-            y0, w, th = base - h * (.27 + .60 * k), h * (.29 - .235 * k), h * (.20 - .06 * k)
+            y0, w, th = base - h * (.27 + .60 * k), h * (.29 - .235 * k) * wide, h * (.20 - .06 * k)
             for y in range(int(y0 - th), int(y0) + 1):
                 u = (y - (y0 - th)) / th
                 ww = w * max(0, u) ** .8 + r.uniform(-.6, .6)
@@ -145,7 +146,7 @@ def tree(tid, h, seed, tw):
         n = max(5, h // 7)
         for i in range(n):  # flat plates up a column
             k = i / (n - 1)
-            y, w = base - h * (.26 + .66 * k), h * (.20 - .12 * k) * (1 if i % 2 else .82)
+            y, w = base - h * (.26 + .66 * k), h * (.20 - .12 * k) * (1 if i % 2 else .82) * wide
             th = max(2, h * .085)
             for yy_ in range(int(y - th), int(y) + 1):
                 u = (yy_ - (y - th)) / th
@@ -537,15 +538,24 @@ def fx(ids):
 
 # ---------------------------------------------------------------- the tree being cut
 
-TALL, TRUNK, TREE_H, TW, CUT = 96, 32, 60, 9, 13  # frame, the trunk's middle in it, the tree, its trunk, the notch's height
+TALL, TRUNK, TREE_H, TW, CUT = 96, 32, 42, 9, 13  # frame, the trunk's middle in it, the tree, its trunk, the notch's height
+# TREE_H is all the bar has room for over the ground line at your 3x (144 px less portrait.uss's 18): no crown may pass it.
+STEM, SLIM = 7, 1.55  # bare trunk added under the crown so the notch shows, and how much wider a narrow tree's boughs are
 
 
 @lru_cache(None)
 def target(tid, h=TREE_H):
-    im, half = tree(tid, h, 3, TW if h == TREE_H else max(2, round(TW * h / TREE_H)))
-    o = Image.new("RGBA", (im.width + 4, im.height + 2))
-    o.alpha_composite(im, (2, 1))
-    return outline(o), half + 2
+    """(image, the trunk's middle x): the tree with its outline, no taller than h px."""
+    k, slim = h / TREE_H, TREES[tid]["shape"] in ("conifer", "iron")
+    stem = round(STEM * k)
+    im, half = tree(tid, h - stem - (4 if slim else 2), 3, max(2, round(TW * k)), SLIM if slim else 1)
+    o, cut = Image.new("RGBA", (im.width + 4, im.height + 2 + stem)), im.height - 4
+    o.alpha_composite(im.crop((0, 0, im.width, cut)), (2, 1))
+    for i in range(stem):
+        o.alpha_composite(im.crop((0, cut - 1 - i % 5, im.width, cut - i % 5)), (2, 1 + cut + i))
+    o.alpha_composite(im.crop((0, cut, im.width, im.height)), (2, 1 + cut + stem))
+    o = outline(o)
+    return o.crop((0, max(0, o.height - h), o.width, o.height)), half + 2
 
 
 def notched(tid, n):
@@ -574,7 +584,7 @@ def _shaken(tid, n, k):
     im, half = notched(tid, n)
     a = np.asarray(im)
     ys, xs = np.mgrid[0:im.height, 0:im.width]
-    off = np.floor(k * np.clip(1 - ys / 40, 0, 1) + .5).astype(int)  # more at the top
+    off = np.floor(k * np.clip(1 - ys / 28, 0, 1) + .5).astype(int)  # more at the top
     return _frame(Image.fromarray(a[ys, np.clip(xs - off, 0, im.width - 1)], "RGBA"), half)
 
 
@@ -618,7 +628,7 @@ def _burst(tid, k):
 def clips(tid):
     out = {"tall": [_frame(*notched(tid, n)) for n in range(5)],
            "fell": [_felling(tid, i) for i in range(14)], "stump": [_felling(tid, 99)],
-           "grow": [_frame(*target(tid, h)) for h in (14, 24, 36, 48, 56)], "burst": [_burst(tid, k) for k in range(9)]}
+           "grow": [_frame(*target(tid, h)) for h in (10, 17, 25, 33, 39)], "burst": [_burst(tid, k) for k in range(9)]}
     for n in range(5):
         out["shake%d" % n] = [_shaken(tid, n, k) for k in (2, -2, 1, -1, 0)]
     return out

@@ -1469,7 +1469,7 @@ def player_clips(who="player", metal=None, verb="chop"):
         if metal is not None and verb != barn_poses.FORK:
             return {}
         look, body = LOOKS[who], bare_body(who)
-        pose = lambda f, bob=0, idle=False: barn_poses.worker(verb, f, body, hexc(look["skin"]), hexc(look["cloth"]), hexc(AXE_METALS[metal]), bob, idle)
+        pose = lambda f, bob=0, idle=False: barn_poses.worker(verb, f, body, hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
         return {verb: [pose(f) for f in range(barn_poses.HANDS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb in thief_poses.VERBS:  # strip mode's thief: the tools have no tiers
         if metal is not None:
