@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Daily tasks' guild hall sits like a skill backdrop
+- Decision: the guild hall stops short of the page's sides and fades at the top and bottom, as the skill backdrops do. It stays at full strength (theirs are dimmed).
+- Why: the owner asked for it to "share the properties of skill backgrounds where the sides dont touch the edges and the top and bottom are faded".
+
 ## 2026-12-22: Appearance is one window with Character and UI tabs
 - Decision: the character column and the cosmetics card become one big window with two tabs, "Character" and "UI", opening on the character editor; the character faces forward in the preview.
 - Why: the owner asked for it after seeing the page in Unity (reasoning not given).

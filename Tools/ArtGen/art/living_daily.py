@@ -4,7 +4,8 @@ of scrolls, a laden coat rack, hanging lanterns and the clerk's desk along the b
 the window, the lanterns and the desk's candles, ordered-dithered per channel (11 levels), a 4 s loop per look:
 "daily_living_<look>" (480x270) and "..._portrait" (144x256: the board over the desk, the things on wall pegs), played
 by DailyPanel through LivingLooks. Unlike a skill's scene it shows at full strength (the cards are solid parchment, notices.py) and has no
-still version: with the setting off the page is plain. DailyPanel lays the cards out inside the board (its CorkWide and
+still version: with the setting off the page is plain. Its edges fade like a skill scene's (FEATHER), and where the
+page crops its top, that fades too ("fadetop", BackdropFx.cs). DailyPanel lays the cards out inside the board (its CorkWide and
 CorkTall are these scenes' cork: keep them in step).
 
 What moves: the cloak, scarf, satchel and hat feather sway; an hourglass runs on the desk; a quill writes in the ledger
@@ -20,6 +21,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 from . import library as lib
+from .backdrop_kit import FEATHER
 from .backdrop_styles import BAYER
 from .core import hexc
 
@@ -487,7 +489,7 @@ class Hall:
         q = np.clip(rgb, 0, 255) / 255 * LEVELS + self.D
         out = Image.fromarray((np.clip(np.floor(q + 0.5), 0, LEVELS) * 255 / LEVELS).astype(np.uint8), "RGB").convert("RGBA")
         self.post(out, look, t, sh, li, k, lamps)
-        e = np.clip(np.minimum(np.minimum(self.xx, self.yy), np.minimum(self.w - 1 - self.xx, (self.h - 1 - self.yy) * 2.2)) / 14, 0, 1)
+        e = np.clip(np.minimum(np.minimum(self.xx, self.yy), np.minimum(self.w - 1 - self.xx, self.h - 1 - self.yy)) / FEATHER, 0, 1)
         out.putalpha(Image.fromarray(((e * e * (3 - 2 * e)) * 255).astype(np.uint8), "L"))
         return out
 
@@ -579,10 +581,10 @@ def specs():
         f = frames(look)
         w, h = f[0].size
         half = w // 2
-        yield "daily_living_" + look, {"scene_w": w, "scene_h": h, "loops": [
+        yield "daily_living_" + look, {"scene_w": w, "scene_h": h, "fade_top": FEATHER, "loops": [
             ("living_daily_%s_%d" % (look, k), x, 0, FPS, [g.crop((x, 0, x + half, h)) for g in f])
             for k, x in enumerate((0, half))]}, f
         f = frames(look, tall=True)
         w, h = f[0].size
-        yield "daily_living_%s_portrait" % look, {"scene_w": w, "scene_h": h, "loops": [
+        yield "daily_living_%s_portrait" % look, {"scene_w": w, "scene_h": h, "fade_top": FEATHER, "loops": [
             ("living_daily_%s_tall" % look, 0, 0, FPS, f)]}, f

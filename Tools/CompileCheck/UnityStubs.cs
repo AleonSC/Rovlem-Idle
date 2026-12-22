@@ -47,6 +47,7 @@ namespace UnityEngine
     {
         public static Sprite Create(Texture2D t, Rect r, Vector2 pivot, float ppu, uint extrude, SpriteMeshType mesh) { return null; }
         public Rect rect { get { return new Rect(); } }
+        public Texture2D texture { get { return null; } }
     }
     public enum TextureFormat { RGBA32, ARGB32 }
     public struct Color32 { public byte r, g, b, a; public Color32(byte r, byte g, byte b, byte a) { this.r = r; this.g = g; this.b = b; this.a = a; } public static Color32 Lerp(Color32 x, Color32 y, float t) { return x; } }
@@ -251,7 +252,9 @@ namespace UnityEngine.UIElements
         public float lineWidth; public Color strokeColor, fillColor; public LineJoin lineJoin;
         public void BeginPath() { } public void MoveTo(Vector2 p) { } public void LineTo(Vector2 p) { } public void Stroke() { } public void Fill() { } public void ClosePath() { }
     }
-    public class MeshGenerationContext { public Painter2D painter2D; }
+    public class MeshGenerationContext { public Painter2D painter2D; public MeshWriteData Allocate(int vertexCount, int indexCount, Texture texture = null) { return null; } }
+    public struct Vertex { public static readonly float nearZ; public Vector3 position; public Color32 tint; public Vector2 uv; }
+    public class MeshWriteData { public Rect uvRegion { get { return new Rect(); } } public void SetNextVertex(Vertex v) { } public void SetNextIndex(ushort i) { } }
     public class PointerEnterEvent : EventBase<PointerEnterEvent> { public int pointerId; public Vector3 position; public string pointerType; }
     public class PointerLeaveEvent : EventBase<PointerLeaveEvent> { public int pointerId; public Vector3 position; }
     public class PointerOverEvent : EventBase<PointerOverEvent> { public int pointerId; public Vector3 position; public string pointerType; }
