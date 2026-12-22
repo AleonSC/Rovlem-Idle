@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_pen_large_living_day.
+scene 960 72
+loop farmstrip_pen_large_day 0 0 12 1 1
+loop farmstrip_pen_large_day_0 158 35 12 24 24
+loop farmstrip_pen_large_day_1 210 36 12 24 24
+loop farmstrip_pen_large_day_2 264 37 12 24 24
+loop farmstrip_pen_large_day_3 320 4 12 24 24
+loop farmstrip_pen_large_day_4 365 36 12 24 24
+loop farmstrip_pen_large_day_5 425 37 12 24 24
+loop farmstrip_pen_large_day_6 525 36 12 24 24
+loop farmstrip_pen_large_day_7 578 37 12 24 24
+loop farmstrip_pen_large_day_8 677 36 12 24 24
+loop farmstrip_pen_large_day_9 723 37 12 24 24
+loop farmstrip_pen_large_day_10 771 35 12 24 24

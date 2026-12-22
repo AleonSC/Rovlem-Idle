@@ -353,6 +353,23 @@ static partial class Tests
             string work = art + "Anim/" + n.Id + "_work.png", hands = art + "Anim/player_" + (n.SceneVerb ?? "harvest") + ".png";
             if (File.Exists(work) && File.Exists(hands)) Check(PngWidth(work) == PngWidth(hands), n.Id + ": its work clip has the worker clip's frames");
         }
+        // Husbandry's pen strip (pen_strip.py; PenScene.cs): each pen's place at every look, every animal's moves (24 frames,
+        // and the mud on them), a trough of each feed (5 fills) and the bits round them.
+        foreach (var pen in new[] { "small", "medium", "large", "breeding" })
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                if (!File.Exists(art + "BackdropFx/farmstrip_pen_" + pen + "_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_pen_" + pen + "_living_" + look + ".txt");
+        foreach (var n in content.Skill("husbandry").Nodes)
+        {
+            if (!n.Animal) continue;
+            foreach (var need in new[] { n.Id, n.Id + "_dirt", "trough_" + n.Feed })
+            {
+                string file = art + "PenStrip/" + need + ".png";
+                if (!File.Exists(file)) missing.Add("PenStrip/" + need + ".png");
+                else Check(PngWidth(file) == (need.StartsWith("trough_") ? 26 * 5 : 48 * 24), need + ": the pen strip has the frames PenScene plays");
+            }
+        }
+        foreach (var need in new[] { "straw", "straw_small", "nest", "nest_front", "divider", "lantern", "flies", "hearts", "zzz", "bubble", "play", "groom", "heart", "heart_low" })
+            if (!File.Exists(art + "PenStrip/" + need + ".png")) missing.Add("PenStrip/" + need + ".png");
         // Mining's mine (mine_strip.py; MineStrip.cs): each rock's still and the glints on its ore, and what moves in all of them.
         foreach (var need in new[] { "MineStrip/lamp.png", "BackdropFx/minestrip.txt" })
             if (!File.Exists(art + need)) missing.Add(need);
