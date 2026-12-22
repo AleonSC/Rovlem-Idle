@@ -252,6 +252,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
 - [ ] Crafting recipe: its work scene is made from the item's sprite. If it isn't carved from wood, name its kind of bench work in
       both `ContentDb.CraftVerb` and `kind()` (`Tools/ArtGen/art/craft_bench.py`; a core test checks the art is there).
+- [ ] Smithing recipe: its id starts with `smelt_` or `smith_`, and its work scene is made from the item's sprite. If the id doesn't name its metal,
+      add it to `raw()` (`Tools/ArtGen/art/forge_bench.py`), the bar it starts as; if its sprite has a painted shadow, add it to `SHADOWED` there.
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
       each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
       For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`).

@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
-    /// and of Woodcutting, Fishing, Foraging, Thieving and Crafting (<see cref="WorkScene"/>, each at its own place, Crafting's all in one workshop: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py,
+    /// and of Woodcutting, Fishing, Foraging, Thieving, Crafting and Smithing (<see cref="WorkScene"/>, each at its own place, Crafting's all in one workshop, Smithing's in one forge: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py, forge_strip.py,
     /// <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows
@@ -26,6 +26,9 @@ namespace Lemrov.Unity.UI
         /// <summary>Crafting's workshop, whatever is made in it: lamplight softens the hour (craft_strip.py LOOKS).</summary>
         public const string Workshop = "farmstrip_workshop";
         static readonly Color[] IndoorTints = { Rgb(212, 200, 206), Rgb(246, 228, 220), Color.white, Rgb(238, 208, 192) };
+        /// <summary>Smithing's forge, whatever is made in it: the lava keeps its smiths warm at any hour (forge_strip.py LOOKS).</summary>
+        public const string Forge = "farmstrip_forge";
+        static readonly Color[] ForgeTints = { Rgb(214, 198, 200), Rgb(244, 224, 216), Color.white, Rgb(240, 208, 192) };
 
         readonly VisualElement host;
         readonly VisualElement[] sky = new VisualElement[2], stars = new VisualElement[2], light = new VisualElement[2], shade = new VisualElement[2];
@@ -127,7 +130,7 @@ namespace Lemrov.Unity.UI
                 Place(stars[i], ox, oy, SceneW * s, SceneH * s);
             }
             SceneKit.Opacity(sky[1], a == b ? 0f : t); // the next look fades in over this one
-            var tints = landId == Workshop ? IndoorTints : Tints;
+            var tints = landId == Workshop ? IndoorTints : landId == Forge ? ForgeTints : Tints;
             Tint = Color.Lerp(tints[a], tints[b], t);
 
             // The arcs span what the strip shows, so a phone sees them too.

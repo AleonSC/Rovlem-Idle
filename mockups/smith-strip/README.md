@@ -1,6 +1,6 @@
 # Smithing's strip: one forge
 
-Status: mockup, waiting for the owner. Nothing in the game reads this folder.
+Status: approved and built (`Tools/ArtGen/art/forge_strip.py`, `forge_bench.py`; `7-built.png` is the game's own art). Nothing in the game reads this folder.
 
 - **One room for every recipe**, over the lava works, following the time of day: shelves of bars and candles (as today),
   windows on the smoking mountain, lava running along the wall and under the floor grates, the bucket lifts coming up

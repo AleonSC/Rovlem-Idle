@@ -69,7 +69,7 @@ namespace Lemrov.Unity.UI
         // Herblore: the brew by its own light, the fire and bubbles, and the rack (WorkScene.Brew); null for everything else.
         Clip glowClip, simmerClip;
         bool Brew { get { return glowClip != null; } }
-        // Crafting's strip: the hands loop by the clock, the crate stands right of the bench.
+        // Crafting's and Smithing's strips: the hands loop by the clock, the crate stands right of the bench.
         bool craft;
         float stroke;
         // A barn chore's job of five goes (else null): WorkScene.JobClip.
@@ -196,7 +196,7 @@ namespace Lemrov.Unity.UI
             }
 
             units = swing.Size;
-            targetAt = units > Frame && !Brew ? units - Frame : Frame - NodeOffset;
+            targetAt = units > Frame && !Brew && !craft ? units - Frame : Frame - NodeOffset;
             progress = 0f;
             sinceImpact = 99f;
             landed = 0;
@@ -280,7 +280,7 @@ namespace Lemrov.Unity.UI
             if (craft)
             {
                 int hand = WorkScene.CraftHand(stroke);
-                return clip == nodeWork ? WorkScene.CraftPart(clip, progress, hand) : hand;
+                return clip == nodeWork ? WorkScene.CraftPart(clip, progress, hand) : WorkScene.CraftWorker(clip, progress, hand);
             }
             return round ? WorkScene.RoundPose(clip, sinceImpact) : WorkScene.Pose(clip, sinceImpact, progress);
         }
@@ -349,7 +349,7 @@ namespace Lemrov.Unity.UI
             if (float.IsNaN(r.width) || r.width <= 0) return;
             int at = theft ? SackRoom : 0; // where the worker stands in the figure
             int wide = craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
-            int high = job != null || Brew ? Frame : units; // a stablehand's or brewer's frame is only bigger for room to swing
+            int high = job != null || Brew || craft ? Frame : units; // a stablehand's, brewer's or smith's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
             scale = s;

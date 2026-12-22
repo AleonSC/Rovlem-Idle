@@ -1057,7 +1057,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`art/fish_poses.py`: verb `fish_strip`, or the spot's own `<spot>_strip`: the shrimp spot's pot) and the line and float (`<spot>_work`) share
     their frames: the wait and the bite over the progress, impact, recovery, then the cast by the clock (`WorkScene.Pose`). `<spot>_find` is the
     catch flying into the creel (`<spot>_creel`, 0-5 fish), `_burst` a splash. The title screen shows the same clips (`MenuScene`); the small `_idle`, `_hit`, `_rest` and `player_fish` are only a fallback.
-    Smithing (`art/forge.py`): smelting holds a crucible in a furnace on tongs and pours the bar into a mould (verb
+    Smithing: strip mode too, as close up, every recipe in one forge (`art/forge_strip.py`, "farmstrip_forge", opaque; `FarmStripSky.ForgeTints`), run as Crafting's
+    bench is (`WorkScene.IsCraft`). `art/forge_bench.py`: `player_smelt_strip` and `player_smith_strip`, 64 px frames (room to swing; sparks, flames and the pour are in them),
+    a 12-frame loop of the hands for each of 5 parts of the progress. Per recipe, from the item's own sprite: `_work` (the furnace, 12 frames a part, or the
+    anvil, one a part), `_rest` (nobody at work: a cold bar), `_find` (it hops onto the pile), `_creel` (the pallet or crate, 0-5). What follows is the fallback:
+    Smithing's old scene (`art/forge.py`): smelting holds a crucible in a furnace on tongs and pours the bar into a mould (verb
     "smelt"); gear is hammered white-hot on the anvil, flashes, throws streak
     sparks and cools to its colours. The forge behind (`forge.background`, also each `bg_smelt_*`): no hearth, shelves
     and wall candles kept above the hired workers' heads, nothing on the floor but a lava vent. Cooking (`art/pantry.py`): pan over a cast-iron range, the plate flares and steams.
