@@ -134,9 +134,11 @@ namespace Lemrov
 
         void Complete(QuestDef q, QuestProgress p)
         {
+            // The XP first: what the quest shows it gives, before the proficiency it adds can unlock more.
+            AddXp(SkillIds.Questing, q.Xp, XpCharges.None);
             p.Done = true;
             p.DoneUtc = Now();
-            AddXp(SkillIds.Questing, q.Xp, XpCharges.None);
+            InvalidateStats(); // its proficiency and speed count from now
             State.Stats.Add(Stat.QuestsDone, 1);
             Pay(q.Reward);
             var ch = Quests.Choice(q, p.Choice);

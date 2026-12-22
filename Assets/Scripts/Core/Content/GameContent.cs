@@ -935,6 +935,7 @@ namespace Lemrov
                 need(uses == 1, m.Id + ": a quest boss belongs to exactly one quest Boss step");
             }
             var seenQuests = new HashSet<string>();
+            int questProficiency = 0;
             foreach (var q in QuestList)
             {
                 unique("quest", q.Id);
@@ -943,6 +944,9 @@ namespace Lemrov
                 need(Area(q.AreaId) != null, q.Id + ": quest needs an area (where it happens)");
                 need(q.Steps.Count > 0, q.Id + ": quest has no steps");
                 need(q.Xp > 0, q.Id + ": quest needs Questing XP for finishing");
+                need(q.Proficiency > 0, q.Id + ": quest needs Proficiency (percent of Questing it gives, by its length and requirements)");
+                questProficiency += q.Proficiency;
+                need(questProficiency <= 100, q.Id + ": the quests' Proficiency adds up to more than 100%");
                 foreach (var r in q.Requires)
                 {
                     if (r.Kind == RequirementKind.Skill) need(Skill(r.Id) != null && r.Level >= 1 && r.Level <= XpTable.MaxLevel, q.Id + ": bad skill requirement " + r.Id);
