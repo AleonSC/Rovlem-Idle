@@ -1,0 +1,77 @@
+/* First Day in scenes: the window (.fd), its trail of nine jobs, the scene, the talk, the job and pay. */
+.veil{position:absolute;inset:0;background:rgba(6,5,4,.78);z-index:20;display:flex;align-items:center;justify-content:center}
+.fd{width:752px;padding:0 0 16px;box-shadow:0 18px 60px rgba(0,0,0,.8)}
+.fd::before{z-index:3}
+.fd .plk{display:flex;justify-content:center;margin-top:-22px;height:44px;z-index:4;position:relative}
+.fd .plk .plank{height:44px;min-width:250px;border-image:url(../bank-skilling/plank_wood.png) 4 4 3 4 fill/12px 12px 9px 12px;border-width:12px 12px 9px}
+.fd .plk .plank span{margin:-12px 0 -9px;font-size:21px;letter-spacing:3px}
+.fd .x{position:absolute;right:12px;top:12px;width:30px;height:30px;background:var(--p2);border:1px solid var(--gd);display:flex;align-items:center;justify-content:center;z-index:6}
+.fd .x img{width:14px;height:14px}
+.pad{padding:0 20px}
+/* the trail */
+.trail{display:flex;align-items:center;justify-content:center;margin:10px 0 12px;position:relative}
+.trail .st{width:38px;height:38px;border:1px solid var(--border);background:var(--deep);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.trail .st img.ic{width:28px;height:28px;filter:grayscale(1) brightness(.45)}
+.trail .st.done{border-color:var(--gd)}.trail .st.done img.ic{filter:brightness(.62)}
+.trail .st.done::after{content:'';position:absolute;right:-4px;bottom:-4px;width:9px;height:9px;transform:rotate(45deg);background:var(--good);border:2px solid var(--panel)}
+.trail .st.now{width:48px;height:48px;border:2px solid var(--gb);background:var(--p3);box-shadow:0 0 14px rgba(243,205,117,.45)}
+.trail .st.now img.ic{width:36px;height:36px;filter:none}
+.trail .st.all img.ic{filter:none}.trail .st.all{border-color:var(--gd)}
+.trail .ln{width:20px;height:2px;background:var(--border);flex-shrink:0}.trail .ln.done{background:var(--gold)}
+.trail .orb{width:20px;height:20px;flex-shrink:0;margin:0 10px}
+/* the scene */
+.scene{position:relative;height:216px;margin:0 5px;overflow:hidden;border-top:1px solid var(--gd);border-bottom:2px solid var(--gold)}
+.scene .bg{position:absolute;left:50%;top:0;width:960px;height:216px;margin-left:-480px;image-rendering:pixelated;background-size:auto 216px}
+.scene .edge{position:absolute;inset:0;box-shadow:inset 0 0 34px rgba(8,6,5,.6)}
+.fig{position:absolute;width:144px;height:144px;image-rendering:pixelated;background-size:288px 144px;top:45px}
+.fig.l{left:128px}.fig.r{right:128px;transform:scaleX(-1)}
+.fig.hush{filter:brightness(.8) saturate(.85)}
+.place{position:absolute;left:14px;top:12px;z-index:2}
+.fly{position:absolute;image-rendering:pixelated;width:48px;height:48px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+/* the talk */
+.talk{position:relative;margin:-14px 20px 0;background:var(--panel);border:1px solid var(--gold);padding:20px 20px 14px;min-height:94px;z-index:4}
+.talk::before{content:'';position:absolute;inset:3px;border:1px solid var(--bl);pointer-events:none}
+.talk .who{position:absolute;top:-14px;left:16px;height:26px;padding:0 14px;display:flex;align-items:center;background:var(--gold);color:#1c1408;font-size:12px;font-weight:800;letter-spacing:2px;box-shadow:inset 0 2px 0 var(--gb),inset 0 -2px 0 #b48a3e}
+.talk .ptrn{position:absolute;top:-22px;left:166px;width:15px;height:15px;transform:rotate(45deg);background:var(--panel);border:1px solid var(--gold);border-right:0;border-bottom:0;top:-9px}
+.talk.you .who{left:auto;right:16px;background:var(--steel,#a9b4c2);box-shadow:inset 0 2px 0 #d4dde8,inset 0 -2px 0 #77828f}
+.talk.you .ptrn{left:auto;right:166px}
+.talk p{font-size:17px;line-height:1.45;color:var(--text)}
+.talk .more{position:absolute;right:14px;bottom:12px;width:9px;height:9px;transform:rotate(45deg);background:var(--gb)}
+.talk .cnt{position:absolute;right:32px;bottom:8px;font-size:11px;color:var(--dim)}
+/* the job and its pay */
+.job{display:flex;gap:10px;margin:12px 20px 0}
+.goal{flex:1;display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--p2);border:1px solid var(--gd)}
+.goal .well{width:48px;height:48px}.goal b{font-size:16px}.goal .n{margin-left:auto;font-size:18px;font-weight:800;color:var(--gb)}
+.goal .bar{margin-top:7px;height:7px}.goal.met{border-color:var(--good)}.goal.met .n{color:var(--good)}
+.pay{display:flex;gap:8px}
+.tile2{width:74px;background:var(--p2);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;gap:3px;font-size:11px;color:var(--dim);text-align:center}
+.tile2 b{color:var(--gb);font-size:13px}.tile2.op{border-color:var(--gd)}
+.foot{display:flex;align-items:center;justify-content:space-between;margin:14px 20px 0}
+.keeps{display:flex;gap:8px;justify-content:center;margin:12px 20px 0}
+.keeps .tile2{width:78px;padding:7px 2px}
+.st-lab{font-size:11px;color:var(--dim);text-align:center;margin-top:-4px;margin-bottom:10px}
+/* tracker */
+.trk{width:206px;position:relative;background:var(--panel);border:1px solid var(--gold)}
+.trk .sc{height:72px;position:relative;overflow:hidden;border-bottom:1px solid var(--gold);image-rendering:pixelated;background-position:center;background-size:auto 72px}
+.trk .sc .f{position:absolute;width:48px;height:48px;background-size:96px 48px;top:20px;image-rendering:pixelated}
+.trk .sc .k{position:absolute;left:6px;top:5px;padding:1px 7px;background:rgba(18,14,11,.86);border:1px solid var(--gd);font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--gb)}
+.trk .bd{padding:8px 10px 9px}.trk .ob{font-size:13px;font-weight:700}
+.trk .ft{display:flex;justify-content:space-between;margin-top:4px;font-size:11px;color:var(--dim)}.trk .ft b{color:var(--gb)}
+.trk.wait{border-color:var(--gb);background:var(--p3);box-shadow:0 0 18px rgba(243,205,117,.4)}.trk.wait .ft{color:var(--gb);font-weight:700}
+/* phone */
+.phone{width:390px;height:844px;position:relative;overflow:hidden;background:#0d0b09;border:1px solid var(--bl)}
+.phone .veil{align-items:center}
+.phone .fd{width:382px}
+.phone .fd .plk .plank{min-width:200px}
+.phone .trail .st{width:29px;height:29px}.phone .trail .st img.ic{width:22px;height:22px}.phone .trail .st.now{width:38px;height:38px}.phone .trail .st.now img.ic{width:30px;height:30px}
+.phone .trail .ln{width:7px}.phone .trail .orb{display:none}
+.phone .fig.l{left:18px}.phone .fig.r{right:18px}
+.phone .talk{margin:-14px 12px 0;padding:20px 14px 24px}.phone .talk p{font-size:16px}
+.phone .talk .ptrn{left:72px}.phone .talk.you .ptrn{left:auto;right:72px}.phone .talk .who{left:10px}.phone .talk.you .who{left:auto;right:10px}
+.phone .job{flex-direction:column;margin:10px 12px 0}.phone .pay .tile2{flex:1;width:auto}
+.phone .foot{margin:12px 14px 0;gap:14px}.phone .keeps{margin:10px 10px 0;gap:5px;flex-wrap:wrap}.phone .keeps .tile2{width:54px;font-size:10px}
+.sheet{width:1440px;padding:28px;background:#0d0b09}
+.sheet h2{font-size:15px;letter-spacing:2px;color:var(--gold);margin-bottom:16px}
+.phone .fd .x{top:-16px;right:6px}
+.phone .keeps .tile2{width:80px}
+.pays{margin:12px 0 -4px}
