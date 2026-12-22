@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Sailing's scene behind the node list (mockups/sailing-voyage): a zoomed-out view of the vessel you're working.
+    /// Sailing's scene behind the node list (mockups/sailing-voyage, sailing-backdrop): a zoomed-out view of the vessel you're working.
     /// Idle, it is moored at the harbour pier (the last vessel you sailed, else the best you can). Start a voyage and it
     /// casts off, unfurls its sails and pulls away; the harbour slides out to the left as that voyage's open sea slides
     /// in from the right, the vessel settling in the middle, then it keeps sailing: bobbing and pitching, its wake
@@ -17,30 +17,37 @@ namespace Lemrov.Unity.UI
     /// gangplank, kegs and crates) and a deckhand does the chore over and over (Art/Voyage quay, chore_&lt;node&gt;_&lt;f&gt;:
     /// art/dock_quay.py).
     /// With Settings.LivingBackdrops on, each scene is a lit loop per look instead (sailing_living_&lt;scene&gt;_&lt;look&gt;:
-    /// Tools/ArtGen living_sailing.py), its land and water in one, blended and slid as the layers are. Its sky is
-    /// see-through, so the drawn sky, the drifting clouds and the moving sun and moon show behind it, with a glitter path under them.
+    /// Tools/ArtGen living_sailing.py), blended and slid as the layers are (off: the same scenes held still, with the
+    /// drawn swell scrolling over them). The sky is see-through, so the drawn sky, the drifting clouds and the moving sun and moon show behind it, with a glitter path under them.
     /// Built inside SkillPanel's backdrop element, so its opacity and cropping apply. Display only, on UI time.
     /// </summary>
     public sealed class SailingBackdrop
     {
-        // Sizes in scene px (Tools/ArtGen art/voyage.py: W, H, HZ, LW, LH, CX, WL).
-        const int SceneW = 432, SceneH = 150, Horizon = 82, VesselW = 180, VesselH = 120, VesselCx = 90, VesselWl = 100;
+        // Sizes in scene px (Tools/ArtGen art/voyage.py: W, H, HZ; art/sail_vessels.py: VW, VH, CX, WL).
+        const int SceneW = 432, SceneH = 150, Horizon = 82, VesselW = 190, VesselH = 124, VesselCx = 92, VesselWl = 104;
+        // The vessel's sheets, in rows of SheetCols (voyage.py SAILS, VESSEL_FRAMES, MIRROR_FRAMES, WAKE_FRAMES): a row per
+        // sail state, her reflection with sails furled then full (from the row under her waterline), and her wake.
+        const int SheetCols = 8, Sails = 4, VesselFrames = 8, MirrorFrames = 16, WakeFrames = 24, MirrorH = 34;
+        const int WakeW = 216, WakeH = 20, WakeX = 140, WakeY = 9;
+        const float VesselFps = 5f, MirrorFps = 6f, WakeFps = 8f;
         const float MooredX = 130f, MooredWl = 118f, OutX = 300f, SeaX = 216f, SeaWl = 114f;
-        const float DepartSeconds = 4.5f, SlideSeconds = 1.6f, SwapSeconds = 0.9f, CrestPxPerSec = 16f, WakeFps = 6f;
+        const float DepartSeconds = 4.5f, SlideSeconds = 1.6f, SwapSeconds = 0.9f, CrestPxPerSec = 16f;
         // Scenes sliding past each other overlap by their feathered edges (backdrop_kit FEATHER), so no dark seam shows.
         const float SlideGap = SceneW - 18f;
         // The lighthouse's beam (voyage.py BEAM, LIGHTHOUSE): swept to and fro round its lamp after dark.
-        const int BeamR = 140, LampX = 372, LampY = Horizon - 51;
+        const int BeamR = 140, LampX = 372, LampY = Horizon - 66;
         const float BeamSweep = 40f, BeamPeriod = 14f;
         // Gulls (voyage.py gull_0/1, 7x4) drifting over by day, flapping now and then.
         const int GullW = 7, GullH = 4, GullCount = 4;
         // Clouds (voyage.py cloud_*, clouds.txt), each a sprite centred on its place, drifting left and wrapping
         // round off the scene's edges; they fade in and out there as the sky's feathered sides do.
-        const int CloudW = 96, CloudH = 40;
+        const int CloudW = 140, CloudH = 40;
         // The pier's two lamps (voyage.py PIER_LAMPS, pier_lamp LAMP_SPRITE): their light over the pier, flickering.
         static readonly int[] PierLampX = { 91, 197 };
-        const int PierLampY = 96, LampSize = 32;
-        const float CloudMargin = 50f;
+        const int PierLampY = 95, LampSize = 32;
+        // The harbour cat curled up on the pier (sail_places.py CAT, CAT_SIZE), flicking its tail now and then.
+        const int CatX = 72, CatY = 114, CatW = 14, CatH = 9;
+        const float CloudMargin = 72f;
         // A dock chore's deckhand (dock_quay.py FRAMES), looped; the quay and deckhand fade in and out over QuayFade.
         const int ChoreFrames = 8;
         const float ChoreFps = 4.5f, QuayFade = 0.6f;
@@ -49,25 +56,24 @@ namespace Lemrov.Unity.UI
         static readonly string[] Looks = { "night", "dawn", "day", "dusk" }; // DayLight.Night .. Dusk
         /// <summary>How lit the lanterns are at each look (as the lamps drawn into the scene: voyage.py LAMPS).</summary>
         static readonly float[] Lamps = { 1f, 0.35f, 0f, 0.6f };
-        /// <summary>The moored scene's id. Not a voyage.py SCENERY id: the ferry sails a sea named "harbour" (the
-        /// harbour's far side), which this once was, so the ferry's voyage kept you moored at the pier.</summary>
+        /// <summary>The moored scene's id. Not a voyage's scenery id, so none can keep you moored at the pier.</summary>
         public const string Harbour = "@moored";
 
-        /// <summary>Each node's vessel and the far horizon of its voyage (voyage.py KINDS, SCENERY). A node not listed
-        /// sails by its scene verb: your skiff ("steer") or your ship ("ship") on a busy sea lane.</summary>
+        /// <summary>Each node's vessel and its voyage's own scene (sail_vessels.py KINDS, sail_places.py P). A node not listed
+        /// sails by its scene verb: your skiff ("steer") or your ship ("ship") on the merchant's busy sea lane.</summary>
         static readonly Dictionary<string, string[]> Voyages = new Dictionary<string, string[]>
         {
-            { "crew_ferry", new[] { "ferry", "harbour" } },
+            { "crew_ferry", new[] { "ferry", "ferry" } },
             { "crew_fishing_boat", new[] { "fishing", "fishing" } },
-            { "crew_merchant_ship", new[] { "merchant", "lane" } },
+            { "crew_merchant_ship", new[] { "merchant", "merchant" } },
             { "sail_coastal_run", new[] { "skiff", "coastal" } },
-            { "sail_chart_waters", new[] { "skiff", "coastal" } },
+            { "sail_chart_waters", new[] { "skiff", "chart" } },
             { "sail_island_hop", new[] { "skiff", "island" } },
             { "sail_river_trade", new[] { "skiff", "river" } },
-            { "sail_trade_route", new[] { "ship", "lane" } },
+            { "sail_trade_route", new[] { "ship", "trade" } },
             { "sail_far_isles", new[] { "ship", "isles" } },
             { "sail_edge_of_map", new[] { "ship", "edge" } },
-            { "sail_firmament", new[] { "ship", "edge" } },
+            { "sail_firmament", new[] { "ship", "firmament" } },
         };
 
         public static string VesselOf(NodeDef n)
@@ -80,8 +86,21 @@ namespace Lemrov.Unity.UI
         public static string SceneryOf(NodeDef n)
         {
             string[] v;
-            return n != null && Voyages.TryGetValue(n.Id, out v) ? v[1] : "lane";
+            return n != null && Voyages.TryGetValue(n.Id, out v) ? v[1] : "merchant";
         }
+
+        /// <summary>The art's id of the scene shown while a voyage is worked (null: moored at the harbour).</summary>
+        public static string SceneOf(NodeDef voyage) { return voyage == null ? Moored : SceneryOf(voyage); }
+
+        /// <summary>The harbour's id in the art (living_sailing.py).</summary>
+        const string Moored = "moored";
+
+        static string ArtId(string scene) { return scene == Harbour ? Moored : scene; }
+
+        /// <summary>No sun or moon reaches the storm or the dome over the world: they have their own light, the ship
+        /// is drawn in it (vessel_ship_&lt;scene&gt;_&lt;look&gt;, voyage.py own_light) and her lamps are always lit.</summary>
+        static bool OwnLight(string scene) { return scene == "edge" || scene == "firmament"; }
+        const float OwnLamps = 0.75f;
 
         /// <summary>One scene (the harbour or an open sea) at two looks, the second over the first at the hour's blend.</summary>
         sealed class Gull { public VisualElement El; public float X, Y, Speed, Phase; public int Frame = -1; }
@@ -94,7 +113,7 @@ namespace Lemrov.Unity.UI
             public readonly VisualElement[] Sky = new VisualElement[2], Ground = new VisualElement[2], Pier = new VisualElement[2];
             public readonly VisualElement[] Crests = new VisualElement[2]; // two tiles side by side, scrolled
             // Living light: the scene's loop at the two looks (BackdropFx "sailing_living_<scene>_<look>"), in place
-            // of the sky, ground and crests; its id, so a look or scene change loads only what changed.
+            // of the ground and crests; its id, so a look or scene change loads only what changed.
             public readonly VisualElement[] Live = new VisualElement[2];
             public readonly BackdropFx[] LiveFx = new BackdropFx[2];
             public readonly string[] LiveId = new string[2];
@@ -105,7 +124,14 @@ namespace Lemrov.Unity.UI
 
         readonly VisualElement host;
         readonly Slot[] slots = { new Slot(), new Slot() };
-        readonly VisualElement sun, sunHalo, moon, moonHalo, wake, vessel, lights, vignette, beam, glitter;
+        readonly VisualElement sun, sunHalo, moon, moonHalo, vessel, mirror, lights, vignette, beam, glitter, cat;
+        // The vessel and her reflection at the two looks, the second over the first at the hour's blend; her wake.
+        readonly AnimSprite[] hulls = new AnimSprite[2], mirrors = new AnimSprite[2];
+        readonly AnimSprite wake;
+        readonly Clip[] hullClips = new Clip[2], mirrorClips = new Clip[2];
+        Clip wakeClip;
+        readonly Texture2D[] catTex = new Texture2D[2];
+        int catShown = -1;
         // The glitter path (voyage.py glitter_<f>, GLITTER_W x the water's height), centred under the sun or moon.
         const int GlitterW = 80, GlitterFrames = 12;
         const float GlitterFps = 6f;
@@ -126,7 +152,7 @@ namespace Lemrov.Unity.UI
         readonly VisualElement quay, choreLayer;
         string wantChore, choreId, choreShown;
         float quayAlpha;
-        /// <summary>Each look's cloud colours (clouds.txt): body, lit underside, storm cloud.</summary>
+        /// <summary>Each look's cloud colours (clouds.txt): body, lit top, storm cloud.</summary>
         readonly Color[,] cloudColours = new Color[4, 3];
         readonly Color[] cloudShown = new Color[3];
         float cloudScale = -1f;
@@ -150,8 +176,8 @@ namespace Lemrov.Unity.UI
         float shownX = float.NaN, shownWl, shownPitch, vesselPlaced, crestShown = float.NaN, crestScale;
         Color tintShown = new Color(0f, 0f, 0f, 0f);
         int sail;
-        string vesselKind, wakeKind, slotShown0, slotShown1;
-        int vesselSail = -1, wakeFrame = -1, choreFrame = -1;
+        string vesselKind, vesselPlace, slotShown0, slotShown1;
+        int vesselLookA = -1, vesselLookB = -1, choreFrame = -1;
 
         /// <summary>The blurred scene the cards should show behind them (Art/BackdropBlur): the harbour's or the sea's.</summary>
         public string BlurId { get; private set; }
@@ -184,8 +210,13 @@ namespace Lemrov.Unity.UI
             foreach (var s in slots) foreach (var c in s.Crests) c.style.backgroundImage = new StyleBackground(crestTex);
             glitter = Layer(); // living light: the sun's or moon's path on the water, under it
             for (int i = 0; i < GlitterFrames; i++) glitterTex[i] = Art.Load("Voyage", "glitter_" + i);
-            wake = Layer();
+            mirror = Layer();
+            for (int i = 0; i < 2; i++) mirror.Add(mirrors[i] = new AnimSprite(0, "backdrop-fx"));
+            wake = new AnimSprite(0, "backdrop-fx");
+            host.Add(wake);
             vessel = Layer();
+            for (int i = 0; i < 2; i++) vessel.Add(hulls[i] = new AnimSprite(0, "backdrop-fx"));
+            foreach (var e in new[] { mirrors[0], mirrors[1], hulls[0], hulls[1] }) { e.style.left = 0f; e.style.top = 0f; }
             lights = Ui.Div("backdrop-fx");
             lights.pickingMode = PickingMode.Ignore;
             lights.style.left = 0f; lights.style.top = 0f; lights.style.right = 0f; lights.style.bottom = 0f;
@@ -203,6 +234,8 @@ namespace Lemrov.Unity.UI
                 gulls.Add(g);
             }
             foreach (var s in slots) { s.Pier[0] = Layer(); s.Pier[1] = Layer(); }
+            cat = Layer();
+            for (int i = 0; i < 2; i++) catTex[i] = Art.Load("Voyage", "cat_" + i);
             quay = Layer(); // on the pier, in front of the moored merchant
             quay.style.backgroundImage = new StyleBackground(Art.Load("Voyage", "quay"));
             choreLayer = Layer();
@@ -386,11 +419,11 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Living light (Settings.LivingBackdrops, with the art built): each scene is a lit loop per look
-        /// (Tools/ArtGen living_sailing.py) holding its sky, land and water, so the drawn sky, ground, swell, clouds, sun
-        /// and moon hide; the vessel, pier, lamps, beam and gulls stay over it.</summary>
+        /// (Tools/ArtGen living_sailing.py) of its land and water, in place of the still ground and drawn swell; the sky,
+        /// clouds, sun and moon move on behind it, and the vessel, pier, lamps, beam and gulls over it.</summary>
         bool living;
         float liveClock;
-        const float LiveLoopSeconds = 4f; // 48 frames at 12 fps (living_sailing.py)
+        const float LiveLoopSeconds = 4f; // 32 frames at 8 fps (living_sailing.py)
         static int hasLiveArt = -1;
 
         static bool LiveArt
@@ -409,7 +442,7 @@ namespace Lemrov.Unity.UI
             {
                 string id = null;
                 if (living && s.Scene != null && (i == 0 || lookB != lookA))
-                    id = "sailing_living_" + (s.Scene == Harbour ? "moored" : s.Scene) + "_" + Looks[i == 0 ? lookA : lookB];
+                    id = "sailing_living_" + ArtId(s.Scene) + "_" + Looks[i == 0 ? lookA : lookB];
                 if (id == s.LiveId[i]) continue;
                 s.LiveId[i] = id;
                 s.Live[i].Clear();
@@ -428,7 +461,7 @@ namespace Lemrov.Unity.UI
             {
                 string look = Looks[i == 0 ? lookA : lookB];
                 Tex(s.Sky[i], Art.Load("Voyage", sky + look)); // living: behind the loop's see-through sky
-                Tex(s.Ground[i], living ? null : Art.Load("Voyage", harbour ? "harbour_" + look : "sea_" + s.Scene + "_" + look));
+                Tex(s.Ground[i], living ? null : Art.Load("Voyage", "sea_" + ArtId(s.Scene) + "_" + look));
                 Tex(s.Pier[i], harbour ? Art.Load("Voyage", "pier_" + look) : null);
             }
         }
@@ -458,6 +491,7 @@ namespace Lemrov.Unity.UI
             Place(vignette, 0, 0, SceneW, SceneH);
             Place(quay, 0, 0, SceneW, SceneH);
             Place(choreLayer, 0, 0, SceneW, SceneH);
+            Place(cat, CatX, CatY, CatW, CatH);
             Place(beam, LampX - BeamR, LampY - BeamR, BeamR * 2, BeamR * 2);
             for (int i = 0; i < pierLamps.Length; i++)
                 Place(pierLamps[i], PierLampX[i] - LampSize / 2, PierLampY - LampSize / 2, LampSize, LampSize);
@@ -532,7 +566,6 @@ namespace Lemrov.Unity.UI
                     break;
                 }
             }
-            if (kind == "ferry") sail = 3; // no sails to furl: the same sprite throughout
             if (slots[on].Scene == Harbour) vx += SlideX(on); // moored: it comes in with the harbour
         }
 
@@ -545,7 +578,7 @@ namespace Lemrov.Unity.UI
 
         void Draw()
         {
-            float k = Ease(fade), harbourW = 0f, stormW = 0f, harbourX = 0f;
+            float k = Ease(fade), harbourW = 0f, stormW = 0f, darkW = 0f, harbourX = 0f;
             for (int i = 0; i < 2; i++)
             {
                 var s = slots[i];
@@ -555,6 +588,7 @@ namespace Lemrov.Unity.UI
                 bool harbour = s.Scene == Harbour;
                 if (harbour) { harbourW += weight; harbourX = x; }
                 if (s.Scene == "edge") stormW += i == on ? k : 1f - k; // the storm's clouds fade in
+                if (OwnLight(s.Scene)) darkW += i == on ? k : 1f - k; // and the sun, moon and gulls out
                 Pair(s.Sky, weight);
                 Pair(s.Ground, living ? 0f : weight);
                 Pair(s.Live, living ? weight : 0f);
@@ -569,6 +603,7 @@ namespace Lemrov.Unity.UI
                 harbourShown = harbourX; harbourScale = scale;
                 var t = new Translate(harbourX * scale, 0f);
                 beam.style.translate = t;
+                cat.style.translate = t;
                 quay.style.translate = t;
                 choreLayer.style.translate = t;
                 foreach (var l in pierLamps) l.style.translate = t;
@@ -580,44 +615,74 @@ namespace Lemrov.Unity.UI
                 foreach (var sl in slots)
                     for (int c = 0; c < 2; c++) sl.Crests[c].style.left = offX + (shift + c * SceneW) * scale;
             }
-            if (tint != tintShown) // the swell, the vessel and its wake take the hour's light
+            if (tint != tintShown) // the swell, the wake and those on the quay take the hour's light (the vessel is drawn in it)
             {
                 tintShown = tint;
                 foreach (var sl in slots) foreach (var c in sl.Crests) c.style.unityBackgroundImageTintColor = tint;
-                vessel.style.unityBackgroundImageTintColor = tint;
+                cat.style.unityBackgroundImageTintColor = tint;
                 wake.style.unityBackgroundImageTintColor = tint;
                 quay.style.unityBackgroundImageTintColor = tint;
                 choreLayer.style.unityBackgroundImageTintColor = tint;
             }
-            Orbs();
-            Clouds(stormW); // living light too: the loops leave the sky clear, so these drift on without a loop's reset
+            Orbs(1f - darkW);
+            Clouds(stormW); // the scenes leave the sky clear, so these drift on without a loop's reset
             PlayLive();
-            Glitter(stormW);
+            Glitter(darkW);
             Beam(harbourW);
-            Gulls(slots[on].Scene == "edge" ? 0f : 1f - lamps);
+            Gulls(OwnLight(slots[on].Scene) ? 0f : 1f - lamps);
             // The vessel and its wake.
-            if (kind != vesselKind || sail != vesselSail) // change-only, without building the name every frame
+            DressVessel();
+            for (int i = 0; i < 2; i++)
             {
-                vesselKind = kind;
-                vesselSail = sail;
-                Tex(vessel, Art.Load("Voyage", "vessel_" + kind + "_" + sail));
-                Tex(lights, Art.Load("Voyage", "lights_" + kind));
+                hulls[i].Show(hullClips[i], sail * SheetCols + Mathf.FloorToInt(time * VesselFps) % VesselFrames);
+                mirrors[i].Show(mirrorClips[i], (sail > 1 ? MirrorFrames : 0) + Mathf.FloorToInt(time * MirrorFps) % MirrorFrames);
             }
+            Pair(hulls, 1f);
+            Pair(mirrors, 1f);
             float px = Mathf.Round(vx), pw = Mathf.Round(vwl), pr = Mathf.Round(vpitch * 2f) / 2f;
             if (px != shownX || pw != shownWl || pr != shownPitch || vesselPlaced != scale)
             {
                 shownX = px; shownWl = pw; shownPitch = pr; vesselPlaced = scale;
                 Move(vessel, px - VesselCx, pw - VesselWl, VesselW, VesselH);
-                Move(wake, px - VesselCx, pw - VesselWl, VesselW, VesselH); // on the water: not pitched
+                Move(mirror, px - VesselCx, pw + 1, VesselW, MirrorH); // on the water: not pitched
+                Move(wake, px - WakeX, pw - WakeY, WakeW, WakeH);
+                for (int i = 0; i < 2; i++)
+                {
+                    SceneKit.Size(hulls[i], VesselW * scale, VesselH * scale);
+                    SceneKit.Size(mirrors[i], VesselW * scale, MirrorH * scale);
+                }
                 vessel.style.rotate = new Rotate(Angle.Degrees(pr));
             }
             Opacity(vessel, valpha);
-            Opacity(lights, lamps * Flicker(0f));
+            Opacity(mirror, valpha);
+            Opacity(lights, Mathf.Max(lamps, vesselPlace != null ? OwnLamps : 0f) * Flicker(0f));
             for (int i = 0; i < pierLamps.Length; i++) Opacity(pierLamps[i], lamps * harbourW * Flicker(3.1f + i * 4.7f)); // each its own flame
-            int wf = Mathf.FloorToInt(wakeTime * WakeFps) % 3;
-            if (kind != wakeKind || wf != wakeFrame) { wakeKind = kind; wakeFrame = wf; Tex(wake, Art.Load("Voyage", "wake_" + kind + "_" + wf)); }
+            wake.Show(wakeClip, Mathf.FloorToInt(wakeTime * WakeFps) % WakeFrames);
             Opacity(wake, vwake * valpha);
+            Opacity(cat, harbourW);
+            int tail = time % 5f < 0.5f || time % 7f < 0.4f ? 1 : 0;
+            if (tail != catShown) { catShown = tail; Tex(cat, catTex[tail]); }
             DrawChore(harbourW);
+        }
+
+        /// <summary>The vessel's sheets, drawn in the light of the two looks (or of the scene's own: <see cref="OwnLight"/>),
+        /// loaded when she, her light or a look changes.</summary>
+        void DressVessel()
+        {
+            string place = OwnLight(slots[on].Scene) && kind == "ship" ? slots[on].Scene : null;
+            if (kind == vesselKind && place == vesselPlace && lookA == vesselLookA && lookB == vesselLookB) return;
+            if (kind != vesselKind)
+            {
+                Tex(lights, Art.Load("Voyage", "lights_" + kind));
+                wakeClip = Clip.LoadGrid("Voyage", "wake_" + kind, WakeFrames, SheetCols);
+            }
+            vesselKind = kind; vesselPlace = place; vesselLookA = lookA; vesselLookB = lookB;
+            for (int i = 0; i < 2; i++)
+            {
+                string name = "_" + kind + (place != null ? "_" + place : "") + "_" + Looks[i == 0 ? lookA : lookB];
+                hullClips[i] = Clip.LoadGrid("Voyage", "vessel" + name, Sails * VesselFrames, SheetCols);
+                mirrorClips[i] = Clip.LoadGrid("Voyage", "mirror" + name, 2 * MirrorFrames, SheetCols);
+            }
         }
 
         /// <summary>The busy quay and the deckhand at their chore, looping (change-only), faded with the harbour.</summary>
@@ -738,11 +803,11 @@ namespace Lemrov.Unity.UI
                 }
         }
 
-        /// <summary>Living light: the sun's or moon's glitter path on the water, under it as it moves (not in the storm),
+        /// <summary>The sun's or moon's glitter path on the water, under it as it moves (not where neither shows),
         /// in the hour's colour; stronger the lower it hangs.</summary>
-        void Glitter(float stormW)
+        void Glitter(float darkW)
         {
-            float a = living ? orbOn * (1f - stormW) : 0f;
+            float a = orbOn * (1f - darkW);
             if (a > 0f)
             {
                 var c = Color.Lerp(GlitterTint[lookA], GlitterTint[lookB], lookT);
@@ -767,12 +832,14 @@ namespace Lemrov.Unity.UI
 
         static void Opacity(VisualElement e, float a) { SceneKit.Opacity(e, a); }
 
-        /// <summary>The sun and moon on their arcs, behind the far shore and the sea (Day only while off: noon).</summary>
-        void Orbs()
+        /// <summary>The sun and moon on their arcs, behind the far shore and the sea (Day only while off: noon);
+        /// <paramref name="shown"/>: 0 where neither reaches (<see cref="OwnLight"/>).</summary>
+        void Orbs(float shown)
         {
             int a, b; float t;
             float hour = DayLight.LookNow(out a, out b, out t);
             orbOn = 0f;
+            Opacity(sun, shown); Opacity(sunHalo, shown); Opacity(moon, shown); Opacity(moonHalo, shown);
             Arc(sun, sunHalo, hour, DayLight.SunUp, DayLight.SunDown, 11, 44);
             Arc(moon, moonHalo, hour, DayLight.SunDown, DayLight.SunUp + 24f, 9, 30);
         }

@@ -178,8 +178,8 @@ pass. Finish the content instead.
   - A Sailing node's work scene: its sea, deck or quay in `SEAS`, `far()` and `on()` (`art/sail_strip.py`; `QUAYS` or `DECKS` for a job
     ashore or on someone's deck). Then in `art/sail_poses.py`: a voyage's colours in `SKIFFS` or `SHIPS` (its cargo from `VOYAGES` in
     `anim.py`), or a job in `JOBS` with its width, `HOLD` (the worker), `WORK` (what stays put) and `PUFF` (the `ContentArt` test checks).
-  - A Sailing node: its vessel and far horizon in `SailingBackdrop.Voyages` (a new horizon: `SCENERY` in
-    `art/voyage.py`), and a node with its own bar (`NODE_BACKGROUNDS`) a `Sea` spec in `DayLight.Seas` listing its sky
+  - A Sailing node: its vessel and a scene of its own in `SailingBackdrop.Voyages` (the scene: `back_<id>`, `front_<id>` and a row in
+    `P` in `art/sail_places.py`; a new vessel: `KINDS` in `art/sail_vessels.py` and `voyage.py`; the `ContentArt` test checks), and a node with its own bar (`NODE_BACKGROUNDS`) a `Sea` spec in `DayLight.Seas` listing its sky
     bands and water colours (the build checks the sky).
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
 - [ ] Scene particles: what flies off on each hit, a row in `Kits` in `Game/UI/Scenes/SceneParticles.cs`
@@ -320,7 +320,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `art/cartography.py` (sprite and scene clips).
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
-      (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
+      (`Validate()` checks). Each is a place on the map: its
+      tile in `SITES` and its drawing (`clearings`) in `Tools/ArtGen/art/worldland.py`, which makes `Art/Sites/<id>`
+      (a core test checks both). It shows once its tile is charted.
 - [ ] A Construction repair of the Abandoned Shack (`NodeDef.Repair`, `Shack.RepairIds`) is the only node allowed no
       outputs (`Validate()`); it needs a sprite in `REPAIRS` (`art/construction.py`) and a stage of `room_shack`.
 - Automatic: a node's main output (a Resource, Bar or Food with a value) shows at its skill's Trading Post stall, for

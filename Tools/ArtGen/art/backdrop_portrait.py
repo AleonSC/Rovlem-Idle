@@ -140,24 +140,6 @@ def thieving(rng):
     return img
 
 
-def sailing(rng):
-    img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
-    grad(d, 0, 140, "#3a6a98", "#e0b080")
-    glow(img, 40, 126, 18, "#f8d890", 140)
-    d = ImageDraw.Draw(img)
-    grad(d, 140, H, "#2a5070", "#0e2236")
-    for y in range(146, H, 7):  # wave glints
-        for _ in range(3):
-            x = rng.randint(0, W - 8)
-            d.line([x, y, x + rng.randint(3, 8), y], fill=hexc("#6a98b8", 120))
-    # ship silhouette
-    d.polygon([(70, 146), (126, 146), (118, 156), (78, 156)], fill=hexc("#1a1410"))
-    d.line([98, 146, 98, 96], fill=hexc("#1a1410"))
-    d.polygon([(99, 100), (99, 140), (122, 140)], fill=hexc("#e8dcc0", 220))
-    d.polygon([(97, 104), (97, 140), (78, 140)], fill=hexc("#d8ccb0", 220))
-    return img
-
-
 def cartography(rng):
     img = Image.new("RGBA", (W, H)); d = ImageDraw.Draw(img)
     grad(d, 0, H, "#6a8aa0", "#c8b088")
@@ -337,7 +319,7 @@ def arcana(rng):
 
 SCENES = {
     "woodcutting": woodcutting, "mining": mining, "fishing": fishing, "foraging": foraging,
-    "thieving": thieving, "sailing": sailing, "cartography": cartography, "farming": farming,
+    "thieving": thieving, "cartography": cartography, "farming": farming,
     "husbandry": barn.portrait, "smithing": smithing, "cooking": cooking, "crafting": crafting,
     "fletching": fletching, "inscription": inscription, "devotion": devotion, "herblore": herblore, "arcana": arcana,
     "construction": construction,

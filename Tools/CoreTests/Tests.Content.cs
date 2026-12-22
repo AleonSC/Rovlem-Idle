@@ -483,15 +483,34 @@ static partial class Tests
                 Check(size.Success && rooms.Contains("MakeSide(\"" + side + "\", " + size.Groups[1].Value + "f, " + size.Groups[2].Value + "f,"),
                     page + side + ": RoomBackdrop knows its scene's size");
             }
-        // Sailing's scenes in living light (living_sailing.py): every scene at every look, and portrait's per look.
-        if (File.Exists(art + "BackdropFx/sailing_living_moored_day.txt"))
+        // Sailing's backdrop (living_sailing.py, voyage.py): each voyage has a vessel and a scene of its own in
+        // SailingBackdrop.Voyages, and those and the harbour are drawn at every look: still, looping, tall and blurred.
+        var looks = new[] { "night", "dawn", "day", "dusk" };
+        string sailCode = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/SailingBackdrop.cs");
+        var seas = new List<string> { "moored" };
+        foreach (var n in content.Skill("sailing").Nodes)
         {
-            foreach (var scene in new[] { "moored", "harbour", "fishing", "lane", "coastal", "island", "river", "isles", "edge" })
-                foreach (var look in new[] { "night", "dawn", "day", "dusk" })
-                    if (!File.Exists(art + "BackdropFx/sailing_living_" + scene + "_" + look + ".txt")) missing.Add("BackdropFx/sailing_living_" + scene + "_" + look + ".txt");
-            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
-                if (!File.Exists(art + "BackdropFx/sailing_living_" + look + "_portrait.txt")) missing.Add("BackdropFx/sailing_living_" + look + "_portrait.txt");
-            if (!File.Exists(art + "LivingBackdrops/sailing_tall_blur.png")) missing.Add("LivingBackdrops/sailing_tall_blur.png");
+            if (n.Group == ContentDb.DockChores) continue;
+            var row = System.Text.RegularExpressions.Regex.Match(sailCode, "\"" + n.Id + "\", new\\[\\] \\{ \"(\\w+)\", \"(\\w+)\"");
+            Check(row.Success, n.Id + " has its vessel and scene in SailingBackdrop.Voyages");
+            if (!row.Success) continue;
+            string boat = row.Groups[1].Value, sea = row.Groups[2].Value;
+            Check(!seas.Contains(sea), n.Id + " sails a sea of its own, not another voyage's (" + sea + ")");
+            seas.Add(sea);
+            if (!File.Exists(art + "BackdropBlur/sailing_" + sea + ".png")) missing.Add("BackdropBlur/sailing_" + sea);
+            foreach (var need in new[] { "wake_" + boat, "lights_" + boat })
+                if (!File.Exists(art + "Voyage/" + need + ".png")) missing.Add("Voyage/" + need);
+            string own = sea == "edge" || sea == "firmament" ? "_" + sea : ""; // SailingBackdrop.OwnLight
+            foreach (var look in looks)
+                foreach (var need in new[] { "vessel_" + boat + own + "_" + look, "mirror_" + boat + own + "_" + look, "vessel_" + boat + "_" + look })
+                    if (!File.Exists(art + "Voyage/" + need + ".png")) missing.Add("Voyage/" + need);
+        }
+        foreach (var sea in seas)
+        {
+            foreach (var look in looks)
+                foreach (var need in new[] { "Voyage/sea_" + sea + "_" + look + ".png", "BackdropFx/sailing_living_" + sea + "_" + look + ".txt", "BackdropFx/sailing_" + sea + "_living_" + look + "_portrait.txt" })
+                    if (!File.Exists(art + need)) missing.Add(need);
+            if (!File.Exists(art + "LivingBackdrops/sailing_" + sea + "_tall_blur.png")) missing.Add("LivingBackdrops/sailing_" + sea + "_tall_blur.png");
         }
         // Devotion's temple in living light (living_devotion.py): a loop per dressing, wide and tall, with both blurs, for
         // the bare temple and every god (SkillPanel.Living picks your patron's).
@@ -745,15 +764,24 @@ static partial class Tests
         foreach (var id in new[] { "Skills/shop", "Skills/wiki", "Ui/fade_top", "Ui/chevron_up" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
         foreach (var id in new[] { "Skills/pets", "Skills/completion", "Skills/statistics", "Skills/bank", "Skills/combat", "Characters/player", "Anim/player_chop", "Anim/player_chop_idle" })
             if (!File.Exists(art + id + ".png")) missing.Add(id);
-        // Cartography's map scene (MapScene.cs): the world map, 10 px a tile of WorldMap (art/worldmap.py), and the marker.
+        // Cartography's map scene (MapScene.cs): the world map, 32 px a tile of WorldMap, the points of interest's own
+        // sprites (both art/worldland.py), and the marker.
         if (content.Skill(Cartography.SkillId) != null)
         {
-            foreach (var id in new[] { "Ui/world_map", "Ui/world_rim", "Ui/world_sky", "Ui/map_marker", "Ui/map_poi", "Ui/map_poi_done" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
+            foreach (var id in new[] { "Ui/world_map", "Ui/world_rim", "Ui/world_sky", "Ui/map_marker", "Ui/map_poi" }) if (!File.Exists(art + id + ".png")) missing.Add(id);
             if (File.Exists(art + "Ui/world_map.png"))
             {
                 var png = File.ReadAllBytes(art + "Ui/world_map.png");
                 int pw = png[16] << 24 | png[17] << 16 | png[18] << 8 | png[19], ph = png[20] << 24 | png[21] << 16 | png[22] << 8 | png[23];
-                Check(pw == WorldMap.Cols * 10 && ph == WorldMap.Rows * 10, "world map is 10 px a tile of WorldMap: " + pw + "x" + ph);
+                Check(pw == WorldMap.Cols * 32 && ph == WorldMap.Rows * 32, "world map is 32 px a tile of WorldMap: " + pw + "x" + ph);
+            }
+            // The painter clears a spot (and leads roads) to each point of interest's tile: its table must match PoiList.
+            string painter = File.ReadAllText("Tools/ArtGen/art/worldland.py");
+            foreach (var p in content.PoiList)
+            {
+                if (!File.Exists(art + "Sites/" + p.Id + ".png")) missing.Add("Sites/" + p.Id);
+                string row = "\"" + p.Id + "\": home(" + (WorldMap.Col(p.Tile) - WorldMap.HomeCol) + ", " + (WorldMap.Row(p.Tile) - WorldMap.HomeRow) + ")";
+                Check(painter.Contains(row), "worldland.py SITES needs " + row);
             }
         }
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
