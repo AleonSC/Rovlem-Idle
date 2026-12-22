@@ -10,7 +10,8 @@ the impact, the recovery, then 14 by the clock.
 The last three can take a minute, so their wind-up is a 2 s loop played by the clock (WorkScene.Pose), not by the progress.
 Per job: "work" has the same frames as the worker's; "rest" nobody at it; "caught" they noticed; "find" the loot on its way to
 the sack; "burst" a glint (a click); "creel" what the thief hides behind, and the sack with 0-5 hauls in it.
-Everything is drawn on one CANVAS px square, the worker's 48 px frame at OX, OY in it. The clips' frames are cut from it at
+Everything is drawn on one CANVAS px square, the worker's 48 px frame at OX, OY in it. You are seen at 3x (WorkScene.cs close-scene), where only the lowest 42 px
+show: nothing that matters may stand higher. The clips' frames are cut from it at
 WORK, SACK and BURST (left edge from the worker's, size; standing on the same ground), which WorkScene.cs knows too."""
 import math
 import random
@@ -179,7 +180,7 @@ def worker(v, f, body, skin, cloth, bob=0, idle=False):
                 _tool(im, 31 + lean, 27, .25 + .3 * s, True)
                 _hand(im, 30 + lean, 27, skin, cloth, 22 + lean)
             else:
-                for y, q in ((23, 4), (31, 3)):
+                for y, q in ((25, 4), (33, 3)):
                     _hand(im, 33 + lean, y + q * s, skin, cloth, 22 + lean)
     return im.crop((OX, OY, OX + 48, OY + 48))
 
@@ -269,9 +270,9 @@ def _wall(d, job, X, top, wall, vault):
 
 
 def _front(im, job, k, rattle=0):
-    """A stretch of the building's own wall, its shutters shut, or open k frames."""
+    """A stretch of the building's own wall, its shutters shut, or open k frames. (Yours is seen close up: only the lowest 42 px show.)"""
     wall, roof, sh, prize = FRONTS[job]
-    X, top = OX + 35, OY + 1
+    X, top = OX + 35, OY + 10
     op = 0 if k is None else (1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, .85, .6, .35, .15)[k]
 
     def house(d):
@@ -284,50 +285,50 @@ def _front(im, job, k, rattle=0):
             d.polygon([(X - 3, top), (X + 36, top), (X + 33, top - 7), (X, top - 7)], fill=roof)
             for y in range(top - 6, top, 3):
                 d.line((X - 1, y, X + 34, y), fill=shade(roof, .76))
-        d.rectangle((X + 6, OY + 11, X + 26, OY + 32), fill=(74, 52, 40))
-        d.rectangle((X + 5, OY + 32, X + 27, OY + 34), fill=(110, 78, 56))
+        d.rectangle((X + 6, OY + 15, X + 26, OY + 36), fill=(74, 52, 40))
+        d.rectangle((X + 5, OY + 36, X + 27, OY + 38), fill=(110, 78, 56))
         if job == "breakin_jeweller":  # a striped awning
             for i in range(5):
-                d.rectangle((X + 4 + i * 5, OY + 6, X + 8 + i * 5, OY + 10), fill=(244, 236, 220) if i % 2 else roof)
+                d.rectangle((X + 4 + i * 5, OY + 11, X + 8 + i * 5, OY + 14), fill=(244, 236, 220) if i % 2 else roof)
         elif job == "breakin_barracks":  # crossed swords
-            d.line((X + 12, OY + 4, X + 20, OY + 9), fill=(214, 222, 234))
-            d.line((X + 20, OY + 4, X + 12, OY + 9), fill=(214, 222, 234))
+            d.line((X + 1, OY + 17, X + 5, OY + 24), fill=(214, 222, 234))
+            d.line((X + 5, OY + 17, X + 1, OY + 24), fill=(214, 222, 234))
         elif job == "breakin_estate":  # ivy, a flower box
             r = random.Random(8)
             for i in range(26):
                 q, y = X + r.choice((r.randint(0, 4), r.randint(28, 30))), r.randint(top + 1, FLOOR - 6)
                 d.rectangle((q, y, q + 1, y + 1), fill=(74, 128, 72) if i % 3 else (108, 164, 90))
-            d.rectangle((X + 6, OY + 33, X + 26, OY + 35), fill=(150, 104, 66))
+            d.rectangle((X + 6, OY + 37, X + 26, OY + 39), fill=(150, 104, 66))
             for q in range(X + 7, X + 26, 3):
-                d.rectangle((q, OY + 31, q + 1, OY + 32), fill=(226, 96, 120) if q % 2 else (246, 206, 110))
+                d.rectangle((q, OY + 35, q + 1, OY + 36), fill=(226, 96, 120) if q % 2 else (246, 206, 110))
         elif job == "breakin_warehouse":  # the hoist's beam
-            d.rectangle((X + 15, OY + 5, X + 17, OY + 9), fill=(96, 68, 48))
+            d.rectangle((X + 15, OY + 11, X + 17, OY + 13), fill=(96, 68, 48))
     _outlined(im, house)
     d = ImageDraw.Draw(im)
-    d.rectangle((X + 7, OY + 12, X + 25, OY + 31), fill=(255, 206, 120) if op else (52, 40, 44))
+    d.rectangle((X + 7, OY + 16, X + 25, OY + 35), fill=(255, 206, 120) if op else (52, 40, 44))
     if op:
-        d.rectangle((X + 11, OY + 25, X + 21, OY + 31), fill=(150, 92, 60))
+        d.rectangle((X + 11, OY + 29, X + 21, OY + 35), fill=(150, 92, 60))
         for i, q in enumerate((12, 16, 19)):
-            d.rectangle((X + q, OY + 22 - i % 2, X + q + 1, OY + 24), fill=prize if i != 1 else GOLD)
-        d.line((X + 9, OY + 17, X + 23, OY + 17), fill=(176, 116, 72))
+            d.rectangle((X + q, OY + 26 - i % 2, X + q + 1, OY + 28), fill=prize if i != 1 else GOLD)
+        d.line((X + 9, OY + 21, X + 23, OY + 21), fill=(176, 116, 72))
         for q in (10, 14, 21):
-            d.rectangle((X + q, OY + 14, X + q + 1, OY + 16), fill=prize)
+            d.rectangle((X + q, OY + 18, X + q + 1, OY + 20), fill=prize)
     w = round(9 * (1 - op))
     for q0, way in ((X + 7, 1), (X + 25, -1)):
         q1 = q0 - way * (5 if op > .6 else 2) if op else q0 + way * w
         a, b = sorted((q0 + rattle * way, q1))
-        d.rectangle((a, OY + 12, b, OY + 31), fill=sh, outline=INK)
-        for y in range(OY + 15, OY + 30, 3):
+        d.rectangle((a, OY + 16, b, OY + 35), fill=sh, outline=INK)
+        for y in range(OY + 19, OY + 34, 3):
             d.line((a + 1, y, b - 1, y), fill=shade(sh, .74))
         if job in ("breakin_barracks", "breakin_warehouse"):  # iron straps
-            for y in (OY + 15, OY + 27):
+            for y in (OY + 19, OY + 31):
                 d.line((a + 1, y, b - 1, y), fill=(150, 154, 168))
 
 
 def _vault(im, job, k, turn):
     """A round door with a wheel in it: shut (k None, the wheel turned), or open k frames."""
     wall, trim, door, hub = VAULTS[job]
-    X, top, cx, cy = OX + 35, OY + 1, OX + 51, OY + 24
+    X, top, cx, cy = OX + 35, OY + 7, OX + 51, OY + 26
     op = 0 if k is None else (.4, .8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, .85, .6, .35, .15)[k]
 
     def house(d):
@@ -377,7 +378,7 @@ def target(job, spr, f, up=0):
             s.paste(spr, (0, 1))
         _pocket(im, s, f, up, look)
         if look and f < 18:
-            _asks(im, 47, 3 - (f < 15))
+            _asks(im, 46, 7 - (f < 15))
         if k is not None:
             _glint(ImageDraw.Draw(im), 44, 32, k)
     elif v == VERBS[1]:
@@ -387,11 +388,11 @@ def target(job, spr, f, up=0):
     elif v == VERBS[2]:
         _front(im, job, k, 1 if moving and k is None and f % 6 == 3 else 0)
         if moving and k is None:
-            _glint(ImageDraw.Draw(im), 51, 21, f % 12 - 3)
+            _glint(ImageDraw.Draw(im), 51, 25, f % 12 - 3)
     else:
         _vault(im, job, k, (f if moving else 0) * TAU / 3 / WIND)
     if f == "caught":
-        _shouts(im, 48 if v != VERBS[0] else 49, (12 if v == VERBS[1] else 6 if v == VERBS[0] else 2) - up)
+        _shouts(im, 48 if v == VERBS[1] else 36 if v == VERBS[0] else 32, (12 if v == VERBS[1] else 13 if v == VERBS[0] else 16) - up)
     return cut(im, WORK)
 
 
@@ -424,7 +425,7 @@ def _find(job, k):
             u, h = (k - 9) / 4, creeping(_worker_frame(9))[3]
             _purse(d, round(h[0] + (SACK_X - h[0]) * u), round(h[1] + (36 - h[1]) * u - 9 * math.sin(math.pi * u)))
         return im
-    x0, y0 = (MARK + 16, 30) if verb(job) == VERBS[1] else (49, 25)
+    x0, y0 = (MARK + 16, 30) if verb(job) == VERBS[1] else (49, 28)
     cols = [GOLD, VIOLET, AQUA] if "royal" in job or "wizard" in job or "noble" in job or "jewel" in job else [GOLD, (236, 176, 70), (214, 222, 234)]
     for i in range(6):
         u = (k - i) / 7
@@ -498,7 +499,7 @@ def _sack(job, n):
 
 def _tap(job, k):
     im = _blank()
-    _glint(ImageDraw.Draw(im), *((44, 32) if verb(job) == VERBS[0] else (MARK + 17, 34) if verb(job) == VERBS[1] else (51, 24)), k)
+    _glint(ImageDraw.Draw(im), *((44, 32) if verb(job) == VERBS[0] else (MARK + 17, 34) if verb(job) == VERBS[1] else (51, 27)), k)
     return im
 
 

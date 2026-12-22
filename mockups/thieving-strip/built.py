@@ -30,16 +30,17 @@ def pose(since, p, round_):
     return 26 + cast if cast < 14 and p < .6 else min(23, int(p * 24))
 
 
-def bar(w, tid, name, crew, look, t):
-    H, portrait = 144, w < 700
+def bar(w, tid, name, crew, look, t, OFF=17):
+    """You at 3x in the middle, workers at 2x a little further back, the place behind at 3x (its top OFF rows cut off)."""
+    H, portrait, Z = 144, w < 700, 3
     im = Image.new("RGBA", (w, H))
-    ox = (w - 1920) // 2
+    ox = (w - 960 * Z) // 2
 
     def put(a, x, y):
-        a = a.resize((a.width * 2, a.height * 2), 0)
-        X = ox + x * 2
-        if X < w and X + a.width > 0:
-            im.alpha_composite(a, (max(0, X), y * 2), (max(0, -X), 0))
+        a = a.resize((a.width * Z, a.height * Z), 0)
+        X, Y = ox + x * Z, (y - OFF) * Z
+        if X < w and X + a.width > 0 and Y < H and Y + a.height > 0:
+            im.alpha_composite(a, (max(0, X), max(0, Y)), (max(0, -X), max(0, -Y)))
     put(op("FarmStrip/sky_%s.png" % look), 0, 0)
     if look == "night":
         put(op("FarmStrip/stars_0.png"), 0, 0)
@@ -54,17 +55,16 @@ def bar(w, tid, name, crew, look, t):
         put(g.crop((i % cols * cw, i // cols * ch, i % cols * cw + cw, i // cols * ch + ch)), int(q[2]), int(q[3]))
     pad = 4 if portrait else 12
     W = w - 2 * pad
-    total = 140 * crew
+    scales = [3] + [2] * (crew - 1)
+    total, room = sum(70 * s for s in scales), 38  # TheftSackRoom
     spare = W - total
-    fits = spare >= 0 or crew == 1
-    gap = spare / (crew + 1) if fits else (spare - 26) / (crew - 1)
-    x = gap if fits else 26  # TheftSackRoom
-    if crew == 1 and W >= 700:
-        x = round(W * .36 - 64)
-    step = W if crew == 1 else total / crew + gap
+    fits = crew == 1 or spare >= room * (crew + 1)
+    gap = spare / (crew + 1) if fits else (spare - room) / (crew - 1)
+    x = gap if fits else room
     d = ImageDraw.Draw(im)
-    for i in range(crew):
-        X, floor = int(pad + x), 144 - 18
+    for i, sc in enumerate(scales):
+        X, floor = int(pad + x), 144 - (18 if i == 0 else 26)
+        step = W if crew == 1 else 70 * sc + gap - 32 * (sc - 2)
         at = t + i * 1.7 * SECS
         cuts, since = int(at / SECS), at % SECS
         p = since / SECS
@@ -72,29 +72,31 @@ def bar(w, tid, name, crew, look, t):
         def al(name, k, left):
             a = op("Anim/%s.png" % name)
             s = a.height
-            a = m.tinted(a.crop((k * s, 0, k * s + s, s)).resize((s * 2, s * 2), 0), look)
-            y, l = floor - s * 2, X + left
-            if l < w and l + s * 2 > 0:
+            a = m.tinted(a.crop((k * s, 0, k * s + s, s)).resize((s * sc, s * sc), 0), look)
+            y, l = floor - s * sc, X + left * sc
+            if l < w and l + s * sc > 0:
                 im.alpha_composite(a, (max(0, l), max(0, y)), (max(0, -l), max(0, -y)))
         k, flying = pose(since, p, tid[:3] != "npc"), cuts and since * 14 < 16
-        al(tid + "_work", k, 36)
+        al(tid + "_work", k, 18)
         al(m.WHO[i] + "_" + MOTION[tid[:3]] + "_strip", k, 0)
         n = cuts - 1 if flying else cuts
         if i == 0 or step >= 150:
-            al(tid + "_creel", 0 if n == 0 else (n - 1) % 5 + 1, -40)
+            al(tid + "_creel", 0 if n == 0 else (n - 1) % 5 + 1, -20)
         if flying:
-            al(tid + "_find", int(since * 14), -44)
+            al(tid + "_find", int(since * 14), -22)
         if i:
             pw = math.floor(min(72, step - 4))
-            px, y = X + 64 - pw // 2, floor - 4
+            px, y = X + 32 * sc - pw // 2, floor - 4
             d.rectangle((px, y, px + pw - 1, y + 19), fill=(13, 11, 9), outline=(138, 106, 44))
             d.rectangle((px + 1, y + 1, px + 1 + int((pw - 3) * p), y + 18), fill=(110, 88, 45))
             ic = m.item("coins", 16)
             im.paste(ic, (px + pw // 2 - 8, y + 2), ic)
-        x += 140 + gap
+        x += 70 * sc + gap
+    if portrait:
+        return m.frame_card(im.convert("RGB"), 1)
     f, tx = m.font(11), name.upper()
     tw = d.textlength(tx, font=f) + 34
-    x1 = 8 + tw if portrait else w - 54
+    x1 = w - 54
     d.rectangle((x1 - tw, 16, x1, 40), fill=(13, 11, 9), outline=(138, 106, 44))
     gx = x1 - tw + 13
     d.polygon([(gx - 4, 28), (gx, 24), (gx + 4, 28), (gx, 32)], fill=(217, 173, 85))

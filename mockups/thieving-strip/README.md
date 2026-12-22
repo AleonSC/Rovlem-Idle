@@ -1,7 +1,7 @@
 # Thieving: a living strip
 
 Thieving's animation bar in the look of the farm, wood, fishing and mining strips. Approved 2026-12-22 and
-built (`7-built.png`: the built art at the game's own layout, `built.py`, run from the repo's root).
+built (`7-built.png`: the built art at the game's own layout, as close up as the other strips (you at 3x), `built.py`, run from the repo's root).
 Images of the mockup: `1-before-after`, `2-every-place`, `3-full-crew`, `4-phone`, `5-a-job`, `6-moving.gif`. Rebuild: `python3 make.py`.
 
 - **Ten places** for the 25 jobs, each following the time of day (windows, lamps and fires light up at dusk):

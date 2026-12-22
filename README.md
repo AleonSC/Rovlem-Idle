@@ -1047,12 +1047,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for the foreman). A lane's tool winds up with its member's swing and lands when it completes (`ActionCompletedInfo.Member`); the target reacts and
   the loot pops up. Click the scene to push your own swing (the workers keep their pace), or to start. A caught
   worker is stunned alone (`SkillAction.MemberStunLeft`); the crew timers are saved (`ActionSave.CrewTimers`).
-  - Woodcutting: `WorkScene`'s strip mode (as Farming's chores, below), each tree in its own forest at 2x (`art/wood_strip.py`, "farmstrip_<tree>").
+  - Woodcutting: `WorkScene`'s strip mode (as Farming's chores, below), each tree in its own forest (`art/wood_strip.py`, "farmstrip_<tree>"),
+    seen close up (`.close-scene`): the place and you at 3x, you in the middle until workers join at 2x, a little further back.
     The tree towers over the worker in 96px frames, its trunk where the axe lands (`WorkScene.TrunkAt`): `<tree>_tall` (a frame per cut, 0-4),
     `_shake<cuts>`, every 5th log `_fell`, `_stump`, `_grow`; `_burst` is the chips and leaves. The 48px clips (`_idle`, `_hit`...) are the profile's.
     Mining: pickaxe in a lantern-lit tunnel;
     every 5th ore the rock crumbles and reforms.
-    Fishing: strip mode too, each spot its own water (`art/fish_strip.py`, "farmstrip_<spot>"; it mirrors its shore and sky). The angler
+    Fishing: strip mode too, as close up, each spot its own water (`art/fish_strip.py`, "farmstrip_<spot>"; it mirrors its shore and sky). The angler
     (`art/fish_poses.py`: verb `fish_strip`, or the spot's own `<spot>_strip`: the shrimp spot's pot) and the line and float (`<spot>_work`) share
     their frames: the wait and the bite over the progress, impact, recovery, then the cast by the clock (`WorkScene.Pose`). `<spot>_find` is the
     catch flying into the creel (`<spot>_creel`, 0-5 fish), `_burst` a splash. `_idle`, `_hit`, `_rest` and `player_fish` are the profile's.
@@ -1060,21 +1061,21 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     "smelt"); gear is hammered white-hot on the anvil, flashes, throws streak
     sparks and cools to its colours. The forge behind (`forge.background`, also each `bg_smelt_*`): no hearth, shelves
     and wall candles kept above the hired workers' heads, nothing on the floor but a lava vent. Cooking (`art/pantry.py`): pan over a cast-iron range, the plate flares and steams.
-    Thieving: strip mode too, its 25 jobs at ten places (`art/thief_strip.py` `PLACES`; "farmstrip_<job>" plays its place's sheets,
+    Thieving: strip mode too, as close up, its 25 jobs at ten places (`art/thief_strip.py` `PLACES`; "farmstrip_<job>" plays its place's sheets,
     which jobs share: `living_thieving.JOBS`). `art/thief_poses.py`: a motion per `TheftKind` (`creep_strip`, `pick_strip`, `pry_strip`,
     `wheel_strip`; `WorkScene.TheftVerb`), and per job `<job>_work` (the mark, chest or front, frame for frame with the thief), `_rest`,
-    `_caught` ("!", while the thief is stunned), `_find` (the loot flying to the sack) and `_creel` (the cover and the sack, 0-5 hauls), all bigger than 48 px.
+    `_caught` ("!", while the thief is stunned), `_find` (the loot flying to the sack) and `_creel` (the cover and the sack, 0-5 hauls), all bigger than 48 px (of yours only the lowest 42 show).
     A pocket's wind-up follows the progress; the other kinds take up to a minute, so theirs loops by the clock (`WorkScene.RoundPose`).
     `_idle`, `_hit`, `_alert` and `player_steal` are the profile's (and a quest's job, which has no place).
     Foraging: a sickle among the plants in a meadow; picking shakes the plant and leaves fly.
     Farming's chores: `WorkScene`'s strip mode, the plot strip's look at the chore's own place (`art/farm_chores.py`, `FarmStripSky.ShowLand`
-    "farmstrip_<node>"), everyone at 2x, each hired worker's swing on a plate (you have none). Each has its own motion (`art/chore_poses.py`; the node's `SceneVerb`: weed,
+    "farmstrip_<node>"), close up (you at 3x, workers at 2x) each hired worker's swing on a plate (you have none). Each has its own motion (`art/chore_poses.py`; the node's `SceneVerb`: weed,
     sift, haul, sow, pluck, build; tilling keeps the hoe): clips done by hand have 24 wind-up frames spread over the progress, then impact and
     recovery (`WorkScene.Pose`); `<node>_work` is what they work, frame for frame, and `<node>_burst` what flies off (`_find`: a sift with a seed).
     Farming: while you do a chore, that; otherwise `FarmScene.cs` takes its place: the five plots of one tier (the one you last harvested in, else your best) at five fixed spots, growing through their
     `_grow` frames and swaying ripe in a glow with sparkles; an empty plot is its `_untilled` clip (dry, weedy soil), an unopened one
     staked-out long grass. A plate under each says PLANT, the time left, HARVEST, or the level or coins that open it. A harvest walks you
-    over to swing the hoe, and farmhands stand at their own plots (on phones, behind them). The farm behind is `FarmStripSky.cs`
+    over to swing the hoe, and farmhands stand at their own plots (on phones, behind them). You and the plots are at 3x, farmhands at 2x (phones: plots at 2x so five fit). The farm behind is `FarmStripSky.cs`
     (art `art/farm_strip.py`): sky, stars, sun, moon and drifting clouds from `Art/FarmStrip` on the day/night clock, the lit land
     cross-faded by `LivingLooks` ("farmstrip"; shown whatever the Living light backdrops setting is).
     Husbandry: while you do a barn chore, that; otherwise `PenScene.cs` takes its place: the pen whose tab is open
