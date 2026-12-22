@@ -1,10 +1,12 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py): the sky at the two
+    /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
+    /// (<see cref="WorkScene"/>, each at its own place: art/farm_chores.py, <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows
     /// <see cref="DayLight"/> like every scene; day and night off: noon. Scene px are the plots' own (2x), 960x72, centred.
@@ -23,7 +25,10 @@ namespace Lemrov.Unity.UI
         readonly VisualElement host;
         readonly VisualElement[] sky = new VisualElement[2], stars = new VisualElement[2], light = new VisualElement[2], shade = new VisualElement[2];
         readonly VisualElement sun, sunHalo, moon, moonHalo;
-        readonly LivingLooks land;
+        readonly VisualElement ground;
+        readonly Dictionary<string, KeyValuePair<VisualElement, LivingLooks>> lands = new Dictionary<string, KeyValuePair<VisualElement, LivingLooks>>();
+        string landId;
+        LivingLooks land;
         readonly int[] skyLook = { -1, -1 };
         float time;
 
@@ -57,10 +62,30 @@ namespace Lemrov.Unity.UI
                 shade[i] = Add(Art.Load("FarmStrip", "clouds_shade"));
                 light[i] = Add(Art.Load("FarmStrip", "clouds_light"));
             }
-            var ground = Ui.Div("living-look");
+            ground = Ui.Div("living-look");
             ground.pickingMode = PickingMode.Ignore;
             host.Add(ground);
-            land = LivingLooks.For(ground, "farmstrip");
+            ShowLand("farmstrip");
+        }
+
+        /// <summary>The place shown: "farmstrip" (your plots) or "farmstrip_&lt;chore&gt;", made the first time it shows.
+        /// One without art leaves the land as it is.</summary>
+        public void ShowLand(string id)
+        {
+            if (id == landId) return;
+            KeyValuePair<VisualElement, LivingLooks> next, old;
+            if (!lands.TryGetValue(id, out next))
+            {
+                var e = Ui.Div("living-look");
+                e.pickingMode = PickingMode.Ignore;
+                lands[id] = next = new KeyValuePair<VisualElement, LivingLooks>(e, LivingLooks.For(e, id));
+                if (next.Value != null) ground.Add(e);
+            }
+            if (next.Value == null) return;
+            if (landId != null && lands.TryGetValue(landId, out old)) Ui.Show(old.Key, false);
+            Ui.Show(next.Key, true);
+            landId = id;
+            land = next.Value;
         }
 
         VisualElement Add(Texture2D tex)

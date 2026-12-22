@@ -1,0 +1,10 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_till_soil_living_day.
+scene 960 72
+loop farmstrip_till_soil_day 0 0 12 1 1
+loop farmstrip_till_soil_day_0 30 47 12 24 24
+loop farmstrip_till_soil_day_1 240 6 12 24 24
+loop farmstrip_till_soil_day_2 360 44 12 24 24
+loop farmstrip_till_soil_day_3 390 47 12 24 24
+loop farmstrip_till_soil_day_4 580 1 12 24 24
+loop farmstrip_till_soil_day_5 612 44 12 24 24
+loop farmstrip_till_soil_day_6 650 47 12 24 24

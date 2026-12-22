@@ -1,0 +1,27 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_till_soil_living_night.
+scene 960 72
+loop farmstrip_till_soil_night 0 0 12 1 1
+loop farmstrip_till_soil_night_0 30 47 12 24 24
+loop farmstrip_till_soil_night_1 75 44 12 24 24
+loop farmstrip_till_soil_night_2 148 39 12 24 24
+loop farmstrip_till_soil_night_3 204 39 12 24 24
+loop farmstrip_till_soil_night_4 240 6 12 24 24
+loop farmstrip_till_soil_night_5 278 42 12 24 24
+loop farmstrip_till_soil_night_6 331 43 12 24 24
+loop farmstrip_till_soil_night_7 360 44 12 24 24
+loop farmstrip_till_soil_night_8 379 46 12 24 24
+loop farmstrip_till_soil_night_9 390 47 12 24 24
+loop farmstrip_till_soil_night_10 407 40 12 24 24
+loop farmstrip_till_soil_night_11 431 38 12 24 24
+loop farmstrip_till_soil_night_12 461 41 12 24 24
+loop farmstrip_till_soil_night_13 508 38 12 24 24
+loop farmstrip_till_soil_night_14 559 48 12 24 24
+loop farmstrip_till_soil_night_15 580 1 12 24 24
+loop farmstrip_till_soil_night_16 612 44 12 24 24
+loop farmstrip_till_soil_night_17 650 47 12 24 24
+loop farmstrip_till_soil_night_18 749 42 12 24 24
+loop farmstrip_till_soil_night_19 778 42 12 24 24
+loop farmstrip_till_soil_night_20 810 40 12 24 24
+loop farmstrip_till_soil_night_21 834 45 12 24 24
+loop farmstrip_till_soil_night_22 880 47 12 24 24
+loop farmstrip_till_soil_night_23 931 38 12 24 24
