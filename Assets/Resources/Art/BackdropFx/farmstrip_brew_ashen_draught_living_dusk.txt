@@ -1,0 +1,26 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_brew_ashen_draught_living_dusk.
+scene 960 72
+loop farmstrip_brew_burners_dusk 0 0 6 1 1
+loop farmstrip_brew_burners_dusk_0 0 13 6 24 24
+loop farmstrip_brew_burners_dusk_1 28 0 6 24 24
+loop farmstrip_brew_burners_dusk_2 127 13 6 24 24
+loop farmstrip_brew_burners_dusk_3 160 12 6 24 24
+loop farmstrip_brew_burners_dusk_4 193 12 6 24 24
+loop farmstrip_brew_burners_dusk_5 226 13 6 24 24
+loop farmstrip_brew_burners_dusk_6 259 12 6 24 24
+loop farmstrip_brew_burners_dusk_7 292 0 6 24 24
+loop farmstrip_brew_burners_dusk_8 391 12 6 24 24
+loop farmstrip_brew_burners_dusk_9 424 12 6 24 24
+loop farmstrip_brew_burners_dusk_10 457 13 6 24 24
+loop farmstrip_brew_burners_dusk_11 490 12 6 24 24
+loop farmstrip_brew_burners_dusk_12 523 12 6 24 24
+loop farmstrip_brew_burners_dusk_13 556 0 6 24 24
+loop farmstrip_brew_burners_dusk_14 655 12 6 24 24
+loop farmstrip_brew_burners_dusk_15 688 13 6 24 24
+loop farmstrip_brew_burners_dusk_16 721 12 6 24 24
+loop farmstrip_brew_burners_dusk_17 754 12 6 24 24
+loop farmstrip_brew_burners_dusk_18 774 0 6 24 24
+loop farmstrip_brew_burners_dusk_19 853 12 6 24 24
+loop farmstrip_brew_burners_dusk_20 886 12 6 24 24
+loop farmstrip_brew_burners_dusk_21 919 13 6 24 24
+loop farmstrip_brew_burners_dusk_22 952 12 6 24 24
