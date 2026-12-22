@@ -133,8 +133,8 @@ static partial class Tests
         Check(full == "12,345,678", "full numbers: " + full);
     }
 
-    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py): one clip per worker, no tool tiers.</summary>
-    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck" };
+    /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED): one clip per worker, no tool tiers.</summary>
+    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass" };
 
     /// <summary>A PNG's width, from its header.</summary>
     static int PngWidth(string path)
@@ -327,7 +327,7 @@ static partial class Tests
             {
                 string id = Path.GetFileNameWithoutExtension(f);
                 id = id.Substring(0, id.Length - "_living_day".Length);
-                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters and Thieving's places, checked below
+                if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places and Crafting's workshop, checked below
                 bool page = id == "daily"; // the Daily tasks page (living_daily.py): solid cards, no still scene, so no blurs
                 Check(page || File.Exists(art + "Backdrops/" + id + ".png"), "living looks without a still backdrop: " + id);
                 foreach (var look in new[] { "night", "dawn", "dusk" })
@@ -355,6 +355,19 @@ static partial class Tests
                 if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
             string work = art + "Anim/" + n.Id + "_work.png", hands = art + "Anim/player_" + (n.SceneVerb ?? "harvest") + ".png";
             if (File.Exists(work) && File.Exists(hands)) Check(PngWidth(work) == PngWidth(hands), n.Id + ": its work clip has the worker clip's frames");
+        }
+        // Crafting's strip (craft_strip.py, craft_bench.py; WorkScene.cs): one workshop at every look, and each recipe's piece in
+        // 5 parts (clay: 4 frames of the turning wheel each), its hop and its crate, worked by hands of its kind.
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            if (!File.Exists(art + "BackdropFx/farmstrip_workshop_living_" + look + ".txt")) missing.Add("BackdropFx/farmstrip_workshop_living_" + look + ".txt");
+        foreach (var n in content.Skill("crafting").Nodes)
+        {
+            Check(n.SceneVerb != null && n.SceneVerb.StartsWith("craft_"), n.Id + ": worked at the workshop's bench (ContentDb.CraftScenes)");
+            foreach (var need in new[] { n.Id + "_work", n.Id + "_find", n.Id + "_creel", "player_" + n.SceneVerb, "player_" + n.SceneVerb + "_idle" })
+                if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
+            string piece = art + "Anim/" + n.Id + "_work.png", crafter = art + "Anim/player_" + n.SceneVerb + ".png";
+            if (File.Exists(piece)) Check(PngWidth(piece) == 48 * (n.SceneVerb == "craft_clay" ? 20 : 5), n.Id + ": its piece takes shape in 5 parts");
+            if (File.Exists(crafter)) Check(PngWidth(crafter) == 48 * 12, n.SceneVerb + ": the hands loop over 12 frames (WorkScene.CraftSteps)");
         }
         // Husbandry's pen strip (pen_strip.py; PenScene.cs): each pen's place at every look, every animal's moves (24 frames,
         // and the mud on them), a trough of each feed (5 fills) and the bits round them.

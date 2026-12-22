@@ -205,7 +205,7 @@ namespace Lemrov
         public string Group { get; set; }
         /// <summary>
         /// The work-scene verb for this node when it differs from its skill's (Sailing's Skipper voyages: "steer", you
-        /// at the tiller of your own skiff; Farming's chores: weeding, sifting, hauling water...). "ship": the node has its own clips of the whole ship with the hired crew on
+        /// at the tiller of your own skiff; Farming's chores: weeding, sifting, hauling water...; Crafting's kinds of bench work, ContentDb.CraftVerb). "ship": the node has its own clips of the whole ship with the hired crew on
         /// board (Sailing's Captain voyages). Null: the skill's <see cref="SkillDef.Verb"/>. Display only.
         /// </summary>
         public string SceneVerb { get; set; }
