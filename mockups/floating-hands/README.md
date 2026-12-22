@@ -17,3 +17,10 @@ Render: `python3 mockups/floating-hands/proposed.py` (swaps `Tools/ArtGen/art/ar
 Outfits show as gloves: leather for the ranger, grey for the bandit, plate for the knight, gold or cord rims, glowing rims
 on circuit armour. Standing and walking in side view show both hands. Not done: pulling in the long reaches (brew, fletch).
 Render: `python3 mockups/floating-hands/hands_only.py`.
+
+## New weapons
+
+"make the weapons look better and then mockup the three": the six look weapons and the shield redrawn pixel by pixel
+(`weapons.py` ART). `weapons-now-new.png` compares them; `weapons-portraits.png` and `weapons-poses.png` show them held
+by the small, big and round hands. Only the look weapons (portrait and Appearance preview): the gear shown in fights, the
+work tools and the picker icons (`Ui/look_weapon_*`) are not redrawn here. Render: `python3 mockups/floating-hands/weapons.py`.
