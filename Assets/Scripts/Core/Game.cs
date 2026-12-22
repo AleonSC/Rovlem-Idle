@@ -129,8 +129,8 @@ namespace Lemrov
         public event Action<AchievementDef> AchievementUnlocked;
         /// <summary>Auto-eat used one of the chosen food (combat), or auto-drink one of the chosen tea (thieving).</summary>
         public event Action<ItemDef> FoodEaten;
-        /// <summary>A new day: new daily tasks.</summary>
-        public event Action DailyRolled;
+        /// <summary>A new day: new daily tasks. The coins paid for the old day's finished tasks that weren't claimed (0 for none).</summary>
+        public event Action<long> DailyRolled;
         /// <summary>A daily task just reached its goal (ready to claim).</summary>
         public event Action<DailyTask> DailyTaskDone;
         /// <summary>
@@ -221,9 +221,14 @@ namespace Lemrov
             if (reason == null && Reaper.Awaits(State)) reason = "The Reaper awaits: give him one of your items before you fight again";
             if (reason == null && Content.IsQuestBoss(m) && Quests.BossQuest(Content, State, m) == null)
                 reason = m.Name + " is a quest foe: you can only fight it on its quest step";
-            // The combat set goes on first: its weapon decides the style, and so what ammo is needed.
-            if (reason == null) { WearSetFor(GearSets.CombatKey(State)); reason = AmmoProblem(); }
             if (reason != null) return false;
+            // The combat set's weapon decides the style, and so what ammo is needed. Looked at before it goes on: a fight
+            // that can't start leaves you in the gear of what you're doing.
+            string ammo = null;
+            PreviewGearSet(CombatSet, () => ammo = AmmoProblem());
+            reason = ammo;
+            if (reason != null) return false;
+            WearSetFor(CombatSet);
             if (!fromQueue) State.QueueActive = null;
             SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
             return true;
@@ -367,7 +372,8 @@ namespace Lemrov
         /// <summary>Roll a new day's tasks if the date changed, and announce tasks that just finished.</summary>
         public void CheckDailies()
         {
-            if (Dailies.Roll(this, Now()) && DailyRolled != null) DailyRolled();
+            long paid;
+            if (Dailies.Roll(this, Now(), out paid) && DailyRolled != null) DailyRolled(paid);
             foreach (var t in State.Daily.Tasks)
             {
                 if (t.Announced || !t.Complete(State)) continue;

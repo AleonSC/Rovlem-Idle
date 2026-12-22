@@ -286,7 +286,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Barrage on yours).
   - **The Reaper** (`Combat/Reaper.cs`, `Game.Reaper.cs`, `ReaperUi.cs`): a combat death brings him (thieving
     knock-outs don't). Wearing gear (pockets don't count): he waits (`Reaper.Awaits`, saved offer of what you wore)
-    and `StartCombat` refuses until you give him one piece (`Game.GiveToReaper`; taken off if worn, or from the bank).
+    and `StartCombat` refuses until you give him one piece (`Game.GiveToReaper`; taken off if worn, or from the bank,
+    or out of the loadout holding it).
     It goes to his Keep; buy it back for `Reaper.Toll` (25% of sell value, min 10g, `Game.ReclaimFromReaper`; not
     counted as obtained). If nothing offered is left (sold), `AcceptReaperMark`. Wearing nothing: the **Reaper's
     Mark**, −50% combat XP (`AddXp`) for 600 s of fighting (only `CombatAction` time runs it down; a new Mark restarts
@@ -627,7 +628,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`GameRules.PenTier`, `PenSlotLevels`/`PenSlotCosts`; `State.Pens`, saved as "pens"). The first small slot is open; the
   rest unlock in order for a level and coins (`Game.UnlockPenSlot`). **Animals** are nodes with `NodeDef.Animal` (their
   `PenTier`, `Stock` item bought in the Shop, `Feed` crop): `Game.PlaceAnimal(slot, id)` takes one from the bank,
-  `RemoveAnimal` puts it back. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 4/6/8 h,
+  `RemoveAnimal` puts it back, its needs waiting as they were in `State.Stocked` (saved as "stocked" in "pens") for the next
+  one of its kind put in a pen. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 4/6/8 h,
   `GameRules.NeedEmptyHours`; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **tending**
   (`Game.StartTending(slot, Feed|Play|Groom)`: a `SkillAction` on the animal, `PenSlot` set; each action adds
   `GameRules.TendAmount` to one need, feed uses one of its crop, a little XP). A need tended to 100 is **maxed**: it stops
@@ -758,7 +760,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
-  (2× that) for all three; there is no login streak. The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.
+  (2× that) for all three; there is no login streak. What is finished but unclaimed at midnight is paid then (`Dailies.PayFinished`, from `Roll`; the coins
+  come with `Game.DailyRolled` and `OfflineReport.DailyCoins`). The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.
   The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page and pads the page's foot so the scene's gold or counter stays in view. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
   Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
@@ -780,7 +783,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
   saved.
 - **Stats graphs** (`Core/Stats/History.cs`, a card in the Statistics panel → `StatsGraphs`): a sample every 10 min of game time
-  (offline included), the last 7 days kept (~65 KB in a save), plus the offline stretches (`History.Offline`, shaded on
+  (offline included), the last 7 days kept (saved as only the skills whose XP moved since the sample before, ~55 KB with a
+  full week; `SaveSerializer.AddIfChanged`), plus the offline stretches (`History.Offline`, shaded on
   the chart). Metric (XP per skill as stacked areas, coins, total level) and range (1h / 6h / 24h / 7d) are segmented
   controls; tiles show totals, rates and the change against the range before (`History.Previous`); hover the chart
   (`LineChart`) for values at a time. XP lists skills below (share, total, rate; click to hide).

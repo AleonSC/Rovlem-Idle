@@ -1240,6 +1240,39 @@ static partial class Tests
         Die(g2);
         g2.Unequip(EquipSlot.Head);
         Check(g2.GiveToReaper("copper_helmet") == null && g2.State.Bank.Count("copper_helmet") == 0, "taken from the bank");
+
+        // Starting a skill puts the combat gear away in its own set: he still wants it.
+        var g3 = DeathGame();
+        foreach (var id in new[] { "copper_sword", "copper_helmet" }) { g3.State.Bank.Add(id, 1); g3.Equip(id); }
+        Die(g3);
+        Check(g3.StartSkill("woodcutting", "tree_normal", out why) && Gear.Worn(g3.State, EquipSlot.Head) == null, "chopping, combat gear put away: " + why);
+        Check(g3.ReaperChoices().Count == 2 && g3.AcceptReaperMark() != null, "he still wants a piece: " + g3.ReaperChoices().Count);
+        Check(g3.GiveToReaper("copper_helmet") == null && g3.OwnedCount("copper_helmet") == 0 && g3.State.Reaper.Keep["copper_helmet"] == 1, "taken out of the loadout");
+        Check(g3.OwnedCount("copper_sword") == 1, "the sword stays yours");
+        Check(g3.StartCombat("dragon", out why) && Gear.Worn(g3.State, EquipSlot.Weapon) == "copper_sword" && Gear.Worn(g3.State, EquipSlot.Head) == null, "back in what's left: " + why);
+    }
+
+    /// <summary>A fight that can't start (no arrows) leaves the skill's gear on.</summary>
+    static void FailedFightKeepsGear()
+    {
+        var g = NewGame();
+        string why, bow = null, outfit = null;
+        foreach (var it in content.ItemList)
+        {
+            if (it.Equip == null) continue;
+            if (bow == null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == SkillIds.Ranged && it.Id != "slingshot") bow = it.Id;
+            if (outfit == null && it.Equip.Covers != null && Outfits.WrongSet(content, it.Id, "woodcutting") == null && Outfits.WrongSet(content, it.Id, SkillIds.Melee) != null) outfit = it.Id;
+        }
+        g.DevSetAllLevels(99);
+        g.State.CombatStyle = SkillIds.Ranged;
+        g.State.Bank.Add(bow, 1);
+        g.State.Bank.Add(outfit, 1);
+        Check(g.EquipTo(SkillIds.Ranged, 0, bow, out why), "a bow in the Archery set: " + why);
+        Check(g.StartSkill("woodcutting", "tree_normal", out why) && g.EquipTo("woodcutting", 0, outfit, out why), "chopping in " + outfit + ": " + why);
+        string worn = g.WornGearSet;
+        Check(!g.StartCombat(content.MonsterList[0].Id, out why) && why != null, "no arrows, no fight: " + why);
+        Check(g.CurrentAction is SkillAction && g.WornGearSet == worn && Gear.Worn(g.State, content.Item(outfit).Equip.Slot) == outfit, "still chopping in the outfit");
+        Check(g.OwnedCount(bow) == 1, "the bow is still in its set");
     }
 
     static void ReaperKeepToll()

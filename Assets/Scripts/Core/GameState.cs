@@ -222,6 +222,8 @@ namespace Lemrov
         public bool AutoCompost = true;
         /// <summary>Husbandry's pen slots (Game.Pens.cs), <see cref="GameRules.PenSlotCount"/> of them in pen order.</summary>
         public readonly PenSlot[] Pens = PenSlot.NewPens();
+        /// <summary>The needs of animals taken out of a pen, by stock item, oldest first: the next one put in gets the last.</summary>
+        public readonly StockedAnimals Stocked;
         /// <summary>Husbandry: seconds since the pens were last harvested (0..GameRules.PenHarvestSeconds).</summary>
         public double PenClock;
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
@@ -274,6 +276,8 @@ namespace Lemrov
             foreach (var s in content.SkillList) total += Level(s.Id);
             return total;
         }
+
+        public GameState() { Stocked = new StockedAnimals(Bank); }
 
         public static GameState CreateNew(string profileId, string name, DateTime nowUtc)
         {
@@ -333,6 +337,69 @@ namespace Lemrov
             for (int i = 0; i < a.Length; i++) a[i] = new PenSlot();
             a[0].Open = true;
             return a;
+        }
+    }
+
+    /// <summary>One animal's needs while it waits in the bank (they don't fall there), and which are maxed.</summary>
+    public sealed class AnimalNeeds
+    {
+        public readonly double[] Needs = new double[3];
+        public readonly bool[] Maxed = new bool[3];
+    }
+
+    /// <summary>
+    /// The needs animals had when they were taken out of a pen (<see cref="Game.RemoveAnimal"/>). In the bank animals of
+    /// a kind are only a count, so the ones with needs kept here are the first to go back in and the last to be sold or
+    /// used: more entries than animals left drops the oldest.
+    /// </summary>
+    public sealed class StockedAnimals
+    {
+        readonly Bank bank;
+        public readonly Dictionary<string, List<AnimalNeeds>> ByItem = new Dictionary<string, List<AnimalNeeds>>();
+
+        public StockedAnimals(Bank bank)
+        {
+            this.bank = bank;
+            bank.Changed += (id, delta) => { if (delta < 0) Trim(id); };
+        }
+
+        /// <summary>Remember an animal's needs; call once it is in the bank.</summary>
+        public void Keep(string itemId, double[] needs, bool[] maxed)
+        {
+            var a = new AnimalNeeds();
+            for (int k = 0; k < 3; k++) { a.Needs[k] = needs[k]; a.Maxed[k] = maxed[k]; }
+            List<AnimalNeeds> list;
+            if (!ByItem.TryGetValue(itemId, out list)) ByItem[itemId] = list = new List<AnimalNeeds>();
+            list.Add(a);
+            Trim(itemId);
+        }
+
+        /// <summary>The needs of the animal that goes into a pen next, forgotten here; null for one that never lived in a
+        /// pen. Call before it leaves the bank.</summary>
+        public AnimalNeeds TakeOut(string itemId)
+        {
+            List<AnimalNeeds> list;
+            if (!ByItem.TryGetValue(itemId, out list)) return null;
+            var a = list[list.Count - 1];
+            list.RemoveAt(list.Count - 1);
+            if (list.Count == 0) ByItem.Remove(itemId);
+            return a;
+        }
+
+        /// <summary>A harvest ends every maxed need, in a pen or not.</summary>
+        public void EndMaxed()
+        {
+            foreach (var list in ByItem.Values)
+                foreach (var a in list) for (int k = 0; k < 3; k++) a.Maxed[k] = false;
+        }
+
+        void Trim(string itemId)
+        {
+            List<AnimalNeeds> list;
+            if (itemId == null || !ByItem.TryGetValue(itemId, out list)) return;
+            long have = bank.Count(itemId);
+            while (list.Count > have) list.RemoveAt(0);
+            if (list.Count == 0) ByItem.Remove(itemId);
         }
     }
 

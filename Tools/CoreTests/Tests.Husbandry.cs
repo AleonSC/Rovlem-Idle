@@ -58,6 +58,47 @@ static partial class Tests
         Check(!g.PlaceAnimal(0, goat.Id, out why), "a goat doesn't fit the small pen: " + why);
     }
 
+    /// <summary>An animal taken out and put back has the needs it left with; a new one starts fresh.</summary>
+    static void PensKeepNeeds()
+    {
+        Game g; NodeDef hen;
+        PenHen(out g, out hen);
+        string why;
+        g.PlaceAnimal(0, hen.Id, out why);
+        g.State.PenClock = 0;
+        var needs = g.State.Pens[0].Needs;
+        needs[0] = 12; needs[1] = 100; needs[2] = 40;
+        g.State.Pens[0].Maxed[1] = true;
+        Check(g.RemoveAnimal(0, out why), "back to stock: " + why);
+        g.Tick(300);
+        g = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        needs = g.State.Pens[0].Needs;
+        Check(g.PlaceAnimal(0, hen.Id, out why) && needs[0] == 12 && needs[1] == 100 && needs[2] == 40 && g.NeedMaxed(0, Need.Fun) && !g.NeedMaxed(0, Need.Fed),
+            "her needs waited as they were, saved too, and she goes in before the hen that never lived in a pen: " + needs[0] + " " + needs[1] + " " + needs[2]);
+        Check(g.State.Stocked.ByItem.Count == 0, "nothing kept twice");
+
+        // A harvest ends a maxed need in the bank as in a pen.
+        g.RemoveAnimal(0, out why);
+        g.State.Pens[1].Open = true;
+        g.PlaceAnimal(0, hen.Id, out why);  // her
+        g.PlaceAnimal(1, hen.Id, out why);  // the new one
+        Check(g.AnimalNeed(1, Need.Fed) == GameRules.NewAnimalNeed && g.AnimalNeed(0, Need.Fed) == 12, "a new one starts at " + GameRules.NewAnimalNeed);
+        g.RemoveAnimal(0, out why);
+        g.Tick(GameRules.PenHarvestSeconds + 1);
+        g.PlaceAnimal(0, hen.Id, out why);
+        Check(!g.NeedMaxed(0, Need.Fun) && g.AnimalNeed(0, Need.Fed) == 12, "the harvest ended her maxed need");
+
+        // Sold: her needs go with her, so the next one bought is new.
+        g.RemoveAnimal(0, out why);
+        g.State.Bank.Take(hen.Stock, 1);
+        g.DevGive(hen.Stock, 1);
+        Check(g.PlaceAnimal(0, hen.Id, out why) && g.AnimalNeed(0, Need.Fed) == GameRules.NewAnimalNeed, "a sold animal's needs are forgotten");
+        g.RemoveAnimal(0, out why);
+        g.State.Bank.Infinite = true;
+        for (int i = 0; i < 3; i++) { g.PlaceAnimal(0, hen.Id, out why); g.RemoveAnimal(0, out why); }
+        Check(g.State.Stocked.ByItem[hen.Stock].Count <= g.State.Bank.Count(hen.Stock), "never more kept than in the bank");
+    }
+
     static void PensHarvest()
     {
         Game g; NodeDef hen;

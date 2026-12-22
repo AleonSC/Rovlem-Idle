@@ -54,12 +54,13 @@ namespace Lemrov
             State.Stats.Add(Stat.ReaperMarks, 1);
         }
 
-        /// <summary>What he'll take now: the pieces worn at death that you still have (worn or in the bank).</summary>
+        /// <summary>What he'll take now: the pieces worn at death that you still have (worn, in the bank, or held by a
+        /// loadout: starting a skill leaves your combat gear in its own set).</summary>
         public List<string> ReaperChoices()
         {
             var list = new List<string>();
             foreach (var id in State.Reaper.Offer)
-                if (Content.Item(id) != null && (WornSlot(id) != null || State.Bank.Count(id) > 0)) list.Add(id);
+                if (Content.Item(id) != null && (WornSlot(id) != null || State.Bank.Count(id) > 0 || HeldCount(id) > 0)) list.Add(id);
             return list;
         }
 
@@ -69,7 +70,8 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>Give him one of <see cref="ReaperChoices"/>: it leaves you (taken off if worn) for his Keep, and
+        /// <summary>Give him one of <see cref="ReaperChoices"/>: it leaves you (taken off if worn, else from
+        /// the bank, else out of the loadout holding it) for his Keep, and
         /// combat opens again. Null if done, else why not.</summary>
         public string GiveToReaper(string itemId)
         {
@@ -77,6 +79,7 @@ namespace Lemrov
             if (!ReaperChoices().Contains(itemId)) return "He wants something you wore when you fell";
             var slot = WornSlot(itemId);
             if (slot != null) Unequip(slot.Value);
+            else if (State.Bank.Count(itemId) <= 0) ReleaseFromLoadout(itemId);
             if (State.Bank.Take(itemId, 1) < 1) return "He wants something you wore when you fell";
             long had;
             State.Reaper.Keep.TryGetValue(itemId, out had);

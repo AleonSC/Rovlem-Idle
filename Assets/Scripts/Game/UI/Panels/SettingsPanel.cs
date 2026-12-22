@@ -28,6 +28,8 @@ namespace Lemrov.Unity.UI
         readonly VisualElement restoreList;
         /// <summary>The backup whose Restore was pressed once (a second press restores).</summary>
         string confirmRestore;
+        /// <summary>When the "Sure?" for <see cref="confirmRestore"/> came up.</summary>
+        float restoreAsked;
         readonly VisualElement errorList;
         readonly VisualElement skipTutorial, uiTour;
         /// <summary>Settings → General → UI tour: GameScreen starts the tour (UiTourOverlay).</summary>
@@ -470,7 +472,8 @@ namespace Lemrov.Unity.UI
 
         void Restore(string key)
         {
-            if (confirmRestore != key) { confirmRestore = key; BuildRestoreList(); return; }
+            if (confirmRestore != key) { confirmRestore = key; restoreAsked = Time.unscaledTime; BuildRestoreList(); return; }
+            if (Ui.TooSoon(restoreAsked)) return; // a double-click mustn't answer its own "Sure?"
             confirmRestore = null;
             try
             {

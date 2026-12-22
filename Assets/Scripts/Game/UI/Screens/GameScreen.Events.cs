@@ -250,10 +250,10 @@ namespace Lemrov.Unity.UI
             return navByKey.TryGetValue(pet ? PetsKey : BankKey, out item) && item.Root.panel != null ? item.Root : null;
         }
 
-        void OnDailyRolled()
+        void OnDailyRolled(long paid)
         {
             if (game.IsSimulating) return; // the badge shows it
-            toasts.Show("New daily tasks!", "toast-level", null, Art.Skill("daily"), 5f);
+            toasts.Show(paid > 0 ? "New daily tasks! Yesterday's finished ones paid " + Format.Whole(paid) + " coins" : "New daily tasks!", "toast-level", null, Art.Skill("daily"), 5f);
         }
 
         void OnDailyTaskDone(DailyTask t)

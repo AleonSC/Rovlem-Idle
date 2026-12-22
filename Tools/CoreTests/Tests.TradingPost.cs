@@ -85,6 +85,20 @@ static partial class Tests
         t = t.AddHours(-GameRules.TradeRotateHours);
         Check(g.TradeWindow() == w + 1 && g.TradeStockLeft(c2) == g.StallGood(c2).Stock - 10, "the clock set back keeps this restock");
 
+        // A clock that was a year ahead when you bought: on the next load the stalls restock as normal again.
+        var f = NewGame(43);
+        var ft = t.AddYears(1);
+        f.Now = () => ft;
+        OpenTradingPost(f);
+        f.State.Bank.Add(ItemIds.Coins, 1000000);
+        string fa = f.TradeOffer("woodcutting")[0].ItemId;
+        Check(f.TradeBuy(fa, 5) == null, "buy with the clock a year ahead");
+        ft = t;
+        OfflineProgress.Claim(f.State, ft);
+        Check(f.TradeWindow() == TradingPost.WindowOf(t) && f.State.Trade.Bought[fa] == 5, "the clock put right: this restock, what was bought still counted");
+        ft = t.AddHours(GameRules.TradeRotateHours);
+        Check(f.TradeWindow() == TradingPost.WindowOf(ft), "and the next one comes on time");
+
         var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Trade;
         Check(saved.Window == g.State.Trade.Window && saved.Bought[c2] == 10, "saved");
         var json = SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)).Replace("\"trading\"", "\"tradingx\"");

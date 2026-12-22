@@ -213,6 +213,31 @@ namespace Lemrov
             if (Content.Item(old) != null) State.Bank.Add(old, 1);
         }
 
+        /// <summary>One of an item held by a loadout you don't wear goes back to the bank: the picked combat set's active
+        /// loadout first, else the first one holding it. False if none does.</summary>
+        bool ReleaseFromLoadout(string itemId)
+        {
+            var fight = GearSet(CombatSet);
+            if (!IsWornLoadout(CombatSet, fight.Active) && ReleaseItem(fight.Presets[fight.Active], itemId)) return true;
+            foreach (var kv in State.GearSets)
+                for (int i = 0; i < kv.Value.Presets.Length; i++)
+                    if (!IsWornLoadout(kv.Key, i) && ReleaseItem(kv.Value.Presets[i], itemId)) return true;
+            return false;
+        }
+
+        bool ReleaseItem(Dictionary<EquipSlot, string> p, string itemId)
+        {
+            foreach (var kv in p)
+            {
+                if (kv.Value != itemId) continue;
+                ReleaseHeld(p, kv.Key); // changes p: stop looping
+                InvalidateStats();
+                if (EquipmentChanged != null) EquipmentChanged();
+                return true;
+            }
+            return false;
+        }
+
         /// <summary>
         /// Run <paramref name="body"/> as if a set's active loadout were worn (pockets as they are), then put back what
         /// you really wear: for showing a set you aren't wearing (combat odds while chopping, "Equip best" glows). The
