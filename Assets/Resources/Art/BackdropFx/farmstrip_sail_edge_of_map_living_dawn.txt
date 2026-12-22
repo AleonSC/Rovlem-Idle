@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_edge_of_map_living_dawn.
+scene 960 72
+loop farmstrip_sail_edge_of_map_dawn_back_0 326 25 6 24 24
+loop farmstrip_sail_edge_of_map_dawn_back_1 610 26 6 24 24
+loop farmstrip_sail_edge_of_map_dawn_back 0 0 6 1 1
+slide farmstrip_sail_edge_of_map_dawn_shore0 191 12 6 1 1 0.80
+loop farmstrip_sail_edge_of_map_dawn_water_0 0 36 6 24 2
+slide farmstrip_sail_edge_of_map_dawn_mirror0_0 160 36 6 24 3 0.80
+loop farmstrip_sail_edge_of_map_dawn_front_0 299 25 6 24 24
+loop farmstrip_sail_edge_of_map_dawn_front_1 642 28 6 24 24
+loop farmstrip_sail_edge_of_map_dawn_front 297 50 6 1 1
+loop farmstrip_sail_edge_of_map_dawn_rain 0 10 12 12 12
+loop farmstrip_sail_edge_of_map_dawn_rain 160 10 12 12 12
+loop farmstrip_sail_edge_of_map_dawn_rain 320 10 12 12 12
+loop farmstrip_sail_edge_of_map_dawn_rain 480 10 12 12 12
+loop farmstrip_sail_edge_of_map_dawn_rain 640 10 12 12 12
+loop farmstrip_sail_edge_of_map_dawn_rain 800 10 12 12 12

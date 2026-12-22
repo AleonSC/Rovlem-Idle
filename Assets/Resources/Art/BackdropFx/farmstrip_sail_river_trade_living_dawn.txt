@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_river_trade_living_dawn.
+scene 960 72
+slide farmstrip_sail_river_trade_dawn_shore0_0 293 21 6 24 24 0.70
+slide farmstrip_sail_river_trade_dawn_shore0_1 563 21 6 24 24 0.70
+slide farmstrip_sail_river_trade_dawn_shore0 160 3 6 1 1 0.70
+loop farmstrip_sail_river_trade_dawn_water_0 0 36 6 24 2
+slide farmstrip_sail_river_trade_dawn_mirror0_0 160 36 6 24 3 0.70
+slide farmstrip_sail_river_trade_dawn_float0_0 220 31 6 24 24 1.40
+slide farmstrip_sail_river_trade_dawn_float0_1 440 31 6 24 24 1.40
+slide farmstrip_sail_river_trade_dawn_float0_2 610 31 6 24 24 1.40
+slide farmstrip_sail_river_trade_dawn_float0 220 44 6 1 1 1.40
+slide farmstrip_sail_river_trade_dawn_float1_0 328 39 6 24 24 1.20
+slide farmstrip_sail_river_trade_dawn_float1_1 708 39 6 24 24 1.20

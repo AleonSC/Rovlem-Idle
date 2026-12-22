@@ -1,0 +1,16 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_firmament_living_dusk.
+scene 960 72
+loop farmstrip_sail_firmament_dusk_back_0 2 1 6 24 11
+loop farmstrip_sail_firmament_dusk_back_1 195 2 6 24 24
+loop farmstrip_sail_firmament_dusk_back_2 271 2 6 24 14
+loop farmstrip_sail_firmament_dusk_back_3 424 5 6 24 24
+loop farmstrip_sail_firmament_dusk_back_4 479 4 6 24 24
+loop farmstrip_sail_firmament_dusk_back_5 551 3 6 24 24
+loop farmstrip_sail_firmament_dusk_back_6 579 2 6 24 11
+loop farmstrip_sail_firmament_dusk_back_7 774 1 6 24 20
+loop farmstrip_sail_firmament_dusk_back_8 887 1 6 24 24
+loop farmstrip_sail_firmament_dusk_back 0 0 6 1 1
+loop farmstrip_sail_firmament_dusk_water_0 0 36 6 24 2
+slide farmstrip_sail_firmament_dusk_float0_0 250 37 6 24 24 1.20
+slide farmstrip_sail_firmament_dusk_float0_1 410 40 6 24 24 1.20
+slide farmstrip_sail_firmament_dusk_float0_2 640 43 6 24 24 1.20

@@ -1,0 +1,27 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_crew_fishing_boat_living_night.
+scene 960 72
+loop farmstrip_crew_fishing_boat_night_back_0 238 19 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_1 273 26 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_2 308 19 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_3 343 26 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_4 378 19 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_5 413 26 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_6 448 19 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_7 483 26 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_8 518 19 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_9 553 26 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_10 588 19 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_11 623 26 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_12 658 19 6 24 24
+loop farmstrip_crew_fishing_boat_night_back_13 693 26 6 24 24
+loop farmstrip_crew_fishing_boat_night_back 7 27 6 1 1
+slide farmstrip_crew_fishing_boat_night_shore0_0 230 9 6 24 24 0.50
+slide farmstrip_crew_fishing_boat_night_shore0_1 390 9 6 24 24 0.50
+slide farmstrip_crew_fishing_boat_night_shore0_2 540 9 6 24 24 0.50
+slide farmstrip_crew_fishing_boat_night_shore0_3 690 9 6 24 24 0.50
+loop farmstrip_crew_fishing_boat_night_water_0 0 36 6 24 2
+slide farmstrip_crew_fishing_boat_night_mirror0_0 160 36 6 24 3 0.50
+loop farmstrip_crew_fishing_boat_night_front_0 325 19 6 24 24
+loop farmstrip_crew_fishing_boat_night_front_1 415 37 6 24 24
+loop farmstrip_crew_fishing_boat_night_front_2 559 37 6 24 24
+loop farmstrip_crew_fishing_boat_night_front 0 0 6 1 1

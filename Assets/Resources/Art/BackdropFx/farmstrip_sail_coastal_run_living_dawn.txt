@@ -1,0 +1,10 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_coastal_run_living_dawn.
+scene 960 72
+loop farmstrip_sail_coastal_run_dawn_back 0 27 6 1 1
+slide farmstrip_sail_coastal_run_dawn_shore0 180 0 6 1 1 0.70
+slide farmstrip_sail_coastal_run_dawn_shore1_0 277 21 6 24 24 0.90
+slide farmstrip_sail_coastal_run_dawn_shore1_1 537 24 6 24 24 0.90
+loop farmstrip_sail_coastal_run_dawn_water_0 0 36 6 24 2
+slide farmstrip_sail_coastal_run_dawn_mirror0_0 160 36 6 24 3 0.70
+slide farmstrip_sail_coastal_run_dawn_mirror1_0 160 36 6 24 3 0.90
+slide farmstrip_sail_coastal_run_dawn_float0 356 37 6 1 1 1.30

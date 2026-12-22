@@ -49,7 +49,7 @@ namespace Lemrov.Unity.UI
         readonly List<Dot> stars = new List<Dot>(), flies = new List<Dot>();
 
         double hourShown = -1;
-        float time, starsK, fliesK, scrolled = float.NaN;
+        float time, starsK, fliesK;
         public Color Tint = Color.white;
 
         DayNight(DayLight.Spec spec, Texture2D bg)
@@ -164,14 +164,6 @@ namespace Lemrov.Unity.UI
             Ui.Show(front, on);
             if (!on) Tint = Color.white;
             hourShown = -1;
-        }
-
-        /// <summary>The land scrolls with the backdrop (a boat under way); the sky and what's in it stay put.</summary>
-        public void Scroll(float x)
-        {
-            if (x == scrolled) return;
-            scrolled = x;
-            landStrip.style.translate = new Translate(x, 0);
         }
 
         /// <summary>Moves the cycle on. <paramref name="width"/> is the scene's width in screen px. True when <see cref="Tint"/> changed.</summary>

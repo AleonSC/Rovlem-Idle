@@ -13,7 +13,7 @@ namespace Lemrov.Unity.UI
     }
 
     /// <summary>
-    /// Keeps the animated backdrops' sheets (Art/BackdropFx, 5 to 14 MB each, about 2.5 GB in all; most are a quarter of that on phones, PixelArtImporter) in memory only while
+    /// Keeps the animated backdrops' sheets (Art/BackdropFx, 5 to 14 MB each, about 3 GB in all; most are a quarter of that on phones, PixelArtImporter) in memory only while
     /// they play. A phone closes an app that holds too much, and the magnifier needs a screen-sized texture on top.
     /// A player that hasn't played for <see cref="IdleSeconds"/>, or is past the <see cref="MaxIdle"/> last ones played,
     /// gives its sheets back; a sheet nobody holds is unloaded a few frames later (the GPU may still be drawing it).

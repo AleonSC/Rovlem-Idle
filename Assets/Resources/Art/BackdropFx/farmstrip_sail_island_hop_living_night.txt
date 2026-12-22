@@ -1,0 +1,19 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_sail_island_hop_living_night.
+scene 960 72
+loop farmstrip_sail_island_hop_night_back 0 27 6 1 1
+slide farmstrip_sail_island_hop_night_shore0_0 204 6 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_shore0_1 364 6 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_shore0_2 494 11 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_shore0_3 531 6 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_shore0_4 565 13 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_shore0_5 674 6 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_shore0 201 17 6 1 1 0.70
+slide farmstrip_sail_island_hop_night_shore1 360 12 6 1 1 0.40
+loop farmstrip_sail_island_hop_night_water_0 0 36 6 24 2
+slide farmstrip_sail_island_hop_night_mirror0_0 201 36 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_mirror0_1 361 36 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_mirror0_2 491 36 6 24 19 0.70
+slide farmstrip_sail_island_hop_night_mirror0_3 671 36 6 24 24 0.70
+slide farmstrip_sail_island_hop_night_mirror1_0 360 37 6 24 24 0.40
+slide farmstrip_sail_island_hop_night_float0_0 263 30 6 24 24 0.90
+slide farmstrip_sail_island_hop_night_float0_1 563 30 6 24 24 0.90

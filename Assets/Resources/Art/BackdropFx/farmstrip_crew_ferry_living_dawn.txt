@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_crew_ferry_living_dawn.
+scene 960 72
+loop farmstrip_crew_ferry_dawn_back 0 27 6 1 1
+slide farmstrip_crew_ferry_dawn_shore0 224 0 6 1 1 0.60
+loop farmstrip_crew_ferry_dawn_water_0 0 36 6 24 2
+slide farmstrip_crew_ferry_dawn_mirror0_0 160 36 6 24 3 0.60
+loop farmstrip_crew_ferry_dawn_front_0 250 22 6 24 4
+loop farmstrip_crew_ferry_dawn_front 0 0 6 1 1
