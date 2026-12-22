@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_pen_medium_living_dusk.
+scene 960 72
+loop farmstrip_pen_medium_dusk 0 0 12 1 1
+loop farmstrip_pen_medium_dusk_0 146 24 12 24 24
+loop farmstrip_pen_medium_dusk_1 193 24 12 24 24
+loop farmstrip_pen_medium_dusk_2 229 27 12 24 24
+loop farmstrip_pen_medium_dusk_3 267 34 12 24 24
+loop farmstrip_pen_medium_dusk_4 314 37 12 24 24
+loop farmstrip_pen_medium_dusk_5 355 29 12 24 24
+loop farmstrip_pen_medium_dusk_6 391 24 12 24 24
+loop farmstrip_pen_medium_dusk_7 448 24 12 24 24
+loop farmstrip_pen_medium_dusk_8 535 15 12 24 24
+loop farmstrip_pen_medium_dusk_9 571 17 12 24 24
+loop farmstrip_pen_medium_dusk_10 616 27 12 24 24
+loop farmstrip_pen_medium_dusk_11 643 31 12 24 24
+loop farmstrip_pen_medium_dusk_12 701 32 12 24 24
+loop farmstrip_pen_medium_dusk_13 742 32 12 24 24
+loop farmstrip_pen_medium_dusk_14 772 33 12 24 24
