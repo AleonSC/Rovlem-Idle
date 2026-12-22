@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Sailing's backdrop redrawn in living light (mockups/sailing-backdrop)
+- Decision: the harbour and every voyage get a redrawn place of their own, with new vessels, pier and mirrored water; portrait shows each voyage's place. The moving clouds, sun and moon, casting off and the slide between places stay. With the setting off the same places show, held still, since the redrawn vessels wouldn't match the old scenes.
+- Why: the owner asked for "background art rework in living light style for sailing as well", then approved the mockup ("Build it in game").
+- Rejected: none given.
+
 ## 2026-12-22: Fletching's scene is one bowyer's workshop (mockups/fletch-strip)
 - Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.
 - Why: the owner asked for Fletching's bar "to match the recent upgrades", adding "it doesnt need to be in many settings, only one", then approved the mockup ("Build it in game").

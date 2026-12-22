@@ -1,5 +1,8 @@
 # Sailing's backdrop redrawn in living light (mockup)
 
+Built in game: `art/sail_light.py`, `sail_places.py`, `sail_vessels.py`, `living_sailing.py` and `voyage.py`. There dawn and dusk
+light come from the game's own sunrise (right) and sunset (left). The old art behind picture 0 is gone, so `make.py 0` no longer runs.
+
 Sailing's first living light (`mockups/sailing-living`, in game) only lit the old art, so most voyages were a bare horizon
 over flat water. This redraws all of it: every place, all five vessels, the pier and the water.
 
