@@ -1,4 +1,4 @@
-"""The Background cosmetics (scenes in background_scenes.py) and two small wall tiles."""
+"""The Background cosmetics (scenes in background_scenes.py) and a small wall tile."""
 
 import os
 import random
@@ -39,16 +39,8 @@ def tile_keep_wall(rng):
     return img
 
 
-def tile_embers(rng):
-    img = Image.new("RGBA", (32, 32), hexc("#1a0f0b"))
-    _noise(img, rng, 0.08, 0.3)
-    for _ in range(6):
-        img.putpixel((rng.randrange(32), rng.randrange(32)), hexc(rng.choice(["#3a1a10", "#4a2210"])))
-    return img
-
-
-# Seamless tiles for the keep doors and the title screen (wall), and the launch splash (embers): Art/Ui/<name>.
-TILES = {"tile_keep_wall": (tile_keep_wall, "bg_keep_wall"), "tile_embers": (tile_embers, "bg_embers")}
+# Seamless tile for the keep doors and the title screen: Art/Ui/<name>.
+TILES = {"tile_keep_wall": (tile_keep_wall, "bg_keep_wall")}
 
 
 def _palette(img):

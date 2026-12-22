@@ -24,6 +24,20 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement Card(params string[] classes) { return Card(Ui.Div(classes)); }
 
+        /// <summary>A grander card, for the one main thing on a screen (the title screen's adventurer): a dark line round its edge and a gold
+        /// diamond on each corner. They reach 11 px past it, so a list that clips needs that much room.</summary>
+        public static VisualElement Corners(VisualElement card)
+        {
+            card.AddToClassList("banner-crowned");
+            foreach (var part in new[] { "banner-outline", "banner-corner tl", "banner-corner tr", "banner-corner bl", "banner-corner br" })
+            {
+                var e = Ui.Div(part.Split(' '));
+                e.pickingMode = PickingMode.Ignore;
+                card.Add(e);
+            }
+            return card;
+        }
+
         /// <summary>A quieter banner card: the same, with a --gold-dark edge (".banner-card.muted"). Secondary boxes
         /// and strips (the Gains tray, the foreman bar, node-group headers).</summary>
         public static VisualElement DimCard(VisualElement card)
@@ -145,6 +159,19 @@ namespace Lemrov.Unity.UI
             r.Add(Ui.Div("banner-rule-line", "left"));
             r.Add(Ui.Div("banner-rule-diamond"));
             r.Add(Ui.Div("banner-rule-line", "right"));
+            return r;
+        }
+
+        /// <summary>Under a title: three diamonds between gold lines that fade out to the sides.</summary>
+        public static VisualElement Crest(params string[] classes)
+        {
+            var r = Ui.Div(classes);
+            r.AddToClassList("banner-crest");
+            r.Add(Ui.Div("banner-crest-line"));
+            r.Add(Gem("banner-crest-gem", "small"));
+            r.Add(Gem("banner-crest-gem"));
+            r.Add(Gem("banner-crest-gem", "small"));
+            r.Add(Ui.Div("banner-crest-line", "right"));
             return r;
         }
 

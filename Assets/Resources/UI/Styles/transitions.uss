@@ -2,27 +2,33 @@
 
 .transitions { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 
-/* Launch splash: embers, dropping letters, blocky bar. */
-.splash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; }
-.splash-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--bg-deep); }
-.splash-embers {
-    position: absolute; left: 0; top: 0; right: 0; bottom: 0; opacity: 0.5;
-    background-color: var(--bg-ember); background-image: resource("Art/Ui/tile_embers"); background-size: 128px 128px; background-repeat: repeat repeat;
+/* Launch splash: the city gate (CityGate.cs draws it into .splash-bg), the wordmark over it, a notched loading bar. */
+.splash { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.splash-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; background-color: var(--outline); }
+.gate-glow { background-image: resource("Art/Ui/glow_soft"); -unity-background-image-tint-color: var(--fire-glow); }
+.splash-center { position: absolute; left: 0; right: 0; top: 47.5%; align-items: center; }
+/* The wall behind the letters: darkened, then warmed by the fires. */
+.splash-shade, .splash-warmth { position: absolute; left: 50%; background-image: resource("Art/Ui/glow_soft"); -unity-background-scale-mode: stretch-to-fill; }
+.splash-shade { top: -130px; width: 980px; height: 420px; margin-left: -490px; -unity-background-image-tint-color: var(--outline); }
+.splash-warmth { top: -70px; width: 760px; height: 240px; margin-left: -380px; -unity-background-image-tint-color: var(--fire-warmth); }
+.splash-bar { width: 500px; height: 26px; margin-top: 34px; padding: 4px; background-color: var(--outline); border-width: 2px; border-color: var(--gold); opacity: 0; }
+.splash-bar-track { flex-grow: 1; overflow: hidden; background-color: var(--panel-2); }
+.splash-bar-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background-color: var(--gold); }
+.splash-bar-light { position: absolute; left: 0; right: 0; top: 0; height: 3px; background-color: var(--gold-pale); }
+.splash-bar-dark { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background-color: var(--gold-shadow); }
+.splash-bar-head { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; background-color: var(--gold-pale); }
+.splash-bar-glow {
+    position: absolute; right: -28px; top: -14px; bottom: -14px; width: 64px;
+    background-image: resource("Art/Ui/glow_tight"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--gold-bright);
 }
-.splash-center { align-items: center; }
-.splash-title { flex-direction: row; }
-/* The wordmark's glyphs (Art/Ui/title_glyph_<i>, 16 px tall) at 6x, 3x in portrait; 1 px apart like the wordmark. */
-.splash-letter { height: 96px; margin-right: 6px; opacity: 0; }
-.splash-letter.splash-glyph-6 { margin-right: 0; }
-.splash-glyph-0 { background-image: resource("Art/Ui/title_glyph_0"); width: 66px; }
-.splash-glyph-1 { background-image: resource("Art/Ui/title_glyph_1"); width: 66px; }
-.splash-glyph-2 { background-image: resource("Art/Ui/title_glyph_2"); width: 90px; }
-.splash-glyph-3 { background-image: resource("Art/Ui/title_glyph_3"); width: 78px; }
-.splash-glyph-4 { background-image: resource("Art/Ui/title_glyph_4"); width: 78px; }
-.splash-glyph-5 { background-image: resource("Art/Ui/title_glyph_5"); width: 78px; }
-.splash-glyph-6 { background-image: resource("Art/Ui/title_glyph_6"); width: 54px; }
-.splash-bar { width: 300px; height: 14px; margin-top: 60px; padding: 2px; background-color: var(--panel); border-width: 1px; border-color: var(--border); opacity: 0; }
-.splash-bar-fill { height: 100%; width: 0; background-color: var(--gold); }
+.splash-bar-notch { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -2px; background-color: var(--outline); opacity: 0.75; }
+.splash-bar-end {
+    position: absolute; top: 50%; width: 20px; height: 20px; margin-top: -10px; rotate: 45deg;
+    background-color: var(--gold); border-width: 2px; border-color: var(--outline);
+}
+.splash-bar-end.left { left: -12px; }
+.splash-bar-end.right { right: -12px; }
+.splash-bar-stone { position: absolute; left: 4px; top: 4px; right: 4px; bottom: 4px; background-color: var(--ruby); }
 
 /* Keep doors: each half shows its part of one full-width wall; an iron band with rivets runs down each inner edge,
    and the two meet as the seam (a dark gap between gold-rimmed bands). */

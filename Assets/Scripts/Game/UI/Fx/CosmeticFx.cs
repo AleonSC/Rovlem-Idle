@@ -12,8 +12,6 @@ namespace Lemrov.Unity.UI
         None,
         // Edges (frames)
         Trail, Comets, Prism, Glow, Flicker, Corners, Marquee, Ripple, Sheen, Tube, Aurora,
-        // The launch splash (fills it)
-        Embers,
     }
 
     /// <summary>
@@ -25,9 +23,6 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class CosmeticFx
     {
-        /// <summary>Not a cosmetic: the sparks over the launch splash (Transitions), painted the same way.</summary>
-        public const string SplashEmbers = "splash_embers";
-
         /// <summary>Cosmetic id -> what its layer draws. Cosmetics not listed are USS only.</summary>
         static readonly Dictionary<string, FxKind> kinds = new Dictionary<string, FxKind>
         {
@@ -35,7 +30,6 @@ namespace Lemrov.Unity.UI
             { "frame_prism", FxKind.Prism }, { "frame_flicker", FxKind.Flicker }, { "frame_circuit", FxKind.Corners },
             { "frame_marquee", FxKind.Marquee }, { "frame_pulse_ring", FxKind.Ripple }, { "frame_scanline", FxKind.Sheen },
             { "frame_double_tube", FxKind.Tube }, { "frame_aurora", FxKind.Aurora }, { "frame_gilded_trail", FxKind.Trail },
-            { SplashEmbers, FxKind.Embers },
         };
 
         public static FxKind KindOf(string cosmeticId)

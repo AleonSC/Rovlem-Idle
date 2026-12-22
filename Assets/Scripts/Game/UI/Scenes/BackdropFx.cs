@@ -81,17 +81,21 @@ namespace Lemrov.Unity.UI
         /// <summary>The scene x of its lamps (the spec's "lamp" lines).</summary>
         public IList<int> Lamps { get { return lamps; } }
 
-        /// <summary>Null when the skill's scene has no animations (or its strips are missing).</summary>
-        public static BackdropFx For(VisualElement backdrop, string skillId)
+        /// <summary>What's over the scene covers the sky (a "roof" line): a ceiling, a wood's leaves.</summary>
+        public bool Roofed { get; private set; }
+
+        /// <summary>Null when the skill's scene has no animations (or its strips are missing). <paramref name="tops"/>: also what
+        /// goes on above its top edge (the "top" and "roof" lines, menu_scene.py), for a host that shows more than the scene.</summary>
+        public static BackdropFx For(VisualElement backdrop, string skillId, bool tops = false)
         {
             var spec = Resources.Load<TextAsset>("Art/BackdropFx/" + skillId);
             if (spec == null) return null;
-            var fx = new BackdropFx(backdrop, spec.text);
+            var fx = new BackdropFx(backdrop, spec.text, tops);
             return fx.twinkles.Count > 0 || fx.cart != null || fx.books.Count > 0 || fx.loops.Count > 0 || fx.embers.Count > 0
                 || fx.walkers.Count > 0 ? fx : null;
         }
 
-        BackdropFx(VisualElement backdrop, string spec)
+        BackdropFx(VisualElement backdrop, string spec, bool tops)
         {
             host = backdrop;
             twinkleClip = Clip.Load("BackdropFx", "twinkle");
@@ -138,9 +142,11 @@ namespace Lemrov.Unity.UI
                         embers.Add(e);
                     }
                 }
-                else if ((p[0] == "loop" || p[0] == "slide") && p.Length >= 7)
+                else if ((p[0] == "top" || p[0] == "roof") && !tops) continue;
+                else if ((p[0] == "loop" || p[0] == "slide" || p[0] == "top" || p[0] == "roof") && p.Length >= 7)
                     for (int copy = 0; copy < (p[0] == "slide" ? SlideCopies : 1); copy++)
                 {
+                    if (p[0] == "roof") Roofed = true;
                     var l = new Loop { Copy = copy, Slide = p.Length >= 8 ? F(p[7]) : 0f, Sheet = p[1], X = int.Parse(p[2]), Y = int.Parse(p[3]), Fps = F(p[4]), N = int.Parse(p[5]), Cols = int.Parse(p[6]) };
                     l.El = new AnimSprite(0, "backdrop-fx"); // its frames and size come when it first plays (TakeSheets)
                     l.El.style.visibility = Visibility.Hidden; // until Layout sizes it

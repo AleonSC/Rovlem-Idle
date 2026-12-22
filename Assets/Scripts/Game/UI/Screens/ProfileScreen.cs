@@ -8,13 +8,13 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Title screen. Left column: the "LEMROV." wordmark, then one slot per profile save place. The selected adventurer's
-    /// slot is a card (portrait, level tag, name plank, Continue ribbon, a trash diamond that turns it into a hold-to-delete bar); the others
-    /// are rows (click to select); free places are "NEW ADVENTURER" slots (click to open a name field). Right: the adventurer, large.
+    /// slot is a card (a strip of their place, portrait, level tag, name plank, what they're doing, Continue ribbon, a trash diamond that turns it
+    /// into a hold-to-delete bar); the others are rows over their own place (<see cref="PlaceStrip"/>; click to select); free places are "NEW ADVENTURER" slots (click to open a name field). Right: the adventurer, large.
     /// Backdrop: always the scene of what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/>
-    /// shows it (<see cref="MenuScene"/>). Without scene art (idle, combat) it falls back to a
+    /// shows it, tall enough to fill the screen (<see cref="MenuScene"/>). Without scene art (idle, combat) it falls back to a
     /// brick wall and the standing sprite.
     /// Every adventurer is drawn in their own profile's outfit, weapon and colours (<see cref="PlayerLook"/>).
-    /// Look: "Profile screen" in Lemrov.uss; portrait puts the adventurer above the column.
+    /// Look: Styles/profile.uss; portrait puts the adventurer above the column.
     /// Motion (intro, glint, drift, motes, rays, shine, the switch to another adventurer, the step back on Continue): <see cref="MenuFx"/>.
     /// </summary>
     public sealed class ProfileScreen : Panel
@@ -30,6 +30,8 @@ namespace Lemrov.Unity.UI
         readonly MenuScene scene = new MenuScene();
         readonly VisualElement stage, heroSprite;
         readonly MenuFx fx;
+        // Each profile's place, kept while the slots are rebuilt.
+        readonly Dictionary<string, PlaceStrip> places = new Dictionary<string, PlaceStrip>();
         string selectedId;
         string confirmDeleteId;
         bool creating;
@@ -50,7 +52,7 @@ namespace Lemrov.Unity.UI
             menuBg.pickingMode = PickingMode.Ignore;
             UiRoot.Bleed(menuBg); // backdrop layers reach the screen edges, past the safe-area insets
             Root.Add(menuBg);
-            // The scene box sets where the scene ends (the whole screen; the top 46% in portrait). Its layers fill it
+            // The scene box sets where the scene ends (the whole screen; the top 56% in portrait). Its layers fill it
             // and bleed past the insets, so the box (not the layers) carries the USS height.
             var sceneBox = Ui.Div("menu-scene-box");
             sceneBox.pickingMode = PickingMode.Ignore;
@@ -64,12 +66,8 @@ namespace Lemrov.Unity.UI
             rays.pickingMode = PickingMode.Ignore;
             UiRoot.Bleed(rays, false, true);
             sceneBox.Add(rays);
-            var scrim = Ui.Div("menu-scrim");
-            scrim.pickingMode = PickingMode.Ignore;
-            UiRoot.Bleed(scrim, true);
-            Root.Add(scrim);
 
-            // The adventurer: the activity's worker + node (sized to the stage in whole pixels), else the standing sprite.
+            // The adventurer: the activity's worker + node (MenuScene sizes them and stands them on the ground), else the standing sprite.
             stage = Ui.Div("hero-stage");
             stage.pickingMode = PickingMode.Ignore;
             stage.Add(Ui.Div("hero-glow"));
@@ -77,13 +75,30 @@ namespace Lemrov.Unity.UI
             heroSprite = Art.Sprite(Art.Character("player"), 0, "Player", "hero-sprite");
             stage.Add(heroSprite);
             stage.RegisterCallback<GeometryChangedEvent>(e => SizeHero());
-            Root.Add(stage);
+            sceneBox.Add(stage);
+            // Closer to the camera than they are: grass, and the picture's dark corners.
+            UiRoot.Bleed(scene.Grass, false, true);
+            UiRoot.Bleed(scene.Corners, false, true);
+            sceneBox.Add(scene.Grass);
+            sceneBox.Add(scene.Corners);
+
+            var veil = Ui.Div("menu-veil"); // portrait: dark behind the wordmark
+            veil.pickingMode = PickingMode.Ignore;
+            UiRoot.Bleed(veil, true);
+            Root.Add(veil);
+            var scrim = Ui.Div("menu-scrim"); // dark behind the column: two fades over each other, so it stays dark for longer
+            scrim.pickingMode = PickingMode.Ignore;
+            scrim.Add(Ui.Div("menu-scrim-fade"));
+            scrim.Add(Ui.Div("menu-scrim-fade"));
+            UiRoot.Bleed(scrim, true);
+            Root.Add(scrim);
 
             var left = Ui.Div("profile-left");
-            // "LEMROV." pixel wordmark: one element per glyph (Art/Ui/title_glyph_<i>), so MenuFx can drop them in and glint them.
             var brand = Ui.Div("brand");
-            var brandTitle = Ui.Div("brand-title");
-            brand.Add(brandTitle);
+            brand.Add(Ui.Div("brand-halo"));
+            var word = new Wordmark("brand-title"); // MenuFx drops its letters in and glints them
+            brand.Add(word.Root);
+            brand.Add(Banner.Crest("brand-crest"));
             left.Add(brand);
             left.Add(Ui.Div("hero-spacer")); // portrait: room for the adventurer under the wordmark
             var scroll = new Carousel("slots-scroll");
@@ -93,16 +108,18 @@ namespace Lemrov.Unity.UI
             error = Ui.Text("", "error-text");
             left.Add(error);
 
-            fx = new MenuFx(left, stage, new[] { menuBg, scene.Layers[0], scene.Layers[1] }, brandTitle, slots, () => transitions.SplashCovering);
+            fx = new MenuFx(left, stage, new[] { menuBg, scene.Layers[0], scene.Layers[1], scene.Grass }, word, slots, () => transitions.SplashCovering);
             rays.Add(fx.Rays);
-            Root.Insert(Root.IndexOf(scrim), fx.Motes); // over the backdrop, under the scrim, the adventurer and the column
+            sceneBox.Insert(sceneBox.IndexOf(scene.Grass), fx.Motes); // over the adventurer, under the grass
             Root.Add(left);
 
             // Top right: settings (sound above all, before a profile is open) and what changed in the game.
             var corner = Ui.Div("title-corner");
             corner.pickingMode = PickingMode.Ignore;
             corner.Add(Ui.IconBtn(Art.Skill("settings"), () => SettingsPopup.Open(Root, runner, OnImported), "Settings", "title-settings"));
-            corner.Add(Ui.Btn("Changelog", () => ChangelogPopup.Open(Root), "btn-small"));
+            var log = Ui.Btn("Changelog", () => ChangelogPopup.Open(Root), "btn-small", "title-log");
+            log.Add(Banner.Gem("title-log-gem"));
+            corner.Add(log);
             Root.Add(corner);
         }
 
@@ -139,6 +156,8 @@ namespace Lemrov.Unity.UI
             var p = runner.Profiles.List().Find(x => x.Id == selectedId);
             bool shown = scene.Set(runner.Content, p);
             Root.EnableInClassList("scene-mode", shown);
+            Root.EnableInClassList("scene-living", scene.Living);
+            fx.Living = scene.Living;
             SizeHero();
 
             menuBg.EnableInClassList("wall", !shown);
@@ -159,6 +178,8 @@ namespace Lemrov.Unity.UI
             TickHold(dt);
             fx.Tick(dt);
             scene.Tick(dt, fx.OldFading);
+            fx.MoteLook = scene.Living ? scene.Motes : "specks";
+            foreach (var place in places.Values) if (place.Root.panel != null) place.Tick(dt);
         }
 
         /// <param name="hero">False on a switch: the old adventurer stays up while they step out (<see cref="ApplyHero"/> follows).</param>
@@ -176,6 +197,7 @@ namespace Lemrov.Unity.UI
             continueBtn = null;
             holdBar = null;
             held = -1f;
+            foreach (var id in new List<string>(places.Keys)) if (!profiles.Exists(p => p.Id == id)) places.Remove(id);
             // Named so a switch can find where each slot was (MenuFx slides them from there).
             foreach (var p in profiles) Named(p.Id == selectedId ? HeroSlot(p, pm.LastProfileId) : Slot(p), p.Id);
             fx.Bind(heroBind, continueBtn, heroCard, heroTag);
@@ -185,7 +207,21 @@ namespace Lemrov.Unity.UI
                 Named(open && i == profiles.Count ? NewSlot(profiles.Count > 0) : EmptySlot(), "free-" + i);
         }
 
-        void Named(VisualElement slot, string key) { slot.name = "slot-" + key; slots.Add(slot); }
+        void Named(VisualElement slot, string key)
+        {
+            slot.name = "slot-" + key;
+            slot.EnableInClassList("slot-top", slots.childCount == 0);
+            slots.Add(slot);
+        }
+
+        /// <summary>The place a profile's adventurer works at, for their card or row.</summary>
+        VisualElement Place(ProfileSummary p)
+        {
+            PlaceStrip place;
+            if (!places.TryGetValue(p.Id, out place)) places[p.Id] = place = new PlaceStrip();
+            place.Show(runner.Content, p);
+            return place.Root;
+        }
 
         /// <summary>The large adventurer and their scene, in the selected profile's outfit, weapon and colours.</summary>
         void ApplyHero()
@@ -206,8 +242,8 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// The selected adventurer: a large portrait with a level tag, the name on a wooden plank, Continue as a gold
-        /// ribbon and a diamond trash button. The trash button turns the card red with a bar to hold for
+        /// The selected adventurer: a band of their place, a large portrait with a level tag, the name on a wooden plank, what they're
+        /// doing, Continue as a gold ribbon and a diamond trash button. The trash button turns the card red with a bar to hold for
         /// <see cref="HoldToDelete"/> seconds (fills while held, empties if let go early) and Keep.
         /// </summary>
         VisualElement HeroSlot(ProfileSummary p, string lastId)
@@ -216,6 +252,12 @@ namespace Lemrov.Unity.UI
             bool confirming = confirmDeleteId == id;
             var slot = Banner.Card("slot", "slot-hero", "selected");
             slot.EnableInClassList("confirming", confirming);
+            var band = Ui.Div("hero-band");
+            band.pickingMode = PickingMode.Ignore;
+            band.Add(Place(p));
+            foreach (var part in new[] { "place-dim", "place-side left", "place-side right" }) band.Add(Ui.Div(part.Split(' ')));
+            slot.Insert(0, band); // under the card's inner line
+            Banner.Corners(slot);
             // In that profile's look.
             var heroArt = Art.Sprite(PlayerLook.Portrait(p.Id, p.Look), 0, p.Name);
             slot.Add(Banner.Portrait(heroArt, "LV " + p.TotalLevel, out heroTag, "hero-portrait"));
@@ -230,8 +272,12 @@ namespace Lemrov.Unity.UI
                 slot.Add(Ui.Btn("Keep", () => { confirmDeleteId = null; Rebuild(); }, "btn-ghost", "btn-small", "hold-keep"));
                 return slot;
             }
+            if (p.Activity != null) slot.Add(Doing(p));
+            slot.EnableInClassList("resting", p.Activity == null);
             var name = p.Name;
             continueBtn = Ui.Btn(id == lastId ? "CONTINUE" : "PLAY", () => Enter(name, false, () => runner.LoadProfile(id)), "btn-primary", "hero-continue");
+            continueBtn.Add(Ui.Div("hero-continue-gem", "left"));
+            continueBtn.Add(Ui.Div("hero-continue-gem", "right"));
             slot.Add(Banner.Ribbon(continueBtn, "hero-ribbon"));
             var del = Ui.Div("hero-delete");
             del.Add(Art.Sprite(Art.Load("Ui", "icon_trash"), 0, "Delete", "hero-delete-icon"));
@@ -240,6 +286,27 @@ namespace Lemrov.Unity.UI
             slot.Add(del);
             return slot;
         }
+
+        /// <summary>"── WOODCUTTING ◆ ROYAL OAK ──", from "Woodcutting: Royal Oak".</summary>
+        static VisualElement Doing(ProfileSummary p)
+        {
+            var line = Ui.Div("hero-doing");
+            int cut = p.Activity.IndexOf(": ", StringComparison.Ordinal);
+            string skill = cut < 0 ? p.Activity : p.Activity.Substring(0, cut), node = cut < 0 ? null : p.Activity.Substring(cut + 2);
+            line.Add(Ui.Div("kicker-line"));
+            line.Add(Art.Sprite(SkillArt(p), 0, skill, "hero-doing-icon"));
+            line.Add(Ui.Text(skill.ToUpperInvariant(), "hero-doing-skill"));
+            if (node != null)
+            {
+                line.Add(Banner.Gem("hero-doing-gem"));
+                line.Add(Ui.Text(node.ToUpperInvariant(), "hero-doing-node"));
+            }
+            line.Add(Ui.Div("kicker-line", "right"));
+            return line;
+        }
+
+        /// <summary>The icon of the skill at work, or combat's.</summary>
+        static UnityEngine.Texture2D SkillArt(ProfileSummary p) { return Art.Skill(p.ActivitySkillId ?? "combat"); }
 
         /// <summary>"HOLD TO DELETE": fills while pressed (<see cref="TickHold"/>), resets when let go or left.</summary>
         VisualElement HoldBar()
@@ -262,16 +329,23 @@ namespace Lemrov.Unity.UI
             if (holdBar != null) holdBar.Set(0);
         }
 
-        /// <summary>Another adventurer: framed portrait, the name on a small plank, a level tag. Click to select.</summary>
+        /// <summary>Another adventurer, over their own place: framed portrait, the name on a small plank, their skill's icon and a level tag. Click to
+        /// select.</summary>
         VisualElement Slot(ProfileSummary p)
         {
             var id = p.Id;
             var slot = Ui.Div("slot", "slot-row");
             Ui.OnClick(slot, e => Select(id));
+            var back = Ui.Div("row-place");
+            back.pickingMode = PickingMode.Ignore;
+            back.Add(Place(p));
+            foreach (var part in new[] { "place-dim", "place-side left" }) back.Add(Ui.Div(part.Split(' ')));
+            slot.Add(back);
             slot.Add(Portrait(p));
             var info = Ui.Div("slot-info");
             info.Add(Banner.Plank(p.Name, true));
             slot.Add(info);
+            if (p.Activity != null) slot.Add(Art.Sprite(SkillArt(p), 0, p.Activity, "slot-skill"));
             slot.Add(Banner.Tag("LV " + p.TotalLevel));
             return slot;
         }
@@ -300,6 +374,8 @@ namespace Lemrov.Unity.UI
         VisualElement EmptySlot()
         {
             var slot = Ui.Div("slot", "slot-empty");
+            slot.Add(Ui.Div("empty-tick", "tl"));
+            slot.Add(Ui.Div("empty-tick", "br"));
             slot.Add(Ui.Div("empty-line"));
             var diamond = Ui.Div("empty-diamond");
             diamond.Add(Ui.Text("+", "slot-empty-plus"));

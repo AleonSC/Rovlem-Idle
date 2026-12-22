@@ -20,6 +20,7 @@ namespace Lemrov.Unity.UI
 
         readonly VisualElement host;
         readonly string id, suffix;
+        readonly bool tops;
         readonly VisualElement[] els = new VisualElement[4];
         readonly BackdropFx[] fx = new BackdropFx[4];
         readonly VisualElement extraEl;
@@ -27,18 +28,20 @@ namespace Lemrov.Unity.UI
         int lookA = -1, lookB = -1;
         float clock, shownT = -1f;
 
-        /// <summary>Null when the skill has no looks (its day look's spec is missing). suffix "_portrait": the upright set.</summary>
-        public static LivingLooks For(VisualElement host, string skillId, string suffix = "")
+        /// <summary>Null when the skill has no looks (its day look's spec is missing). suffix "_portrait": the upright set.
+        /// tops: with what rises past the scene's top edge, for a view that shows more than the scene (BackdropFx "top").</summary>
+        public static LivingLooks For(VisualElement host, string skillId, string suffix = "", bool tops = false)
         {
             if (Resources.Load<TextAsset>("Art/BackdropFx/" + skillId + "_living_day" + suffix) == null) return null;
-            return new LivingLooks(host, skillId, suffix);
+            return new LivingLooks(host, skillId, suffix, tops);
         }
 
-        LivingLooks(VisualElement host, string skillId, string suffix)
+        LivingLooks(VisualElement host, string skillId, string suffix, bool tops)
         {
             this.host = host;
             id = skillId;
             this.suffix = suffix;
+            this.tops = tops;
             if (suffix.Length > 0) return; // the extras are drawn for the wide scene only
             var e = Ui.Div("living-look");
             e.pickingMode = PickingMode.Ignore;
@@ -53,7 +56,7 @@ namespace Lemrov.Unity.UI
             els[i] = Ui.Div("living-look");
             els[i].pickingMode = PickingMode.Ignore;
             host.Add(els[i]);
-            fx[i] = BackdropFx.For(els[i], id + "_living_" + Looks[i] + suffix);
+            fx[i] = BackdropFx.For(els[i], id + "_living_" + Looks[i] + suffix, tops);
             Ui.Show(els[i], false);
             return fx[i];
         }
@@ -72,6 +75,9 @@ namespace Lemrov.Unity.UI
 
         /// <summary>The looks showing: a, and b fading in over it by t (b is a when only one shows).</summary>
         public void Shown(out int a, out int b, out float t) { a = lookA; b = lookB; t = Mathf.Max(0f, shownT); }
+
+        /// <summary>The scene has a roof over it (BackdropFx.Roofed).</summary>
+        public bool Roofed { get { return lookA >= 0 && fx[lookA] != null && fx[lookA].Roofed; } }
 
         /// <summary>How far a boat has sailed past it, scene px (BackdropFx.Sail).</summary>
         public float Sailed;

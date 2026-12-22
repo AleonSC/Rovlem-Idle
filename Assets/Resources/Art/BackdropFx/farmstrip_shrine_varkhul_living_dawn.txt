@@ -10,3 +10,4 @@ loop farmstrip_shrine_varkhul_dawn_5 605 11 6 24 24
 loop farmstrip_shrine_varkhul_dawn_6 690 14 6 24 24
 loop farmstrip_shrine_varkhul_dawn_7 732 11 6 24 10
 loop farmstrip_shrine_varkhul_dawn_8 934 13 6 24 24
+top top_shrine_varkhul_dawn 280 -48 1 1 1
