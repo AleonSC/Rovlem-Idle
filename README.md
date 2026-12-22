@@ -1072,6 +1072,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
     Per recipe, all made from the item's own sprite: `<recipe>_work` (the piece on the bench in 5 parts of the progress), `_find` (it hops into the crate) and
     `_creel` (the crate, 0-5 pieces). The title screen shows the same (`MenuScene`); `_idle`, `_hit` and `player_craft` are the fallback.
+    Inscription: Crafting's way (`WorkScene.IsCraft`), every recipe in one library (`art/scribe_strip.py`, "farmstrip_library", opaque; `FarmStripSky.LibraryTints`).
+    `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
+    item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),
+    `_find` (it floats into the case) and `_creel` (the case, 0-5 pieces). All but the case and the scribe are untinted by the hour. `_idle`, `_hit`, `player_inscribe` and `bg_inscription` are the fallback.
     Foraging: strip mode too, as close up, each plant its own place (`art/forage_strip.py`, "farmstrip_<plant>"). The plant (`art/forage_plants.py`) is a tall
     target like a tree: `<plant>_tall` (0-4 picked), `_sway<n>` at rest, `_shake<n>`, every 5th pick `_fell` (bare), `_stump`, `_grow`. `_find` is the pick
     flying from the fist into the basket on the worker's back (`_creel`, 0-5 of the real item, drawn behind them), `_weed` a weed thrown past it,
