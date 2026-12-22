@@ -33,6 +33,10 @@ namespace Lemrov.Unity.UI
         float livingVis = 1f, livingOpacity = -1f;
         static UnityEngine.Texture2D clearTex;
 
+        /// <summary>The living loop that shows as bright as a tree's own place (PlaceOpacity) and, with a light of its own,
+        /// takes half the hour's tint: Foraging's tent (living_tent.py; the owner's pick). The cards' blurs stay at 20%.</summary>
+        bool BasePlace { get { return skill.Id == "foraging" && livingShown == 1; } }
+
         /// <summary>A skill without node scenes is showing its living loop: its still backdrop (and the still's own fx,
         /// which then don't tick) is hidden.</summary>
         bool LivingHidesStill { get { return HasLiving && sceneLayers == null && livingShown == 1; } }
@@ -136,12 +140,16 @@ namespace Lemrov.Unity.UI
                 }
                 else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
                 {
+                    scenePlace[sceneOn] = BasePlace;
+                    if (sceneFade >= 1f) SetSceneOpacity(sceneOn, 1f); // back to 20% for the still (mid-fade, StepFade does it)
                     sceneLayers[sceneOn].style.backgroundImage = new StyleBackground(backdropTex);
                     foreach (var b in blurs) Layer(b, sceneOn).style.backgroundImage = new StyleBackground(blurTex);
                 }
                 if (livingTallHost != null)
                 {
                     tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
+                    if (BasePlace) tallBackdrop.style.opacity = PlaceOpacity;
+                    else tallBackdrop.style.opacity = new StyleFloat(StyleKeyword.Null); // the style sheet's 20%
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
@@ -159,7 +167,7 @@ namespace Lemrov.Unity.UI
             float step = opening > 0 ? 1f : Math.Min(dt, 0.1f) / SceneFadeSeconds;
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
-            float a = (farm != null ? FarmOpacity : BackdropOpacity) * k;
+            float a = (farm != null ? FarmOpacity : BasePlace ? PlaceOpacity : BackdropOpacity) * k;
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try
@@ -321,8 +329,9 @@ namespace Lemrov.Unity.UI
         /// <summary>The hour's light on the loops, as on the scene layers (LightWater).</summary>
         void TintLiving(UnityEngine.Color tint)
         {
-            if (livingFx != null) livingFx.Tint(tint);
-            if (livingTallFx != null) livingTallFx.Tint(tint);
+            var own = BasePlace ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTint) : tint;
+            if (livingFx != null) livingFx.Tint(own);
+            if (livingTallFx != null) livingTallFx.Tint(own);
             if (brewFx != null) brewFx.Tint(tint);
             if (brewTallFx != null) brewTallFx.Tint(tint);
             TintSpotLoops(tint);

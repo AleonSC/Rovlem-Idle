@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Foraging's living light tent redrawn at Arcana's level of detail, at 45% (mockups/forage-tent-fancy)
+- Decision: build a redrawn forager's tent into the living light setting, wide and upright, at 45% strength (option B: the
+  cards' own frosted glass stays at 20%), with the detail lowered from the approved mockup to "something like arcana".
+- Why: the owner first asked for "a more detailed base foraging live light background behind the nodes", then, while it was
+  being built, "can you lower the detail so its something like arcana". Claude took that to mean a calm wall,
+  a few big plain props with room between them and one glowing centre.
+- Rejected: the busy first version (every surface textured, 11 baskets, props overlapping); showing it at 20% (option A).
+- Details (Claude's choice): the still tent (setting off) and each plant's own place are unchanged, and the tent takes half
+  the hour's tint, as the trees' places do, since it has a sunset of its own.
+
 ## 2026-12-22: Settings rearranged, with new options (mockups/settings-layout)
 - Decision: build the whole mockup: six tabs (General, Graphics, Sound, Alerts, Saves, Help) with explanations always showing, a gear on the title screen, and the new settings (text size, graphics preset, reduce motion, battery saver, proficiency, daily and area alerts, import from a file, sharing the save file on phones). The preset only sets the scene switches. Text size scales the whole UI, not just the text. Android gets its own "save to" screen where iOS gets the share sheet.
 - Why: the owner asked to "see what can be improved, reorganized, added", then approved the mockup ("Build all of it"). The preset, text size and Android details were Claude's choices while building.

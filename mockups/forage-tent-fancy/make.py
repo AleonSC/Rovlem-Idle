@@ -1,4 +1,4 @@
-"""Mockup: Foraging's own backdrop in living light (the tent you see while you aren't foraging), redrawn in detail. Writes the
+"""Mockup: Foraging's own backdrop in living light (the tent you see while you aren't foraging), redrawn. Writes the
 loops, the stills the page uses, and today against new. Run: python3 mockups/forage-tent-fancy/make.py, then node shot.js,
 then python3 make.py grid."""
 
@@ -9,10 +9,11 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from kit import BG, FPS, N, ROOT
-from tent import Tent
-
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art.living_tent import N, frames  # noqa: E402 (built: the scene lives there now)
+
+BG = (18, 16, 14)
 STILL = 6
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 
@@ -37,8 +38,7 @@ def gif(fr, path):
 
 
 def one(tall):
-    s = Tent(tall)
-    fr = [s.frame(i / N) for i in range(N)]
+    fr = frames(tall)
     name = "tent-tall" if tall else "tent"
     fr[STILL].save(os.path.join(HERE, name + ".png"))
     k = 2 if tall else 3  # whole pixels, so it stays sharp when shown bigger
@@ -46,17 +46,10 @@ def one(tall):
     return fr[STILL]
 
 
-def old(tall):
-    from art import living_backdrops as lb
-    return lb.frames("foraging", tall)[STILL]
-
-
 def main():
-    with Pool(4) as p:
-        new, olds = p.map_async(one, (False, True)), p.map_async(old, (False, True))
-        (w, t), (ow, ot) = new.get(), olds.get()
-    ow.save(os.path.join(HERE, "today.png"))
-    ot.save(os.path.join(HERE, "today-tall.png"))
+    with Pool(2) as p:
+        w, t = p.map(one, (False, True))
+    ow, ot = (Image.open(os.path.join(HERE, n)) for n in ("today.png", "today-tall.png"))  # kept from before it was built
     f = ImageFont.truetype(FONT, 26)
     W, H, k = 432 * 3, 150 * 3, 3
     out = Image.new("RGB", (W + 40, (H + 56) * 2 + 16), (13, 11, 9))

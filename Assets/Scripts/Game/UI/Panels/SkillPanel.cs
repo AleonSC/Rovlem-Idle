@@ -137,7 +137,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A tree's own place shows brighter (the owner's pick, as Sailing's 45%) and, as it has a light of its own
         /// (a moon, a sunset), takes only half the hour's tint. Its cards' blurs stay at BackdropOpacity, so they read as well.</summary>
         const float PlaceOpacity = 0.45f, PlaceTint = 0.5f;
-        /// <summary>Per scene layer: it shows such a place.</summary>
+        /// <summary>Per scene layer: it shows such a place (or Foraging's living tent, <see cref="BasePlace"/>).</summary>
         readonly bool[] scenePlace = new bool[2];
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef sceneNode;
@@ -1014,7 +1014,7 @@ namespace Lemrov.Unity.UI
         {
             int next = 1 - sceneOn;
             sceneLayers[next].style.backgroundImage = new StyleBackground(scene);
-            scenePlace[next] = sceneNode != null && skill.Id == "woodcutting";
+            scenePlace[next] = sceneNode != null ? skill.Id == "woodcutting" : BasePlace;
             foreach (var b in blurs) Layer(b, next).style.backgroundImage = new StyleBackground(blur);
             sceneOn = next;
             // Settled: from the start. Changed again mid-fade: carry on from the layers' current opacities (smoothstep
