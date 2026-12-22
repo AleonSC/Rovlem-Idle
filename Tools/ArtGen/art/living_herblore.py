@@ -29,10 +29,12 @@ MOON = np.array((0.55, 0.65, 1.0))
 GREEN = (90, 230, 120)
 BREW = [(90, 230, 120), (180, 110, 255), (255, 200, 80)]  # green -> violet -> gold, round
 
-WIDE = {"size": (432, 150), "floor": 124, "pot": (216, 120, 30), "hood": True,
-        "shelves": [(10, 96, (44, 72, 100)), (336, 422, (44, 72, 100))],
-        "window": (128, 18, 150, 40), "table": (262, 330, 104), "candles": [(108, 96), (318, 92), (176, 58), (256, 58)],
-        "beam": 10, "herbs": range(14, 432, 20), "toad": (172, 122), "plants": [(118, 124), (300, 124)]}
+# The room sits low in the wide scene (its floor a thin strip above the feathered edge), so it reaches the bottom of
+# the panel behind the list; the herbs on their beam stay at the top.
+WIDE = {"size": (432, 150), "floor": 136, "pot": (216, 132, 30), "hood": True,
+        "shelves": [(10, 96, (52, 82, 112)), (336, 422, (52, 82, 112))],
+        "window": (128, 26, 150, 48), "table": (262, 330, 116), "candles": [(108, 108), (318, 104), (176, 70), (256, 70)],
+        "beam": 10, "herbs": range(14, 432, 20), "toad": (172, 134), "plants": [(118, 136), (300, 136)]}
 TALL = {"size": (144, 256), "floor": 214, "pot": (72, 208, 30), "hood": True,
         "shelves": [(4, 34, (70, 100, 130, 160)), (110, 140, (70, 100, 130, 160))],
         "window": (60, 26, 84, 50), "table": None, "candles": [(46, 120), (98, 120)],

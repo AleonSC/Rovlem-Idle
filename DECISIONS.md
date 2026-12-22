@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Herblore's living backdrop sits lower
+- Decision: the wide cellar's floor, hearth, cauldron, shelves, table and window move down 8-12 px, so the room reaches closer to the bottom of the panel; the hanging herbs stay at the top.
+- Why: the owner asked to "stretch herblore background vertically so it reaches closer to the bottom" (a dark floor band showed under it).
+- Rejected: stretching the image itself (it would distort the pixel art).
+
 ## 2026-12-22: Devotion in living light, with detailed statues (mockups/devotion-living)
 - Decision: Devotion's living backdrop is the temple lit per pixel, a loop per dressing (bare and each god) swapped with your patron; all 8 statues are redrawn in detail, in the still art too.
 - Why: the owner asked for a detailed living light Devotion, then "can you make the statues look more detailed?", then approved ("Build and merge").
