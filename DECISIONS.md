@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: Equipment box gradient on skill nodes
+- Decision: node cards (with farm plots and pens) get the same gradient as the equipment slots and the shop's cards.
+- Why: the owner asked to "apply this to skill nodes" after picking it for the shop.
+- Rejected: none given.
+
 ## 2026-12-22: Equipment box gradient in the shop (mockups/shop-gradient)
 - Decision: option B: the shop's item cards, section boxes and tabs all get the equipment slots' gradient, the section boxes a step darker. The Skills and Sell tabs' boxes and the Trading Post's shared cards follow.
 - Why: the owner asked for shop backgrounds with "the gradient like the equipment boxes", then picked B ("do b, merge after").
