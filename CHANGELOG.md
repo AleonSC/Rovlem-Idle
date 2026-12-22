@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Phones: animated (living light) backdrops are now cleared from memory once you leave their page. Every one you opened used to stay loaded until you closed the game, which could make a phone shut it down, most likely with the magnifier on
+- Magnifier: if the phone is short of memory it now uses a smaller picture, or stays off with a message, instead of risking a black screen or a crash; turning the phone while it is on needs less memory too
 - Switching pages: a skill's page no longer flashes half built (misplaced backdrop, cards without their scene) while its art loads. The page you were on stays up until the new one is ready, and its scene opens on what you're doing instead of fading over to it
 - Your character has a new look: big floating hands instead of arms, and all eleven outfits redrawn in finer detail, from the wizard's starry robe and white beard to the pirate's skull hat and eyepatch. Outfits show as gloves (leather for the Ranger, plate for the Knight, glowing rims on circuit armour). The Appearance weapons and their icons are redrawn too: a gemmed sword, a steel-rimmed shield, a tasselled spear, a pronged staff. Your colours still apply. Workers keep their look
 - The equipment boxes' soft gradient reaches Combat (monster cards, the loadout bar, ability tiles), the altar, god and offering cards, and the Bank (item slots and the item card)

@@ -33,6 +33,16 @@ namespace Lemrov.Unity.UI
             return tex;
         }
 
+        /// <summary>Takes a big texture out of memory (LoopSheets). Nothing may show it any more; the next Load loads it again.</summary>
+        public static void Unload(string folder, string id)
+        {
+            Dictionary<string, Texture2D> byId;
+            Texture2D tex;
+            if (!cache.TryGetValue(folder, out byId) || !byId.TryGetValue(id, out tex)) return;
+            byId.Remove(id);
+            if (tex != null) Resources.UnloadAsset(tex);
+        }
+
         public static Texture2D Item(string id) { return Load("Items", id); }
         public static Texture2D Monster(string id) { return Load("Monsters", id); }
         public static Texture2D Skill(string id) { return Load("Skills", id); }
