@@ -25,7 +25,7 @@ import os
 import random
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 import artgen
 from art import arcana, arms, barn_poses, care_poses, chore_poses, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
@@ -1094,6 +1094,8 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
         hx, hy = sx + ca * 0.14, sy - sa * 0.14
         arms.arm(c, [(sx, sy), (hx, hy)], skin, cloth)
         length = {"chop": 0.50, "mine": 0.50, "smith": 0.36, "forage": 0.30, "harvest": 0.46, "survey": 0.34, "tend": 0.48, "build": 0.34}[tool]
+        if idle:  # at rest the hand holds further up the handle (the rest is behind the arm), so the head clears the ground
+            length -= VERB_GRIP.get(tool, 0)
         tx, ty = sx + ca * length, sy - sa * length
         if tool == "survey":  # a leather spyglass with rings in the tier's metal
             c.line([(hx - ca * 0.04, hy + sa * 0.04), (hx + ca * 0.10, hy - sa * 0.10)], hexc("#6b4426"), 0.08)
@@ -1171,7 +1173,10 @@ VERB_POSES = {
     "tend": (-35, -25, -5, 20, 40, -10, -30),          # dig the fork into the straw, then pitch it up
     "build": (30, 52, 76, 100, 58, 14, 22),            # raise the hammer, then knock it down onto the piece
 }
-VERB_IDLE = {"chop": -60, "mine": -60, "smith": -60, "steal": -75, "forage": -55, "harvest": -55, "survey": -20, "tend": -50, "build": -55}
+# At rest the tool hangs clear of the ground (check_rest): the arm's angle, and how much of the handle the grip takes up.
+VERB_IDLE = {"chop": -28, "mine": -28, "smith": -40, "steal": -75, "forage": -55, "harvest": -31, "survey": -20, "tend": -36, "build": -40}
+VERB_GRIP = {"chop": 0.12, "mine": 0.12, "smith": 0.04, "harvest": 0.10, "tend": 0.12, "build": 0.03}
+REST_FLOOR = 44  # the lowest row a resting tool's metal may reach (its outline is one lower; the feet end at 47)
 # Skill -> verb (WorkScene.cs has the same table).
 SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build", "arcana": "cast"}
 
@@ -2792,12 +2797,22 @@ def _skill_clips(skill, nodes):
     return names
 
 
+def check_rest(verbs):
+    """No resting tool sinks into the ground: its metal is what differs between two tool tiers."""
+    for verb in verbs:
+        a, b = (player_clips("player", metal, verb).get(verb + "_idle", []) for metal in ("bronze", "starsteel"))
+        for one, two in zip(a, b):
+            box = ImageChops.difference(one.convert("RGB"), two.convert("RGB")).getbbox()
+            assert box is None or one.height != F or box[3] - 1 <= REST_FLOOR, "%s: the resting tool is in the ground (row %d)" % (verb, box[3] - 1)
+
+
 def build():
     os.makedirs(ANIM, exist_ok=True)
     for old in os.listdir(ANIM):  # clips are all generated: clear renamed ones
         if old.endswith(".png"):
             os.remove(os.path.join(ANIM, old))
     verbs = sorted(set(v for skill, nodes in SCENE_NODES.items() for v in scene_verbs(skill, nodes)))  # skills share some
+    check_rest(verbs)
     made = jobs.run([(_skill_clips, skill, nodes) for skill, nodes in SCENE_NODES.items()]
                     + [(_verb_clips, verb, who) for verb in verbs for who in LOOKS])
     names = [name for job in made for name in job]
