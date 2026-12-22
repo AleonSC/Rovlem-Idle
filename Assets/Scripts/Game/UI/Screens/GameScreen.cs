@@ -468,7 +468,7 @@ namespace Lemrov.Unity.UI
         {
             foreach (var w in new Window[] { potionWindow, gearWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
-            return false;
+            return shown != null && shown.Back();
         }
 
         /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on the last set visited or

@@ -254,7 +254,7 @@ the rest) stay landscape-only.
   (holes in the floor, gaps in the walls, a hole in the roof, an empty doorway). Its first four recipes are one-time
   repairs, in order: Mend the floor (Lv 1, 6 Planks), Patch the walls (3, 10 Planks), Fix the roof (6, 8 Planks + 15
   Bronze Nails), Hang a new door (9, 12 Planks + 6 Bronze Nails); each shows on the shack when done, and the action
-  stops after it. Planks can be sawn meanwhile; furniture recipes, Edit and placing wait for all four, then the shack
+  stops after it. Planks can be sawn meanwhile; furniture recipes and furnishing wait for all four, then the shack
   is the Hall. Saves that already had Construction XP or furniture placed keep their house (claimed and repaired).
   With Settings → Effects → Living light backdrops on, the backdrop is a building site that grows with your level, lit
   by a low evening sun: ruins at 1, cleared with the foundation laid at 10, the timber frame at 20, walls at 35, the
@@ -263,14 +263,18 @@ the rest) stay landscape-only.
   and the windows glow. Clouds and their shadows drift over it all.
   Then it builds planks (from logs), bricks, glass
   panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
-  your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
-  a rug row. Your character lives there: they walk in when you open a room, wander about, and stop to watch the
-  pointer while it's over the room; in Edit mode they hurry out of the way of the piece you're placing. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
-  Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
-  piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;
+  your **Home** (top bar house icon; in portrait a More tile; open any time): your house cut open on its hill, in a window as big as the
+  Cartography map. Drag to look around, scroll or pinch to zoom, from one room to the whole house. Its four rooms are 17
+  columns wide, with 6 rows of wall and 7 of floor, so pieces stand in front of and behind one another. Your character lives there: they walk in when you open a room, wander about, and stop to watch the
+  pointer while it's over the room; they also hurry out of the way of the piece you're placing. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
+  Staircase (50) Upstairs. **Furnish** (or a click on any piece) opens a side window, like the map's: what's picked at the top, the
+  list of furniture below (yours first, then what you can build, then what needs a higher level). Drag a piece into a
+  room, or click it and then a spot (green fits, red doesn't); drag a placed piece to move it, or click it to move, flip
+  or take it down (back to the bank, free). Missing pieces are built from there too: it starts Construction, which
+  carries on until stopped. A locked room shows the door it needs. Displays give effects: a **Ribbon Board** (25, 3 pegs;
   Grand Ribbon Board 60, 6 pegs) holds monster ribbons. Every monster drops its own ribbon (1 in 500 kills, once);
   hung at home it gives +5% damage against that monster (the Carpenter's Gloves raise it by half). Workplace:
-  Carpenter's Bench (Crafting 20). **Decor** (Edit mode's Decor card): wallpapers (Whitewash 5,000, Green Stripes
+  Carpenter's Bench (Crafting 20). **Decor** (tabs in the same side window): wallpapers (Whitewash 5,000, Green Stripes
   15,000, Red Damask 40,000, Oak Panelling 80,000, Marble 200,000, Gilded 500,000) and floors (Flagstones 5,000,
   Checker Tiles 20,000, Parquet 60,000, Marble 150,000, Royal Carpet 300,000), bought once with coins, then used in any
   room for free (or the room's own put back). Looks only.
