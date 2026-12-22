@@ -18,6 +18,10 @@ Entry format:
   Then: "the issue is the same with the farming animation bar where its too zoomed out" (its chores and its plots), and "Zoom in Fishing too".
 - Rejected: the 2x view with you left of the middle, from the entry below.
 
+## 2026-12-22: No "YOU" bar under the player in the strips
+- Decision: the player's plate goes from the animation bars (Woodcutting, Fishing, farming chores). Hired workers keep theirs.
+- Why: not given ("remove the "you" bar under the player in the animation bars").
+
 ## 2026-12-22: Fishing's scene in the farm strips' style (mockups/fishing-strip)
 - Decision: Fishing's animation bar takes the same look: a living water per spot, a cast, a bite that bends the rod, and the catch swung into a creel that fills over five. The Shrimp Spot hauls a pot.
 - Why: the owner asked to "mockup fishing ones" after Woodcutting's bar, then approved the mockup ("Build it in game").

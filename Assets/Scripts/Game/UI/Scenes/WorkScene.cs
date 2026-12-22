@@ -125,8 +125,8 @@ namespace Lemrov.Unity.UI
         /// <summary>The trunk's middle: in a tall tree's frame (wood_strip.py TRUNK), and where it stands in the worker's (the
         /// axe's reach), in units.</summary>
         const int TallTrunk = 32, TrunkAt = 43;
-        // The plates' widths (yours, a worker's) and their middle in the lane (units).
-        const int PlateYou = 104, PlateHelper = 72, PlateMiddle = 32, PlateIconFrom = 66;
+        // A worker's plate width and its middle in the lane (units).
+        const int PlateHelper = 72, PlateMiddle = 32;
 
         // The skill's pet: shown beside the player once owned, hopping on each of the player's hits.
         const float HopSeconds = 0.35f, IdleHopEvery = 5f;
@@ -510,14 +510,13 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>Strip mode: a lane's plate, as wide as the space to the next one allows.</summary>
+        /// <summary>Strip mode: a worker's plate (you have none), as wide as the space to the next one allows.</summary>
         void PlacePlate(Lane l, float step)
         {
             if (l.Bar == null) return;
-            float width = Mathf.Floor(Mathf.Min(l == lanes[0] ? PlateYou : PlateHelper, step - 4));
+            float width = Mathf.Floor(Mathf.Min(PlateHelper, step - 4));
             l.Bar.style.width = width;
             l.Bar.style.left = PlateMiddle * l.Scale - Mathf.Floor(width / 2f);
-            l.Bar.EnableInClassList("farm-plate-bare", l == lanes[0] && width < PlateIconFrom); // a phone: just "YOU"
         }
 
         /// <summary>A worker and target, or just the foreman (no target).</summary>
@@ -583,11 +582,15 @@ namespace Lemrov.Unity.UI
             l.Popups.Add(l.Streak);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Tree);
-            l.Bar = Ui.Div("lane-bar");
-            l.Bar.pickingMode = PickingMode.Ignore;
-            l.BarFill = Ui.Div("lane-bar-fill");
-            l.BarFill.pickingMode = PickingMode.Ignore;
-            l.Bar.Add(l.BarFill);
+            // In a strip only the workers have a plate: yours was removed (the page header shows your progress).
+            if (strip == null || who != "player")
+            {
+                l.Bar = Ui.Div("lane-bar");
+                l.Bar.pickingMode = PickingMode.Ignore;
+                l.BarFill = Ui.Div("lane-bar-fill");
+                l.BarFill.pickingMode = PickingMode.Ignore;
+                l.Bar.Add(l.BarFill);
+            }
             if (strip != null)
             {
                 l.Burst = new AnimSprite(frame, "chore-burst");
@@ -601,14 +604,19 @@ namespace Lemrov.Unity.UI
                 l.Root.Add(l.Creel);
                 FillCreel(l);
                 l.Root.Add(l.Burst);
-                l.BarIcon = Ui.Div("sprite", "farm-plate-icon");
-                l.Bar.Add(l.BarIcon);
-                if (who == "player") l.Bar.Add(Ui.Text("YOU", "farm-plate-text"));
-                Ui.NoPicking(l.Bar);
-                SetPlateIcon(l);
+                if (l.Bar != null)
+                {
+                    l.BarIcon = Ui.Div("sprite", "farm-plate-icon");
+                    l.Bar.Add(l.BarIcon);
+                    Ui.NoPicking(l.Bar);
+                    SetPlateIcon(l);
+                }
             }
-            Ui.Show(l.Bar, false);
-            l.Root.Add(l.Bar);
+            if (l.Bar != null)
+            {
+                Ui.Show(l.Bar, false);
+                l.Root.Add(l.Bar);
+            }
             l.Root.AddToClassList("lane-barred"); // stands a little higher, over its bar
             l.Root.Add(l.Popups);
             return l;
