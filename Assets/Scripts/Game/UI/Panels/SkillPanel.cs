@@ -47,13 +47,15 @@ namespace Lemrov.Unity.UI
             return btn;
         }
 
-        /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, <see cref="MapScene"/> for Cartography,
+        /// <summary>The animated strip: <see cref="FarmScene"/> for a plot skill, <see cref="PenScene"/> for a pen skill,
+        /// <see cref="MapScene"/> for Cartography,
         /// else <see cref="WorkScene"/>.</summary>
         Panel scene;
         bool sceneShown;
-        /// <summary>Farming: while you do a chore (a plain Farming node) its WorkScene shows in place of the FarmScene,
-        /// which shows your own plots the rest of the time. Null for other skills.</summary>
+        /// <summary>Farming and Husbandry: while you do a chore (a plain node) its WorkScene shows in place of the FarmScene or
+        /// PenScene, which shows your own plots or animals the rest of the time. Null for other skills.</summary>
         WorkScene pickScene;
+        PenScene penScene;
         ForemanBar foreman;
         /// <summary>The worker button in the scene's bottom-left corner that opens the Overtime window (null without a scene).</summary>
         OvertimeWindow overtime;
@@ -359,6 +361,17 @@ namespace Lemrov.Unity.UI
                 if (pick.Available) { pickScene = pick; sceneCard.Add(pick.Root); }
                 if (sceneShown || pickScene != null) Root.Add(sceneCard);
             }
+            else if (skill.HasPens)
+            {
+                penScene = new PenScene(game, skill);
+                sceneShown = penScene.Available;
+                sceneCard = Banner.Card("scene-card");
+                if (sceneShown) sceneCard.Add(penScene.Root);
+                scene = penScene;
+                var pick = new WorkScene(game, skill);
+                if (pick.Available) { pickScene = pick; sceneCard.Add(pick.Root); }
+                if (sceneShown || pickScene != null) Root.Add(sceneCard);
+            }
             else if (skill.Nodes.Count > 0 && skill.Nodes[0].Survey != null && MapScene.HasArt)
             {
                 // Cartography: the world map in place of the work scene and the node list; its progress chips go in the header.
@@ -428,6 +441,7 @@ namespace Lemrov.Unity.UI
             {
                 penField = new PenField(game, skill, toasts);
                 scroll.Add(penField.Root);
+                if (penScene != null) penScene.Field = penField; // the scene shows the pen whose tab is open
             }
             // Devotion: your patron and the gods above the pyres (the Altar goes under them, below).
             if (skill.Id == Devotion.SkillId)
@@ -1252,11 +1266,11 @@ namespace Lemrov.Unity.UI
             if (teaBox != null) teaBox.Refresh();
             if (tea != null) tea.Refresh();
             if (wells != null) foreach (var w in wells) w.Refresh();
-            // Farming: your field shows in the scene, unless you're doing a chore on someone else's farm.
+            // Farming and Husbandry: your field or pens show in the scene, unless you're doing a chore for someone else.
             var doing = game.CurrentAction as SkillAction;
             // Where the skill's foreman gathers while you're elsewhere (read once for every card).
             var foremanAt = game.ForemanWorking(skill.Id) ? game.ForemanNode(skill.Id) : null;
-            bool ownField = !skill.HasPlots || doing == null || doing.Node.SkillId != skill.Id || doing.Node.Plot;
+            bool ownField = pickScene == null || doing == null || doing.Node.SkillId != skill.Id || doing.Node.Plot || doing.PenSlot >= 0;
             if (farmField != null) farmField.Refresh();
             if (penField != null) penField.Refresh();
             if (shrine != null) shrine.Refresh();
@@ -1267,6 +1281,7 @@ namespace Lemrov.Unity.UI
                 Ui.Show(pickScene.Root, !ownField);
                 if (sceneShown) Ui.Show(scene.Root, ownField);
                 Ui.Show(sceneCard, sceneShown || !ownField);
+                sceneCard.EnableInClassList("pens-shown", penScene != null && ownField); // no overtime at your own pens
                 if (!ownField) { try { pickScene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             }
             bool anyQuest = false;

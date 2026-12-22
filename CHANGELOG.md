@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Husbandry: the scene above your pens is now the pen itself. Every animal lives in its own paddock at the pen's own place (a farmyard, a hill pasture, an open range, a nursery), wanders, eats at its trough, gets muddy and sleeps at night. The plate under each shows its happiness and three needs, and says FEED, PLAY or GROOM when one runs low: click to do it. Clicking an empty paddock picks an animal. At a harvest the produce pops off each animal, and a baby turns up in the nest. Barn chores keep their scene
+- Husbandry: starting to tend an animal opens its pen's tab
 - Shop: the title strips (Farming, Husbandry... and the Skills tab's columns) use only the dark end of the gradient, so they stand apart from the boxes under them
 - The Welcome back report (on the keep doors and in the game) and its boxes have the equipment boxes' soft gradient; rare loot is a little brighter
 - Shop: a Cosmetics tab sells every frame, background, button style and cursor that costs coins, with a live preview, Buy, and Equip once it's yours. Buying one puts it on. Appearance no longer sells them: it still shows them all, and "Buy in shop" takes you there
