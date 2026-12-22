@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Questing with living light backdrops on: the guild hall behind your quests is no longer cut off at the sides on PC. The room is redrawn taller, so the whole quest board and the whole hearth show, and its top fades out softly, on phones too
 - Sailing: on voyages everyone stands aboard again. You and your sailors were drawn well to the left of your ship or skiff, out on the water; now you're at the wheel and the crew at their stations.
 - Smithing: one living forge above the recipes, in the style of the other new scenes, and it follows the time of day: lava runs along the wall and under the floor grates, bucket lifts come up from the lava works, the mountain smokes outside and a salamander basks. Bars: you pull the bellows while the ore melts, pour it and stack the bars, five to a pallet. Gear: a white-hot bar is beaten into the item's shape as it cools to its own colours, then hops into the crate. Hired smiths and the title screen show it too
 - The wiki is now an open book: the search and the list are on the left page, with Back and Next (or the mouse wheel) to turn it, and the entry you pick is on the right page with a picture of where it belongs, its description and its numbers. Items, Skills, Nodes, Monsters and the rest are coloured bookmark tabs down the side. The list now holds every match instead of stopping at 60. Phones held upright show one page at a time: tap an entry to open it, then "Back to the list"

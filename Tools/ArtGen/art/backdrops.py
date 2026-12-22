@@ -200,14 +200,9 @@ def backdrops():
             "loops": [("living_sailing_%s_tall" % look, 0, 0, living_sailing.FPS, frames)], "scene_w": tw, "scene_h": th}
     # Questing's guild hall (living_questing.py): "questing_living" (+ "_portrait"), behind the Questing page
     # (QuestsPanel.Living); it has no still scene or card blurs.
-    for tall in (False, True):
-        frames = draw(living_questing.frames, tall)
-        tw, th = frames[0].size
-        spec = {"loops": [("living_questing" + ("_tall" if tall else ""), 0, 0, living_questing.FPS, frames)]}
-        if tall:
-            spec.update({"scene_w": tw, "scene_h": th})
-        style_fx["questing_living" + ("_portrait" if tall else "")] = spec
-        if not tall:
+    for name, spec, frames in living_questing.specs(draw):
+        style_fx[name] = spec
+        if name == "questing_living":
             imgs.append(("questing (living)", frames[0]))
     # Herblore's brewing loop (living_herblore.py): the same cellar with the brew alive, cross-faded in while you brew.
     for tall in (False, True):
