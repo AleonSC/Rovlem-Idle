@@ -16,6 +16,10 @@ Entry format:
 - Decision: the title screen plays the same scenes as the skill pages for Woodcutting, Fishing, Mining and farming chores, instead of the older small clips that were kept for it.
 - Why: the owner noticed "the main menu still uses the old action animations for skills with updated looks".
 
+## 2026-12-22: Husbandry's scene in the farm strips' style (mockups/pen-strip)
+- Decision: the scene shows the open pen as paddocks with your animals living in them, a place per pen, and a plate per slot that says what the animal needs. Barn chores keep their scene.
+- Why: the owner asked for "a living plot strip for husbandry", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: No coin counter in the shop
 - Decision: the shop's header loses its coin counter; the top bar's stays.
 - Why: "its at the top of the game window now".
@@ -98,6 +102,16 @@ Entry format:
 ## 2026-12-22: Questing gets a living light guild hall
 - Decision: the Questing page, which had no backdrop, shows a guild hall loop (mockups/questing-living) behind the quest list and quest with Living light backdrops on; off, the page stays as it was.
 - Why: the owner asked for a living light mockup for the Questing tab and approved it ("Build and merge").
+- Rejected: none given.
+
+## 2026-12-22: Shop title strips are the gradient's dark end
+- Decision: the title strips of the shop's section boxes and Skills columns show only the darker part of the gradient; the boxes keep all of it.
+- Why: the owner asked to "make the shop titles the darker portion of the gradient only".
+- Rejected: none given.
+
+## 2026-12-22: Equipment box gradient on the Welcome back report
+- Decision: the report and its boxes (stats, highlights, proficiency, action, foreman, loot) get the gradient, the report a step darker than its boxes; pet and good-news highlights keep their colours.
+- Why: the owner asked to "add it to the welcome back screens".
 - Rejected: none given.
 
 ## 2026-12-22: Equipment box gradient in Combat, Devotion, the altar and the Bank

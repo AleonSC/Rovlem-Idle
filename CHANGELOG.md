@@ -5,6 +5,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-22
 
 - Title screen: an adventurer who was woodcutting, fishing, mining or doing farming chores now shows in the new scenes: the living place at the time of day, the tall tree that takes a notch a cut and falls on the 5th, the cast line, the creel that fills, and the living mine whose rock crumbles on the 5th hit
+- Husbandry: the scene above your pens is now the pen itself. Every animal lives in its own paddock at the pen's own place (a farmyard, a hill pasture, an open range, a nursery), wanders, eats at its trough, gets muddy and sleeps at night. The plate under each shows its happiness and three needs, and says FEED, PLAY or GROOM when one runs low: click to do it. Clicking an empty paddock picks an animal. At a harvest the produce pops off each animal, and a baby turns up in the nest. Barn chores keep their scene
+- Husbandry: starting to tend an animal opens its pen's tab
+- Shop: the title strips (Farming, Husbandry... and the Skills tab's columns) use only the dark end of the gradient, so they stand apart from the boxes under them
+- The Welcome back report (on the keep doors and in the game) and its boxes have the equipment boxes' soft gradient; rare loot is a little brighter
 - Shop: a Cosmetics tab sells every frame, background, button style and cursor that costs coins, with a live preview, Buy, and Equip once it's yours. Buying one puts it on. Appearance no longer sells them: it still shows them all, and "Buy in shop" takes you there
 - Shop: the coin counter in its header is gone; the one in the top bar shows your coins
 - Shop: a search box at the top right (under the title on phones) finds things by name in all four tabs: supplies, upgrades and gear, cosmetics, and the items you can sell. If a tab has no match it says which ones do. It replaces the Sell tab's own filter box
