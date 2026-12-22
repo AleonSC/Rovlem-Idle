@@ -430,7 +430,7 @@ def fallen_star(wl, cx=118, cy=23, pulse=1.0):
         wl.set(mx, my, mix(hexc("#5a4a30"), hexc("#ffe9a8"), min(1, .3 + .7 * pulse)))
 
 
-from artgen import render, STYLES
+from .core import render, STYLES
 from art.core import Canvas
 
 

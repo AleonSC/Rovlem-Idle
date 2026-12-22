@@ -34,6 +34,7 @@ from . import barn
 from . import farm_backdrop
 from . import farm_chores
 from . import farm_strip
+from . import mine_strip
 from . import fish_strip
 from . import wood_strip
 from . import forage_scenes
@@ -280,6 +281,7 @@ def backdrops():
     # Farming's plot strip (farm_strip.py; FarmScene.cs): its land per look as loops, the rest in Art/FarmStrip.
     style_fx.update(farm_strip.fx())
     farm_strip.build()
+    style_fx.update(mine_strip.fx())  # Mining's work scene (MineStrip.cs): what moves in it; its stills go in Art/MineStrip
     # and each chore's place along it (WorkScene.cs), Woodcutting's (a forest per tree) and Fishing's (a water per spot)
     for made in jobs.run([(m.fx, (one,)) for m, ids in ((farm_chores, farm_chores.PLACES), (wood_strip, wood_strip.TREES),
                                                         (fish_strip, fish_strip.SPOTS)) for one in ids]):

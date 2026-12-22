@@ -265,8 +265,10 @@ static partial class Tests
         var sa = (SkillAction)g.CurrentAction;
         g.Tick(0.1);
         Check(sa.CrewSize == 3, "you and two workers: " + sa.CrewSize);
-        double w = sa.MemberProgress01(1);
+        double w = sa.MemberProgress01(1), left = sa.MemberSecondsLeft(1);
+        Check(Math.Abs(left - (sa.Duration * 3 - 0.1)) < 1e-9 && sa.MemberSecondsLeft(3) == 0, "seconds left on a worker's swing: " + left);
         g.ActiveClick();
+        Check(sa.MemberSecondsLeft(0) < left && Math.Abs(sa.MemberSecondsLeft(1) - left) < 1e-9, "your click shortens only yours");
         Check(Math.Abs(sa.MemberProgress01(0) - w - GameRules.ActiveClickFraction) < 1e-9, "a click pushes your swing 15%");
         Check(Math.Abs(sa.MemberProgress01(1) - w) < 1e-12 && Math.Abs(sa.MemberProgress01(2) - w) < 1e-12, "the workers' swings don't move");
 
@@ -298,6 +300,7 @@ static partial class Tests
         g.ActiveClick();
         g.Tick(swing * 0.85);
         Check(sa.MemberStunLeft(0) > 0 && sa.MemberStunLeft(1) == 0 && sa.MemberProgress01(1) > 0.8, "you're caught, the worker keeps going");
+        Check(Math.Abs(sa.MemberSecondsLeft(0) - swing) < 1e-9, "stunned: a whole swing still to go");
         double mineLeft = sa.StunLeft, yoursBefore = PlayerStature.Current(g.State);
         g.Tick(swing * 0.2);
         Check(sa.MemberStunLeft(1) > 0 && Math.Abs(sa.StunLeft - (mineLeft - swing * 0.2)) < 1e-9, "the worker is caught on their own swing");

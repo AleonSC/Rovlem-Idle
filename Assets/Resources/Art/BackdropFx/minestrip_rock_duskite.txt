@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_duskite.
+twinkle 64 15 #fff2cc
+twinkle 133 31 #fff2cc
+twinkle 203 26 #fff2cc
+twinkle 340 30 #fff2cc
+twinkle 376 27 #fff2cc
+twinkle 459 38 #fff2cc
+twinkle 560 19 #fff2cc
+twinkle 613 20 #fff2cc
+twinkle 694 20 #fff2cc
+twinkle 768 30 #fff2cc
+twinkle 852 28 #fff2cc
+scene 960 72
