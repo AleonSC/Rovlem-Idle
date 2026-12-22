@@ -149,6 +149,8 @@
     --parchment-light: #f4e6c4;
     --parchment-roll: #a8885a;
     --parchment-ink: #3a2c1b;
+    /* Daily tasks' notices on the guild board: soft ink, the well and bar's sunk paper, the bar's fills. */
+    --note-ink-soft: #5c4526; --note-well: rgba(110, 76, 34, 0.2); --note-bar: #8c6a1e; --note-bar-ready: #4f7a34;
     --iron: #565f69;
     --iron-light: #8a949f;
     --iron-dark: #1b1f24;

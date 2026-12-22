@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-22
 
+- Daily tasks with living light backdrops on: the tasks are now parchment notices pinned to the guild's board instead of dark strips over it, side by side or stacked in portrait. The pay shows until a task is ready, then a gold Claim ribbon, then a red DONE stamp; the bonus hangs on a wooden plank with a wax seal for each task claimed
 - The Combat page has a scene behind its list, like the skill pages: the area you pick on the route, fading over when you pick another (Settings → Effects → Skill backdrops turns it off)
 - Living light backdrops now include Combat: all 11 areas come alive behind the fight and behind the Combat page, each with its own light, which also falls on you and the monster; portrait too
 - Farming: the scene above your plots is redrawn: a detailed farm with a turning windmill, rippling wheat and a smoking chimney that follows the time of day, with the sun, moon and clouds moving across the sky. All five plots always have their spot (ones you haven't opened are staked-out grass with the level or coins they need), and a plate under each reads PLANT, the time left (filling as it grows) or a gold HARVEST. Ripe plots glow and sparkle. On phones all five fit side by side, with you and the farmhands behind them

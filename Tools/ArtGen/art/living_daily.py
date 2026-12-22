@@ -3,8 +3,9 @@ guild hall. The page's task cards hang on the guild's notice board; round them s
 of scrolls, a laden coat rack, hanging lanterns and the clerk's desk along the bottom. Drawn unlit and lit per pixel by
 the window, the lanterns and the desk's candles, ordered-dithered per channel (11 levels), a 4 s loop per look:
 "daily_living_<look>" (480x270) and "..._portrait" (144x256: the board over the desk, the things on wall pegs), played
-by DailyPanel through LivingLooks. Unlike a skill's scene it shows at full strength (the cards are solid) and has no
-still version: with the setting off the page is plain.
+by DailyPanel through LivingLooks. Unlike a skill's scene it shows at full strength (the cards are solid parchment, notices.py) and has no
+still version: with the setting off the page is plain. DailyPanel lays the cards out inside the board (its CorkWide and
+CorkTall are these scenes' cork: keep them in step).
 
 What moves: the cloak, scarf, satchel and hat feather sway; an hourglass runs on the desk; a quill writes in the ledger
 by itself; pinned notices stir; the lanterns sway; candles flicker; the guild cat sleeps, breathing, its tail tip
@@ -43,7 +44,7 @@ TALL = {"w": 144, "h": 256, "win": (13, 176, 37, 212), "panes": (180,), "board":
         "rack": 447,  # none: off the side
         "desk_y": 234, "fire": 0.62, "hang": [(54, 184)], "hook": 165, "candles": [(47, 223), (136, 225)],
         "skylight": (25, 190, 80, 70), "calm": (72, 18, 90, 40, 0.5), "glints": ((112, 175, 0.2), (30, 226, 0.7)),
-        "notes": [(14, 131, 25, 27, "wanted"), (61, 135, 22, 22, "text"), (105, 132, 24, 25, "map")]}
+        "notes": []}  # the task cards fill the board
 
 
 def c(h):
