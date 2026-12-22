@@ -25,7 +25,7 @@ namespace Lemrov
         public Dictionary<string, string> Of(DecorKind k) { return k == DecorKind.Wall ? Walls : Floors; }
     }
 
-    /// <summary>The decor for sale (the Home panel's Decor card, in Edit mode). Rules that change state: Game.HomeDecor.cs.</summary>
+    /// <summary>The decor for sale (tabs in the Home's side window). Rules that change state: Game.HomeDecor.cs.</summary>
     public static class Decor
     {
         public static readonly DecorDef[] All =

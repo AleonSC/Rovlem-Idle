@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-22: A mastery outfit for level 99 in each skill (mockups/mastery-outfits)
+- Decision: build the mockup: 23 outfits, one per skill, free and unlocked at 99 (skills already there count). Look only. Colours are fixed except the skin, gold trim is the shared 99 mark, and the trade's tool is an extra weapon choice while the outfit is worn.
+- Why: the owner asked for "a character cosmetic for 99 in each skill as an unlock", "an outfit", then approved the mockup ("Build it in game").
+- Details (Claude's choice): called "mastery outfits" because the shop's "skilling outfits" (+5% XP gear) already exist. Several earned at once share one pop-up.
+
+## 2026-12-22: The Home is a map-sized window with a side window (mockups/home-window)
+- Decision: build the mockup: the house cut open in a window the size of the Cartography map, rooms with 6 wall and 7 floor rows, and a side window like the map's for picking, placing and building furniture. It replaces the strip rooms and Edit mode.
+- Why: the owner asked for "a larger window to work with "the size of the cartography map"" where the player "places furniture with a side window similar to the nodes", then approved the mockup ("Build it in game").
+
 ## 2026-12-22: The Reaper's Hall and the Trading Post get living light backdrops at 60% (mockups/hall-post-living)
 - Decision: build both mockups at 60% strength with frosted cards (skill pages show theirs at 20%). The Hall has one scene; the Trading Post one per time of day. Part of the Living light backdrops setting.
 - Why: the owner asked for "a living light background design for the reapers hall and trading post", then approved the mockup ("Build both at 60%"). Claude's reason for 60%: the cards cover most of both pages, so 20% would barely show.

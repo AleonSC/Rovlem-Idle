@@ -467,6 +467,7 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(s.HowTo), s.Id + ": skill needs HowTo (its rules in detail, for the wiki)");
                 foreach (var f in s.Feeds) need(Skill(f.SkillId) != null && f.SkillId != s.Id && !string.IsNullOrEmpty(f.What), s.Id + ": Feeds names an unknown skill or no goods: " + f.SkillId);
                 need(PetForSkill(s.Id) != null, s.Id + ": skill needs a pet (ContentDb.Pet)");
+                need(MasteryOutfits.For(s.Id) != null, s.Id + ": skill needs a mastery outfit (CharacterLooks.Outfits)");
                 need(HasAchievement("lvl_" + s.Id + "_99"), s.Id + ": no level achievements (add skills before Achievements.AddDefaults)");
                 if (s.Kind == SkillKind.Quest)
                 {

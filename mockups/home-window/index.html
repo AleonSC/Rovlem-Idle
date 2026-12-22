@@ -1,0 +1,14 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Home window (mockup)</title><base href="../wiki-compact/">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="extra.css"><link rel="stylesheet" href="../home-window/home.css">
+<style>.content{padding:20px 24px 18px}#phone{width:390px;height:844px;background:#12100e;padding:8px;margin-top:40px}</style></head><body>
+<div id="desk"></div><div id="phone"></div>
+<script src="common.js"></script><script src="../home-window/assets.js"></script><script src="../home-window/home.js"></script>
+<script>
+// The game's window around the panel. The sidebar's Activity section is today's: Home under Trading Post.
+desk.innerHTML=chrome('home',null,'');
+{const side=desk.querySelector('.side'),A='../../Assets/Resources/Art/Skills/';let on=0;[...side.children].forEach(e=>{if(e.className=='fold'){on=/^(TOWN|ACTIVITY)/.test(e.textContent)}if(on)e.remove()});
+const row=(i,n,c,s)=>`<div class="ent ${s?'sel':''}"><div class="tile"><img src="${A+i}.png"></div><span>${n}</span><span class="chipx">${c}</span></div>`;
+side.children[0].insertAdjacentHTML('afterend',fold('COMBAT',0)+fold('ACTIVITY',1)+row('bank','Bank','214')+row('shop','Shop','3 new')+row('daily','Daily tasks','2 ready')+row('exchange','Trading Post','')+row('home','Home','',1));
+[...side.querySelectorAll('.fold')].filter(e=>/COMBAT SKILLS/.test(e.textContent)).forEach(e=>e.remove())}
+ready.then(()=>{window.D=Home(desk.querySelector('.content'));window.F=Home(phone)});
+</script></body></html>
