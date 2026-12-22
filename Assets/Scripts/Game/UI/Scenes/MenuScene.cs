@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The title screen's scene: what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/> shows
-    /// it (backdrop, verb, tool and pace), large and without a crew (but a ship's). Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Sailing, farming and barn
+    /// it (backdrop, verb, tool and pace), large and without a crew (but a ship's). Skills drawn as strips (Woodcutting, Fishing, Foraging, Thieving, Arcana, Sailing, farming and barn
     /// chores: a node with a "farmstrip_&lt;node&gt;" land) get their living place in the hour's light
     /// (<see cref="FarmStripSky"/>), the tall tree that takes a notch a cut and falls on the 5th, the line and float, the
     /// creel that fills and what flies off. Mining gets its living mine (<see cref="MineStrip"/>), and an animal you tend its pen,
@@ -72,7 +72,7 @@ namespace Lemrov.Unity.UI
         // Crafting's strip: the hands loop by the clock, the crate stands right of the bench.
         bool craft;
         float stroke;
-        // A barn chore's job of five goes (else null): WorkScene.JobClip.
+        // A barn chore's or a spell's job of five goes (else null): WorkScene.JobClip.
         Clip job;
         // A voyage of your own (else null): your boat, and your crew aboard a ship (WorkScene.Ship), all at her scale.
         Boat.Kind boatKind;
@@ -83,6 +83,7 @@ namespace Lemrov.Unity.UI
         bool Ship { get { return boatKind == Boat.SmallShip; } }
         /// <summary>On a ship: where your frame starts and how high it stands, and how high the crew's do (units).</summary>
         const int HelmAt = 24, HelmUp = 18, CrewUp = 13;
+        NodeDef shown;
         /// <summary>How far a theft's sack reaches left of the worker's frame (units).</summary>
         const int SackRoom = 12;
         int landed;
@@ -155,6 +156,7 @@ namespace Lemrov.Unity.UI
             if (skill != null && node != null && skill.Verb != null)
             {
                 nodeId = node.Id;
+                shown = node;
                 if (node.Animal && p.ActivityCare >= 0 && p.ActivityCare < WorkScene.CareVerbs.Length) beast = Clip.Load("PenStrip", node.Id);
                 beastCare = p.ActivityCare;
                 land = beast != null ? PenScene.PlaceOf(node.PenTier) : WorkScene.LandId(node);
@@ -381,7 +383,7 @@ namespace Lemrov.Unity.UI
             foreach (var e in Figure.Children()) e.style.unityBackgroundImageTintColor = c;
             boat.Tint(c);
             if (Brew) foreach (var e in new[] { glow, simmer, creel, burst }) e.style.unityBackgroundImageTintColor = Color.white;
-            if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(nodeId, c);
+            if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(shown, c);
         }
 
         /// <summary>Sizes the worker and node in whole-pixel scale, as large as the stage around them allows.</summary>
@@ -390,8 +392,8 @@ namespace Lemrov.Unity.UI
             if (Figure.parent == null) return;
             var r = Figure.parent.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
-            int at = theft ? SackRoom : 0; // where the worker stands in the figure
-            int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? WorkScene.JobAt + WorkScene.JobWide : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
+            int at = theft ? SackRoom : job != null ? Math.Max(0, -WorkScene.JobAt(shown)) : 0; // where the worker stands in the figure
+            int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : Math.Max(units, targetAt + Frame);
             int high = boatKind != null ? boatKind.H : job != null || Brew ? Frame : units; // a stablehand's or brewer's frame is only bigger for room to swing
             int s = Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
@@ -412,8 +414,8 @@ namespace Lemrov.Unity.UI
             }
             if (job != null)
             {
-                Put(target, Frame, WorkScene.JobAt);
-                target.style.width = WorkScene.JobWide * s;
+                Put(target, Frame, at + WorkScene.JobAt(shown));
+                target.style.width = WorkScene.JobWide(shown) * s;
                 return;
             }
             if (Brew)

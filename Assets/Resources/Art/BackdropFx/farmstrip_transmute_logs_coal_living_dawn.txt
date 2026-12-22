@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_transmute_logs_coal_living_dawn.
+scene 960 72
+loop farmstrip_lab_dawn 0 0 12 1 1
+loop farmstrip_lab_dawn_0 282 19 12 24 24
+loop farmstrip_lab_dawn_1 295 16 12 24 24
+loop farmstrip_lab_dawn_2 370 21 12 24 24
+loop farmstrip_lab_dawn_3 382 16 12 24 24
+loop farmstrip_lab_dawn_4 458 23 12 24 24
+loop farmstrip_lab_dawn_5 502 20 12 24 24
+loop farmstrip_lab_dawn_6 546 25 12 24 24
+loop farmstrip_lab_dawn_7 558 16 12 24 24
+loop farmstrip_lab_dawn_8 634 16 12 24 24
+loop farmstrip_lab_dawn_9 678 24 12 24 24

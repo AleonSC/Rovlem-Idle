@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arms, barn_poses, brew_poses, care_poses, chore_poses, craft_bench, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, sail_poses, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, brew_poses, care_poses, chore_poses, craft_bench, craft_poses, fish_poses, forage_bars, forage_plants, forage_pose, forge, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, sail_poses, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
 from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
 
@@ -943,7 +943,8 @@ def target_clips(skill, node_id):
         return dict(cauldron_clips(potion), **brew_poses.clips(potion, item_small))
     if skill == "arcana":  # the rune circle: a well's spell, or alchemy's in and out (art/arcana.py)
         two = arcana.ALCHEMY.get(node_id)
-        return arcana.circle_clips(frame, burst, PIVOT, item_small(two[1] if two else node_id, 14 if two else 16), arcana.SPELL_GLOW.get(node_id, arcana.RUNE), item_small(two[0], 14) if two else None)
+        small = arcana.circle_clips(frame, burst, PIVOT, item_small(two[1] if two else node_id, 14 if two else 16), arcana.SPELL_GLOW.get(node_id, arcana.RUNE), item_small(two[0], 14) if two else None)
+        return dict(small, burst=arcana_poses.burst_clip(node_id, TREE_OFFSET))  # and "_job" (_skill_clips)
     if skill == "construction":
         return sawhorse_clips(node_id if node_id in artgen.REPAIRS else node_id[len("build_"):])
     if skill == "sailing":
@@ -1277,7 +1278,7 @@ def steer_clips(who="player", metal=None):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "herblore": [brew_poses.VERB], "sailing": list(sail_poses.VERBS)}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "sailing": list(sail_poses.VERBS)}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1334,6 +1335,10 @@ def player_clips(who="player", metal=None, verb="chop"):
             return {}
         body, skin = bare_body(who), hexc(LOOKS[who]["skin"])
         return {verb: sail_poses.frames(verb, body, skin), verb + "_idle": sail_poses.idle(verb, body, skin)}
+    if verb == arcana_poses.VERB:  # strip mode's caster
+        look, body = LOOKS[who], bare_body(who)
+        pose = lambda f, bob=0, idle=False: arcana_poses.worker(f, lambda dy: body(dy, False), hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
+        return {verb: [pose(f) for f in range(barn_poses.HANDS)], verb + "_idle": [pose(0, bob, True) for bob in (0, 1)]}
     if verb == brew_poses.VERB:  # strip mode's brewer
         look, body = LOOKS[who], bare_body(who)
         pose = lambda f, bob=0, idle=False: brew_poses.worker(f, body, hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
@@ -2657,8 +2662,9 @@ def _skill_clips(skill, nodes):
     """A skill's targets, ships and backgrounds. Returns the clips written."""
     names = [_save("%s_%s" % (node_id, name), frames) for node_id in nodes for name, frames in target_clips(skill, node_id).items()]
     for node_id in nodes:
-        if node_id in barn_poses.NODES:  # a sheet, not a strip: five stages of a job
-            barn_poses.job(node_id).save(os.path.join(ANIM, node_id + "_job.png"))
+        poses = next((m for m in (barn_poses, arcana_poses) if node_id in m.NODES), None)
+        if poses is not None:  # a sheet, not a strip: five stages of a job
+            poses.job(node_id).save(os.path.join(ANIM, node_id + "_job.png"))
     if skill == "sailing":
         for name, im in sail_poses.sheets(nodes, lambda node_id, px: item_small(VOYAGE_SHOW.get(node_id, VOYAGES[node_id]), px)).items():
             im.save(os.path.join(ANIM, name + ".png"))
