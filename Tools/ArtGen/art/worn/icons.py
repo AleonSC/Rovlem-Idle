@@ -2,17 +2,18 @@
 are doubled with Scale2x (it rounds the steps); weapons lie on the diagonal; bodies and legs have a front view (fronts.py)."""
 import math
 
-from . import held
+from . import held, hunting
 from ..core import hexc
-from .fronts import FRONT
+from .fronts import FRONT as FRONTS
 from .looks import LOOKS, STYLES
 from .pixels import GLOW, halo, mix, rows_of, stamp
 
 N = 32
+FRONT = dict(FRONTS, **hunting.FRONT)
 # Heads: the letters of the face and hair under it, and what the icon shows there: an open hood's dark inside ("I"), or
 # nothing (a hat). Default: as worn (a closed helm).
 HOOD, HAT = ("sSE", "I"), ("sSEhKx", "")
-FACE = {"copper_helmet": ("sSEk", "I"), "burlap_hood": HOOD, "training_helmet": HOOD, "training_hat": HAT,
+FACE = {"copper_helmet": ("sSEk", "I"), "burlap_hood": HOOD, "bearhide_helmet": HOOD, "training_helmet": HOOD, "training_hat": HAT,
         "iron_helmet": HOOD, "bronze_helmet": HOOD,
         "sage_hat": ("sSEhKxWw", ""), "archmage_hat": ("sSEhKxWw", "")}
 CROP = {"scholar_hat": 9}  # rows kept (its spectacles stay off the icon) ...

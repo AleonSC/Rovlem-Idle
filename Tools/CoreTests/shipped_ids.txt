@@ -382,6 +382,9 @@ item bark_birch
 item bark_inscription
 item bark_silver
 item barkskin_tonic
+item bearhide_coat
+item bearhide_helmet
+item bearhide_leggings
 item beef_steak
 item bellows
 item berry_brawn
@@ -853,6 +856,9 @@ item staff_starhorn
 item staff_titanhorn
 item staff_willow
 item staff_yew
+item staghorn_hat
+item staghorn_robe_bottom
+item staghorn_robe_top
 item staircase
 item starbloom
 item starbloom_elixir
@@ -966,6 +972,9 @@ item wish_orb_4
 item wish_orb_5
 item wish_orb_6
 item wish_orb_7
+item wolfpelt_body
+item wolfpelt_chaps
+item wolfpelt_coif
 item wooden_stool
 item wooden_sword
 item wool
@@ -1165,6 +1174,9 @@ node craft_astral_robe_bottom
 node craft_astral_robe_top
 node craft_aurorite_amulet
 node craft_bark_inscription
+node craft_bearhide_coat
+node craft_bearhide_helmet
+node craft_bearhide_leggings
 node craft_bellows
 node craft_blank_staff_astral
 node craft_blank_staff_elderwood
@@ -1269,6 +1281,9 @@ node craft_silver_ruby_pendant
 node craft_silver_sapphire_band
 node craft_silver_sapphire_pendant
 node craft_skiff
+node craft_staghorn_hat
+node craft_staghorn_robe_bottom
+node craft_staghorn_robe_top
 node craft_starsteel_amulet
 node craft_steel_amulet
 node craft_studded_body
@@ -1302,6 +1317,9 @@ node craft_void_hat
 node craft_void_robe_bottom
 node craft_void_robe_top
 node craft_whitestag_cloak
+node craft_wolfpelt_body
+node craft_wolfpelt_chaps
+node craft_wolfpelt_coif
 node craft_wyvernhide_body
 node craft_wyvernhide_chaps
 node craft_wyvernhide_coif

@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter part 3: three armour sets (mockups/hunter)
+- Decision: "Build Hunter part 3". Bearhide, Wolfpelt and Staghorn, with the design's materials, stats and bonuses.
+- Why: not given beyond the go-ahead; they had said Hunter's gear can sit at the same tier as other gear and "just" have "cool effects".
+- Details (Claude's choice, not yet approved): the bonus counts only while you fight with the set's own style, as its accuracy and max hit do. It adds to
+  gear that does the same (Crocskin Boots, Ramhorn Gloves, a horn staff). Crafting levels 66 to 68, a group of their own called Hunting Sets, a piece
+  sells for 1.2 times its materials. "Equip best" picks a set's piece over one with the same stats, but better stats still come first.
+
 ## 2026-12-23: Hunter part 2: rare finds, capes, boots and gloves (mockups/hunter)
 - Decision: "Build Hunter part 2". The six rare drops and the nine pieces, with the design's numbers.
 - Why: not given beyond the go-ahead.

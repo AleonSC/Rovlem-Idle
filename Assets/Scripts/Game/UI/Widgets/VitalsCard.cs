@@ -84,7 +84,7 @@ namespace Lemrov.Unity.UI
             row.Add(hp);
 
             restEat = Add(row, Art.Talent(TalentEffect.RestEat), "After a kill", "Steady Breath: after each kill you take a bite while under this share of max HP, never wasting one (in a fight you eat once every " + Format.Seconds(GameRules.EatSeconds) + "). HP doesn't regenerate on its own");
-            damage = Add(row, Art.Talent(TalentEffect.Toughness), "Damage taken", "Hardy and Crocskin Boots cut every hit you take; Last Stand cuts more while you're low");
+            damage = Add(row, Art.Talent(TalentEffect.Toughness), "Damage taken", "Hardy, Crocskin Boots and a full Bearhide set cut every hit you take; Last Stand cuts more while you're low");
             food = Add(row, Art.Talent(TalentEffect.FoodHeal), "Food heals", "HP one bite of your chosen food heals (Hearty Appetite and your style's food talent). Light Eater sometimes saves the bite");
             eat = Add(row, Art.Talent(TalentEffect.AutoEat), "Auto-eat", "You eat when HP falls below this share of max HP (Watchful raises it)");
             knockout = Add(row, Art.Talent(TalentEffect.Knockout), "Knock-out", "How long you're out at 0 Stature while thieving (Shake It Off shortens it)");
