@@ -49,7 +49,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a rank item
   (code: `WorkplaceId`) another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
   workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
-  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
+  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain; Hunter is Trapper, Tracker, Huntmaster. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
   as a track of portraits, then a checklist of what the next one needs, with have / need, "Make in Smithing" to jump to the rank item's recipe, and the
   Claim ribbon; a ladder in portrait). A node locked by rank says how to claim it (`Ranks.Lock`: "Needs Practitioner
   rank: claim it with a Mine Cart (Smithing 25)"); its card shows `RankClaimStrip` and a click opens the popup; a skill whose rank can be
@@ -168,7 +168,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     plots or pens (`Game.CrewTimeLeft` / `SpendCrewTime`). Hiring the first worker (`Game.Buy`) ends it and refunds
     the coins its time left cost (`GameState.TempWorkersPaid`, shrunk as the time is used). Saved as `"tempWorkers"`
     (`left`, `paid`; additive).
-  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60 (Master),
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Hunter, Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/encyclopedia/overtime counted), items only: no XP,
@@ -251,7 +251,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     style's level; any-style pieces (jewellery) need your best style (`CombatStyle.BestLevel`).
   - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Archery and Sorcery can't attack without it, except with
     a tier 0 weapon (`EquipStats.NoAmmo`: no ammo used, no ammo bonus); Melee needs none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
-    live and offline alike. Ammo is used hit or miss, after the damage roll.
+    live and offline alike. Ammo is used hit or miss, after the damage roll. A horn weapon (`EquipStats.FreeAmmo`) rolls each time to use none
+    (`Stat.AmmoSaved`); it still counts as holding ammo, so its bonus stays.
   - **Stances** (`Stances.cs`): picked per style in the Combat panel's Style popup (the loadout bar's Style button). Melee: Faster (quicker, weaker),
     Stronger (slower, harder), Cautious (+25% defence, only attacks after each enemy attack, 15% less damage). Archery:
     Quick shot, Precision shot, Sniper shot (enemies attack 30% slower, you 15% slower). None picked = plain attacks.
@@ -261,11 +262,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     accuracy bonus. 12 spells, one per glyph: Air Bolt (1, +4/+4, 1 air) to Soul Surge (90, +56/+32); each uses one
     glyph of its element plus one supporting glyph. Saved as `combat.spell`.
   - **Arrows** (`ItemDef.Arrow`, `ContentDb.ArrowRecipes`, `GameContent.ArrowList`): what Archery shoots. A bow fires
-    the best arrow in the bank your Archery level allows (`Arrows.Firing`), one per shot, adding max hit and accuracy
+    the best arrow in the bank your Archery level allows, or the one you picked while it lasts (`Arrows.Firing`, `Game.SetArrow`), one per shot, adding max hit and accuracy
     like a spell. 8 tiers made in **Fletching**: Wooden (1, +3/+3; Fletching 1 from a log and a feather, 5 per action) to
     Elderwood (90, +54/+30); metal tiers take a bar, a log and 2 feathers for 10. Bonuses track the spell of the same level, so
-    Archery and Sorcery stay level. The Combat panel's Gear popup shows the arrows (and how many) while a bow is worn. Nothing extra
-    is saved: arrows are bank items.
+    Archery and Sorcery stay level. Barbed arrows (60, 75, 90; a Hunter's fang in place of the bar) are softer, but each hit bleeds
+    `ArrowDef.Bleed` of its damage more over `GameRules.BarbSeconds` (`CombatAction`, on the same tick as Rend). The Combat panel's Gear popup shows
+    the arrows (and how many) while a bow is worn; a click picks one. Saved: only the pick (`combat.arrow`).
   - **Skill trees** (`Talents.cs`): shown as a tree on the Melee, Archery and Sorcery pages' Skill tree tab (`SkillTreeView`,
     in `StylePage` with the Abilities tab; empty side-node sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
     columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
@@ -716,7 +718,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
   rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
   slower; Thieving's materials, gems included, keep to the same 50-75% (its coins carry the rest of a mark's value;
-  `SideSourceRates` test). Seeds (mint, sage, thyme,
+  `SideSourceRates` test). Bones, feathers and hides have no such rule. Seeds (mint, sage, thyme,
   lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
@@ -762,6 +764,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   +100), Mushroom Brew (30, +140), Sage Tea (40, +190), Sunfruit Tea (50, +250), Thyme Tea (60, +320), Glowcap Brew (70,
   +400), Lavender Tea (78, +500), Starbloom Tonic (85, +600), Moonleaf Tonic (92, +800). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
   pickpockets).
+- **Hunter** (`ContentDb.Hunter.cs`): 13 beasts (`beast_*`), filed by the land they live in (`NodeDef.Group`: Meadow, Woods, Highlands, Marsh,
+  Frostwild). Slow catches that each give something good: hides at about 4x their monster's rate, horn, fur, fangs, musk.
+  **Bait** (`Skills/Bait.cs`, `Game.Bait.cs`): a beast likes one item (`NodeDef.Bait`). The player ticks it per beast (`Game.SetBait`,
+  `GameState.BaitOn`, off by default; the card's `BaitLine` and the scene's `BaitSlot` are the same switch). Ticked, one bait goes in the
+  trap when a hunt starts, after your own catches and when the box is ticked (`Game.SetOutBait`), never by the clock, so one long tick and many short ones agree.
+  It makes your own next `GameRules.BaitCatches` (5) catches `BaitCut` (20%) quicker (`GameState.BaitLeft`); hired trappers don't use it.
+  `Game.CrewSeconds(node)` is the crew's time per catch with your bait counted: use it, not `ActionSeconds`, wherever the player reads a
+  time. Bait doesn't change XP per action. Sell all keeps a ticked beast's bait (`IsBaitInUse`). Saved as `"bait"` (`on`, `left`; additive).
+  Horn makes bows and staves (`HornWeapons`, worn at 30, 50, 70), fangs barbed arrows, fur cloth (a `NodeDef.Materials` option), and musk stands in
+  for sage, thyme or lavender (`MuskFor`). Rare drops, capes, boots, gloves and the armour sets are designed but not built (`mockups/hunter/README.md`).
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
@@ -992,7 +1004,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     skill's colour in `SkillPanel.NodeCard`, over the untinted `node_soil` strip; drawn by artgen's `node_scene`).
   - `SlotButton`: a skill's slot (the censer, the compost bin) as a square icon top right of its scene that opens the
     slot's window; grey when empty, gold while filled (bar and count), a gold pulse and "!" while empty and you hold
-    something for it. A new skill slot uses it, not a strip in the list.
+    something for it. Hunter's bait is one that switches on and off instead (`BaitSlot`). A new skill slot uses it, not a strip in the list.
   - Page switches (`GameScreen.SwapPage`): the old page stays on screen while the new one loads its art and is laid out
     over it, unseen, then takes its place a frame later. So a page's `Refresh` runs once before its first layout pass:
     anything placed from an element's size must cope with having none yet, and may be placed on the next `Refresh`.
@@ -1226,6 +1238,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `_caught` ("!", while the thief is stunned), `_find` (the loot flying to the sack) and `_creel` (the cover and the sack, 0-5 hauls), all bigger than 48 px (of yours only the lowest 42 show).
     A pocket's wind-up follows the progress; the other kinds take up to a minute, so theirs loops by the clock (`WorkScene.RoundPose`).
     The title screen shows the same clips (`MenuScene`); `_idle`, `_hit`, `_alert` and `player_steal` are the fallback.
+    Hunter: strip mode too, as close up, a place per land (`art/hunt_strip.py` `PLACES`, "farmstrip_hunt_<land>", on Woodcutting's strip kit). `art/hunt_poses.py`: you
+    behind a bush with the trap's rope (`player_hunt_strip`), and `<beast>_job` as the barn chores' (rope, trap, beast and the pack, five catches to a job); the beasts
+    themselves in `art/wild_beasts.py`, drawn big and used for their cards too. A lane is 134 units wide, so a phone shows only you (`WorkScene.PlaceHunt`)
+    and a full crew stands a little closer than that. `BaitSlot` puts the beast's name and its bait over the scene.
     Crafting: strip mode too, as close up, every recipe in one workshop (`art/craft_strip.py`, "farmstrip_workshop", opaque: it draws its own window view;
     `FarmStripSky.IndoorTints`). `art/craft_bench.py`: six kinds of bench work (`NodeDef.SceneVerb` from `ContentDb.CraftVerb`: `craft_wood`, `craft_jewel`,
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
@@ -1317,7 +1333,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Foraging: each plant has its own place behind the node list the same way, at the same 45% (`ForageBackdrops/<nodeId>` and its
     loop, `Tools/ArtGen/art/living_forage.py`, on the trees' kit): fields, lanes and a farmyard early on (`living_forage_fields.py`),
     old woods, a sea cliff, a marsh and night glades later (`living_forage_deep.py`), what grows in them in `living_forage_kit.py`.
-    Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
+    Hunter: each land the same way (`HuntBackdrops/<land>`, `SkillPanel.SceneFile`), borrowing places the game has: a field, a cliff and a marsh of Foraging's, the forest
+    road and Frostreach of Combat's (`Tools/ArtGen/art/hunt_backdrops.py`); its loops play those places' own sheets.
+    Foraging's small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
     Quest steps: one that happens somewhere of its own has a place too, in any skill, at the same 45% (`QuestBackdrops/<nodeId>`, with living
     light off, and its loop `<skill>_living_<nodeId>`; `Tools/ArtGen/art/living_quests.py`, scenes in `living_quest_marsh.py`, `living_quest_hen.py`
     and `living_quest_star.py`; `SkillPanel.QuestScenes`). One without a row there keeps the skill's room. Mining's page fades to

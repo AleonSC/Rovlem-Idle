@@ -3,8 +3,8 @@ using System.Collections.Generic;
 namespace Lemrov
 {
     /// <summary>
-    /// An arrow (<see cref="ItemDef.Arrow"/>): the Archery style's ammo. Bows fire the best arrow the bank holds that your
-    /// Archery level allows; each shot uses one and adds <see cref="MaxHit"/> to your flat max hit (before the style's
+    /// An arrow (<see cref="ItemDef.Arrow"/>): the Archery style's ammo. Bows fire the arrow you picked, or else the best
+    /// one the bank holds that your Archery level allows; each shot uses one and adds <see cref="MaxHit"/> to your flat max hit (before the style's
     /// damage and talents) and <see cref="Accuracy"/> to your gear accuracy. No arrows, no shot: the fight stops.
     /// </summary>
     public sealed class ArrowDef
@@ -15,6 +15,8 @@ namespace Lemrov
         public int MaxHit { get; set; }
         /// <summary>Accuracy bonus, added to gear accuracy.</summary>
         public int Accuracy { get; set; }
+        /// <summary>Barbed: each hit bleeds for this share of its damage more, over <see cref="GameRules.BarbSeconds"/> (0.04 = 4%).</summary>
+        public double Bleed { get; set; }
     }
 
     public static class Arrows
@@ -22,7 +24,15 @@ namespace Lemrov
         /// <summary>The arrow your next shot fires: the bow is worn (Archery style) and the bank holds it. Else null.</summary>
         public static ItemDef Firing(GameContent c, GameState s)
         {
-            return CombatStyle.Of(c, s) == SkillIds.Ranged && !Ammo.Free(c, s) ? Best(c, s) : null;
+            return CombatStyle.Of(c, s) == SkillIds.Ranged && !Ammo.Free(c, s) ? Picked(c, s) ?? Best(c, s) : null;
+        }
+
+        /// <summary>The arrow the player picked (<see cref="Game.SetArrow"/>) while it can be fired: held, and Archery allows
+        /// it. Null when none is picked or it ran out (bows fire <see cref="Best"/> then).</summary>
+        public static ItemDef Picked(GameContent c, GameState s)
+        {
+            var it = c.Item(s.ArrowId);
+            return it != null && it.Arrow != null && it.Arrow.Level <= s.Level(SkillIds.Ranged) && s.Bank.Count(it.Id) > 0 ? it : null;
         }
 
         /// <summary>The best arrow in the bank your Archery level allows (the list is in level order), whatever you hold.</summary>
@@ -35,10 +45,10 @@ namespace Lemrov
             return best;
         }
 
-        /// <summary>"max hit +5 · accuracy +5".</summary>
+        /// <summary>"max hit +5 · accuracy +5", and "bleeds for 4% more" when barbed.</summary>
         public static string Describe(ArrowDef a)
         {
-            return "max hit +" + a.MaxHit + " · accuracy +" + a.Accuracy;
+            return "max hit +" + a.MaxHit + " · accuracy +" + a.Accuracy + (a.Bleed > 0 ? " · bleeds for " + Util.Format.Percent(a.Bleed) + " more" : "");
         }
     }
 

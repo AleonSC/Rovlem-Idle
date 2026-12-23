@@ -76,10 +76,15 @@ namespace Lemrov
         /// the node's XP: XP per hour stays what you would earn alone, while items per hour grow with the crew. 1 for quest
         /// nodes and farm plots (no workers).
         /// </summary>
-        public double XpShare(NodeDef node) { return Crewed(node) ? 1 / Boosts(node.SkillId).WorkerPower : 1; }
+        public double XpShare(NodeDef node)
+        {
+            if (!Crewed(node)) return 1;
+            double own = OwnPace(Baited(node)); // Hunter: bait quickens only your own catches
+            return own / (Boosts(node.SkillId).WorkerPower - 1 + own);
+        }
 
         /// <summary>XP one of the crew's actions on this node gives now on average (before pet, outfit, jewellery and totem
-        /// bonuses): goes with <see cref="ActionSeconds(NodeDef)"/>, the time the crew takes for one.</summary>
+        /// bonuses): goes with <see cref="CrewSeconds(NodeDef)"/>, the time the crew takes for one.</summary>
         public double XpPerAction(NodeDef node) { return node.Xp * XpShare(node); }
 
         /// <summary>Your stealth on a Thieving mark (<see cref="Lemrov.Stealth"/>): level + proficiency of it + stealth items.</summary>

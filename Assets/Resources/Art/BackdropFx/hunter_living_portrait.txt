@@ -1,0 +1,3 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/hunter_living_portrait.
+scene 144 256
+loop living_combat_forest_road_tall 0 0 12 48 14

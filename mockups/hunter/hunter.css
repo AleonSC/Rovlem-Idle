@@ -1,0 +1,35 @@
+/* Only what the Hunter page adds to the game's own styles (written as the USS would be). */
+.loot-row.rare-row { border-top: 1px solid var(--border); }
+.loot-row.rare-row .loot-name { color: var(--gold); font-weight: 700; }
+/* Each beast's bait: a check box (off until ticked), what it likes, and how many you hold. Off: dim. The time turns green while bait
+   makes it quicker. The whole line is the button, so it is easy to hit on a phone. */
+.bait-row { align-items: center; height: 26px; margin-top: 6px; padding: 0 7px 0 5px; border: 1px solid var(--border); background-color: var(--bg-deep); }
+.bait-check { width: 18px; height: 18px; flex-shrink: 0; margin-right: 7px; border: 1px solid var(--gold-dark); background-color: var(--panel-3); align-items: center; justify-content: center; }
+.bait-tick { width: 14px; height: 14px; background-size: 100% 100%; }
+.bait-kicker { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: var(--text-dim); }
+.bait-icon { width: 20px; height: 20px; margin: 0 5px 0 6px; background-size: 100% 100%; opacity: 0.5; }
+.bait-name { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+.bait-count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--text-dim); }
+.bait-row.none .bait-count { color: var(--danger-light); }
+.bait-row.on { border-color: var(--gold-dark); }
+.bait-row.on .bait-check { border-color: var(--gold); }
+.bait-row.on .bait-icon { opacity: 1; }
+.bait-row.on .bait-name { color: var(--text); }
+.bait-row.on:not(.none) .bait-count { color: var(--gold-bright); }
+.portrait .bait-row { height: 34px; }
+.portrait .bait-check { width: 20px; height: 20px; }
+.node-card .action-timer-time.baited { color: var(--good); }
+/* A beast is wider than an item's sprite: it stands right of the level tag and "+ Queue" (portrait has room). */
+.app .node-card .node-sprite { left: 30px; }
+.app.portrait .node-card .node-sprite { left: 0; }
+.app .node-card .node-status { padding: 1px 6px 1px 4px; background-color: var(--bg-deep); border: 1px solid var(--gold-dark); }
+/* the scene */
+.hunt-bg { position: absolute; left: 50%; top: -54px; width: 1440px; height: 216px; margin-left: -720px; background-size: 100% 100%; }
+.hunt-lane { position: absolute; bottom: 0; }
+.hunt-art { position: absolute; background-size: 100% 100%; }
+.hunt-plate { position: absolute; height: 20px; border: 1px solid var(--gold-dark); background-color: #0d0b09; flex-direction: row; align-items: center; justify-content: center; }
+.hunt-plate-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(110, 88, 45); }
+.work-scene > .hunt-caption { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--gold-bright); flex-direction: row; align-items: center; }
+.hunt-caption .banner-gem { margin-right: 8px; }
+/* phone */
+.portrait .skill-xp-to { margin-left: 6px; }

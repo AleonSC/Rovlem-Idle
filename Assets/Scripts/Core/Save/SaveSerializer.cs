@@ -127,6 +127,13 @@ namespace Lemrov.Save
             var mats = new Dictionary<string, object>();
             foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
             d["materials"] = mats;
+            // Hunter's bait. Additive: saves without it load with every box unticked, so no version bump.
+            if (s.BaitOn.Count > 0 || s.BaitLeft.Count > 0)
+            {
+                var left = new Dictionary<string, object>();
+                foreach (var kv in s.BaitLeft) left[kv.Key] = (long)kv.Value;
+                d["bait"] = new Dictionary<string, object> { { "on", new List<object>(s.BaitOn) }, { "left", left } };
+            }
         }
 
         /// <summary>Devotion, the world map, achievements, history, daily tasks and the queue.</summary>
@@ -258,6 +265,7 @@ namespace Lemrov.Save
             {
                 { "food", s.FoodItemId }, { "hp", s.PlayerHp }, { "spell", s.SpellId },
             };
+            if (s.ArrowId != null) ((Dictionary<string, object>)d["combat"])["arrow"] = s.ArrowId; // additive: none = always the best held
             // Additive: saves without it load with reports on, so no version bump.
             if (s.ScoutingReportsOff) ((Dictionary<string, object>)d["combat"])["reportsOff"] = true;
             // Additive: saves without it fight with Melee's set (old saves pick it when their Combat set is split).
@@ -640,6 +648,14 @@ namespace Lemrov.Save
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
+            var bait = Json.GetObject(d, "bait"); // checked against the content by Bait.Normalize when the Game is made
+            if (bait != null)
+            {
+                var on = Json.GetArray(bait, "on");
+                if (on != null) foreach (var o in on) if (o is string) s.BaitOn.Add((string)o);
+                var left = Json.GetObject(bait, "left");
+                if (left != null) foreach (var kv in left) s.BaitLeft[kv.Key] = Json.GetInt(left, kv.Key);
+            }
         }
 
         /// <summary>Devotion, the world map, achievements, history, daily tasks and the queue.</summary>
@@ -810,6 +826,7 @@ namespace Lemrov.Save
                 s.FoodItemId = Json.GetString(c, "food");
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
                 s.SpellId = Json.GetString(c, "spell");
+                s.ArrowId = Json.GetString(c, "arrow");
                 s.ScoutingReportsOff = Json.GetBool(c, "reportsOff");
                 s.CombatStyle = Json.GetString(c, "style");
                 var stances = Json.GetObject(c, "stances");

@@ -39,7 +39,7 @@ namespace Lemrov
             IncenseRecipes(c, dev);
             AltarDedications(c);
 
-            God(c, "solenne", "Solenne", "the Dawn Mother", "Harvest", 1, BlessingKind.Yield, 0.10, "relic_sun_disc", new[] { "farming", "foraging" },
+            God(c, "solenne", "Solenne", "the Dawn Mother", "Harvest", 1, BlessingKind.Yield, 0.10, "relic_sun_disc", new[] { "farming", "foraging", Bait.SkillId },
                 O("wheat", 2), O("potato", 2), O("cabbage", 3), O("wild_berries", 3), O("apple", 5), O("sunfruit", 8));
             God(c, "aurel", "Aurel", "the Gilded Scale", "Trade", 1, BlessingKind.Yield, 0.08, "relic_gilded_coin", new[] { "woodcutting", "mining" },
                 O("ore_copper", 1), O("ore_tin", 1), O("bar_bronze", 2), O("ore_silver", 3), O("bar_silver", 4), O("ore_gold", 5), O("bar_gold", 6))
@@ -75,6 +75,7 @@ namespace Lemrov
                 var inputs = r.Herb == null ? new[] { new ItemStack("ash", r.Ash) } : new[] { new ItemStack(r.Herb, 1), new ItemStack("ash", r.Ash) };
                 var n = Recipe(dev, "make_" + r.Id, r.N, r.Lvl, 3.0, r.Xp, r.Id, inputs);
                 n.Group = "Incense";
+                MuskFor(n);
                 n.SceneVerb = "incense";
             }
         }

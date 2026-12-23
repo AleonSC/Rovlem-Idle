@@ -319,7 +319,7 @@ namespace Lemrov.Unity.UI
         {
             makes = node;
             timer = new ActionTimer("action-timer-inline", "map-info-timer");
-            timer.SetStats(game.ActionSeconds(node), game.XpPerAction(node));
+            timer.SetStats(game.CrewSeconds(node), game.XpPerAction(node));
             detail.Add(timer);
             var mats = Ui.Div("row", "home-mats");
             foreach (var i in node.Inputs)

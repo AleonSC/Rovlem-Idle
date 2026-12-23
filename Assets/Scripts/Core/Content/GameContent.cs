@@ -135,6 +135,7 @@ namespace Lemrov
                 foreach (var it in ItemList) if (it.Equip != null && it.Equip.NoAmmo) materials.Add(it.Id); // tier 0 weapons: one of each
                 foreach (var g in GodList) if (g.RelicId != null) materials.Add(g.RelicId); // relics help while you hold them
                 foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Seed != null) materials.Add(n.Seed); // planted (Game.Farm.cs)
+                foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Bait != null) materials.Add(n.Bait); // Hunter (Bait.cs)
             }
             return itemId != null && materials.Contains(itemId);
         }
@@ -437,6 +438,8 @@ namespace Lemrov
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
                     var e = it.Equip;
+                    need(e.FreeAmmo == 0 || (e.Slot == EquipSlot.Weapon && !e.NoAmmo && e.SkillId != SkillIds.Melee && e.FreeAmmo > 0 && e.FreeAmmo <= 0.5),
+                        it.Id + ": FreeAmmo is a bow's or staff's chance (0 to 50%) that an attack uses no ammo");
                     need(e.Slot != EquipSlot.Pocket2, it.Id + ": pocket items use EquipSlot.Pocket (Pocket2 is only the second place to wear one)");
                     if (e.Slot == EquipSlot.Weapon)
                         need(CombatStyle.IsStyle(e.SkillId) && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need a combat style SkillId (Melee, Archery or Sorcery) and an accuracy or strength bonus");
@@ -603,6 +606,10 @@ namespace Lemrov
                     else if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
                     if (n.Settles) need(s.Kind == SkillKind.Gathering && n.Inputs.Count == 0 && n.Theft == null && !n.Plot && !n.Animal && n.Survey == null,
                         n.Id + ": a node that settles (Settling.cs) is a plain gathering node with no inputs");
+                    // Hunter: every beast likes one bait (Bait.cs), an item something gives.
+                    if (s.Id == Bait.SkillId) need(Item(n.Bait) != null && Completion.Sources(this, n.Bait).Count > 0 && n.Inputs.Count == 0 && n.Forage == null && n.SceneVerb == null,
+                        n.Id + ": a beast needs the one Bait it likes (an item something gives), and no inputs, junk or scene verb");
+                    else need(n.Bait == null, n.Id + ": only Hunter's beasts have a Bait");
                     // Farming plots (Game.Farm.cs) grow on their own: plain gathering nodes (a farmhand picks the plain ones beside them).
                     if (n.Plot) need(s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a plot is a plain gathering node (no theft, forage or scene verb)");
@@ -1003,6 +1010,7 @@ namespace Lemrov
                 need(it.Equip == null && it.Heal == 0 && it.Totem == null, it.Id + ": an arrow is ammo, not gear, food or a totem");
                 need(a.Level >= 1 && a.Level <= XpTable.MaxLevel && a.Level >= prevArrow, it.Id + ": arrow Level must be 1.." + XpTable.MaxLevel + ", in order");
                 need(a.MaxHit > 0 && a.Accuracy >= 0, it.Id + ": arrow MaxHit must be > 0 and Accuracy >= 0");
+                need(a.Bleed >= 0 && a.Bleed <= 0.25, it.Id + ": arrow Bleed must be 0 to 25%");
                 prevArrow = a.Level;
             }
             need(WishOrbList.Count == 7, "there are seven wish orbs");

@@ -35,12 +35,13 @@ LIGHT = {  # what's made: the light it's made in
     "smoke": "#a8b0c8", "steam": "#a8ecf4", "magma": "#ff5430", "void": "#a868f0", "soul": "#ff7ab0", "parchment": "#8fa4f0",
     "staff_normal": "#8fc4f4", "staff_oak": "#7ad860", "staff_willow": "#ff8a40", "staff_maple": "#f8dc50", "staff_yew": "#ff5a38",
     "staff_ironwood": "#a868f0", "staff_elderwood": "#c088ff", "staff_astral": "#ff8ac8",
+    "staff_horn": "#d8b468", "staff_titanhorn": "#a8ecf4", "staff_starhorn": "#ff7a40",
 }
 USES = {  # the glyphs that go into it (ContentDb.InscriptionRecipes, StaffInscriptions)
     "dust": ("air", "earth"), "mud": ("water", "earth"), "storm": ("air", "water"), "smoke": ("air", "fire"), "steam": ("water", "fire"),
     "magma": ("earth", "fire"), "void": ("smoke", "dust"), "soul": ("storm", "magma"), "staff_normal": ("air",), "staff_oak": ("earth",),
     "staff_willow": ("fire",), "staff_maple": ("storm",), "staff_yew": ("magma",), "staff_ironwood": ("void",), "staff_elderwood": ("soul",),
-    "staff_astral": ("soul",),
+    "staff_astral": ("soul",), "staff_horn": ("dust",), "staff_titanhorn": ("steam",), "staff_starhorn": ("magma",),
 }
 SPRITE = [None]  # anim.item_small, set by clips()
 

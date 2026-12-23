@@ -31,6 +31,13 @@ def outfit(col, trim, hat="cap"):
         elif hat == "tricorn":
             c.poly([(0.22, 0.26), (0.36, 0.10), (0.64, 0.10), (0.78, 0.26), (0.50, 0.20)], shade(t, 0.5))
             c.line([(0.24, 0.25), (0.50, 0.19), (0.76, 0.25)], t, 0.03)
+        elif hat == "fur":  # a felt hat in a band of fur, a feather in it; fur round the shoulders
+            c.line([(0.62, 0.18), (0.78, 0.02)], hexc("#c2483f"), 0.06)
+            c.ellipse(0.36, 0.06, 0.64, 0.28, shade(h, 0.85))
+            for k in range(6):
+                c.circle(0.32 + k * 0.072, 0.24, 0.055, shade(t, 1.15 if k % 2 else 0.85))
+            for k in range(7):
+                c.circle(0.26 + k * 0.08, 0.38, 0.05, shade(t, 0.85 if k % 2 else 1.15))
         if hat == "apron":  # the carpenter: a leather apron over the tunic (nails and a pencil in its pocket), then the cap
             leather = hexc("#7a5030")
             c.poly([(0.36, 0.40), (0.64, 0.40), (0.68, 0.86), (0.32, 0.86)], leather)
@@ -59,6 +66,7 @@ OUTFITS = {
     "cartography": ("#6a5a3e", "#8a9bb0", "tricorn"), "devotion": ("#5a4a4e", "#b8475e", "hood"),
     "herblore": ("#4e7a3e", "#d8c890", "hood"), "husbandry": ("#7a5a3a", "#d8b860", "cap"),
     "construction": ("#c2804a", "#5a4a3a", "apron"), "arcana": ("#5a3e8a", "#d6c4ff", "hood"),
+    "hunter": ("#3f6b5a", "#b88a5a", "fur"),
 }
 
 def skill_gloves(col, trim, emblem):
@@ -109,6 +117,10 @@ def skill_gloves(col, trim, emblem):
         elif emblem == "compass":  # a needle, north half red
             c.poly([(0.47, 0.49), (0.50, 0.57), (0.44, 0.57)], hexc("#c8402e"))
             c.poly([(0.47, 0.65), (0.50, 0.57), (0.44, 0.57)], e)
+        elif emblem == "paw":
+            c.ellipse(0.42, 0.56, 0.52, 0.64, e)
+            for dx, dy in ((-0.055, 0.0), (0.0, -0.035), (0.055, 0.0)):
+                c.circle(0.47 + dx, 0.545 + dy, 0.02, e)
         elif emblem == "feather":
             c.line([(0.42, 0.63), (0.52, 0.50)], e, 0.03)
         else:  # quill: a nib

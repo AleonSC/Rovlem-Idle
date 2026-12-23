@@ -1,0 +1,19 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_hunt_marsh_living_dawn.
+scene 960 72
+loop farmstrip_hunt_marsh_dawn 0 0 6 1 1
+loop farmstrip_hunt_marsh_dawn_gust 0 5 2 8 2
+loop farmstrip_hunt_marsh_dawn_0 0 46 6 24 24
+loop farmstrip_hunt_marsh_dawn_1 73 47 6 24 24
+loop farmstrip_hunt_marsh_dawn_2 248 48 6 24 24
+loop farmstrip_hunt_marsh_dawn_3 285 45 6 24 24
+loop farmstrip_hunt_marsh_dawn_4 309 46 6 24 24
+loop farmstrip_hunt_marsh_dawn_5 359 47 6 24 24
+loop farmstrip_hunt_marsh_dawn_6 568 45 6 24 24
+loop farmstrip_hunt_marsh_dawn_7 612 46 6 24 24
+loop farmstrip_hunt_marsh_dawn_8 649 45 6 24 24
+loop farmstrip_hunt_marsh_dawn_9 848 50 6 24 24
+loop farmstrip_hunt_marsh_dawn_10 871 50 6 24 24
+loop farmstrip_hunt_marsh_dawn_11 906 47 6 24 24
+loop farmstrip_hunt_marsh_dawn_motes 0 10 6 24 6
+loop farmstrip_hunt_marsh_dawn_motes 320 10 6 24 6
+loop farmstrip_hunt_marsh_dawn_motes 640 10 6 24 6

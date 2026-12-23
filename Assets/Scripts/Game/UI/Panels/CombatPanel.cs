@@ -317,18 +317,24 @@ namespace Lemrov.Unity.UI
         void BuildAmmoRows(VisualElement body)
         {
             arrowRow = Ui.Div("spell-row");            arrowRow = Ui.Div("spell-row");
-            arrowRow.Add(Ui.Text("Arrows: your bow fires the best you have, one per shot. No arrows, no Archery", "dim", "small"));
+            arrowRow.Add(Ui.Text("Arrows: your bow fires the best you have, one per shot. Pick one to fire it while it lasts. No arrows, no Archery", "dim", "small"));
             var arrowPick = Ui.Div("chip-row", "spell-pick");
             foreach (var ar in game.Content.ArrowList)
             {
                 var chip = Ui.Div("chip", "spell-chip");
-                HoverCard.Hint(chip, ar.Name + " (Archery " + ar.Arrow.Level + ")\n" + Arrows.Describe(ar.Arrow) + " · 1 per shot\nMade in Fletching");
+                HoverCard.Hint(chip, ar.Name + " (Archery " + ar.Arrow.Level + ")\n" + Arrows.Describe(ar.Arrow) + " · 1 per shot\nMade in Fletching\nClick to pick it, again for the best you have");
                 chip.Add(ItemIcon.Make(ar, ar.Id, "icon-small"));
                 var arrowCol = Ui.Div("spell-chip-col");
                 arrowCol.Add(Ui.Text(ar.Name, "spell-chip-name"));
                 var count = Ui.Text("", "spell-chip-casts");
                 arrowCol.Add(count);
                 chip.Add(arrowCol);
+                var arrow = ar;
+                Ui.OnClick(chip, e =>
+                {
+                    var why = game.SetArrow(game.State.ArrowId == arrow.Id ? null : arrow.Id);
+                    if (why != null) toasts.Show(why, "toast-danger");
+                });
                 arrowChips.Add(new KeyValuePair<ItemDef, VisualElement>(ar, chip));
                 arrowCounts.Add(new KeyValuePair<ItemDef, Label>(ar, count));
                 arrowPick.Add(chip);
@@ -636,7 +642,8 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>Arrow chips: shown in the Archery style; the one being fired gold, locked ones dim; how many the bank holds.</summary>
+        /// <summary>Arrow chips: shown in the Archery style; the one being fired gold (the one you picked while it lasts, else the
+        /// best), locked ones dim; how many the bank holds.</summary>
         void RefreshArrows()
         {
             var c = game.Content;

@@ -1562,6 +1562,7 @@ static partial class Tests
                     double bestHome = 0;
                     foreach (var id in ids)
                     {
+                        if (NoSideRule(id)) continue;
                         double home = HomeRate(id, skillId, n.LevelRequired);
                         if (home <= 0 && d.Cargo) home = FirstHomeRate(id, skillId); // cargo carried before its own skill can make it (Sailing's sunfruit): against that skill's first node
                         if (home <= 0) continue;
@@ -1725,10 +1726,14 @@ static partial class Tests
     /// <summary>
     /// Combat's drops of other skills' materials (all cargo: a scouting report doesn't roll them again) stay at most at
     /// 75% of their own skill's rate at the monster's combat level, and each monster that drops any has one or two
-    /// signature materials at 50-75% (the Training Yard's dummies need none). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
+    /// signature materials at 50-75% (the Training Yard's dummies and feather droppers need none). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
     /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
     static bool IsGem(string itemId) { return Array.Exists(ContentDb.Gems, g => g.Id == itemId); }
+
+    /// <summary>Materials no side-rate test holds (owner, 2026-12-23): feathers have no one home skill, and monsters keep
+    /// their hides whatever skill gives them too. Bones have no home node, so they need no entry.</summary>
+    static bool NoSideRule(string itemId) { return itemId == "feather" || itemId.StartsWith("hide_"); }
 
     static void CombatSideRates()
     {
@@ -1738,10 +1743,11 @@ static partial class Tests
             int level = Math.Max(1, m.CombatLevel);
             double kills = KillsPerHour(m);
             int materials = 0, signature = 0;
-            bool gems = false;
+            bool gems = false, feathers = false;
             foreach (var d in m.Drops)
             {
-                if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                if (d.ItemId == "feather") feathers = true; // no rate rule, and enough on their own: no signature material needed
+                if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
                 double home = HomeRate(d.ItemId, "combat", level);
                 if (home <= 0) continue;
                 double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
@@ -1757,7 +1763,7 @@ static partial class Tests
             }
             // The Training Yard's dummies are exempt from the 50% floor (owner's call): at their low levels swings are slow.
             bool dummy = content.AreaOf(m.Id) != null && content.AreaOf(m.Id).Id == "training_yard";
-            Check(materials == 0 || (signature >= (gems || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+            Check(materials == 0 || (signature >= (gems || feathers || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
     }
 
@@ -1775,7 +1781,7 @@ static partial class Tests
                 if (print) Console.WriteLine(string.Format("  {0,-22} {1:0.0} minutes a run{2}", dn.Id, seconds / 60, boss ? " with its boss" : ""));
                 foreach (var d in boss ? dn.Chest : dn.SmallChest)
                 {
-                    if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                    if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
                     double home = HomeRate(d.ItemId, "combat", Dungeons.CombatLevel(content, dn));
                     if (home <= 0) continue;
                     double share = 3600 / seconds * d.Chance * (d.Min + d.Max) / 2.0 / home;
@@ -1805,6 +1811,7 @@ static partial class Tests
                 {
                     foreach (var d in n.Outputs)
                     {
+                        if (NoSideRule(d.ItemId)) continue;
                         double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
                         if (home <= 0) continue;
                         double share = GameRules.PenSlotsPerTier * d.Min * 3600 / GameRules.PenHarvestSeconds / home;
@@ -1816,7 +1823,7 @@ static partial class Tests
                 for (int i = 0; i < n.Outputs.Count; i++)
                 {
                     var d = n.Outputs[i];
-                    if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                    if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
                     double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
                     if (home <= 0) continue;
                     double share = 3600 / n.ActionSeconds * d.Chance * (d.Min + d.Max) / 2.0 / home;
@@ -1846,7 +1853,7 @@ static partial class Tests
                     double boxes = 3600 / n.ActionSeconds * o.Chance * (o.Min + o.Max) / 2.0;
                     foreach (var d in box.Contents)
                     {
-                        if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                        if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
                         double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
                         if (home <= 0) continue;
                         double share = boxes * d.Chance * (d.Min + d.Max) / 2.0 / home;

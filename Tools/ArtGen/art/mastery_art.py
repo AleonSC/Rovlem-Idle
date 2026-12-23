@@ -405,6 +405,66 @@ OUTFITS = {
 ....BBcBBBBcc
 ....BBBBBBBcc
 ....BBBBBBBcc""")),
+    # Beastmaster
+    "hunter": Mastery({"C": "#e2c496", "c": "#b08c5c", "D": "#3f7a5c", "d": "#29533e", "E": "#1c130d", "F": "#94643e",
+                         "f": "#664229", "G": "#e0b040", "K": "#6b452a", "k": "#472c1a", "T": "#7a6248", "t": "#564432",
+                         "V": "#2a1812", "W": "#fbf4e2", "w": "#cdbf9c", "Y": "#fff0a0", "z": "#ffcf4a"},
+        "#94643e", "#e2c496", "t", False, "tool",
+        (2, """
+.........FF..........ff
+........FCCF.FFFfff.fccf
+........FCFFFFFFffffffcf
+.........FFFzFFFfffzfff
+.........FFFFCCCcccffff
+.........FFWVVVVVVVVWff
+.........FFWaaaaaaaaWff
+.........FFaaEaaaaEaaff
+.........FFaaEaaaaEaaff
+..........FFaaaaaaaaff
+..........FFFaaaaaafff
+...........FFFFFfffff
+.......FCFFFFWFWwfwffffcf
+......FFFCFFFFFFffffffcfff
+......FCFFFCFFFFffffcfffcf
+.......FFFDDDDDDddddddfff
+........F.DDDDDDdddddd.f
+..........DDDDDDdddddd
+..........DDDDDDdddddd
+..........KKKKKYYkkkkk
+..........DDDDDDdddddd
+..........FCFFCFfcffcf
+..........CFCCFCcfccfc
+............TTT..ttt
+............ttt..ttt
+............GGG..GGG
+............KKK..kkk
+...........KKKK..kkkk"""),
+        (11, """
+....FF
+...FCCF
+...FCFFFFFf
+..FFFFFFFFfff
+..FFFFFFFzFfff
+..FFFFFFFFfCCc
+..FFFFFFWaaaaW
+..FFFFFFaaaEa
+..FFFFFFaaaEa
+..FFFFFFaaaaaa
+...FFFFFaaaaa
+...FFFFFFaaa
+...FFFFFFFF"""), (24, """
+.FFCFFFFWFWff
+.FCFFFCFFFfff
+.FFFCFFFFFcff
+..FFFDDDDDfff
+...FDDDDDDDdd
+....DDDDDDDdd
+....DDDDDDDdd
+....KKKKKKKYYk
+....DDDDDDDdd
+....DDDDDDDdd
+...FCFFCFFCfcf
+...CFCCFCCFccf""")),
     # Golden Shepherd
     "husbandry": Mastery({"C": "#efe6d0", "c": "#c4b89c", "E": "#1c130d", "F": "#f0d88a", "f": "#c4a452", "G": "#e0b040",
                          "H": "#a8703c", "h": "#744a24", "K": "#6b452a", "k": "#472c1a", "T": "#8a5232", "t": "#5f3620",
@@ -1718,6 +1778,19 @@ GGGGGGG
 ....Ww...
 ....Ww...
 ....GG...""".split(), (4, 14), (26, 20)),
+    "hunter": ("""
+....GGGG.
+...GYVVYG
+...GYYYYG
+....GGGG.
+....tTT..
+...tTT...
+..tTT....
+..GGg....
+..tT.....
+...tT....
+....GG...
+.....G...""".split(), (3, 7), (26, 21)),
     "sailing": ("""
 ..YG.
 .GGGg

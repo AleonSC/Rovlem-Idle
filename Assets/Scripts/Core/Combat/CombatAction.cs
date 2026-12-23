@@ -25,6 +25,8 @@ namespace Lemrov
         public SpellDef Spell;
         /// <summary>The arrow the next shot fires (Archery, in the bank), or null.</summary>
         public ItemDef Arrow;
+        /// <summary>Chance an attack uses no ammo (the weapon's <see cref="EquipStats.FreeAmmo"/>).</summary>
+        public double FreeAmmo;
         /// <summary>Your armour tier (<see cref="ArmourTiers.Of"/>).</summary>
         public int ArmourTier;
 
@@ -41,6 +43,8 @@ namespace Lemrov
             {
                 lo.Spell = Spells.Casting(c, s, lo.Style);
                 lo.Arrow = Arrows.Firing(c, s);
+                var held = c.Item(Lemrov.Gear.Worn(s, EquipSlot.Weapon));
+                lo.FreeAmmo = held != null && held.Equip != null ? held.Equip.FreeAmmo : 0;
             }
             return lo;
         }
@@ -269,7 +273,8 @@ namespace Lemrov
         public static double SecondsPerKill(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
             double perSwing = PlayerHitChance(c, s, m, lo) * AverageHit(c, s, lo, m)
-                * (1 + Abilities.DamageBonus(c, s, lo.Style, AttackSeconds(c, s, lo))); // the rotation's extra damage
+                * (1 + Abilities.DamageBonus(c, s, lo.Style, AttackSeconds(c, s, lo))) // the rotation's extra damage
+                * (1 + (lo.Arrow != null ? lo.Arrow.Arrow.Bleed : 0)); // barbed arrows
             if (perSwing <= 0) return double.PositiveInfinity;
             // Cautious: you attack once per monster attack, so its speed is yours (AttackSecondsVs).
             return Math.Ceiling(m.Hitpoints / perSwing) * AttackSecondsVs(c, s, m, lo) + GameRules.MonsterRespawnSeconds;
@@ -353,6 +358,7 @@ namespace Lemrov
         readonly List<string> cooling = new List<string>();
         int stuns;
         double bleedLeft, bleedPerSecond, bleedCarry, cryLeft, cryPower;
+        double barbs, barbPerSecond; // damage barbed arrows still owe, and how fast it bleeds out
         // Hunter's Mark (more damage taken), Barrage (quicker attacks left, how much quicker) and Ward (hits absorbed).
         double markLeft, markPower, hastePower;
         int hasteShots, wardHits;
@@ -382,8 +388,8 @@ namespace Lemrov
 
         /// <summary>True while the enemy will skip its next attack (Shield Bash).</summary>
         public bool EnemyStunned { get { return stuns > 0; } }
-        /// <summary>True while a bleed or burn runs on the enemy (Rend, Ignite).</summary>
-        public bool EnemyBleeding { get { return bleedLeft > 0 && MonsterAlive; } }
+        /// <summary>True while a bleed or burn runs on the enemy (Rend, Ignite, barbed arrows).</summary>
+        public bool EnemyBleeding { get { return (bleedLeft > 0 || barbs > 0) && MonsterAlive; } }
         /// <summary>True while the enemy is marked (Hunter's Mark).</summary>
         public bool EnemyMarked { get { return markLeft > 0 && MonsterAlive; } }
         /// <summary>Enemy hits your ward will still absorb (Ward).</summary>
@@ -566,13 +572,16 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>Rend's bleed deals its damage over time (whole points; the rest carries over).</summary>
+        /// <summary>Rend's bleed and barbed arrows deal their damage over time (whole points; the rest carries over).</summary>
         void Bleed(double seconds)
         {
-            if (bleedLeft <= 0 || !MonsterAlive) return;
-            double t = Math.Min(seconds, bleedLeft);
+            if ((bleedLeft <= 0 && barbs <= 0) || !MonsterAlive) return;
+            double t = Math.Min(seconds, Math.Max(0, bleedLeft));
             bleedLeft -= t;
             bleedCarry += t * bleedPerSecond * (markLeft > 0 ? 1 + markPower : 1);
+            double barb = Math.Min(barbs, seconds * barbPerSecond); // a share of a hit, which counted any Mark already
+            barbs -= barb;
+            bleedCarry += barb;
             int dmg = (int)Math.Min(MonsterHp, Math.Floor(bleedCarry));
             if (dmg <= 0) return;
             bleedCarry -= dmg;
@@ -611,12 +620,14 @@ namespace Lemrov
         }
 
         /// <summary>Uses the attack's ammo (hit or miss): the spell's glyphs or an arrow, <paramref name="times"/> over
-        /// (an ability's <see cref="AbilityDef.Ammo"/>); short of it, as much as there is.</summary>
-        void UseAmmo(SpellDef spell, ItemDef arrow, int times)
+        /// (an ability's <see cref="AbilityDef.Ammo"/>); short of it, as much as there is. A horn weapon takes none now and
+        /// then (<paramref name="free"/>: the chance, rolled per arrow or cast).</summary>
+        void UseAmmo(SpellDef spell, ItemDef arrow, int times, double free)
         {
             var st = Game.State;
             for (int i = 0; i < times; i++)
             {
+                if (free > 0 && (spell != null || arrow != null) && Game.Rng.NextDouble() < free) { st.Stats.Add(Stat.AmmoSaved, 1); continue; }
                 if (spell != null && st.Bank.TryRemoveAll(spell.Glyphs)) st.Stats.Add(Stat.SpellsCast, 1);
                 if (arrow != null && st.Bank.TryRemove(arrow.Id, 1)) st.Stats.Add(Stat.ArrowsFired, 1);
             }
@@ -672,6 +683,11 @@ namespace Lemrov
                     hit.Damage = (int)Math.Min(MonsterHp, rolled);
                     MonsterHp -= hit.Damage;
                     Dealt(style, hit.Damage);
+                    if (arrow != null && arrow.Arrow.Bleed > 0)
+                    {
+                        barbs += hit.Damage * arrow.Arrow.Bleed;
+                        barbPerSecond = barbs / GameRules.BarbSeconds;
+                    }
                     if (hit.Crit) st.Stats.Add(Stat.Crits, 1);
                     double leech = Talents.Bonus(c, st, style, TalentEffect.Lifesteal) + (kind == AbilityKind.Drain && ab != null ? GameRules.DrainShare : 0);
                     if (leech > 0)
@@ -699,7 +715,7 @@ namespace Lemrov
             }
             if (ab != null && kind == AbilityKind.Haste) { hasteShots = Math.Max(1, ab.Hits); hastePower = Math.Min(0.9, ab.Power); }
             if (ab != null && kind == AbilityKind.Shield) wardHits = Math.Max(1, ab.Hits);
-            UseAmmo(spell, arrow, ab != null ? ab.Ammo : 1);
+            UseAmmo(spell, arrow, ab != null ? ab.Ammo : 1, lo.FreeAmmo);
             Game.SpendPotion(PotionKind.Combat); // a dose of the combat potion, hit or miss
             if (counter) st.Stats.Add(Stat.Counters, 1);
             // Each attack trains the style and hitpoints, so it rolls for both pets.
@@ -719,6 +735,7 @@ namespace Lemrov
             var c = Game.Content;
             bleedLeft = 0;
             bleedCarry = 0;
+            barbs = 0;
             stuns = 0;
             markLeft = 0;
             double twice = Talents.Bonus(c, st, style, TalentEffect.Loot) + Devotion.Bonus(c, st, BlessingKind.Loot, null); // + Morvaine's blessing
