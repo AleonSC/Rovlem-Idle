@@ -1,4 +1,7 @@
-# Trading Post: the merchant at his counter (mockup, not built)
+# Trading Post: the merchant at his counter (built)
+
+Built the day it was mocked up (2026-12-23, "Build it"): `TradingPostPanel.Booth.cs`, `trading.uss`, art in `Tools/ArtGen/art/living_booth.py` (`5-built-art.png`).
+The page as built: `../trading-post-rework/10-built.png` and `11-built-phone.png`.
 
 The owner, on the built page (`../trading-post-rework`): "can you keep mostly how we have it but adjust the clerk to be in the same spot as the
 reaper shop and the basic shop as well". So he leaves the stall's corner for the Shop's keeper's place: top right behind a counter, the picked
@@ -10,6 +13,7 @@ item beside him, the deal card as the counter's front.
 | `1-buying` `2-selling` | By day and by night |
 | `3-phone` | An upright phone: he stands between the stall and the card, as in the other two |
 | `4-counter.gif` | The counter moving |
+| `5-built-art.png` | The art as built, by time of day: wide, 4:3, phones, the counter's front |
 
 - **Stays**: the stall, crates, your items with their tags, the rank on the counter, everything on the card, the colours per skill.
 - **New art**: the merchant drawn as big as the other two keepers (same turban, beard and robe as his small sprite), an arch on the bazaar that follows the
@@ -20,6 +24,5 @@ item beside him, the deal card as the counter's front.
   text there is no room for him and the page stays as it is.
 - 4:3 screens get him too (today he is left out there), without the parrot.
 
-HTML with the game's own styles and art, not a game capture: `page.js` rearranges the built page's drawing (`../trading-post-rework/built.js`).
-
-**Redo**: `python3 clerk.py` (the art), `node shot.js [folder]` (the pictures, and a check for cut-off text at each screen size: none).
+The pictures are HTML with the game's own styles and art, not game captures. The files that drew them are in commit `700f28372`; the built page is drawn by
+`../trading-post-rework/built-shot.js`.

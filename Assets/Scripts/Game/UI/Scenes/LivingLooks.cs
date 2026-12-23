@@ -11,7 +11,8 @@ namespace Lemrov.Unity.UI
     /// ("&lt;skill&gt;_living_extra": Husbandry's swallow) play on top. SkillPanel.Living owns the host layer.
     /// Portrait has its own upright set ("&lt;skill&gt;_living_&lt;look&gt;_portrait", living_tall.py; no extras).
     /// The Daily tasks page plays its guild hall through it too (DailyPanel, living_daily.py), the Bank and the Shop their
-    /// rooms (RoomBackdrop, living_rooms.py) and the Trading Post its market (PageScene, living_market.py).
+    /// rooms (RoomBackdrop, living_rooms.py) and the Trading Post its market (PageScene, living_market.py) and its merchant
+    /// (TradingPostPanel.Booth, living_booth.py, "_slim" on 4:3 screens).
     /// </summary>
     public sealed class LivingLooks
     {

@@ -14,8 +14,11 @@ Entry format:
 
 ## 2026-12-23: Trading Post: the merchant stands where the other shops' keepers do (mockups/trading-post-clerk)
 - Decision: keep the page mostly as built, but move the clerk to the Shop's and the Reaper's shop's spot: top right behind a counter, over the
-  card. Mocked up; building it is not decided yet.
+  card; on phones, between the stall and the card. Built the same day ("Build it").
 - Why: "keep mostly how we have it but adjust the clerk to be in the same spot as the reaper shop and the basic shop as well".
+- Details (Claude's choice, in the mockup): the signs hang over the stall only, so on narrower screens just the picked one is named; the
+  stall on phones is about a third lower to make room for him, and short phones leave him out. Built: he moves without Living light too, as
+  part of the stall (Reduce motion holds him still).
 
 ## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
 - Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of

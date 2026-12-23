@@ -426,6 +426,7 @@ static partial class Tests
                 id = id.Substring(0, id.Length - "_living_day".Length);
                 if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places, Crafting's workshop and Smithing's forge, checked below
                 if (id == "citygate") continue; // the launch screen's gate, checked below
+                if (id == "trading_booth") continue; // the Trading Post's merchant, checked below
                 bool page = id == "daily" || id == "bank" || id == "shop"; // whole pages (living_daily.py, living_rooms.py): solid cards, no still scene, so no blurs
                 if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still, and no frosted cards, so no blurs
                 {
@@ -620,6 +621,23 @@ static partial class Tests
         Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
         Check(File.Exists(art + "BackdropFx/reaperhall_living.txt"), "the Reaper's Hall page has its hall (living_hall.py)");
         Check(File.Exists(art + "BackdropFx/trading_living_day.txt"), "the Trading Post page has its market (living_market.py)");
+        // The Trading Post's merchant at his counter (living_booth.py, TradingPostPanel.Booth.cs): each shape at every look, drawn at a third
+        // of the size trading.uss shows it, so his counter meets the card; and the counter's front (stall.py).
+        string stallUss = File.ReadAllText("Assets/Resources/UI/Styles/trading.uss");
+        foreach (var shape in new[] { new[] { "", "" }, new[] { "_slim", ".narrow" }, new[] { "_portrait", ".tall" } })
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            {
+                string spec = art + "BackdropFx/trading_booth_living_" + look + shape[0] + ".txt";
+                if (!File.Exists(spec)) { missing.Add(spec); continue; }
+                var size = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(spec), @"(?m)^scene (\d+) (\d+)");
+                Check(size.Success, spec + " says its scene's size");
+                if (!size.Success) continue;
+                var rule = System.Text.RegularExpressions.Regex.Match(stallUss, @"(?m)^\.trade-booth-scene" + shape[1].Replace(".", @"\.") + @" \{([^}]*)\}").Groups[1].Value;
+                Check(rule.Contains("width: " + 3 * int.Parse(size.Groups[1].Value) + "px"), "trading.uss shows " + Path.GetFileName(spec) + " as wide as it's drawn");
+                Check(shape[1] == ".narrow" || rule.Contains("height: " + 3 * int.Parse(size.Groups[2].Value) + "px"), "trading.uss shows " + Path.GetFileName(spec) + " as high as it's drawn");
+            }
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            if (!File.Exists(art + "Ui/stall_front_" + look + ".png")) missing.Add("Ui/stall_front_" + look + ".png");
         // The Bank's vault and the Shop's store (living_rooms.py), drawn at the sizes RoomBackdrop.cs places the pages by.
         string rooms = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/RoomBackdrop.cs");
         foreach (var page in new[] { "bank", "shop" })

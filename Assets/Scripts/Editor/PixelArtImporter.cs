@@ -17,7 +17,7 @@ namespace Lemrov.EditorTools
         /// <summary>The living light and combat style loops, which show at 20-45% strength: ASTC 4x4 takes a quarter of the
         /// memory (12 MB a sheet to 3) and its small colour shifts don't show there. Not the loops shown at full strength:
         /// the fight bars, the Daily tasks' hall, the Bank's vault and the Shop's store; nor at 60%: the Reaper's Hall and the
-        /// Trading Post. A new bright "living_" loop must be left out here too. The Background cosmetics' loops ("cosmetic_")
+        /// Trading Post (its merchant, "living_trading_booth_", shows at full strength). A new bright "living_" loop must be left out here too. The Background cosmetics' loops ("cosmetic_")
         /// are dark and always on screen (26 MB a sheet), so they are in.</summary>
         static bool DimmedLoop(string path)
         {

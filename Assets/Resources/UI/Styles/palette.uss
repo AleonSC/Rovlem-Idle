@@ -164,8 +164,8 @@
     /* The Bank's vault and the Shop's store (rooms.uss): the iron rack and its tabs; the shelves' wood, a dark board. */
     --vault-rack: rgba(17, 16, 21, 0.93); --vault-tab: #1c1a20; --vault-steel: #6a6e7e; --vault-steel-dark: #4c4e5c; --vault-steel-inner: #2c2e38;
     --store-wood: #9a6236; --store-wood-light: #d0905a; --store-wood-dark: #4a2a14; --store-shade: rgba(24, 14, 8, 0.88);
-    /* The Trading Post's stall (trading.uss): its back wall's shade, the lanterns' light and the picked item's. */
-    --stall-wall: #1e130c; --stall-lantern: rgba(255, 190, 86, 0.5); --stall-pick: rgba(255, 206, 108, 0.6);
+    /* The Trading Post's stall (trading.uss): its back wall's shade, the lanterns' light, the picked item's and, on the counter, its. */
+    --stall-wall: #1e130c; --stall-lantern: rgba(255, 190, 86, 0.5); --stall-pick: rgba(255, 206, 108, 0.6); --stall-stand: rgba(255, 206, 108, 0.28);
     /* The open books (book.uss: the wiki, the completion log, Statistics): page and ink, faint rules, a lighter patch, a sunk
        one (bars), a plain bar's fill, red headings and links, green for good, a hover card, a missing thing's faint shape and
        its stamp's paper; then a cloth colour per bookmark tab. */

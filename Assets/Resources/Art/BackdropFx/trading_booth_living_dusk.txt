@@ -1,0 +1,3 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/trading_booth_living_dusk.
+scene 122 118
+loop living_trading_booth_dusk 0 0 12 48 16

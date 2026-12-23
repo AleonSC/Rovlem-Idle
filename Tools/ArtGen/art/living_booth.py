@@ -1,40 +1,42 @@
-"""Mockup: the Trading Post's merchant at his own counter, drawn with the pantry's lit canvas (Tools/ArtGen/art/living_pantry_kit.py) as
-the Shop's keeper and the Reaper's are: an arch open on the bazaar, a shelf of far-off goods, a lantern, a parrot on his strongbox.
-Drawn at 3 px a pixel. Booth("wide") is 122x118, over the deal card; "slim" 100x118, the same on 4:3 screens, where the parrot
-stays home; "phone" 162x76, between the stall and the card. frame(look, i) is one of 48 frames of a 4 s loop; front(look) is the
-counter's front, behind the card. python3 clerk.py writes art/*.png."""
+"""The Trading Post's merchant at his counter (TradingPostPanel.Booth.cs, trading.uss; mockups/trading-post-clerk), drawn with the pantry's
+lit canvas (living_pantry_kit.py) as the Shop's keeper is: an arch open on the bazaar, shelves of far-off goods, a lantern, a parrot on
+his strongbox. The merchant is Nodes/npc_merchant's (turban, plume, beard, purple robe), big. Shown at 3 px a pixel, at full strength.
 
-import math
-import os
+A 4 s loop per look in three shapes: wide over the deal card ("trading_booth_living_<look>"), "_slim" the same on 4:3 screens, where the
+parrot stays home, and "_portrait" between the stall and the card on phones (its sides are cut off on all but the widest canvas).
+trading.uss sizes them (.trade-booth-scene, a core test compares) and stands the picked item in front of the arch. fronts() is the
+counter's planked front, behind the deal card (Art/Ui/stall_front_<look>, by stall.py): it hangs from its foot and is cut at the top.
+
+What moves: he breathes and blinks and his plume sways, the parrot nods, coins glint, the lantern sways and flickers, clouds and flags."""
+
 import random
-import sys
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
-from art import living_pantry_goods as g  # noqa: E402
-from art.living_pantry_kit import TAU, Light, Pad, c, finish, grain, light, mix, smooth  # noqa: E402
+from . import living_pantry_goods as g
+from .living_pantry_kit import TAU, Light, Pad, c, dsin, finish, grain, light, mix, smooth
 
-N = 48
+N, FPS = 48, 12
 OAK, OAK_DK, OAK_LT, GOLD = "#8a5a34", "#3e2614", "#b8804c", "#e0b040"
 # ambient, the daylight's colour, its strength, the lantern's strength
 LOOKS = {"night": ((.34, .34, .48), (.50, .64, 1.0), .50, 1.40), "dawn": ((.48, .42, .46), (1.0, .76, .60), .80, .95),
          "day": ((.62, .59, .54), (1.0, .95, .82), .88, .35), "dusk": ((.42, .34, .38), (1.0, .56, .32), .85, 1.25)}
+KINDS = {"wide": "", "slim": "_slim", "phone": "_portrait"}  # shape -> what its specs' names end in
 
 
 def sin(x):
-    return math.sin(TAU * x)
+    return float(dsin(TAU * x))
 
 
 class Lay:
+    """Where things stand, art px. lift: how far his shoulders are over the counter."""
     def __init__(self, kind):
         self.phone = kind == "phone"
         if self.phone:
-            self.w, self.h, self.counter, self.lift = 162, 76, 66, 23
-            self.arch, self.shelf, self.rows = (12, 17, 46, 58), (58, 166), (26, 48)
-            self.lamp, self.keeper, self.box = (52, 10), 94, 130
+            self.w, self.h, self.counter, self.lift = 180, 76, 66, 23
+            self.arch, self.shelf, self.rows = (21, 17, 55, 58), (67, 184), (26, 48)
+            self.lamp, self.keeper, self.box = (61, 10), 103, 139
         else:
             self.w, self.h, self.counter, self.lift = 122, 118, 106, 28
             self.arch, self.shelf, self.rows = (10, 56, 40, 98), (50, 126), (62, 86)
@@ -346,7 +348,7 @@ def parrot(o, x, b, t):
 # ------------------------------------------------------------------ the whole
 
 class Booth:
-    def __init__(self, kind="wide"):
+    def __init__(self, kind):
         self.L = L = Lay(kind)
         p = self.p = Pad(L.w, L.h)
         boards(p, L)
@@ -386,28 +388,34 @@ class Booth:
         for rad, k in ((1.5, .22), (6, .30)):
             b = np.asarray(src.filter(ImageFilter.GaussianBlur(rad))).astype(np.float64)
             rgb = rgb + b * k * (1 - p.em[..., None])
-        return finish(rgb + glow, L.w, L.h)
+        return finish(rgb + glow, L.w, L.h).convert("RGBA")
 
 
-def front(look, w=122, h=160):
-    """The counter's planked front, a skirting at its foot, darker under the counter's lip."""
-    p = Pad(w, h)
-    for i, x in enumerate(range(0, w, 11)):
-        p.wood(x, 0, x + 10, h - 1, c("#85552f") * (.88 + .07 * ((i * 5) % 4)), seed=71 + i, across=False, amt=.34, gl=.08)
-        p.rect(x, 0, x, h - 1, c("#85552f") * .42, nx=.4)
-        p.rect(x + 1, 0, x + 1, h - 1, c("#85552f") * 1.3, nx=-.5, gl=.1)
-    p.rect(0, h - 8, w - 1, h - 1, "#5c381e", gl=.1)
-    p.rect(0, h - 8, w - 1, h - 8, OAK_LT, ny=-.6)
-    p.occ[:12] *= np.linspace(.40, .95, 12)[:, None]
-    amb, col, win, k = LOOKS[look]
-    return finish(light(p, amb, [Light(w * .4, -20, 40, 190, 210, (1.0, .72, .42), k * .7), Light(w * .2, -10, 50, 180, 190, col, win * .5)])[0], w, h)
+def frames(kind, look):
+    b = Booth(kind)
+    return [b.frame(look, i) for i in range(N)]
 
 
-if __name__ == "__main__":
-    out = os.path.join(HERE, "art")
-    for kind in ("wide", "slim", "phone"):
-        b = Booth(kind)
+def specs(draw):
+    """Yields (spec name, its BackdropFx spec, frames). draw: jobs.ahead's."""
+    for kind, suffix in KINDS.items():
         for look in LOOKS:
-            b.frame(look, 6).save(os.path.join(out, "booth_%s_%s.png" % (kind, look)))
-    for look in LOOKS:
-        front(look).save(os.path.join(out, "front_%s.png" % look))
+            f = draw(frames, kind, look)
+            yield "trading_booth_living_" + look + suffix, {"scene_w": f[0].width, "scene_h": f[0].height, "loops": [
+                ("living_trading_booth_%s%s" % (look, suffix), 0, 0, FPS, f)]}, f
+
+
+def fronts(w=122, h=200):
+    """look -> the counter's front: planks, a skirting at the foot. trading.uss shades it under the counter's lip."""
+    out = {}
+    for look, (amb, col, win, k) in LOOKS.items():
+        p = Pad(w, h)
+        for i, x in enumerate(range(0, w, 11)):
+            p.wood(x, 0, x + 10, h - 1, c("#85552f") * (.88 + .07 * ((i * 5) % 4)), seed=71 + i, across=False, amt=.34, gl=.08)
+            p.rect(x, 0, x, h - 1, c("#85552f") * .42, nx=.4)
+            p.rect(x + 1, 0, x + 1, h - 1, c("#85552f") * 1.3, nx=-.5, gl=.1)
+        p.rect(0, h - 8, w - 1, h - 1, "#5c381e", gl=.1)
+        p.rect(0, h - 8, w - 1, h - 8, OAK_LT, ny=-.6)
+        lamps = [Light(w * .4, h - 180, 40, 190, 210, (1.0, .72, .42), k * .7), Light(w * .2, h - 170, 50, 180, 190, col, win * .5)]
+        out[look] = finish(light(p, amb, lamps)[0], w, h).convert("RGBA")
+    return out

@@ -590,9 +590,11 @@ belongs to the skill whose lowest-level node makes it):
 Every stall is a hanging sign, tagged +25% or +50% once it pays you more; the one you pick is a market stall with an awning in the skill's
 colour. What's for sale stands in crates with a paper price tag, fuller or emptier as the stock runs down. Your own items stand on the
 shelf under them, each with how many you have and a hanging tag with its name and what the stall pays for all of it. Your rank in the
-skill and what it earns you are on the counter. Pick anything to see its card at the right (under the stall on upright phones): five
-amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
-**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first.
+skill and what it earns you are on the counter. Beside the stall, top right, the merchant stands behind a counter of his own (a parrot on his
+strongbox, an arch looking out on the bazaar at the hour it is). Pick anything and it lies on the counter beside him, with its card as the
+counter's front: five amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
+**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first. On upright phones
+the merchant and the card are under the stall; a phone too short for that (or Large text on many) leaves him out.
 
 With Settings → Graphics → Living light on, the market shows behind the page and follows the time of day: two
 striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.

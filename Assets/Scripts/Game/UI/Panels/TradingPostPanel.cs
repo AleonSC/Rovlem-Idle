@@ -10,15 +10,16 @@ namespace Lemrov.Unity.UI
     /// The Trading Post (TradingPost.cs), opened by exploring its site on the Cartography map: a market stall per skill
     /// (mockups/trading-post-rework, option A). This file: the head, the hanging signs that pick a stall, and which good is
     /// picked. TradingPostPanel.Stall.cs: the stall, with what's for sale in crates and your items on the shelf under them.
-    /// TradingPostPanel.Deal.cs: the picked good's card, to buy or sell it.
+    /// TradingPostPanel.Booth.cs: the merchant at his counter beside it. TradingPostPanel.Deal.cs: the picked good's card, to
+    /// buy or sell it.
     /// </summary>
     public sealed partial class TradingPostPanel : Panel
     {
         sealed class Sign { public string SkillId; public VisualElement Root; public Label Tag; }
 
-        /// <summary>Narrower than this (4:3 screens) the deal card is slimmer and the merchant leaves; under the second, the signs drop
-        /// their names.</summary>
-        const float SlimWidth = 1050f, NamesWidth = 1112f;
+        /// <summary>Narrower than this (4:3 screens) the booth and the deal card are slimmer; under the second, only the picked sign
+        /// is named.</summary>
+        const float SlimWidth = 1050f, NamesWidth = 1292f;
 
         readonly Game game;
         readonly Toasts toasts;
@@ -27,7 +28,8 @@ namespace Lemrov.Unity.UI
         readonly PageScene scene;
         readonly List<Sign> signs = new List<Sign>();
         Carousel signScroll;
-        bool portrait, slim;
+        /// <summary>fitted: the page has been laid out. manned: upright, and high enough for the merchant.</summary>
+        bool portrait, slim, fitted, manned;
 
         /// <summary>The stall on show; the picked good, and whether it's one of yours (to sell) or one for sale.</summary>
         string stallId, pick;
@@ -67,20 +69,23 @@ namespace Lemrov.Unity.UI
             Root.Add(closed);
 
             body = Ui.Div("trade-body");
-            var row = Ui.Div("trade-row");
-            row.Add(BuildStall());
-            row.Add(BuildDeal());
-            body.Add(row);
-            body.Add(BuildSigns()); // after the stall, so their tags hang over its awning (USS puts them on top)
-            body.RegisterCallback<GeometryChangedEvent>(e => FitWidth(e.newRect.width));
+            var main = Ui.Div("trade-main");
+            main.Add(BuildStall());
+            main.Add(BuildSigns()); // after the stall, so their tags hang over its awning (USS puts them on top)
+            body.Add(main);
+            body.Add(BuildBooth(BuildDeal()));
+            body.RegisterCallback<GeometryChangedEvent>(e => Fit(e.newRect.width, e.newRect.height));
             Root.Add(body);
         }
 
-        void FitWidth(float width)
+        void Fit(float width, float height)
         {
             if (!(width > 0)) return;
+            fitted = true;
             slim = !portrait && width < SlimWidth;
+            manned = portrait && height >= MannedHeight;
             body.EnableInClassList("slim", slim);
+            body.EnableInClassList("manned", manned);
             body.EnableInClassList("bare-signs", !portrait && width < NamesWidth);
         }
 
@@ -117,13 +122,14 @@ namespace Lemrov.Unity.UI
                 LightLanterns();
             }
             RefreshStall();
+            RefreshBooth();
             RefreshDeal();
         }
 
         // ---------------- The signs ----------------
 
         /// <summary>A sign per stall, hung from a beam: the skill, and in a gold tag what the stall pays you over the shop. In portrait
-        /// they scroll sideways and only the picked one is named.</summary>
+        /// they scroll sideways and only the picked one is named, as on narrower screens (<see cref="NamesWidth"/>).</summary>
         VisualElement BuildSigns()
         {
             var box = Ui.Div("trade-signs");
@@ -152,7 +158,7 @@ namespace Lemrov.Unity.UI
                     UiSound.OnPress(UiSounds.Tab);
                     PickStall(id);
                 });
-                // In portrait the picked sign grows (its name shows): once it's laid out, bring it into view.
+                // Where only the picked sign is named it grows (its name shows): once it's laid out, bring it into view.
                 sign.Root.RegisterCallback<GeometryChangedEvent>(e => { if (stallId == id) signScroll.ScrollIntoView(sign.Root); });
                 signs.Add(sign);
                 signScroll.Add(sign.Root);
