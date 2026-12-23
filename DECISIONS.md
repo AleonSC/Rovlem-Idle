@@ -45,6 +45,18 @@ Entry format:
 - Why: the owner wanted "to tie arcana into sorcery and inscription", asked "could arcana be used to enchant objects?", then picked this option ("Mock up slot enchants"). Reasoning not given.
 - Rejected: enchanted versions of items (jewellery only), enchanting each item type.
 
+## 2026-12-23: Welcome back report, new layout (mockups/welcome-back)
+- Decision: "Build it in the game", after commenting on a mockup of the report:
+  - The name is plain text, not on a wooden plank, and the line under it ("Your adventure continues") is gone.
+  - Proficiency sits beside the level-up and fills the rest of its row; the small skill cards go in the row under it.
+  - The "Your action" section is gone; whether the action still runs, or why it stopped, is a tag beside the time away.
+  - Achievements are behind a trophy button at the top left with a red number; clicking swaps the window to their list and back. "Hide it
+    when empty".
+- Why: "i dont like the wooden plate. just do normal text. this is player facing."; "Your action" was "redundant" with the proficiency card.
+- Details (Claude's choice): news the report used to leave out (overtime, temp workers, blessings, abilities, rotation slots, quest steps, Soul
+  Ward) is small tags under the loot; the red number stays after you look (both told to the owner before building); the shack found while away
+  gets a card like a hidden place; foremen are cards above the loot; "2% to 11" sits beside LEVEL UP, not the name, so long names fit.
+
 ## 2026-12-23: The Star Philter may go over the side-income limit
 - Decision: "Leave Star as it is". While one is open, another skill's rare drops can pass 75% of their home skill's rate: bird nests (up to 84% from
   Woodcutting, 78% from Thieving) and the Wizard Tower heist's diamonds (77%).

@@ -694,4 +694,124 @@ static partial class Tests
         var r2 = OfflineProgress.Apply(g2, 3600);
         Check(!r2.ReaperAwaits && r2.ReaperMarks == 1, "the Mark is in the report");
     }
+
+    /// <summary>The report's small news: the one line of a kind (fails if there are more), or null.</summary>
+    static OfflineNote NoteOf(OfflineReport r, OfflineNoteKind kind)
+    {
+        var all = r.Notes.FindAll(n => n.Kind == kind);
+        Check(all.Count <= 1, "one line about " + kind + ": " + all.Count);
+        return all.Count == 0 ? null : all[0];
+    }
+
+    static void OfflineNotes()
+    {
+        // Overtime runs out (it only counts with a worker hired); the skill goes on.
+        string why;
+        var g = NewGame();
+        g.State.Ranks["woodcutting"] = 2;
+        g.State.Upgrades["woodcutting_worker2"] = 1;
+        Check(g.Boosts("woodcutting").Hired == 1, "a worker is hired");
+        g.State.Overtime["woodcutting"] = 200;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        var r = OfflineProgress.Apply(g, 3600);
+        var n = NoteOf(r, OfflineNoteKind.Overtime);
+        Check(n != null && n.Id == "woodcutting" && n.Text == "Woodcutting overtime is over", "overtime over: " + (n == null ? "none" : n.Text));
+        Check(r.StopReason == null && r.Notes.Count == 1, "nothing else to say");
+        Check(OfflineProgress.Apply(g, 3600).Notes.Count == 0, "and only once");
+
+        // A temp worker's time runs out.
+        g = NewGame();
+        g.State.TempWorkers["woodcutting"] = 300;
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        r = OfflineProgress.Apply(g, 3600);
+        n = NoteOf(r, OfflineNoteKind.TempWorker);
+        Check(n != null && n.Id == "woodcutting" && n.Text == "Woodcutting temp worker's time is up", "temp worker gone: " + (n == null ? "none" : n.Text));
+        Check(r.Notes.Count == 1, "nothing else to say");
+
+        // Blessings: the tier you left it at against the tier now.
+        var god = content.GodList[0];
+        g = NewGame();
+        g.State.Favor[god.Id] = Devotion.TierFavor[1] + 1; // Tier II, fades within the hour
+        r = OfflineProgress.Apply(g, 3600);
+        n = NoteOf(r, OfflineNoteKind.Blessing);
+        Check(n != null && n.Id == god.Id && n.Text == god.Name + "'s blessing fell to Tier I", "blessing fell: " + (n == null ? "none" : n.Text));
+        Check(r.HasAnything, "that alone is worth a report");
+        g.State.Favor[god.Id] = Devotion.TierFavor[0] + 1;
+        n = NoteOf(OfflineProgress.Apply(g, 3600), OfflineNoteKind.Blessing);
+        Check(n != null && n.Text == god.Name + "'s blessing faded away", "blessing gone: " + (n == null ? "none" : n.Text));
+        g.State.Favor[god.Id] = Devotion.TierFavor[1] - 1;
+        Check(NoteOf(OfflineProgress.Apply(g, 3600), OfflineNoteKind.Blessing) == null, "same tier: no line");
+
+        // A quest step.
+        g = QuestReady();
+        g.StartQuest(Lantern);
+        g.QuestTalk(Lantern);
+        g.StartQuestNode(Lantern);
+        n = NoteOf(OfflineProgress.Apply(g, 12 * 3600), OfflineNoteKind.Quest);
+        Check(n != null && n.Id == Lantern && n.Text == "Quest step done: " + content.Quest(Lantern).Name, "quest step: " + (n == null ? "none" : n.Text));
+    }
+
+    static void OfflineSoulWard()
+    {
+        var g = DeathGame();
+        OpenHall(g);
+        g.State.Hall.Souls = 5000;
+        Check(g.BuyFromHall(ReaperHall.Ward) == null, "buy the ward");
+        string why;
+        g.StartCombat("dragon", out why);
+        var r = OfflineProgress.Apply(g, 3600);
+        Check(!g.State.Hall.Ward && !Reaper.Marked(g.State), "the ward was used, no Mark");
+        Check(!r.ReaperAwaits && r.ReaperMarks == 0, "so the report doesn't say he marked you");
+        var n = NoteOf(r, OfflineNoteKind.SoulWard);
+        Check(n != null && n.Text == "Your Soul Ward turned the Reaper away", "it says the ward held");
+    }
+
+    static void OfflineAbilities()
+    {
+        // Just under the first ability: an hour's fight unlocks it, and opens the first slot if that is on the way.
+        var style = SkillIds.Melee;
+        var first = content.AbilitiesFor(style)[0];
+        foreach (var a in content.AbilitiesFor(style)) if (a.Proficiency > 1 && (first.Proficiency <= 1 || a.Proficiency < first.Proficiency)) first = a;
+        var g = NewGame();
+        foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints }) g.DevSetLevel(sk, 99);
+        g.State.StyleProficiency[style] = XpTable.XpForLevel(first.Proficiency) - 1;
+        int before = Abilities.Level(g.State, style), slots = Abilities.Slots(g.State, style);
+        Check(before == first.Proficiency - 1, "one level short: " + before);
+        string why;
+        Check(g.StartCombat("chicken", out why), "fight: " + why);
+        var r = OfflineProgress.Apply(g, 1800);
+        int after = Abilities.Level(g.State, style);
+        var got = r.Notes.FindAll(x => x.Kind == OfflineNoteKind.Ability);
+        Check(got.Count > 0 && got.Exists(x => x.Id == first.Id && x.Text == "New ability: " + first.Name), "the new ability is in the report");
+        foreach (var a in content.AbilitiesFor(style))
+            Check(got.Exists(x => x.Id == a.Id) == (a.Proficiency > before && a.Proficiency <= after), a.Name + " listed only if it was unlocked now");
+        int opened = Abilities.Slots(g.State, style) - slots;
+        var slot = NoteOf(r, OfflineNoteKind.RotationSlot);
+        Check((slot != null) == (opened > 0), "a slot line only when one opened: " + opened);
+
+        // Across a slot's level.
+        g.StopAction();
+        int next = Abilities.SlotLevels[2];
+        g.State.StyleProficiency[style] = XpTable.XpForLevel(next) - 1;
+        g.StartCombat("chicken", out why);
+        slot = NoteOf(OfflineProgress.Apply(g, 120), OfflineNoteKind.RotationSlot);
+        Check(slot != null && slot.Id == style && slot.Text == content.Skill(style).Name + ": a new rotation slot", "slot line: " + (slot == null ? "none" : slot.Text));
+    }
+
+    static void OfflineShack()
+    {
+        var g = NewGame();
+        var s = g.State;
+        var shack = content.Poi(Shack.PoiId);
+        s.PoisExplored.Remove(Shack.PoiId); // NewGame claims the shack
+        s.ShackRepairs = 0;
+        s.MapCharted.Add(shack.Tile);
+        s.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(shack.Level);
+        Check(g.SetSurveyTarget("survey_grassland", shack.Tile), "explore it");
+        string why;
+        Check(g.StartSkill(Cartography.SkillId, "survey_grassland", out why), "start: " + why);
+        var r = OfflineProgress.Apply(g, 12 * 3600);
+        Check(Shack.Learned(s) && r.ShackFound, "the shack found while away is in the report");
+        Check(!OfflineProgress.Apply(g, 3600).ShackFound, "once");
+    }
 }

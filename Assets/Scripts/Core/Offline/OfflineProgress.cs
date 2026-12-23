@@ -46,10 +46,28 @@ namespace Lemrov
         public bool ReaperAwaits;
         /// <summary>Deaths with no gear on: each left the Reaper's Mark.</summary>
         public int ReaperMarks;
+        /// <summary>You explored the Abandoned Shack: Construction is learned (<see cref="Shack"/>).</summary>
+        public bool ShackFound;
+        /// <summary>Smaller news, a line each (overtime over, a blessing's tier, new abilities, quest steps, a Soul Ward used).</summary>
+        public readonly List<OfflineNote> Notes = new List<OfflineNote>();
         /// <summary>Every node (and combat style) that gained proficiency while away, most gained first.</summary>
         public readonly List<ProficiencyGain> Proficiency = new List<ProficiencyGain>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || NodesFound.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || OmensTrue.Count > 0 || OmensCharged.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || NodesFound.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || OmensTrue.Count > 0 || OmensCharged.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0 || ShackFound || Notes.Count > 0; } }
+
+        internal void Note(OfflineNoteKind kind, string id, string text) { Notes.Add(new OfflineNote { Kind = kind, Id = id, Text = text }); }
+    }
+
+    /// <summary>What an <see cref="OfflineNote"/> is about (picks its icon).</summary>
+    public enum OfflineNoteKind { Overtime, TempWorker, Blessing, Ability, RotationSlot, Quest, SoulWard }
+
+    /// <summary>One line of small news from the time away.</summary>
+    public sealed class OfflineNote
+    {
+        public OfflineNoteKind Kind;
+        /// <summary>The skill, god, ability or quest it is about (null: a Soul Ward).</summary>
+        public string Id;
+        public string Text;
     }
 
     /// <summary>Proficiency gained on one node (or one combat style, when <see cref="NodeId"/> is null) while away.</summary>
@@ -142,6 +160,8 @@ namespace Lemrov
                 levelBefore[s.Id] = st.Level;
             }
             var profBefore = ProficiencySnapshot(game.State);
+            var tierBefore = new Dictionary<string, int>();
+            foreach (var g in game.Content.GodList) tierBefore[g.Id] = Devotion.Tier(game.State, g.Id);
 
             Action<string> onKill = id => report.Kills++;
             Action<ActionCompletedInfo> onForeman = info =>
@@ -158,7 +178,11 @@ namespace Lemrov
             game.PetFound += onPet;
             Action<AchievementDef> onAch = a => report.Achievements.Add(a);
             game.AchievementUnlocked += onAch;
-            Action<ActionCompletedInfo> onDone = info => { if (info.FoundNode != null) report.NodesFound.Add(info.FoundNode); };
+            Action<ActionCompletedInfo> onDone = info =>
+            {
+                if (info.FoundNode != null) report.NodesFound.Add(info.FoundNode);
+                if (info.PoiExplored && info.Poi != null && info.Poi.Id == Shack.PoiId) report.ShackFound = true;
+            };
             game.ActionCompleted += onDone;
             Action<NodeDef, string> onOmen = (n, did) => report.OmensTrue.Add(new KeyValuePair<NodeDef, string>(n, did));
             game.OmenCameTrue += onOmen;
@@ -172,8 +196,21 @@ namespace Lemrov
             game.DungeonCleared += onRun;
             Action<long> onDailyRolled = paid => report.DailyCoins += paid;
             game.DailyRolled += onDailyRolled;
-            Action<ReaperVisit> onReaper = v => { if (v == ReaperVisit.Awaits) report.ReaperAwaits = true; else report.ReaperMarks++; };
+            Action<ReaperVisit> onReaper = v =>
+            {
+                if (v == ReaperVisit.Awaits) report.ReaperAwaits = true;
+                else if (v == ReaperVisit.Mark) report.ReaperMarks++;
+                else report.Note(OfflineNoteKind.SoulWard, null, "Your Soul Ward turned the Reaper away");
+            };
             game.ReaperCame += onReaper;
+            Action<string> onOvertime = id => report.Note(OfflineNoteKind.Overtime, id, game.Content.Skill(id).Name + " overtime is over");
+            game.OvertimeEnded += onOvertime;
+            Action<string> onTemp = id => report.Note(OfflineNoteKind.TempWorker, id, game.Content.Skill(id).Name + " temp worker's time is up");
+            game.TempWorkerEnded += onTemp;
+            // The last step is the quest itself: one line, not two.
+            Action<QuestDef, QuestStep> onQuestStep = (q, step) => report.Note(OfflineNoteKind.Quest, q.Id,
+                (Quests.IsDone(game.State, q.Id) ? "Quest complete: " : "Quest step done: ") + q.Name);
+            game.QuestStepDone += onQuestStep;
             // The first stop only, so the reason matches StoppedAfterSeconds (a queue can stop again later).
             Action<string> onStop = reason => { if (reason != null && report.StopReason == null) report.StopReason = reason; };
             game.MonsterKilled += onKill;
@@ -220,6 +257,9 @@ namespace Lemrov
                 game.DungeonCleared -= onRun;
                 game.DailyRolled -= onDailyRolled;
                 game.ReaperCame -= onReaper;
+                game.OvertimeEnded -= onOvertime;
+                game.TempWorkerEnded -= onTemp;
+                game.QuestStepDone -= onQuestStep;
                 game.ActionChanged -= onStop;
             }
 
@@ -242,8 +282,32 @@ namespace Lemrov
                 if (st.Level > levelBefore[s.Id]) report.Levels[s.Id] = new[] { levelBefore[s.Id], st.Level };
             }
             DiffProficiency(report, profBefore, ProficiencySnapshot(game.State));
+            NoteAbilities(report, game.Content);
+            foreach (var g in game.Content.GodList) NoteBlessing(report, g, tierBefore[g.Id], Devotion.Tier(game.State, g.Id));
             game.SyncState();
             return report;
+        }
+
+        /// <summary>A line for each ability a combat style's proficiency unlocked, and one if it opened rotation slots.</summary>
+        static void NoteAbilities(OfflineReport report, GameContent c)
+        {
+            foreach (var p in report.Proficiency)
+            {
+                if (p.NodeId != null) continue;
+                foreach (var a in c.AbilitiesFor(p.SkillId))
+                    if (a.Proficiency > p.LevelBefore && a.Proficiency <= p.LevelAfter)
+                        report.Note(OfflineNoteKind.Ability, a.Id, "New ability: " + a.Name);
+                int slots = Abilities.Slots(p.LevelAfter) - Abilities.Slots(p.LevelBefore);
+                if (slots > 0) report.Note(OfflineNoteKind.RotationSlot, p.SkillId, c.Skill(p.SkillId).Name + ": " + (slots == 1 ? "a new rotation slot" : slots + " new rotation slots"));
+            }
+        }
+
+        /// <summary>A line if a god's blessing ended up at another tier than you left it at (what it did between doesn't matter).</summary>
+        static void NoteBlessing(OfflineReport report, GodDef g, int before, int after)
+        {
+            if (after == before) return;
+            string how = after == 0 ? " faded away" : (after > before ? " rose to Tier " : " fell to Tier ") + new string('I', after);
+            report.Note(OfflineNoteKind.Blessing, g.Id, g.Name + "'s blessing" + how);
         }
 
         /// <summary>Proficiency xp keyed "skill|node" (nodes) or "skill|" (combat styles).</summary>

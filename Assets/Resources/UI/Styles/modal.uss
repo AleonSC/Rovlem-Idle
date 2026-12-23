@@ -31,41 +31,60 @@
     background-image: resource("Art/Ui/shadow_soft");
     -unity-slice-left: 32; -unity-slice-right: 32; -unity-slice-top: 32; -unity-slice-bottom: 32;
 }
-/* Banner card (Banner kit): kicker, name plank, subtitle, time tag and a ◆ rule; Collect is a ribbon. */
+/* Banner card (Banner kit): kicker, the name in plain text (player-facing), tags (time away, still running or why it
+   stopped) and a ◆ rule; Collect is a ribbon. The trophy button (achievements earned) sits at the top left. */
 .card.away { flex-shrink: 1; min-height: 0; padding: 0; overflow: hidden; border-radius: 0; background-color: var(--panel); border-color: var(--gold); }
 /* The equipment slots' gradient (cosmetics.uss .loadout-slot): the report a step darker than the boxes on it. The image
    covers the background colour, so a coloured box changes the tint. */
-.card.away, .away-alert, .away-stat, .away-highlight, .away-prof-chip, .away-card, .away-tile {
+.card.away, .away-alert, .away-stat, .away-highlight, .away-foreman, .away-tile, .away-achievement {
     background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--panel-3);
 }
 .card.away { -unity-background-image-tint-color: var(--panel-2); }
 .away-header { flex-shrink: 0; align-items: center; padding: 22px 24px 0 24px; }
 .away-doors .away-header { padding-top: 72px; }
-.away-plank { margin-top: 8px; }
+.away-player {
+    align-self: stretch; margin: 8px 0 0 0; padding: 0; font-size: 26px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright);
+    -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
 .away-subtitle { font-size: 13px; color: var(--text-dim); -unity-text-align: middle-center; margin-top: 10px; white-space: normal; }
-.away-pill { margin-top: 10px; background-color: var(--panel-2); border-color: var(--gold-dark); }
+.away-tags { flex-direction: row; justify-content: center; align-self: stretch; margin-top: 10px; }
+.away-pill { margin: 0 4px; background-color: var(--panel-2); border-color: var(--gold-dark); }
+.away-status { flex-shrink: 1; border-color: var(--good); }
+.away-status .away-status-text { color: var(--good); flex-shrink: 1; white-space: normal; }
+.banner-gem.away-status-gem { width: 7px; height: 7px; margin: 0 8px 0 0; background-color: var(--good); }
+.away-status.stopped { border-color: var(--danger); }
+.away-status.stopped .away-status-text { color: var(--danger-light); }
+.away-status.stopped .away-status-gem { background-color: var(--danger); }
+.card.away .btn.away-trophy {
+    position: absolute; left: 20px; top: 20px; width: 44px; height: 44px; margin: 0; padding: 0; border-radius: 0;
+    background-color: var(--panel-2); border-color: var(--gold-dark);
+}
+.card.away .btn.away-trophy:hover, .card.away .btn.away-trophy.selected { border-color: var(--gold); background-color: var(--panel-3); }
+.card.away .btn.away-trophy .btn-icon-img { width: 32px; height: 32px; -unity-background-image-tint-color: rgb(255, 255, 255); }
 .away-rule { align-self: stretch; margin: 16px -6px 0 -6px; }
 .away-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
 .away-empty .away-scroll { display: none; }
-.away-body { padding: 16px 24px 2px 24px; }
+.away-body { padding: 16px 24px 20px 24px; }
 .away-footer { flex-shrink: 0; align-items: center; margin: 0 5px 5px 5px; padding: 14px 24px 16px 24px; border-top-width: 1px; border-color: var(--border); }
 .away-ribbon { width: 260px; }
 
 .away-sec { margin-bottom: 14px; }
 /* The reveal (AwayReport.Play): while ".away-play", sections fade in with their first beat and each beat (a stat,
-   highlight, xp row, foreman, loot tile) slides in when its turn comes; xp bars fill; rare loot and level-ups flash. */
+   card, foreman, loot tile, the trophy) comes in when its turn comes; bars fill; rare loot and level-ups flash. */
 .away-play .away-sec { opacity: 0; translate: 0 8px; transition-property: opacity, translate; transition-duration: 0.25s; }
 .away-play .away-sec.shown { opacity: 1; translate: 0 0; }
 .away-play .away-beat { opacity: 0; translate: -14px 0; transition-property: opacity, translate, scale; transition-duration: 0.22s; transition-timing-function: ease-out; }
 .away-play .away-beat.beat-in { opacity: 1; translate: 0 0; }
 .away-play .away-stat.away-beat { translate: 0 0; scale: 0.8 0.8; transition-timing-function: ease-out-back; }
 .away-play .away-stat.away-beat.beat-in { scale: 1 1; }
+.away-play .away-trophy.away-beat { translate: 0 0; scale: 0.5 0.5; transition-timing-function: ease-out-back; }
+.away-play .away-trophy.away-beat.beat-in { scale: 1 1; }
 .away-play .away-beat.beat-flash { scale: 1.06 1.06; }
 .away-play .away-bar-fill { transition-property: width; transition-duration: 0.6s; transition-timing-function: ease-out; }
 /* The entrance. In the modal (OfflineModal) the scrim fades in and the card rises and settles ("away-layer-in" a
    frame after it shows). Then AwayReport.Intro brings the header in piece by piece (".intro-in" on each): the
-   kicker's lines draw out from its caps, the name plank unrolls, the subtitle rises, the time tag pops and the ◆ rule
+   kicker's lines draw out from its caps, the name slides down, the tags pop and the ◆ rule
    draws out from its diamond. Once the reveal is over the Collect ribbon pops up, its rolls slide out to the ends, and it flashes.
    On Collect the modal plays it backwards, quicker (".away-layer-out"); the doors lift the card as they part. */
 .away-layer { opacity: 0; transition-property: opacity; transition-duration: 0.22s; transition-timing-function: ease-out; }
@@ -81,12 +100,12 @@
 .away-intro .away-kicker .kicker-line.right { scale: 0 1; transform-origin: left; }
 .away-intro .away-kicker.intro-in .kicker-text { opacity: 1; translate: 0 0; }
 .away-intro .away-kicker.intro-in .kicker-line { scale: 1 1; }
-.away-intro .away-plank { opacity: 0; translate: 0 -6px; transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out; }
-.away-intro .away-plank.intro-in { opacity: 1; translate: 0 0; }
+.away-intro .away-player { opacity: 0; translate: 0 -6px; transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out; }
+.away-intro .away-player.intro-in { opacity: 1; translate: 0 0; }
 .away-intro .away-subtitle { opacity: 0; translate: 0 8px; transition-property: opacity, translate; transition-duration: 0.3s; transition-timing-function: ease-out; }
 .away-intro .away-subtitle.intro-in { opacity: 1; translate: 0 0; }
-.away-intro .away-pill { opacity: 0; scale: 0.5 0.5; transition-property: opacity, scale; transition-duration: 0.15s, 0.32s; transition-timing-function: ease-out, ease-out-back; }
-.away-intro .away-pill.intro-in { opacity: 1; scale: 1 1; }
+.away-intro .away-tags { opacity: 0; scale: 0.5 0.5; transition-property: opacity, scale; transition-duration: 0.15s, 0.32s; transition-timing-function: ease-out, ease-out-back; }
+.away-intro .away-tags.intro-in { opacity: 1; scale: 1 1; }
 .away-intro .away-rule .banner-rule-line { scale: 0 1; transition-property: scale; transition-duration: 0.45s; transition-timing-function: ease-out; transition-delay: 0.1s; }
 .away-intro .away-rule .banner-rule-line.left { transform-origin: right; }
 .away-intro .away-rule .banner-rule-line.right { transform-origin: left; }
@@ -111,6 +130,12 @@
 }
 .away-icon { width: 32px; height: 32px; }
 .away-icon-small { width: 20px; height: 20px; flex-shrink: 0; }
+.away-fill-gap { flex-grow: 1; min-width: 6px; }
+/* Rows of cards: the cells of a row share its width, 10 px apart, in line with the totals. */
+.away-cards { flex-direction: row; margin: 0 -5px 10px -5px; }
+.away-cell { flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 5px; }
+.away-cell.away-span-2 { flex-grow: 2; flex-basis: 54px; } /* two columns and the gap between: 10 + twice a card's 22 px of padding and edge */
+.away-gap { visibility: hidden; }
 .away-name { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
 .away-dim { font-size: 12px; color: var(--text-dim); white-space: normal; }
 
@@ -130,56 +155,47 @@
 .away-stat.tone-danger .away-stat-value { color: var(--danger-light); }
 .away-stat.tone-pet .away-stat-value { color: var(--pet); }
 
-.away-highlights { flex-direction: row; flex-wrap: wrap; margin: 0 -5px 6px -5px; }
-.away-highlight {
-    flex-grow: 1; flex-basis: 30%; min-width: 200px; flex-direction: row; align-items: center; margin: 0 5px 8px 5px; padding: 8px 10px;
-    border-width: 1px; border-radius: 0;
-}
-.away-highlight .away-grow { margin-right: 0; }
+/* What you gained: a card per level-up, find and proficiency; under them smaller ones for skills that only got xp. */
+.away-gains { margin-bottom: 4px; }
+.away-highlight { flex-direction: row; align-items: center; padding: 7px 10px; border-width: 1px; border-radius: 0; }
+.away-highlight .away-grow { margin: 0 0 0 10px; }
+.away-highlight-col { min-height: 38px; justify-content: space-between; }
+.away-highlight-line { flex-shrink: 0; }
+.away-highlight.tone-steel .away-highlight-line { flex-grow: 1; } /* no caps over it: the name sits in the middle */
 .away-highlight-kind { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; }
-.away-highlight-text { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.away-highlight-text { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; flex-shrink: 1; }
+.away-next { font-size: 11px; color: var(--text-dim); flex-shrink: 0; }
+.away-highlight-col > .away-next { white-space: normal; }
 .away-highlight.tone-gold { background-color: var(--panel-3); border-color: var(--gold-dark); }
 .away-highlight.tone-gold .away-highlight-kind { color: var(--gold-bright); }
 .away-highlight.tone-pet { background-color: var(--pet-bg); border-color: var(--pet); -unity-background-image-tint-color: var(--pet-bg); }
 .away-highlight.tone-pet .away-highlight-kind { color: var(--pet); }
-.away-highlight.tone-good { background-color: var(--good-wash); border-color: var(--good); -unity-background-image-tint-color: var(--good-wash); }
-.away-highlight.tone-good .away-highlight-kind { color: var(--good); }
 .away-highlight.tone-omen { background-color: var(--omen-bg); border-color: var(--omen); -unity-background-image-tint-color: var(--omen-bg); }
 .away-highlight.tone-omen .away-highlight-kind { color: var(--omen-light); }
 .away-highlight.tone-omen.omen-ready { background-color: var(--panel-2); border-color: var(--border-light); -unity-background-image-tint-color: var(--panel-2); }
-
-/* Proficiency strip (AwayReport.ProficiencyStrip): a steel-blue chip per node that gained proficiency. */
-.away-prof { flex-direction: row; flex-wrap: wrap; margin: 0 -5px 6px -5px; }
-.away-prof-chip {
-    flex-grow: 1; flex-basis: 30%; min-width: 200px; flex-direction: row; align-items: center; margin: 0 5px 8px 5px; padding: 6px 8px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--steel); border-radius: 0;
-}
-.away-prof-chip .away-grow { margin: 0 0 0 8px; }
-.away-prof-well { width: 30px; height: 30px; border-color: var(--steel); }
-.away-prof-name { font-size: 12px; -unity-font-style: bold; color: var(--text); }
-.away-prof-icon { width: 12px; height: 12px; margin-right: 4px; }
-.away-prof-lv { font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
+.away-highlight.tone-steel { background-color: var(--panel-3); border-color: var(--steel); }
+.away-highlight.tone-steel .away-well { border-color: var(--steel); }
+.away-highlight.tone-steel .away-bar-fill { background-color: var(--steel); }
+.away-prof-icon { width: 14px; height: 14px; margin-right: 4px; flex-shrink: 0; }
+.away-prof-lv { font-size: 13px; -unity-font-style: bold; color: var(--text-dim); flex-shrink: 0; }
 .away-prof-lv.up { color: var(--steel-light); }
-.away-prof-bar { height: 4px; margin-top: 5px; overflow: hidden; background-color: var(--bg-deep); }
-.away-prof-fill { background-color: var(--steel); }
-.away-cols { flex-direction: row; margin: 0 -10px 14px -10px; }
-.away-col { flex-grow: 1; flex-basis: 0; min-width: 0; margin: 0 10px; }
-.away-block { margin-bottom: 14px; }
-.away-card { padding: 10px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0; }
-.away-stopped { font-size: 12px; color: var(--danger-light); white-space: normal; margin-top: 2px; }
-.away-status { flex-direction: row; align-items: center; flex-shrink: 0; }
-.away-status-dot { width: 7px; height: 7px; rotate: 45deg; background-color: var(--good); }
-.away-status-text { font-size: 12px; -unity-font-style: bold; color: var(--good); margin-left: 6px; }
-.away-xp { margin-top: 10px; }
-.away-xp-skill { font-size: 13px; -unity-font-style: bold; color: var(--text); margin: 0 8px 0 6px; }
-/* Level tags in the gold-tag look: dim when unchanged, bright gold on a level-up. */
-.away-lv { font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; padding: 1px 8px; border-width: 1px; border-radius: 0; border-color: var(--border-light); color: var(--text-dim); background-color: var(--panel); }
-.away-lv.up { border-color: var(--gold); color: var(--gold-bright); }
-.away-xp-amount { font-size: 12px; color: var(--good); margin-left: 8px; }
-.away-xp .away-grow { margin: 0; }
-.away-bar { height: 8px; margin-top: 6px; border-radius: 0; overflow: hidden; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); }
+.away-bar { height: 6px; flex-shrink: 0; overflow: hidden; background-color: var(--bg-deep); }
 .away-bar-fill { height: 100%; }
-.away-foreman { margin: 4px 0; }
+.away-skill { flex-direction: row; align-items: center; padding: 5px 10px 5px 8px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
+.away-skill .away-grow { margin: 0 0 0 10px; }
+.away-skill .away-bar { margin-top: 5px; }
+.away-skill-name { font-size: 13px; -unity-font-style: bold; color: var(--text); }
+.away-skill-lv { font-size: 11px; -unity-font-style: bold; color: var(--text-dim); margin: 0 8px; }
+.away-skill-xp { font-size: 12px; color: var(--good); }
+/* The list behind the trophy button. */
+.away-achievement { flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 14px 10px 10px; border-width: 1px; border-color: var(--good); background-color: var(--good-wash); -unity-background-image-tint-color: var(--good-wash); }
+.away-achievement .away-well { width: 48px; height: 48px; }
+.away-achievement .away-grow { margin: 0 12px; }
+.away-achievement-name { font-size: 15px; -unity-font-style: bold; color: var(--text); white-space: normal; margin-bottom: 3px; }
+.away-achievement-coins { margin-left: 6px; }
+.away-foremen { margin-bottom: 4px; }
+.away-foreman { flex-direction: row; align-items: center; padding: 7px 10px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
+.away-foreman .away-grow { margin: 0 0 0 10px; }
 .away-chips { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 1; }
 .away-chips.under { justify-content: flex-start; margin: 4px 0 0 -6px; }
 .away-chip {
@@ -189,16 +205,17 @@
 .away-chip .item-icon { width: 20px; height: 20px; }
 .away-chip-count { font-size: 13px; -unity-font-style: bold; color: var(--good); margin-left: 4px; }
 .away-chip-text { font-size: 12px; color: var(--text); margin-left: 6px; }
-.away-extras { justify-content: flex-start; margin-left: -6px; }
-.away-loot-row { flex-direction: row; margin: 0 -8px 8px 0; }
+.away-extras { justify-content: flex-start; margin: 0 0 0 -8px; }
+.away-note { margin: 0 0 6px 8px; padding: 3px 11px 3px 7px; background-color: var(--bg-deep); border-color: var(--border); }
+.away-note .away-icon-small { width: 16px; height: 16px; }
+.away-loot { margin-bottom: 4px; }
+.away-loot .away-cards { margin-bottom: 8px; }
 .away-tile {
-    flex-grow: 1; flex-basis: 0; min-width: 0; flex-direction: row; align-items: center; padding: 6px 8px; margin-right: 8px;
+    flex-direction: row; align-items: center; padding: 6px 8px;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border); border-radius: 0;
 }
-.away-tile-gap { visibility: hidden; }
 .away-tile .away-grow { margin: 0 0 0 8px; }
 .away-tile-count { font-size: 15px; -unity-font-style: bold; color: var(--good); }
-.away-tile.used { border-color: var(--danger); }
 .away-tile.used .away-tile-count { color: var(--danger-light); }
 .away-tile-name { font-size: 11px; color: var(--text-dim); white-space: normal; }
 
