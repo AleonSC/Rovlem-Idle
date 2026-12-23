@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Fishing with living light on: the waters behind the spot list are redrawn as detailed as Woodcutting's and Sailing's places, and show more than twice as bright (45%, was 20%). The open water has a whale and her calf, a rowing boat overhead with a baited line and a chest of gold, on phones held upright too. The coast is a coral reef with a shipwreck, a turtle and a giant clam; the lake has a duck, a frog and drowned trees; the river a plunging fall, an otter and autumn leaves; the Abyssal Trench smoking vents, whale bones and an anglerfish that shows when its lure lights
+- Fishing with living light on: Leviathan's Pool has its own water now, a drowned temple with the Leviathan winding through it. It used to share the Abyssal Trench's
 - Sidebar: Achievements is now the first entry under Collection
 - Work scenes: the black bar under your feet is gone. You, your workers, the foreman and Hale stand in a soft shadow, as in fights, and so do the things you work at on the dock, in the barn and at farm chores, spells and rites, which had a black strip of their own
 - Worn gear is redrawn, on you and as icons: all ten tiers of plate, leather and robes, every sword, shield, bow and staff, the rare drops, stealth gear and training gear. Each tier now has its own shape instead of the same one in another colour, so you can tell Duskite from Astralite at a glance. In fights your hands wear your gauntlets or gloves, your cape and boots show, a mage no longer hides their face behind their fist, and the black bar under your feet is gone. Armour and weapons being made on the anvil, workbench and bow stand, and the suit in the Reaper's keep, match
