@@ -12,13 +12,20 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The daily board is always a board (mockups/daily-board)
+- Decision: with Living light off, the Daily tasks page is a framed cork notice board with the tasks pinned to it, as mocked up ("Build the
+  board"). Built the same day. It replaces three plain cards.
+- Why: it follows the rule below: "the daily task board would be something the character can interact with".
+- Details (Claude's choice): the papers, stamp, plank and seals are the ones from the Living light page; the old notices round them are only
+  decoration; the board also shows while a bought background is worn. With Living light on the page is as before.
+
 ## 2026-12-23: Player-facing and character-facing UI
 - Decision: every piece of UI is one of two kinds. "Player-facing UI", which only the person playing the game sees, looks like Combat's
   "Route from town" box. "Character-facing UI" is what the player's character would see and could interact with, such as the daily task board.
 - Why: "this is UI that only the player, as in the person playing the game, would see"; "character-facing UI is UI that would be seen by the
   character the player is using. for example the daily task board would be something the character can interact with".
 - Details (Claude's choice): character-facing UI is drawn as the object it is, with Living light off too; it's decided per box, not per page; the
-  examples in README "UI style". Nothing is restyled yet: looks approved earlier stay until a new mockup is approved.
+  examples in README "UI style". Looks approved earlier stay until a new mockup is approved.
 - Open: whether player-facing pages lose their wooden title planks and ribbons, and which kind the parchment tips, the wiki, completion
   log and Statistics books, and the Bank are.
 
