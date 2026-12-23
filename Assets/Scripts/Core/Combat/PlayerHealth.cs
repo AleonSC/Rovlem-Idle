@@ -35,19 +35,21 @@ namespace Lemrov
             s.PlayerHp = Math.Max(0, s.PlayerHp - damage);
         }
 
-        /// <summary>Share of a hit you take after Hardy, and Last Stand while under <see cref="GameRules.LastStandFraction"/>
+        /// <summary>Share of a hit you take after Hardy, gear that shelters you, and Last Stand while under <see cref="GameRules.LastStandFraction"/>
         /// of max HP (at most <see cref="GameRules.MaxDamageCut"/> off).</summary>
         public static double DamageTaken(GameContent c, GameState s)
         {
-            double cut = Talents.Survival(c, s, TalentEffect.Toughness);
+            double cut = SteadyCut(c, s);
             if (Current(c, s) < Max(c, s) * GameRules.LastStandFraction) cut += Talents.Survival(c, s, TalentEffect.LastStand);
             return 1 - Math.Min(GameRules.MaxDamageCut, cut);
         }
 
-        /// <summary>Share of a hit you take on average from full HP (Hardy only), for the fight forecasts.</summary>
+        static double SteadyCut(GameContent c, GameState s) { return Talents.Survival(c, s, TalentEffect.Toughness) + GearEffects.Of(c, s, GearEffect.Shelter); }
+
+        /// <summary>Share of a hit you take on average from full HP (Hardy and gear, no Last Stand), for the fight forecasts.</summary>
         public static double DamageTakenSteady(GameContent c, GameState s)
         {
-            return 1 - Math.Min(GameRules.MaxDamageCut, Talents.Survival(c, s, TalentEffect.Toughness));
+            return 1 - Math.Min(GameRules.MaxDamageCut, SteadyCut(c, s));
         }
 
         /// <summary>HP one bite of this food heals (Hearty Appetite and the fighting style's food talent).</summary>

@@ -327,7 +327,8 @@ namespace Lemrov
         /// <summary>The best item for a slot among what you wear and what's in the bank (by <see cref="Gear.Score"/>), or null.
         /// A worn weapon is only replaced by one of its own style, so "Equip best" never switches how you fight, and
         /// armour is scored for that style (<see cref="Gear.Score(EquipStats, string)"/>). Empty hands only take a weapon
-        /// whose ammo the bank holds, so it never leaves you unable to fight.</summary>
+        /// whose ammo the bank holds, so it never leaves you unable to fight. A cape, boots or gloves with an effect only make
+        /// way for more of the same effect.</summary>
         public ItemDef BestFor(EquipSlot slot)
         {
             var worn = Content.Item(Gear.Worn(State, slot));
@@ -335,6 +336,7 @@ namespace Lemrov
             ItemDef best = worn != null && worn.Equip != null && Gear.CanWear(Content, State, worn.Id) == null ? worn : null;
             string style = slot == EquipSlot.Weapon && worn != null && worn.Equip != null ? worn.Equip.SkillId : null;
             string fight = CombatStyle.Of(Content, State);
+            var effect = best != null ? best.Equip.Effect : GearEffect.None; // you picked what it does: only more of the same replaces it
             foreach (var st in State.Bank.Items)
             {
                 var it = Content.Item(st.ItemId);
@@ -343,7 +345,8 @@ namespace Lemrov
                 if (Outfits.WrongSet(Content, it.Id, State.GearSetWorn) != null) continue; // a combat set takes its own style's weapons
 
                 if (slot == EquipSlot.Weapon && style == null && !it.Equip.NoAmmo && !HasAmmoFor(it.Equip.SkillId)) continue;
-                if (best == null || Gear.Score(it.Equip, fight) > Gear.Score(best.Equip, fight)) best = it;
+                if (effect != GearEffect.None && it.Equip.Effect != effect) continue;
+                if (best == null || Gear.Beats(it.Equip, best.Equip, fight)) best = it;
             }
             return best;
         }

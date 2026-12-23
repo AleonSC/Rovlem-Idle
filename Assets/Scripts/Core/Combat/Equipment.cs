@@ -36,6 +36,9 @@ namespace Lemrov
         public double FreeAmmo;
         /// <summary>Extra damage (0.1 = +10%) to what your Slayer poster wants (<see cref="Slayer.CharmBonus"/>): the charm, a pocket item.</summary>
         public double SlayerDamage;
+        /// <summary>What a cape, boots or gloves do in a fight instead of adding stats (<see cref="GearEffects"/>), and how much.</summary>
+        public GearEffect Effect;
+        public double EffectValue;
     }
 
     /// <summary>The bonuses of everything worn, added up.</summary>
@@ -115,6 +118,15 @@ namespace Lemrov
             return Counts(e, style) ? Score(e) : e.Defence;
         }
 
+        /// <summary>Whether "Equip best" takes <paramref name="a"/> over <paramref name="b"/>: the better score for the style; between two
+        /// pieces with an effect (<see cref="GearEffects"/>), more of the same one, or else the higher level.</summary>
+        public static bool Beats(EquipStats a, EquipStats b, string style)
+        {
+            int x = Score(a, style), y = Score(b, style);
+            if (x != y || a.Effect == GearEffect.None) return x > y;
+            return a.Effect == b.Effect ? a.EffectValue > b.EffectValue : a.Level > b.Level;
+        }
+
         /// <summary>Short stat line: "+22 accuracy · +11 max hit · +14 defence".</summary>
         public static string Describe(EquipStats e)
         {
@@ -122,9 +134,17 @@ namespace Lemrov
             if (e.Accuracy != 0) parts.Add("+" + e.Accuracy + " accuracy");
             if (e.Strength != 0) parts.Add("+" + e.Strength + " max hit");
             if (e.Defence != 0) parts.Add("+" + e.Defence + " defence");
-            if (e.FreeAmmo > 0) parts.Add(Util.Format.Percent(e.FreeAmmo) + (e.SkillId == SkillIds.Magic ? " of casts use no glyphs" : " of shots use no arrow"));
-            if (e.SlayerDamage > 0) parts.Add("+" + Util.Format.Percent(e.SlayerDamage) + " damage to what your Slayer poster wants");
+            string perk = Perk(e);
+            if (perk != null) parts.Add(perk);
             return string.Join("  ·  ", parts.ToArray());
+        }
+
+        /// <summary>What a piece does besides its stats (free ammo, a Slayer charm's damage, a gear effect), or null.</summary>
+        public static string Perk(EquipStats e)
+        {
+            if (e.FreeAmmo > 0) return Util.Format.Percent(e.FreeAmmo) + (e.SkillId == SkillIds.Magic ? " of casts use no glyphs" : " of shots use no arrow");
+            if (e.SlayerDamage > 0) return "+" + Util.Format.Percent(e.SlayerDamage) + " damage to what your Slayer poster wants";
+            return e.Effect != GearEffect.None ? GearEffects.Describe(e.Effect, e.EffectValue) : null;
         }
 
         /// <summary><see cref="Describe(EquipStats)"/> plus, for style armour, which style its accuracy and max hit need.</summary>
