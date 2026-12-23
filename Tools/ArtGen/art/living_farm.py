@@ -1,23 +1,22 @@
-"""Farming's living light farm (mockup): today's scene, the windmill on its hill, the wheat, the scarecrow, the red barn,
-the silo and the farmhouse, redrawn at the detail of the trees' places and Sailing's. A look per time of day, as today
-(night, dawn, day, dusk: LivingLooks cross-fades them, so nothing that stands still moves between looks). Wide (432x150)
-and upright (144x256), a 4 s loop of 48 frames each. The pieces are in parts.py."""
+"""Farming's living light farm (Settings -> Living light backdrops; mockups/farming-fancy): the windmill on its hill, the
+wheat, the scarecrow, the red barn, the silo and the farmhouse, at the detail of the trees' places and Sailing's. A look
+per time of day (night, dawn, day, dusk: LivingLooks.cs cross-fades them, so nothing that stands still moves between
+looks), wide (432x150) and upright (144x256), a 4 s loop of 48 frames each. living_looks.py and living_tall.py hand it to
+backdrops.py. The pieces are in living_farm_parts.py. The still farm (setting off) is farm_backdrop.py's.
+Only + - * / sqrt floor on numpy arrays, so the art check matches on any CPU (dsin for the rest)."""
 
 import math
-import os
 import random
-import sys
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools", "ArtGen"))
-from art import living_combat as lc  # noqa: E402
-from art.living_combat import V, arr, ridge, sin  # noqa: E402
-from art.living_combat_scenes import clouds, disc, mist  # noqa: E402
-from art.living_trees import LEAF, OAKB, BIRCHB, birds, fireflies, lantern_glow, woods  # noqa: E402
-from art.living_trees_kit import N, P, Scene, broad, feather, fir, grass, ground, hazed, mixc, ramp, rays, rimmed, swayed  # noqa: E402
-import parts as F  # noqa: E402
+from . import living_combat as lc
+from . import living_farm_parts as F
+from .living_combat import V, arr, ridge, sin
+from .living_combat_scenes import clouds, disc, mist
+from .living_trees import BIRCHB, LEAF, OAKB, birds, fireflies, lantern_glow
+from .living_trees_kit import N, P, Scene, broad, feather, fir, grass, ground, hazed, mixc, ramp, rays, rimmed
 
 TAU = math.tau
 LOOKS = ("night", "dawn", "day", "dusk")
@@ -258,7 +257,7 @@ class Farm(Scene):
 
     def soil(self, p):
         """The field under the wheat, and the patch where the scarecrow stands among his pumpkins."""
-        A, r, (w, h) = self.at, random.Random(8), self.at.size
+        r, (w, h) = random.Random(8), self.at.size
         for x in range(w):
             for y in range(int(self.edge(x)), h):
                 v = r.random()
@@ -355,7 +354,7 @@ class Farm(Scene):
                     p.line([(a - 1, q), (a - 2, q - 2)], ears[c], 0, .95); p.line([(a + 1, q), (a + 2, q - 2)], ears[c], 0, .95)
 
     def dyn(self, p, t):
-        A, D = self.at, self.day
+        A = self.at
         mx, mg, mh, mw = A.mill
         F.sails(p, mx, mg - mh - 2, A.sails, t, 6, -self.side)
         if A.barn:

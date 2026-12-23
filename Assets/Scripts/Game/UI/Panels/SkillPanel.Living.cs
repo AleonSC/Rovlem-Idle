@@ -23,12 +23,11 @@ namespace Lemrov.Unity.UI
         BackdropFx brewFx, brewTallFx;
         float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
-        const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness, and Foraging's tent and Construction's house as bright as they
-        /// are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
-        float LivingStrength { get { return farm != null ? FarmOpacity : LivingBright ? PlaceOpacity : BackdropOpacity; } }
-        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == Home.SkillId; } }
+        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house and Farming's farm as
+        /// bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
+        float LivingStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == Home.SkillId || farm != null; } }
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
@@ -153,10 +152,12 @@ namespace Lemrov.Unity.UI
                 if (livingTallHost != null)
                 {
                     tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
-                    if (LivingBright) tallBackdrop.style.opacity = on == 1 ? LivingStrength : BackdropOpacity;
+                    if (livingTallLooks != null) livingTallLooks.Strength = LivingStrength; // not the layer's: LivingLooks.Strength
+                    tallBackdrop.style.opacity = on == 0 ? BackdropOpacity : livingTallLooks != null ? 1f : LivingStrength;
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
+                if (farm != null) { blurTintCount = -1; TintBlurs(blurTint); } // the upright glass too, or its own colours again
                 ShowSpotLoop(sceneOn, sceneNode);
                 ShowSpotLoop(1 - sceneOn, null);
                 livingVis = sceneNode == null ? 1f : 0f;
@@ -172,7 +173,13 @@ namespace Lemrov.Unity.UI
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
             float a = LivingStrength * k;
-            if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
+            if (a != livingOpacity)
+            {
+                livingOpacity = a;
+                livingLayer.style.opacity = livingLooks != null ? 1f : a;
+                if (livingLooks != null) livingLooks.Strength = a;
+            }
+            if (farm != null) TintBlurs(HourTint()); // the glass is the farm by day
             if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try
             {
@@ -321,6 +328,15 @@ namespace Lemrov.Unity.UI
             livingShown = -1;
             livingOpacity = -1f;
             livingCanBuild = true;
+        }
+
+        /// <summary>The time of day's tint, as the still farm's (FarmBackdrop.Tint), which rests while the loop shows.</summary>
+        static UnityEngine.Color HourTint()
+        {
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
+            return UnityEngine.Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], t);
         }
 
         /// <summary>The hour's light on the loops, as on the scene layers (LightWater).</summary>

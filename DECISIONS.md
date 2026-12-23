@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Farming's living light farm redrawn, at 45% (mockups/farming-fancy)
+- Decision: build the redrawn farm into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 28%).
+- Why: the owner asked for the background to be "as detailed as sailing and woodcutting" and "basically be the same scene,
+  just better details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 28% hides most of
+  the detail.
+- Rejected: showing it at 28% (option A).
+- Details (Claude's choice): the cards' glass stays the farm by day but takes the time of day's light, as over the still
+  farm (a little greyer at dusk than the mockup's, which used the dusk farm). The still farm (setting off) is unchanged.
+
 ## 2026-12-22: Foraging's living light tent redrawn at Arcana's level of detail, at 45% (mockups/forage-tent-fancy)
 - Decision: build a redrawn forager's tent into the living light setting, wide and upright, at 45% strength (option B: the
   cards' own frosted glass stays at 20%), with the detail lowered from the approved mockup to "something like arcana".

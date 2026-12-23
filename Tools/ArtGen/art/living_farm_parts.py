@@ -1,14 +1,16 @@
-"""What stands on the farm, drawn plank by plank and stone by stone with the trees' kit and the pieces of Construction's
-house (living_construction_house.py). Every part takes lit(q): how bright it is q of the way across, by where the sun is."""
+"""What stands on Farming's living light farm (living_farm.py), drawn plank by plank and stone by stone with the trees'
+kit and the pieces of Construction's house (living_construction_house.py). Every part takes lit(q): how bright it is q of
+the way across, by where the sun is."""
 
 import math
 import random
 
 import numpy as np
 
-from art.living_combat import V, arr, sin
-from art.living_construction_house import IVY, STONE, WOOD, beam, ivy, masonry, pick, plaster, sh, tiles
-from art.living_trees_kit import mixc, ramp
+from .backdrop_styles import dsin
+from .living_combat import V, arr, sin
+from .living_construction_house import IVY, STONE, WOOD, beam, ivy, masonry, pick, plaster, sh, tiles
+from .living_trees_kit import mixc, ramp
 
 TAU = math.tau
 BARN = ramp("4a1512 7a1f1a a82c22 cc4030 ea6a4c")
@@ -62,7 +64,7 @@ def cumulus(w, h, seed, cols, sun=(-.5, -.7)):
     low = np.clip((yy - h * .40) / (h * .60), 0, 1)
     v = .66 + .40 * (nx * sun[0] + ny * sun[1]) - .42 * low * low
     k = np.clip((v * len(cols)).astype(int), 0, len(cols) - 1)
-    a = ((z > -9) & (yy < h - 1 - (np.abs(np.sin(xx * .35 + seed)) > .8))).astype(np.float64)
+    a = ((z > -9) & (yy < h - 1 - (np.abs(dsin(xx * .35 + seed)) > .8))).astype(np.float64)
     return np.array(cols, np.float64)[k], a
 
 
@@ -147,7 +149,7 @@ def sails(p, x, y, R, t, wide=6, sun=1.0):
         e = np.floor(u - R * .24)
         bars = area & ((e % 5 < 1) | (s > wide - .7) | (u > R - 1.2))
         cloth = area & ~bars
-        fold = .92 + .10 * np.sin((u * .9 + s) * .9)
+        fold = .92 + .10 * dsin((u * .9 + s) * .9)
         p.paste(cloth, arr("#fff4da")[None, None] * (k * fold)[..., None], 0, .9)
         p.paste(cloth & (s > wide * .55) & (s < wide * .55 + 1.2), np.zeros(cloth.shape + (3,)) + arr("#d8c8a4") * k, 0, .9)
         p.paste(bars, np.zeros(bars.shape + (3,)) + arr(WOOD[3]) * k, 0, .9)

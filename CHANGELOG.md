@@ -2,6 +2,11 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-23
+
+- Farming with living light on: the farm behind the list is redrawn as detailed as Sailing's and Woodcutting's places, and shows brighter (45%; it was 28% on PC, 20% on phones held upright). Same farm and same four times of day: a stone windmill on its hill, wheat, the scarecrow and his pumpkins, a red barn with a hayloft and a rooster vane, the silo and a timbered farmhouse. New around them: patchwork fields, cows on the hill, apple, birch and autumn trees, hay bales, hens and sunflowers. A crow sits by the scarecrow by day, an owl at night. The glass behind the cards now follows the time of day too
+- Farming, Husbandry, Cooking, Crafting and Inscription with living light on: the scene no longer grows brighter and then snaps back as one time of day turns into the next
+
 ## 2026-12-22
 
 - Construction with living light on: the house going up behind the recipes is redrawn as detailed as Sailing's and Woodcutting's places, and shows more than twice as bright (45%, was 20%), on PC and phones held upright. Same eight builds at the same levels, now stone by stone and tile by tile in a lake valley with snowy peaks, a village and a windmill. Builders hammer and saw while a treadwheel crane lifts the beams, stone and tiles; later come a garden, an apple tree, hens and a sleeping cat. The time of day moves on with each build, from a misty dawn at the ruin to a starry dusk at the manor. The cards stay as easy to read

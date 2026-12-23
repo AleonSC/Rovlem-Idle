@@ -1,6 +1,7 @@
 # Farming: the farm in more detail (mockup)
 
-**Not built.** Waiting on the owner's pick of brightness.
+**Built** on 2026-12-23 at 45% (option B): `Tools/ArtGen/art/living_farm.py` and `living_farm_parts.py`, shown by
+`SkillPanel.Living`. "Today" in the pictures is from before it (`today*.png`).
 
 The living light backdrop behind the Farming cards, redrawn with the trees' and Construction's kit. Same scene (windmill
 on its hill, wheat, scarecrow and pumpkins, red barn, silo, farmhouse, fence, gate lantern), same four times of day,

@@ -1,5 +1,5 @@
-"""Mockup: Farming's backdrop in living light, redrawn at the detail of the trees' places and Sailing's. Writes today's art
-(kept in today-all*.png) against the new at every time of day, wide and upright, and the loops.
+"""Mockup (built): Farming's backdrop in living light, redrawn at the detail of the trees' places and Sailing's. Writes the
+old art (kept in today-all*.png) against the new at every time of day, wide and upright, and the loops.
 Run: python3 mockups/farming-fancy/make.py (40 s), then node shot.js, then python3 make.py grid."""
 
 import os
@@ -10,14 +10,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import scene  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_farm as scene  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
 STILL = 6
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 ORDER = ("dawn", "day", "dusk", "night")
-FX = os.path.join(HERE, "..", "..", "Assets", "Resources", "Art", "BackdropFx")
 
 
 def flat(im):
@@ -55,22 +54,7 @@ def one(a):
     return rgb
 
 
-def today():
-    """Today's art, kept beside the mockup so it stays "today" once the new one is built."""
-    for tall, (w, h) in ((False, (432, 150)), (True, (144, 256))):
-        path = os.path.join(HERE, "today-all%s.png" % ("-tall" if tall else ""))
-        if os.path.exists(path):
-            continue
-        out = Image.new("RGBA", (w, h * 4) if not tall else (w * 4, h))
-        for i, look in enumerate(ORDER):
-            s = Image.open(os.path.join(FX, "living_farming_%s%s.png" % (look, "_tall" if tall else ""))).convert("RGBA")
-            n = s.width // w
-            out.paste(s.crop((STILL % n * w, STILL // n * h, STILL % n * w + w, STILL // n * h + h)), (i * w, 0) if tall else (0, i * h))
-        out.save(path, optimize=True)
-
-
 def main():
-    today()
     with Pool() as p:
         out = p.map(one, [(k, t) for t in (False, True) for k in ORDER], 1)
     wide, tall = out[:4], out[4:]
