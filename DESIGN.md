@@ -222,9 +222,10 @@ the rest) stay landscape-only.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
   The scene above the recipes is one living workshop for them all: the piece takes shape on the bench and hops into a crate.
   Thread spins from flax, or two from each of Husbandry's wool. With Settings → Graphics → Living light on, the
-  workshop is relit through the day: the lantern swings on its chain with its warm light, the candles flicker, the
-  spinning wheel turns, the windmill turns and clouds drift past the window, dust drifts in the window's light and a
-  moth circles the lantern after dark; the cat still wanders about.
+  workshop is redrawn in full detail and follows the time of day, as bright as Woodcutting's places (45%): the lantern swings
+  on its chain and the shadows swing with it, the candles flicker, the spinning wheel turns with its treadle, herbs sway and
+  dust hangs in the window's beams. Outside are fields, a cottage and a turning windmill under drifting clouds, with stars at
+  night; a moth circles the lantern after dark. The cat still wanders about, and naps on its own cushion.
 - **Fletching**: strings bows, makes 8 tiers of arrows. The scene above the recipes is one living bowyer's workshop, open onto an archery range: each bow is strung and bent, each arrow shaved, feathered and tipped, and a rack or barrel fills over five. With Settings → Graphics → Living light on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves. Its scene, in the farm scenes' style, is one tower library for every recipe that follows the

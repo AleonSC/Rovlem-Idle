@@ -37,7 +37,7 @@ namespace Lemrov.Unity.UI
             public bool Back, Walk;
         }
 
-        // Where it goes (workshop.py: FLOOR 128, the bench top 88, the sill 72).
+        // Where it goes (workshop.py: FLOOR 128, the bench top 88, the sill 72; living_crafting.py keeps to them).
         static readonly Vector2 Nap = new Vector2(338, 128), BenchLeg = new Vector2(300, 128), Rug = new Vector2(250, 128),
             Below = new Vector2(230, 128), Bench = new Vector2(206, 88), BenchEnd = new Vector2(160, 88), Sill = new Vector2(92, 72);
 
@@ -113,6 +113,7 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<string, Span> clips = new Dictionary<string, Span>();
         int catW, catH, anchorX, anchorY, count, cols;
         float time;
+        bool bright;
         int shownFace;
         float shownX = float.NaN, shownY, shownScale;
         float scale = -1f, offX, offY;
@@ -139,6 +140,16 @@ namespace Lemrov.Unity.UI
                 Layer.Add(zs[i]);
             }
             time = (float)new System.Random().NextDouble() * 30f; // somewhere in its first nap
+        }
+
+        /// <summary>The room behind it shows brighter (living light), so the cat does too.</summary>
+        public bool Bright
+        {
+            set
+            {
+                bright = value;
+                Layer.EnableInClassList("bright", value);
+            }
         }
 
         AnimSprite Part(string cls)
@@ -244,7 +255,7 @@ namespace Lemrov.Unity.UI
             {
                 var e = zs[i];
                 float p = (time * 0.4f + i / (float)Zs) % 1f;
-                float a = asleep ? Mathf.Round(Mathf.Sin(Mathf.PI * p) * 16f) / 16f * 0.3f : 0f; // as faint as the cat (.craft-cat-coat)
+                float a = asleep ? Mathf.Round(Mathf.Sin(Mathf.PI * p) * 16f) / 16f * (bright ? 0.55f : 0.3f) : 0f; // as faint as the cat (.craft-cat-coat)
                 if (a != zAlpha[i])
                 {
                     zAlpha[i] = a;
