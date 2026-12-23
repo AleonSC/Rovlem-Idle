@@ -32,6 +32,8 @@ BONE = ("#8f8670", "#c2b99c", "#ebe4cc")
 PLANK, OWN_WOOD = ("#74502e", "#a37542", "#cfa268"), ("totem", "unstrung", "blank", "crude", "bark", "altar")
 CLAY, MOLTEN = ("#6c6260", "#948884", "#b8aca6"), ("#d8641e", "#ff9c38", "#ffe08a")
 SEWN = ("bowstring", "thread", "cloth")
+# Hunter's capes, boots and gloves (ContentDb.Hunter HunterGear, Crafting's "Hunting Gear" group).
+HUNTING_GEAR = ("harefoot_boots", "foxtail_cape", "boartusk_gloves", "crocskin_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak")
 
 
 def kind(node_id):
@@ -43,7 +45,7 @@ def kind(node_id):
         return "glass"
     if i in SEWN or i.endswith(("_hat", "_robe_top", "_robe_bottom")):
         return "cloth"
-    if i == "bellows" or i.endswith(("_coif", "_chaps", "_body")):
+    if i == "bellows" or i in HUNTING_GEAR or i.endswith(("_coif", "_chaps", "_body")):
         return "leather"
     if i.endswith(("_ring", "_amulet", "_band", "_pendant")):
         return "jewel"

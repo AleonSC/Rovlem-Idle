@@ -994,6 +994,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
                   "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench", "craft_hunting_blind"]
+               + ["craft_" + g for g in craft_bench.HUNTING_GEAR]
                + ["craft_cooking_dish", "craft_molten_glass", "craft_vial"])
 CRAFT_SHOW = {}
 

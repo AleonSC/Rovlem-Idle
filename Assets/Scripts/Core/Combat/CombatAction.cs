@@ -29,22 +29,28 @@ namespace Lemrov
         public double FreeAmmo;
         /// <summary>Your armour tier (<see cref="ArmourTiers.Of"/>).</summary>
         public int ArmourTier;
+        /// <summary>What your gear adds (<see cref="GearEffects"/>): critical chance, bleeding, a harder first hit, slower monsters.</summary>
+        public double Crit, Bleed, Ambush, Chill;
 
         public static CombatLoadout Of(GameContent c, GameState s) { return Of(c, s, true); }
 
-        /// <param name="ammo">False leaves Spell and Arrow null (what a monster's swing at you needs).</param>
+        /// <param name="ammo">False leaves out what only your own attacks need: Spell, Arrow and what gear adds to a hit (for a monster's swing at you).</param>
         internal static CombatLoadout Of(GameContent c, GameState s, bool ammo)
         {
             var lo = new CombatLoadout { Style = CombatStyle.Of(c, s) };
             lo.Stance = Stances.Picked(s, lo.Style);
             lo.Gear = Lemrov.Gear.Totals(c, s, lo.Style);
             lo.ArmourTier = ArmourTiers.Of(c, s);
+            lo.Chill = GearEffects.Of(c, s, GearEffect.Chill);
             if (ammo)
             {
                 lo.Spell = Spells.Casting(c, s, lo.Style);
                 lo.Arrow = Arrows.Firing(c, s);
                 var held = c.Item(Lemrov.Gear.Worn(s, EquipSlot.Weapon));
                 lo.FreeAmmo = held != null && held.Equip != null ? held.Equip.FreeAmmo : 0;
+                lo.Crit = GearEffects.Of(c, s, GearEffect.Crit);
+                lo.Bleed = GearEffects.Of(c, s, GearEffect.Bleed) + (lo.Arrow != null ? lo.Arrow.Arrow.Bleed : 0);
+                lo.Ambush = GearEffects.Of(c, s, GearEffect.Ambush);
             }
             return lo;
         }
@@ -89,7 +95,7 @@ namespace Lemrov
         {
             string style = CombatStyle.Of(c, s);
             var stance = Stances.Picked(s, style);
-            return Stances.CounterOf(stance) ? m.AttackSeconds * Stances.MonsterSlowOf(stance) : AttackSeconds(c, s, style, stance);
+            return Stances.CounterOf(stance) ? MonsterAttackSeconds(c, s, m) : AttackSeconds(c, s, style, stance);
         }
 
         public static double AttackSecondsVs(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
@@ -97,10 +103,28 @@ namespace Lemrov
             return Stances.CounterOf(lo.Stance) ? MonsterAttackSeconds(m, lo) : AttackSeconds(c, s, lo);
         }
 
-        /// <summary>Seconds between this monster's attacks (slowed by the Sniper shot stance).</summary>
-        public static double MonsterAttackSeconds(GameContent c, GameState s, MonsterDef m) { return m.AttackSeconds * Stances.MonsterSlow(c, s); }
+        /// <summary>Seconds between this monster's attacks (slowed by the Sniper shot stance and gear).</summary>
+        public static double MonsterAttackSeconds(GameContent c, GameState s, MonsterDef m) { return MonsterAttackSeconds(m, Stances.Active(c, s), GearEffects.Of(c, s, GearEffect.Chill)); }
 
-        public static double MonsterAttackSeconds(MonsterDef m, CombatLoadout lo) { return m.AttackSeconds * Stances.MonsterSlowOf(lo.Stance); }
+        public static double MonsterAttackSeconds(MonsterDef m, CombatLoadout lo) { return MonsterAttackSeconds(m, lo.Stance, lo.Chill); }
+
+        /// <summary>Gear doesn't slow a monster you wait for (Cautious): you'd only strike back less often.</summary>
+        internal static double MonsterAttackSeconds(MonsterDef m, StanceDef stance, double chill)
+        {
+            return m.AttackSeconds * Stances.MonsterSlowOf(stance) * (Stances.CounterOf(stance) ? 1 : 1 + chill);
+        }
+
+        /// <summary>Seconds from a kill to the next monster: <see cref="GameRules.MonsterRespawnSeconds"/>, less what your boots save.</summary>
+        public static double RespawnSeconds(GameContent c, GameState s)
+        {
+            return Math.Max(GameRules.MinRespawnSeconds, GameRules.MonsterRespawnSeconds - GearEffects.Of(c, s, GearEffect.Haste));
+        }
+
+        /// <summary>Chance a kill drops its loot twice: the Loot talent, Morvaine's blessing and gear.</summary>
+        public static double DoubleLootChance(GameContent c, GameState s, string style)
+        {
+            return Talent(c, s, style, TalentEffect.Loot) + Devotion.Bonus(c, s, BlessingKind.Loot, null) + GearEffects.Of(c, s, GearEffect.Loot);
+        }
 
         /// <summary>Chance each of your attacks hits this monster (the style's level and gear accuracy vs its Defence;
         /// more if it is weak to your style).</summary>
@@ -184,12 +208,10 @@ namespace Lemrov
                 * (1 - Math.Min(GameRules.MaxTalentSpeed, Talent(c, s, style, TalentEffect.Speed))) / SkillBoosts.Of(c, s, style).SpeedMultiplier);
         }
 
-        /// <summary>Chance a hit is critical (skill tree).</summary>
-        public static double CritChance(GameContent c, GameState s) { return CritChance(c, s, CombatStyle.Of(c, s)); }
+        /// <summary>Chance a hit is critical (skill tree and gear).</summary>
+        public static double CritChance(GameContent c, GameState s) { return CritChance(c, s, CombatLoadout.Of(c, s)); }
 
-        public static double CritChance(GameContent c, GameState s, CombatLoadout lo) { return CritChance(c, s, lo.Style); }
-
-        static double CritChance(GameContent c, GameState s, string style) { return Math.Min(1, Talent(c, s, style, TalentEffect.Crit)); }
+        public static double CritChance(GameContent c, GameState s, CombatLoadout lo) { return Math.Min(1, Talent(c, s, lo.Style, TalentEffect.Crit) + lo.Crit); }
 
         /// <summary>Damage of a critical hit.</summary>
         public static int CritHit(GameContent c, GameState s) { return CritHit(c, s, CombatLoadout.Of(c, s)); }
@@ -274,10 +296,11 @@ namespace Lemrov
         {
             double perSwing = PlayerHitChance(c, s, m, lo) * AverageHit(c, s, lo, m)
                 * (1 + Abilities.DamageBonus(c, s, lo.Style, AttackSeconds(c, s, lo))) // the rotation's extra damage
-                * (1 + (lo.Arrow != null ? lo.Arrow.Arrow.Bleed : 0)); // barbed arrows
+                * (1 + lo.Bleed); // barbed arrows, gear
             if (perSwing <= 0) return double.PositiveInfinity;
+            double hp = Math.Max(1, m.Hitpoints - lo.Ambush * AverageHit(c, s, lo, m)); // the first hit does more
             // Cautious: you attack once per monster attack, so its speed is yours (AttackSecondsVs).
-            return Math.Ceiling(m.Hitpoints / perSwing) * AttackSecondsVs(c, s, m, lo) + GameRules.MonsterRespawnSeconds;
+            return Math.Ceiling(hp / perSwing) * AttackSecondsVs(c, s, m, lo) + RespawnSeconds(c, s);
         }
 
         /// <summary>Average damage this monster deals you per kill at your current stats (its hits while it's alive).</summary>
@@ -287,7 +310,7 @@ namespace Lemrov
         {
             double kill = SecondsPerKill(c, s, m, lo);
             if (double.IsInfinity(kill)) return double.PositiveInfinity;
-            double alive = Math.Max(0, kill - GameRules.MonsterRespawnSeconds);
+            double alive = Math.Max(0, kill - RespawnSeconds(c, s));
             double swings = alive / MonsterAttackSeconds(m, lo) * (1 - Abilities.SkipShare(c, s, lo.Style, AttackSeconds(c, s, lo), MonsterAttackSeconds(m, lo)));
             return swings * MonsterHitChance(c, s, m, lo) * (MonsterMinHit(m, lo) + MonsterMaxHit(m, lo)) / 2.0 * PlayerHealth.DamageTakenSteady(c, s);
         }
@@ -358,7 +381,7 @@ namespace Lemrov
         readonly List<string> cooling = new List<string>();
         int stuns;
         double bleedLeft, bleedPerSecond, bleedCarry, cryLeft, cryPower;
-        double barbs, barbPerSecond; // damage barbed arrows still owe, and how fast it bleeds out
+        double barbs, barbPerSecond; // damage barbed arrows and gear still owe, and how fast it bleeds out
         // Hunter's Mark (more damage taken), Barrage (quicker attacks left, how much quicker) and Ward (hits absorbed).
         double markLeft, markPower, hastePower;
         int hasteShots, wardHits;
@@ -388,7 +411,7 @@ namespace Lemrov
 
         /// <summary>True while the enemy will skip its next attack (Shield Bash).</summary>
         public bool EnemyStunned { get { return stuns > 0; } }
-        /// <summary>True while a bleed or burn runs on the enemy (Rend, Ignite, barbed arrows).</summary>
+        /// <summary>True while a bleed or burn runs on the enemy (Rend, Ignite, barbed arrows, gear).</summary>
         public bool EnemyBleeding { get { return (bleedLeft > 0 || barbs > 0) && MonsterAlive; } }
         /// <summary>True while the enemy is marked (Hunter's Mark).</summary>
         public bool EnemyMarked { get { return markLeft > 0 && MonsterAlive; } }
@@ -410,7 +433,7 @@ namespace Lemrov
             this.playerTimer = Math.Max(0, playerTimer);
             double monsterSwing = CombatFormulas.MonsterAttackSeconds(game.Content, game.State, monster);
             this.monsterTimer = monsterTimer >= 0 ? Math.Min(monsterTimer, monsterSwing) : monsterSwing;
-            this.respawnTimer = Math.Max(0, Math.Min(respawnTimer, GameRules.MonsterRespawnSeconds));
+            this.respawnTimer = Math.Max(0, Math.Min(respawnTimer, CombatFormulas.RespawnSeconds(game.Content, game.State)));
             MonsterHp = monsterHp > 0 ? monsterHp : monster.Hitpoints;
             PlayerHealth.Ensure(game.Content, game.State);
         }
@@ -429,7 +452,7 @@ namespace Lemrov
         /// <summary>0..1 through the monster's swing (0 while respawning).</summary>
         public double MonsterSwing01 { get { return MonsterAlive ? 1 - Math.Min(1, monsterTimer / MonsterAttackSeconds) : 0; } }
         /// <summary>0..1 through the respawn wait (1 when alive).</summary>
-        public double Respawn01 { get { return MonsterAlive ? 1 : 1 - Math.Min(1, respawnTimer / GameRules.MonsterRespawnSeconds); } }
+        public double Respawn01 { get { return MonsterAlive ? 1 : 1 - Math.Min(1, respawnTimer / CombatFormulas.RespawnSeconds(Game.Content, Game.State)); } }
 
         /// <summary>Cautious stance: you only strike back after the monster attacks.</summary>
         public bool Countering { get { return Stances.Counter(Game.Content, Game.State); } }
@@ -444,7 +467,7 @@ namespace Lemrov
         // stance, talents, upgrades): the loop below asks for them at every step.
         bool timingValid;
         int timingVersion;
-        double tickAttackSeconds, tickMonsterSeconds, tickRegen;
+        double tickAttackSeconds, tickMonsterSeconds, tickRespawnSeconds, tickRegen;
         bool tickCounter;
 
         void Timing()
@@ -456,7 +479,8 @@ namespace Lemrov
             var stance = Stances.Picked(s, style);
             tickCounter = Stances.CounterOf(stance);
             tickAttackSeconds = CombatFormulas.AttackSeconds(c, s, style, stance);
-            tickMonsterSeconds = Monster.AttackSeconds * Stances.MonsterSlowOf(stance);
+            tickMonsterSeconds = CombatFormulas.MonsterAttackSeconds(Monster, stance, GearEffects.Of(c, s, GearEffect.Chill));
+            tickRespawnSeconds = CombatFormulas.RespawnSeconds(c, s);
             tickRegen = PlayerHealth.RegenPerSecond(c, s);
             timingVersion = Game.StatVersion;
             timingValid = true;
@@ -464,7 +488,11 @@ namespace Lemrov
 
         double TickAttackSeconds { get { Timing(); return tickAttackSeconds; } }
         double TickMonsterSeconds { get { Timing(); return tickMonsterSeconds; } }
+        double TickRespawnSeconds { get { Timing(); return tickRespawnSeconds; } }
         bool TickCountering { get { Timing(); return tickCounter; } }
+
+        /// <summary>Swings due within this many seconds land together.</summary>
+        const double SameMoment = 1e-6;
 
         public override double Tick(double dt)
         {
@@ -473,6 +501,7 @@ namespace Lemrov
             // A quicker weapon put on mid-swing doesn't wait out the old one's time.
             playerTimer = Math.Min(playerTimer, TickAttackSeconds);
             monsterTimer = Math.Min(monsterTimer, TickMonsterSeconds);
+            respawnTimer = Math.Min(respawnTimer, TickRespawnSeconds);
             while (remaining > 0 && Game.CurrentAction == this)
             {
                 if (respawnTimer > 0)
@@ -490,6 +519,7 @@ namespace Lemrov
                 bool countering = TickCountering;
                 if (countering) playerTimer = TickAttackSeconds;
                 double step = Math.Min(remaining, countering ? monsterTimer : Math.Min(playerTimer, monsterTimer));
+                step = Math.Min(step, BledOutIn()); // it dies when the bleed gets it, not at the next swing
                 if (!countering) playerTimer -= step;
                 monsterTimer -= step;
                 remaining -= step;
@@ -499,8 +529,9 @@ namespace Lemrov
                 Cool(step);
                 Bleed(step);
                 if (Game.CurrentAction != this || !MonsterAlive) continue;
-                if (playerTimer <= 0) { playerTimer += TickAttackSeconds; PlayerAttack(false); Hasten(TickAttackSeconds); }
-                if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= 0) { monsterTimer += TickMonsterSeconds; MonsterAttack(); }
+                // Both due at once: you first, however the time was cut up (SameMoment evens out rounding).
+                if (playerTimer <= SameMoment) { playerTimer += TickAttackSeconds; PlayerAttack(false); Hasten(TickAttackSeconds); }
+                if (Game.CurrentAction == this && MonsterAlive && monsterTimer <= SameMoment) { monsterTimer += TickMonsterSeconds; MonsterAttack(); }
             }
             double unused = Game.CurrentAction == this ? 0 : remaining;
             Game.State.Stats.Add(Stat.CombatSeconds, dt - unused);
@@ -572,7 +603,7 @@ namespace Lemrov
             return null;
         }
 
-        /// <summary>Rend's bleed and barbed arrows deal their damage over time (whole points; the rest carries over).</summary>
+        /// <summary>Rend's bleed, barbed arrows and gear that bleeds deal their damage over time (whole points; the rest carries over).</summary>
         void Bleed(double seconds)
         {
             if ((bleedLeft <= 0 && barbs <= 0) || !MonsterAlive) return;
@@ -590,6 +621,20 @@ namespace Lemrov
             Dealt(style, dmg);
             Game.RaiseHit(new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = true, Damage = dmg, Bleed = true });
             if (MonsterHp <= 0) Killed(style);
+        }
+
+        /// <summary>Seconds until the bleeding alone kills the enemy, or infinity if it stops first.</summary>
+        double BledOutIn()
+        {
+            if (bleedLeft <= 0 && barbs <= 0) return double.PositiveInfinity;
+            double need = MonsterHp - bleedCarry;
+            double a = Math.Max(0, bleedLeft), wound = bleedPerSecond * (markLeft > 0 ? 1 + markPower : 1);
+            double b = barbs > 0 ? barbs / barbPerSecond : 0;
+            double both = Math.Min(a, b), done = both * (wound + barbPerSecond);
+            const double after = 1e-9; // just past it, so rounding can't leave a sliver
+            if (done >= need) return Math.Max(0, need) / (wound + barbPerSecond) + after;
+            double rate = a > b ? wound : barbPerSecond; // the one that runs longer
+            return rate > 0 && done + (Math.Max(a, b) - both) * rate >= need ? both + (need - done) / rate + after : double.PositiveInfinity;
         }
 
         /// <summary>XP, statistics and proficiency for damage dealt.</summary>
@@ -679,17 +724,19 @@ namespace Lemrov
                     hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
                     int max = CombatFormulas.PlayerMaxHit(c, st, lo, Monster);
                     int rolled = hit.Crit ? CombatFormulas.CritHit(c, st, lo, Monster) : Game.Rng.Range(1, max);
-                    if (power * boost * marked != 1) rolled = Math.Max(1, (int)Math.Round(rolled * power * boost * marked));
+                    double first = MonsterHp >= Monster.Hitpoints ? 1 + lo.Ambush : 1; // unhurt: your first hit on it
+                    if (power * boost * marked * first != 1) rolled = Math.Max(1, (int)Math.Round(rolled * power * boost * marked * first));
                     hit.Damage = (int)Math.Min(MonsterHp, rolled);
                     MonsterHp -= hit.Damage;
                     Dealt(style, hit.Damage);
-                    if (arrow != null && arrow.Arrow.Bleed > 0)
+                    if (lo.Bleed > 0)
                     {
-                        barbs += hit.Damage * arrow.Arrow.Bleed;
+                        barbs += hit.Damage * lo.Bleed;
                         barbPerSecond = barbs / GameRules.BarbSeconds;
                     }
                     if (hit.Crit) st.Stats.Add(Stat.Crits, 1);
-                    double leech = Talents.Bonus(c, st, style, TalentEffect.Lifesteal) + (kind == AbilityKind.Drain && ab != null ? GameRules.DrainShare : 0);
+                    double leech = Talents.Bonus(c, st, style, TalentEffect.Lifesteal) + (kind == AbilityKind.Drain && ab != null ? GameRules.DrainShare : 0)
+                        + GearEffects.Of(c, st, GearEffect.Leech);
                     if (leech > 0)
                     {
                         double before = st.PlayerHp;
@@ -728,7 +775,7 @@ namespace Lemrov
             if (MonsterHp <= 0) Killed(style);
         }
 
-        /// <summary>The enemy died: loot (doubled by the Loot talent or a blessing), a scouting report, the kill, the respawn wait.</summary>
+        /// <summary>The enemy died: loot (doubled by the Loot talent, a blessing or gear), a scouting report, the kill, the respawn wait.</summary>
         void Killed(string style)
         {
             var st = Game.State;
@@ -738,7 +785,7 @@ namespace Lemrov
             barbs = 0;
             stuns = 0;
             markLeft = 0;
-            double twice = Talents.Bonus(c, st, style, TalentEffect.Loot) + Devotion.Bonus(c, st, BlessingKind.Loot, null); // + Morvaine's blessing
+            double twice = CombatFormulas.DoubleLootChance(c, st, style);
             bool doubled = twice > 0 && Game.Rng.NextDouble() < twice;
             if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
             LastLoot.Clear();
@@ -768,7 +815,7 @@ namespace Lemrov
             Game.RaiseKilled(Monster.Id);
             if (cleared) Game.RaiseCleared(OpenedChest);
             TryEat(true); // auto-eat, or Steady Breath's bite
-            respawnTimer = GameRules.MonsterRespawnSeconds;
+            respawnTimer = TickRespawnSeconds;
             Game.SlayerFollow(this);
         }
 

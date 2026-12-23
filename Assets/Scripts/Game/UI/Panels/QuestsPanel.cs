@@ -523,7 +523,7 @@ namespace Lemrov.Unity.UI
                 if (!new Stamp().Add((long)game.StatVersion).Changed(ref oddsStamp)) return;
                 var st = game.State;
                 var lo = CombatLoadout.Of(c, st);
-                double perKill = CombatFormulas.SecondsPerKill(c, st, m, lo) - GameRules.MonsterRespawnSeconds;
+                double perKill = CombatFormulas.SecondsPerKill(c, st, m, lo) - CombatFormulas.RespawnSeconds(c, st);
                 Ui.SetText(odds, "You hit " + Format.Percent(CombatFormulas.PlayerHitChance(c, st, m, lo)) + "  ·  it hits " + Format.Percent(CombatFormulas.MonsterHitChance(c, st, m, lo))
                     + (double.IsInfinity(perKill) ? "" : "  ·  ~" + Format.Duration(perKill) + " to beat"));
                 Ui.Show(warn, CombatFormulas.IsDangerous(c, st, m, lo));

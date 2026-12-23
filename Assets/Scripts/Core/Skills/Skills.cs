@@ -221,6 +221,8 @@ namespace Lemrov
         public ForageDef Forage;
         /// <summary>Hunter beast: the one item it likes as bait, for quicker catches when ticked (Bait.cs). Null for other nodes.</summary>
         public string Bait;
+        /// <summary>Hunter beast: the drop it gives only once in hundreds of catches (one of its Outputs), shown in gold on its card, or null.</summary>
+        public string RareFind;
         /// <summary>Cooking: a food recipe that may burn into Burnt Food (Burning.cs). Teas don't.</summary>
         public bool Burns;
         /// <summary>Farming's Sift Weeds: its seeds follow the crops you can plant (Sifting.cs), not Outputs.</summary>

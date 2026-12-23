@@ -96,7 +96,11 @@ namespace Lemrov
         public const double DrainShare = 0.5;
         /// <summary>Skill tree attack speed can't cut the attack time by more than this.</summary>
         public const double MaxTalentSpeed = 0.5;
+        /// <summary>A recipe that takes this many of one thing is never a daily Make goal (Dailies).</summary>
+        public const int DailyMaxInput = 40;
         public const double MonsterRespawnSeconds = 2.0;
+        /// <summary>However quick your boots, the next monster takes this long.</summary>
+        public const double MinRespawnSeconds = 0.5;
 
         // The Reaper (Reaper.cs): comes when you die in combat.
         /// <summary>Buying a piece back from his Keep costs this share of its sell value...</summary>

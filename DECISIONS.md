@@ -29,6 +29,14 @@ Entry format:
 - Open: whether player-facing pages lose their wooden title planks and ribbons, and which kind the parchment tips, the wiki, completion
   log and Statistics books, and the Bank are.
 
+## 2026-12-23: Hunter part 2: rare finds, capes, boots and gloves (mockups/hunter)
+- Decision: "Build Hunter part 2". The six rare drops and the nine pieces, with the design's numbers.
+- Why: not given beyond the go-ahead.
+- Later, on the owner's word: part 3 (the three armour sets), which is what the Crowned Antler, Dire Pelt and Great Claw are for.
+- Details (Claude's choice, not yet approved): Crafting levels 18 to 95, a group of their own called Hunting Gear, a piece sells for 1.2 times its
+  materials. Frostpaw Boots do nothing in the Cautious stance, which waits for the monster's swing (slower monsters would only slow you down).
+  "Better in the bank" only marks a piece that does more of the same thing, never a different effect. Daily tasks skip recipes that take 40 or
+  more of one material.
 ## 2026-12-23: Softer keep doors after the slam
 - Decision: once the doors are shut, the change to the adventurer's colours and the Welcome back card should both come in gently.
 - Why: "the animation after the doors close when selecting a profile is a little stiff. first off the UI color switch is really fast. and

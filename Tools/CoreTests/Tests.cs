@@ -407,6 +407,11 @@ static partial class Tests
         Run("Hunter: musk does for a herb, fur for cotton; keen gloves; bait kept by Sell all", HunterMaterialsAndGloves);
         Run("Hunter: horn weapons save arrows and glyphs", HornWeaponsSaveAmmo);
         Run("Hunter: barbed arrows bleed; pick which arrow you fire", BarbedArrows);
+        Run("Hunter: rare finds, one a beast", RareFinds);
+        Run("Hunter: capes, boots and gloves, one effect each", HunterGearPieces);
+        Run("Hunter: what the capes, boots and gloves do in a fight", GearEffectsInFights);
+        Run("Hunter: gear effects are the same away as watched", GearEffectsAway);
+        Run("Dailies never ask for recipes that take days to gather for", DailiesSkipBigJobs);
         Run("Hunter: every beast has its land, trap scene and backdrop", HunterArt);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 

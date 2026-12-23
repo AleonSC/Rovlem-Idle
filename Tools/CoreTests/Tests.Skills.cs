@@ -497,11 +497,11 @@ static partial class Tests
                 : it.Id == "cooking_dish" || it.Id == "molten_glass" || it.Id == ContentDb.VialId ? "Pottery & Glass"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Id == "gold_ring" ? "Jewellery" : it.Jewel != null ? "Skilling Jewellery"
-                : it.Equip == null ? null : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
+                : it.Equip == null ? null : it.Equip.Effect != GearEffect.None ? "Hunting Gear" : Gear.ArmourStyle(it.Equip) == SkillIds.Ranged ? "Leather" : Gear.ArmourStyle(it.Equip) == SkillIds.Magic ? "Robes"
                 : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
             Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
         }
-        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Skilling Jewellery,Bark,Leather,Robes,Pottery & Glass,Rank Items", "crafting header order: " + string.Join(",", order.ToArray()));
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Skilling Jewellery,Bark,Leather,Robes,Hunting Gear,Pottery & Glass,Rank Items", "crafting header order: " + string.Join(",", order.ToArray()));
 
         // A new player can craft a crude staff, or carve a crude bow (Crafting) and string it (Fletching), from plain
         // logs and fight with it straight away.
