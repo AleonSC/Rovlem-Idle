@@ -1,0 +1,203 @@
+/* New rules only; everything else is the game's own USS. The cabinet is the Shop's (its shop.uss) in the Reaper's pieces, at 3x. */
+.btn.disabled { opacity: .5; } /* Unity's own for a disabled button */
+.ribbon.off > .btn { color: var(--text-dim); }
+.hall-panel .banner-head-col > .dim { text-shadow: 0 1px 3px rgba(0,0,0,1); }
+.app > .content:has(.rs) { padding: 0; }
+.rs { flex-grow: 1; overflow: hidden; }
+.rs > .banner-head { margin: 20px 26px 0 25px; }
+.rs > .banner-head { z-index: 3; }
+.rs .hall-souls { background-color: var(--panel); }
+.rs-room { position: absolute; background-size: 100% 100%; }
+
+/* the cabinet */
+.rs-cabinet { position: absolute; }
+.rs-crown { height: 42px; margin: 0 -9px; flex-shrink: 0; background-image: url(art/crown.png); --s-left: 14; --s-right: 14; --s-scale: 3; }
+.rs-crest { position: absolute; left: 50%; top: -33px; width: 111px; height: 78px; margin-left: -55px; background-size: 100% 100%; z-index: 3; }
+.rs-candles { position: absolute; top: -66px; width: 78px; height: 72px; background-size: 100% 100%; }
+.rs-candles.left { left: 212px; }
+.rs-candles.right { right: -18px; transform: scaleX(-1); }
+.rs-inside { flex-grow: 1; flex-shrink: 1; min-height: 0; overflow: hidden; background-image: url(art/back.png); background-repeat: repeat; background-size: 192px 144px; }
+.rs-inside-shade { position: absolute; left: 0; right: 0; top: 0; height: 44px; background-image: resource("Art/Ui/fade_top"); background-size: 100% 100%; --tint: rgba(0,0,0,.6); }
+.rs-post { width: 27px; flex-shrink: 0; background-repeat: repeat-y; background-size: 27px 180px; }
+.rs-post.left { position: absolute; left: 0; top: 0; bottom: 0; }
+.rs-post.right { position: absolute; right: 0; top: 0; bottom: 0; }
+.rs-web { position: absolute; top: 0; width: 90px; height: 78px; background-size: 100% 100%; }
+.rs-web.left { left: 27px; }
+.rs-web.right { right: 27px; transform: scaleX(-1); }
+
+/* shelves: the goods' feet are 74 px over a shelf's bottom, the board's lower edge 62, as in the Shop */
+.rs-shelves { flex-grow: 1; flex-shrink: 1; min-height: 0; overflow: hidden; }
+.rs-shelves > .carousel-track { height: 100%; }
+.rs-row { flex-direction: row; align-items: stretch; flex-grow: 1; flex-basis: 0; padding: 0 27px; }
+.rs-board { position: absolute; left: 18px; right: 18px; bottom: 62px; height: 27px; background-image: url(art/shelf.png); --s-left: 8; --s-right: 8; --s-scale: 3; }
+.rs-board-shade { position: absolute; left: 27px; right: 27px; bottom: 48px; height: 14px; background-image: resource("Art/Ui/fade_top"); background-size: 100% 100%; --tint: rgba(0,0,0,.7); }
+.rs-bay { flex-basis: 0; flex-shrink: 1; min-width: 0; justify-content: flex-end; }
+.rs-bay-label { position: absolute; left: 14px; top: 7px; flex-direction: row; align-items: center; z-index: 2; }
+.rs-bay-gem { width: 7px; height: 7px; margin-right: 9px; transform: rotate(45deg); background-color: var(--gold); flex-shrink: 0; }
+.rs-bay-title { font-size: 12px; letter-spacing: 2.5px; font-weight: 700; color: var(--gold-bright); white-space: nowrap; text-shadow: 0 1px 0 #000; }
+.rs-goods { flex-direction: row; justify-content: space-around; padding: 0 6px; }
+.rs-good { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 158px; align-items: center; justify-content: flex-end; }
+.rs-art { width: 96px; height: 96px; margin-bottom: 12px; }
+.rs-icon { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.rs-icon.shade { left: 5px; top: 2px; --tint: rgba(0,0,0,1); opacity: .5; }
+.rs-glow { position: absolute; left: 50%; bottom: 44px; width: 180px; height: 180px; margin-left: -90px; background-size: 100% 100%; --tint: rgba(150,104,214,.34); }
+.rs-good.selected > .rs-glow, .rs-stand > .rs-glow { --tint: rgba(95,230,212,.66); }
+.rs-good.off .rs-icon:not(.shade) { filter: brightness(.82); }
+
+/* a toe tag: teal edge when you can pay, bright when picked, grey when you can't */
+.rs-tag { align-self: stretch; height: 51px; flex-shrink: 0; margin: 9px 4px 2px 4px; padding: 4px 3px 3px 3px; align-items: center; justify-content: center;
+    background-image: url(art/tag.png); --s-left: 9; --s-right: 9; --s-top: 5; --s-bottom: 5; --s-scale: 3; }
+.rs-good.can > .rs-tag { background-image: url(art/tag_can.png); }
+.rs-good.off > .rs-tag { background-image: url(art/tag_off.png); }
+.rs-good.selected > .rs-tag { background-image: url(art/tag_on.png); }
+.rs-nail { position: absolute; left: 50%; top: -12px; width: 15px; height: 15px; margin-left: -8px; background-size: 100% 100%; }
+.rs-tag-name { max-width: 100%; font-size: 12px; font-weight: 700; color: #241a20; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.rs-tag-line { flex-shrink: 0; flex-direction: row; align-items: center; justify-content: center; }
+.rs-soul { width: 16px; height: 16px; margin-right: 3px; flex-shrink: 0; }
+.rs-tick { width: 11px; height: 11px; margin-right: 4px; flex-shrink: 0; }
+.rs-tag-price { font-size: 12px; font-weight: 700; color: #0f4a4a; white-space: nowrap; }
+.rs-tag-count { margin-left: 8px; font-size: 11px; font-weight: 700; color: #7a1f28; white-space: nowrap; }
+.rs-good.own .rs-tag-price { color: #35601f; }
+.rs-good.off:not(.selected) .rs-tag-price { color: #241a20; }
+.slim .rs-tag-count { display: none; }
+
+/* his Keep: the last shelf, barred */
+.rs-cage { position: absolute; left: 27px; right: 27px; top: 0; bottom: 89px; pointer-events: none; }
+.rs-bars { position: absolute; left: 0; right: 0; top: 27px; bottom: 0; background-size: 54px 180px; background-repeat: repeat-x; }
+.rs-rail { position: absolute; left: 27px; right: 27px; top: 27px; height: 18px; background-size: 54px 18px; background-repeat: repeat-x; }
+.rs-lock { position: absolute; left: 50%; top: 42px; width: 57px; height: 69px; margin-left: -28px; background-size: 100% 100%; }
+.rs-lock.side { left: auto; right: 6px; }
+.rs-bones { position: absolute; right: 40px; bottom: 75px; width: 174px; height: 111px; background-size: 100% 100%; }
+.keep .rs-goods { justify-content: flex-start; padding: 0 0 0 27px; } /* 162 px each: every thing stands between two bars */
+.keep .rs-good { flex-grow: 0; flex-basis: 162px; max-width: none; }
+.keep .rs-tag { margin-left: 7px; margin-right: 7px; }
+.keep .rs-tag-name { white-space: normal; font-size: 11px; line-height: 12px; }
+.rs-empty { position: absolute; left: 14px; bottom: 26px; }
+.rs-empty > .lb { font-size: 13px; color: var(--text); text-shadow: 0 1px 0 #000; }
+.rs-claws { position: absolute; left: 47%; top: 14px; width: 90px; height: 78px; background-size: 100% 100%; }
+
+/* lower screens: the art at 64 px */
+.small-art .rs-art { width: 64px; height: 64px; }
+.small-art .rs-glow { width: 130px; height: 130px; margin-left: -65px; }
+.small-art .rs-bones { width: 116px; height: 74px; }
+.small-art .rs-claws { width: 60px; height: 52px; }
+.small-art .rs-lock { width: 38px; height: 46px; margin-left: -19px; }
+.small-art .rs-lock.side { margin-left: 0; }
+
+/* narrow screens: a thing's name on two lines, on a taller tag, as on the Shop's Supplies */
+.two-line .rs-tag { height: 63px; }
+.two-line .rs-tag-name { white-space: normal; font-size: 11px; line-height: 12px; }
+.two-line .rs-board { bottom: 74px; }
+.two-line .rs-board-shade { bottom: 60px; }
+.two-line .rs-glow { bottom: 56px; }
+.two-line .rs-cage { bottom: 101px; }
+.two-line .rs-bones { bottom: 87px; }
+.slim .rs-bay-title { letter-spacing: .5px; font-size: 11px; }
+.two-line .rs-tag-name { padding: 0 3px; }
+.two-line .keep .rs-goods { padding-left: 0; }
+.two-line .keep .rs-good { flex-basis: 108px; }
+.two-line .keep .rs-tag { margin-left: 3px; margin-right: 3px; }
+.slim .hall-souls > .dim { display: none; }
+.slim .rs-bay-label { left: 4px; }
+.slim .rs-bay-gem { margin-right: 6px; }
+
+/* the base */
+.rs-base { flex-direction: row; align-items: center; justify-content: space-between; height: 60px; margin: 0 -6px; padding: 0 26px 12px 26px; flex-shrink: 0; background-image: url(art/base.png); --s-left: 14; --s-right: 14; --s-scale: 3; }
+.rs-fact { flex-shrink: 0; }
+.rs-label { font-size: 10px; letter-spacing: 1.5px; font-weight: 700; color: #cbbde0; white-space: nowrap; margin-bottom: 1px; }
+.rs-value { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; }
+.rs-base .lb { text-shadow: 0 1px 0 #000; }
+.rs-kills { align-items: center; }
+.rs-kill { align-items: center; margin-right: 14px; }
+.rs-kill:last-child { margin-right: 0; }
+.rs-mon { width: 20px; height: 20px; margin-right: 4px; }
+.rs-kill-name { font-size: 12px; color: var(--text); margin-right: 5px; white-space: nowrap; }
+.rs-kill-num { font-size: 14px; font-weight: 700; color: var(--neon-cyan); }
+.rs-dot { margin: 0 6px; }
+.app .rs-sells > .btn { border-radius: 0; margin: 0 0 0 8px; white-space: nowrap; flex-shrink: 0; }
+.slim .rs-base { padding-left: 16px; padding-right: 16px; }
+.slim .rs-kill-name, .slim .rs-dot { display: none; }
+.slim .rs-kill { margin-right: 8px; }
+.slim .rs-label { letter-spacing: .5px; }
+.slim .rs-value { font-size: 12px; }
+
+/* the counter: the thing, and its card */
+.rs-stand { position: absolute; width: 96px; height: 96px; }
+.rs-stand > .rs-glow { display: flex; bottom: -40px; }
+.shop-card.rs-card { position: absolute; width: auto; margin: 0; padding: 18px 22px 14px 22px; }
+.rs-card .shop-card-kicker { margin-top: 0; }
+.rs-card .shop-card-name { margin-top: 6px; font-size: 22px; }
+.rs-card .shop-card-text { margin-top: 6px; font-size: 13px; color: var(--text); }
+.rs-card .shop-card-buy { width: 280px; max-width: 100%; }
+.rs-has { align-items: center; margin-top: 12px; }
+.rs-has-well { width: 48px; height: 48px; margin-right: 12px; flex-shrink: 0; }
+.rs-has-name { font-size: 15px; font-weight: 700; }
+.rs-has-state { font-size: 13px; color: var(--gold-bright); text-align: center; }
+.rs-card .shop-card-body > .rs-has-state { margin-top: 10px; }
+.rs-has .rs-has-state { text-align: left; }
+.rs-far { align-self: stretch; margin-top: 12px; }
+.rs-bar { height: 12px; border-radius: 0; margin-bottom: 6px; }
+.rs-bar > .bar-fill { background-color: var(--neon-cyan); border-radius: 0; }
+.rs-pair { align-self: stretch; flex-direction: row; margin-top: 12px; flex-shrink: 0; background-color: var(--bg-deep); border: 1px solid var(--gold-dark); }
+.rs-pair-cell { flex-grow: 1; flex-basis: 0; align-items: center; padding: 6px 0; }
+.rs-pair-cell.first { border-right: 1px solid var(--border); }
+.rs-pair-num { font-size: 17px; font-weight: 700; color: var(--neon-cyan); }
+.rs-pair-cell.short > .rs-pair-num { color: var(--danger-text); }
+.rs-card .rs-quote { margin: 0 0 12px 0; font-size: 13px; }
+
+/* an upright phone */
+.portrait .rs > .banner-head { margin: 12px 10px 0 10px; }
+.portrait .rs-crown { height: 27px; margin: 0 -4px; background-image: url(art/shelf.png); --s-left: 8; --s-right: 8; }
+.portrait .rs-inside > .rs-post, .portrait .rs-post.mid { width: 18px; background-position: center 0; background-size: 27px 180px; }
+.portrait .rs-shelves > .carousel-track { height: auto; }
+.portrait .rs-row { flex: 0 0 146px; padding: 0 18px; }
+.portrait .rs-board { left: 12px; right: 12px; bottom: 57px; }
+.portrait .rs-board-shade { left: 18px; right: 18px; bottom: 45px; }
+.portrait .rs-art { width: 64px; height: 64px; margin-bottom: 10px; }
+.portrait .rs-tag { height: 51px; margin: 6px 2px 2px 2px; padding: 3px 2px 2px 2px; }
+.portrait .rs-tag-name, .portrait .rs-tag-price { font-size: 11px; line-height: 12px; }
+.portrait .rs-tag-count { display: none; }
+.portrait .rs-tag-name { padding: 0 6px; }
+.portrait .rs-soul { width: 14px; height: 14px; }
+.portrait .rs-bay-label { left: 8px; top: 2px; }
+.portrait .rs-bay-title { line-height: 12px; }
+.portrait .keep .rs-tag-name { font-size: 10px; line-height: 10.5px; padding: 0 2px; }
+.rs-more { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; align-items: center; justify-content: center; z-index: 3; background-color: var(--panel); border: 1px solid var(--gold); border-bottom-width: 0; }
+.portrait .rs-bay-title { font-size: 11px; letter-spacing: .5px; }
+.portrait .rs-bay-gem { margin-right: 6px; }
+.portrait .rs-goods { padding: 0; }
+.portrait .rs-glow { width: 120px; height: 120px; margin-left: -60px; bottom: 43px; }
+.portrait .rs-web { display: none; }
+.portrait .rs-claws { top: 6px; width: 60px; height: 52px; }
+.portrait .rs-cage { left: 18px; right: 18px; bottom: 84px; }
+.portrait .rs-bars, .portrait .rs-rail { top: 20px; }
+.portrait .rs-rail { left: 18px; right: 18px; }
+.portrait .rs-lock { width: 38px; height: 46px; margin-left: -19px; top: 30px; }
+.portrait .rs-lock.side { margin-left: 0; }
+.portrait .rs-bones { width: 116px; height: 74px; right: 24px; bottom: 69px; }
+.portrait .rs-empty { bottom: 20px; }
+.portrait .rs-base { height: 57px; margin: 0 -4px; padding: 0 14px 10px 14px; }
+.rs-hold { align-items: center; }
+.rs-hold-icon { width: 20px; height: 20px; margin-right: 5px; }
+.rs-hold-word { font-size: 12px; color: var(--text-dim); }
+.rs-spacer { flex-grow: 1; }
+.rs-value.small { font-size: 12px; }
+.portrait .rs-label { font-size: 9px; letter-spacing: 1px; }
+.app.portrait .rs-sells > .btn { margin-left: 6px; min-height: 0; height: 36px; padding: 0 9px; font-size: 12px; }
+.rs-ledger { flex-shrink: 0; align-items: center; margin: 6px 26px 12px 26px; }
+.rs-ledger-text { font-size: 12px; color: var(--text); text-align: center; margin-bottom: 6px; white-space: normal; text-shadow: 0 1px 0 #000; }
+.portrait .rs-stand { width: 80px; height: 80px; }
+.portrait .shop-card.rs-card { padding: 11px 14px 6px 14px; }
+.portrait .rs-card .shop-card-body > * { flex-shrink: 0; }
+.portrait .rs-card .shop-card-name { margin-top: 0; font-size: 18px; }
+.portrait .rs-card .shop-card-text { margin-top: 2px; font-size: 12px; }
+.portrait .rs-card .shop-card-body > .rs-has-state { margin-top: 2px; font-size: 12px; }
+.portrait .rs-pair { margin-top: 5px; }
+.portrait .rs-far { margin-top: 5px; flex-direction: row; align-items: center; }
+.portrait .rs-bar { flex-grow: 1; flex-basis: 0; margin: 0 10px 0 0; }
+.portrait .rs-card .rs-quote { margin-bottom: 8px; font-size: 12px; }
+.portrait .rs-pair-cell { flex-direction: row; justify-content: center; padding: 3px 0; }
+.portrait .rs-pair-cell > .sell-stat-label { margin: 0 8px 0 0; }
+.portrait .rs-pair-num { font-size: 14px; }
+.portrait .rs-card .shop-card-buy { width: 100%; height: 38px; }
+.portrait .rs-card .shop-card-spacer { flex-shrink: 1; min-height: 4px; }

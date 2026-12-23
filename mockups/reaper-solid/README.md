@@ -1,7 +1,8 @@
 # The Reaper's Hall with solid cards (mockup)
 
 The owner (2026-12-23): "the blurry boxes are starting to not fit the ui design well in many areas but theyre necessary for the node
-design". So: the skill pages' node cards stay blurred, and this is his Hall without the blur. Not built yet, nothing chosen.
+design". So: the skill pages' node cards stay blurred, and this is his Hall without the blur. Neither was picked: the owner asked for a sinister
+shop instead (`../reaper-shop`, which loads this folder's `kit.js` and `page.js`).
 
 - `0-side-by-side`: today, A and B. `1-today`, `2-option-a`, `3-option-b`: each one large. `4-phone`: all three on an upright phone.
 - **A, the same page, solid.** The Shop's solid fill, small gold ribbons to buy, square Sell buttons. The Reaper's card ends where its text
