@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Achievements: the page is now a hall of banners instead of a list of 218 rows. Every skill has a banner on the keep's wall that unrolls as you level: it hangs down to the step you are working on, with the rolled-up rest right behind that step, and gets a gold-fringed point at 99. Squares under the name show 100, 1,000 and 10,000 actions. Monsters are trophies on shields: a dark shape until your first kill, gold-edged at 100. Pets, items, coins earned and spent have big banners. Click any of them for its steps, rewards and the dates you unlocked them; Next up lists the closest ones beside it. On phones held upright, Next up is on top and tapping opens the steps. Same achievements and rewards as before
 - Husbandry: breeding takes hours now. A pair has a baby every 4 to 12 hours instead of a chance every 10 minutes: 12 hours if neglected, about 5 if happy, 4 if happy with every need maxed at each harvest. The breeding pen shows the time to the next baby and a bar filling towards it. Taking a parent out starts the wait over
 - Husbandry: rare babies are likelier, now that babies take hours: 15% from a plain pair, was 3% (25% with one rare parent and always with two, as before)
 - Workers never cost you XP. Your own actions now give their full XP and workers' give none, so clicking is worth as much with a crew as alone, and a Thieving worker who gets knocked out no longer cuts your XP (it was up to 20% less with four workers)

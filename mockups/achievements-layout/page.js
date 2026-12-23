@@ -50,7 +50,7 @@ const strip=`<div class="nxs">`;
 const optA=on=>`${hd()}${sec('NEXT UP','closest first')}${strip}${next(4).map(nx).join('')}</div>${tabs('Skills')}<div class="ba">${GRP.map((g,i)=>colA(g,i,on)).join('')}${pick(on)}</div>`;
 /* ---- B: the hall of banners ---- */
 const Y0=103,GAP=31,TOP=v=>Y0+v*GAP; // rung i hangs at Y0 + i*GAP px
-const cut=L=>{const i=L.steps.findIndex(a=>!got(a));if(i<0)return null;const lo=i?L.steps[i-1][6]:0,f=Math.min(1,(val(L.steps[i])-lo)/(L.steps[i][6]-lo));return (i?TOP(i-1)+14:Y0-24)+f*(i?GAP-6:18)};
+const cut=L=>{const i=L.steps.findIndex(a=>!got(a));return i<0?null:TOP(i)-6}; // the roll's middle is right behind the step being worked on
 const ban=(id,on)=>{const L=ladder(id),n=L.steps.length,full=TOP(n-1)+16,c=cut(L),mk=L.marks||LV,key=id;
  return `<div class="bn ${on?'sel':''} ${c==null?'done':''}"><div class="gh" style="height:${full}px"></div><div class="cl" style="height:${c??full}px;background-image:url(${M}cloth_${key}.png)"></div>${c==null?`<img class="tl" src="${M}tail_${key}.png" style="top:${full}px">`:`<img class="rl" src="${M}roll_${key}.png" style="top:${c-2}px">`}<img class="rod" src="${M}rod.png">
  <div class="ic">${im(L.art,40)}</div><div class="bnm">${L.n}</div>${L.acts.length?`<div class="ac">${L.acts.map((a,i,l)=>`<i class="${got(a)?'g':!i||got(l[i-1])?'on':''}"></i>`).join('')}</div>`:''}

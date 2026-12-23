@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Achievements as a hall of banners
+- Decision: build option B: a banner per skill on the keep's wall, monsters as trophies, the picked one's steps and Next up at the right.
+  The rolled-up end of a banner is always right behind the step being worked on, never between two steps.
+- Why: "build B, but make sure the rolled up portion is always behind the current one theyre working for, some of them look like the
+  rolls are randomly in the middle between tiers". (The mockup had moved the roll along with progress inside a step.)
+- Rejected: option A (a row per skill with diamonds and squares, `mockups/achievements-layout`).
+- Details (Claude's choice, told to the owner): Collection and Wealth have two big banners each; what is neither a step nor a
+  monster is a small "feat" tile under the wall; progress inside a step shows as a bar in the card, not on the banner.
+
 ## 2026-12-23: Rare babies at 15%
 - Decision: a plain pair's baby is a rare 15% of the time, up from 3%.
 - Why: the owner took Claude's suggestion ("Raise rares to 15%"). With babies taking 4 to 12 hours, 3% meant about 5 to 17 days for
