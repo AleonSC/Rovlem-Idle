@@ -568,8 +568,8 @@ def frames(look, tall=False):
 
 
 def specs(draw):
-    """As living_hall.specs, per look; no blurs: nothing on the page is frosted."""
+    """Yields (spec name, its BackdropFx spec, frames)."""
     for look in LOOK_NAMES:
         for tall in (False, True):
             f = draw(frames, look, tall)
-            yield ("trading_living_%s%s" % (look, "_portrait" if tall else ""), spec("living_trading_" + look, f), None, None, f)
+            yield ("trading_living_%s%s" % (look, "_portrait" if tall else ""), spec("living_trading_" + look, f), f)

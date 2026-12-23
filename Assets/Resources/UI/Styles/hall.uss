@@ -1,0 +1,262 @@
+/* The Reaper's Hall as his shop (ReaperHallPanel.cs, mockups/reaper-shop): a cabinet of black wood, bone and iron, his counter and
+   the picked thing's card. ReaperHallPanel.Counter.cs puts the cabinet, card, picture and thing in place (they follow his room,
+   PageScene); what is drawn over what follows the order in C#. Art: ArtGen hall_pieces.py, at 3x. */
+.hall-panel { flex-grow: 1; }
+.hall-souls { flex-direction: row; align-items: center; padding: 6px 12px; }
+.hall-souls-icon { width: 22px; height: 22px; margin-right: 6px; }
+.hall-souls-num { font-size: 18px; -unity-font-style: bold; color: var(--neon-cyan); margin-right: 6px; }
+.slim .hall-souls > .dim { display: none; }
+
+/* ---------------- The cabinet ---------------- */
+.hall-cabinet { position: absolute; }
+.hall-crown {
+    height: 42px; margin: 0 -9px; flex-shrink: 0; background-image: resource("Art/Ui/hall_crown");
+    -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.hall-crest {
+    position: absolute; left: 50%; top: -33px; width: 111px; height: 78px; margin-left: -55px;
+    background-image: resource("Art/Ui/hall_crest"); background-size: 100% 100%;
+}
+.hall-candles { position: absolute; top: -66px; width: 78px; height: 72px; background-image: resource("Art/Ui/hall_candles"); background-size: 100% 100%; }
+.hall-candles.left { left: 212px; }
+.hall-candles.right { right: -18px; scale: -1 1; }
+.slim .hall-candles { display: none; }
+.hall-inside {
+    flex-grow: 1; flex-shrink: 1; min-height: 0; overflow: hidden;
+    background-image: resource("Art/Ui/hall_back"); background-size: 192px 144px; background-repeat: repeat repeat; background-position: left top;
+}
+.hall-inside-shade {
+    position: absolute; left: 0; right: 0; top: 0; height: 44px;
+    background-image: resource("Art/Ui/fade_top"); background-size: 100% 100%; -unity-background-image-tint-color: rgba(0, 0, 0, 0.6);
+}
+.hall-post {
+    width: 27px; flex-shrink: 0;
+    background-image: resource("Art/Ui/hall_post"); background-size: 27px 180px; background-repeat: repeat-y; background-position: center top;
+}
+.hall-post.left { position: absolute; left: 0; top: 0; bottom: 0; }
+.hall-post.right { position: absolute; right: 0; top: 0; bottom: 0; }
+.hall-web { position: absolute; top: 0; width: 90px; height: 78px; background-image: resource("Art/Ui/hall_web"); background-size: 100% 100%; }
+.hall-web.left { left: 27px; }
+.hall-web.right { right: 27px; scale: -1 1; }
+
+/* ---------------- Shelves ----------------
+   A shelf's height is set in C#. Its goods' feet are 74 px over its bottom, on a board whose lower edge is 62 px up, and their tags
+   hang under it (.two-line, a narrow or upright page: names on two lines, on a taller tag). */
+.hall-shelves { flex-grow: 1; flex-shrink: 1; min-height: 0; }
+.hall-shelves > .carousel-fade { height: 18px; -unity-background-image-tint-color: var(--hall-dark); }
+.hall-shelf-rows { flex-shrink: 0; }
+.hall-shelf { flex-direction: row; align-items: stretch; flex-shrink: 0; padding: 0 27px; }
+.hall-board {
+    position: absolute; left: 18px; right: 18px; bottom: 62px; height: 27px; background-image: resource("Art/Ui/hall_shelf");
+    -unity-slice-left: 8; -unity-slice-right: 8; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.hall-board-shade {
+    position: absolute; left: 27px; right: 27px; bottom: 48px; height: 14px;
+    background-image: resource("Art/Ui/fade_top"); background-size: 100% 100%; -unity-background-image-tint-color: rgba(0, 0, 0, 0.7);
+}
+.hall-bay { flex-basis: 0; flex-shrink: 1; min-width: 0; justify-content: flex-end; }
+.hall-bay-label { position: absolute; left: 14px; top: 7px; flex-direction: row; align-items: center; }
+.hall-gem { width: 7px; height: 7px; margin-right: 9px; flex-shrink: 0; rotate: 45deg; background-color: var(--gold); }
+.hall-bay-title { font-size: 12px; letter-spacing: 2.5px; -unity-font-style: bold; color: var(--gold-bright); white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.hall-goods { flex-direction: row; justify-content: space-around; padding: 0 6px; }
+.hall-claws { position: absolute; left: 47%; top: 14px; width: 90px; height: 78px; background-image: resource("Art/Ui/hall_claws"); background-size: 100% 100%; }
+
+/* A thing: its art with a shadow behind it, in a violet light (the picked one's is a soul's). */
+.hall-good { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 158px; align-items: center; justify-content: flex-end; }
+.hall-art { width: 96px; height: 96px; margin-bottom: 12px; flex-shrink: 0; }
+.hall-icon { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.hall-good.off .hall-icon { -unity-background-image-tint-color: var(--hall-off); }
+.hall-icon.shade, .hall-good.off .hall-icon.shade { left: 5px; top: 2px; opacity: 0.5; -unity-background-image-tint-color: rgba(0, 0, 0, 1); }
+.hall-good:hover > .hall-art { translate: 0 -3px; }
+.hall-glow {
+    position: absolute; left: 50%; bottom: 44px; width: 180px; height: 180px; margin-left: -90px;
+    background-image: resource("Art/Ui/glow_soft"); background-size: 100% 100%; -unity-background-image-tint-color: var(--hall-glow);
+}
+.hall-good.selected > .hall-glow, .hall-stand > .hall-glow { -unity-background-image-tint-color: var(--hall-pick); }
+
+/* Its toe tag: a teal edge when you can pay, grey when you can't, bright while picked. */
+.hall-tag {
+    align-self: stretch; height: 51px; flex-shrink: 0; margin: 9px 4px 2px 4px; padding: 4px 3px 3px 3px; align-items: center; justify-content: center;
+    background-image: resource("Art/Ui/hall_tag");
+    -unity-slice-left: 9; -unity-slice-top: 5; -unity-slice-right: 9; -unity-slice-bottom: 5; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.hall-good.can > .hall-tag { background-image: resource("Art/Ui/hall_tag_can"); }
+.hall-good.off > .hall-tag { background-image: resource("Art/Ui/hall_tag_off"); }
+.hall-good.selected > .hall-tag { background-image: resource("Art/Ui/hall_tag_on"); }
+.hall-nail { position: absolute; left: 50%; top: -12px; width: 15px; height: 15px; margin-left: -8px; background-image: resource("Art/Ui/hall_nail"); background-size: 100% 100%; }
+.hall-tag-name {
+    max-width: 100%; font-size: 12px; -unity-font-style: bold; color: var(--hall-ink); white-space: nowrap; overflow: hidden;
+    text-overflow: ellipsis; -unity-text-align: middle-center;
+}
+.hall-tag-line { flex-shrink: 0; flex-direction: row; align-items: center; justify-content: center; }
+.hall-tag-soul { width: 16px; height: 16px; margin-right: 3px; }
+.hall-tag-tick { width: 11px; height: 11px; margin-right: 4px; }
+.hall-tag-price { font-size: 12px; -unity-font-style: bold; color: var(--hall-ink-price); white-space: nowrap; }
+.hall-good.own .hall-tag-price { color: var(--hall-ink-own); }
+.hall-good.off .hall-tag-price { color: var(--hall-ink); }
+.hall-good.off.selected .hall-tag-price { color: var(--hall-ink-price); }
+.hall-tag-count { margin-left: 8px; font-size: 11px; -unity-font-style: bold; color: var(--hall-ink-count); white-space: nowrap; }
+.slim .hall-tag-count { display: none; } /* the card says it */
+
+/* His Keep: 54 px from bar to bar, a thing to every three of them (two on a narrow page). */
+.hall-cage { position: absolute; left: 27px; right: 27px; top: 0; bottom: 89px; }
+.hall-bars {
+    position: absolute; left: 0; right: 0; top: 27px; bottom: 0;
+    background-image: resource("Art/Ui/hall_bars"); background-size: 54px 180px; background-repeat: repeat-x; background-position: left top;
+}
+.hall-rail {
+    position: absolute; left: 27px; right: 27px; top: 27px; height: 18px;
+    background-image: resource("Art/Ui/hall_rail"); background-size: 54px 18px; background-repeat: repeat-x; background-position: left top;
+}
+.hall-lock { position: absolute; top: 42px; width: 57px; height: 69px; background-image: resource("Art/Ui/hall_lock"); background-size: 100% 100%; }
+.hall-lock.middle { left: 50%; margin-left: -28px; }
+.hall-lock.side { right: 6px; }
+.hall-bones { position: absolute; right: 40px; bottom: 75px; width: 174px; height: 111px; background-image: resource("Art/Ui/hall_bones"); background-size: 100% 100%; }
+.keep .hall-goods { justify-content: flex-start; padding: 0 0 0 27px; }
+.keep .hall-good { flex-grow: 0; flex-basis: 162px; max-width: none; }
+.keep .hall-tag { margin-left: 7px; margin-right: 7px; }
+.keep .hall-tag-name { white-space: normal; font-size: 11px; }
+.keep .hall-tag-line { margin-top: -3px; } /* under two lines of name */
+.hall-empty { position: absolute; left: 41px; bottom: 26px; font-size: 13px; color: var(--text); text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+
+/* Lower shelves: the art at 64 px. */
+.small-art .hall-art { width: 64px; height: 64px; }
+.small-art .hall-glow { width: 130px; height: 130px; margin-left: -65px; }
+.small-art .hall-bones { width: 116px; height: 74px; }
+.small-art .hall-claws { width: 60px; height: 52px; }
+.small-art .hall-lock { width: 38px; height: 46px; }
+.small-art .hall-lock.middle { margin-left: -19px; }
+
+/* Names on two lines, on a taller tag. */
+.slim .hall-tag { height: 63px; }
+.slim .hall-tag-name { white-space: normal; font-size: 11px; padding: 0 3px; }
+.slim .hall-board { bottom: 74px; }
+.slim .hall-board-shade { bottom: 60px; }
+.slim .hall-glow { bottom: 56px; }
+.slim .hall-cage { bottom: 101px; }
+.slim .hall-bones { bottom: 87px; }
+.slim .keep .hall-goods { padding-left: 0; }
+.slim .keep .hall-good { flex-basis: 108px; }
+.slim .keep .hall-tag { margin-left: 3px; margin-right: 3px; }
+.slim .hall-bay-label { left: 4px; }
+.slim .hall-bay-label > .hall-gem { margin-right: 6px; }
+.slim .hall-bay-title { font-size: 11px; letter-spacing: 0.5px; }
+
+/* ---------------- The cabinet's base ---------------- */
+.hall-base {
+    flex-direction: row; align-items: center; justify-content: space-between; flex-shrink: 0; height: 60px; margin: 0 -6px; padding: 0 26px 12px 26px;
+    background-image: resource("Art/Ui/hall_base"); -unity-slice-left: 14; -unity-slice-right: 14; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.hall-hold { display: none; }
+.hall-fact { flex-shrink: 0; }
+.hall-fact-label { margin-bottom: 1px; font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--hall-caps); white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.hall-fact-value { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.hall-base-gem { margin: 0 6px; }
+.hall-kill { margin-right: 14px; }
+.hall-kill.last { margin-right: 0; }
+.hall-kill-icon { width: 20px; height: 20px; margin-right: 4px; }
+.hall-kill-name { margin-right: 5px; font-size: 12px; color: var(--text); white-space: nowrap; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.hall-kill-num { font-size: 14px; -unity-font-style: bold; color: var(--neon-cyan); text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.hall-sells { flex-shrink: 0; }
+.app .hall-sells > .btn { margin: 0 0 0 8px; border-radius: 0; white-space: nowrap; flex-shrink: 0; }
+.hall-ledger { display: none; }
+.slim .hall-base { padding-left: 16px; padding-right: 16px; }
+.slim .hall-base .hall-kill-name, .slim .hall-base-gem, .slim .hall-fact.earned { display: none; }
+.slim .hall-kill { margin-right: 8px; }
+.slim .hall-fact-label { letter-spacing: 0.5px; }
+.slim .hall-fact-value { font-size: 12px; }
+
+/* ---------------- The counter: the thing, its card, and the room's picture without living light ---------------- */
+.hall-stand { position: absolute; }
+.hall-stand > .hall-glow { bottom: -40px; }
+.hall-still { position: absolute; overflow: hidden; border-width: 1px; border-color: var(--gold); background-color: var(--hall-dark); }
+.hall-still-pic { position: absolute; background-image: resource("Art/Ui/hall_counter"); background-size: 100% 100%; }
+.hall-card { position: absolute; padding: 18px 22px 14px 22px; }
+.hall-card-body { flex-grow: 1; align-items: center; }
+.hall-card-kicker { flex-shrink: 0; }
+.hall-card-name { margin-top: 6px; font-size: 22px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; flex-shrink: 0; }
+.hall-card-text { margin-top: 6px; font-size: 13px; color: var(--text); -unity-text-align: middle-center; white-space: normal; flex-shrink: 0; }
+.hall-card-rule { align-self: stretch; margin-top: 12px; }
+.hall-has { margin-top: 12px; flex-shrink: 0; }
+.hall-has-well { width: 48px; height: 48px; margin-right: 12px; flex-shrink: 0; }
+.hall-has-name { font-size: 15px; -unity-font-style: bold; color: var(--text); }
+.hall-has-state { font-size: 13px; color: var(--gold-bright); -unity-text-align: middle-center; flex-shrink: 0; }
+.hall-has .hall-has-state { -unity-text-align: middle-left; }
+.hall-card-body > .hall-has-state { margin-top: 10px; }
+.hall-far { align-self: stretch; margin-top: 12px; flex-shrink: 0; }
+.hall-far-bar { height: 12px; margin-bottom: 6px; border-radius: 0; }
+.hall-far-bar > .bar-fill { background-color: var(--neon-cyan); border-radius: 0; }
+.hall-pair { align-self: stretch; flex-direction: row; flex-shrink: 0; margin-top: 12px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); }
+.hall-pair-cell { flex-grow: 1; flex-basis: 0; align-items: center; padding: 6px 0; }
+.hall-pair-cell.first { border-right-width: 1px; border-color: var(--border); }
+.hall-pair-label { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--text-dim); white-space: nowrap; }
+.hall-pair-num { font-size: 18px; -unity-font-style: bold; color: var(--neon-cyan); white-space: nowrap; }
+.hall-pair-cell.short > .hall-pair-num { color: var(--danger-text); }
+.hall-card-spacer { flex-grow: 1; flex-shrink: 1; min-height: 4px; }
+.hall-quote { font-size: 13px; -unity-font-style: italic; color: var(--reaper); -unity-text-align: middle-center; white-space: normal; }
+.hall-card-quote { margin-bottom: 12px; flex-shrink: 0; }
+.hall-card-done { margin-bottom: 10px; }
+.hall-card-buy { width: 280px; max-width: 100%; }
+
+/* ---------------- Upright: the cabinet over his counter, its shelves scroll ---------------- */
+.portrait .hall-panel .hall-souls { display: none; } /* in the cabinet's base */
+.portrait .hall-crown { height: 27px; margin: 0 -4px; background-image: resource("Art/Ui/hall_shelf"); -unity-slice-left: 8; -unity-slice-right: 8; }
+.portrait .hall-crest, .portrait .hall-candles, .portrait .hall-web { display: none; }
+.portrait .hall-post { width: 18px; }
+.portrait .hall-shelf { padding: 0 18px; }
+.portrait .hall-board { left: 12px; right: 12px; bottom: 57px; }
+.portrait .hall-board-shade { left: 18px; right: 18px; bottom: 45px; }
+.portrait .hall-goods, .portrait .keep .hall-goods { padding: 0; }
+.portrait .hall-art { width: 64px; height: 64px; margin-bottom: 10px; }
+.portrait .hall-glow { width: 120px; height: 120px; margin-left: -60px; bottom: 43px; }
+.portrait .hall-tag, .portrait .keep .hall-tag { height: 51px; margin: 6px 2px 2px 2px; padding: 3px 2px 2px 2px; }
+.portrait .hall-tag-name { white-space: normal; font-size: 11px; padding: 0 6px; }
+.portrait .keep .hall-good { flex-basis: 108px; }
+.portrait .keep .hall-tag-name { font-size: 10px; padding: 0 2px; }
+.portrait .hall-tag-line { margin-top: -3px; }
+.portrait .hall-tag-price { font-size: 11px; }
+.portrait .hall-tag-count { display: none; }
+.portrait .hall-tag-soul { width: 14px; height: 14px; }
+.portrait .hall-bay-label { left: 8px; top: 1px; }
+.portrait .hall-bay-label > .hall-gem { margin-right: 6px; }
+.portrait .hall-bay-title { font-size: 11px; letter-spacing: 0.5px; }
+.portrait .hall-claws { top: 6px; width: 60px; height: 52px; }
+.portrait .hall-cage { left: 18px; right: 18px; bottom: 84px; }
+.portrait .hall-bars { top: 20px; }
+.portrait .hall-rail { left: 18px; right: 18px; top: 20px; }
+.portrait .hall-lock { top: 30px; width: 38px; height: 46px; }
+.portrait .hall-lock.middle { margin-left: -19px; }
+.portrait .hall-bones { right: 24px; bottom: 69px; width: 116px; height: 74px; }
+.portrait .hall-empty { left: 32px; bottom: 20px; }
+/* The chevrons sit in the shelves' corner, clear of the prices. */
+.portrait .hall-shelves > .carousel-chevron {
+    left: auto; right: 18px; width: 24px; height: 24px; margin: 0; opacity: 1; border-radius: 0;
+    background-color: var(--panel); border-width: 1px; border-color: var(--gold);
+}
+.portrait .hall-shelves > .chevron-start { top: 0; }
+.portrait .hall-shelves > .chevron-end { bottom: 0; }
+.portrait .hall-shelves > .carousel-chevron > .chevron-icon { width: 15px; height: 10px; }
+.portrait .hall-base { height: 57px; margin: 0 -4px; padding: 0 14px 10px 14px; }
+.portrait .hall-hold { display: flex; flex-grow: 1; }
+.hall-hold-icon { width: 20px; height: 20px; margin-right: 5px; }
+.portrait .hall-base > .hall-fact.kills, .portrait .hall-base > .earned, .portrait .hall-base-gem { display: none; }
+.portrait .hall-fact.back { margin-right: 6px; }
+.portrait .hall-fact-label { font-size: 9px; letter-spacing: 1px; }
+.portrait .hall-fact-value { font-size: 12px; }
+.app.portrait .hall-sells > .btn { margin: 0 0 0 6px; min-height: 0; height: 36px; padding: 0 9px; font-size: 12px; }
+.portrait .hall-ledger { display: flex; flex-shrink: 0; align-items: center; margin: 6px 26px 12px 26px; }
+.hall-ledger-text { margin-bottom: 6px; font-size: 12px; color: var(--text); -unity-text-align: middle-center; white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.portrait .hall-still-pic { background-image: resource("Art/Ui/hall_counter_tall"); }
+.portrait .hall-card { padding: 11px 14px 6px 14px; }
+.portrait .hall-card-name { margin-top: 0; font-size: 18px; }
+.portrait .hall-card-text { margin-top: 2px; font-size: 12px; }
+.portrait .hall-has-state, .portrait .hall-card-body > .hall-has-state { margin-top: 2px; font-size: 12px; }
+.portrait .hall-far { flex-direction: row; align-items: center; margin-top: 5px; }
+.portrait .hall-far-bar { flex-grow: 1; flex-basis: 0; margin: 0 10px 0 0; }
+.portrait .hall-pair { margin-top: 5px; }
+.portrait .hall-pair-cell { flex-direction: row; justify-content: center; padding: 3px 0; }
+.portrait .hall-pair-label { margin-right: 8px; }
+.portrait .hall-pair-num { font-size: 14px; }
+.portrait .hall-card-quote { margin-bottom: 8px; font-size: 12px; }
+.portrait .hall-card-done { margin-bottom: 6px; }
+.portrait .hall-card-buy { width: 100%; height: 38px; }
