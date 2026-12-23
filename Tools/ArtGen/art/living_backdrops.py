@@ -13,8 +13,8 @@ something always moves.
 - mining: a great cavern (living_cavern.py; mockups/mining-cavern): a shaft of light on giant crystals in a lake that
   mirrors them, far galleries in the haze, ore carts on a trestle, a hoist, lanterns, a canary and a mole. The ore cart
   still rolls past in front (fx(): BackdropFx's cart, in front of the loop).
-- fletching: the bowyer's workshop redrawn in full (living_workshop.py; mockups/fletching-detailed): sun through the
-  window, a brazier under the glue pot, a swinging lantern, feathers drying on a line, dust in the light.
+- fletching: the bowyer's workshop, as detailed as the trees' places (living_workshop.py; mockups/fletching-fancy): sun
+  through the window, coals under the glue pot, a swinging lantern, feathers drying on a cord, dust in the light.
 - thieving: the alley at night (living_thieving.py; mockups/thieving-living): moonlight, a flickering lantern, lit
   windows coming and going, laundry swaying, a creaking sign, a cat on the wall. Each job's place has its own loop.
 
@@ -219,7 +219,7 @@ def frames(sid, tall=False):
     elif sid == "mining":
         return living_cavern.frames(tall)  # feathered already
     elif sid == "fletching":
-        scene = living_workshop.Workshop(_Grid(w, h))
+        return living_workshop.frames(tall)  # feathered already
     elif sid == "arcana":
         return living_arcana.frames(tall)  # feathered already
     elif sid == "thieving":

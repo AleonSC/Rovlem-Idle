@@ -40,6 +40,16 @@ Entry format:
 - Details (Claude's choice): the river now flows left, so the wheel turns the right way to lift full buckets; the quay,
   lanterns, obsidian and salamander are small additions, listed with the mockup. The still lava works (setting off) are unchanged.
 
+## 2026-12-22: Fletching's living light workshop redrawn, at 45% (mockups/fletching-fancy)
+- Decision: build the redrawn workshop into the living light setting, wide and upright, at 45% strength (option B: the
+  cards' own frosted glass stays at 20%). The same room with the same props.
+- Why: the owner asked for it "as detailed as sailing and woodcutting" and to "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): a few props moved so none overlap; small additions, pointed out in the mockup as easy to drop
+  (a log pile, a bow's drawing, a hank of strings, a shelf under the bench, green lower panels, an archery range and a robin
+  outside). The still workshop (setting off) is unchanged.
+
 ## 2026-12-22: Mining's living light is a crystal cavern, at 45% (mockups/mining-cavern)
 - Decision: build the mockup into the living light setting, wide and upright, at 45% strength (option B), in place of the
   lantern-lit wall. The cards' own frosted glass stays at 20%.
