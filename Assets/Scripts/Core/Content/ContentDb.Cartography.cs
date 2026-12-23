@@ -8,8 +8,8 @@ namespace Lemrov
         /// What ties Cartography to the other skills, after every skill exists (ContentDb.CreateDefault).
         /// In: Inscription writes parchment from bark; Cartography's Map table draws it with glyphs into maps.
         /// Out: treasure maps (opened from the bank), sea charts (Sailing's voyages use one for a second cargo roll,
-        /// NodeDef.Supply) and scouting reports (a kill uses one for a second drop roll, CombatAction). Charted land
-        /// opens a richer node in another skill (NodeDef.RequiresCharted).
+        /// NodeDef.Supply) and scouting reports (a kill uses one for a second drop roll, CombatAction). Six
+        /// map tiles hide a richer node of another skill (NodeDef.HiddenTile).
         /// </summary>
         static void CartographyLinks(GameContent c)
         {
@@ -41,28 +41,28 @@ namespace Lemrov
             foreach (var n in c.Skill("sailing").Nodes)
                 if (n.Rank > 0 && n.Survey == null) n.Supply = "sea_chart";
 
-            // ---- Charted land: chart enough of a terrain and a richer node opens in another skill ----
+            // ---- Hidden nodes: charting one tile (column, row on Homeland) turns up a richer node in another skill ----
             var mining = c.Skill("mining");
             var wc = c.Skill("woodcutting");
-            var seam = Charted(Node(mining, "rock_copper_seam", "Copper Hills Seam", 15, 4.0, 15, "ore_copper"), 'C', 5, "Charted Land");
+            var seam = Hide(c, Node(mining, "rock_copper_seam", "Copper Hills Seam", 15, 4.0, 15, "ore_copper"), 6, 7, "Charted Land");
             seam.Outputs[0] = new Drop("ore_copper", 2, 2);
             seam.Outputs.Add(new Drop("ore_tin", 2, 2));
-            var royal = Charted(Node(wc, "tree_royal_oak", "Royal Oak", 25, 5.0, 24, "log_oak"), 'F', 12, "Charted Land");
+            var royal = Hide(c, Node(wc, "tree_royal_oak", "Royal Oak", 25, 5.0, 24, "log_oak"), 13, 8, "Charted Land");
             royal.Outputs[0] = new Drop("log_oak", 2, 3);
             royal.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0069));
             royal.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
-            var herbs = Charted(Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 6.75, 38, "mint"), 'M', 10, "Charted Land");
+            var herbs = Hide(c, Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 6.75, 38, "mint"), 2, 8, "Charted Land");
             herbs.Outputs[0] = new Drop("mint", 1, 1);
             herbs.Outputs.Add(new Drop("sage", 1, 1, 0.04)); // under Farming's sage planters (FarmingSideRates)
             herbs.Outputs.Add(new Drop("mint_seed", 1, 1, 0.05));
-            var deeps = Charted(Node(c.Skill("fishing"), "spot_mirror_deeps", "Mirror Lake Deeps", 48, 6.75, 40, "raw_pike"), 'L', 6, "Lake");
+            var deeps = Hide(c, Node(c.Skill("fishing"), "spot_mirror_deeps", "Mirror Lake Deeps", 48, 6.75, 40, "raw_pike"), 9, 6, "Lake");
             deeps.Outputs.Add(new Drop("raw_glimmerfin", 1, 1, 0.10));
-            var yew = Charted(Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 54, "log_yew"), 'P', 10, "Charted Land");
+            var yew = Hide(c, Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 54, "log_yew"), 4, 3, "Charted Land");
             yew.Outputs[0] = new Drop("log_yew", 1, 2);
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0104));
             yew.Outputs.Add(new Drop("bark_silver", 1, 1, 0.05));
             yew.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
-            var star = Charted(Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 48, "ore_starsteel"), 'X', 2, "Charted Land");
+            var star = Hide(c, Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 48, "ore_starsteel"), 7, 2, "Charted Land");
             star.Outputs[0] = new Drop("ore_starsteel", 1, 2);
             star.Outputs.Add(new Drop("diamond", 1, 1, 0.01));
             herbs.Forage = new ForageDef { JunkItemId = "weeds", JunkChance = 0.45 };
@@ -104,11 +104,12 @@ namespace Lemrov
             list.Insert(at < 0 ? list.Count : at, sky);
         }
 
-        static NodeDef Charted(NodeDef n, char terrain, int tiles, string group)
+        /// <summary>Hides a node on one Homeland tile: nothing shows it until that tile is charted (Cartography.Known).</summary>
+        static NodeDef Hide(GameContent c, NodeDef n, int col, int row, string group)
         {
-            n.RequiresCharted = terrain;
-            n.RequiresChartedTiles = tiles;
+            n.HiddenTile = WorldMap.Home(col, row);
             n.Group = group;
+            c.HiddenNodes.Add(n);
             return n;
         }
     }

@@ -234,6 +234,7 @@ namespace Lemrov
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
                 {
+                    if (!Cartography.Known(st, n)) continue; // hidden, not found yet
                     if (n.SiftsSeeds) { SiftSource(from, s, n, it, g); continue; }
                     if (burnt && n.Burns) continue; // one row above, not one per dish
                     // Your chances: foraging with the junk at your proficiency (ForageDef.Loot), dishes after burning.
@@ -490,6 +491,7 @@ namespace Lemrov
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
                 foreach (var n in s.Nodes)
                 {
+                    if (!Cartography.Known(st, n)) continue;
                     bool ok = Ranks.NodeOpen(c, st, n);
                     var rank = Ranks.Needed(c, n);
                     ns.Add(n.Name, "Lv " + n.LevelRequired + (rank != null ? " " + rank.Name : "") + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);

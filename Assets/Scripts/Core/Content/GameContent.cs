@@ -269,6 +269,10 @@ namespace Lemrov
         public readonly List<PoiDef> PoiList = new List<PoiDef>();
         public PoiDef Poi(string id) { foreach (var p in PoiList) if (p.Id == id) return p; return null; }
         public PoiDef PoiAt(int tile) { foreach (var p in PoiList) if (p.Tile == tile) return p; return null; }
+        /// <summary>The hidden nodes (NodeDef.HiddenTile), filled as content is made (ContentDb.Hide).</summary>
+        public readonly List<NodeDef> HiddenNodes = new List<NodeDef>();
+        /// <summary>The hidden node charting this tile turns up, or null.</summary>
+        public NodeDef HiddenAt(int tile) { foreach (var n in HiddenNodes) if (n.HiddenTile == tile) return n; return null; }
 
         public readonly List<NpcDef> NpcList = new List<NpcDef>();
         readonly Dictionary<string, NpcDef> npcs = new Dictionary<string, NpcDef>();
@@ -670,10 +674,10 @@ namespace Lemrov
             foreach (var s in SkillList)
                 foreach (var n in s.Nodes)
                 {
-                    if (n.RequiresCharted != '\0')
-                        need(Cartography.NodeFor(this, n.RequiresCharted) != null && n.RequiresChartedTiles > 0
-                            && n.RequiresChartedTiles <= WorldMap.TilesOf(n.RequiresCharted).Count,
-                            n.Id + ": RequiresCharted needs a terrain with a survey node and 1..its tile count tiles");
+                    if (n.Hidden)
+                        need(WorldMap.InRange(n.HiddenTile) && WorldMap.Chartable(n.HiddenTile) && HiddenAt(n.HiddenTile) == n && PoiAt(n.HiddenTile) == null
+                            && s.Id != Cartography.SkillId && !n.Plot && !n.Animal && n.RequiresQuest == null,
+                            n.Id + ": a hidden node (ContentDb.Hide) needs a chartable tile with no other hidden node or point of interest, in another skill than Cartography; not a crop, an animal or a quest's node");
                     if (n.Supply != null) need(Item(n.Supply) != null && n.Inputs.Count == 0, n.Id + ": Supply must be an item, on a node with no inputs");
                 }
             foreach (var s in SkillList)

@@ -118,8 +118,10 @@ pass. Finish the content instead.
       `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `art/outfits.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
-- [ ] A node behind charted land (`NodeDef.RequiresCharted` + `RequiresChartedTiles`) goes in
-      `ContentDb.CartographyLinks`, in another skill than Cartography, at no more tiles than its terrain has (`Validate`).
+- [ ] A hidden node (`NodeDef.HiddenTile`, set with `ContentDb.Hide` in `ContentDb.CartographyLinks`) is in another skill than
+      Cartography, on a land tile of its own with no point of interest (`Validate`). Nothing may name it before it's found: its
+      item texts, how-tos and quests don't mention it, and a new screen that lists nodes skips what `Cartography.Known` says
+      isn't known (`CartographyHidden` test checks the wiki and the log).
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
 - [ ] A Farming crop another skill also makes (mint: Foraging) stays under 75% of that skill's rate with all of its tier's

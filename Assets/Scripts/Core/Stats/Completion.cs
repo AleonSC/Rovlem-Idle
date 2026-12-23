@@ -194,13 +194,15 @@ namespace Lemrov
             return itemId == ItemIds.Coins;
         }
 
-        /// <summary>Where an item comes from, for the log's hint on items not found yet.</summary>
-        public static List<string> Sources(GameContent c, string itemId)
+        /// <summary>Where an item comes from, for the log's hint on items not found yet. <paramref name="known"/>: only nodes it
+        /// says yes to (what the player may see leaves out hidden nodes not found, Cartography.Known); null for every node.</summary>
+        public static List<string> Sources(GameContent c, string itemId, System.Predicate<NodeDef> known = null)
         {
             var list = new List<string>();
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
                 {
+                    if (known != null && !known(n)) continue;
                     foreach (var o in n.Outputs)
                         if (o.ItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name);
                     if (n.Forage != null && n.Forage.JunkItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name + " (junk)");

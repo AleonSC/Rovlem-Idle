@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Charted-land nodes become hidden surprises, one tile each
+- Decision: the six nodes Cartography opens in other skills are each found by charting one exact tile, which takes 25% longer. That is
+  the only sign that the tile is special.
+- Why: "make it so theyre specific hidden surprises that a single tile exploration gives. make those ones take 25% longer as the only
+  'indicator' that theyre 'special'".
+- Rejected: the old rule (chart 2 to 12 tiles of a land), which the locked card spelled out.
+- Details (Claude's choice): which tile each is on (README "Hidden nodes"); longer means 25% more surveys, not slower ones; no list, wiki
+  page or log names one before it's found; they don't count toward a skill's 100% proficiency, only add to it; saves that had already
+  opened one keep it.
+
 ## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
 - Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's
   skills beside it.

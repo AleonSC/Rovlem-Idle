@@ -132,7 +132,7 @@ static partial class Tests
         string sk = TipText(skillTip);
         Check(skillTip.Subtitle == "Gathering skill" && skillTip.Summary == null, "skill card subtitle/summary: " + skillTip.Subtitle);
         Check(FindStat(skillTip, "level").Value == "1" && HasStat(skillTip, "xp to next") && skillTip.Notice != null && skillTip.Notice.Label.StartsWith("Rank: "), "skill stats and rank");
-        Check(sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Ranks") && SectionLines(skillTip, "Nodes") == content.Skill("mining").Nodes.Count, "skill lists: " + sk);
+        Check(sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Ranks") && SectionLines(skillTip, "Nodes") == content.Skill("mining").Nodes.FindAll(x => !x.Hidden).Count, "skill lists (not the hidden seams): " + sk);
         Check(wiki.Tip(WikiKind.Monster, "nope", g) == null && wiki.Tip(WikiKind.Skill, "nope", g) == null, "no tip for unknowns");
         foreach (var e in wiki.Entries)
         {
@@ -444,6 +444,7 @@ static partial class Tests
         g.Tick(120);
         Check(Completion.HasKilled(g.State, "chicken") && Completion.Of(content, g.State).Monsters.Found == 1, "chicken logged");
         Check(Completion.Sources(content, "ore_copper").Count == 5, "copper: mining (rock and Copper Hills Seam) + armoured dummy + goblin + guard");
+        Check(Completion.Sources(content, "ore_copper", n => Cartography.Known(g.State, n)).Count == 4, "the hidden seam isn't named before it's found");
     }
 
     static void CompletionChapters()

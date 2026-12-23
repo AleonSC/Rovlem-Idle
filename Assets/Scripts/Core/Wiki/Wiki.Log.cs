@@ -55,7 +55,7 @@ namespace Lemrov
                     }
             // What the wiki page tells in its text instead (wish orbs, relics, stock, a skill's shop supplies).
             if (ways.Count == 0)
-                foreach (var src in Completion.Sources(c, id)) ways.Add(new LogWay(src, null, SourceSkill(src, c.Item(id))));
+                foreach (var src in Completion.Sources(c, id, n => Cartography.Known(g.State, n))) ways.Add(new LogWay(src, null, SourceSkill(src, c.Item(id))));
             var order = new List<LogWay>(ways); // List.Sort isn't stable: equal levels keep the page's order
             ways.Sort((a, b) => a.Level != b.Level ? a.Level.CompareTo(b.Level) : order.IndexOf(a).CompareTo(order.IndexOf(b)));
         }

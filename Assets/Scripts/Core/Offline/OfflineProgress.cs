@@ -25,6 +25,8 @@ namespace Lemrov
         /// <summary>petId -> seconds into the absence it was found (to the minute: the end of its chunk).</summary>
         public readonly Dictionary<string, double> PetFoundAfterSeconds = new Dictionary<string, double>();
         public readonly List<AchievementDef> Achievements = new List<AchievementDef>();
+        /// <summary>Hidden nodes your surveys turned up while away (NodeDef.HiddenTile).</summary>
+        public readonly List<NodeDef> NodesFound = new List<NodeDef>();
         /// <summary>Trips each skill's foreman made while away (their items are in Items).</summary>
         public readonly Dictionary<string, long> ForemanTrips = new Dictionary<string, long>();
         /// <summary>skillId -> (nodeId -> trips there): where each foreman worked.</summary>
@@ -42,7 +44,7 @@ namespace Lemrov
         /// <summary>Every node (and combat style) that gained proficiency while away, most gained first.</summary>
         public readonly List<ProficiencyGain> Proficiency = new List<ProficiencyGain>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || NodesFound.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
     }
 
     /// <summary>Proficiency gained on one node (or one combat style, when <see cref="NodeId"/> is null) while away.</summary>
@@ -151,6 +153,8 @@ namespace Lemrov
             game.PetFound += onPet;
             Action<AchievementDef> onAch = a => report.Achievements.Add(a);
             game.AchievementUnlocked += onAch;
+            Action<ActionCompletedInfo> onDone = info => { if (info.FoundNode != null) report.NodesFound.Add(info.FoundNode); };
+            game.ActionCompleted += onDone;
             Action<DailyTask> onDaily = t => report.DailyTasks.Add(t);
             game.DailyTaskDone += onDaily;
             Action<long> onDailyRolled = paid => report.DailyCoins += paid;
@@ -193,6 +197,7 @@ namespace Lemrov
                 game.ForemanCompleted -= onForeman;
                 game.PetFound -= onPet;
                 game.AchievementUnlocked -= onAch;
+                game.ActionCompleted -= onDone;
                 game.DailyTaskDone -= onDaily;
                 game.DailyRolled -= onDailyRolled;
                 game.ReaperCame -= onReaper;

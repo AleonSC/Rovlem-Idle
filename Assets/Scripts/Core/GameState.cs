@@ -125,6 +125,9 @@ namespace Lemrov
         public readonly List<int> MapQueue = new List<int>();
         /// <summary>Cartography: points of interest explored (PoiDef ids).</summary>
         public readonly HashSet<string> PoisExplored = new HashSet<string>();
+        /// <summary>Hidden nodes (NodeDef.HiddenTile) this save opened before they were hidden, when charting enough of their
+        /// land did it (save v29): they stay open. Finds since are read off <see cref="MapCharted"/> (Cartography.Known).</summary>
+        public readonly HashSet<string> HiddenKept = new HashSet<string>();
         /// <summary>Cartography: surveys done on points of interest not yet explored, by id.</summary>
         public readonly Dictionary<string, int> PoiProgress = new Dictionary<string, int>();
 

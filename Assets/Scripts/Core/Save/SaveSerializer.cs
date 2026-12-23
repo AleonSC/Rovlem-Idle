@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 28;
+        public const int CurrentVersion = 29;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -157,10 +157,14 @@ namespace Lemrov.Save
             foreach (var id in poiIds) pois.Add(id);
             var poiSurveys = new Dictionary<string, object>();
             foreach (var kv in s.PoiProgress) poiSurveys[kv.Key] = (long)kv.Value;
+            var keptIds = new List<string>(s.HiddenKept);
+            keptIds.Sort(System.StringComparer.Ordinal);
+            var kept = new List<object>();
+            foreach (var id in keptIds) kept.Add(id);
             var mapQueue = new List<object>();
             foreach (int t in s.MapQueue) mapQueue.Add((long)t);
             d["map"] = new Dictionary<string, object> { { "charted", charted }, { "surveys", surveys }, { "targets", targets },
-                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue }, { "sea", sea } };
+                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue }, { "sea", sea }, { "kept", kept } };
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -685,6 +689,8 @@ namespace Lemrov.Save
                             s.MapQueue.Add((int)(long)o);
                 var pois = Json.GetArray(map, "pois");
                 if (pois != null) foreach (var o in pois) if (o is string) s.PoisExplored.Add((string)o);
+                var kept = Json.GetArray(map, "kept"); // v29
+                if (kept != null) foreach (var o in kept) if (o is string) s.HiddenKept.Add((string)o);
                 var poiSurveys = Json.GetObject(map, "poiSurveys");
                 if (poiSurveys != null)
                     foreach (var kv in poiSurveys)

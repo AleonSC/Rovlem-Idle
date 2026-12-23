@@ -27,7 +27,7 @@ namespace Lemrov.Unity.UI
             long k = game.SkillProficiency(skill.Id);
             if (skill.Kind == SkillKind.Quest) return k * 1000 + Quests.DoneCount(game.Content, game.State);
             foreach (var n in skill.Nodes)
-                if (Proficiency.CountsForSkill(n))
+                if (Proficiency.CountsForSkill(n) && Cartography.Known(game.State, n))
                     k = k * 31 + ss.ProficiencyLevel(n.Id) * 1000 + (int)(Proficiency.NodeShareFilled(skill, ss, n) * 100);
             return k;
         }
@@ -39,7 +39,7 @@ namespace Lemrov.Unity.UI
             var next = Proficiency.NextSkillUnlock(Proficiency.UnlocksFor(skill.Id), pct);
             bool quests = skill.Kind == SkillKind.Quest;
             var nodes = new List<NodeDef>();
-            foreach (var n in skill.Nodes) if (Proficiency.CountsForSkill(n)) nodes.Add(n);
+            foreach (var n in skill.Nodes) if (Proficiency.CountsForSkill(n) && Cartography.Known(game.State, n)) nodes.Add(n); // hidden ones once found
 
             // Intro: the framed medal and what the percent means.
             var intro = Ui.Div("row", "skill-prof-intro");

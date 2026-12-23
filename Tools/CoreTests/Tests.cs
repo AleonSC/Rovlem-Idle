@@ -183,7 +183,9 @@ static partial class Tests
         Run("Cartography: the tile queue", CartographyQueue);
         Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
         Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
-        Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
+        Run("Cartography: hidden nodes turn up on one tile each", CartographyHidden);
+        Run("Save: v28 nodes opened by charting land stay open", MigrateV28Hidden);
+        Run("Cartography: survey costs; maps feed Sailing and Combat", CartographyLinks);
         Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);
         Run("World map: Sailing charts the sea; landfalls", WorldMapSea);
         Run("World map: the ice wall and the firmament at the edge", WorldMapEdge);

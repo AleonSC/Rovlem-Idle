@@ -236,12 +236,19 @@ static partial class Tests
     static void SkillProficiency()
     {
         var def = content.Skill("woodcutting");
-        int n = def.Nodes.Count;
+        int n = Proficiency.CountingNodes(def), hidden = def.Nodes.FindAll(x => x.Hidden).Count;
+        Check(hidden == 2 && n == def.Nodes.Count - hidden, "Woodcutting's two hidden trees aren't part of its 100%");
         var st = new SkillState("woodcutting");
+        foreach (var x in def.Nodes) if (!x.Hidden) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
+        Check(Proficiency.SkillPercent(def, st) == 100, "100% without finding a hidden node");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = 0;
+        foreach (var x in def.Nodes) if (x.Hidden) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
+        Check(Proficiency.SkillPercent(def, st) == 100 * hidden / n, "a hidden node adds its share: " + Proficiency.SkillPercent(def, st) + "%");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = 0;
         Check(Proficiency.SkillPercent(def, st) == 0, "fresh skill: proficiency 0%");
         foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = ProficiencyCurve.XpForLevel(99);
-        Check(Proficiency.SkillPercent(def, st) == 100, "every node 99: 100%");
-        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
+        Check(Proficiency.SkillPercent(def, st) == 100, "every node 99, hidden ones too: 100%, not more");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = x.Hidden ? 0 : Proficiency.NodeShare(def, x);
         Check(Proficiency.SkillPercent(def, st) == 100, "every node at its share: 100%");
         st.ProficiencyXp[def.Nodes[0].Id] = Proficiency.NodeShare(def, def.Nodes[0]) / 2;
         Check(Proficiency.SkillPercent(def, st) == (int)Math.Floor(100 - 50.0 / n), "one node half its share: " + Proficiency.SkillPercent(def, st) + "%");
@@ -254,7 +261,7 @@ static partial class Tests
             if (Proficiency.CountingNodes(sk) == 0) continue;
             double hours = 0;
             foreach (var x in sk.Nodes)
-                if (Proficiency.CountsForSkill(x)) hours += Proficiency.NodeShare(sk, x) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
+                if (Proficiency.CountsForSkill(x) && !x.Hidden) hours += Proficiency.NodeShare(sk, x) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
             Check(Math.Abs(hours - GameRules.SkillProficiencyHours) < 1e-6, sk.Name + ": 100% takes " + GameRules.SkillProficiencyHours + "h of work: " + hours);
         }
         // One node to proficiency 99: the same 100h of its work on every node, quick actions or slow.
@@ -286,13 +293,13 @@ static partial class Tests
         // In play the percent (and its unlocks) moves with proficiency XP, not only on a node's level-up.
         var g = NewGame();
         var tree = content.Node("woodcutting", "tree_normal");
-        foreach (var x in def.Nodes) if (x != tree) g.State.Skill("woodcutting").ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x) * 0.5;
+        foreach (var x in def.Nodes) if (x != tree && !x.Hidden) g.State.Skill("woodcutting").ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x) * 0.5;
         double share = Proficiency.NodeShare(def, tree);
-        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.4);
+        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.46);
         g.InvalidateStats();
         int before = g.SkillProficiency("woodcutting");
         double extra = g.ExtraChance(tree);
-        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.2);
+        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.08);
         Check(before == 49 && g.SkillProficiency("woodcutting") == 50, "the cached percent follows XP: " + before + "% -> " + g.SkillProficiency("woodcutting") + "%");
         Check(g.ExtraChance(tree) > extra, "reaching an unlock by XP alone takes effect at once");
     }
@@ -546,7 +553,7 @@ static partial class Tests
         var gems = new HashSet<string>();
         foreach (var g in ContentDb.Gems) gems.Add(g.Rock);
         foreach (var n in content.Skill("mining").Nodes)
-            Check(n.Group == (gems.Contains(n.Id) ? "Gem Rocks" : n.RequiresCharted != '\0' ? "Charted Land" : "Core Ores"), n.Id + " is under " + n.Group);
+            Check(n.Group == (gems.Contains(n.Id) ? "Gem Rocks" : n.Hidden ? "Charted Land" : "Core Ores"), n.Id + " is under " + n.Group);
         Check(content.Skill("mining").Nodes[0].Group == "Core Ores", "Core Ores header comes first");
     }
 

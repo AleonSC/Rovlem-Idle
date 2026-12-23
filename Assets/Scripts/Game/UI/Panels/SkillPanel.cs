@@ -1610,17 +1610,19 @@ namespace Lemrov.Unity.UI
                 bool active = false;
                 foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
                 Root.EnableInClassList("active", active);
-                bool anyShown = false; // the tutorial hides a few nodes (Tutorial.HidesNode): a group of only those hides too
-                foreach (var c in cards) if (!Tutorial.HidesNode(game.Content, game.State, c.Node.Id)) anyShown = true;
+                bool anyShown = false; // the tutorial hides a few nodes (Tutorial.HidesNode), and hidden ones wait to be found: a group of only those hides too
+                foreach (var c in cards) if (!Tutorial.HidesNode(game.Content, game.State, c.Node.Id) && Cartography.Known(game.State, c.Node)) anyShown = true;
                 Root.EnableInClassList("tutorial-hidden", (unlockedCount == 0 && Tutorial.Active(game.State)) || !anyShown); // nothing open yet
                 // The tutorial's node is in here and the group is folded: the guide points at the header to open it.
                 bool guided = false;
                 if (!Root.ClassListContains("open")) foreach (var c in cards) if (Tutorial.Guides(game.Content, game.State, c.Node.Id, null)) guided = true;
                 TutorialGuide.Mark(Head, guided, guided ? "OPEN " + Name.ToUpperInvariant() : null);
                 if (!statsChanged && unlockedCount >= 0) return;
-                int unlocked = 0, lowest = int.MaxValue;
+                int unlocked = 0, known = 0, lowest = int.MaxValue;
                 foreach (var c in cards)
                 {
+                    if (!Cartography.Known(game.State, c.Node)) continue; // not found yet: the count doesn't give it away
+                    known++;
                     if (!game.NodeLocked(c.Node)) unlocked++;
                     lowest = Math.Min(lowest, c.Node.LevelRequired);
                 }
@@ -1631,10 +1633,10 @@ namespace Lemrov.Unity.UI
                 var rank = cards.Count > 0 ? Ranks.Needed(game.Content, cards[0].Node) : null;
                 bool rankLocked = rank != null && game.Rank(cards[0].Node.SkillId) < rank.Index;
                 Ui.Show(countNums, unlocked > 0);
-                Ui.SetText(countNums, unlocked + " / " + cards.Count);
+                Ui.SetText(countNums, unlocked + " / " + known);
                 Ui.SetText(countWord, unlocked == 0 ? ((rankLocked ? "needs " + rank.Name + " rank · " : "") + "from level " + lowest).ToUpperInvariant()
                     : "UNLOCKED");
-                countFill.style.width = Length.Percent(cards.Count == 0 ? 0 : 100f * unlocked / cards.Count);
+                countFill.style.width = Length.Percent(known == 0 ? 0 : 100f * unlocked / known);
             }
         }
 
@@ -1997,8 +1999,9 @@ namespace Lemrov.Unity.UI
                 bool locked = lockReason != null;
                 if (rankMark != null) rankMark.Refresh();
                 // During the tutorial a locked node isn't shown at all (it appears when it opens), nor are the rocks
-                // First Day doesn't use (Mining shows only copper).
-                Root.EnableInClassList("tutorial-hidden", (locked && Tutorial.Active(game.State)) || Tutorial.HidesNode(game.Content, game.State, Node.Id));
+                // First Day doesn't use (Mining shows only copper). Nor is a hidden node until its map tile is charted.
+                Root.EnableInClassList("tutorial-hidden", (locked && Tutorial.Active(game.State)) || Tutorial.HidesNode(game.Content, game.State, Node.Id)
+                    || !Cartography.Known(game.State, Node));
                 if (Node.Plot)
                 {
                     RefreshPlot(ss, statsChanged, locked);

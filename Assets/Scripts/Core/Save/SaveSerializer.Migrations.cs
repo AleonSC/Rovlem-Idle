@@ -253,7 +253,36 @@ namespace Lemrov.Save
                 [26] = d => { RefundButtonLooks(d); KeepWornLook(d); },
                 // v27 -> v28: the graphs' samples list only the skills whose XP moved, not every skill every time.
                 [27] = PackHistory,
+                [28] = KeepOpenedNodes,
             };
+
+        /// <summary>v28 -> v29: six nodes became hidden finds on one map tile each (NodeDef.HiddenTile). Charting enough of
+        /// their land used to open them: a save that had done so keeps them ("map.kept").</summary>
+        static void KeepOpenedNodes(Dictionary<string, object> d)
+        {
+            var map = Json.GetObject(d, "map");
+            var charted = map != null ? Json.GetArray(map, "charted") : null;
+            if (charted == null) return;
+            var count = new Dictionary<char, int>();
+            foreach (var o in charted)
+            {
+                if (!(o is long) || !WorldMap.InRange((int)(long)o)) continue;
+                char land = WorldMap.At((int)(long)o);
+                int n;
+                count.TryGetValue(land, out n);
+                count[land] = n + 1;
+            }
+            var kept = new List<object>();
+            foreach (var was in new[] {
+                new { Id = "rock_copper_seam", Land = 'C', Tiles = 5 }, new { Id = "tree_royal_oak", Land = 'F', Tiles = 12 },
+                new { Id = "marsh_herb_beds", Land = 'M', Tiles = 10 }, new { Id = "spot_mirror_deeps", Land = 'L', Tiles = 6 },
+                new { Id = "tree_old_growth_yew", Land = 'P', Tiles = 10 }, new { Id = "rock_starfall_seam", Land = 'X', Tiles = 2 } })
+            {
+                int n;
+                if (count.TryGetValue(was.Land, out n) && n >= was.Tiles) kept.Add(was.Id);
+            }
+            map["kept"] = kept;
+        }
 
         /// <summary>v26 -> v27: every button look owned gives back what the shop charged for it.</summary>
         static void RefundButtonLooks(Dictionary<string, object> d)

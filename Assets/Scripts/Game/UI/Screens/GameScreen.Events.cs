@@ -147,6 +147,18 @@ namespace Lemrov.Unity.UI
             else toasts.Show(name + ": done (" + game.State.ShackRepairs + "/" + Shack.RepairCount + " repairs)", "toast-info", null, icon);
         }
 
+        /// <summary>Charting a tile turned up a hidden node of another skill (NodeDef.HiddenTile): the rare-find moment, and that
+        /// skill marked as having something new.</summary>
+        void OnNodeFound(ActionCompletedInfo info)
+        {
+            if (info.FoundNode == null || game.IsSimulating) return; // the welcome-back window covers time away
+            var node = info.FoundNode;
+            freshUnlocks.Add(node.SkillId);
+            string sub = "A new place for " + game.Content.Skill(node.SkillId).Name + "  ·  level " + node.LevelRequired;
+            if (Settings.RareMoments) rareFindFx.Play(new RareFindFx.Find { Icon = Art.Node(node), Heading = "HIDDEN PLACE FOUND!", Name = node.Name, Tone = "rare-orb", Sub = sub });
+            else toasts.Show("You found the " + node.Name + "! " + sub, "toast-accent", null, Art.Node(node), 8f);
+        }
+
         /// <summary>Sailing charted water that reaches land across the sea: the fog lifts off it (Cartography.Landfall).</summary>
         void OnLandfall(ActionCompletedInfo info)
         {
@@ -180,6 +192,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Husbandry's breeding pen had a baby: a toast, or the rare-find moment for a rare variant.</summary>
         void OnAnimalBorn(ActionCompletedInfo info)
         {
+            OnNodeFound(info);
             OnLandfall(info);
             OnEdgeTry(info);
             if (!info.Bred || game.IsSimulating) return; // the welcome-back window lists offline babies with the loot
