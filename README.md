@@ -1209,7 +1209,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     too, its props in `living_tent_props.py`), Construction's house
     (`living_construction.py`), Crafting's workshop (`living_crafting.py`) and Herblore's cellar (`living_herblore.py`) show as strong (`SkillPanel.LivingStrength`; the skills
     whose loops follow the hour take it as `LivingLooks.Strength`, so two looks cross-fading never show stronger than one; Herblore's idle
-    and brewing loops and upright Sailing's voyages share theirs out with `LivingLooks.Mix` for the same reason).
+    and brewing loops share theirs out with `LivingLooks.Mix` for the same reason).
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
     Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
@@ -1336,7 +1336,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour slides out as the sea slides in;
   another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scene:
   `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scene>`, scenery only, tinted).
-  Portrait: `SkillPanel.ShowSailingTall` fades in the voyage's upright loop, vessel and all.
+  Portrait: `SkillPanel.ShowSailingTall` fades in the voyage's upright loop, vessel and all (at `LivingLooks.Strength`, by `Mix`, so
+  the cover stays even).
   Farming's backdrop is a living farm built from layers the same way (`Scenes/FarmBackdrop`; `Art/Farm` from
   `art/farm_backdrop.py`, `farm.txt` saying where each sits and the clouds' and smoke's colours per look): the sky at
   the four looks blended for the hour, the land tinted, DayNight's sun and moon behind drifting clouds (`cloud_<n>_hi/body/shade`).

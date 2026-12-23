@@ -221,8 +221,8 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Sailing in portrait: the harbour or the voyage's own sea with its vessel, a loop per look
         /// ("sailing_&lt;scene&gt;_living_&lt;look&gt;_portrait", living_sailing.py) over the tall still, swapped with the setting;
-        /// a voyage's scene fades in over the last (the wide scenes are SailingBackdrop's). The looks carry the strength
-        /// (MixSailingTall), so neither fade shows brighter than one scene does.</summary>
+        /// a voyage's scene fades in over the last (the wide scenes are SailingBackdrop's). The looks carry the backdrop's
+        /// strength (LivingLooks.Strength), so neither the hour's fade nor the voyage's shows stronger halfway.</summary>
         void RefreshSailingTall()
         {
             if (livingCanBuild && Settings.LivingBackdrops && tallBackdrop != null)
@@ -251,24 +251,23 @@ namespace Lemrov.Unity.UI
             if (sailTallFade < 1f)
             {
                 sailTallFade = Math.Min(1f, sailTallFade + Math.Min(dt, 0.1f) / SceneFadeSeconds);
-                if (sailTallFade >= 1f && sailTallOld != null) { sailTallOld.RemoveFromHierarchy(); sailTallOld = null; sailTallOldLooks = null; }
-                MixSailingTall();
+                float under, over;
+                LivingLooks.Mix(BackdropOpacity, sailTallFade * sailTallFade * (3f - 2f * sailTallFade), out under, out over);
+                sailTallLooks.Strength = over;
+                if (sailTallOldLooks != null) sailTallOldLooks.Strength = under;
+                if (sailTallFade >= 1f && sailTallOld != null)
+                {
+                    sailTallOld.RemoveFromHierarchy();
+                    sailTallOld = null;
+                    sailTallOldLooks = null;
+                }
             }
             try
             {
-                if (sailTallOldLooks != null) sailTallOldLooks.Tick(dt);
+                if (sailTallOldLooks != null) sailTallOldLooks.Tick(dt); // takes its strength (and keeps moving) as it fades
                 sailTallLooks.Tick(dt);
             }
             catch (Exception e) { UiRoot.Report(e); }
-        }
-
-        /// <summary>How strong the voyage's scene and the last one under it show this far through the fade.</summary>
-        void MixSailingTall()
-        {
-            float under, over;
-            LivingLooks.Mix(LivingTallStrength, sailTallFade * sailTallFade * (3f - 2f * sailTallFade), out under, out over);
-            if (sailTallOldLooks != null) sailTallOldLooks.Strength = under;
-            sailTallLooks.Strength = over;
         }
 
         /// <summary>Builds the scene of what you're doing now, over the one shown, when it changes. Changed again mid-fade:
@@ -290,7 +289,7 @@ namespace Lemrov.Unity.UI
             sailTallHost = host;
             sailTallLooks = looks;
             sailTallFade = sailTallOld == null ? 1f : 0f;
-            MixSailingTall();
+            looks.Strength = BackdropOpacity * sailTallFade;
             tallBackdrop.Add(host);
             livingTallBlurTex = Art.Load("LivingBackdrops", skill.Id + "_" + scene + "_tall_blur");
             if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
