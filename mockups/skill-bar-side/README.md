@@ -1,5 +1,7 @@
 # Skill bar side (mockup)
 
+**Built with bottom B** (owner's pick, 2026-12-23): `GameScreen.Bar.cs`, `Core/Util/SkillBarFit.cs`. On one line, Gains shows two rows.
+
 Asked 2026-12-23: a landscape-only setting for which side the skill bar is on: left, right or bottom.
 
 - `1-setting.png`: Settings → General → "Skill bar": Left (today, the default), Right, Bottom. The row hides while the screen is upright.

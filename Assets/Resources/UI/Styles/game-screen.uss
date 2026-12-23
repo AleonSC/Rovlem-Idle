@@ -62,12 +62,16 @@
     background-color: var(--panel);
     border-right-width: 1px; border-color: var(--gold);
 }
+/* Its parts, top to bottom: profile and queue, the list (its tabs only show in a bottom bar), the Gains tray's place. */
+.nav-lead, .nav-dock { flex-shrink: 0; }
+.nav-main { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
+.nav-tabs { display: none; }
 /* Collapsed (the chevron by the profile; saved): a thin rail of the expand button and every nav entry's icon.
    Section heads hide and folded sections open, so each entry stays one click away; names show on hover. */
 .sidebar.collapsed { width: 56px; }
-.sidebar.collapsed > .sidebar-head, .sidebar.collapsed > .gain-tray { display: none; }
+.sidebar.collapsed .sidebar-head, .sidebar.collapsed .sidebar-collapse, .sidebar.collapsed .gain-tray { display: none; }
 .sidebar-expand { display: none; }
-.sidebar.collapsed > .sidebar-expand { display: flex; align-self: center; margin: 10px 4px 6px 0; flex-shrink: 0; }
+.sidebar.collapsed .sidebar-expand { display: flex; align-self: center; margin: 10px 4px 6px 0; flex-shrink: 0; }
 .sidebar.collapsed .nav-carousel > .carousel-track { padding: 0 2px 0 4px; }
 .sidebar.collapsed .nav-group-head, .sidebar.collapsed .nav-col,
 .sidebar.collapsed .nav-lv-rule, .sidebar.collapsed .nav-lv { display: none; }
@@ -103,7 +107,7 @@
 .queue-btn.active .queue-btn-label, .queue-btn.selected .queue-btn-label { color: var(--gold-bright); }
 .queue-btn-status { margin-left: auto; font-size: 11px; -unity-font-style: bold; color: var(--text-dim); padding: 0; }
 .queue-btn.active .queue-btn-status { color: var(--text); }
-.sidebar.collapsed > .queue-btn { width: 34px; height: 34px; margin: 0 4px 6px 0; padding: 0; align-self: center; justify-content: center; }
+.sidebar.collapsed .queue-btn { width: 34px; height: 34px; margin: 0 4px 6px 0; padding: 0; align-self: center; justify-content: center; }
 .sidebar.collapsed .queue-btn-label, .sidebar.collapsed .queue-btn-status { display: none; }
 .sidebar.collapsed .queue-btn-icon { margin-right: 0; }
 
@@ -230,6 +234,108 @@
 .nav-lock-hint { display: none; font-size: 10px; color: var(--gold); margin-top: 2px; }
 .nav-item.locked .nav-lock-hint { display: flex; }
 .sidebar.collapsed .nav-lock-hint { display: none; }
+
+/* ---------------- Skill bar on another side (Settings.SkillBar; GameScreen.Bar.cs puts these classes on the screen) ---------------- */
+
+/* Right: the same bar mirrored: its gold edge, inner line and hide button face the page. */
+.nav-at-right .sidebar { border-right-width: 0; border-left-width: 1px; }
+.nav-at-right .sidebar > .chrome-rule { right: auto; left: 4px; }
+.nav-at-right .sidebar-head { flex-direction: row-reverse; padding: 10px 10px 4px 12px; }
+.nav-at-right .sidebar-collapse { margin: 0 6px 0 0; }
+.nav-at-right .queue-btn { margin: 4px 10px 4px 12px; }
+.nav-at-right .nav-carousel { margin: 0 0 0 6px; }
+.nav-at-right .nav-carousel > .carousel-track { padding: 0 10px 0 6px; }
+.nav-at-right .nav-dock > .gain-tray { margin: 6px 10px 10px 12px; }
+.nav-at-right .sidebar > .tutorial-tracker { margin: 6px 6px 6px 10px; }
+.nav-at-right .sidebar.collapsed .sidebar-expand { margin: 10px 0 6px 4px; }
+.nav-at-right .sidebar.collapsed .queue-btn { margin: 0 0 6px 4px; }
+.nav-at-right .sidebar.collapsed .nav-carousel > .carousel-track { padding: 0 4px 0 2px; }
+
+/* Bottom: a row along the screen's foot. */
+.nav-at-bottom .body { flex-direction: column; }
+.nav-at-bottom .sidebar {
+    flex-direction: row; flex-shrink: 0; width: auto; height: 98px; padding: 9px 10px 7px 10px;
+    border-right-width: 0; border-top-width: 1px;
+}
+.nav-at-bottom.nav-two .sidebar { height: 118px; }
+.nav-at-bottom .sidebar > .chrome-rule { left: 0; right: 0; top: 4px; bottom: auto; width: auto; height: 1px; }
+.nav-at-bottom .nav-main { min-width: 0; }
+.nav-at-bottom .sidebar-toggle { width: 22px; height: auto; align-self: stretch; margin: 0 0 0 8px; }
+.nav-at-bottom .sidebar-toggle-icon { width: 12px; height: 8px; }
+/* Profile over queue. The profile's menu opens upwards, over the page. */
+.nav-at-bottom .nav-lead { width: 196px; margin-right: 8px; }
+.nav-at-bottom .sidebar-head { padding: 0; flex-shrink: 0; }
+.nav-at-bottom .profile-head { padding: 3px 8px 3px 4px; }
+.nav-at-bottom.nav-two .profile-head { padding: 9px 8px 9px 4px; }
+.nav-at-bottom .profile-caret { rotate: 180deg; }
+.nav-at-bottom .profile-box.open .profile-caret { rotate: 0deg; }
+.nav-at-bottom .profile-menu { position: absolute; left: 0; right: 0; bottom: 100%; margin: 0 0 14px 0; }
+.nav-at-bottom .queue-btn { flex-grow: 1; height: auto; min-height: 0; margin: 4px 0 0 0; }
+/* The Gains tray fills the height with small rows (GainTray.BarRows: as many as fit). */
+.nav-at-bottom .nav-dock > .gain-tray { width: 176px; flex-grow: 1; margin: 0 0 0 4px; padding: 3px 8px 8px 8px; }
+.nav-at-bottom .nav-dock .gain-tray-body { height: auto; flex-grow: 1; flex-basis: 0; }
+.nav-at-bottom .nav-dock .gain-tray-min-btn { display: none; }
+.nav-at-bottom .nav-dock .gain-row { margin-top: 2px; padding: 0 6px 0 1px; }
+.nav-at-bottom .nav-dock .gain-row > .icon-small { max-width: 16px; max-height: 16px; } /* its size is set in C# */
+/* A tab per section, square; the picked one filled as every .tab. The gold diamond: something new inside. */
+.nav-cards .nav-tabs { display: flex; flex-direction: row; flex-shrink: 0; margin-bottom: 5px; }
+.app .btn.tab.nav-tab {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; height: 25px; min-height: 0; margin: 0 4px 0 0; padding: 0;
+    align-items: center; justify-content: center; border-radius: 0; background-image: none;
+}
+.nav-tab-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; }
+.app .btn.tab.nav-tab.active { color: var(--gold-bright); }
+.app .btn.tab.nav-tab.selected { color: var(--on-gold-dark); }
+.app .btn.tab.nav-tab.nav-achieved, .app .btn.tab.nav-tab.nav-catch { background-color: var(--panel-active); border-color: var(--gold-bright); }
+.nav-tab > .nav-new-dot { left: auto; right: 6px; top: 8px; }
+/* The picked section's entries, sideways (nav-off: the other sections). C# sets their width. */
+.nav-at-bottom .nav-carousel { margin: 0; }
+.nav-at-bottom .nav-carousel > .carousel-track { padding: 0; }
+.nav-at-bottom .nav-carousel.horizontal > .carousel-track { align-items: flex-start; }
+.nav-at-bottom .nav-group { flex-shrink: 0; }
+.nav-group.nav-off { display: none; }
+.nav-at-bottom .nav-group-head, .nav-at-bottom .nav-more-soon { display: none; }
+.nav-at-bottom .nav-group .nav-group-body { display: flex; flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
+/* One line: a card with a big icon, the name, the level under it and the XP bar. */
+.nav-cards .nav-item, .nav-cards .nav-item.nav-skill {
+    flex-shrink: 0; height: 50px; margin: 0 4px 4px 0; padding: 0 4px; background-color: var(--panel-2); border-color: var(--border);
+}
+.nav-cards .nav-item:hover { background-color: var(--panel-3); }
+.nav-cards .nav-item.selected { background-color: var(--panel-3); border-color: var(--gold); }
+.nav-cards .nav-item.nav-achieved, .nav-cards .nav-item.nav-catch { background-color: var(--panel-active); border-color: var(--gold-bright); }
+.nav-cards .nav-icon-tile { width: 34px; height: 34px; margin-right: 4px; }
+.nav-cards .nav-icon-tile > .nav-icon { width: 32px; height: 32px; }
+.nav-cards .nav-label { font-size: 12px; }
+.nav-cards .nav-lv-rule { display: none; }
+.nav-cards .nav-col > .row { flex-direction: column; align-items: stretch; }
+.nav-cards .nav-lv { flex-direction: row; width: auto; justify-content: flex-start; }
+.nav-cards .nav-lv-caps { margin: 0 4px 0 0; }
+.nav-cards .nav-item .nav-lv .nav-lv-num { font-size: 12px; }
+.nav-cards .nav-item .bar-thin { margin-top: 2px; }
+.nav-cards .nav-item > .nav-new-dot { position: absolute; left: auto; right: 4px; top: 4px; margin-left: 0; }
+/* Two lines: slim rows, the level at the name's right. */
+.nav-two .nav-item, .nav-two .nav-item.nav-skill { height: 32px; }
+.nav-two .nav-icon-tile { width: 24px; height: 24px; }
+.nav-two .nav-icon-tile > .nav-icon { width: 20px; height: 20px; }
+.nav-two .nav-col > .row { flex-direction: row; align-items: center; }
+.nav-two .nav-lv { flex-shrink: 0; margin-left: 4px; }
+.nav-two .nav-lv-caps { display: none; }
+.nav-two .nav-lock-hint { margin-top: 0; }
+.nav-two .nav-item > .nav-new-dot { left: 24px; right: auto; top: 2px; border-width: 1px; } /* on the icon's corner: the level is at the right */
+/* Collapsed: a strip of every entry's icon, a line between the sections. */
+.nav-at-bottom .sidebar.collapsed { width: auto; height: 50px; padding: 9px 10px 6px 10px; }
+.nav-at-bottom .sidebar.collapsed .nav-lead { width: auto; }
+.nav-at-bottom .sidebar.collapsed .queue-btn { flex-grow: 0; height: 34px; margin: 0; }
+.nav-at-bottom .sidebar.collapsed .sidebar-expand { align-self: stretch; margin: 0 0 0 8px; }
+.nav-at-bottom .sidebar.collapsed .nav-carousel > .carousel-track { padding: 0; }
+.nav-at-bottom .sidebar.collapsed .nav-group { margin: 0 6px 0 0; padding: 0 6px 0 0; border-bottom-width: 0; border-right-width: 1px; }
+.nav-at-bottom .sidebar.collapsed .nav-group-body { flex-wrap: nowrap; }
+.nav-at-bottom .sidebar.collapsed .nav-item { width: 34px; margin: 0 1px 0 0; }
+.nav-at-bottom .sidebar.collapsed .nav-item > .nav-new-dot { left: 25px; }
+
+/* Toasts keep clear of the bar (a bottom one's height varies: GameScreen.RefreshFoot). */
+.nav-at-right .toasts { right: 248px; }
+.nav-at-right.nav-shut .toasts { right: 74px; }
 
 /* ---------------- Achievement unlocked (AchievementFx.cs sets the motion) ---------------- */
 

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- New setting for landscape: Skill bar (Settings → General). Keep the bar with your skills on the left, move it to the right, or lay it along the bottom, where each section (Gathering, Processing...) is a tab with its skills beside it as cards. The bottom bar goes to two lines by itself once a section has too many skills for one, and scrolls sideways past that. Your profile, the queue, item gains and the hide button move with it
 - Work scenes: the black bar under your feet is gone. You, your workers, the foreman and Hale stand in a soft shadow, as in fights, and so do the things you work at on the dock, in the barn and at farm chores, spells and rites, which had a black strip of their own
 - Worn gear is redrawn, on you and as icons: all ten tiers of plate, leather and robes, every sword, shield, bow and staff, the rare drops, stealth gear and training gear. Each tier now has its own shape instead of the same one in another colour, so you can tell Duskite from Astralite at a glance. In fights your hands wear your gauntlets or gloves, your cape and boots show, a mage no longer hides their face behind their fist, and the black bar under your feet is gone. Armour and weapons being made on the anvil, workbench and bow stand, and the suit in the Reaper's keep, match
 - Your skilling outfit, skill gloves and stealth gear show on you while you work that skill (they never showed before). If you picked another outfit in Appearance, you see that one instead

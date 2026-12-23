@@ -969,7 +969,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   "2h 14m · 3/5" (`Game.QueueStep`/`QueueSteps`) and a fill (`QueueRunProgress`, from `State.QueueRunDone`/
   `QueueRunSeconds`: this run's finished steps, saved; reset when the queue starts from a stop); else steps waiting;
   the icon alone when collapsed). Sections: Activity (Bank, Shop, Daily tasks, Trading Post, Home, Reaper's Hall; fold key
-  `nav.town`), Combat (the Combat panel, then the combat skills), Exploration, Gathering, Processing, Collection. On a portrait screen the root gets the `.portrait` class
+  `nav.town`), Combat (the Combat panel, then the combat skills), Exploration, Gathering, Processing, Collection. The side it sits
+  on is a setting (`Settings.SkillBar`: left, right or bottom, landscape only; players see it called the "skill bar"): `GameScreen.Bar.cs` moves
+  the same sidebar with classes on the screen (`nav-at-right`, `nav-at-bottom`, `nav-shut`, `nav-cards`, `nav-two`; USS
+  "Skill bar on another side"). At the bottom each section is a tab and only the picked one's entries show, as cards; `Core/Util/SkillBarFit.cs`
+  gives them one line, or two once the fullest section doesn't fit (then sideways scrolling), so new entries need no layout work. Code that points
+  or flies to an entry uses `NavSpot` or `NavTarget`, which give the section's tab while the entry isn't on show. On a portrait screen the root gets the `.portrait` class
   and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu
   holds Appearance, Settings / Achievements, Pets, Completion and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry

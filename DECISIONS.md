@@ -12,11 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-23: A bottom skill bar must have room for new skills (mockups/skill-bar-side)
-- Decision: whichever bottom look is built for the "Skill bar" setting (left, right or bottom, landscape only), it has to take new skills
-  later. The look itself, A or B, isn't picked yet.
-- Why: "i want the bottom ones to accomodate for new skills in the future".
-- Details (Claude's choice): one line while everything fits, a second line once it doesn't, sideways scrolling only past that.
+## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
+- Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's
+  skills beside it.
+- Why: not given ("Build with bottom B"). Earlier: "i want the bottom ones to accomodate for new skills in the future".
+- Rejected: A (every icon in one bar, which Claude recommended).
+- Details (Claude's choice): one line of skills while everything fits, a second line once it doesn't, sideways scrolling only past that,
+  worked out from the content list so a new skill needs no layout work.
 
 ## 2026-12-23: No black bar under the feet at work
 - Decision: remove the black bar under the characters' feet in the work scenes too, as fights already had.
