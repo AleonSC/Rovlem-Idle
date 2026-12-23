@@ -13,7 +13,7 @@ namespace Lemrov.Unity.UI
     /// Everything except the save and the phone notifications lives in <see cref="Settings"/> (PlayerPrefs), so it's
     /// shared by every profile; the notifications are the open profile's own (<see cref="NotifyPrefs"/>, in its save).
     /// Also shown from the title screen (<see cref="SettingsPopup"/>), without what needs an open profile.
-    /// SettingsPanel.Saves.cs holds the Saves page and the error log.
+    /// SettingsPanel.Saves.cs holds the Saves page and the error log, SettingsPanel.Search.cs the search box.
     /// </summary>
     public sealed partial class SettingsPanel : Panel
     {
@@ -30,8 +30,9 @@ namespace Lemrov.Unity.UI
         /// <summary>Settings → Help → UI tour: GameScreen starts the tour (UiTourOverlay).</summary>
         public Action TakeTour;
 
-        /// <summary>The line of tabs. In a page it sits under the head; the popup puts it in its own head.</summary>
-        public readonly VisualElement TabRow;
+        /// <summary>The title screen: the search box over the line of tabs, for the popup's head. (In a page the search is in
+        /// the header and the tabs under it.)</summary>
+        public readonly VisualElement PopupHead;
         readonly Carousel tabScroll, scroll;
         readonly VisualElement pageHost;
         readonly List<string> names = new List<string>();
@@ -47,28 +48,37 @@ namespace Lemrov.Unity.UI
             this.title = title;
 
             // One line of tabs on a gold rule (sideways scroll if it doesn't fit); a tab opens its page.
-            TabRow = Ui.Div("set-tabs");
+            var tabRow = Ui.Div("set-tabs");
             tabScroll = new Carousel("set-tab-scroll");
             tabScroll.SetHorizontal(true);
-            TabRow.Add(tabScroll);
-            if (title) pageHost = Root; // the popup has the head, and scrolls
+            tabRow.Add(tabScroll);
+            BuildSearch();
+            if (title)
+            {
+                pageHost = Root; // the popup has the head, and scrolls
+                PopupHead = Ui.Div("set-popup-head");
+                PopupHead.Add(searchBox);
+                PopupHead.Add(tabRow);
+            }
             else
             {
-                VisualElement headRight, headCol;
-                Root.Add(Banner.Head(Art.Sprite(Art.Skill("settings"), 0, "Settings"), "Settings", out headRight, out headCol));
-                Root.Add(TabRow);
+                Root.Add(Banner.Head(Art.Sprite(Art.Skill("settings"), 0, "Settings"), "Settings", out searchRight, out searchUnder));
+                searchRight.Add(searchBox); // SetPortrait moves it
+                Root.Add(tabRow);
                 scroll = new Carousel("panel-scroll", "set-scroll");
                 Root.Add(scroll);
                 pageHost = scroll;
             }
 
+            pageHost.Add(searchNote);
             BuildGeneral(Page("General"));
-            BuildGraphics(Page("Graphics"));
-            BuildSound(Page("Sound"));
-            if (!title) BuildAlerts(Page("Alerts"));
-            BuildSaves(Page("Saves"));
+            BuildGraphics(Page("Graphics", "visuals performance"));
+            BuildSound(Page("Sound", "audio"));
+            if (!title) BuildAlerts(Page("Alerts", "notifications popups toasts"));
+            BuildSaves(Page("Saves", "backup export"));
             BuildHelp(Page("Help"));
             SetTab(names.Contains(openTab) ? openTab : names[0]);
+            refreshAll += ShowPages; // a setting can bring a row or take one away (Corner in portrait), also mid-search
         }
 
         // ---------------- Pages ----------------
@@ -77,7 +87,7 @@ namespace Lemrov.Unity.UI
         {
             var game = Group(page, "Game", null);
             Switch(game, "Full numbers", "12,345,678 instead of 12.3M", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
-            Choice(game, "Text size", "Text, buttons and pictures together", UiScale.Names, () => Settings.TextSize, v => Settings.TextSize = v);
+            Also(Choice(game, "Text size", "Text, buttons and pictures together", UiScale.Names, () => Settings.TextSize, v => Settings.TextSize = v), "font ui scale zoom");
             if (Device.IsPhone)
                 Switch(game, "Portrait mode", "Turns upright when you rotate your phone", () => Settings.AllowPortrait, v => Settings.AllowPortrait = v);
             Switch(game, "Confirm \"Sell all\"", "Asks once before selling everything unlocked", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
@@ -165,19 +175,20 @@ namespace Lemrov.Unity.UI
             page.Add(Ui.Text("Lemrov v" + Application.version, "set-version"));
         }
 
+        /// <summary>Opens a tab, which also ends a search.</summary>
         void SetTab(string name)
         {
             openTab = name;
-            for (int i = 0; i < pages.Count; i++)
-            {
-                Ui.Show(pages[i], names[i] == name);
-                tabs[i].EnableInClassList("selected", names[i] == name);
-            }
-            if (scroll != null) scroll.ScrollToStart();
+            search.value = "";
+            ShowPages();
+            ScrollToTop();
         }
+
+        void ScrollToTop() { if (scroll != null) scroll.ScrollToStart(); }
 
         public override void OnShow()
         {
+            search.value = "";
             refreshAll();
             errorVersion = -1;
             allBackups = false;
@@ -214,19 +225,23 @@ namespace Lemrov.Unity.UI
             var g = runner.Game;
             if (g == null || !Tutorial.Active(g.State)) return;
             g.SkipTutorial();
+            Refresh();
+            ShowPages(); // its row is gone, also from a search
             toasts.Show("Tutorial skipped: everything is open in the sidebar", "toast-info");
         }
 
         // ---------------- Parts ----------------
 
-        /// <summary>A tab and its page.</summary>
-        VisualElement Page(string name)
+        /// <summary>A tab and its page. <paramref name="also"/>: more words that find everything on it.</summary>
+        VisualElement Page(string name, string also = null)
         {
             var b = Ui.Btn(name, () => SetTab(name), "tab", "set-tab");
             tabScroll.Add(b);
             tabs.Add(b);
             names.Add(name);
             var page = Ui.Div("set-page");
+            page.userData = name + " " + also;
+            page.Add(Ui.Text(name.ToUpperInvariant(), "section-title", "set-page-title")); // while searching
             pageHost.Add(page);
             pages.Add(page);
             return page;
@@ -236,6 +251,7 @@ namespace Lemrov.Unity.UI
         static VisualElement Group(VisualElement page, string name, string note)
         {
             var card = Banner.Card("set-card");
+            card.userData = name + " " + note;
             card.Add(Banner.Section(name, note, "set-card-title"));
             page.Add(card);
             return card;
@@ -251,6 +267,7 @@ namespace Lemrov.Unity.UI
         static VisualElement Row(VisualElement card, string label, string note, out Label noteLabel, params VisualElement[] controls)
         {
             var row = Ui.Div("set-row");
+            row.userData = label + " " + note; // what the search looks in
             row.EnableInClassList("set-first", !HasRow(card));
             var text = Ui.Div("set-text");
             text.Add(Ui.Text(label, "set-label"));
@@ -301,7 +318,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Pick one of N (<see cref="Banner.Seg"/>); none is lit when <paramref name="get"/> is -1. Portrait puts
         /// the choices on their own line.</summary>
-        void Choice(VisualElement card, string label, string note, string[] options, Func<int> get, Action<int> set)
+        VisualElement Choice(VisualElement card, string label, string note, string[] options, Func<int> get, Action<int> set)
         {
             var seg = Banner.Seg("set-seg");
             var btns = new Button[options.Length];
@@ -311,8 +328,10 @@ namespace Lemrov.Unity.UI
                 btns[i] = Ui.Btn(options[i], () => { set(n); refreshAll(); }, "seg-btn");
                 seg.Add(btns[i]);
             }
-            Row(card, label, note, seg).AddToClassList("set-choice");
+            var row = Also(Row(card, label, note, seg), string.Join(" ", options));
+            row.AddToClassList("set-choice");
             Follow(() => { for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("selected", i == get()); });
+            return row;
         }
 
         /// <summary>Runs now, and again after any setting changes.</summary>
@@ -381,6 +400,7 @@ namespace Lemrov.Unity.UI
         void Volume(VisualElement card, string label, Func<float> get, Action<float> set)
         {
             var row = Ui.Div("set-row", "set-vol");
+            row.userData = label;
             row.Add(Ui.Text(label, "set-label", "set-vol-label"));
             var bars = Ui.Div("row", "volume");
             var pct = Ui.Text("", "dim", "small", "volume-pct");
