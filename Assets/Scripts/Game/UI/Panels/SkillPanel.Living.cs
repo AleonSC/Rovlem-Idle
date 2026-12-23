@@ -24,10 +24,10 @@ namespace Lemrov.Unity.UI
         float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house and Farming's farm as
-        /// bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
+        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house, Herblore's cellar
+        /// (brewing or not) and Farming's farm as bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
         float LivingStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
-        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == Home.SkillId || farm != null; } }
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "herblore" || skill.Id == Home.SkillId || farm != null; } }
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first

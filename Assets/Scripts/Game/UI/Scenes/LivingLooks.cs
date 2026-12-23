@@ -70,7 +70,7 @@ namespace Lemrov.Unity.UI
             {
                 if (value == strength) return;
                 strength = value;
-                shownT = -1f; // the next Tick sets the looks'
+                shownT = -1f; // the looks showing take it on the next Tick
                 if (extraEl != null) extraEl.style.opacity = value;
             }
         }
