@@ -7,16 +7,15 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Stats graphs (a card in the Statistics panel): XP gained per skill (stacked areas), coins (bank and earned) and
-    /// total level over the last hour, 6 hours, day or week. Header: metric and range as two segmented controls;
-    /// tiles with totals, rates and the change against the range before; offline time shaded on the chart; hover
-    /// for the values at a time. XP lists the skills below the chart (share, total, rate): click one to hide it.
-    /// Data: <see cref="History"/> (a point every 10 min, offline time included and marked) plus a live point.
+    /// The Graphs chapter of the Statistics book, two pages that live as long as the panel: <see cref="XpPage"/> (XP gained
+    /// per skill as stacked areas, then the skills: click one to hide it) and <see cref="CoinsPage"/> (coins in the bank and
+    /// earned, then total level). One range for all of it: the last hour, 6 hours, day or week. Facts give totals, rates and
+    /// the change against the range before; time away is shaded; hover a chart for the values at a time.
+    /// Data: <see cref="History"/> (a point every 10 min, time away included and marked) plus a live point.
     /// </summary>
     public sealed class StatsGraphs
     {
-        public readonly VisualElement Root;
-        enum Tab { Xp, Coins, Level }
+        public readonly VisualElement XpPage, CoinsPage;
         static readonly double[] Ranges = { 3600, 6 * 3600, 24 * 3600, 7 * 24 * 3600 };
         static readonly string[] RangeNames = { "1h", "6h", "24h", "7d" };
         static readonly string[] RangeLong = { "hour", "6 hours", "24 hours", "7 days" };
@@ -24,18 +23,28 @@ namespace Lemrov.Unity.UI
         static readonly double[] TickStep = { 1200, 2 * 3600, 8 * 3600, 2 * 24 * 3600 };
 
         readonly Game game;
-        readonly VisualElement tabs, rangeRow, kpis, legend, rows, offKey;
-        readonly LineChart chart;
-        readonly Label empty, caption, offText;
+        readonly Label xpNote, coinsNote, levelNote, levelChange, awayText;
+        /// <summary>The range control on each page (the second shows on upright phones only, where one page is open).</summary>
+        readonly VisualElement[] segs = new VisualElement[2];
+        readonly VisualElement gains, away, bankSwatch, earnedSwatch, levelSwatch;
+        readonly Label xpGained, xpChange, xpHour, topSkill, topShare, earned, earnedChange, earnedHour, bank;
+        readonly Plot xp, coins, level;
         readonly HashSet<string> hidden = new HashSet<string>();
-        Tab tab;
-        int range = 1;
+        int range = 2;
         float nextDraw;
 
-        // What the hover card shows: the window drawn and one value per visible series.
+        /// <summary>The window drawn, shared by the three charts.</summary>
         List<HistorySample> win;
-        readonly List<TipRow> tipRows = new List<TipRow>();
-        int tipAt = -1;
+
+        /// <summary>A chart, its "nothing yet" line, and what its hover card lists.</summary>
+        sealed class Plot
+        {
+            public VisualElement Frame;
+            public LineChart Chart;
+            public Label Empty;
+            public readonly List<TipRow> Tip = new List<TipRow>();
+            public int TipAt = -1;
+        }
 
         sealed class TipRow
         {
@@ -44,352 +53,322 @@ namespace Lemrov.Unity.UI
             public Func<HistorySample, string> Value;
         }
 
-        public StatsGraphs(Game game)
+        sealed class GainRow
         {
-            this.game = game;
-            Root = Banner.Card("dim", "stats-graphs");
-
-            var top = Ui.Div("row", "graphs-controls");
-            tabs = Banner.Seg("graphs-tabs");
-            foreach (Tab t in Enum.GetValues(typeof(Tab)))
-            {
-                var tt = t;
-                tabs.Add(Seg(t == Tab.Xp ? "Experience" : t == Tab.Coins ? "Coins" : "Total level", t, () => { tab = tt; Mark(); }));
-            }
-            top.Add(tabs);
-            rangeRow = Banner.Seg("graphs-ranges");
-            for (int i = 0; i < Ranges.Length; i++)
-            {
-                int ii = i;
-                var b = Seg(RangeNames[i], i, () => { range = ii; Mark(); });
-                HoverCard.Hint(b, "Last " + RangeLong[i]);
-                rangeRow.Add(b);
-            }
-            top.Add(rangeRow);
-            Root.Add(top);
-
-            kpis = Ui.Div("row", "graphs-kpis");
-            Root.Add(kpis);
-
-            var frame = Ui.Div("graphs-frame");
-            chart = new LineChart { Hovered = Hover };
-            frame.Add(chart);
-            empty = Ui.Text("Graphs fill in as you play: a point every 10 minutes, offline time included.", "dim", "graphs-empty");
-            empty.pickingMode = PickingMode.Ignore;
-            frame.Add(empty);
-            Root.Add(frame);
-
-            var foot = Ui.Div("row", "graphs-foot");
-            caption = Ui.Text("", "dim", "small");
-            foot.Add(caption);
-            offKey = Ui.Div("row", "graphs-offkey");
-            offKey.Add(Ui.Div("graphs-offkey-swatch"));
-            offText = Ui.Text("", "dim", "small");
-            offKey.Add(offText);
-            HoverCard.Hint(offKey, "Shaded on the chart: time you were away, caught up when you came back.");
-            foot.Add(offKey);
-            Root.Add(foot);
-
-            rows = Ui.Div("graphs-rows");
-            Root.Add(rows);
-            legend = Ui.Div("graphs-legend");
-            Root.Add(legend);
-            Mark();
+            public VisualElement Root;
+            public Label Total, Share;
+            public bool Off;
         }
 
-        static Button Seg(string text, object data, Action onClick)
-        {
-            var b = new Button(onClick) { text = text };
-            b.AddToClassList("seg-btn");
-            b.userData = data;
-            return b;
-        }
-
-        void Mark()
-        {
-            foreach (var c in tabs.Children()) c.EnableInClassList("selected", (Tab)c.userData == tab);
-            foreach (var c in rangeRow.Children()) c.EnableInClassList("selected", (int)c.userData == range);
-            nextDraw = 0;
-        }
-
-        /// <summary>Redraw on the next <see cref="Refresh"/> (e.g. when the panel is shown).</summary>
-        public void Invalidate() { nextDraw = 0; }
-
-        // The card's elements are built only when its layout changes (tab, range, which skills are listed and in what
-        // order, hidden skills, which change badges show); otherwise every 2 s the live values are written into them.
+        // The skill rows are built only when what they list changes (which skills, their order, the hidden ones);
+        // otherwise every 2 s the live values are written into them.
         long layoutStamp;
-        bool rebuild;
-        int kpiAt;
-        readonly List<KpiBox> kpiBoxes = new List<KpiBox>();
-        readonly List<SkillRowView> skillRows = new List<SkillRowView>();
-        readonly List<VisualElement> swatches = new List<VisualElement>();
+        readonly List<GainRow> gainRows = new List<GainRow>();
         readonly List<KeyValuePair<double, SkillDef>> gainedBy = new List<KeyValuePair<double, SkillDef>>();
         readonly List<KeyValuePair<double, string>> ticks = new List<KeyValuePair<double, string>>();
         static readonly Comparison<KeyValuePair<double, SkillDef>> MostFirst = (a, b) => b.Key.CompareTo(a.Key);
         static readonly Func<double, string> CompactText = v => Format.Compact(v);
-        static readonly Func<double, string> WholeText = v => Math.Round(v).ToString();
+        static readonly Func<double, string> WholeText = v => Format.Whole(v);
         static readonly Func<HistorySample, double> EarnedOf = s => s.Earned;
         static readonly Func<HistorySample, double> LevelOf = s => s.TotalLevel;
 
-        sealed class KpiBox
+        public StatsGraphs(Game game)
         {
-            public Label Value, Label, Change;
+            this.game = game;
+
+            XpPage = Ui.Div("stats-graph-page");
+            XpPage.Add(Head("Experience", out xpNote, 0));
+            var facts = Ui.Div("book-facts");
+            Label none;
+            Book.Fact(facts, "XP gained", null, out xpGained, out xpChange);
+            Book.Fact(facts, "XP per hour", null, out xpHour, out none);
+            Book.Fact(facts, "Top skill", null, out topSkill, out topShare);
+            XpPage.Add(facts);
+            xp = MakePlot(XpPage, "xp");
+            xp.Chart.Stacked = true;
+            xp.Chart.BandText = "away";
+            XpPage.Add(Book.Heading("By skill", "click one to hide it"));
+            gains = Ui.Div("stats-gains");
+            XpPage.Add(gains);
+            Ui.MarkEnds(XpPage);
+
+            CoinsPage = Ui.Div("stats-graph-page");
+            CoinsPage.Add(Head("Coins", out coinsNote, 1));
+            facts = Ui.Div("book-facts");
+            Book.Fact(facts, "Earned", null, out earned, out earnedChange);
+            Book.Fact(facts, "Per hour", null, out earnedHour, out none);
+            Book.Fact(facts, "In the bank", null, out bank, out none);
+            CoinsPage.Add(facts);
+            coins = MakePlot(CoinsPage, "coins");
+            var key = Ui.Div("stats-key");
+            bankSwatch = Key(key, "stats-key-bank", "In the bank");
+            earnedSwatch = Key(key, "stats-key-earned", "Earned in this range");
+            away = Ui.Div("stats-key-item");
+            away.Add(Ui.Div("stats-key-away"));
+            awayText = Ui.Text("", "stats-key-text");
+            away.Add(awayText);
+            HoverCard.Hint(away, "Shaded on the charts: time you were away, caught up when you came back.");
+            key.Add(away);
+            CoinsPage.Add(key);
+            Label title;
+            var head = Book.Heading("Total level", out title, out levelNote);
+            levelChange = Ui.Text("", "stats-change", "hidden");
+            head.Insert(2, levelChange);
+            CoinsPage.Add(head);
+            level = MakePlot(CoinsPage, "level");
+            level.Chart.Zoomed = true;
+            levelSwatch = Ui.Div("stats-key-level", "chart-probe"); // no key for one line: only its colour
+            CoinsPage.Add(levelSwatch);
+            Ui.MarkEnds(CoinsPage);
+            Pick(range);
         }
 
-        sealed class SkillRowView
+        VisualElement Head(string text, out Label note, int page)
         {
-            public Label Share, Total, Rate;
-            public VisualElement Fill;
+            Label title;
+            var h = Book.Heading(text, out title, out note);
+            h.AddToClassList("stats-ranged");
+            if (page == 0) note.AddToClassList("stats-range-note"); // the control beside it says the same
+            var hints = Array.ConvertAll(RangeLong, l => "Last " + l);
+            segs[page] = Book.Seg(RangeNames, hints, Pick, "stats-range-" + page);
+            h.Add(segs[page]);
+            return h;
         }
 
+        void Pick(int i)
+        {
+            range = i;
+            foreach (var s in segs) Book.MarkSeg(s, i);
+            nextDraw = 0;
+        }
+
+        Plot MakePlot(VisualElement page, string cls)
+        {
+            var p = new Plot { Chart = new LineChart(), Frame = Ui.Div("stats-plot", "stats-plot-" + cls) };
+            p.Chart.Hovered = x => Hover(p, x);
+            p.Frame.Add(p.Chart);
+            p.Empty = Ui.Text("Fills in as you play: a point every 10 minutes, time away included.", "stats-plot-empty");
+            p.Empty.pickingMode = PickingMode.Ignore;
+            p.Frame.Add(p.Empty);
+            page.Add(p.Frame);
+            return p;
+        }
+
+        /// <summary>A line of the key; returns its swatch, whose colour (USS) is the line's.</summary>
+        static VisualElement Key(VisualElement key, string swatch, string text)
+        {
+            var item = Ui.Div("stats-key-item");
+            var sw = Ui.Div("stats-key-swatch", swatch);
+            item.Add(sw);
+            item.Add(Ui.Text(text, "stats-key-text"));
+            key.Add(item);
+            return sw;
+        }
+
+        /// <summary>Redraw on the next <see cref="Refresh"/> (e.g. when a page is opened).</summary>
+        public void Invalidate() { nextDraw = 0; }
+
+        /// <summary>Every 2 s, whichever of the pages is in the book.</summary>
         public void Refresh()
         {
             if (Time.unscaledTime < nextDraw) return;
             nextDraw = Time.unscaledTime + 2f;
             var h = game.State.History;
-            var w = h.Window(game.State, game.Content, Ranges[range]);
+            win = h.Window(game.State, game.Content, Ranges[range]);
             var prev = h.Previous(Ranges[range]);
-            win = w;
-            tipAt = -1;
-            tipRows.Clear();
-            double t0 = w[0].T, tEnd = w[w.Count - 1].T;
-            chart.XSpan = Math.Max(60, Math.Min(Ranges[range], tEnd - t0));
-            chart.Lines.Clear();
-            chart.Bands.Clear();
-            bool none = w.Count < 2;
+            double t0 = win[0].T, tEnd = win[win.Count - 1].T, span = tEnd - t0;
+            double gone = h.OfflineSeconds(t0, tEnd);
 
+            ticks.Clear();
+            for (double a = TickStep[range]; a <= Ranges[range] + 1; a += TickStep[range]) ticks.Add(new KeyValuePair<double, string>(a, Ago(a) + " ago"));
+            // How far back it really goes, while there isn't a whole range of it yet.
+            string note = win.Count < 2 ? "" : span < Ranges[range] * 0.95 ? "last " + Format.Duration(span) + ", so far" : "last " + RangeLong[range];
+            Ui.SetText(xpNote, note);
+            Ui.SetText(coinsNote, note);
+
+            if (XpPage.parent != null)
+            {
+                Start(xp, span, t0, tEnd);
+                Xp(prev, t0);
+            }
+            if (CoinsPage.parent == null) return;
+            Start(coins, span, t0, tEnd);
+            Coins(prev, t0);
+            Ui.Show(away, gone >= 60);
+            Ui.SetText(awayText, "Away " + Format.Duration(gone));
+            Start(level, span, t0, tEnd);
+            Level(prev, t0);
+        }
+
+        /// <summary>Clears a chart for its new lines and shades the time away.</summary>
+        void Start(Plot p, double span, double t0, double tEnd)
+        {
+            p.TipAt = -1;
+            p.Tip.Clear();
+            p.Chart.XSpan = Math.Max(60, Math.Min(Ranges[range], span));
+            p.Chart.Lines.Clear();
+            p.Chart.Bands.Clear();
+            p.Chart.SetTicks(ticks);
+            foreach (var sp in game.State.History.Offline)
+                if (sp.End > t0 && sp.Start < tEnd)
+                    p.Chart.Bands.Add(new Vector2((float)(Math.Max(sp.Start, t0) - t0), (float)(Math.Min(sp.End, tEnd) - t0)));
+            Ui.Show(p.Empty, win.Count < 2);
+            p.Frame.EnableInClassList("blank", win.Count < 2);
+        }
+
+        void Xp(List<HistorySample> prev, double t0)
+        {
+            var h = game.State.History;
+            var last = win[win.Count - 1];
             gainedBy.Clear();
             double total = 0;
-            if (tab == Tab.Xp)
+            foreach (var sk in game.Content.SkillList)
             {
-                foreach (var sk in game.Content.SkillList)
-                {
-                    int i = h.SkillIndex(sk.Id);
-                    if (i < 0) continue;
-                    double gained = w[w.Count - 1].Xp[i] - w[0].Xp[i];
-                    total += gained;
-                    if (gained > 0) gainedBy.Add(new KeyValuePair<double, SkillDef>(gained, sk));
-                }
-                gainedBy.Sort(MostFirst);
+                int i = h.SkillIndex(sk.Id);
+                if (i < 0) continue;
+                double gained = last.Xp[i] - win[0].Xp[i];
+                total += gained;
+                if (gained > 0) gainedBy.Add(new KeyValuePair<double, SkillDef>(gained, sk));
             }
-            // The layout: what's listed and which change badges exist (their values come later).
-            var layout = new Stamp().Add((long)tab).Add(range);
-            if (tab == Tab.Xp)
-            {
-                layout = layout.Add(prev != null && Sum(prev[prev.Count - 1]) - Sum(prev[0]) > 0).Add(gainedBy.Count);
-                foreach (var kv in gainedBy) layout = layout.Add(kv.Value).Add(hidden.Contains(kv.Value.Id));
-            }
-            else if (tab == Tab.Coins) layout = layout.Add(prev != null && prev[prev.Count - 1].Earned - prev[0].Earned > 0);
-            else layout = layout.Add(prev != null && prev[prev.Count - 1].TotalLevel - prev[0].TotalLevel > 0);
-            rebuild = layout.Changed(ref layoutStamp);
+            gainedBy.Sort(MostFirst);
+
+            Ui.SetText(xpGained, Format.Compact(total));
+            Change(xpChange, total, prev == null ? 0 : Sum(prev[prev.Count - 1]) - Sum(prev[0]));
+            Ui.SetText(xpHour, Format.Compact(History.PerHour(win, Sum)));
+            Ui.SetText(topSkill, gainedBy.Count > 0 ? gainedBy[0].Value.Name : "-");
+            Book.SetNote(topShare, gainedBy.Count > 0 ? Share(gainedBy[0].Key / total) + " of it" : "");
+
+            var layout = new Stamp().Add(gainedBy.Count);
+            foreach (var kv in gainedBy) layout = layout.Add(kv.Value).Add(hidden.Contains(kv.Value.Id));
+            bool rebuild = layout.Changed(ref layoutStamp);
             if (rebuild)
             {
-                kpis.Clear();
-                rows.Clear();
-                legend.Clear();
-                kpiBoxes.Clear();
-                skillRows.Clear();
-                swatches.Clear();
+                gains.Clear();
+                gainRows.Clear();
+                if (gainedBy.Count == 0) gains.Add(Ui.Text("No XP in this range yet.", "stats-gains-none"));
             }
-            kpiAt = 0;
-            Ui.Show(empty, none);
+            // The areas stack in the list's order, the biggest on top.
+            for (int r = 0; r < gainedBy.Count; r++)
+            {
+                double gained = gainedBy[r].Key;
+                var sk = gainedBy[r].Value;
+                int i = h.SkillIndex(sk.Id);
+                if (rebuild) gainRows.Add(Gain(sk));
+                var row = gainRows[r];
+                Ui.SetText(row.Total, Format.Compact(gained));
+                Ui.SetText(row.Share, Share(gained / total));
+                HoverCard.Hint(row.Root, sk.Name + ": " + Format.Compact(History.PerHour(win, s => s.Xp[i])) + " XP an hour. Click to "
+                    + (row.Off ? "show it on the chart" : "hide it from the chart"));
+                if (row.Off) continue;
+                double from = win[0].Xp[i];
+                var line = new LineChart.Series { Color = Theme.Ink(sk), EndLabel = "+" + Format.Compact(gained) };
+                foreach (var s in win) line.Points.Add(new Vector2((float)(s.T - t0), (float)(s.Xp[i] - from)));
+                xp.Chart.Lines.Add(line);
+                xp.Tip.Add(new TipRow { Name = sk.Name, Series = line, Value = s => "+" + Format.Compact(s.Xp[i] - from) });
+            }
+            xp.Chart.Redraw(CompactText);
+        }
 
-            foreach (var sp in h.Offline)
-                if (sp.End > t0 && sp.Start < tEnd)
-                    chart.Bands.Add(new Vector2((float)(Math.Max(sp.Start, t0) - t0), (float)(Math.Min(sp.End, tEnd) - t0)));
-            double away = h.OfflineSeconds(t0, tEnd);
-            Ui.Show(offKey, away >= 60);
-            Ui.SetText(offText, "Offline " + Format.Duration(away));
-            if (rebuild || ticks.Count == 0)
+        void Coins(List<HistorySample> prev, double t0)
+        {
+            var last = win[win.Count - 1];
+            long from = win[0].Earned, got = last.Earned - from;
+            var held = new LineChart.Series { Swatch = bankSwatch, EndLabel = Format.Compact(last.Coins) };
+            var made = new LineChart.Series { Swatch = earnedSwatch, EndLabel = "+" + Format.Compact(got) };
+            foreach (var s in win)
             {
-                ticks.Clear();
-                for (double a = TickStep[range]; a <= Ranges[range] + 1; a += TickStep[range]) ticks.Add(new KeyValuePair<double, string>(a, "-" + Ago(a)));
+                held.Points.Add(new Vector2((float)(s.T - t0), s.Coins));
+                made.Points.Add(new Vector2((float)(s.T - t0), s.Earned - from));
             }
-            chart.SetTicks(ticks);
-            string span = none ? "" : " · last " + Format.Duration(tEnd - t0);
+            coins.Chart.Lines.Add(held);
+            coins.Chart.Lines.Add(made);
+            coins.Tip.Add(new TipRow { Name = "In the bank", Series = held, Value = s => Format.Compact(s.Coins) });
+            coins.Tip.Add(new TipRow { Name = "Earned", Series = made, Value = s => "+" + Format.Compact(s.Earned - from) });
+            Ui.SetText(earned, Format.Compact(got));
+            Change(earnedChange, got, prev == null ? 0 : prev[prev.Count - 1].Earned - prev[0].Earned);
+            Ui.SetText(earnedHour, Format.Compact(History.PerHour(win, EarnedOf)));
+            Ui.SetText(bank, Format.Compact(last.Coins));
+            coins.Chart.Redraw(CompactText);
+        }
 
-            if (tab == Tab.Xp)
-            {
-                chart.Stacked = true;
-                Kpi(Format.Compact(total), "XP gained", prev == null ? 0 : total, prev == null ? 0 : Sum(prev[prev.Count - 1]) - Sum(prev[0]));
-                Kpi(Format.Compact(History.PerHour(w, Sum)), "XP per hour");
-                if (gainedBy.Count > 0)
-                    Kpi(gainedBy[0].Value.Name, "Top skill · " + Format.PercentDone(gainedBy[0].Key / total), 0, 0, "graphs-kpi-name");
-                else Kpi("-", "Top skill", 0, 0, "graphs-kpi-name");
-
-                double most = gainedBy.Count > 0 ? gainedBy[0].Key : 1;
-                for (int r = 0; r < gainedBy.Count; r++)
-                {
-                    var kv = gainedBy[r];
-                    var sk = kv.Value;
-                    int i = h.SkillIndex(sk.Id);
-                    bool off = hidden.Contains(sk.Id);
-                    if (!off)
-                    {
-                        var line = new LineChart.Series { Color = Theme.Skill(sk.Id), EndLabel = "+" + Format.Compact(kv.Key) };
-                        foreach (var s in w) line.Points.Add(new Vector2((float)(s.T - t0), (float)(s.Xp[i] - w[0].Xp[i])));
-                        chart.Lines.Add(line);
-                        double from = w[0].Xp[i];
-                        tipRows.Add(new TipRow { Name = sk.Name, Series = line, Value = s => "+" + Format.Compact(s.Xp[i] - from) });
-                    }
-                    double perHour = History.PerHour(w, s => s.Xp[i]);
-                    if (rebuild) rows.Add(SkillRow(sk, off));
-                    FillSkillRow(skillRows[r], kv.Key, kv.Key / total, kv.Key / most, perHour);
-                }
-                if (rebuild)
-                {
-                    Ui.MarkEnds(rows);
-                    if (gainedBy.Count == 0) rows.Add(Ui.Text("No XP in this range yet.", "dim", "small"));
-                }
-                Ui.SetText(caption, "XP gained" + span);
-                chart.Redraw(CompactText, null);
-            }
-            else if (tab == Tab.Coins)
-            {
-                chart.Stacked = false;
-                var bank = new LineChart.Series { Swatch = Legend(0, "tone-gold", "Coins in the bank") };
-                var earned = new LineChart.Series { Swatch = Legend(1, "tone-good", "Coins earned in this range (selling, thieving, drops, rewards)") };
-                foreach (var s in w)
-                {
-                    bank.Points.Add(new Vector2((float)(s.T - t0), s.Coins));
-                    earned.Points.Add(new Vector2((float)(s.T - t0), s.Earned - w[0].Earned));
-                }
-                long got = w[w.Count - 1].Earned - w[0].Earned;
-                bank.EndLabel = Format.Compact(w[w.Count - 1].Coins);
-                earned.EndLabel = "+" + Format.Compact(got);
-                chart.Lines.Add(earned);
-                chart.Lines.Add(bank);
-                long from = w[0].Earned;
-                tipRows.Add(new TipRow { Name = "In the bank", Series = bank, Value = s => Format.Compact(s.Coins) });
-                tipRows.Add(new TipRow { Name = "Earned", Series = earned, Value = s => "+" + Format.Compact(s.Earned - from) });
-                Kpi(Format.Compact(got), "Coins earned", prev == null ? 0 : got, prev == null ? 0 : prev[prev.Count - 1].Earned - prev[0].Earned);
-                Kpi(Format.Compact(History.PerHour(w, EarnedOf)), "Coins per hour");
-                Kpi(Format.Compact(w[w.Count - 1].Coins), "In the bank");
-                Ui.SetText(caption, "Coins" + span);
-                chart.Redraw(CompactText, null);
-            }
-            else
-            {
-                chart.Stacked = false;
-                var lvl = new LineChart.Series { Swatch = Legend(0, "tone-gold", "Total level (all skills)") };
-                foreach (var s in w) lvl.Points.Add(new Vector2((float)(s.T - t0), s.TotalLevel));
-                lvl.EndLabel = w[w.Count - 1].TotalLevel.ToString();
-                chart.Lines.Add(lvl);
-                tipRows.Add(new TipRow { Name = "Total level", Series = lvl, Value = s => s.TotalLevel.ToString() });
-                int gained = w[w.Count - 1].TotalLevel - w[0].TotalLevel;
-                Kpi(w[w.Count - 1].TotalLevel.ToString(), "Total level");
-                Kpi("+" + gained, "Levels gained", prev == null ? 0 : gained, prev == null ? 0 : prev[prev.Count - 1].TotalLevel - prev[0].TotalLevel);
-                Kpi(Format.Compact(History.PerHour(w, LevelOf) * 24), "Levels per day");
-                Ui.SetText(caption, "Total level" + span);
-                chart.Redraw(WholeText, null);
-            }
-            if (rebuild) Ui.MarkEnds(kpis);
+        void Level(List<HistorySample> prev, double t0)
+        {
+            var last = win[win.Count - 1];
+            int got = last.TotalLevel - win[0].TotalLevel;
+            var line = new LineChart.Series { Swatch = levelSwatch, EndLabel = Format.Whole(last.TotalLevel) };
+            foreach (var s in win) line.Points.Add(new Vector2((float)(s.T - t0), s.TotalLevel));
+            level.Chart.Lines.Add(line);
+            level.Tip.Add(new TipRow { Name = "Total level", Series = line, Value = s => Format.Whole(s.TotalLevel) });
+            Ui.SetText(levelNote, "+" + got + "  ·  " + Format.Compact(History.PerHour(win, LevelOf) * 24) + " a day");
+            Change(levelChange, got, prev == null ? 0 : prev[prev.Count - 1].TotalLevel - prev[0].TotalLevel);
+            level.Chart.Redraw(WholeText);
         }
 
         static double Sum(HistorySample s) { double t = 0; foreach (var x in s.Xp) t += x; return t; }
 
+        /// <summary>A share as a whole percent; a sliver reads "&lt;1%", not "0%".</summary>
+        public static string Share(double f)
+        {
+            return f > 0 && f < 0.005 ? "<1%" : Format.PercentDone(f + 0.005);
+        }
+
         /// <summary>"20m", "2h", "2d": an x axis tick (whole units, as the steps are).</summary>
         static string Ago(double s)
         {
-            if (s >= 86400) return Math.Round(s / 86400) + "d";
+            if (s >= 86400 * 2) return Math.Round(s / 86400) + "d";
             if (s >= 3600) return Math.Round(s / 3600) + "h";
             return Math.Round(s / 60) + "m";
         }
 
-        /// <summary>A tile: big value, label, and the change against the range before when <paramref name="before"/>
-        /// is above 0 (else no badge). Built on a rebuild, its texts updated otherwise.</summary>
-        void Kpi(string value, string label, double now = 0, double before = 0, string valueClass = null)
+        /// <summary>"+12% vs 24h before", green or red; nothing when there is no range before to compare with.</summary>
+        void Change(Label l, double now, double before)
         {
-            KpiBox k;
-            if (rebuild)
-            {
-                k = new KpiBox();
-                var b = Ui.Div("graphs-kpi");
-                k.Value = Ui.Text("", "graphs-kpi-value");
-                if (valueClass != null) k.Value.AddToClassList(valueClass);
-                b.Add(k.Value);
-                var sub = Ui.Div("row", "graphs-kpi-sub");
-                k.Label = Ui.Text("", "dim", "small");
-                sub.Add(k.Label);
-                if (before > 0)
-                {
-                    k.Change = Ui.Text("", "graphs-change");
-                    sub.Add(k.Change);
-                    HoverCard.Hint(k.Change, "Compared with the " + RangeLong[range] + " before");
-                }
-                b.Add(sub);
-                kpis.Add(b);
-                kpiBoxes.Add(k);
-            }
-            else k = kpiBoxes[kpiAt];
-            kpiAt++;
-            Ui.SetText(k.Value, value);
-            Ui.SetText(k.Label, label); // can move with the values ("Top skill · 42%")
-            if (k.Change == null || before <= 0) return;
-            double f = now / before - 1;
-            Ui.SetText(k.Change, (f >= 0 ? "+" : "-") + Format.PercentDone(Math.Abs(f)));
-            k.Change.EnableInClassList("up", f >= 0);
-            k.Change.EnableInClassList("down", f < 0);
+            double f = before > 0 ? now / before - 1 : 0;
+            Book.SetNote(l, before > 0 ? (f >= 0 ? "+" : "-") + Format.PercentDone(Math.Abs(f)) + " vs " + RangeNames[range] + " before" : "");
+            l.EnableInClassList("good-text", f >= 0);
+            l.EnableInClassList("danger-text", f < 0);
         }
 
-        /// <summary>A skill's row under the XP chart (icon, name, share, bar, total, rate); click to hide it.</summary>
-        VisualElement SkillRow(SkillDef sk, bool off)
+        /// <summary>A skill under the XP chart (its colour, icon, name, XP gained and share); click to hide it.</summary>
+        GainRow Gain(SkillDef sk)
         {
-            var v = new SkillRowView();
-            var r = Ui.Div("row", "graphs-row");
-            r.EnableInClassList("off", off);
-            r.Add(Art.Sprite(Art.Skill(sk.Id), 0, sk.Name, "graphs-row-icon"));
-            var mid = Ui.Div("graphs-row-mid");
-            var name = Ui.Div("row", "graphs-row-head");
-            name.Add(Ui.Text(sk.Name, "graphs-row-name"));
-            v.Share = Ui.Text("", "dim", "small");
-            name.Add(v.Share);
-            mid.Add(name);
-            var bar = Ui.Div("graphs-bar");
-            v.Fill = Ui.Div("graphs-bar-fill");
-            v.Fill.style.backgroundColor = Theme.Skill(sk.Id);
-            bar.Add(v.Fill);
-            mid.Add(bar);
-            r.Add(mid);
-            v.Total = Ui.Text("", "graphs-row-total");
-            r.Add(v.Total);
-            v.Rate = Ui.Text("", "dim", "small", "graphs-row-rate");
-            r.Add(v.Rate);
-            HoverCard.Hint(r, off ? "Click to show " + sk.Name + " on the chart" : "Click to hide " + sk.Name + " from the chart");
             var id = sk.Id;
-            Ui.OnClick(r, e => { if (!hidden.Remove(id)) hidden.Add(id); nextDraw = 0; });
-            skillRows.Add(v);
-            return r;
+            var v = new GainRow { Root = Ui.Div("stats-gain"), Off = hidden.Contains(id) };
+            v.Root.EnableInClassList("off", v.Off);
+            var sw = Ui.Div("stats-gain-swatch");
+            sw.style.backgroundColor = Theme.Ink(sk);
+            v.Root.Add(sw);
+            v.Root.Add(Art.Sprite(Art.Skill(id), 0, sk.Name, "stats-gain-icon"));
+            v.Root.Add(Ui.Text(sk.Name, "stats-gain-name"));
+            v.Total = Ui.Text("", "stats-gain-total");
+            v.Root.Add(v.Total);
+            v.Share = Ui.Text("", "stats-gain-share");
+            v.Root.Add(v.Share);
+            Ui.OnClick(v.Root, e => { if (!hidden.Remove(id)) hidden.Add(id); nextDraw = 0; });
+            gains.Add(v.Root);
+            return v;
         }
 
-        static void FillSkillRow(SkillRowView v, double gained, double share, double ofMost, double perHour)
-        {
-            Ui.SetText(v.Share, Format.PercentDone(share));
-            v.Fill.style.width = Length.Percent((float)Math.Max(2, ofMost * 100));
-            Ui.SetText(v.Total, "+" + Format.Compact(gained));
-            Ui.SetText(v.Rate, Format.Compact(perHour) + "/h");
-        }
-
-        /// <summary>Pointer over the chart: the nearest sample's values in the hover card; returns its x.</summary>
-        double Hover(double x)
+        /// <summary>Pointer over a chart: the nearest sample's values in its card; returns that sample's x.</summary>
+        double Hover(Plot p, double x)
         {
             if (win == null || win.Count == 0) return x;
             double t0 = win[0].T;
             int best = 0;
             for (int i = 1; i < win.Count; i++)
                 if (Math.Abs(win[i].T - t0 - x) < Math.Abs(win[best].T - t0 - x)) best = i;
-            if (best != tipAt)
+            if (best != p.TipAt)
             {
-                tipAt = best;
+                p.TipAt = best;
                 var smp = win[best];
-                var tip = chart.Tip;
+                var tip = p.Chart.Tip;
                 tip.Clear();
                 double ago = win[win.Count - 1].T - smp.T;
                 bool away = game.State.History.OfflineSeconds(smp.T - 1, smp.T) > 0;
-                tip.Add(Ui.Text((ago < 30 ? "Now" : Format.Duration(ago) + " ago") + (away ? " · offline" : ""), "dim", "small", "chart-tip-time"));
-                foreach (var tr in tipRows)
+                tip.Add(Ui.Text((ago < 30 ? "Now" : Format.Duration(ago) + " ago") + (away ? "  ·  away" : ""), "chart-tip-time"));
+                foreach (var tr in p.Tip)
                 {
-                    var row = Ui.Div("row", "chart-tip-row");
+                    var row = Ui.Div("chart-tip-row");
                     var dot = Ui.Div("chart-tip-dot");
                     dot.style.backgroundColor = tr.Series.Resolved;
                     row.Add(dot);
@@ -400,20 +379,6 @@ namespace Lemrov.Unity.UI
                 Ui.NoPicking(tip);
             }
             return win[best].T - t0;
-        }
-
-        /// <summary>Legend row <paramref name="i"/> with a swatch coloured by a USS tone class (built on a rebuild);
-        /// returns the swatch for the line's colour.</summary>
-        VisualElement Legend(int i, string tone, string text)
-        {
-            if (!rebuild && i < swatches.Count) return swatches[i];
-            var chip = Ui.Div("row", "legend-chip", "legend-static");
-            var sw = Ui.Div("legend-swatch", tone);
-            chip.Add(sw);
-            chip.Add(Ui.Text(text, "legend-name"));
-            legend.Add(chip);
-            swatches.Add(sw);
-            return sw;
         }
     }
 }

@@ -1,4 +1,4 @@
-# Statistics, to match the quest and wiki reworks (mockup, waiting for a pick)
+# Statistics, to match the quest and wiki reworks (mockup; A was picked and built on 2026-12-23)
 
 Today Statistics is one long page of dark cards. Both looks split it into seven chapters, so nothing scrolls, and put it on paper:
 

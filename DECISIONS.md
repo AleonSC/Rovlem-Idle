@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Statistics as a record book
+- Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
+- Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik
+  window rework".
+- Rejected: B, parchment sheets pinned up like the quests (`mockups/statistics-book`).
+- Details (Claude's choice): green leather, so it isn't mixed up with the wiki's brown book. XP, coins and total level show at the same
+  time. Each skill has a second, darker colour for paper. Hitpoints is left out of the shares of your time: it trains
+  along with your combat style, so fighting would count twice. "Paid out" is everything ever paid; what isn't counted by name is one
+  line, "Shop and fees".
+
 ## 2026-12-23: Achievements as a hall of banners
 - Decision: build option B: a banner per skill on the keep's wall, monsters as trophies, the picked one's steps and Next up at the right.
   The rolled-up end of a banner is always right behind the step being worked on, never between two steps.

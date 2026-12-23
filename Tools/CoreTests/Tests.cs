@@ -114,6 +114,8 @@ static partial class Tests
         Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("USS: only pseudo-classes Unity knows", UssPseudoClasses);
         Run("Statistics count actions, items, combat", StatsCounting);
+        Run("Record book: most fought, coins paid out, skills by time", RecordBookNumbers);
+        Run("Skill inks read on the book's page", SkillInks);
         Run("Completion log", CompletionLog);
         Run("Completion: the memoized log follows items, kills, pets and quest answers", CompletionMemoFollowsChanges);
         Run("Pets: drop, bonus, never twice", PetsDrop);

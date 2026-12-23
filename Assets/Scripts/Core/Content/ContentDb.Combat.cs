@@ -11,15 +11,15 @@ namespace Lemrov
         {
             // ---- Combat skills ----
             // Melee, Archery and Sorcery are the combat styles: the weapon you wear picks one (CombatStyle.cs).
-            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f").HowTo = "Close-range combat style. Trains while you fight with a melee weapon (blades, clubs); raises your accuracy and max hit. Spend its skill points in its skill tree.";
-            Skill(c, SkillIds.Ranged, "Archery", SkillKind.Combat, "#a8c24a").HowTo = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Fletching (the best your Archery level allows). The Oddly-Shaped Bow needs none but hits weaker. Spend its skill points in its skill tree.";
-            Skill(c, SkillIds.Magic, "Sorcery", SkillKind.Combat, "#6a6ae8").HowTo = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. The Stick You Found As A Kid needs no glyphs but hits weaker. Spend its skill points in its skill tree.";
+            Skill(c, SkillIds.Melee, "Melee", SkillKind.Combat, "#c2483f", "#a3332b").HowTo = "Close-range combat style. Trains while you fight with a melee weapon (blades, clubs); raises your accuracy and max hit. Spend its skill points in its skill tree.";
+            Skill(c, SkillIds.Ranged, "Archery", SkillKind.Combat, "#a8c24a", "#66791c").HowTo = "Bow combat style. Trains while you fight with a bow; every shot uses an arrow from Fletching (the best your Archery level allows). The Oddly-Shaped Bow needs none but hits weaker. Spend its skill points in its skill tree.";
+            Skill(c, SkillIds.Magic, "Sorcery", SkillKind.Combat, "#6a6ae8", "#4a4ac4").HowTo = "Spell combat style. Trains while you fight with a staff; every attack casts your spell, using its glyphs from Inscription. The Stick You Found As A Kid needs no glyphs but hits weaker. Spend its skill points in its skill tree.";
             SkillTrees(c);
             MeleeAbilities(c);
             RangedAbilities(c);
             MagicAbilities(c);
-            Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP. A finished quest also adds to your Questing proficiency, more for longer, harder quests; it unlocks bonus Questing XP. Quests ask for levels in other skills, a combat level or an open area, not Questing.";
-            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
+            Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a", "#8c6a1e").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP. A finished quest also adds to your Questing proficiency, more for longer, harder quests; it unlocks bonus Questing XP. Quests ask for levels in other skills, a combat level or an open area, not Questing.";
+            Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b", "#a83a52").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
             EarlyMonsters(c);
             MidMonsters(c);

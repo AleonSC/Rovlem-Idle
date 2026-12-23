@@ -138,8 +138,10 @@ pass. Finish the content instead.
       price; `Validate()` checks every animal has one and only animals do).
 
 ## Skill (gathering or processing)
-- [ ] `ContentDb.Skill(c, id, name, kind, color, verb, phrase, sound)`:
+- [ ] `ContentDb.Skill(c, id, name, kind, color, ink, verb, phrase, sound)`:
   - `color`: `"#rrggbb"`. Used for badges, bars and card edges.
+  - `ink`: the same hue, darker, for paper (the graph and XP bars in Statistics' book). At least 3:1 against the page: the
+    "Skill inks" test checks it.
   - `verb`: the work-scene clip verb. Must also be added to `SKILL_VERB` in `Tools/ArtGen/anim.py`.
   - `phrase`: the scene caption prefix, as in "Click to *chop the* Oak Tree".
   - `sound`: the effect played on each action. Add it to `SFX` in `Tools/SoundGen/soundgen.py`.
@@ -207,7 +209,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
   or foreman → Master).
 
 ## Combat skill
-- [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)` with `About`, `Flavor` and `HowTo` set (see above). No nodes, verb or sound.
+- [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color, ink)` with `About`, `Flavor` and `HowTo` set (see above). No nodes, verb or sound.
 - [ ] One pet and a skill icon. Hook it into the combat formulas in `CombatAction` and add tests.
 - [ ] A new **combat style** (like Archery or Sorcery): add its id to `CombatStyle.Skills` with an attack speed and
       damage multiplier, a level 1 weapon, and a skill tree in `ContentDb.SkillTrees` (`Validate` checks both). Add a
@@ -525,7 +527,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## New system or stat (not content)
 - [ ] Game rules go in Core, and time moves only through `Game.Tick`, so the system also works offline.
 - [ ] New saved state goes in `GameState` and `SaveSerializer`, with a migration if old saves need one.
-- [ ] Counters go in `Stat`. Show them in `StatisticsPanel`.
+- [ ] Counters go in `Stat`. Show them in `StatisticsPanel.Pages.cs`: one `Row` on the page they belong to.
 - [ ] If it touches content, add its rule here **and** a check in `Validate()` or `ContentWiredIn`.
 
 ## Before committing

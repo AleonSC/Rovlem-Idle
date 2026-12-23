@@ -372,6 +372,61 @@ static partial class Tests
         Check(cs.Get(Stat.DamageDealt) > 0 && Math.Abs(cs.Get(Stat.CombatSeconds) - 300) < 1e-6, "damage + time");
     }
 
+    static void RecordBookNumbers()
+    {
+        var g = NewGame();
+        var s = g.State.Stats;
+        Check(RecordBook.MostFought(content, g.State) == null, "no fights yet");
+        s.Add(Stat.Kills("goblin"), 5);
+        s.Add(Stat.Kills("chicken"), 5);
+        var first = content.MonsterList.Find(m => m.Id == "goblin" || m.Id == "chicken");
+        Check(RecordBook.MostFought(content, g.State) == first, "a tie: the first in the list");
+        s.Add(Stat.Kills("troll"), 6);
+        Check(RecordBook.MostFought(content, g.State).Id == "troll", "the most killed");
+
+        var none = RecordBook.PaidFor(g.State);
+        Check(none.Count == 6 && none[5].StatKey == null && none.TrueForAll(x => x.Coins == 0), "nothing paid yet: every kind at 0");
+        s.Add(Stat.CoinsSpent, 1000);
+        s.Add(Stat.DecorCoins, 300);
+        s.Add(Stat.QueueHourCoins, 450);
+        s.Add(Stat.TradeCoinsSpent, 70);
+        s.Add(Stat.ReaperCoins, 5);
+        var paid = RecordBook.PaidFor(g.State);
+        Check(paid[0].StatKey == Stat.QueueHourCoins && paid[1].StatKey == Stat.DecorCoins, "most first");
+        Check(paid[5].StatKey == null && paid[5].Coins == 325, "the rest, last: " + paid[5].Coins);
+        double sum = 0;
+        foreach (var p in paid) sum += p.Coins;
+        Check(sum == 1075, "adds up to everything paid: " + sum);
+        s.Add(Stat.OvertimeCoins, 5000); // more than the total ever counted (a save from before the total)
+        Check(RecordBook.PaidFor(g.State)[5].Coins == 0, "the rest never goes below 0");
+
+        var fresh = NewGame();
+        s = fresh.State.Stats;
+        s.Add(Stat.SkillSeconds("mining"), 60);
+        s.Add(Stat.SkillSeconds("melee"), 90);
+        s.Add(Stat.SkillSeconds(SkillIds.Hitpoints), 90);
+        fresh.State.Skill("fishing").Xp = 10;
+        var by = RecordBook.SkillsByTime(content, fresh.State);
+        Check(by.Count == content.SkillList.Count && by[2].Id == "mining" && by[3].Id == "fishing", "time, then XP");
+        var idle = by.GetRange(4, by.Count - 4).ConvertAll(x => content.SkillList.IndexOf(x));
+        for (int i = 1; i < idle.Count; i++) Check(idle[i - 1] < idle[i], "the untrained keep their order");
+        double own = 0;
+        foreach (var sk in content.SkillList) own += RecordBook.OwnSeconds(fresh.State, sk.Id);
+        Check(own == 150, "fighting time counts once: " + own);
+    }
+
+    /// <summary>The book page (palette.uss --book-paper) as Contrast wants it.</summary>
+    static void SkillInks()
+    {
+        Func<string, int, float> ch = (hex, i) => Convert.ToInt32(hex.Substring(1 + i * 2, 2), 16) / 255f;
+        const string paper = "#e6d2a6";
+        foreach (var sk in content.SkillList)
+        {
+            double k = Contrast(ch(sk.Ink, 0), ch(sk.Ink, 1), ch(sk.Ink, 2), ch(paper, 0), ch(paper, 1), ch(paper, 2));
+            Check(k >= 3, sk.Id + ": Ink " + sk.Ink + " is too pale on paper (" + k.ToString("0.00") + ":1, needs 3:1)");
+        }
+    }
+
     static void CompletionLog()
     {
         var g = NewGame();

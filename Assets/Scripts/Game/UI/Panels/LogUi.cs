@@ -6,7 +6,7 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    /// <summary>Shared bits for the Pets / Completion / Statistics screens.</summary>
+    /// <summary>Shared bits for the Pets and Completion screens.</summary>
     static class LogUi
     {
         /// <summary>A banner panel head (Banner.Head) with a square bar and a subtitle under the title.</summary>

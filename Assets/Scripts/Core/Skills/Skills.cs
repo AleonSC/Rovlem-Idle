@@ -60,6 +60,9 @@ namespace Lemrov
         public SkillDef Feed(string skillId, string what) { Feeds.Add(new SkillLink(skillId, what)); return this; }
         /// <summary>UI colour, "#rrggbb": badges, XP bars, card edges.</summary>
         public string Color { get; set; }
+        /// <summary><see cref="Color"/> made darker, to read on paper (Statistics' book: its graph and XP bars), "#rrggbb".
+        /// At least 3:1 against the page (the "Skill inks" test).</summary>
+        public string Ink { get; set; }
         /// <summary>What the UI uses for a skill it doesn't know (gold).</summary>
         public const string DefaultColor = "#d9ad55";
         /// <summary>Non-combat: work-scene clip verb, "player_&lt;verb&gt;" in Anim (anim.py SKILL_VERB).</summary>

@@ -439,7 +439,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   finishes the line. A quest step's lines type once a session, then just show. A quest's train steps work a quest-only node: it gives
   its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
   material and/or coins).
-- **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
+- **Logs**: Statistics (everything is counted), a record book in green leather with a bookmark per chapter: Overview, Graphs (the last
+  7 days: XP by skill, coins, total level), Skills, Combat, Monsters, Work and Items. Completion (items, monsters, pets).
 
 ## Helpers
 - **Action queue** (a button under the profile: time left, step 3/5, filling as the run goes): line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for

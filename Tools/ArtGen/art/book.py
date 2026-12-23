@@ -1,7 +1,7 @@
-"""The wiki's open book (WikiPanel; mockups/wiki-book), Art/Ui, shown at 3x: the two halves (book_left, book_right: leather
-cover with brass corners, a stack of sheets, a parchment page that dips into the spine), the single page an upright phone
-shows (book_page: spine on the left), and the dotted leader of a list row (book_dots). 9-sliced with the middles tiled
-(wiki.uss: 14 px in from the outer edge, 26 from the spine, 14 from the top, 16 from the bottom), so the grain repeats
+"""The open books of the wiki and of Statistics (Kit/Book.cs; mockups/wiki-book, mockups/statistics-book), Art/Ui, shown at 3x:
+the two halves (book_left, book_right: leather cover with brass corners, a stack of sheets, a parchment page that dips into the
+spine), the single page an upright phone shows (book_page: spine on the left), the same three in green leather (ledger_*:
+Statistics), and the dotted leader of a list row (book_dots). 9-sliced with the middles tiled (book.uss: 14 px in from the outer edge, 26 from the spine, 14 from the top, 16 from the bottom), so the grain repeats
 instead of stretching."""
 import os
 import random
@@ -10,9 +10,12 @@ from PIL import Image, ImageDraw
 
 from .core import hexc
 
-OUT, SPINE, TOP, BOTTOM = 14, 26, 14, 16  # the slices; wiki.uss has the same numbers
+OUT, SPINE, TOP, BOTTOM = 14, 26, 14, 16  # the slices; book.uss has the same numbers
 MID_W, MID_H = 64, 64
 COVER, SHEETS = 7, 4  # leather that shows past the pages; sheets under the open one
+# A cover's leather: its face, two specks, the lit top edge, the shaded foot.
+BROWN = ("#5a2f1c", "#512917", "#643621", "#7a4427", "#3d1e11")
+GREEN = ("#284634", "#213b2c", "#2f513c", "#3e684a", "#182c21")
 PAPER, LIGHT, DARK, WORN = "#e6d2a6", "#ebdab2", "#e0ca9b", "#d3b982"
 
 
@@ -23,24 +26,25 @@ def _corner(img, x, y, dx, dy):
             img.putpixel((x + dx * i, y + dy * j), hexc(c))
 
 
-def _leather(img, d, rng, x0, x1):
+def _leather(img, d, rng, x0, x1, cover):
     h = img.height
-    d.rectangle([x0, 0, x1, h - 1], fill=hexc("#5a2f1c"))
+    face, dark, light, top, foot = cover
+    d.rectangle([x0, 0, x1, h - 1], fill=hexc(face))
     for _ in range((x1 - x0) * h // 22):
-        img.putpixel((rng.randint(x0, x1), rng.randint(2, h - 4)), hexc(rng.choice(("#512917", "#643621"))))
+        img.putpixel((rng.randint(x0, x1), rng.randint(2, h - 4)), hexc(rng.choice((dark, light))))
     d.line([x0, 0, x1, 0], fill=hexc("#1a0f08"))
-    d.line([x0, 1, x1, 1], fill=hexc("#7a4427"))
-    d.rectangle([x0, h - 3, x1, h - 2], fill=hexc("#3d1e11"))
+    d.line([x0, 1, x1, 1], fill=hexc(top))
+    d.rectangle([x0, h - 3, x1, h - 2], fill=hexc(foot))
     d.line([x0, h - 1, x1, h - 1], fill=hexc("#1a0f08"))
 
 
-def _right(seed, spine=0):
-    """The right-hand half; spine: leather left of the page (the phone's single page)."""
+def _right(seed, spine=0, cover=BROWN):
+    """The right-hand half; spine: leather left of the page (the phone's single page); cover: its leather."""
     rng = random.Random(seed)
     w, h = SPINE + MID_W + OUT, TOP + MID_H + BOTTOM
     img = Image.new("RGBA", (w, h))
     d = ImageDraw.Draw(img)
-    _leather(img, d, rng, 0, w - 1)
+    _leather(img, d, rng, 0, w - 1, cover)
     d.line([w - 1, 0, w - 1, h - 1], fill=hexc("#1a0f08"))
     _corner(img, w - 1, 0, -1, 1)
     _corner(img, w - 1, h - 1, -1, -1)
@@ -74,9 +78,10 @@ def _right(seed, spine=0):
 
 
 def book(d):
-    _right(11).transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(d, "book_left.png"))
-    _right(12).save(os.path.join(d, "book_right.png"))
-    _right(13, 4).save(os.path.join(d, "book_page.png"))
+    for name, cover in (("book", BROWN), ("ledger", GREEN)):
+        _right(11, 0, cover).transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(d, name + "_left.png"))
+        _right(12, 0, cover).save(os.path.join(d, name + "_right.png"))
+        _right(13, 4, cover).save(os.path.join(d, name + "_page.png"))
     dots = Image.new("RGBA", (4, 2))
     ImageDraw.Draw(dots).rectangle([0, 0, 1, 1], fill=hexc("#ab8a58"))
     dots.save(os.path.join(d, "book_dots.png"))

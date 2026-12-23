@@ -6,18 +6,19 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Line chart drawn with UI Toolkit's vector API: grid lines, one polyline per series (or stacked, filled areas),
-    /// shaded bands (offline time), a total label at the end of each series, axis labels and an optional hover
-    /// crosshair with a card the owner fills (<see cref="Hovered"/>, <see cref="Tip"/>). Values are plain doubles;
-    /// the chart scales itself. Colours come from USS (probe elements and the series' swatches). The crosshair is a
-    /// child element moved with translate, so hovering never re-tessellates the lines.
+    /// Line chart on paper, drawn with UI Toolkit's vector API: grid lines, one line per series ending in a dot (or
+    /// stacked, filled areas with a thin gap of paper between them), shaded bands (offline time), a total label at the
+    /// end of each series, axis labels and an optional hover crosshair with a card the owner fills (<see cref="Hovered"/>,
+    /// <see cref="Tip"/>). Values are plain doubles; the chart scales itself. The grid, bands and paper colours come from
+    /// USS (probe elements), the series' from their owner. The crosshair is a child element moved with translate, so
+    /// hovering never re-tessellates the lines.
     /// </summary>
     public sealed class LineChart : VisualElement
     {
         public sealed class Series
         {
             public Color Color;
-            /// <summary>If set, the line takes this element's resolved background colour (a themed legend swatch).</summary>
+            /// <summary>If set, the line takes this element's resolved background colour (its swatch in the key).</summary>
             public VisualElement Swatch;
             /// <summary>Shown at the series' last point (e.g. "+8.6K"); null for none.</summary>
             public string EndLabel;
@@ -29,24 +30,29 @@ namespace Lemrov.Unity.UI
         public double XSpan = 3600;
         /// <summary>Areas stacked on each other, the first series on top. All series must share their x points.</summary>
         public bool Stacked;
-        /// <summary>Shaded x ranges (seconds from range start, x = from, y = to), labelled <see cref="BandText"/> when wide.</summary>
+        /// <summary>Lines of whole numbers that move little next to their size (total level): the axis runs from just under
+        /// the lowest to just over the highest, not from 0.</summary>
+        public bool Zoomed;
+        /// <summary>Shaded x ranges (seconds from range start, x = from, y = to), labelled <see cref="BandText"/> when wide
+        /// (null: never).</summary>
         public readonly List<Vector2> Bands = new List<Vector2>();
-        public string BandText = "offline";
+        public string BandText;
         /// <summary>Hover card, positioned by the chart beside the pointer; its content is the owner's (in <see cref="Hovered"/>).</summary>
         public readonly VisualElement Tip;
         /// <summary>Pointer at x (seconds from range start): fill <see cref="Tip"/> and return the x to draw the crosshair at.
         /// Null: no hover.</summary>
         public Func<double, double> Hovered;
 
-        double yMax = 1, hoverAt = -1;
-        readonly Label yTop, yMid, xLeft, xRight;
-        /// <summary>Hidden elements whose USS background colours (.chart-grid, .chart-band) are the drawing colours, so
-        /// themes can set them. The crosshair is drawn by its own element (.chart-cross).</summary>
-        readonly VisualElement gridProbe, bandProbe, cross;
+        double yMin, yMax = 1, hoverAt = -1;
+        readonly Label yTop, yMid, yLow;
+        /// <summary>Hidden elements whose USS background colours (.chart-grid, .chart-band, .chart-paper) are the drawing
+        /// colours. The crosshair is drawn by its own element (.chart-cross).</summary>
+        readonly VisualElement gridProbe, bandProbe, paperProbe, cross;
         readonly List<Label> ticks = new List<Label>(), ends = new List<Label>(), bandLabels = new List<Label>();
         readonly List<KeyValuePair<double, string>> tickAt = new List<KeyValuePair<double, string>>();
-        // Value at each series' end (stacked: the top of its area), for the end labels.
-        readonly List<double> endValues = new List<double>();
+        // Where each series' end label belongs (stacked: the middle of its area), and how much of the axis its area
+        // takes there (lines: 0), so a sliver's label can be left out.
+        readonly List<double> endValues = new List<double>(), endThick = new List<double>();
         // Scratch buffers reused by every redraw and paint (stacked sums, end-label order).
         readonly List<double> sums = new List<double>(), basis = new List<double>(), tops = new List<double>();
         readonly List<KeyValuePair<float, Label>> endOrder = new List<KeyValuePair<float, Label>>();
@@ -60,6 +66,7 @@ namespace Lemrov.Unity.UI
             generateVisualContent += Draw;
             gridProbe = Probe("chart-grid");
             bandProbe = Probe("chart-band");
+            paperProbe = Probe("chart-paper");
             cross = Ui.Div("chart-cross", "chart-crosshair");
             cross.pickingMode = PickingMode.Ignore;
             cross.usageHints |= UsageHints.DynamicTransform;
@@ -67,10 +74,8 @@ namespace Lemrov.Unity.UI
             Add(cross);
             yTop = Label("chart-y", "chart-y-top");
             yMid = Label("chart-y", "chart-y-mid");
-            Label("chart-y", "chart-y-zero").text = "0";
-            xLeft = Label("chart-x", "chart-x-left");
-            xRight = Label("chart-x", "chart-x-right");
-            xRight.text = "now";
+            yLow = Label("chart-y", "chart-y-low");
+            Label("chart-x", "chart-x-right").text = "now";
             Tip = Ui.Div("chart-tip");
             Tip.pickingMode = PickingMode.Ignore;
             Ui.Show(Tip, false);
@@ -96,19 +101,20 @@ namespace Lemrov.Unity.UI
             return l;
         }
 
-        /// <summary>X axis labels at these times before "now" (seconds ago, text); replaces the range-start label.</summary>
+        /// <summary>X axis labels at these times before "now" (seconds ago, text).</summary>
         public void SetTicks(IEnumerable<KeyValuePair<double, string>> agoAndText)
         {
             tickAt.Clear();
             tickAt.AddRange(agoAndText);
         }
 
-        /// <summary>Call after changing <see cref="Lines"/> or <see cref="Bands"/>: rescales, relabels and redraws.
-        /// <paramref name="spanText"/> labels the range start when no ticks are set.</summary>
-        public void Redraw(Func<double, string> format, string spanText)
+        /// <summary>Call after changing <see cref="Lines"/> or <see cref="Bands"/>: rescales, relabels and redraws.</summary>
+        public void Redraw(Func<double, string> format)
         {
+            yMin = Zoomed && Lines.Count > 0 ? double.MaxValue : 0;
             yMax = 0;
             endValues.Clear();
+            endThick.Clear();
             if (Stacked)
             {
                 Zero(sums, MaxPoints());
@@ -116,21 +122,31 @@ namespace Lemrov.Unity.UI
                 {
                     var pts = Lines[k].Points;
                     for (int i = 0; i < pts.Count && i < sums.Count; i++) sums[i] += pts[i].y;
-                    endValues.Insert(0, pts.Count > 0 ? sums[pts.Count - 1] : 0);
+                    double thick = pts.Count > 0 ? pts[pts.Count - 1].y : 0;
+                    endValues.Insert(0, pts.Count > 0 ? sums[pts.Count - 1] - thick / 2 : 0);
+                    endThick.Insert(0, thick);
                 }
                 foreach (var v in sums) yMax = Math.Max(yMax, v);
             }
             else
                 foreach (var s in Lines)
                 {
-                    foreach (var p in s.Points) yMax = Math.Max(yMax, p.y);
+                    foreach (var p in s.Points) { yMax = Math.Max(yMax, p.y); if (Zoomed) yMin = Math.Min(yMin, p.y); }
                     endValues.Add(s.Points.Count > 0 ? s.Points[s.Points.Count - 1].y : 0);
+                    endThick.Add(0);
                 }
-            yMax = NiceMax(yMax * 1.04);
+            if (Zoomed)
+            {
+                if (yMin > yMax) yMin = 0; // no points
+                yMin = Math.Max(0, Math.Floor(yMin) - 1);
+                yMax = Math.Floor(yMax) + 1;
+                if ((yMax - yMin) % 2 != 0) yMax++; // a whole number in the middle
+            }
+            else yMax = NiceMax(yMax * 1.04);
             yTop.text = format(yMax);
-            yMid.text = format(yMax / 2);
+            yMid.text = format((yMin + yMax) / 2);
+            yLow.text = format(yMin);
 
-            xLeft.text = tickAt.Count == 0 ? spanText : "";
             int n = 0;
             foreach (var t in tickAt)
             {
@@ -144,7 +160,7 @@ namespace Lemrov.Unity.UI
             n = 0;
             foreach (var b in Bands)
             {
-                if ((b.y - b.x) / XSpan < 0.12) continue; // too narrow to label
+                if (BandText == null || (b.y - b.x) / XSpan < 0.15) continue; // too narrow to label
                 var l = Pooled(bandLabels, n++, "chart-band-label");
                 l.text = BandText;
                 l.style.left = Length.Percent((float)((b.x + b.y) / 2 / XSpan * 100));
@@ -158,7 +174,6 @@ namespace Lemrov.Unity.UI
                 var l = Pooled(ends, n++, "chart-end");
                 l.text = Lines[k].EndLabel;
                 l.userData = k;
-                l.style.color = Lines[k].Resolved;
             }
             Trim(ends, n);
             PlaceEndLabels();
@@ -184,7 +199,8 @@ namespace Lemrov.Unity.UI
 
         static void Trim(List<Label> pool, int used) { for (int i = used; i < pool.Count; i++) Ui.Show(pool[i], false); }
 
-        /// <summary>End labels sit beside their series' last point, pushed apart so they never overlap.</summary>
+        /// <summary>End labels sit beside their series' last point (stacked: the middle of its area, if it is thick enough
+        /// to tell which one is meant), pushed apart so they never overlap and kept above the axis.</summary>
         void PlaceEndLabels()
         {
             float h = contentRect.height - Top;
@@ -196,19 +212,28 @@ namespace Lemrov.Unity.UI
                 if (l.ClassListContains("hidden")) continue;
                 int k = (int)l.userData;
                 if (k >= endValues.Count) continue;
-                shown.Add(new KeyValuePair<float, Label>(Top + h - (float)(endValues[k] / yMax) * h, l));
+                bool sliver = Stacked && endThick[k] / (yMax - yMin) * h < EndMinArea;
+                l.EnableInClassList("chart-end-off", sliver);
+                if (!sliver) shown.Add(new KeyValuePair<float, Label>(Top + h - (float)((endValues[k] - yMin) / (yMax - yMin)) * h, l));
             }
             shown.Sort(ByY);
             float last = -1000;
-            foreach (var kv in shown)
+            for (int i = 0; i < shown.Count; i++)
             {
-                float y = Math.Max(kv.Key, last + EndGap);
-                last = y;
-                kv.Value.style.top = y - EndGap / 2;
+                last = Math.Max(shown[i].Key, last + EndGap);
+                shown[i] = new KeyValuePair<float, Label>(last, shown[i].Value);
+            }
+            last = Top + h + EndGap / 2; // pushed past the axis: back up, the lowest first
+            for (int i = shown.Count - 1; i >= 0; i--)
+            {
+                last = Math.Min(shown[i].Key, last - EndGap);
+                shown[i].Value.style.top = last - EndGap / 2;
             }
         }
 
-        const float Top = 6, EndGap = 14;
+        const float Top = 6, EndGap = 14, EndMinArea = 9;
+        /// <summary>The paper left between two stacked areas, and round a line's end dot.</summary>
+        const float Gap = 2, Dot = 4;
 
         static double NiceMax(double v)
         {
@@ -279,9 +304,9 @@ namespace Lemrov.Unity.UI
 
             p.lineWidth = 1;
             p.strokeColor = gridProbe.resolvedStyle.backgroundColor;
-            for (int i = 0; i <= 4; i++)
+            for (int i = 0; i <= 2; i++) // one per label
             {
-                float y = Top + h * i / 4f;
+                float y = Top + h * i / 2f;
                 p.BeginPath();
                 p.MoveTo(new Vector2(0, y));
                 p.LineTo(new Vector2(w, y));
@@ -289,6 +314,7 @@ namespace Lemrov.Unity.UI
             }
 
             p.lineJoin = LineJoin.Round;
+            var paper = paperProbe.resolvedStyle.backgroundColor;
             if (Stacked)
             {
                 Zero(basis, MaxPoints());
@@ -301,7 +327,7 @@ namespace Lemrov.Unity.UI
                     Zero(top, n);
                     for (int i = 0; i < n; i++) top[i] = basis[i] + s.Points[i].y;
                     var c = s.Resolved;
-                    p.fillColor = new Color(c.r, c.g, c.b, 0.3f);
+                    p.fillColor = new Color(c.r, c.g, c.b, 0.88f);
                     p.BeginPath();
                     for (int i = 0; i < n; i++)
                     {
@@ -311,8 +337,8 @@ namespace Lemrov.Unity.UI
                     for (int i = n - 1; i >= 0; i--) p.LineTo(new Vector2(X(s.Points[i].x), Y(basis[i])));
                     p.ClosePath();
                     p.Fill();
-                    p.lineWidth = 2;
-                    p.strokeColor = c;
+                    p.lineWidth = Gap;
+                    p.strokeColor = paper;
                     p.BeginPath();
                     for (int i = 0; i < n; i++)
                     {
@@ -325,10 +351,10 @@ namespace Lemrov.Unity.UI
             }
             else
             {
-                p.lineWidth = 2.5f;
                 foreach (var s in Lines)
                 {
                     if (s.Points.Count < 2) continue;
+                    p.lineWidth = 2;
                     p.strokeColor = s.Resolved;
                     p.BeginPath();
                     for (int i = 0; i < s.Points.Count; i++)
@@ -338,11 +364,28 @@ namespace Lemrov.Unity.UI
                     }
                     p.Stroke();
                 }
+                foreach (var s in Lines)
+                {
+                    if (s.Points.Count < 2) continue;
+                    var end = s.Points[s.Points.Count - 1];
+                    var at = new Vector2(X(end.x), Y(end.y));
+                    Disc(p, at, Dot + Gap, paper);
+                    Disc(p, at, Dot, s.Resolved);
+                }
             }
         }
 
+        static void Disc(Painter2D p, Vector2 at, float radius, Color color)
+        {
+            p.fillColor = color;
+            p.BeginPath();
+            p.Arc(at, radius, Angle.Degrees(0), Angle.Degrees(360));
+            p.ClosePath();
+            p.Fill();
+        }
+
         float X(double x) { return (float)(x / XSpan) * drawW; }
-        float Y(double v) { return Top + drawH - (float)(v / yMax) * drawH; }
+        float Y(double v) { return Top + drawH - (float)((v - yMin) / (yMax - yMin)) * drawH; }
 
         static void Edge(Painter2D p, float x, float h)
         {

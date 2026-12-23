@@ -92,7 +92,7 @@ namespace Lemrov
             Recipe(c.Skill("crafting"), "craft_" + ConstructionWorkplace, Item(c, ConstructionWorkplace, "Carpenter's Bench", ItemCategory.Misc, 200).Name, 20, 10.0, 90,
                 ConstructionWorkplace, new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
 
-            var con = Skill(c, Home.SkillId, "Construction", SkillKind.Processing, "#c2804a", "build", "build ", "build");
+            var con = Skill(c, Home.SkillId, "Construction", SkillKind.Processing, "#c2804a", "#8f5424", "build", "build ", "build");
             con.HowTo = "Learn it by exploring the Abandoned Shack on the Cartography map (Cartography " + ShackLevel + ", in the fields north-west of camp): it becomes your house. "
                 + "Its first four recipes repair the shack, once each and in order (floor, walls, roof, door); furniture opens when it's fixed up. "
                 + "Saw logs into planks, and turn clay into bricks and glass into panes. Then build furniture with them, and with nails from Smithing. "

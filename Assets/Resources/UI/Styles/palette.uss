@@ -83,9 +83,6 @@
     --mote-moon: #b4c8f4; /* dust in moonlight */
     --shine: rgba(255, 240, 196, 0.18);
     --tooltip-bg: rgba(24, 20, 17, 0.97);
-    --chart-grid: rgba(255, 255, 255, 0.08);
-    --chart-band: rgba(100, 137, 179, 0.14); /* offline time on the stats graphs */
-    --chart-cross: rgba(243, 205, 117, 0.55); /* hover crosshair */
     --scene-sky: #232b38;
     --arrow-shaft: #c9a36b; --arrow-head: #e6e6e6; /* CombatScene ranged shot */
 }
@@ -164,10 +161,12 @@
     /* The Bank's vault and the Shop's store (rooms.uss): the iron rack and its tabs; the shelves' wood, a dark board. */
     --vault-rack: rgba(17, 16, 21, 0.93); --vault-tab: #1c1a20; --vault-steel: #6a6e7e; --vault-steel-dark: #4c4e5c; --vault-steel-inner: #2c2e38;
     --store-wood: #9a6236; --store-wood-light: #d0905a; --store-wood-dark: #4a2a14; --store-shade: rgba(24, 14, 8, 0.88);
-    /* The wiki's open book (wiki.uss): page and ink, faint rules, a lighter patch, red headings and links, green for
-       good; then a cloth colour per bookmark tab. */
+    /* The books, the wiki's and Statistics' (book.uss): page and ink, faint rules, a lighter patch, a sunk one (bars), the
+       fill of a plain bar, red headings and links, green for good, a hover card; then a cloth colour per bookmark tab. */
     --book-paper: #e6d2a6; --book-ink: #3a2614; --book-ink-soft: #6d5136; --book-line: #b99a68; --book-rule: rgba(150, 115, 65, 0.3);
     --book-light: rgba(255, 246, 218, 0.45); --book-red: #8c2f24; --book-good: #3f6b26; --book-picture: #16110d;
+    --book-sunk: rgba(110, 76, 34, 0.2); --book-bar: #8c6a1e; --book-card: #f3e3ba; --book-caption: rgba(22, 17, 13, 0.82);
+    --book-coins: #96500f; --book-earned: #1f74ad;
     --book-tab-edge: #1a0f08; --book-tab-text: #f3e4c4; --book-tab-all: #5b3a22; --book-tab-item: #7a5a24; --book-tab-skill: #41602f;
     --book-tab-node: #885555; --book-tab-monster: #7a2f27; --book-tab-pet: #5b4279; --book-tab-upgrade: #2f5670;
     --book-tab-quest: #80602a; --book-tab-topic: #4a4a46;
