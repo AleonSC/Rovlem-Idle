@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw
 from . import arms
 from .chore_poses import outline, shade
 from .living_thieving import JOBS
+from .townsfolk import EYE
 
 WIND, IMPACT, RECOVER, CAST = 24, 24, 25, 14
 FRAMES = WIND + 2 + CAST
@@ -198,14 +199,12 @@ def _shouts(im, x, y):
 
 
 def _turned(spr):
-    """Their eyes go to the thief: the dark pixels with face on both sides, one px left."""
+    """Their eyes go to the thief, one px left. The knight's are behind his visor."""
     im = spr.copy()
     p = im.load()
-    face = lambda c: c[3] > 0 and sum(c[:3]) > 430 and c[0] > c[2] + 30
-    for y in range(12, 32):
-        eyes = [x for x in range(9, 32) if p[x, y][3] and sum(p[x, y][:3]) < 170 and sum(p[x, y - 1][:3]) > 300 and (face(p[x - 1, y]) or face(p[x + 1, y]))]
-        for x in eyes if len(eyes) < 4 else ():
-            if face(p[x - 1, y]):
+    for y in range(1, 32):
+        for x in range(9, 32):
+            if p[x, y] == EYE and p[x - 1, y][3]:
                 p[x - 1, y], p[x, y] = p[x, y], p[x - 1, y]
     return im
 

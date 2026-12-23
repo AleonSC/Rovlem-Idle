@@ -7,7 +7,8 @@ from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, san
 from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_signal_flags, icon_drafting_table, icon_fixative_ink, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
-from .thieving import STEALTH_ITEMS, _banners, _cap, _crates, _gem_sign, _ivy, _ledger, _satchel, _top_hat, building, chest, crowbar, lockpick, tower, treasury, vault, _cane, _chain_cap, _coin_bag, _fruit_slice, _helmet, _key_ring, _knight_helm, _knight_sword, _noble_hat, _pitchfork, _plate_fish, _rod, _small_cap, _sou_wester, _spear, _staff, _straw_hat, _turban, _wizard_hat, bread, gem, icon_mask, npc, pet_ferret, plated, ring, stew, tool_gloves
+from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, gem, icon_mask, pet_ferret, plated, ring, stew, tool_gloves
+from .townsfolk import person
 from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wooden_sword, wyvern
 from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
@@ -133,16 +134,16 @@ SUBJECTS = {
     "bread": ("Items", bread()),
     **{g: ("Items", gem(col)) for g, col in GEMS.items()},
     "gold_ring": ("Items", ring()),
-    "npc_farmer": ("Nodes", npc("#5f7a3a", prop=_pitchfork, hat=_straw_hat)),
-    "npc_fisherman": ("Nodes", npc("#c9a13a", hat=_sou_wester, prop=_rod)),
-    "npc_guard": ("Nodes", npc("#34507a", hat=_helmet, prop=_spear)),
-    "npc_merchant": ("Nodes", npc("#6a3f7a", skin="#c48e64", hat=_turban, prop=_coin_bag)),
-    "npc_noble": ("Nodes", npc("#8a2f3a", hat=_noble_hat, prop=_cane)),
-    "npc_knight": ("Nodes", npc("#8a8f98", hat=_knight_helm, prop=_knight_sword)),
-    "npc_archmage": ("Nodes", npc("#2f3a7a", hat=_wizard_hat, prop=_staff)),
-    "npc_treasurer": ("Nodes", npc("#c9a13a", skin="#c48e64", hat=_chain_cap, prop=_key_ring)),
-    "npc_courier": ("Nodes", npc("#3a6a8a", hat=_cap, prop=_satchel)),
-    "npc_banker": ("Nodes", npc("#2a2a3a", skin="#d8a880", hat=_top_hat, prop=_ledger)),
+    "npc_farmer": ("Nodes", person("farmer")),
+    "npc_fisherman": ("Nodes", person("fisherman")),
+    "npc_guard": ("Nodes", person("guard")),
+    "npc_merchant": ("Nodes", person("merchant")),
+    "npc_noble": ("Nodes", person("noble")),
+    "npc_knight": ("Nodes", person("knight")),
+    "npc_archmage": ("Nodes", person("archmage")),
+    "npc_treasurer": ("Nodes", person("treasurer")),
+    "npc_courier": ("Nodes", person("courier")),
+    "npc_banker": ("Nodes", person("banker")),
     "chest_farmhouse": ("Nodes", chest("#9a6a3a", "#6a5a4a", lock="#8a7a6a")),
     "chest_tackle_box": ("Nodes", chest("#4a7a6a", "#c58a45", lock="#c58a45")),
     "chest_guardhouse": ("Nodes", chest("#6b4426", "#9aa0a8", lock="#9aa0a8")),

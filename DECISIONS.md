@@ -16,6 +16,20 @@ Entry format:
 - Decision: food being cooked is drawn small (about two thirds of the old size, shrimp half) and never leaves the bar.
 - Why: "make it so the cooking food isnt so big in the animation bar. the shrimp is massive and cuts off".
 
+## 2026-12-23: Thieving's marks match the player's style
+- Decision: the ten people you pickpocket are redrawn like the player characters: pixel by pixel, with floating hands.
+- Why: not given ("update the thieving NPCS to look like the modern character designs"). Replaces "Townsfolk keep their look" in the
+  2026-12-22 floating hands entries.
+- Details (Claude's choice): each keeps their hat, colours and what they carry, so they are still known at a glance. Quest
+  portraits and the Bandit monster are not part of this.
+
+## 2026-12-23: Quests on parchment, as pinned notices (mockups/quest-parchment)
+- Decision: build look A: the quest log as parchment slips on pins, the picked quest on a big pinned sheet.
+- Why: "i want the quest descriptions to show up on parchment and the quest list to show up as something that matches". Why A over
+  the others: not given.
+- Rejected: B (rolled scrolls with ribbons and seals) and C (one ruled guild ledger with a charter).
+- Details (Claude's choice): it shows with living light on or off, and the ink colours don't follow the player's own colours.
+
 ## 2026-12-23: Rare babies at 15%
 - Decision: a plain pair's baby is a rare 15% of the time, up from 3%.
 - Why: the owner took Claude's suggestion ("Raise rares to 15%"). With babies taking 4 to 12 hours, 3% meant about 5 to 17 days for

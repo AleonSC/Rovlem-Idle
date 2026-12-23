@@ -337,6 +337,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A new pickpocket mark gets its own stealth item: a row in `ContentDb.StealthItems` (Unique Misc, `Stealth` > 0,
       rising up the chain), a description, and a draw function in `STEALTH_ITEMS` (`Tools/ArtGen/art/thieving.py`).
       `Validate()` checks it's dropped by a mark.
+- [ ] A new pickpocket mark's look: a row in `FOLK` (`Tools/ArtGen/art/townsfolk.py`, the player's style, a purse at the left
+      hip) and `person("<name>")` in `subjects.py`.
 - [ ] A thieving job's work scene: put its id under its place in `JOBS` (`Tools/ArtGen/art/living_thieving.py`; a new place also
       needs a function in `PLACES`, `thief_strip.py`, and a cover in `COVERS`, `thief_poses.py`). A break-in needs a row in `FRONTS`, a heist
       one in `VAULTS` (`thief_poses.py`). A core test checks its place at all four times of day and its clips.

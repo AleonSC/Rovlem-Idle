@@ -314,3 +314,39 @@
 }
 .buy-card-spacer { flex-grow: 1; min-height: 8px; }
 .ribbon.small.buy-card-buy { width: auto; align-self: stretch; }
+
+/* Parchment (Banner.Parchment; ArtGen parchment.py at 3x, 9-sliced with the paper tiled): a sheet under a pin, its shadow in
+   the last 6 px at the right and bottom, so pad those sides 6 px more. Everything inside turns to ink. */
+.parchment {
+    color: var(--book-ink); background-image: resource("Art/Ui/parchment");
+    -unity-slice-left: 10; -unity-slice-top: 10; -unity-slice-right: 12; -unity-slice-bottom: 12; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.parchment.slip { background-image: resource("Art/Ui/parchment_slip"); }
+.parchment.slip.worn { background-image: resource("Art/Ui/parchment_slip_dim"); }
+.parchment-pin { position: absolute; left: 14px; top: 8px; width: 12px; height: 15px; }
+.slip > .parchment-pin { left: 50%; top: 3px; margin-left: -9px; }
+.parchment .dim { color: var(--note-ink-soft); }
+.parchment .danger-text, .parchment .node-need-have.short { color: var(--book-red); }
+.parchment .node-need-count { color: var(--book-ink); }
+.parchment .node-need-have { color: var(--book-good); }
+.parchment .wiki-name:hover { color: var(--book-red); border-color: var(--book-red); }
+.parchment .banner-well { background-color: var(--note-well); border-color: var(--note-line); }
+.parchment .banner-rule-line { background-color: var(--note-line); }
+.parchment .banner-rule-diamond, .parchment .banner-gem { background-color: var(--book-red); }
+.parchment .banner-section-title { color: var(--book-red); }
+.parchment .banner-section-note { color: var(--note-ink-soft); }
+.parchment .banner-section-line { display: none; }
+.parchment .gold-tag { background-color: rgba(0, 0, 0, 0); border-color: var(--book-good); color: var(--book-good); }
+.parchment .level-badge { background-color: var(--book-ink); border-color: var(--book-ink); color: var(--parchment-light); }
+/* Buttons in ink; a ribbon keeps its gold, and goes the paper's brown when it can't be done yet. */
+.parchment .btn { border-radius: 0; }
+.parchment .btn-ghost, .parchment .btn-secondary { background-color: rgba(0, 0, 0, 0); border-color: var(--note-line); color: var(--note-ink-soft); }
+.parchment .btn-secondary { background-color: var(--note-well); color: var(--book-ink); }
+.parchment .btn-ghost:hover, .parchment .btn-secondary:hover { background-color: var(--note-well); border-color: var(--book-red); color: var(--book-red); }
+.parchment .btn-icon-img, .parchment .btn-icon:hover .btn-icon-img { -unity-background-image-tint-color: var(--book-ink); }
+.parchment .ribbon.off > .btn { background-color: var(--book-line); color: var(--note-ink-soft); }
+.parchment .ribbon.off > .ribbon-roll { -unity-background-image-tint-color: var(--note-roll-off); }
+/* A list that scrolls on the paper (a popup's). */
+.parchment .carousel-fade { -unity-background-image-tint-color: var(--book-paper); }
+.parchment .carousel-chevron:hover { background-color: var(--book-paper); border-color: var(--book-red); }
+.parchment .chevron-icon { -unity-background-image-tint-color: var(--book-red); }

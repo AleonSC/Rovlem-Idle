@@ -291,6 +291,7 @@ static partial class Tests
         Run("Quests: The Hen Thief is done by a brand-new player in minutes", HenThiefNewPlayer);
         Run("Quests: The Hollow Star, the Astral Rift's endgame quest, start to finish (both choices)", HollowStarQuest);
         Run("Quests: Beyond the Tear, named by Hale, opens with the Astral Rift; the Titan, the Reaper; live stats in lines", BeyondTheTearQuest);
+        Run("Quests: every reward line has its item, skill or node (its icon) and the text the wiki shows", QuestRewardLines);
         Run("Tutorial: a new profile plays First Day start to finish; steps open the sidebar and pay", TutorialPlaythrough);
         Run("Tutorial: Skip opens everything, pays nothing", TutorialSkip);
         Run("Tutorial: a new profile gets Hale's offer first; accept starts it, decline skips; item rewards", TutorialOffer);

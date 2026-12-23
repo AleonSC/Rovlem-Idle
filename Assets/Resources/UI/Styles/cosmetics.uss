@@ -30,6 +30,7 @@
 .portrait.bg_parchment .bg-scene, .portrait.bg_planks .bg-scene, .portrait.bg_night_sky .bg-scene { left: -200%; }
 /* Text that sits straight on the scene gets a soft black shadow. */
 .has-scene .dim, .has-scene .hint, .has-scene .section-title, .has-scene .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.has-scene .parchment .dim { text-shadow: 0 0 0 rgba(0, 0, 0, 0); } /* ink on paper */
 /* ".bg-swatch.<id>": the preview in Appearance and the shop, a small smooth copy of the scene. */
 .bg-swatch.bg_cobble { background-image: resource("Art/Backgrounds/Thumbs/bg_cobble"); }
 .bg-swatch.bg_parchment { background-image: resource("Art/Backgrounds/Thumbs/bg_parchment"); }
@@ -645,10 +646,10 @@
     opacity: 0.45; /* as SkillPanel.PlaceOpacity */
     overflow: hidden;
 }
-.quest-list-scroll { width: 280px; flex-grow: 0; flex-shrink: 0; margin-right: 16px; }
+.quest-list-scroll { width: 290px; flex-grow: 0; flex-shrink: 0; margin-right: 6px; } /* a 282 px list and room for the picked slip to slide out */
 .quest-detail-scroll { flex-grow: 1; }
-.quest-list { padding-top: 6px; }
-/* The picked quest's card starts level with the first row: 6 (list) + 13 (its title) + 8 (the title's margin). */
+.quest-list { padding-top: 6px; padding-right: 8px; }
+/* The picked quest's sheet starts level with the first row: 6 (list) + 13 (its title) + 8 (the title's margin). */
 .quest-list-head { height: 13px; flex-shrink: 0; }
 /* Fold (FoldMotion toggles "open"), like the shop's groups. */
 .quest-list-body { flex-direction: column; display: none; }
@@ -668,69 +669,102 @@
 .quest-list-head:hover .quest-list-caret { -unity-background-image-tint-color: var(--gold-bright); }
 .portrait .quest-list-head { height: 28px; } /* a finger's height */
 .quest-detail-scroll .quest-detail { padding-top: 27px; }
-/* List rows: dim banner cards; the picked one gets a gold edge and its ◆ (Banner.Diamond). */
-.quest-row { flex-direction: row; align-items: center; padding: 10px; margin-bottom: 8px; }
-.quest-row:hover { border-color: var(--gold); }
-.quest-row.selected { border-color: var(--gold); background-color: var(--panel-2); }
-.quest-row.locked .quest-row-name { color: var(--text-dim); }
-.quest-row-well { width: 44px; height: 44px; margin-right: 10px; }
-.quest-row-name { white-space: normal; margin-bottom: 4px; }
-/* Detail, landscape: one banner card beside the list. */
-.quest-card { padding: 18px 22px 22px 22px; margin-bottom: 16px; }
-.app .btn.quest-close { position: absolute; top: 10px; right: 10px; margin: 0; }
-.quest-plank-row { flex-direction: row; justify-content: center; margin: 8px 0 4px 0; }
-.quest-plank { min-width: 280px; }
-.quest-meta { flex-direction: row; align-items: center; justify-content: center; }
+/* List rows: slips of parchment, one pin each; the picked one slides out, a locked one is on darker paper. */
+.quest-row {
+    flex-direction: row; align-items: center; min-height: 81px; margin-bottom: 3px; padding: 19px 22px 14px 13px; /* the top clears the pin */
+    transition-property: translate; transition-duration: 0.12s; transition-timing-function: ease-out;
+}
+.quest-row:hover { translate: 3px 0; }
+.quest-row.picked, .quest-row.picked:hover { translate: 7px 0; }
+.quest-row-well { width: 44px; height: 44px; }
+.quest-row-name { font-size: 15px; -unity-font-style: bold; white-space: normal; }
+.quest-row-status { align-self: flex-start; margin-top: 4px; font-size: 11px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--note-ink-soft); white-space: nowrap; }
+.quest-row.ready .quest-row-status { color: var(--book-good); }
+.quest-row.doing .quest-row-status { color: var(--book-red); }
+.quest-row.done .quest-row-status { /* a stamp, a little askew */
+    margin: 5px 0 0 2px; padding: 0 6px; letter-spacing: 2px; rotate: -4deg;
+    color: var(--wax); border-width: 2px; border-color: var(--wax);
+}
+.quest-row.worn .quest-row-name { color: var(--note-ink-soft); }
+.quest-row.worn .quest-row-icon { opacity: 0.75; }
+/* The quest: a big sheet beside the list (in portrait the popup is the sheet). */
+.quest-sheet { padding: 28px 40px 30px 30px; margin-bottom: 16px; }
+.app .btn.quest-close { position: absolute; top: 16px; right: 22px; width: 28px; min-width: 28px; height: 28px; min-height: 28px; margin: 0; padding: 0; background-color: var(--note-well); }
+.quest-head { flex-direction: row; align-items: center; flex-shrink: 0; padding-right: 32px; } /* clear of the close box */
+.quest-head-well { width: 76px; height: 76px; margin-right: 16px; }
+.quest-head-well > .banner-well-sprite { width: 64px; height: 64px; }
+.quest-head-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; align-items: flex-start; }
+.quest-title { font-size: 26px; -unity-font-style: bold; letter-spacing: 2.5px; white-space: normal; }
+.quest-meta { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 .quest-rule { margin: 12px 0 12px 0; }
-/* Detail, portrait: the list fills the page and a quest opens in a popup with its art and name in the head. */
-.portrait .quest-body { flex-direction: column; }
-.portrait .quest-list-scroll { width: auto; flex-grow: 1; margin: 0; }
-.popup.quest-popup { width: 96%; padding: 14px; }
-.popup.quest-popup .quest-rule { margin-top: 4px; }
-.quest-summary { color: var(--text); white-space: normal; margin-bottom: 4px; }
-.quest-section { margin: 14px 0 8px 0; }
-.quest-req { align-items: center; margin-bottom: 3px; }
-.quest-req-tick { width: 16px; height: 16px; margin-right: 4px; -unity-background-image-tint-color: var(--danger-light); }
-.quest-req.met .quest-req-tick { -unity-background-image-tint-color: white; }
-.quest-req-name { margin-right: 6px; color: var(--text); }
-.quest-rewards { margin-bottom: 4px; }
-.quest-reward { color: var(--gold-bright); margin-bottom: 2px; white-space: normal; }
-.quest-reward.quest-reward-prof { color: var(--steel); } /* blue like the proficiency bar */
-.quest-start { margin-top: 14px; }
-.quest-journal { padding: 8px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
-.quest-journal-line { color: var(--text-dim); white-space: normal; margin-bottom: 4px; -unity-font-style: italic; }
+.quest-summary { white-space: normal; }
+.quest-section { margin: 16px 0 7px 0; }
+.quest-two { flex-direction: row; }
+.quest-half { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-right: 28px; }
+.quest-req { align-items: center; margin-bottom: 4px; }
+.quest-req-tick { width: 14px; height: 14px; margin-right: 7px; flex-shrink: 0; -unity-background-image-tint-color: var(--book-red); }
+.quest-req.met .quest-req-tick { -unity-background-image-tint-color: var(--note-tick); }
+.quest-req-name { margin-right: 6px; flex-shrink: 1; white-space: normal; }
+.quest-req .dim { color: var(--book-red); }
+.quest-reward { flex-direction: row; align-items: center; margin-bottom: 3px; }
+.quest-reward-icon { width: 20px; height: 20px; margin-right: 7px; flex-shrink: 0; }
+.quest-reward-text { flex-shrink: 1; -unity-font-style: bold; color: var(--note-pay); white-space: normal; }
+.quest-reward-prof > .quest-reward-text { color: var(--note-blue); } /* blue like the proficiency bar */
+.quest-journal { padding-left: 12px; border-left-width: 2px; border-color: var(--note-line); }
+.quest-journal-line { color: var(--note-ink-soft); white-space: normal; margin-bottom: 4px; -unity-font-style: italic; }
 .quest-keys { margin-top: 8px; }
-/* The current step: a dim card inside the quest card. */
-.quest-step { padding: 14px 16px; }
-.quest-objective { white-space: normal; margin-bottom: 4px; }
-.quest-line { align-items: flex-start; margin: 6px 0; }
-.quest-portrait-well { width: 40px; height: 40px; margin-right: 10px; }
-.quest-speaker { font-size: 11px; letter-spacing: 1.5px; color: var(--gold); -unity-font-style: bold; }
-.quest-line.you .quest-speaker { color: var(--steel-light); }
-.quest-text { color: var(--text); white-space: normal; }
+/* The current step, straight on the paper. */
+.quest-objective { font-size: 16px; -unity-font-style: bold; white-space: normal; margin-bottom: 2px; }
+.quest-line { align-items: center; margin: 6px 0; }
+.quest-portrait-well { width: 40px; height: 40px; }
+.quest-speaker { font-size: 11px; letter-spacing: 1.5px; color: var(--book-red); -unity-font-style: bold; }
+.quest-line.you .quest-speaker { color: var(--note-blue); }
+.quest-text { white-space: normal; }
+.quest-step .node-need { justify-content: flex-start; flex-wrap: wrap; }
+.quest-step .node-need-count, .quest-step .node-need-have, .quest-step .node-need > .dim { flex-shrink: 0; white-space: nowrap; }
+.quest-step .node-need > .dim { margin-left: 6px; }
 .quest-task {
-    align-items: flex-start; margin-top: 10px; padding: 10px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+    align-items: center; margin-top: 10px; padding: 10px 14px 10px 10px;
+    background-color: var(--note-well); border-width: 1px; border-color: var(--note-line);
 }
 .quest-task-art {
-    width: 84px; height: 84px; margin-right: 12px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+    width: 76px; height: 76px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--note-well); border-width: 1px; border-color: var(--note-line);
 }
-.quest-task-art > .level-badge { left: 4px; top: 4px; border-radius: 0; }
+.quest-task-art > .level-badge { left: 3px; top: 3px; border-radius: 0; }
 .quest-task-sprite { width: 64px; height: 64px; }
 .quest-task-title { align-items: center; margin-bottom: 6px; }
-.quest-task-name { flex-grow: 1; flex-shrink: 1; white-space: normal; }
-.quest-timer { margin: 0 0 4px 0; border-radius: 0; border-color: var(--gold-dark); background-color: var(--bg-deep); }
-.quest-timer > .bar-fill { border-radius: 0; opacity: 0.3; }
-.quest-task-bar { height: 8px; margin: 6px 0 4px 0; border-radius: 0; border-color: var(--border); }
+.quest-task-name { flex-grow: 1; flex-shrink: 1; font-size: 15px; -unity-font-style: bold; white-space: normal; }
+.quest-timer { height: 22px; margin: 0 0 4px 0; border-radius: 0; border-color: var(--note-line); background-color: var(--note-well); }
+.quest-timer > .bar-fill { border-radius: 0; opacity: 0.35; }
+.quest-timer .action-timer-time, .quest-timer .action-timer-xp { font-size: 12px; color: var(--book-ink); }
+.quest-timer .action-timer-sep { color: var(--note-ink-soft); }
+.quest-task-bar { height: 8px; margin: 6px 0 4px 0; border-radius: 0; border-color: var(--note-ink-soft); background-color: var(--note-well); }
 .quest-task-bar > .bar-fill { border-radius: 0; }
-.quest-buttons { margin-top: 16px; flex-wrap: wrap; align-items: flex-start; }
-.quest-buttons > .btn { margin: 0 0 0 14px; }
-.quest-ribbon { align-self: flex-start; width: 180px; margin-top: 12px; }
-.quest-buttons > .quest-ribbon { margin-top: 0; }
-.quest-choice { margin-top: 6px; }
+.quest-buttons { margin-top: 16px; flex-wrap: wrap; align-items: center; }
+.ribbon.small.quest-ribbon { align-self: flex-start; width: 200px; margin-top: 14px; }
+.ribbon.small.quest-start { margin-top: 18px; }
+.quest-buttons > .ribbon.small.quest-ribbon { margin-top: 0; }
+.quest-choice { margin-top: 10px; }
 .btn.quest-action { margin: 0; }
+.quest-buttons > .btn.quest-action { margin-left: 18px; }
 .quest-choice > .btn.quest-action { align-self: flex-start; margin-bottom: 2px; }
+/* Portrait: the list fills the page and a quest opens as a popup that is the sheet itself. */
+.portrait .quest-body { flex-direction: column; }
+.portrait .quest-list-scroll { width: auto; flex-grow: 1; margin: 0; }
+.portrait .quest-list { padding-right: 0; }
+.portrait .quest-row, .portrait .quest-row:hover, .portrait .quest-row.picked, .portrait .quest-row.picked:hover { translate: 0 0; }
+.popup.quest-popup { width: 96%; padding: 26px 28px 28px 22px; }
+.portrait .quest-head-well { width: 52px; height: 52px; margin-right: 12px; }
+.portrait .quest-head-well > .banner-well-sprite { width: 32px; height: 32px; }
+.portrait .quest-title { font-size: 18px; letter-spacing: 1.5px; }
+.portrait .quest-two { flex-direction: column; }
+.portrait .quest-half { flex-grow: 0; flex-basis: auto; margin-right: 0; }
+.portrait .ribbon.small.quest-ribbon { align-self: center; width: 184px; }
+.portrait .ribbon.small.quest-ribbon > .btn { font-size: 13px; letter-spacing: 1px; }
+.portrait .quest-buttons > .btn.quest-action { margin: 4px 0 4px 12px; }
+.portrait .quest-task-art { width: 66px; height: 66px; }
+.portrait .quest-buttons { justify-content: center; }
 .quest-nodes > .node-group-head { border-color: var(--gold); background-color: var(--panel-3); }
 .quest-nodes .node-group-title { color: var(--gold-bright); }
 
