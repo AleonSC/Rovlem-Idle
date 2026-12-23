@@ -851,7 +851,7 @@ static partial class Tests
 
     static void BowArrows()
     {
-        Check(content.ArrowList.Count == 9 && content.ArrowList[0].Id == "arrow_training" && content.ArrowList[1].Id == "arrow_wooden" && content.ArrowList[1].Arrow.Level == 1, "9 arrows from Training, then Wooden");
+        Check(content.ArrowList.Count == 12 && content.ArrowList[0].Id == "arrow_training" && content.ArrowList[1].Id == "arrow_wooden" && content.ArrowList[1].Arrow.Level == 1, "12 arrows from Training, then Wooden");
         foreach (var a in content.ArrowList)
         {
             Check(content.IsMaterial(a.Id), a.Id + " counts as a material (Sell all keeps it)");
@@ -940,8 +940,8 @@ static partial class Tests
         // Wiki: Archery lists the arrows; an arrow's page says what it does.
         var w = new Wiki(content);
         bool listed = false;
-        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Ranged), g).Sections) if (sec.Title.StartsWith("Arrows")) listed = sec.Lines.Count == 9;
-        Check(listed, "Archery wiki lists 9 arrows");
+        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Ranged), g).Sections) if (sec.Title.StartsWith("Arrows")) listed = sec.Lines.Count == 12;
+        Check(listed, "Archery wiki lists 12 arrows");
     }
 
     static void StyleWeapons()
@@ -1020,7 +1020,7 @@ static partial class Tests
             Check(content.PetForSkill(id) != null && content.Achievement("lvl_" + id + "_99") != null, id + " has a pet and achievements");
             var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Skill, id), g);
             bool tree = false, weapons = false;
-            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 10; } // tier 0 + crude + one per wood + astral
+            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 13; } // tier 0 + crude + one per wood + astral + 3 horn
             Check(tree && weapons, id + " wiki page lists its weapons and skill tree");
         }
         Check(Totems.KindFor(content, SkillIds.Magic) == TotemKind.Combat, "bone totems boost the new styles");

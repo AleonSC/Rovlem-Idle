@@ -164,6 +164,22 @@ def workplace(kind):
                 c.line([(0.18, y), (0.82, y)], wood, 0.02)
             for x in (0.32, 0.50, 0.68):
                 c.line([(x, 0.50), (x, 0.86)], wood, 0.02)
+        elif kind == "hunting_blind":  # a screen of poles and branches with a slit to look out of
+            leaf = [hexc(x) for x in ("#35602f", "#4f8a3a", "#6aa84a")]
+            c.line([(0.16, 0.94), (0.24, 0.20)], dark, 0.05)
+            c.line([(0.84, 0.94), (0.76, 0.20)], dark, 0.05)
+            for k in range(8):
+                x = 0.18 + k * 0.091
+                c.line([(x, 0.90), (x + (0.5 - x) * 0.12, 0.26)], (wood, light)[k % 2], 0.075)
+            c.rect(0.30, 0.42, 0.70, 0.53, (24, 18, 16, 255))
+            c.rect(0.42, 0.45, 0.46, 0.49, (244, 232, 200, 255))
+            c.rect(0.55, 0.45, 0.59, 0.49, (244, 232, 200, 255))
+            for k in range(13):
+                x, y = 0.12 + k * 0.063, 0.22 - 0.05 * (k % 3) + abs(k - 6) * 0.012
+                c.ellipse(x - 0.08, y - 0.06, x + 0.08, y + 0.08, leaf[k % 3])
+            for k in range(9):
+                x, y = 0.14 + k * 0.09, 0.80 + 0.05 * (k % 2)
+                c.ellipse(x - 0.07, y - 0.06, x + 0.07, y + 0.07, leaf[(k + 1) % 3])
         elif kind == "bellows":  # a pair of forge bellows
             c.poly([(0.20, 0.30), (0.72, 0.40), (0.72, 0.62), (0.20, 0.72)], hexc("#7a4a2a"))
             for k in range(3):

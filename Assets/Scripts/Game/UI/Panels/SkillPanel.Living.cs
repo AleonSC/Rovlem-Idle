@@ -29,11 +29,11 @@ namespace Lemrov.Unity.UI
         float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness, and Fishing's open water (as its spots' waters), Foraging's tent, Mining's cavern, Construction's house,
+        /// a tree changes the place and not the brightness, and Fishing's open water (as its spots' waters), Foraging's tent, Hunter's woods, Mining's cavern, Construction's house,
         /// Crafting's and Fletching's workshops, Farming's farm, Husbandry's barn, Cooking's pantry, Inscription's library, Herblore's cellar
         /// (brewing or not), Smithing's lava works, Arcana's sanctum, Thieving's alley and Devotion's temple as bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
         float LivingStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
-        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "fishing" || skill.Id == "foraging" || skill.Id == "mining" || skill.Id == "crafting" || skill.Id == "farming" || skill.Id == "herblore"
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "fishing" || skill.Id == "foraging" || skill.Id == Bait.SkillId || skill.Id == "mining" || skill.Id == "crafting" || skill.Id == "farming" || skill.Id == "herblore"
             || skill.Id == "husbandry" || skill.Id == "cooking" || skill.Id == "inscription" || skill.Id == "smithing" || skill.Id == "fletching" || skill.Id == "thieving" || skill.Id == Home.SkillId || skill.Id == Wells.SkillId || skill.Id == Devotion.SkillId; } }
         /// <summary>Husbandry: the cat on its round over the living barn (null otherwise).</summary>
         BarnCat barnCat;
@@ -47,9 +47,9 @@ namespace Lemrov.Unity.UI
         static UnityEngine.Texture2D clearTex;
 
         /// <summary>Foraging's living tent is showing: it has a light of its own (a sunset, living_tent.py), so it takes half
-        /// the hour's tint, as a tree's own place does. Or Fishing's living open water: the light from above on it is as
+        /// the hour's tint, as a tree's own place does; so does Hunter's woods. Or Fishing's living open water: the light from above on it is as
         /// strong as on a spot's water.</summary>
-        bool BasePlace { get { return (skill.Id == "foraging" || skill.Id == "fishing") && livingShown == 1; } }
+        bool BasePlace { get { return (skill.Id == "foraging" || skill.Id == "fishing" || skill.Id == Bait.SkillId) && livingShown == 1; } }
 
         /// <summary>A skill without node scenes is showing its living loop: its still backdrop (and the still's own fx,
         /// which then don't tick) is hidden.</summary>

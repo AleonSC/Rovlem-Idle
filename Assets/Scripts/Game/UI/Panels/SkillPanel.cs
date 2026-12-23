@@ -79,6 +79,7 @@ namespace Lemrov.Unity.UI
         readonly bool hasTheft;
         FoodBox teaBox; // only when there's no scene to hold the tea icon
         TeaBar tea; // the tea icon top right of the scene (opens the Tea window)
+        BaitSlot bait; // Hunter only: the hunted beast's name and bait switch on the scene
         List<WellSlot> wells; // Arcana's stores serving this skill: icons top left of the scene (Wells.cs)
         FarmField farmField; // Farming only: the plots
         PenField penField; // Husbandry only: the pens
@@ -132,7 +133,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Scenes that change cross-fade (null for other skills): two layers, the backdrop and a twin over it, each
         /// with its own blur behind every card; a change fills the hidden one and fades to it (FadeTo, StepFade).
         /// Fishing: the water under the spot you fish, its catch swimming in it (each layer has its own fish); Woodcutting:
-        /// the place of the tree you chop; Foraging: the place of the plant you pick (<see cref="NodeScenes"/>); the skill's own
+        /// the place of the tree you chop; Foraging: the place of the plant you pick; Hunter: the beast's land (<see cref="NodeScenes"/>); the skill's own
         /// scene comes back when you stop.
         /// Devotion: the temple dressed for your patron.</summary>
         VisualElement[] sceneLayers;
@@ -438,6 +439,7 @@ namespace Lemrov.Unity.UI
                 if (sceneCard != null) { tea = new TeaBar(game); sceneCard.Add(tea.Root); }
                 else { teaBox = new FoodBox(game, true); Root.Add(teaBox.Root); }
             }
+            if (skill.Id == Bait.SkillId && sceneCard != null) bait = new BaitSlot(game, sceneCard);
         }
 
         /// <summary>The scrolling node list: the farm field or shrine, quest nodes, node cards under their group headers, and a combat style's skill tree.</summary>
@@ -908,8 +910,8 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Skills whose nodes have their own scene behind the node list: Fishing (Art/Underwater, its fish
-        /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen living_trees.py) and Foraging (Art/ForageBackdrops,
-        /// living_forage.py).</summary>
+        /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen living_trees.py), Foraging (Art/ForageBackdrops,
+        /// living_forage.py) and Hunter (Art/HuntBackdrops, one per land, hunt_backdrops.py).</summary>
         static bool NodeScenes(string skillId) { return skillId == "fishing" || ArtScenes(skillId) != null; }
 
         /// <summary>Skills whose nodes have scenes only in living light (SkillPanel.LivingSpots): Thieving's jobs. With the
@@ -922,15 +924,19 @@ namespace Lemrov.Unity.UI
         {
             if (skillId == "woodcutting") return "TreeBackdrops";
             if (skillId == "foraging") return "ForageBackdrops";
+            if (skillId == Bait.SkillId) return "HuntBackdrops";
             return null;
         }
+
+        /// <summary>The scene's file: the node's own, but Hunter's beasts share their land's (NodeDef.Group).</summary>
+        static string SceneFile(NodeDef n) { return n.SkillId == Bait.SkillId ? n.Group.ToLowerInvariant() : n.Id; }
 
         /// <summary>A node's own scene, or null when it has none (then the skill's own backdrop shows).</summary>
         static UnityEngine.Texture2D NodeScene(NodeDef n)
         {
             string dir = ArtScenes(n.SkillId);
             if (dir == null && n.SkillId != "fishing") return null; // living light only (LivingNodeScenes)
-            return dir != null ? Art.Load(dir, n.Id) : UnderwaterFish.Scene(n);
+            return dir != null ? Art.Load(dir, SceneFile(n)) : UnderwaterFish.Scene(n);
         }
 
         /// <summary>Its blurred copy for the frosted cards (bilinear: a soft blur, not pixel art).</summary>
@@ -939,7 +945,7 @@ namespace Lemrov.Unity.UI
             string dir = ArtScenes(n.SkillId);
             if (dir == null && n.SkillId != "fishing") return null;
             if (dir == null) return UnderwaterFish.Blur(n);
-            var t = Art.Load(dir.Replace("Backdrops", "BackdropBlur"), n.Id);
+            var t = Art.Load(dir.Replace("Backdrops", "BackdropBlur"), SceneFile(n));
             if (t != null) t.filterMode = UnityEngine.FilterMode.Bilinear;
             return t;
         }
@@ -1310,6 +1316,7 @@ namespace Lemrov.Unity.UI
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
             if (tea != null) tea.Refresh();
+            if (bait != null) bait.Refresh();
             if (wells != null) foreach (var w in wells) w.Refresh();
             // Farming and Husbandry: your field or pens show in the scene, unless you're doing a chore for someone else.
             var doing = game.CurrentAction as SkillAction;
@@ -1661,6 +1668,7 @@ namespace Lemrov.Unity.UI
             readonly RankItemMark rankMark; // a recipe that makes a rank item (a workplace), else null
             readonly Label doubleMeat; // Cooking's Butchery only
             readonly Bar wellBar; // Arcana's wells only: how full the store is
+            readonly BaitLine bait; // Hunter's beasts only: the check box for what it likes
             readonly Label wellText;
             long wellStamp;
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
@@ -1764,6 +1772,12 @@ namespace Lemrov.Unity.UI
                     body.Add(wellBar);
                 }
                 if (node.Theft != null) BuildTheft(body, node);
+                if (node.Bait != null)
+                {
+                    Root.AddToClassList("beast-card");
+                    bait = new BaitLine(panel.game, node);
+                    body.Add(bait.Root);
+                }
                 if (node.Butchers != null)
                 {
                     // Butchery: "25% chance of double meat", rising with Cooking level (Butchery.cs).
@@ -2034,12 +2048,13 @@ namespace Lemrov.Unity.UI
                     string q = step != null && step.Node == Node ? "QUEST " + questDone + "/" + step.Goal : null;
                     SetStatus(stunned ? (sa.KnockedOut ? "KNOCKED OUT " : "STUNNED ") + (tenths / 10.0).ToString("0.0") + "s"
                         : q != null ? (active ? "WORKING · " : "") + q
-                        : active ? "WORKING" : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
+                        : active ? (bait != null ? "HUNTING" : "WORKING") : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
                 }
 
                 RefreshProficiency(ss, statsChanged);
                 RefreshHave();
                 if (wellBar != null) RefreshWell();
+                if (bait != null) bait.Refresh();
             }
 
             /// <summary>Arcana: the well's store bar and amount, when it changes.</summary>
@@ -2093,9 +2108,11 @@ namespace Lemrov.Unity.UI
             {
                 var game = panel.game;
                 int m = ss.ProficiencyLevel(Node.Id);
-                if (new Stamp().Add(m).Add(Node.Theft != null ? game.StealthOn(Node) : 0).Changed(ref proficiencyStamp) | statsChanged)
+                bool baited = game.Baited(Node);
+                if (new Stamp().Add(m).Add(Node.Theft != null ? game.StealthOn(Node) : 0).Add(baited).Changed(ref proficiencyStamp) | statsChanged)
                 {
-                    timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
+                    timer.SetStats(game.CrewSeconds(Node), game.XpPerAction(Node));
+                    timer.SetQuick(baited);
                     if (Node.Theft != null) RefreshStealth(ss, m);
                     if (doubleMeat != null)
                     {

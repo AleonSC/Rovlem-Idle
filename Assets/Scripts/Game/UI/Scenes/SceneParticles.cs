@@ -58,6 +58,7 @@ namespace Lemrov.Unity.UI
             { "sailing", new[] { Splash(Water) } },
             { "cooking", new[] { Rising(Ember) } },
             { "foraging", new[] { Chips(Leaf, 3, 2) } },
+            { "hunter", new[] { Chips(Dirt, 3, 2), Chips(Leaf, 2, 2) } }, // the trap snaps shut in the grass
             { "farming", new[] { Chips(Dirt, 3, 2), Falling(Leaf, 1) } },
             { "husbandry", new[] { Chips(Dirt, 2, 2), Puff(DustColors) } },
             { "crafting", new[] { Puff(Wood) } },

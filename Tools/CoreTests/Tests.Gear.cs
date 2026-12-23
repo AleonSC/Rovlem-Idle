@@ -398,7 +398,7 @@ static partial class Tests
         foreach (var sk in content.SkillList)
             if (sk.Kind == SkillKind.Gathering || sk.Kind == SkillKind.Processing)
                 Check(helped.ContainsKey(sk.Id) && helped[sk.Id] == 1, "one gem helps " + sk.Id);
-        Check(Jewellery.Describe(content, content.Item("silver_amethyst_band").Jewel) == "+5% speed in Woodcutting, Fletching and Devotion", "described");
+        Check(Jewellery.Describe(content, content.Item("silver_amethyst_band").Jewel) == "+5% speed in Woodcutting, Fletching, Hunter and Devotion", "described");
 
         // Worn in a skill's set: the band speeds it up, the pendant adds XP, other skills untouched.
         var g = NewGame();

@@ -16,10 +16,10 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
   own skill's rate: enough to get by, slower than training it. Bones, feathers and hides have no such limit.
 
-## Skills (24)
+## Skills (25)
 | Kind | Skills |
 |---|---|
-| Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
+| Gathering (10) | Woodcutting, Mining, Fishing, Foraging, Hunter, Farming, Husbandry, Sailing, Thieving, Cartography |
 | Processing (9) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction, Arcana |
 | Combat (5) | Melee, Archery, Sorcery, Hitpoints, Slayer |
 | Other (1) | Questing (quests only) |
@@ -61,7 +61,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 - **Crew**: up to 4 extra workers (each adds 1× items, no XP: your own actions give their full XP, so a crew never changes your XP per hour, clicking and thieving included; each swings on their own, so a thieving worker who
   gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
   keeps gathering at 25% speed on one node while you do something else (wells and skilling potions don't help a foreman: a trip uses none). On a phone held upright the scene shows
-  you and one worker, and a "+3 WORKERS" tag counts the rest (they still work).
+  you and one worker (Hunter: you alone), and a "+3 WORKERS" tag counts the rest (they still work).
 - **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
@@ -90,9 +90,9 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 - **Meat**: Husbandry animals from the bank → raw meat (Cooking's Butchery) → meat dishes, each healing a little more
   than the fish of the same level (Roast Chicken 32 to Bison Roast 335).
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
-- **Archery**: logs + feathers (+ bars from bronze up) → arrows (Fletching); Crafting carves bows, Fletching strings them.
-- **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
-- **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Archery), robes from cloth and glyphs
+- **Archery**: logs + feathers (+ bars from bronze up, or a Hunter's fang) → arrows (Fletching); Crafting carves bows from logs or horn, Fletching strings them.
+- **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves from logs or horn, Inscription finishes them.
+- **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from cloth and glyphs
   (Crafting, Sorcery).
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
@@ -110,6 +110,25 @@ the rest) stay landscape-only.
   Coal isn't an ore: the Coal Rock is quick (2.9s) and cheap (3 coins) and gives the least XP per hour at its level. With Settings → Graphics → Living light on, the tunnel behind the rock list opens into a great cavern, as bright as Woodcutting's forest and the same at every hour: a pale shaft of light falls through the roof onto giant crystals in a lake that mirrors them, ore carts cross a trestle, a hoist hauls its bucket up, tiny miners work the far galleries, a canary hops in its cage, a mole looks out by the track and bats wheel in the light; the ore cart still rolls past in front.
 - **Fishing**: 12 fish by water (coast, river, lake); a cast takes 3.95s (Shrimp) to 13.7s (Leviathan's Pool). In its close-up scene each spot is a living water of its own that mirrors its shore and follows the time of day (Perch Pond's willows and ducks, Salmon Run's rapids and bear, Sea Bass Rocks' lighthouse, Sturgeon Falls' rainbow...). You and your workers cast, wait on the float, and when it bites the rod bends and the fish swings into a basket, full after five (then a fresh one); at the Shrimp Spot you haul up a pot. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day. With Settings → Graphics → Living light on, the waters are alive, drawn in full detail and as bright as Woodcutting's places (45%): in the open water sun rays fall through the ripples past a whale and her calf, a rowing boat with a baited line and a chest of gold (on phones held upright too). Each spot's own water then fades in: the coast's reef, wreck, turtle and giant clam between the kelp; the lake's lily pads, reeds, duck and frog; the river's plunging fall, otter, willow roots and autumn leaves; the Abyssal Trench's smoking vents, whale bones, jellyfish and an anglerfish that shows when its lure lights; and Leviathan's Pool, a drowned temple with the Leviathan winding through it. Its fish swim over it. Tap the water (not a card) and bubbles come out there, wobble up and pop at the surface.
 - **Foraging**: flax, cotton, feathers, raw food; a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its close-up scene each plant has a living place of its own (a weaver's cottage by the flax, Odda's coop, fairy rings in deep woods, a sea cliff, a white stag among silverbarks...) that follows the time of day like Woodcutting's (Mining doesn't: it's underground; Starbloom Glade is always starry). You kneel at the plant with a basket on your back and a sickle. Every pick strips a fifth of the plant and flies over your shoulder into the basket, full after five (then a fresh one); weeds are thrown away past it. After five picks the plant is bare and grows back. Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, as detailed and as bright as Woodcutting's trees have (45%), which fades in while you forage it: a flax meadow by a thatched cottage, country lanes of berry bushes (a village spire behind), cotton (a barn and a loaded cart) and sunfruit at sunset, a blossoming hedge of nests, the henhouse yard with its cock on the roof, a mushroom ring in old woods with a hare in it, a sea of flax under a windmill, a sea cliff of nests across from a lighthouse, a marsh of pools and herbs at golden evening with a heron, a glowing hollow at night, a misty silver thicket with a stag and a starlit glade. Both follow the time of day. Settings → Graphics → Living light makes Woodcutting's forest come alive (light and fog, wind in the pines and grass, drifting dust and fireflies) and swaps this tent for one as detailed as Woodcutting's forest, brighter than other skills' scenes (the cards stay as dark) and with a lighter tint of the hour: stitched canvas lashed to log beams, the flap open on a low sun over pines and a path, sunbeams across the boards and a patterned round rug, a few baskets of finds with room between them, a shelf of jars and books and glowing glowcaps on a stump, while a lantern swings and flickers, herbs sway, spores rise, a robin sits on the berries, a butterfly drifts by and birds cross the sky; off by default. It brings each plant's place alive too: flax and grass ripple in the wind, bushes stir, clouds and mist drift, butterflies flutter, birds cross the sky and sunbeams breathe; the windmill turns, hens peck about the yard, lights dance round the mushroom ring as motes sink through its shaft of light, gulls wheel over the surf, glowcaps pulse as their spores rise, the heron dips to the water and dragonflies dart, silver leaves fall through the thicket's fog and a shooting star crosses the starbloom glade.
+- **Hunter**: 13 beasts caught in traps, filed under the land they live in. A catch takes 5.5s (Wood Pigeon) to 31s (Snow Leopard):
+  slower than other gathering, but each one gives something good.
+  - Meadow: Wood Pigeon 1 (feathers), Wild Hare 6 (leather hide), Red Fox 12 (tanned hide).
+  - Woods: Wild Boar 22 (thick hide), Musk Deer 55 (horn, musk), Great Bear 66 (fur, fangs).
+  - Highlands: Mountain Ram 30 (horn), Dire Wolf 60 (fangs, fur), White Stag 99 (horn, musk, fur).
+  - Marsh: Mire Crocodile 36 (bog hide, fangs), River Beaver 45 (fur).
+  - Frostwild: Snow Leopard 76 (frost pelt, fur), Sabrecat 88 (fangs, fur).
+  - Hides come at about 4x the rate of the monster that drops them; monsters keep theirs. Some beasts also give raw meat now and then.
+  - **Bait**: each beast likes one item the game already has (a Red Fox an egg, a Great Bear raw salmon). A check box on its card, off until
+    you tick it and remembered per beast, sets it out: your catches take 20% less time (the card's time turns green) and one bait lasts 5.
+    Hired trappers don't use it. The scene names the beast you hunt, with its bait as a slot top right: the same switch, with
+    how many you hold and a bar of catches left. When you run out, you hunt on at the normal speed. Sell all keeps a ticked beast's bait.
+  - **What it makes**: horn → bows and staves worn at 30, 50 and 70 (see Combat); fangs → barbed arrows; fur → cloth (two fur make three, where two cotton make
+    one; picked on Cloth's card); musk does for sage, thyme or lavender in potions and incense, one for one.
+  - Ranks: Trapper, Tracker (40 + a Hunting Blind, Crafting 17), Huntmaster (60 + the fee: hired trappers and a foreman). Pet: Tuft the Lynx.
+    Gloves: Trapper's Gloves (what a beast only sometimes gives comes 25% more often). Solenne's blessing (more items) covers Hunter.
+  - The scene, close up like the others: you kneel behind a bush with the trap's rope while the beast creeps up to the bait; the jaws snap, it's gone in
+    a puff and its hide lands in your pack, five to a pack. Each land has its own place (meadow, bear den, high crags, marsh, snowfield) that follows the
+    time of day, and the page behind the cards shows that land too (45%).
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
@@ -232,7 +251,7 @@ the rest) stay landscape-only.
   on its chain and the shadows swing with it, the candles flicker, the spinning wheel turns with its treadle, herbs sway and
   dust hangs in the window's beams. Outside are fields, a cottage and a turning windmill under drifting clouds, with stars at
   night; a moth circles the lantern after dark. The cat still wanders about, and naps on its own cushion.
-- **Fletching**: strings bows, makes 8 tiers of arrows. The scene above the recipes is one living bowyer's workshop, open onto an archery range: each bow is strung and bent, each arrow shaved, feathered and tipped, and a rack or barrel fills over five. With Settings → Graphics → Living light on, the page's backdrop is a bowyer's workshop on a bright afternoon, whatever the game's hour, as bright as Woodcutting's places (45%): sun slants through a window onto the floor with dust drifting in it, trees sway and a robin looks about over the archery range outside, bows of five woods hang on a rack, feathers sway on a drying line (one now and then drifts down), a copper glue pot steams over glowing coals and a lantern swings from the beam.
+- **Fletching**: strings bows, makes 8 tiers of arrows and, from a Hunter's fangs, barbed ones (60, 75, 90). The scene above the recipes is one living bowyer's workshop, open onto an archery range: each bow is strung and bent, each arrow shaved, feathered and tipped, and a rack or barrel fills over five. With Settings → Graphics → Living light on, the page's backdrop is a bowyer's workshop on a bright afternoon, whatever the game's hour, as bright as Woodcutting's places (45%): sun slants through a window onto the floor with dust drifting in it, trees sway and a robin looks about over the archery range outside, bows of five woods hang on a rack, feathers sway on a drying line (one now and then drifts down), a copper glue pot steams over glowing coals and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves. Its scene, in the farm scenes' style, is one tower library for every recipe that follows the
   time of day: a star gate with a galaxy turning in it, a rune circle glowing in the floor, floating candles and crystals,
@@ -338,7 +357,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Archery), and a
   novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear starts at ×1, other supplies at ×10 (any amount can be picked).
 - **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
-  90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
+  90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95) and, made of Hunter's horn, at 30/50/70, with the same bonuses
   as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
@@ -362,6 +381,10 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
   then the Loot box across the card, and Fight (Retreat while fighting) with "+ Queue" beside it. No time-per-kill estimate.
+- **Horn weapons** (Hunter): the Horn, Titanhorn and Starhorn Bow and Staff, worn at 30, 50 and 70, take 60, 150 and 300 horn. The same bonuses as
+  other weapons of their level; 10%, 15% or 20% of their attacks use no arrow or glyphs.
+- **Barbed arrows** (Hunter's fangs, 60, 75 and 90): hit softer than the metal arrow of their level, but each hit bleeds for 4% of its damage more over
+  3s. A bow fires the best arrow you hold; click one in the Gear popup to fire that one while it lasts, and again to go back.
 - **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs, on a slightly
   see-through card. The Abilities tab fits one screen: the rotation strip, then the **ability chain**, one sideways row
   (‹ › to slide it) of every unlock in proficiency order, the style's abilities and the rotation slots that open at 20,
@@ -558,7 +581,7 @@ Your character's outfit, weapon and colours change nothing but how you look (App
   outfit gives you all its parts; Full set puts on all four. A robe covers the legs, so the 9 robes give a head, body and hands only.
   Colours are shared: one tunic colour for every cloth part, and so on.
 - **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
-- **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
+- **Mastery outfits**: 25, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
   Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
   tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
   (Hitpoints) nothing. What an outfit holds is free while you wear any part of it; you can show another weapon you own instead. A pop-up tells you when you earn one.

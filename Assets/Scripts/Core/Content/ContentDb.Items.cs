@@ -130,6 +130,8 @@ namespace Lemrov
             // Hides: dropped by monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
             foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
 
+            HunterMaterials(c);
+
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
             Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, null, 30, 3);
@@ -193,7 +195,7 @@ namespace Lemrov
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver
         /// and a gold band (speed) and pendant (XP) per gem; Silver/Gold are the Crafting levels.</summary>
         public static readonly JewelGem[] JewelGems = {
-            new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching", Devotion.SkillId } },
+            new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching", Bait.SkillId, Devotion.SkillId } },
             new JewelGem { Gem = "sapphire", Silver = 35, Gold = 60, Skills = new[] { "fishing", "cooking", "sailing", "cartography" } },
             new JewelGem { Gem = "emerald", Silver = 50, Gold = 70, Skills = new[] { "foraging", "farming", "herblore", "husbandry" } },
             new JewelGem { Gem = "ruby", Silver = 65, Gold = 80, Skills = new[] { "mining", "smithing", Home.SkillId } },

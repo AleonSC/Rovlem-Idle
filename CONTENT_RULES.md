@@ -71,6 +71,8 @@ pass. Finish the content instead.
       A staff is two recipes too: Crafting carves `blank_<staff>` (sprite: `blank_staff(col)`), and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
+- [ ] A bow or staff that sometimes uses no ammo has `EquipStats.FreeAmmo` (at most 50%; `Validate()` checks): keep its stats level with the
+      others worn at its level. Horn ones are rows in `ContentDb.HornWeapons` and `HORNS` (`art/ranged_magic.py`).
 - [ ] A tier 0 weapon (`EquipStats.NoAmmo`: never uses arrows or glyphs, gets no ammo bonus) is a `Unique` level 1
       weapon, a monster drop, never crafted (`Validate()` and the `TierZeroWeapons` test check). `GameContent.IsMaterial`
       keeps it from Sell all.
@@ -294,6 +296,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       work scene, a row in `TREES` and a place of its own in `place()` (`Tools/ArtGen/art/wood_strip.py`).
       Its bar's sky bands and moon also go in `DayLight.Trees` (`DayLight.cs`) so day and night work on it: the art
       build fails if the two differ, and a core test checks the art.
+- [ ] Beast (Hunter): a `Beast(...)` row in `ContentDb.Hunter.cs`: its land (`Group`), one `Bait` (an item something gives, best a food or crop with few
+      uses; `Validate()` checks) and loot. Aim for Foraging's XP per hour at its level; a hide comes at about 4x its monster's rate.
+      Art: a row in `BEASTS` in both `Tools/ArtGen/art/wild_beasts.py` (the beast) and `art/hunt_poses.py` (what lands in the pack). A new land needs a row in
+      `PLACES` and `SHOWS` (`art/hunt_strip.py`) and in `LANDS` (`art/hunt_backdrops.py`). A core test checks the art.
+      It has no inputs, junk or scene verb. Show its time with `Game.CrewSeconds`, which counts the bait.
 - [ ] Rock (Mining): its ore in the wall in `WALLS` or `ORE` (`Tools/ArtGen/art/mine_walls.py`). That draws its wall
       (`Anim/bg_<id>`) and its mine behind the work scene (`MineStrip/<id>`, `mine_strip.py`; if it shines, also a row in
       `GLOW` there). A core test checks the art.
@@ -434,10 +441,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Arrow
 - [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Archery, in order),
-      `MaxHit > 0`, `Accuracy`, and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
+      `MaxHit > 0`, `Accuracy`, a barbed one's `Bleed` (at most 25%), and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
       Arrows are the exception: shop-only, added first by `ContentDb.TrainingArrow`, sprite in `art/training.py`. Keep bonuses near
       the spell of the same level so Archery and Sorcery stay level (`Tools/Balance` Styles table). Archery can't attack
-      without arrows, so keep one at level 1 (`Validate()` checks).
+      without arrows, so keep one at level 1 (`Validate()` checks). A barbed arrow comes before the metal one of its level in the list, so a bow
+      fires the metal one until the player picks another.
 - [ ] An arrow is a `Misc` item with `ItemDef.Arrow`, in `GameContent.ArrowList` (`Validate()` checks); never gear,
       food or a totem. Its selling price mustn't beat its inputs (the `BowArrows` test checks).
 - [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/art/ranged_magic.py` (`Items/arrow_<id>`; `SCENE_NODES["fletching"]`

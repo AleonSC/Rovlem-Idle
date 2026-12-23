@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter goes in the game, part 1 first (mockups/hunter)
+- Decision: "Build Hunter part 1". The design and the page's look are approved; part 1 is the skill itself: beasts, bait, materials, shop, ranks,
+  pet, horn weapons and barbed arrows.
+- Why: not given beyond the go-ahead.
+- Later, on the owner's word: part 2 (the rare drops, capes, boots and gloves), part 3 (the three sets).
+- Details (Claude's choice, not yet approved): the horn weapons are the Horn, Titanhorn and Starhorn Bow and Staff (Crafting 42 to 76). Trapper's Gloves
+  make a beast's chance drops 25% more likely, as the rare drops they were meant for come in part 2. The page has no rare-drop line until then. On a phone only
+  you show in the scene, as a trap and its beast fill it; the tag counts the crew. The places behind the cards are
+  borrowed from Combat and Foraging, as in the mockup.
+
 ## 2026-12-23: Hunter keeps bait: the right one makes catches quicker (mockups/hunter)
 - Decision: Hunter has a bait system. You need a specific bait for quicker catch times. A check box next to the bait turns it off, and
   it is off by default.

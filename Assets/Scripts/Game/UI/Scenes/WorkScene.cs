@@ -73,6 +73,9 @@ namespace Lemrov.Unity.UI
     /// worker's clip moving along with it; a voyage has its <see cref="Boat"/>: everyone their own skiff, or the whole crew on your ship, you
     /// at the wheel and each sailor at a station. Under way the shore slides past, faster on a trip's gust.
     ///
+    /// And Hunter (mockups/hunter, art/hunt_strip.py, hunt_poses.py, wild_beasts.py), a place per land: you kneel behind a bush with the
+    /// trap's rope, the beast creeps up to the bait as the action winds up, and a job of five catches fills the pack.
+    ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
     /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
     /// </summary>
@@ -217,9 +220,13 @@ namespace Lemrov.Unity.UI
         /// <summary>A barn chore's or a spell's job (barn_poses.py FRAMES, COLS): frames per go, and a sheet's frames to a row.</summary>
         const int JobFrames = 40, JobCols = 20;
         /// <summary>Where a job's frame starts in the worker's, and how wide it is, in units (48 high): AT and WIDE in barn_poses.py,
-        /// and in arcana_poses.py for a spell's, which starts left of the worker.</summary>
-        internal static int JobAt(NodeDef n) { return n.SkillId == Wells.SkillId ? -2 : 8; }
-        internal static int JobWide(NodeDef n) { return n.SkillId == Wells.SkillId ? 104 : 90; }
+        /// in arcana_poses.py for a spell's, which starts left of the worker, and in hunt_poses.py for a trap and its beast.</summary>
+        internal static int JobAt(NodeDef n) { return n.SkillId == Wells.SkillId ? -2 : Hunt(n) ? 34 : 8; }
+        internal static int JobWide(NodeDef n) { return n.SkillId == Wells.SkillId ? 104 : Hunt(n) ? 106 : 90; }
+        static bool Hunt(NodeDef n) { return n != null && n.SkillId == Bait.SkillId; }
+        /// <summary>What shows of a hunter's lane, in units: from the bush's leaves to the back of a beast at the trap. A phone is just wide
+        /// enough for it (PlaceHunt).</summary>
+        const int HuntFrom = 10, HuntTo = 127;
         /// <summary>The lane a job likes to have (its last few units are only shadow and sparks).</summary>
         static int JobRoom(NodeDef n) { return JobAt(n) + JobWide(n) - 6; }
         /// <summary>A brew (Herblore's strip, brew_poses.py): the cauldron is the worked clip, the rack of five potions the creel. Where
@@ -386,10 +393,11 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode: a node's own place behind the scene; Devotion's is the patron god's (null: no patron yet), Construction's
-        /// the yard with the house at this stage (Home.BuildStage).</summary>
+        /// the yard with the house at this stage (Home.BuildStage), a beast's the land it lives in (its group).</summary>
         internal static string LandId(NodeDef n, string patron, int house)
         {
-            return IsBuild(n) ? "farmstrip_yard" + house : IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsForge(n) ? FarmStripSky.Forge : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none") : "farmstrip_" + n.Id;
+            return IsBuild(n) ? "farmstrip_yard" + house : IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsForge(n) ? FarmStripSky.Forge : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none")
+                : Hunt(n) ? "farmstrip_hunt_" + n.Group.ToLowerInvariant() : "farmstrip_" + n.Id;
         }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
@@ -806,11 +814,15 @@ namespace Lemrov.Unity.UI
             if (Theft) petRoom = Mathf.Max(petRoom, TheftSackRoom); // your sack stands left of your lane
             float total = 0;
             laneUnits = LaneUnits;
-            // Portrait: a crew that doesn't fit is you (or the foreman) and the first worker; a tag counts the others.
-            if (shown.Count > 2 && Portrait())
+            // Portrait: a crew that doesn't fit is you (or the foreman) and the first worker; a tag counts the others. A trap and
+            // its beast leave no room for a worker beside you.
+            int keep = Hunt(node) && !foremanMode ? 1 : 2;
+            if (shown.Count > keep && Portrait())
             {
+                if (Hunt(node)) laneUnits = JobRoom(node);
                 foreach (var l in shown) total += LaneWidth(l);
-                if (w - total < (Theft ? petRoom * (shown.Count + 1) : 0)) shown.RemoveRange(2, shown.Count - 2);
+                laneUnits = LaneUnits;
+                if (w - total < (Theft ? petRoom * (shown.Count + 1) : 0)) shown.RemoveRange(keep, shown.Count - keep);
                 total = 0;
             }
             ShowLanes(shown.Count);
@@ -818,9 +830,14 @@ namespace Lemrov.Unity.UI
             int room = Skiff ? SkiffRoom : jobClip != null ? JobRoom(node) : Brew ? RackRoom : Build ? BuildRoom : 0;
             if (room > 0)
             {
-                foreach (var l in shown) total += room * l.Scale;
-                if (total <= w) laneUnits = room;
-                total = 0;
+                int scales = 0;
+                foreach (var l in shown) scales += l.Scale;
+                if (room * scales <= w) laneUnits = room;
+                else if (Hunt(node)) // a beast's back may go behind the next hunter's bush, no more than it has to
+                {
+                    if (PlaceHunt(shown, w)) return;
+                    laneUnits = Math.Max(LaneUnits, (int)(w / scales));
+                }
             }
             foreach (var l in shown) total += LaneWidth(l);
             float spare = w - total;
@@ -850,6 +867,22 @@ namespace Lemrov.Unity.UI
                 if (shrink < 1f) l.Root.style.scale = new Scale(new Vector2(shrink, shrink));
                 x += LaneWidth(l) + gap;
             }
+        }
+
+        /// <summary>A phone's hunt: you alone at the stage's width (a little smaller if it's narrower than that), or the foreman with the
+        /// first worker at the right. False: more of them than that, which spread out as anywhere.</summary>
+        bool PlaceHunt(List<Lane> shown, float w)
+        {
+            if (shown.Count > 2 || shown.Count == 2 && !foremanMode) return false;
+            var l = shown[shown.Count - 1];
+            float need = (HuntTo - HuntFrom) * l.Scale;
+            float shrink = w >= need - 6 * l.Scale ? 1f : w / need; // a few leaves may be cut off
+            foreach (var each in lanes) each.Root.style.scale = new Scale(Vector2.one);
+            if (shown.Count == 2) shown[0].Root.style.left = 0f;
+            l.Root.style.scale = new Scale(new Vector2(shrink, shrink));
+            l.Root.style.left = w - HuntTo * l.Scale * shrink - Mathf.Max(0, (w - need) / 2f);
+            PlacePlate(l, w);
+            return true;
         }
 
         /// <summary>Strip mode and Mining: a worker's plate (you have none), as wide as the space to the next one allows.</summary>

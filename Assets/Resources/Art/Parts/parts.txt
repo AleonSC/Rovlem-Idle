@@ -16,6 +16,7 @@ outfit mastery_fishing 15 25
 outfit mastery_foraging 14 -1
 outfit mastery_thieving 13 24
 outfit mastery_farming 15 24
+outfit mastery_hunter 14 25
 outfit mastery_husbandry 14 25
 outfit mastery_sailing 14 23
 outfit mastery_cartography 15 26
@@ -48,6 +49,7 @@ clip tool_foraging 32 s,0:0:0,0:0,-,-
 clip tool_thieving 32 s,0:0:0,0:0,-,-
 clip tool_farming 32 s,0:0:0,0:0,-,-
 clip tool_husbandry 32 s,0:0:0,0:0,-,-
+clip tool_hunter 32 s,0:0:0,0:0,-,-
 clip tool_sailing 32 s,0:0:0,0:0,-,-
 clip tool_cartography 32 s,0:0:0,0:0,-,-
 clip tool_smithing 32 s,0:0:0,0:0,-,-
@@ -330,6 +332,30 @@ clip player_forage_duskite 48 s,0:0:0,0:4,0:4,0*7
 clip player_forage_idle_duskite 48 s,0:0:0,0:4,0:4,0 s,0:0:0,0:5,0:5,0
 clip player_forage_starsteel 48 s,0:0:0,0:4,0:4,0*7
 clip player_forage_idle_starsteel 48 s,0:0:0,0:4,0:4,0 s,0:0:0,0:5,0:5,0
+clip player_hunt 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0 l,0:0:0,0:6,0:6,0*3 l,0:0:0,0:2,0:2,0 l,0:0:0,0:3,0:3,0
+clip player_hunt_idle 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0
+clip player_hunt_bronze 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0 l,0:0:0,0:6,0:6,0*3 l,0:0:0,0:2,0:2,0 l,0:0:0,0:3,0:3,0
+clip player_hunt_idle_bronze 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0
+clip player_hunt_iron 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0 l,0:0:0,0:6,0:6,0*3 l,0:0:0,0:2,0:2,0 l,0:0:0,0:3,0:3,0
+clip player_hunt_idle_iron 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0
+clip player_hunt_steel 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0 l,0:0:0,0:6,0:6,0*3 l,0:0:0,0:2,0:2,0 l,0:0:0,0:3,0:3,0
+clip player_hunt_idle_steel 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0
+clip player_hunt_duskite 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0 l,0:0:0,0:6,0:6,0*3 l,0:0:0,0:2,0:2,0 l,0:0:0,0:3,0:3,0
+clip player_hunt_idle_duskite 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0
+clip player_hunt_starsteel 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0 l,0:0:0,0:6,0:6,0*3 l,0:0:0,0:2,0:2,0 l,0:0:0,0:3,0:3,0
+clip player_hunt_idle_starsteel 48 l,0:0:0,0:4,0:4,0 l,0:0:0,0:5,0:5,0
+clip player_hunt_strip 64 l,0:0:16,0:4,0:4,0*4 l,0:0:16,0:5,0:5,0*7 l,0:0:16,0:6,0:6,0*12 l,0:0:16,0:5,0:5,0 l,0:0:16,0:2,0:2,0 l,0:0:16,0:3,0:3,0
+clip player_hunt_strip_idle 64 l,0:0:16,0:4,0:4,0 l,0:0:16,0:5,0:5,0
+clip player_hunt_strip_bronze 64 l,0:0:16,0:4,0:4,0*4 l,0:0:16,0:5,0:5,0*7 l,0:0:16,0:6,0:6,0*12 l,0:0:16,0:5,0:5,0 l,0:0:16,0:2,0:2,0 l,0:0:16,0:3,0:3,0
+clip player_hunt_strip_idle_bronze 64 l,0:0:16,0:4,0:4,0 l,0:0:16,0:5,0:5,0
+clip player_hunt_strip_iron 64 l,0:0:16,0:4,0:4,0*4 l,0:0:16,0:5,0:5,0*7 l,0:0:16,0:6,0:6,0*12 l,0:0:16,0:5,0:5,0 l,0:0:16,0:2,0:2,0 l,0:0:16,0:3,0:3,0
+clip player_hunt_strip_idle_iron 64 l,0:0:16,0:4,0:4,0 l,0:0:16,0:5,0:5,0
+clip player_hunt_strip_steel 64 l,0:0:16,0:4,0:4,0*4 l,0:0:16,0:5,0:5,0*7 l,0:0:16,0:6,0:6,0*12 l,0:0:16,0:5,0:5,0 l,0:0:16,0:2,0:2,0 l,0:0:16,0:3,0:3,0
+clip player_hunt_strip_idle_steel 64 l,0:0:16,0:4,0:4,0 l,0:0:16,0:5,0:5,0
+clip player_hunt_strip_duskite 64 l,0:0:16,0:4,0:4,0*4 l,0:0:16,0:5,0:5,0*7 l,0:0:16,0:6,0:6,0*12 l,0:0:16,0:5,0:5,0 l,0:0:16,0:2,0:2,0 l,0:0:16,0:3,0:3,0
+clip player_hunt_strip_idle_duskite 64 l,0:0:16,0:4,0:4,0 l,0:0:16,0:5,0:5,0
+clip player_hunt_strip_starsteel 64 l,0:0:16,0:4,0:4,0*4 l,0:0:16,0:5,0:5,0*7 l,0:0:16,0:6,0:6,0*12 l,0:0:16,0:5,0:5,0 l,0:0:16,0:2,0:2,0 l,0:0:16,0:3,0:3,0
+clip player_hunt_strip_idle_starsteel 64 l,0:0:16,0:4,0:4,0 l,0:0:16,0:5,0:5,0
 clip player_harvest 48 s,0:0:0,0:0,0:0,0*7
 clip player_harvest_idle 48 s,0:0:0,0:0,0:0,0 s,0:0:0,0:1,0:1,0
 clip player_harvest_bronze 48 s,0:0:0,0:0,0:0,0*7

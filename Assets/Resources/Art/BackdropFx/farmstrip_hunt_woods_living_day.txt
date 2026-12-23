@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_hunt_woods_living_day.
+scene 960 72
+loop farmstrip_hunt_woods_day 0 0 6 1 1
+loop farmstrip_hunt_woods_day_gust 0 5 2 8 2

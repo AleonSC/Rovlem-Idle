@@ -4,6 +4,13 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- New skill: Hunter. Set traps for 13 beasts in five lands, from Wood Pigeons (1) to the White Stag (99). Each catch is slower than other gathering but gives something good: hides for leather, horn, fur, fangs or musk. It has tools, hired trappers, a foreman, three ranks (Trapper, Tracker, Huntmaster), a pet to find (Tuft the Lynx), its own outfit, gloves and level 99 look
+- Hunter bait: each beast likes one thing you already make or gather. Tick the box on its card (off until you do) and your catches take 20% less time while you have some; one bait lasts 5 catches. The slot at the top right of the scene is the same switch
+- New bows and staves made of horn, worn at 30, 50 and 70. Some of their attacks use no arrow or glyphs (10%, 15%, 20%)
+- New barbed arrows (Fletching 60, 75, 90), made with a beast's fang. They hit softer but make the enemy bleed
+- Combat: you can pick which arrow your bow fires. Click one in the Gear popup; click it again to go back to the best you have
+- Fur can be made into cloth in place of cotton, and musk does for sage, thyme or lavender in potions and incense
+- Amethyst jewellery and Solenne's blessing now help Hunter too
 - Shop: rebuilt as a real store. Goods stand on the shelves of a wooden cabinet with a price tag each, and what you pick has a card at the right (under the cabinet on phones held upright) with its Buy button. All four tabs work the same way
 - Shop with living light on: the store is redrawn, with a window on the street, a lantern and a shopkeeper, his cat asleep on the counter. What you pick lies on the counter in front of him
 - Shop tags: a gold edge means you can buy that upgrade or gear now, grey with a lock says what level it needs, a green tick means it's yours

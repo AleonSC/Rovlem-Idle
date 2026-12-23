@@ -141,6 +141,12 @@
 
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
+/* Hunter's scene (BaitSlot.cs): the beast's name beside its bait slot, "◆ GREAT BEAR". */
+.bait-caption { align-items: center; }
+.bait-caption-gem { margin: 0 8px 0 0; }
+.bait-caption-text { padding: 0; margin: 0; font-size: 11px; -unity-font-style: bold; letter-spacing: 1.2px; color: var(--gold-bright); }
+.portrait .bait-scene .scene-more { right: 60px; }
+.portrait .bait-scene .scene-pet { left: 30px; } /* beside your head: a phone has no room left of the bush */
 /* Portrait: the workers there's no room to show (WorkScene.ShowLanes), "+3 WORKERS" in the top right corner. */
 .scene-more { position: absolute; right: 8px; top: 8px; }
 
@@ -1023,6 +1029,34 @@
 .node-card .action-timer > .bar-fill { border-radius: 0; opacity: 0.3; }
 .node-card .action-timer-sep { color: var(--text-dim); margin: 0 6px; }
 .node-card .action-timer-xp { color: var(--text); }
+.node-card .action-timer-time.quick { color: var(--good); } /* bait in the trap (BaitLine) */
+/* Hunter's bait line (BaitLine.cs): a check box, off until ticked, with what the beast likes and how many you hold. */
+.bait-row {
+    height: 26px; margin-top: 6px; padding: 0 7px 0 5px; align-items: center;
+    border-width: 1px; border-color: var(--border); background-color: var(--bg-deep);
+}
+.bait-row:hover { background-color: var(--panel-3); }
+.bait-check {
+    width: 18px; height: 18px; flex-shrink: 0; margin-right: 7px; align-items: center; justify-content: center;
+    border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel-3);
+}
+.bait-tick { width: 14px; height: 14px; }
+.bait-kicker { font-size: 9px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); flex-shrink: 0; }
+.bait-icon { width: 20px; height: 20px; margin: 0 5px 0 6px; flex-shrink: 0; opacity: 0.5; }
+.bait-name { font-size: 12px; color: var(--text-dim); flex-shrink: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bait-count { margin-left: auto; padding-left: 6px; font-size: 12px; -unity-font-style: bold; color: var(--text-dim); flex-shrink: 0; }
+.bait-row.on { border-color: var(--gold-dark); }
+.bait-row.on > .bait-check { border-color: var(--gold); }
+.bait-row.on > .bait-icon { opacity: 1; }
+.bait-row.on > .bait-name { color: var(--text); }
+.bait-row.on > .bait-count { color: var(--gold-bright); }
+.bait-row.none > .bait-count { color: var(--danger-light); }
+.portrait .bait-row { height: 34px; }
+.portrait .bait-check { width: 20px; height: 20px; }
+/* A beast is wide: it stands right of the level tag and "+ Queue" (portrait has room), and "HUNTING" has a plate over it. */
+.app .beast-card .node-sprite { left: 30px; }
+.app.portrait .beast-card .node-sprite, .app .beast-card.folded .node-sprite { left: 0; }
+.beast-card .node-status { padding: 1px 6px 1px 4px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); }
 /* Needs box (inputs), collapsible like Loot and open by default; between the time / xp box and the Loot header. */
 .node-needs {
     margin-top: 6px; background-color: var(--bg-deep);

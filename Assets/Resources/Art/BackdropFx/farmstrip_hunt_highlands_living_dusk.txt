@@ -1,0 +1,5 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_hunt_highlands_living_dusk.
+scene 960 72
+loop farmstrip_hunt_highlands_dusk 0 0 6 1 1
+loop farmstrip_hunt_highlands_dusk_gust 0 1 2 8 2
+loop farmstrip_hunt_highlands_dusk_0 470 7 6 24 24
