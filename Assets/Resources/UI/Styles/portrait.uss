@@ -372,7 +372,6 @@
 .chore-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 0; }
 .chore-burst { position: absolute; bottom: 0; }
 .chore-target { position: absolute; bottom: 0; width: 96px; height: 120px; } /* where the pointer finds what's worked */
-.chore-caption-text { font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; color: var(--gold-bright); }
 .chore-scene .scene-popup { top: -8px; }
 .chore-scene .scene-popup-xp { top: 10px; }
 .chore-scene .level-ring { left: 48px; top: 48px; }
@@ -402,7 +401,6 @@
 .chore-scene.ship-scene .scene-lane { bottom: 30px; }
 .ship-scene .scene-pet { left: 458px; bottom: 6px; }
 .ship-scene.ship-small .scene-pet { left: 266px; }
-.portrait .chore-scene > .scene-caption { display: none; } /* it would cover your head */
 /* Mining (WorkScene.cs, MineStrip.cs): close up too, every plate with its ore and the seconds left. */
 .mine-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 4px; }
 .mine-lamp { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
