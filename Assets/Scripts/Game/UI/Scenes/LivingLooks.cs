@@ -61,6 +61,7 @@ namespace Lemrov.Unity.UI
             return fx[i];
         }
 
+        float strength = 1f;
         /// <summary>How much of the scene shows. Set it here, not as the host's opacity: UI Toolkit fades each layer on its
         /// own, so two looks at once would show stronger than one.</summary>
         public float Strength
@@ -68,13 +69,11 @@ namespace Lemrov.Unity.UI
             get { return strength; }
             set
             {
-                if (value == strength) return;
                 strength = value;
-                shownT = -1f; // the looks showing take it on the next Tick
+                shownT = -1f;
                 if (extraEl != null) extraEl.style.opacity = value;
             }
         }
-        float strength = 1f;
 
         /// <summary>The opacities of the look the hour is in and the next one over it, t of the way from one to the other,
         /// so the two together always cover what is behind them by <paramref name="strength"/>.</summary>

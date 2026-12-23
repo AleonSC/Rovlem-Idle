@@ -693,6 +693,7 @@
 .craft-cat { opacity: 1; }
 .craft-cat-solid { -unity-background-image-tint-color: var(--bg); }
 .craft-cat-coat { opacity: 0.3; } /* a little over the room's 0.2, so it's easy to spot */
+.craft-cat.bright .craft-cat-coat { opacity: 0.55; } /* the living room shows at 0.45 (CraftingCat.Bright) */
 /* Sailing's scene shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
 .bright-backdrop .backdrop-veil { opacity: 0.55; }
 .bright-backdrop .node-blur { opacity: 0.45; }
