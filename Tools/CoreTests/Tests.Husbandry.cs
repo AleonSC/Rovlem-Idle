@@ -190,6 +190,7 @@ static partial class Tests
         Check(g.PlaceAnimal(b, hen.Id, out why), "a second hen: " + why);
         NodeDef pa, pb;
         Check(g.BreedingPair(out pa, out pb), "a pair");
+        Check(g.RareBirthChance() == 0.15 && g.RareBirthChance() < GameRules.RareBirthOneParent, "a plain pair: 15% rare, less than with a rare parent: " + g.RareBirthChance());
         Check(g.BreedSecondsLeft() > 5 * 3600 && g.BreedSecondsLeft() <= 6 * 3600, "a new pair (75% happy): a baby in about 6 hours: " + g.BreedSecondsLeft());
         Check(g.AnimalYield(a, hen.Outputs[0]) == 0, "the breeding pen gives no produce");
         long feathers = g.State.Bank.Count("feather");

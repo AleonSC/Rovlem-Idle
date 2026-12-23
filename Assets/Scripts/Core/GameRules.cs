@@ -34,7 +34,7 @@ namespace Lemrov
         /// </summary>
         public const double BreedHours = 12, BreedHappySpeed = 1.4;
         /// <summary>The chance a baby is its kind's rare variant: from a plain pair, with one rare parent, with two.</summary>
-        public const double RareBirthChance = 0.03, RareBirthOneParent = 0.25, RareBirthTwoParents = 1;
+        public const double RareBirthChance = 0.15, RareBirthOneParent = 0.25, RareBirthTwoParents = 1;
         /// <summary>The pen (and Husbandry rank) of a slot; <see cref="BreedTier"/> for the breeding pen.</summary>
         public static int PenTier(int slot) { return slot / PenSlotsPerTier; }
         /// <summary>Seconds between the pens' harvests (every animal gives its produce at once).</summary>

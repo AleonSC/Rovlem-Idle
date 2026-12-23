@@ -643,7 +643,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   nearer a baby (`State.BreedProgress`, saved as "breed" in "pens"; `GameRules.BreedHours` = 12 hours when neglected, faster
   by `BreedHappySpeed` with happiness and `MaxedBonus` per maxed need, 4 at best; taking a parent out starts over), free, to
   the bank as stock. A baby is
-  sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 3% from a plain pair, 25% with
+  sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 15% from a plain pair, 25% with
   one rare parent, always with two): bred only, never sold, twice the produce, in the plain kind's pen.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or

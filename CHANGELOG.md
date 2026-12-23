@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-23
 
 - Husbandry: breeding takes hours now. A pair has a baby every 4 to 12 hours instead of a chance every 10 minutes: 12 hours if neglected, about 5 if happy, 4 if happy with every need maxed at each harvest. The breeding pen shows the time to the next baby and a bar filling towards it. Taking a parent out starts the wait over
+- Husbandry: rare babies are likelier, now that babies take hours: 15% from a plain pair, was 3% (25% with one rare parent and always with two, as before)
 - Workers never cost you XP. Your own actions now give their full XP and workers' give none, so clicking is worth as much with a crew as alone, and a Thieving worker who gets knocked out no longer cuts your XP (it was up to 20% less with four workers)
 - Farming: pulling weeds and other farm chores while crops grow no longer counts the time twice, for time trained and for finding the pet
 - Queue: time estimates are right for Thieving with workers (with four, it said about twice as long as it took). They also count your Rogue's Gloves, and knockouts when you have no tea
