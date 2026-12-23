@@ -888,6 +888,7 @@ namespace Lemrov
                 var c = Cosmetic(CosmeticDef.OutfitPrefix + o.Id);
                 need(c != null && c.Slot == CosmeticSlot.Outfit && c.IsDefault == (o == CharacterLooks.Outfits[0]), "outfit " + o.Id + " needs its cosmetic (ContentDb.Shop.cs)");
             }
+            need(!CharacterLooks.Outfits[0].Robed, "the first outfit's trousers go under every robe, so it can't be one");
             foreach (var w in CharacterLooks.Weapons)
             {
                 if (w.Id == CharacterLooks.ToolWeapon) continue;

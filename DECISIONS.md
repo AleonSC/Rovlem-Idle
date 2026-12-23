@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Mix and match outfits, in four parts (mockups/outfit-parts)
+- Decision: build the mockup: an outfit is a head, a body, legs with boots and hands, each picked on its own.
+- Why: the owner asked for parts "so players can mix and match", then "Build mix and match".
+- Rejected: feet as a fifth part (too few pixels to notice).
+- Details (Claude's choice): owning an outfit gives all its parts, prices and level 99 unlocks unchanged; a robe covers the legs, so it gives
+  none; a mastery outfit's golden tool is offered while any part of it is worn; colours stay shared (one tunic colour for every cloth part).
+
 ## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
 - Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's
   skills beside it.

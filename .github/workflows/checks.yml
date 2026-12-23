@@ -22,6 +22,8 @@ jobs:
           pip install --quiet pillow numpy
           echo "key=art-ok-$(python3 Tools/ArtGen/check.py --key)" >> "$GITHUB_OUTPUT"
           mkdir -p .art-ok && touch .art-ok/passed
+      - name: Mixed outfits put together by the game match the generator's drawing
+        run: python3 Tools/ArtGen/mixcheck.py 10
       - uses: actions/cache/restore@v4
         id: passed
         with:
