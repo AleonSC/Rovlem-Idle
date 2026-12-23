@@ -472,7 +472,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
   fog is a soft texture (8 px a tile, bilinear, cloud noise). Art: `Tools/ArtGen/art/worldland.py` paints the map from the grid at 32 px a tile (`Ui/world_map`, mipmapped) and each
   point of interest's own sprite (`Art/Sites/<id>`, shown once found; `Ui/map_poi` is the sign on an open one);
-  `worldmap.py` the rest (`map_marker`, the rim and the sky).
+  `worldmap.py` the rest (`map_marker`, the rim and the sky). Combat's areas (`AreaDef.MapTile`, looks only) are painted into
+  `world_map` by `worldareas.py`, which also writes the trail's dots (`Ui/world_trail.txt`); `MapScene.Areas.cs` draws each
+  open area's leg of it and its name.
   **Links to other skills** (`ContentDb.CartographyLinks`):
   - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
     tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper

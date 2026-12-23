@@ -865,6 +865,29 @@ static partial class Tests
                 string row = "\"" + p.Id + "\": home(" + (WorldMap.Col(p.Tile) - WorldMap.HomeCol) + ", " + (WorldMap.Row(p.Tile) - WorldMap.HomeRow) + ")";
                 Check(painter.Contains(row), "worldland.py SITES needs " + row);
             }
+            // Combat's areas: a landmark each on the map, at their MapTile, and the trail's dots on the way there.
+            string areaPainter = File.ReadAllText("Tools/ArtGen/art/worldareas.py");
+            var trail = new HashSet<string>();
+            if (!File.Exists(art + "Ui/world_trail.txt")) missing.Add("Ui/world_trail.txt");
+            else
+                foreach (var line in File.ReadAllLines(art + "Ui/world_trail.txt"))
+                {
+                    var p = line.Split(' ');
+                    if (p[0] == "#") continue;
+                    trail.Add(p[0]);
+                    Check(content.Area(p[0]) != null && p.Length % 3 == 1, "world_trail.txt: a known area, then x y sea for each dot: " + p[0]);
+                    for (int i = 1; i + 2 < p.Length; i += 3)
+                    {
+                        int tx = int.Parse(p[i]) / 32, ty = int.Parse(p[i + 1]) / 32;
+                        Check(tx >= 0 && tx < WorldMap.Cols && ty >= 0 && ty < WorldMap.Rows, "world_trail.txt: " + p[0] + "'s dots are on the map");
+                    }
+                }
+            foreach (var a in content.AreaList)
+            {
+                string row = "\"" + a.Id + "\": (" + WorldMap.Col(a.MapTile) + ", " + WorldMap.Row(a.MapTile) + ")";
+                Check(areaPainter.Contains(row), "worldareas.py AREAS needs " + row);
+                Check(a.UnlockArea == null || trail.Contains(a.Id), "worldareas.py TRAIL needs a way to " + a.Id);
+            }
         }
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }

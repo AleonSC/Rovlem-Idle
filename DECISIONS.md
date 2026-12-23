@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Combat areas on the Cartography map are looks only (mockups/combat-areas-map)
+- Decision: the Cartography map shows the base combat areas in the order you reach them, as scenery. It doesn't open areas or start fights.
+- Why: the owner: "i wanted the cartography map to only visually match the combat area progression for base combat". The two didn't line up before (Hollow Marsh was next to town on the map, five areas weren't on it).
+- Rejected: pins on the map with each area's monsters and a Fight button (Claude's suggestion).
+- Decision: built with the trail (option A, "Build with trail"): a dotted line to each area once it's open. Why: not given.
+- Rejected: the places without a trail (option B).
+- Details (Claude's choice): the landmarks are always on the map, under the fog; an area's name and its trail show once it's open in
+  Combat. Names hide when zoomed far out, where they would pile up.
+
 ## 2026-12-23: Achievements as a hall of banners
 - Decision: build option B: a banner per skill on the keep's wall, monsters as trophies, the picked one's steps and Next up at the right.
   The rolled-up end of a banner is always right behind the step being worked on, never between two steps.

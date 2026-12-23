@@ -371,6 +371,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` kills of any monsters in the
       previous area (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
       are saved).
+- [ ] A new area also has a place on the world map (`AreaDef.MapTile`, the column and row in `Area(...)`): a land tile of its
+      own (`Validate()` checks), with the same tile in `AREAS`, room in `ROOM`, a landmark in `PIECES` and the way there in `TRAIL`
+      (`Tools/ArtGen/art/worldareas.py`; a core test checks the tile and the trail).
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).
 - [ ] ...and its living light: a `Scene` class and its `AREAS` line in `Tools/ArtGen/art/living_combat_scenes.py` (one clear

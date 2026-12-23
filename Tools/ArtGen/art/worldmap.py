@@ -12,7 +12,7 @@ import re
 
 from PIL import Image
 
-from . import worldland
+from . import worldareas, worldland
 from .core import ART, hexc
 
 T = 10  # px a tile of the rim (the map itself is 32: worldland.P)
@@ -195,6 +195,8 @@ def build_map(d):
     os.makedirs(d, exist_ok=True)
     world = worldland.World(grid())
     world.map().save(os.path.join(d, "world_map.png"), optimize=True)
+    with open(os.path.join(d, "world_trail.txt"), "w", newline="\n") as f:
+        f.write(worldareas.trail(world))
     sites = os.path.join(os.path.dirname(d), "Sites")
     os.makedirs(sites, exist_ok=True)
     for poi, img in world.sites().items():

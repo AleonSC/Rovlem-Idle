@@ -172,7 +172,7 @@ namespace Lemrov.Unity.UI
             string poiLock = Cartography.PoiLock(game.Content, st, poi);
             int done = poi != null ? Cartography.PoiProgress(st, poi) : Mappable(t) ? Cartography.Surveys(st, t) : 0;
             if (!new Stamp().Add(t).Add((long)s).Add(done).Add(target).Add(active).Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(st.PoisExplored.Count)
-                .Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Add(game.StatVersion).Changed(ref infoStamp)) return;
+                .Add(st.Areas.Count).Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Add(game.StatVersion).Changed(ref infoStamp)) return;
             var n = Mappable(t) ? NodeAt(t) : null;
             bool sea = WorldMap.IsSea(t);
             string tileLock = n != null && s != TileState.Charted ? Cartography.TileLock(game.Content, st, t) : null;
@@ -192,6 +192,8 @@ namespace Lemrov.Unity.UI
             // Under the name: the land (a point of interest's terrain, else the terrain's group: Home Lands ...).
             string land = n == null ? "" : poi != null ? n.Name : sea ? "Sailing · " + (WorldMap.DeepSea(t) ? "deep sea" : "near waters")
                 : !WorldMap.InHome(t) ? "Beyond Homeland" : n.Group ?? "";
+            string area = AreaName(t); // combat's area here, once open: "Beyond Homeland · Deep Quarry"
+            if (area != null) land = land.Length > 0 ? land + " · " + area : area;
             Ui.SetText(infoLand, land.ToUpperInvariant());
             Ui.Show(infoLand, land.Length > 0);
             Ui.SetText(infoText, poi != null ? poi.Description : n != null ? n.Description ?? ""
