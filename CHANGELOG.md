@@ -4,6 +4,16 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Shop: rebuilt as a real store. Goods stand on the shelves of a wooden cabinet with a price tag each, and what you pick has a card at the right (under the cabinet on phones held upright) with its Buy button. All four tabs work the same way
+- Shop with living light on: the store is redrawn, with a window on the street, a lantern and a shopkeeper, his cat asleep on the counter. What you pick lies on the counter in front of him
+- Shop tags: a gold edge means you can buy that upgrade or gear now, grey with a lock says what level it needs, a green tick means it's yours
+- Shop, Supplies: everything is on two shelves, nothing folded away, and buttons over them narrow it to one skill. Each card says what it's for ("Lives in a small pen and eats potatoes. Gives 20 feathers and 4 eggs at each harvest.")
+- Shop, Skills: a card shows your speed (or crew, or chance) now and what it would be with the upgrade, and the cabinet's base sums up the skill. Phones have the same shelves now instead of folding lists
+- Shop, Cosmetics: one kind at a time, with frames and backgrounds hung as paintings and a big preview on the card
+- Shop on phones held upright: a magnifier in the header opens the search box
+- Fixed "Potatos": it's "Potatoes" now
+- The Trading Post is a real market stall now. Pick a skill from the hanging signs and its stall opens under an awning in the skill's colour: goods for sale in crates that empty as the stock runs down, your own items on the shelf below with a tag saying what the stall pays for all of them. The picked one shows on a card at the right, with amounts drawn as growing piles (on phones: under the stall). The blurry boxes are gone from this page
+- Trading Post: a new Sell all button sells a stall everything it buys. Locked items, your combat food and tea are kept, and it asks once first
 - The "New to you" tip boxes are pinned parchment notes now, like quests, each with an ink drawing of what just happened and the key words in red. The line under GOT IT is gone; tips still turn off in Settings → Help
 - Combat: the route from town and the area's name sit on solid dark bars, so they read on any background and in any colours. Locked areas say "14 / 20 kills", with a small bar once you've started, and an area's description is right under its name
 - Combat: the Areas and Dungeons tabs are centred, with your Slayer task at the right. "+ Queue" is beside Fight on the monster cards, and the Rotation, Style, Food and Gear labels are a little bigger and brighter

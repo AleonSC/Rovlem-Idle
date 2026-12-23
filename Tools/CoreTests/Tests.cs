@@ -140,6 +140,7 @@ static partial class Tests
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
         Run("Shop: five tools stack to +50%, five workers", ShopToolsAndWorkersMax);
+        Run("Shop: what each card says, and what buying it gives", ShopCards);
         Run("Shop: workers add items, not XP", WorkersGiveNoXp);
         Run("Shop: thrift and surplus for processing skills", ShopProcessingUpgrades);
         Run("Shop: endless late-game upgrades (treatise, crew drills, abundance)", EndlessUpgrades);
@@ -372,6 +373,7 @@ static partial class Tests
         Run("Trading Post: buying this restock's stock; restocks 4 hours on; saved", TradingPostBuy);
         Run("Trading Post: every 4 hours each stall offers a new third of its goods", TradingPostRotation);
         Run("Trading Post: stalls pay +25% at Practitioner, +50% at Master", TradingPostSell);
+        Run("Trading Post: Sell all sells a stall's goods, but not locked items or your combat food", TradingPostSellAll);
         Run("Trading Post: exploring its point of interest on the map opens it", TradingPostFoundOnTheMap);
         Run("Trading Post: the dev tool opens it", TradingPostDev);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
