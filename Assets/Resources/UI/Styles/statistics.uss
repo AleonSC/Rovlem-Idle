@@ -1,8 +1,8 @@
 /* Statistics (StatisticsPanel.cs, StatsGraphs.cs): the record book, the wiki's book (book.uss) in green leather. Heights
    marked "counted" are also in StatisticsPanel.Pages.cs, which uses them to know what fits on a page.
    Classes on .stats-book: stats-slim, stats-thin (narrower pages), stats-low (short ones, a phone or large text). */
-.stats-book > .book-leaf-left { background-image: resource("Art/Ui/ledger_left"); }
-.stats-book > .book-leaf-right { background-image: resource("Art/Ui/ledger_right"); }
+.stats-book > .book-left { background-image: resource("Art/Ui/album_left"); }
+.stats-book > .book-right { background-image: resource("Art/Ui/album_right"); }
 .stats-title { width: 290px; margin-left: -93px; }
 .stats-tab-overview { background-color: var(--book-tab-all); }
 .stats-tab-graphs { background-color: var(--book-tab-upgrade); }
@@ -204,7 +204,7 @@
 .stats-low .stats-gain { height: 24px; }
 
 /* Upright phones: one page at a time, with Back and Next under it. */
-.portrait .stats-book > .book-leaf { background-image: resource("Art/Ui/ledger_page"); }
+.portrait .stats-book > .book-leaf { background-image: resource("Art/Ui/album_page"); }
 .portrait .stats-title { width: 210px; margin-left: -105px; }
 .portrait .stats-foot.turns { height: 36px; } /* counted */
 .portrait .stats-foot.turns > .stats-turn-tall { display: flex; }

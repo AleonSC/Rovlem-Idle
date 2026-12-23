@@ -17,10 +17,30 @@ Entry format:
 - Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik
   window rework".
 - Rejected: B, parchment sheets pinned up like the quests (`mockups/statistics-book`).
-- Details (Claude's choice): green leather, so it isn't mixed up with the wiki's brown book. XP, coins and total level show at the same
+- Details (Claude's choice): green leather like the completion log's album (the wiki's book is brown). XP, coins and total level show at the same
   time. Each skill has a second, darker colour for paper. Hitpoints is left out of the shares of your time: it trains
   along with your combat style, so fighting would count twice. "Paid out" is everything ever paid; what isn't counted by name is one
   line, "Shop and fees".
+## 2026-12-23: Food in Cooking's scene is in proportion to the cook
+- Decision: food being cooked is drawn small (about two thirds of the old size, shrimp half) and never leaves the bar.
+- Why: "make it so the cooking food isnt so big in the animation bar. the shrimp is massive and cuts off".
+
+## 2026-12-23: The completion log is a collector's album (mockups/completion-rework)
+- Decision: build look A: the wiki's open book in green leather, finds mounted on the left page, the picked one on the right.
+- Why: the owner wanted it to match "recent things like the quest window ui rework and wik window rework". Why A over the others:
+  not given ("Build A, the album").
+- Rejected: B (a pinned notice per chapter, like the quest log) and C (a curio cabinet with a drawer per chapter).
+- Details (Claude's choice): ten chapters instead of Items / Pets / Monsters, pages that turn, a "Missing only" button, and a contents
+  page behind the red ribbon. As before, items and pets not found yet stay "???" but say where to get them.
+
+## 2026-12-23: Combat areas on the Cartography map are looks only (mockups/combat-areas-map)
+- Decision: the Cartography map shows the base combat areas in the order you reach them, as scenery. It doesn't open areas or start fights.
+- Why: the owner: "i wanted the cartography map to only visually match the combat area progression for base combat". The two didn't line up before (Hollow Marsh was next to town on the map, five areas weren't on it).
+- Rejected: pins on the map with each area's monsters and a Fight button (Claude's suggestion).
+- Decision: built with the trail (option A, "Build with trail"): a dotted line to each area once it's open. Why: not given.
+- Rejected: the places without a trail (option B).
+- Details (Claude's choice): the landmarks are always on the map, under the fog; an area's name and its trail show once it's open in
+  Combat. Names hide when zoomed far out, where they would pile up.
 
 ## 2026-12-23: Achievements as a hall of banners
 - Decision: build option B: a banner per skill on the keep's wall, monsters as trophies, the picked one's steps and Next up at the right.

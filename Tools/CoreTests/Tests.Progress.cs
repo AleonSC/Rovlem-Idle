@@ -446,6 +446,74 @@ static partial class Tests
         Check(Completion.Sources(content, "ore_copper").Count == 5, "copper: mining (rock and Copper Hills Seam) + armoured dummy + goblin + guard");
     }
 
+    static void CompletionChapters()
+    {
+        // Every entry is in one chapter, and the chapters add up to the whole log, found and total.
+        var g = NewGame();
+        var c = Completion.Of(content, g.State);
+        int items = 0, total = 0;
+        for (int i = 0; i < LogChapters.Count; i++)
+        {
+            var ch = (LogChapter)i;
+            Check(c.Chapter(ch).Total > 0 && c.Chapter(ch).Found == 0, ch + " has entries, none found on a fresh profile");
+            total += c.Chapter(ch).Total;
+            items += LogChapters.Items(content, ch).Count;
+        }
+        Check(total == c.Overall.Total && items == content.ItemList.Count, "chapters cover the log once: " + total + " / " + c.Overall.Total);
+        foreach (var p in new[] { "ore_gold=Materials", "sapphire=Materials", "apple=Food", "nettle_draught=Food", "arrow_bronze=Weapons",
+            "unstrung_bow_oak=Weapons", "outfit_woodcutting=Skilling", "lockpick_iron=Skilling", "crowbar=Skilling", "glyph_air=Magic",
+            "relic_sun_disc=Magic", "wish_orb_1=Magic", "totem_oak=Magic", "altar=Home", "wooden_stool=Home", "coins=Curios", "ribbon_goblin=Curios", "hen=Curios" })
+        {
+            var kv = p.Split('=');
+            Check(LogChapters.Of(content, content.Item(kv[0])).ToString() == kv[1], kv[0] + " is in " + kv[1] + ": " + LogChapters.Of(content, content.Item(kv[0])));
+        }
+        foreach (var it in LogChapters.Items(content, LogChapter.Weapons))
+            Check(it.Equip == null || it.Equip.Slot == EquipSlot.Weapon || it.Equip.Slot == EquipSlot.Shield, it.Id + " is a weapon");
+
+        g.GainItem("sapphire", 2);
+        g.State.Stats.Add(Stat.Kills("goblin"), 3);
+        g.DevSetPet(content.PetList[0].Id, true);
+        c = Completion.Of(content, g.State);
+        Check(c.Chapter(LogChapter.Materials).Found == 1 && c.Chapter(LogChapter.Monsters).Found == 1 && c.Chapter(LogChapter.Pets).Found == 1
+            && c.Chapter(LogChapter.Food).Found == 0, "a find counts in its own chapter");
+        Check(c.Chapter(LogChapter.Materials).Found + 2 == c.Overall.Found, "and in the total");
+    }
+
+    /// <summary>The completion log's page: where each entry comes from, and the numbers under its name.</summary>
+    static void CompletionLogPages()
+    {
+        var g = NewGame();
+        var w = new Wiki(content);
+        foreach (var it in content.ItemList) Check(w.LogWays(WikiKind.Item, it.Id, g).Count > 0, it.Id + " says where to get it");
+        foreach (var m in content.MonsterList) Check(w.LogWays(WikiKind.Monster, m.Id, g).Count > 0, m.Id + " says where to find it");
+        foreach (var p in content.PetList) Check(w.LogWays(WikiKind.Pet, p.Id, g).Count > 0, p.Id + " says how to find it");
+
+        var ways = w.LogWays(WikiKind.Item, "sapphire", g);
+        var links = new HashSet<WikiEntry>();
+        foreach (var x in ways) Check(x.Link == null || links.Add(x.Link), "each place once: " + x.Name);
+        var rock = ways.Find(x => x.Name == "Sapphire Rock");
+        Check(rock != null && rock.Note == "Mining Lv " + content.Node("mining", "rock_sapphire").LevelRequired && rock.Link.Kind == WikiKind.Node, "a rock: its name, skill and level");
+        for (int i = 1; i < ways.Count; i++) Check(ways[i - 1].Level <= ways[i].Level, "easiest first: " + ways[i - 1].Name + ", " + ways[i].Name);
+        var shop = w.LogWays(WikiKind.Item, "training_sword", g);
+        Check(shop.Count == 1 && shop[0].Link != null && shop[0].Link.Id == "melee", "shop supplies link their skill");
+        var fresh = new Game(content, GameState.CreateNew("p2", "Fresh", T0)); // NewGame opens every area
+        var goblin = w.LogWays(WikiKind.Monster, "goblin", fresh);
+        Check(goblin.Count == 2 && goblin[0].Note == "1 league from town" && goblin[1].Name.StartsWith("Defeat 20"), "a monster: its area, and what opens it");
+        Check(w.LogWays(WikiKind.Monster, "goblin", g).Count == 1, "an open area needs nothing");
+
+        g.GainItem("sapphire", 5);
+        g.SellItem("sapphire", 2);
+        var facts = w.LogFacts(WikiKind.Item, "sapphire", g);
+        Check(facts.Count == 3 && facts[0].Value == "5" && facts[1].Value == "3" && facts[2].Value == content.Item("sapphire").SellValue + "g", "found 5, 3 in the bank, sells for");
+        Check(w.LogFacts(WikiKind.Item, "coins", g).Count == 2, "coins have no price");
+        g.State.Stats.Add(Stat.Kills("goblin"), 7);
+        Check(w.LogFacts(WikiKind.Monster, "goblin", g)[0].Value == "7", "a monster's kills");
+        var pet = content.PetForSkill("mining").Id;
+        Check(w.LogFacts(WikiKind.Pet, pet, g).Count == 1, "a pet not found: only its bonus");
+        g.DevSetPet(pet, true);
+        Check(w.LogFacts(WikiKind.Pet, pet, g).Count == 3, "a pet found: when, and after how long");
+    }
+
     static void PetTrainingBuys()
     {
         var g = NewGame();

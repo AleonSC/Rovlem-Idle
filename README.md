@@ -472,7 +472,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
   fog is a soft texture (8 px a tile, bilinear, cloud noise). Art: `Tools/ArtGen/art/worldland.py` paints the map from the grid at 32 px a tile (`Ui/world_map`, mipmapped) and each
   point of interest's own sprite (`Art/Sites/<id>`, shown once found; `Ui/map_poi` is the sign on an open one);
-  `worldmap.py` the rest (`map_marker`, the rim and the sky).
+  `worldmap.py` the rest (`map_marker`, the rim and the sky). Combat's areas (`AreaDef.MapTile`, looks only) are painted into
+  `world_map` by `worldareas.py`, which also writes the trail's dots (`Ui/world_trail.txt`); `MapScene.Areas.cs` draws each
+  open area's leg of it and its name.
   **Links to other skills** (`ContentDb.CartographyLinks`):
   - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
     tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
@@ -789,8 +791,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
-  has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
-  saved.
+  has been found. Shown as one overall % plus a count per chapter (`LogChapters`: ten, sorted by what an item is; the odd ones
+  are named in `LogChapters.Placed`). It is calculated from the stats, so nothing extra is saved. Where to get an entry, easiest
+  first, and its numbers: `Wiki.LogWays`, `Wiki.LogFacts`.
 - **Stats graphs** (`Core/Stats/History.cs`, the Graphs chapter of Statistics → `StatsGraphs`): a sample every 10 min of game time
   (offline included), the last 7 days kept (saved as only the skills whose XP moved since the sample before, ~55 KB with a
   full week; `SaveSerializer.AddIfChanged`), plus the offline stretches (`History.Offline`, shaded on
@@ -893,12 +896,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - `Banner.Parchment`: a pinned sheet of paper for what is written down (the quests; `slip` = a list row, `slip worn` = darker,
     locked), `.parchment` in `banner.uss`, art in `Tools/ArtGen/art/parchment.py`. Text, wells, rules, sections, tags and buttons
     inside turn to ink by themselves, in fixed colours (`--book-*`, `--note-*`): give new text there an ink colour, never `--text` or `--gold`.
-  - The wiki and Statistics are open books (`Kit/Book.cs`, `Styles/book.uss`, art in `Tools/ArtGen/art/book.py`: brown leather
-    for the wiki, green for Statistics): dark ink from the `--book-*` colours, bookmark tabs, small inked buttons
-    (`Book.InkBtn`), red caps headings (`Book.Heading`), fact tables (`Book.Fact`), a pick-one control (`Book.Seg`), and a plank
-    over the cover instead of `Banner.Head`. They turn pages (Back, Next, mouse wheel); the wiki's entry scrolls. Upright
-    phones show one page. Another book: these parts, a cover from `book.py` and a style file of its own for what is on it.
-  - `Banner.Head`: every panel's head except the books (the wiki, Statistics), and skill pages and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
+  - The wiki, the completion log and Statistics are open books (`Kit/Book.cs`, `Styles/book.uss`, art in `Tools/ArtGen/art/book.py`):
+    dark ink from the `--book-*` colours, bookmark tabs (`Book.Tab`), their own small inked buttons (`Book.InkBtn`), ruled headings
+    (`Book.Heading`), fact tables (`Book.Fact`), a pick-one control (`Book.Seg`), and a plank over the cover instead of `Banner.Head`.
+    Pages turn (Back, Next, mouse wheel): in the wiki and the log the left one (`PageTurner`) while the right one scrolls, in
+    Statistics the whole spread. Phones held upright show one page at a time. The wiki (`WikiPanel`, `wiki.uss`) is brown leather, the
+    log (`CompletionPanel`, `album.uss`) and Statistics (`StatisticsPanel`, `statistics.uss`) green.
+  - `Banner.Head`: every panel's head except the open books, and skill pages and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
     coins), a gold ◆ rule to the TITLE on a wooden plank in the middle, the rule again and a right slot (a
     `Banner.Tag`, buttons); a square bar and the subtitle centred under it.
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
@@ -961,13 +965,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`); ranks are a popup from the header's Ranks icon. The
   top bar's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
-  over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
+  over the bottom of the grid, and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
   cards open on a long press and stay after the finger lifts (that release is dropped, so reading a hint never acts); the next
   tap anywhere only closes the card, and holding the card opens its wiki page (`HoverCard`). Phones play in landscape; Settings → General → "Portrait mode"
   lets them also turn upright with the phone (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
 - Collection screens (`PetsPanel`, `CompletionPanel`): Pets (found pets with details, missing ones as silhouettes showing training
-  time so far), Completion log (tile grids, detail card with where to find each entry).
+  time so far), Completion log (an album: a tab per chapter, finds mounted and missing ones a faint shape, the picked entry with its numbers and
+  where to get it on the right page, the contents behind the ribbon).
 - Statistics (`StatisticsPanel`, `Styles/statistics.uss`): a record book, seven chapters on bookmark tabs. Overview (you, completion,
   time, records, where your time went), Graphs (`StatsGraphs`), Skills (most trained first), Combat (with the monster you
   fought most), Monsters (a shadow until the first kill), Work (coins in and out, hired help, bonus XP, what each trade
@@ -1157,7 +1162,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     progress, then impact and recovery (`WorkScene.Pose`). Per recipe, coloured by its wood, head and feathers: `<recipe>_work` (the piece and what the hands hold,
     frame for frame), `_creel` (the rack or barrel, 0-5) and `_find0` to `_find4` (the piece going to its place). The title screen shows the same; `_idle`, `_hit` and `player_fletch` are the fallback.
     Cooking: the same bench work (`WorkScene.IsCook`) in one kitchen (`art/cook_strip.py`, "farmstrip_kitchen", lit by `craft_strip.back` as another `Indoors` room).
-    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
+    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites,
+    drawn afresh small (`anim.item_drawn`; `FOOD` px on a station, `SERVED` on the table, less for what's in `SMALL`), and a tossed one stays under `VIEW`, where the strip cuts yours off.
     `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto
     the serving table (`_creel`, 0-5); a burnt one plays `cook_burnt` instead and isn't served. `_idle`, `_hit` and `player_cook` are the fallback.
     Construction: Smithing's way (`WorkScene.IsBuild`, in `IsCraft`), every recipe in one open-air yard (`art/build_strip.py` on `thief_strip.py`'s kit, a land per stage of the

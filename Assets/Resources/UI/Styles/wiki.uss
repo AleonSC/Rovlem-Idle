@@ -1,6 +1,5 @@
-/* The wiki (WikiPanel.cs): what is on its pages. The book itself, with its headings, tabs, pictures, facts and buttons, is
-   book.uss. */
-/* A cloth per kind of entry. */
+/* The wiki (WikiPanel.cs): the open book of book.uss, with a search and a list on the left page and an entry on the right. */
+/* A cloth per kind. */
 .wiki-tab-all { background-color: var(--book-tab-all); }
 .wiki-tab-item { background-color: var(--book-tab-item); }
 .wiki-tab-skill { background-color: var(--book-tab-skill); }
@@ -11,7 +10,7 @@
 .wiki-tab-quest { background-color: var(--book-tab-quest); }
 .wiki-tab-topic { background-color: var(--book-tab-topic); }
 
-/* The left page: the search and the list. */
+/* The left page: search, then the list's rows. */
 .wiki-find {
     flex-direction: row; align-items: center; height: 38px; padding: 0 4px 0 10px; flex-shrink: 0;
     background-color: var(--book-light); border-width: 1px; border-color: var(--book-ink-soft);
@@ -40,27 +39,13 @@
 .wiki-clear { height: 28px; border-width: 0; }
 
 /* The right page: the entry. */
-.wiki-entry-nav { display: none; flex-direction: row; margin-bottom: 10px; flex-shrink: 0; }
-.has-history > .book-leaf-right > .wiki-entry-nav { display: flex; }
-.wiki-to-list { display: none; margin-right: 8px; }
 .wiki-page { padding-bottom: 12px; }
 .wiki-chip-link { border-color: var(--book-red); }
 .wiki-chip-link > .book-chip-text { color: var(--book-red); }
 .wiki-chip-link:hover { background-color: var(--book-light); }
-.wiki-flavour { margin: 10px 20px 0 20px; font-size: 14px; -unity-font-style: italic; color: var(--book-ink); -unity-text-align: middle-center; white-space: normal; }
 .wiki-summary { margin: 10px 0 0 0; font-size: 13px; color: var(--book-ink-soft); white-space: normal; }
-/* Linked rows (what it gives, where it comes from). */
-.wiki-line { flex-direction: row; align-items: center; min-height: 42px; padding: 3px 9px; margin-bottom: 4px; border-width: 1px; border-color: var(--book-line); background-color: var(--book-light); }
-.wiki-line:hover { border-color: var(--book-red); }
-.wiki-label { width: 45%; margin-left: 9px; font-size: 14px; -unity-font-style: bold; color: var(--book-red); white-space: normal; }
-.wiki-value { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 13px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-right; white-space: normal; }
-.wiki-line > .book-chevron { margin-left: 9px; }
 
-/* Upright phones: the list or the entry ("reading"), never both. */
-.portrait .reading > .book-leaf-right { display: flex; }
-.portrait .reading > .book-leaf-left { display: none; }
+/* Upright phones. */
 .portrait .wiki-result { height: 46px; }
 .portrait .wiki-result-mark { top: 18px; }
 .portrait .wiki-clear { height: 34px; }
-.portrait .wiki-entry-nav { display: flex; }
-.portrait .wiki-to-list { display: flex; }

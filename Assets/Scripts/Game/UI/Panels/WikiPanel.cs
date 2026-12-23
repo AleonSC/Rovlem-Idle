@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// In-game wiki as an open book: the search and a list you page through on the left page, the picked entry with every
     /// fact from <see cref="Wiki"/> on the right one, a bookmark tab per kind down the side. Results update as you type.
-    /// Upright phones show one page at a time (class "reading": the entry's). The book is Kit/Book.cs; its pages' look is in wiki.uss.
+    /// Upright phones show one page at a time (class "reading": the entry's). Look in wiki.uss, the book itself in <see cref="Book"/>.
     /// </summary>
     public sealed class WikiPanel : Panel
     {
@@ -18,9 +18,9 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Wiki wiki;
         readonly TextField search;
-        readonly Label placeholder, resultCount, resultTitle, pageCount;
+        readonly Label placeholder, resultCount, resultTitle;
         readonly VisualElement results, page, book;
-        readonly VisualElement turnBack, turnNext;
+        readonly PageTurner pages;
         readonly Carousel pageScroll;
         readonly VisualElement back, clear;
         readonly List<WikiEntry> history = new List<WikiEntry>();
@@ -30,12 +30,9 @@ namespace Lemrov.Unity.UI
         string lastQuery;
         WikiEntry current;
         List<WikiEntry> found = new List<WikiEntry>();
-        /// <summary>The first row on the open list page, and how many fit on one (measured once laid out).</summary>
-        int first, perPage = 14;
         /// <summary>Opened from elsewhere: turn the list to the entry's page once the results are in.</summary>
         bool turnToCurrent;
         bool portrait;
-        float lastWheel;
         Throttle pageCheck, pageForce;
         long pageStamp, inputsStamp;
         /// <summary>The value label of every line on the page, in order, so live numbers update in place.</summary>
@@ -46,8 +43,8 @@ namespace Lemrov.Unity.UI
             this.game = game;
             wiki = new Wiki(game.Content);
 
-            book = Ui.Div("book-spread");
-            var left = Ui.Div("book-leaf", "book-leaf-left");
+            book = Ui.Div("book");
+            var left = Ui.Div("book-leaf", "book-left");
             var box = Ui.Div("wiki-find");
             box.Add(Art.Sprite(Art.Skill("wiki"), 0, "Search", "wiki-find-icon"));
             search = new TextField { value = "" };
@@ -60,31 +57,16 @@ namespace Lemrov.Unity.UI
             box.Add(clear);
             left.Add(box);
 
-            left.Add(Book.Heading("", out resultTitle, out resultCount));
+            left.Add(Book.Heading("", "", out resultTitle, out resultCount));
             results = Ui.Div("wiki-results");
             results.RegisterCallback<GeometryChangedEvent>(e => FitRows());
             left.Add(results);
-            var turn = Ui.Div("book-turn");
-            turnBack = Book.InkBtn("chevron_left", "Back", null, () => Turn(-1));
-            pageCount = Ui.Text("", "book-page-count");
-            turnNext = Book.InkBtn(null, "Next", "chevron_right", () => Turn(1));
-            turn.Add(turnBack);
-            turn.Add(pageCount);
-            turn.Add(turnNext);
-            left.Add(turn);
-            // The wheel turns the list's pages (one per notch; a trackpad's stream of events counts as one).
-            left.RegisterCallback<WheelEvent>(e =>
-            {
-                float now = Time.unscaledTime;
-                if (e.delta.y == 0 || now - lastWheel < 0.15f) return;
-                lastWheel = now;
-                Turn(e.delta.y > 0 ? 1 : -1);
-            });
+            pages = new PageTurner(left, BuildRows);
             book.Add(left);
 
-            var right = Ui.Div("book-leaf", "book-leaf-right");
-            var nav = Ui.Div("wiki-entry-nav");
-            nav.Add(Book.InkBtn("chevron_left", "Back to the list", null, ClosePage, "wiki-to-list"));
+            var right = Ui.Div("book-leaf", "book-right");
+            var nav = Ui.Div("book-nav");
+            nav.Add(Book.InkBtn("chevron_left", "Back to the list", null, ClosePage, "book-to-list"));
             back = Book.InkBtn("chevron_left", "Previous entry", null, GoBack);
             nav.Add(back);
             right.Add(nav);
@@ -220,7 +202,7 @@ namespace Lemrov.Unity.UI
             Ui.SetText(resultCount, !typed ? Format.Whole(found.Count) : found.Count == 0 ? "No matches" : Format.Whole(found.Count) + " found");
             int at = turnToCurrent ? found.IndexOf(current) : -1;
             turnToCurrent = false;
-            first = at < 0 ? 0 : at;
+            pages.First = at < 0 ? 0 : at;
             BuildRows();
             // Typing a name shows its page straight away (not on an upright phone: it would cover the list).
             if (found.Count > 0 && typed && !portrait && (current == null || !found.Contains(current))) Show(found[0], false);
@@ -233,27 +215,17 @@ namespace Lemrov.Unity.UI
             float h = results.contentRect.height;
             if (float.IsNaN(h) || h < 1) return; // not laid out, or the other page is showing (portrait)
             int fit = Mathf.Max(1, Mathf.FloorToInt((h + 0.5f) / (portrait ? PortraitRowHeight : RowHeight)));
-            if (fit == perPage) return;
-            perPage = fit;
-            if (lastQuery != null) BuildRows();
-        }
-
-        void Turn(int pages)
-        {
-            int to = first + pages * perPage;
-            if (to < 0 || to >= found.Count) return;
-            first = to;
-            BuildRows();
+            if (pages.Fit(fit) && lastQuery != null) BuildRows();
         }
 
         /// <summary>The open list page: a row per entry (icon, name, dots, what it is), then Back, "Page 1 of 9", Next.</summary>
         void BuildRows()
         {
-            first = first / perPage * perPage;
+            pages.Count(found.Count);
             results.Clear();
             if (found.Count == 0)
                 results.Add(Ui.Text("Nothing called \"" + (lastQuery ?? "").Trim() + "\"" + (filter.HasValue ? " in " + KindName(filter.Value) : "") + ". Try part of a name, a skill or a monster.", "book-none"));
-            for (int i = first; i < found.Count && i < first + perPage; i++)
+            for (int i = pages.First; i < pages.End; i++)
             {
                 var entry = found[i];
                 var row = Ui.Div("wiki-result");
@@ -267,10 +239,6 @@ namespace Lemrov.Unity.UI
                 Ui.OnClick(row, ev => Show(entry, true));
                 results.Add(row);
             }
-            int pages = Mathf.Max(1, (found.Count + perPage - 1) / perPage);
-            Ui.SetText(pageCount, "Page " + (first / perPage + 1) + " of " + pages);
-            turnBack.SetEnabled(first > 0);
-            turnNext.SetEnabled(first + perPage < found.Count);
         }
 
         void Show(WikiEntry e, bool remember)
@@ -343,11 +311,12 @@ namespace Lemrov.Unity.UI
                 page.Add(chips);
             }
             else page.Add(Ui.Text(current.Subtitle, "book-kind"));
-            if (!string.IsNullOrEmpty(p.Flavour)) page.Add(Ui.Text(p.Flavour, "wiki-flavour"));
+            if (!string.IsNullOrEmpty(p.Flavour)) page.Add(Ui.Text(p.Flavour, "book-flavour"));
             if (!string.IsNullOrEmpty(p.Rules)) page.Add(Ui.Text(p.Rules, "wiki-summary"));
             foreach (var s in p.Sections)
             {
-                page.Add(Book.Heading(s.Title ?? ""));
+                Label _;
+                page.Add(Book.Heading(s.Title ?? "", out _));
                 VisualElement tiles = null;
                 foreach (var l in s.Lines)
                 {
@@ -360,15 +329,15 @@ namespace Lemrov.Unity.UI
                         continue;
                     }
                     tiles = null;
-                    var row = Ui.Div("wiki-line", "wiki-link");
+                    var row = Ui.Div("book-line", "wiki-link");
                     row.Add(Icon(l.Link, Art.Px1));
                     Ui.OnClick(row, ev => Show(line.Link, true));
-                    row.Add(Ui.Text(l.Label, "wiki-label"));
-                    var v = Ui.Text("", "wiki-value");
+                    row.Add(Ui.Text(l.Label, "book-line-name"));
+                    var v = Ui.Text("", "book-line-note");
                     SetValue(v, l);
                     pageValues.Add(v);
                     row.Add(v);
-                    row.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "book-chevron"));
+                    row.Add(Book.Chevron());
                     page.Add(row);
                 }
             }
@@ -425,7 +394,7 @@ namespace Lemrov.Unity.UI
             {
                 var link = ch.Link;
                 chip.AddToClassList("wiki-chip-link");
-                chip.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "book-chevron"));
+                chip.Add(Book.Chevron());
                 Ui.OnClick(chip, ev => Show(link, true));
             }
             return chip;

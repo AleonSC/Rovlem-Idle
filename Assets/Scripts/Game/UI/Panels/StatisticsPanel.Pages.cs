@@ -97,7 +97,7 @@ namespace Lemrov.Unity.UI
             p.Add(chips);
 
             Label title, done;
-            p.Add(Book.Heading("Completion", out title, out done));
+            p.Add(Book.Heading("Completion", "", out title, out done));
             var bar = new Bar("stats-completion").Ease();
             for (int i = 1; i < 4; i++) bar.Add(Ui.Div("stats-quarter", "q" + i));
             p.Add(bar);
@@ -130,7 +130,7 @@ namespace Lemrov.Unity.UI
             var trained = RecordBook.SkillsByTime(c, st).FindAll(sk => RecordBook.OwnSeconds(st, sk.Id) > 0);
             Func<double> total = () => { double t = 0; foreach (var sk in c.SkillList) t += RecordBook.OwnSeconds(st, sk.Id); return t; };
             Label title, note;
-            p.Add(Book.Heading("Where your time went", out title, out note));
+            p.Add(Book.Heading("Where your time went", "", out title, out note));
             Live(note, () => Math.Floor(total()), v => v > 0 ? Format.Duration(v) + " trained" : "");
             if (trained.Count == 0)
             {

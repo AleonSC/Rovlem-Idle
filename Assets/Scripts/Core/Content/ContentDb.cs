@@ -7,11 +7,12 @@ namespace Lemrov
     /// <summary>Starter content: enough of each skill kind to exercise every system. Placeholder numbers.</summary>
     public static partial class ContentDb
     {
-        /// <summary>Adds an area after the last one; it opens on <paramref name="unlockKills"/> kills in the area before.</summary>
-        static AreaDef Area(GameContent c, string id, string name, int leagues, int unlockKills, string flavour, params string[] monsters)
+        /// <summary>Adds an area after the last one; it opens on <paramref name="unlockKills"/> kills in the area before.
+        /// (<paramref name="col"/>, <paramref name="row"/>) is its place on the world map.</summary>
+        static AreaDef Area(GameContent c, string id, string name, int leagues, int col, int row, int unlockKills, string flavour, params string[] monsters)
         {
             var prev = c.AreaList.Count > 0 ? c.AreaList[c.AreaList.Count - 1] : null;
-            var a = new AreaDef { Id = id, Name = name, Leagues = leagues, UnlockArea = prev, UnlockKills = prev != null ? unlockKills : 0, Flavour = flavour };
+            var a = new AreaDef { Id = id, Name = name, Leagues = leagues, MapTile = WorldMap.Tile(col, row), UnlockArea = prev, UnlockKills = prev != null ? unlockKills : 0, Flavour = flavour };
             a.MonsterIds.AddRange(monsters);
             return c.AddArea(a);
         }

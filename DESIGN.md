@@ -171,6 +171,10 @@ the rest) stay landscape-only.
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
   camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
   with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.
+  **Combat's areas** are on the map too, for looks only: a landmark each, further out as they get harder (the Training Yard
+  beside town, the Deep Quarry and Hollow Marsh in the far west, Frostreach, Drake's Spire and the Astral Rift on the northern
+  continent). Once an area is open in Combat, its name stands by it and a dotted trail leads there from the one before (gold on
+  land, white over water). The map never opens an area or starts a fight.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
   it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting
@@ -215,8 +219,8 @@ the rest) stay landscape-only.
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
   The scene above the recipes is one living inn kitchen for them all, following the time of day; only the station changes:
-  a pan on the range, a cauldron, a brick oven, a tea table or a butcher's block. The food cooks as the action runs, then
-  hops onto a serving table that five dishes fill; a burnt one goes up in black smoke. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
+  a pan on the range, a cauldron, a brick oven, a tea table or a butcher's block. The food, in
+  proportion to the cook (a dish is about a head and a half wide), cooks as the action runs, then hops onto a serving table that five dishes fill; a burnt one goes up in black smoke. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
   shelves of preserves, wine, cheese and bread either side of bare wallpaper, with only the window between them, kept
   as dark and calm as the forest and the mine so the cards read over it. One small round window high up follows the
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
@@ -440,7 +444,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
   material and/or coins).
 - **Logs**: Statistics (everything is counted), a record book in green leather with a bookmark per chapter: Overview, Graphs (the last
-  7 days: XP by skill, coins, total level), Skills, Combat, Monsters, Work and Items. Completion (items, monsters, pets).
+  7 days: XP by skill, coins, total level), Skills, Combat, Monsters, Work and Items. Completion (every item, monster and pet, in an
+  album of ten chapters: found ones are mounted, missing ones a faint shape with where to get them).
 
 ## Helpers
 - **Action queue** (a button under the profile: time left, step 3/5, filling as the run goes): line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for

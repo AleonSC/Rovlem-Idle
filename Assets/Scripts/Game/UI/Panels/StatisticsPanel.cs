@@ -66,9 +66,9 @@ namespace Lemrov.Unity.UI
         {
             this.game = game;
             graphs = new StatsGraphs(game);
-            book = Ui.Div("book-spread", "stats-book");
-            left = MakeLeaf("book-leaf-left", Book.InkBtn("chevron_left", "Back", null, () => Turn(-1), "stats-turn", "back"));
-            right = MakeLeaf("book-leaf-right", Book.InkBtn(null, "Next", "chevron_right", () => Turn(1), "stats-turn", "next"));
+            book = Ui.Div("book", "stats-book");
+            left = MakeLeaf("book-left", Book.InkBtn("chevron_left", "Back", null, () => Turn(-1), "stats-turn", "back"));
+            right = MakeLeaf("book-right", Book.InkBtn(null, "Next", "chevron_right", () => Turn(1), "stats-turn", "next"));
             leftNext = Book.InkBtn(null, "Next", "chevron_right", () => Turn(1), "stats-turn", "next", "stats-turn-tall");
             left.Foot.Add(leftNext);
             left.Root.RegisterCallback<GeometryChangedEvent>(e => Measure());

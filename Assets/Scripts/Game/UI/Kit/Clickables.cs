@@ -16,7 +16,7 @@ namespace Lemrov.Unity.UI
         /// cursor's hover sprite shows over these too.</summary>
         static readonly string[] CursorExtras =
         {
-            "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "top-icon",
+            "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "combat-monster", "action-box", "top-icon",
             "loot-head", "proficiency-tree-btn", "wiki-name", "wiki-result", "wiki-link", "work-scene", "carousel-chevron",
         };
 

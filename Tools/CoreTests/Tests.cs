@@ -117,6 +117,8 @@ static partial class Tests
         Run("Record book: most fought, coins paid out, skills by time", RecordBookNumbers);
         Run("Skill inks read on the book's page", SkillInks);
         Run("Completion log", CompletionLog);
+        Run("Completion log: chapters", CompletionChapters);
+        Run("Completion log: where to get an entry, and its numbers", CompletionLogPages);
         Run("Completion: the memoized log follows items, kills, pets and quest answers", CompletionMemoFollowsChanges);
         Run("Pets: drop, bonus, never twice", PetsDrop);
         Run("Pets: training with coins raises the bonus", PetTrainingBuys);

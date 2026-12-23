@@ -111,7 +111,7 @@ namespace Lemrov.Unity.UI
             key.Add(away);
             CoinsPage.Add(key);
             Label title;
-            var head = Book.Heading("Total level", out title, out levelNote);
+            var head = Book.Heading("Total level", "", out title, out levelNote);
             levelChange = Ui.Text("", "stats-change", "hidden");
             head.Insert(2, levelChange);
             CoinsPage.Add(head);
@@ -126,7 +126,7 @@ namespace Lemrov.Unity.UI
         VisualElement Head(string text, out Label note, int page)
         {
             Label title;
-            var h = Book.Heading(text, out title, out note);
+            var h = Book.Heading(text, "", out title, out note);
             h.AddToClassList("stats-ranged");
             if (page == 0) note.AddToClassList("stats-range-note"); // the control beside it says the same
             var hints = Array.ConvertAll(RangeLong, l => "Last " + l);
