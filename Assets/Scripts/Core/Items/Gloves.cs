@@ -128,13 +128,14 @@ namespace Lemrov
             return list;
         }
 
-        /// <summary>A node's outputs with every chance drop 1 + <paramref name="more"/> times as likely (Keen perk).</summary>
-        public static List<Drop> Likelier(IList<Drop> drops, double more)
+        /// <summary>A node's outputs with every chance drop under <paramref name="below"/> 1 + <paramref name="more"/> times as likely
+        /// (Keen perk: all of them; a Star Philter: the rare ones).</summary>
+        public static List<Drop> Likelier(IList<Drop> drops, double more, double below = 1)
         {
             var list = new List<Drop>(drops);
             for (int i = 0; i < list.Count; i++)
             {
-                if (list[i].Chance >= 1) continue;
+                if (list[i].Chance >= below) continue;
                 var d = list[i];
                 d.Chance = System.Math.Min(1, d.Chance * (1 + more));
                 list[i] = d;

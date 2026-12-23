@@ -5,6 +5,7 @@ import math
 from PIL import Image, ImageDraw
 
 from .core import hexc, shade
+from .philters import RECIPES
 from .pets import _eye
 
 VIOLET, VIOLET_LT = "#a98be8", "#d6c4ff"
@@ -172,7 +173,8 @@ SPELLS = {"cast_hydrate_plots": spell_hydrate, "cast_kindle_forge": spell_kindle
 # Alchemy (ContentDb.ArcanaSkill Transmute): recipe -> (what goes in, what comes out); the circle shows both.
 ALCHEMY = {"transmute_copper_tin": ("ore_copper", "ore_tin"), "transmute_sand_glass": ("sand", "molten_glass"),
            "transmute_logs_coal": ("log_normal", "coal"), "transmute_bones_compost": ("bones", "compost"),
-           "transmute_iron_silver": ("ore_iron", "ore_silver"), "transmute_silver_gold": ("ore_silver", "ore_gold")}
+           "transmute_iron_silver": ("ore_iron", "ore_silver"), "transmute_silver_gold": ("ore_silver", "ore_gold"),
+           **{recipe: (potion, recipe[len("distill_"):]) for recipe, (potion, _, _) in RECIPES.items()}}  # and the philters
 # What each well's circle glows (its spell's colour).
 SPELL_GLOW = {"cast_hydrate_plots": "#6ab0f0", "cast_kindle_forge": "#ff9a40", "cast_quicken_roots": "#8ee08a",
               "cast_fair_winds": "#b8e8f8", "cast_scrying": "#7ab8e0"}

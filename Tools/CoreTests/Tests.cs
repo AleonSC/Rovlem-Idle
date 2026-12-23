@@ -176,6 +176,13 @@ static partial class Tests
         Run("Arcana: speed wells help their skill and drain an action at a time", ArcanaWellsSpeed);
         Run("Arcana: Hydrate Plots waters the farm", ArcanaWellsWater);
         Run("Arcana: content (wells, alchemy, groups)", ArcanaContent);
+        Run("Philters: made from a potion, numbers, words", PhilterContent);
+        Run("Philters: Storm carries a kill's leftover damage on", StormPhilter);
+        Run("Philters: Void fells at 10% HP, by a blow or a bleed", VoidPhilter);
+        Run("Philters: Mist lets 1 in 8 attacks through you", MistPhilter);
+        Run("Philters: Mirror does every 12th action free", MirrorPhilter);
+        Run("Philters: Midas pays coins, Star finds rare things", MidasAndStarPhilters);
+        Run("Philters: offline is the same as live", PhiltersOffline);
         Run("Home: place, move, take down, rows, doors open rooms", HomePlacing);
         Run("Home: depth, wall heights, turning, free spots, old saves", HomeDepth);
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);

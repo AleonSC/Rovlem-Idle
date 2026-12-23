@@ -411,7 +411,7 @@ namespace Lemrov
             Career(c, c.Skill("herblore"), "apothecary_table", "Grind weeds and berries for the village apothecary.",
                 "Set up an apothecary table of your own and brew the strong potions.", "Run an apothecary: hire herbalists to keep the cauldrons bubbling.");
             Career(c, c.Skill(Wells.SkillId), ArcanaWorkplace, "Cast the simple spells for the village wise woman.",
-                "Study at an arcane lectern of your own: the stronger wells and transmutations.", "Run a circle of your own: hire adepts to keep the spells going.");
+                "Study at an arcane lectern of your own: the stronger wells, transmutations and philters.", "Run a circle of your own: hire adepts to keep the spells going.");
             Career(c, c.Skill(Home.SkillId), ConstructionWorkplace, "Knock together stools and shelves in a borrowed yard.",
                 "Work at a carpenter's bench of your own: the finer furniture, beds and staircases.",
                 "Run a building firm: hire builders to keep the saws going.", null, new[] { "Apprentice", "Carpenter", "Master Builder" });

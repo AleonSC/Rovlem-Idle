@@ -123,7 +123,7 @@ namespace Lemrov
             {
                 var slot = Potions.Slot(st, it.Potion.Kind);
                 bool open = slot != null && slot.ItemId == it.Id && slot.Doses > 0;
-                o.Add("Potion", Potions.Describe(it.Potion) + (open ? "  ·  on your belt, " + Format.Whole(slot.Doses) + " left" : ""), null, open ? ToneGood : 0);
+                o.Add(it.Potion.Philter ? "Philter" : "Potion", Potions.Describe(it.Potion) + (open ? "  ·  on your belt, " + Format.Whole(slot.Doses) + " left" : ""), null, open ? ToneGood : 0);
             }
             if (it.Incense != null)
             {
@@ -200,7 +200,7 @@ namespace Lemrov
                 }
             if (it.Arrow != null) uses.Add("Archery: ammo", "a bow fires the arrow you picked, or the best you have, one per shot  ·  Archery Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
                 st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
-            if (it.Potion != null) uses.Add(Potions.KindName(it.Potion.Kind) + " potion", "put it on the potion belt (top bar): " + Potions.Describe(it.Potion));
+            if (it.Potion != null) uses.Add(Potions.KindName(it.Potion.Kind) + (it.Potion.Philter ? " philter" : " potion"), "put it on the potion belt (top bar): " + Potions.Describe(it.Potion));
             if (it.Dedication != null) uses.Add("Altar", "dedicate it to your patron in Devotion (level " + Devotion.AltarLevel + "): +" + Format.Whole(it.Dedication.Favor)
                 + " favor and a " + Format.Duration(it.Dedication.RiteHours * 3600) + " Rite (blessing at Tier III)", Find(WikiKind.Skill, Devotion.SkillId));
             if (it.Incense != null) uses.Add("Incense", "light it in Devotion's censer: " + Incense.Describe(it.Incense), Find(WikiKind.Skill, Devotion.SkillId));

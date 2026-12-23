@@ -98,7 +98,7 @@ namespace Lemrov
         }
 
         /// <summary>What the step can give, one entry per item with its chance per action or kill (thieving: per success,
-        /// stealth gear boosted by your stealth). Null when unknown.</summary>
+        /// stealth gear boosted by your stealth; rare drops by a Star Philter). Null when unknown.</summary>
         public List<Drop> QueueDrops(QueueEntry e)
         {
             IList<Drop> drops;
@@ -118,6 +118,8 @@ namespace Lemrov
                 var n = QueueNode(e);
                 if (n == null) return null;
                 drops = n.SiftsSeeds ? Sifting.Loot(this) : (IList<Drop>)n.Outputs;
+                double star = n.QuestId == null ? Potions.SkillBonus(Content, State, n.SkillId, PotionEffect.Star) : 0;
+                if (star > 0) drops = Gloves.Likelier(drops, star, GameRules.HallRareBelow);
                 if (n.Theft != null) drops = Stealth.BoostItems(Content, drops, Stealth.ItemFactor(n, StealthOn(n)));
             }
             return Drop.Listed(drops);

@@ -118,18 +118,19 @@ static partial class Tests
         Check(wetCrop > dryCrop * 1.04, "watered harvests are bigger: " + wetCrop + " vs " + dryCrop);
     }
 
-    /// <summary>Content: one store per well, every well and alchemy recipe in the skill panel's groups, the levels in order.</summary>
+    /// <summary>Content: one store per well, every well, alchemy recipe and philter in the skill panel's groups, the levels in order.</summary>
     static void ArcanaContent()
     {
         var arc = content.Skill(Wells.SkillId);
         Check(arc != null && arc.Kind == SkillKind.Processing && arc.HasRanks, "Arcana is a processing career");
-        int wells = 0, alchemy = 0;
+        int wells = 0, alchemy = 0, philters = 0;
         foreach (var n in arc.Nodes)
         {
             if (n.Well != null) { wells++; Check(n.Group == "Wells", n.Id + " under Wells"); }
+            else if (n.Id.StartsWith("distill_")) { philters++; Check(n.Group == "Philters" && n.Outputs.Count == 1, n.Id + " under Philters, one output"); }
             else { alchemy++; Check(n.Group == "Alchemy" && n.Outputs.Count == 1, n.Id + " under Alchemy, one output"); }
         }
-        Check(wells == 5 && alchemy == 6, "5 wells and 6 transmutations: " + wells + ", " + alchemy);
+        Check(wells == 5 && alchemy == 6 && philters == 6, "5 wells, 6 transmutations and 6 philters: " + wells + ", " + alchemy + ", " + philters);
         Check(Wells.All(content).Count == wells, "Wells.All finds them");
         Check(arc.Nodes[0].LevelRequired == 1 && arc.Nodes[0].Well != null, "a well at level 1");
     }

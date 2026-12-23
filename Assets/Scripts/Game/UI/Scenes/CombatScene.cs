@@ -207,6 +207,14 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || Root.panel == null) return;
             // A bleed tick or a stunned turn: only a splat, no swing.
             if (h.Bleed) { monsterSplatPops.Splat(h.Damage.ToString(), h.StyleId == SkillIds.Magic ? "splat-burn" : "splat-bleed", false, 30 + (float)rand.NextDouble() * 30, 0.9f); return; }
+            // A philter's: the last kill's leftover (Storm) on the monster that just came; what fell away (Void) as the blow lands.
+            if (h.Spill) { mKnock = 0; monsterSplatPops.Splat(h.Damage.ToString(), "splat-storm", false, 30 + (float)rand.NextDouble() * 30, 0.9f); return; }
+            if (h.Fell)
+            {
+                int fell = h.Damage;
+                UiRoot.After(pTravel, () => { if (Root.panel != null) monsterSplatPops.Splat(fell.ToString(), "splat-void", false, 52 + (float)rand.NextDouble() * 20, 0.9f); });
+                return;
+            }
             if (h.Stunned) { monsterSplatPops.Splat("stunned", "splat-miss", false, 40, 0.9f); return; }
             if (h.Warded) { playerSplatPops.Splat("warded", "splat-miss", false, 40, 0.9f); return; }
             if (h.Marked)

@@ -21,6 +21,7 @@ from .ranged_magic import ARROWS, arrows, slingshot, icon_bow, icon_fletching, i
 from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, ash, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic, tool_censer
 from .herblore import POTIONS, apothecary_table, icon_mortar, pet_toad, potion, tool_pestle, vial
 from .arcana import SPELLS, arcane_lectern, icon_orb, pet_moth, tool_wand
+from .philters import PHILTERS, philter
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds, burnt_food
 from .quest_lantern import drowned_lighthouse, ferry_landing, icon_quest, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
@@ -329,6 +330,7 @@ SUBJECTS = {
     **{"herblore_tool_%s" % m: ("Upgrades", tool_pestle(METALS[m])) for m in METALS},
     # Arcana (ContentDb.ArcanaSkill): the wells' spells (node art), the Arcane Lectern, wands, icon, pet
     **{n: ("Nodes", fn()) for n, fn in SPELLS.items()},
+    **{p: ("Items", philter(p)) for p in PHILTERS},
     "arcane_lectern": ("Items", arcane_lectern()),
     "arcana": ("Skills", icon_orb()),
     "pet_arcana": ("Pets", pet_moth()),

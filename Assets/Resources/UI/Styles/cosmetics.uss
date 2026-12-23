@@ -763,3 +763,6 @@
 .potion-clear.off { opacity: 0.35; }
 .potion-clear.off:hover { background-color: var(--danger-bg); border-color: var(--danger); }
 .potion-pick-hint { margin-top: 4px; white-space: normal; -unity-text-align: middle-center; }
+/* The picker's two rows, once you have a philter: Herblore's potions, Arcana's philters. */
+.potion-pick-kicker { margin: 4px 0 8px 0; }
+.potion-pick-kicker.second { margin-top: 6px; }
