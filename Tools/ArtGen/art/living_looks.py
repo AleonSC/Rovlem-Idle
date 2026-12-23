@@ -19,7 +19,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import farm_backdrop as fb
-from .backdrop_kit import finish
 from .backdrop_styles import BAYER, datan2, dsin
 
 N, FPS = 48, 12

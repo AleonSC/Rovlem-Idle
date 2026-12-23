@@ -21,7 +21,6 @@ namespace Lemrov.Unity.UI
         const float SceneW = 432f, SceneH = 150f, ZSize = 4f; // backdrop_kit W, H
         const int Zs = 3;
         const float WalkSpeed = 14f; // scene px a second
-        const float Faint = 0.3f; // its z's: as .room-cat-coat
 
         /// <summary>A clip's place in the grid (cat.txt).</summary>
         struct Span { public int First, Count; }
@@ -86,6 +85,7 @@ namespace Lemrov.Unity.UI
         Color[] light = DayLight.Tint; // per look, DayLight.Night .. Dusk
         int catW, catH, anchorX, anchorY, count, cols;
         float time;
+        bool bright;
         int shownFace;
         float shownX = float.NaN, shownY, shownScale;
         float scale = -1f, offX, offY;
@@ -115,6 +115,16 @@ namespace Lemrov.Unity.UI
                 Layer.Add(zs[i]);
             }
             time = (float)new System.Random().NextDouble() * 0.75f * routine[0].Seconds; // somewhere in its first nap
+        }
+
+        /// <summary>The room behind it shows brighter (living light), so the cat does too.</summary>
+        public bool Bright
+        {
+            set
+            {
+                bright = value;
+                Layer.EnableInClassList("bright", value);
+            }
         }
 
         AnimSprite Part(string cls)
@@ -225,7 +235,7 @@ namespace Lemrov.Unity.UI
             {
                 var e = zs[i];
                 float p = (time * 0.4f + i / (float)Zs) % 1f;
-                float a = asleep ? Mathf.Round(Mathf.Sin(Mathf.PI * p) * 16f) / 16f * Faint : 0f; // as faint as the cat
+                float a = asleep ? Mathf.Round(Mathf.Sin(Mathf.PI * p) * 16f) / 16f * (bright ? 0.55f : 0.3f) : 0f; // as faint as the cat (.room-cat-coat)
                 if (a != zAlpha[i])
                 {
                     zAlpha[i] = a;

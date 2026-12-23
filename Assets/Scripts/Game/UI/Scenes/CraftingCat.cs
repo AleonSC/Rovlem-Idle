@@ -10,7 +10,7 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class CraftingCat : RoomCat
     {
-        // Where it goes (workshop.py: FLOOR 128, the bench top 88, the sill 72).
+        // Where it goes (workshop.py: FLOOR 128, the bench top 88, the sill 72; living_crafting.py keeps to them).
         static readonly Vector2 Nap = new Vector2(338, 128), BenchLeg = new Vector2(300, 128), Rug = new Vector2(250, 128),
             Below = new Vector2(230, 128), Bench = new Vector2(206, 88), BenchEnd = new Vector2(160, 88), Sill = new Vector2(92, 72);
 

@@ -694,6 +694,7 @@
 .room-cat-solid { -unity-background-image-tint-color: var(--bg); }
 .room-cat-coat { opacity: 0.3; } /* a little over the room's 0.2, so it's easy to spot */
 .barn-cat .room-cat-coat { opacity: 0.5; } /* over the living barn's 0.45 */
+.craft-cat.bright .room-cat-coat { opacity: 0.55; } /* the living workshop shows at 0.45 (RoomCat.Bright) */
 /* Sailing's scene shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
 .bright-backdrop .backdrop-veil { opacity: 0.55; }
 .bright-backdrop .node-blur { opacity: 0.45; }
