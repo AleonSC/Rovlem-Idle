@@ -1,0 +1,19 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_heist_dragons_hoard_living_dusk.
+scene 960 72
+loop farmstrip_lair_dusk 0 0 6 1 1
+loop farmstrip_lair_dusk_0 1 0 6 24 21
+loop farmstrip_lair_dusk_1 123 50 6 24 24
+loop farmstrip_lair_dusk_2 154 57 6 24 24
+loop farmstrip_lair_dusk_3 173 51 6 24 24
+loop farmstrip_lair_dusk_4 188 0 6 24 23
+loop farmstrip_lair_dusk_5 287 0 6 24 10
+loop farmstrip_lair_dusk_6 502 47 6 24 24
+loop farmstrip_lair_dusk_7 528 52 6 24 24
+loop farmstrip_lair_dusk_8 570 0 6 24 24
+loop farmstrip_lair_dusk_9 684 45 6 24 24
+loop farmstrip_lair_dusk_10 707 47 6 24 24
+loop farmstrip_lair_dusk_11 732 44 6 24 24
+loop farmstrip_lair_dusk_12 760 0 6 24 24
+loop farmstrip_lair_dusk_13 871 45 6 24 24
+loop farmstrip_lair_dusk_14 906 0 6 24 24
+roof top_heist_dragons_hoard_dusk 280 -48 1 1 1

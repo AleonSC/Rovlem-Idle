@@ -31,6 +31,8 @@ namespace Lemrov
         public int Care;
         /// <summary>Skill only: seconds into each worker's own swing (hired, then temp), below zero while stunned. Null = none.</summary>
         public List<double> CrewTimers;
+        /// <summary>Skill only: seconds of this unbroken stretch at a node that settles (Settling.cs).</summary>
+        public double Stayed;
 
         /// <summary>What to go back to when it's resumed: the action without its timers.</summary>
         public ActionSave Again()

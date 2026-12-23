@@ -508,10 +508,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `world_map` by `worldareas.py`, which also writes the trail's dots (`Ui/world_trail.txt`); `MapScene.Areas.cs` draws each
   open area's leg of it and its name.
   **Links to other skills** (`ContentDb.CartographyLinks`):
-  - **Hidden nodes** (`NodeDef.HiddenTile`, set with `ContentDb.Hide`; `GameContent.HiddenNodes`): a surprise. Charting one
+  - **Hidden nodes** (`NodeDef.HiddenTile`, set with `ContentDb.Hide`, or `HideAt` past Homeland; `GameContent.HiddenNodes`): a surprise. Charting one
     exact tile turns up a richer node in another skill. Homeland tiles (column, row from 0): Copper Hills Seam (Mining 15,
     copper + tin; 6,7), Royal Oak (Woodcutting 25; 13,8), Marsh Herb Beds (Foraging 30, mint and sage; 2,8), Mirror Lake
-    Deeps (Fishing 48; 9,6), Old-Growth Yew (Woodcutting 65; 4,3), Starfall Seam (Mining 75; 7,2). The only hint is that
+    Deeps (Fishing 48; 9,6), Old-Growth Yew (Woodcutting 65; 4,3), Starfall Seam (Mining 75; 7,2), Wild Hive (Foraging 22;
+    18,5), Smuggler's Stash (Thieving 45; 1,12). World tiles (`WorldMap.Tile`): Driftwood Cove (Woodcutting 62; 25,39), Crystal
+    Geode (Mining 62; 9,23), The Dragon's Hoard (Thieving 88; 43,4). Twists: the hive's `NodeDef.Settles` (5% faster every full
+    minute of one unbroken stay, up to 25%; `Settling.cs`, kept in the save as `stayed`; a foreman gets none), the stash's
+    `TheftDef.Unguarded` (never caught; stealth adds nothing), the cove's and geode's random pools (`Drop.Random`). The only hint is that
     the tile takes 25% more surveys (`Cartography.HiddenSurveys`), so **nothing the player sees may name one before it's
     found**: anything that lists nodes asks `Cartography.Known(state, node)` first (skill page, wiki and its search, "where
     to get it", completion log, foreman, proficiency window). The find is `ActionCompletedInfo.FoundNode` (a big moment on
@@ -713,7 +717,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
-  **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
+  **Break-ins** (`breakin_*`: 8-12 s, the hidden stash aside; harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
   hits and payout). Ranks: **Cutpurse** (1-39: Farmer, Fisherman, Guard, Merchant; Farmhouse Chest, Tackle Box,
   Guardhouse Chest), **Thief** (level 40 + a smithed Crowbar: Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
   Banker; Merchant's Strongbox, Noble's Coffer), **Gang Boss** (level 60 + the guild fee, `Rank = Master`: Bank Vault,

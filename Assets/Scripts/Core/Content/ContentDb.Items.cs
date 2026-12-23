@@ -108,6 +108,7 @@ namespace Lemrov
             Item(c, "flax", "Flax", ItemCategory.Resource, 2);
             Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);
             Item(c, "wild_berries", "Wild Berries", ItemCategory.Food, 5).Heal = 38;
+            Item(c, "honeycomb", "Honeycomb", ItemCategory.Food, 9).Heal = 62;
             Item(c, "mushroom", "Forest Mushroom", ItemCategory.Food, 15).Heal = 98;
             Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 150;
             Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 230;

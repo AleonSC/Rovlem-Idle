@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Five new hidden places (mockups/hidden-nodes)
+- Decision: build ideas 1, 3, 4, 5 and 10: Wild Hive, Smuggler's Stash, Driftwood Cove, Crystal Geode, The Dragon's Hoard.
+- Why: not given.
+- Rejected: for now, 2 Cold Forge, 6 Wild Herd, 7 Forgotten Garden, 8 Ghost Ship, 9 Ice Hole.
+- Details (Claude's choice): which tile each is on (README "Hidden nodes"); the numbers; honeycomb sells for 9 and heals 62; the cove also
+  gives basic bark, as every log tree does; the Hoard's rare find is 2-4 starsteel bars; the stash pays about half a guarded strongbox and
+  stealth adds nothing; a foreman's crew gets none of the hive's extra speed.
+
 ## 2026-12-23: Charted-land nodes become hidden surprises, one tile each
 - Decision: the six nodes Cartography opens in other skills are each found by charting one exact tile, which takes 25% longer. That is
   the only sign that the tile is special.

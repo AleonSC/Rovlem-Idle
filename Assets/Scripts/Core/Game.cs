@@ -439,6 +439,7 @@ namespace Lemrov
                 var skill = Content.Skill(a.SkillId);
                 var sa = new SkillAction(this, skill, skill.Node(a.NodeId), a.Timer);
                 sa.RestoreCrew(a.CrewTimers);
+                sa.RestoreStay(a.Stayed);
                 current = sa;
             }
             else

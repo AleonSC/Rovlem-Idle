@@ -83,6 +83,7 @@ namespace Lemrov.Save
                     foreach (var t in a.CrewTimers) crew.Add(t);
                     ((Dictionary<string, object>)d["action"])["crew"] = crew;
                 }
+                if (a.Stayed > 0) ((Dictionary<string, object>)d["action"])["stayed"] = a.Stayed;
             }
 
             if (s.LastAction != null)
@@ -520,6 +521,8 @@ namespace Lemrov.Save
                     Slayer = Json.GetBool(a, "slayer"),
                     // Additive: each worker's own swing; older saves start the workers' swings afresh.
                     CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
+                    // Additive: how long you've stayed at a node that settles; older saves start it over.
+                    Stayed = Json.GetDouble(a, "stayed", 0),
                 };
             if (s.LastAction == null && s.CurrentAction != null)
                 s.LastAction = s.CurrentAction.Again(); // older saves: what was running is the last action

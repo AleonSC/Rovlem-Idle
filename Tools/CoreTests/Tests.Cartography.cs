@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Lemrov;
+using Lemrov.Util;
 using Lemrov.Save;
 
 static partial class Tests
@@ -289,6 +290,133 @@ static partial class Tests
         Check(off.SetSurveyTarget(wood.Id, oak.HiddenTile) && off.StartSkill(Cartography.SkillId, wood.Id, out why), "survey it, then leave: " + why);
         var report = OfflineProgress.Apply(off, 600);
         Check(report.NodesFound.Count == 1 && report.NodesFound[0] == oak && report.HasAnything, "found while away: " + report.NodesFound.Count);
+    }
+
+    /// <summary>A game with this hidden node found and open.</summary>
+    static Game Found(NodeDef n, IRng rng = null)
+    {
+        var g = rng == null ? NewGame() : new Game(content, GameState.CreateNew("p", "T", T0), rng);
+        g.State.Skill(n.SkillId).Xp = XpTable.XpForLevel(n.LevelRequired);
+        if (n.Rank > 0) g.State.Ranks[n.SkillId] = n.Rank;
+        g.State.MapCharted.Add(n.HiddenTile);
+        g.InvalidateStats();
+        return g;
+    }
+
+    /// <summary>The Wild Hive (Settling.cs): 5% faster every minute of one stretch, up to 25%; the same away as watched, kept
+    /// by a save, gone when you leave.</summary>
+    static void WildHiveSettles()
+    {
+        var hive = content.Node("foraging", "wild_hive");
+        foreach (var s in content.SkillList) foreach (var n in s.Nodes) Check(n.Settles == (n == hive), n.Id + ": only the hive settles");
+        Check(Settling.MaxMinutes == 5 && Settling.Bonus(59.9) == 0 && Math.Abs(Settling.Bonus(60) - 0.05) < 1e-9 && Math.Abs(Settling.Bonus(299.9) - 0.20) < 1e-9
+            && Settling.Bonus(300) == 0.25 && Settling.Bonus(36000) == 0.25, "5% a minute, 25% at most");
+        Check(Settling.SecondsToNext(0) == 60 && Math.Abs(Settling.SecondsToNext(90) - 30) < 1e-9 && double.IsInfinity(Settling.SecondsToNext(300)), "counts down to the next minute");
+        Check(Settling.Describe() == "5% faster every minute you stay, up to 25%", Settling.Describe());
+
+        string why;
+        var g = Found(hive);
+        Check(g.StartSkill("foraging", hive.Id, out why), "open: " + why);
+        double plain = g.ActionSeconds(hive);
+        var sa = (SkillAction)g.CurrentAction;
+        Check(sa.SettleBonus == 0 && sa.Duration == plain, "no faster at first");
+        g.Tick(130);
+        Check(Math.Abs(sa.Stayed - 130) < 1e-6 && Math.Abs(sa.SettleBonus - 0.10) < 1e-9 && Math.Abs(sa.Duration - g.ActionSeconds(hive) / 1.10) < 1e-9, "two minutes: 10% faster: " + sa.SettleBonus);
+        Check(Math.Abs(g.ForemanSeconds(hive) - g.ActionSeconds(hive) / GameRules.ForemanRate) < 1e-9, "a foreman gets none of it");
+
+        // Saved and loaded: it goes on. Leaving, even to come straight back, starts it over.
+        g.SyncState();
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)), new SystemRng(1));
+        Check(back.CurrentAction != null && Math.Abs(((SkillAction)back.CurrentAction).Stayed - 130) < 1e-6, "a save keeps the stretch");
+        g.StopAction();
+        g.StartSkill("foraging", hive.Id, out why);
+        Check(((SkillAction)g.CurrentAction).Stayed == 0, "leaving starts it over");
+
+        // One long tick (away) does what many small live ones do, with a crew on overtime too.
+        Func<bool, bool, double[]> run = (big, crew) =>
+        {
+            var h = Found(hive, new FixedRng { Value = 0.99 });
+            if (crew)
+            {
+                foreach (var u in content.UpgradesForSkill("foraging")) if (u.Kind == UpgradeKind.Worker) h.State.Upgrades[u.Id] = 1;
+                h.State.Overtime["foraging"] = 200;
+                h.InvalidateStats();
+            }
+            h.StartSkill("foraging", hive.Id, out why);
+            if (big) h.Tick(900); else for (int i = 0; i < 900 * 16; i++) h.Tick(1.0 / 16);
+            var a = (SkillAction)h.CurrentAction;
+            return new[] { h.State.Bank.Count("honeycomb"), a.Stayed, h.State.Skill("foraging").Xp, a.Progress01 };
+        };
+        foreach (bool crew in new[] { false, true })
+        {
+            var one = run(true, crew); var many = run(false, crew);
+            Check(one[0] == many[0] && Math.Abs(one[1] - 900) < 1e-6 && Math.Abs(many[1] - 900) < 1e-6 && Math.Abs(one[2] - many[2]) < 1e-6 && Math.Abs(one[3] - many[3]) < 1e-3,
+                "away = watched" + (crew ? " with a crew" : "") + ": " + string.Join(" ", Array.ConvertAll(one, v => v.ToString("0.###"))) + " vs " + string.Join(" ", Array.ConvertAll(many, v => v.ToString("0.###"))));
+            if (!crew) Check(one[0] > 900 / plain * 1.15, "well over the plain pace: " + one[0]);
+        }
+
+        // Honeycomb comes from nowhere else, so until the hive is found its page says to look on the map, and not where.
+        var w = new Wiki(content);
+        var fresh = NewGame();
+        string page = Lines(w, WikiKind.Item, "honeycomb", fresh);
+        Check(page.Contains("A hidden place|chart the map to find it") && !page.Contains(hive.Name), "not found: " + page);
+        Check(w.LogWays(WikiKind.Item, "honeycomb", fresh).Count == 1, "the completion log says so too");
+        Check(Lines(w, WikiKind.Item, "honeycomb", Found(hive)).Contains(hive.Name), "found: the wiki names it");
+    }
+
+    static void HiddenTwists()
+    {
+        string why;
+        // Nobody guards the Smuggler's Stash: never caught at any stealth, and stealth doesn't double it.
+        var stash = content.Node("thieving", "breakin_smugglers_stash");
+        Check(TheftDef.Chance(stash, 0) == 1 && Stealth.DoubleBonus(stash, 500) == 0 && Stealth.ItemFactor(stash, 500) == 1, "never caught, nothing from stealth");
+        var g = Found(stash, new FixedRng { Value = 0.999 });
+        double stature = g.State.PlayerStature;
+        int caught = 0, done = 0;
+        g.ActionCompleted += info => { done++; if (info.Failed) caught++; };
+        Check(g.StartSkill("thieving", stash.Id, out why), "open: " + why);
+        g.Tick(300);
+        Check(done > 50 && caught == 0 && g.State.PlayerStature == stature && g.State.Bank.Count(ItemIds.Coins) >= done * 8, "never caught, always paid: " + done + " tries, " + caught + " caught");
+        var guarded = content.Node("thieving", "chest_strongbox");
+        Check(stash.Outputs[0].Min * 2 < guarded.Outputs[0].Min && stash.Outputs[0].Max * 2 < guarded.Outputs[0].Max, "it pays under half of a guarded chest's coins");
+        var w = new Wiki(content);
+        Check(TipText(w.Page(w.Find(WikiKind.Node, stash.Id), g)).Contains("never caught"), "the wiki says so");
+
+        // The Dragon's Hoard: waking the drake is a full minute's stun, and a knockout there is never shorter.
+        var hoard = content.Node("thieving", "heist_dragons_hoard");
+        Check(hoard.Rank == Ranks.Master && hoard.Theft.StunSeconds == 60, "a Gang Boss's heist, 60s out cold");
+        foreach (bool low in new[] { false, true })
+        {
+            g = Found(hoard, new FixedRng { Value = 0.999 }); // over the chance at level 88
+            Check(g.TheftChance(hoard) < 0.99, "can be caught: " + g.TheftChance(hoard));
+            Check(g.StartSkill("thieving", hoard.Id, out why), "open: " + why);
+            if (low) g.State.PlayerStature = 1;
+            g.Tick(g.ActionSeconds(hoard) + 0.5);
+            var sa = (SkillAction)g.CurrentAction;
+            Check(sa.StunLeft > 59 && sa.StunLeft <= 60 && sa.KnockedOut == low, (low ? "knocked out" : "stunned") + ": " + sa.StunLeft);
+        }
+
+        // The Crystal Geode gives every gem, one at a time; Driftwood Cove one or two logs of any kind up to Yew, never better.
+        foreach (var t in new[] { new { Id = "rock_crystal_geode", Skill = "mining", Max = 1, Items = "amethyst sapphire emerald ruby diamond" },
+            new { Id = "tree_driftwood_cove", Skill = "woodcutting", Max = 2, Items = "log_normal log_oak log_willow log_maple log_yew" } })
+        {
+            var n = content.Node(t.Skill, t.Id);
+            var want = new HashSet<string>(t.Items.Split(' '));
+            var got = new HashSet<string>();
+            g = Found(n);
+            long least = long.MaxValue, most = 0;
+            g.ActionCompleted += info =>
+            {
+                foreach (var i in info.Gained)
+                    if (want.Contains(i.ItemId)) { got.Add(i.ItemId); if (info.Extra == 0) { least = Math.Min(least, i.Count); most = Math.Max(most, i.Count); } }
+            };
+            Check(g.StartSkill(t.Skill, n.Id, out why), "open: " + why);
+            g.Tick(3600);
+            Check(got.SetEquals(want) && least == 1 && most == t.Max, n.Id + ": all five kinds, 1 to " + t.Max + ": " + got.Count + ", " + least + "-" + most);
+            // Each kind is listed as something it gives, on the item's page and in the completion log.
+            foreach (var id in want)
+                Check(Completion.Sources(content, id).Exists(x => x.EndsWith(": " + n.Name)) && Lines(w, WikiKind.Item, id, g).Contains(n.Name), id + ": from " + n.Name);
+        }
     }
 
     /// <summary>All the text on a wiki page's lines.</summary>

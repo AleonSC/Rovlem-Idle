@@ -187,6 +187,8 @@ static partial class Tests
         Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
         Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
         Run("Cartography: hidden nodes turn up on one tile each", CartographyHidden);
+        Run("Cartography: the Wild Hive gets faster as you stay", WildHiveSettles);
+        Run("Cartography: the other hidden places' twists", HiddenTwists);
         Run("Save: v28 nodes opened by charting land stay open", MigrateV28Hidden);
         Run("Cartography: survey costs; maps feed Sailing and Combat", CartographyLinks);
         Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);

@@ -195,7 +195,7 @@ static partial class Tests
         for (int i = 0; i < n; i++) sum += t.RollHit((i + 0.5) / n, 99);
         Check(Math.Abs(sum / n - a99) < 0.01, "AverageHit matches the roll: " + sum / n + " vs " + a99);
         foreach (var node in content.Skill("thieving").Nodes)
-            Check(node.Theft.MinHit >= 1 && node.Theft.MinHit < node.Theft.MaxHit, node.Id + ": real range");
+            if (!node.Theft.Unguarded) Check(node.Theft.MinHit >= 1 && node.Theft.MinHit < node.Theft.MaxHit, node.Id + ": real range");
     }
 
     static void TheftPlay()

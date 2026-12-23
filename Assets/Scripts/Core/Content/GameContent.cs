@@ -597,7 +597,12 @@ namespace Lemrov
                     if (n.Forage != null)
                         need(s.Kind == SkillKind.Gathering && n.Theft == null && Item(n.Forage.JunkItemId) != null && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1,
                             n.Id + ": a foraging plant (ForageDef) is a gathering node with a real junk item and a junk chance between 0 and 100%");
-                    if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
+                    if (n.Theft != null && n.Theft.Unguarded)
+                        need(n.Theft.Perception == 0 && n.Theft.MinHit == 0 && n.Theft.MaxHit == 0 && n.Theft.StunSeconds == 0 && Stealth.ItemOf(this, n) == null,
+                            n.Id + ": an unguarded theft has no perception, hits or stun, and drops no stealth gear");
+                    else if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
+                    if (n.Settles) need(s.Kind == SkillKind.Gathering && n.Inputs.Count == 0 && n.Theft == null && !n.Plot && !n.Animal && n.Survey == null,
+                        n.Id + ": a node that settles (Settling.cs) is a plain gathering node with no inputs");
                     // Farming plots (Game.Farm.cs) grow on their own: plain gathering nodes (a farmhand picks the plain ones beside them).
                     if (n.Plot) need(s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a plot is a plain gathering node (no theft, forage or scene verb)");
@@ -1232,7 +1237,7 @@ namespace Lemrov
             foreach (var s in SkillList)
                 foreach (var n in s.Nodes)
                 {
-                    if (n.Theft == null) continue;
+                    if (n.Theft == null || n.Theft.Unguarded) continue;
                     need(n.Theft.Perception > 0, n.Id + ": a Thieving mark needs a Perception (Stealth.PerceptionFor)");
                     need(XpTable.MaxLevel + XpTable.MaxLevel + all >= n.Theft.Perception,
                         n.Id + ": perception " + n.Theft.Perception + " is out of reach (level 99 + proficiency 99 + every stealth item = " + (2 * XpTable.MaxLevel + all) + ")");

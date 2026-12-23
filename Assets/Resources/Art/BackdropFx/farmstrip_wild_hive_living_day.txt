@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_wild_hive_living_day.
+scene 960 72
+loop farmstrip_wild_hive_day 0 0 6 1 1
+loop farmstrip_wild_hive_day_gust 0 5 2 8 2
+loop farmstrip_wild_hive_day_0 0 16 6 24 2
+loop farmstrip_wild_hive_day_motes 0 10 6 24 6
+loop farmstrip_wild_hive_day_motes 320 10 6 24 6
+loop farmstrip_wild_hive_day_motes 640 10 6 24 6

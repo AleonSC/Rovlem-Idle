@@ -168,9 +168,14 @@ the rest) stay landscape-only.
   goes on with no border: a tile there needs Cartography 40 + 2 per step from Homeland's edge (and at least its terrain's
   level), so it takes more surveys too. The map opens fitted to Homeland: drag to move, scroll or pinch to zoom, a
   button brings Homeland back; a minimap (bottom right) shows the whole world. The header counts land charted ("171 / ?":
-  how much there is stays a mystery) and sea charted. Six tiles hide a surprise: charting that
-  exact tile turns up a richer place to work in another skill (two in Woodcutting, two in Mining, one each in Foraging and
-  Fishing). Nothing names it or hints at it before it's found; the tile just takes 25% more surveys than the land around it. Points of
+  how much there is stays a mystery) and sea charted. Eleven tiles hide a surprise: charting that
+  exact tile turns up a special place to work in another skill (three each in Woodcutting and Mining, two each in Foraging and
+  Thieving, one in Fishing). Nothing names it or hints at it before it's found; the tile just takes 25% more surveys than the land
+  around it. Five of them have a twist: the **Wild Hive** (Foraging 22: honeycomb, a food; its bees calm down, so it gets 5% faster
+  every minute you stay, up to 25%, and leaving starts that over), the **Smuggler's Stash** (Thieving 45: a break-in nobody guards, so
+  you're never caught, but it pays about half; stealth adds nothing), **Driftwood Cove** (Woodcutting 62: every tide brings 1-2 logs of
+  any kind up to Yew), the **Crystal Geode** (Mining 62: any of the five gems) and **the Dragon's Hoard** (Thieving 88, Gang Boss: a
+  heist that pays close to the Royal Treasury's rate, but being caught costs a full minute's stun and hits up to 310). Points of
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
   camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
   with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.

@@ -178,7 +178,7 @@ namespace Lemrov
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
                 {
-                    foreach (var o in n.Outputs) if (o.ItemId == itemId) return true;
+                    foreach (var o in n.Outputs) if (o.Gives(itemId)) return true;
                     if (n.Forage != null && n.Forage.JunkItemId == itemId) return true;
                 }
             foreach (var m in c.MonsterList) foreach (var d in m.Drops) if (d.ItemId == itemId) return true;
@@ -209,7 +209,7 @@ namespace Lemrov
                 {
                     if (known != null && !known(n)) continue;
                     foreach (var o in n.Outputs)
-                        if (o.ItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name);
+                        if (o.Gives(itemId) && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name);
                     if (n.Forage != null && n.Forage.JunkItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name + " (junk)");
                 }
             // Cooking: every dish can burn (Burning.cs): one line, not one per recipe.

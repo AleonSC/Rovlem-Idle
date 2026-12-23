@@ -241,6 +241,11 @@ namespace Lemrov
         /// <summary>Stun at 0 Stature (knocked out): Stature refills and the action carries on after it.</summary>
         public const double KnockoutStunSeconds = 60;
 
+        /// <summary>A place that settles (Settling.cs, the Wild Hive): this much faster for each minute you stay...</summary>
+        public const double SettlePerMinute = 0.05;
+        /// <summary>...up to this.</summary>
+        public const double SettleMax = 0.25;
+
         /// <summary>XP bonus in its skill while a pet is owned.</summary>
         public const double PetXpBonus = 0.03;
         /// <summary>Pet training (Pets panel): coins for each level, in order. Each level adds <see cref="PetTrainingXp"/>

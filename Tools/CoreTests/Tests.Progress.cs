@@ -443,8 +443,8 @@ static partial class Tests
         g.StartCombat("chicken", out why);
         g.Tick(120);
         Check(Completion.HasKilled(g.State, "chicken") && Completion.Of(content, g.State).Monsters.Found == 1, "chicken logged");
-        Check(Completion.Sources(content, "ore_copper").Count == 5, "copper: mining (rock and Copper Hills Seam) + armoured dummy + goblin + guard");
-        Check(Completion.Sources(content, "ore_copper", n => Cartography.Known(g.State, n)).Count == 4, "the hidden seam isn't named before it's found");
+        Check(Completion.Sources(content, "ore_copper").Count == 6, "copper: mining (rock and Copper Hills Seam) + a voyage's mixed cargo + armoured dummy + goblin + guard");
+        Check(Completion.Sources(content, "ore_copper", n => Cartography.Known(g.State, n)).Count == 5, "the hidden seam isn't named before it's found");
     }
 
     static void CompletionChapters()

@@ -237,7 +237,7 @@ static partial class Tests
     {
         var def = content.Skill("woodcutting");
         int n = Proficiency.CountingNodes(def), hidden = def.Nodes.FindAll(x => x.Hidden).Count;
-        Check(hidden == 2 && n == def.Nodes.Count - hidden, "Woodcutting's two hidden trees aren't part of its 100%");
+        Check(hidden == 3 && n == def.Nodes.Count - hidden, "Woodcutting's three hidden places aren't part of its 100%");
         var st = new SkillState("woodcutting");
         foreach (var x in def.Nodes) if (!x.Hidden) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
         Check(Proficiency.SkillPercent(def, st) == 100, "100% without finding a hidden node");
@@ -623,7 +623,7 @@ static partial class Tests
                 Check(tree.Count == 5 && tree[0].Level == 1 && tree[4].Level == 99, "tree steps for " + n.Id);
                 bool keeps = tree[2].Lines.Exists(l => l.StartsWith("Keep materials"));
                 Check(keeps == (n.Inputs.Count > 0), "keep-materials step only on recipes: " + n.Id);
-                Check(tree[0].Lines.Exists(l => l.Contains("stealth on this mark per level")) == (n.Theft != null), "theft line only on theft: " + n.Id);
+                Check(tree[0].Lines.Exists(l => l.Contains("stealth on this mark per level")) == (n.Theft != null && !n.Theft.Unguarded), "theft line only on theft someone guards: " + n.Id);
             }
     }
 

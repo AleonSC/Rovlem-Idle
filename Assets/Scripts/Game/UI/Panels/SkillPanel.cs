@@ -1662,6 +1662,8 @@ namespace Lemrov.Unity.UI
             Label stealthKicker, stealthValue, stealthOdds;
             readonly RankItemMark rankMark; // a recipe that makes a rank item (a workplace), else null
             readonly Label doubleMeat; // Cooking's Butchery only
+            readonly Label settleText; // a node that gets faster as you stay (Settling.cs)
+            long settleStamp, settleSpeedStamp;
             readonly Bar wellBar; // Arcana's wells only: how full the store is
             readonly Label wellText;
             long wellStamp;
@@ -1773,6 +1775,13 @@ namespace Lemrov.Unity.UI
                     body.Add(doubleMeat);
                 }
 
+                if (node.Settles)
+                {
+                    settleText = Ui.Text("", "node-double-meat");
+                    HoverCard.Hint(settleText, "The bees calm down: " + Settling.Describe() + ". Leave and it starts over.");
+                    body.Add(settleText);
+                }
+
                 if (node.Inputs.Count > 0 || node.Seed != null) body.Add(BuildNeeds(node));
                 // Foraging lists the junk too, Cooking's dishes the Burnt Food; their chances follow level and proficiency
                 // (set in Refresh).
@@ -1824,6 +1833,14 @@ namespace Lemrov.Unity.UI
             /// stealth reaches perception) and under it "[shield] -2-10 Stature if caught".</summary>
             void BuildTheft(VisualElement body, NodeDef node)
             {
+                if (node.Theft.Unguarded)
+                {
+                    var free = Ui.Div("row", "theft-stats");
+                    free.Add(Art.Sprite(Art.Load("Ui", "icon_eye_closed"), 0, "-", "theft-icon"));
+                    free.Add(Ui.Text("Nobody guards it: you're never caught", "theft-hit-note"));
+                    body.Add(free);
+                    return;
+                }
                 stealthBar = new Bar("bar-stealth", "stealth-bar").Ease();
                 var row = Ui.Div("row", "stealth-row");
                 stealthEye = Art.Sprite(Art.Load("Ui", "icon_eye"), 0, "o", "stealth-eye");
@@ -1840,7 +1857,7 @@ namespace Lemrov.Unity.UI
                 var hit = Ui.Div("row", "theft-stats");
                 hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Stature", "theft-icon"));
                 hit.Add(Ui.Text("\u2212" + node.Theft.MinHit + "\u2013" + node.Theft.MaxHit + " Stature", "theft-hit"));
-                hit.Add(Ui.Text("if caught", "theft-hit-note"));
+                hit.Add(Ui.Text(node.Theft.StunSeconds >= 30 ? "and " + (int)node.Theft.StunSeconds + "s out cold if caught" : "if caught", "theft-hit-note"));
                 HoverCard.Hint(hit, "Stature lost when caught (less once mastered). At 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s");
                 body.Add(hit);
             }
@@ -2043,6 +2060,19 @@ namespace Lemrov.Unity.UI
                 RefreshProficiency(ss, statsChanged);
                 RefreshHave();
                 if (wellBar != null) RefreshWell();
+                if (settleText != null) RefreshSettle(ss, statsChanged, active ? sa : null);
+            }
+
+            /// <summary>"10% faster  ·  more in 42s" while you stay, what staying gives otherwise; the timer follows it.</summary>
+            void RefreshSettle(SkillState ss, bool statsChanged, SkillAction sa)
+            {
+                double next = sa != null ? Settling.SecondsToNext(sa.Stayed) : 0;
+                int bonus = sa != null ? (int)Math.Round(sa.SettleBonus * 100) : -1;
+                int left = double.IsInfinity(next) ? -1 : (int)Math.Ceiling(next);
+                if (new Stamp().Add(bonus).Add(ss.ProficiencyLevel(Node.Id)).Changed(ref settleSpeedStamp) | statsChanged)
+                    timer.SetStats(sa != null ? sa.Duration : panel.game.ActionSeconds(Node), panel.game.XpPerAction(Node));
+                if (!new Stamp().Add(bonus).Add(left).Changed(ref settleStamp)) return;
+                Ui.SetText(settleText, sa == null ? Settling.Describe() : bonus + "% faster" + (left < 0 ? "  ·  the bees don't mind you" : "  ·  more in " + left + "s"));
             }
 
             /// <summary>Arcana: the well's store bar and amount, when it changes.</summary>
@@ -2098,8 +2128,8 @@ namespace Lemrov.Unity.UI
                 int m = ss.ProficiencyLevel(Node.Id);
                 if (new Stamp().Add(m).Add(Node.Theft != null ? game.StealthOn(Node) : 0).Changed(ref proficiencyStamp) | statsChanged)
                 {
-                    timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
-                    if (Node.Theft != null) RefreshStealth(ss, m);
+                    if (settleText == null) timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node)); // else RefreshSettle does
+                    if (stealthBar != null) RefreshStealth(ss, m);
                     if (doubleMeat != null)
                     {
                         Ui.SetText(doubleMeat, Format.Percent(Butchery.DoubleChance(game.State, Node)) + " chance of double meat");

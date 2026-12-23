@@ -1,0 +1,13 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_rock_crystal_geode.
+twinkle 108 32 #fff2cc
+twinkle 130 23 #fff2cc
+twinkle 241 28 #fff2cc
+twinkle 304 27 #fff2cc
+twinkle 397 21 #fff2cc
+twinkle 513 38 #fff2cc
+twinkle 521 23 #fff2cc
+twinkle 616 30 #fff2cc
+twinkle 693 33 #fff2cc
+twinkle 779 24 #fff2cc
+twinkle 852 28 #fff2cc
+scene 960 72

@@ -285,6 +285,8 @@ namespace Lemrov
         /// </summary>
         public int HiddenTile { get; set; } = Cartography.NoTile;
         public bool Hidden { get { return HiddenTile != Cartography.NoTile; } }
+        /// <summary>Gets quicker the longer you stay (<see cref="Settling"/>): the Wild Hive.</summary>
+        public bool Settles { get; set; }
         /// <summary>
         /// A supply this node uses up when the bank holds one (Sailing's sea charts): one per action, and the outputs
         /// roll once more, except <see cref="Drop.Cargo"/> (other skills' materials). Null for most nodes. The action
@@ -602,7 +604,7 @@ namespace Lemrov
             var steps = new List<ProficiencyStep>();
             var first = new List<string>();
             if (!processing) first.Add("+" + Format.Percent(GameRules.ExtraPerProficiency) + " extra resource chance per level");
-            if (theft) first.Add("+1 stealth on this mark per level");
+            if (theft && !node.Theft.Unguarded) first.Add("+1 stealth on this mark per level");
             if (node.Forage != null)
                 first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until proficiency " + GameRules.ForageCleanProficiency);
             if (node.Burns)

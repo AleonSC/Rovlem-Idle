@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Cartography: five more hidden places to find by charting the map, one tile each, some of them past Homeland: two in Thieving and one each in Foraging, Woodcutting and Mining. Each has a twist of its own and its own drawn scenes, and one gives a new food. If you had already charted one of their tiles, the place is simply yours
 - Cartography: six places to work in other skills are now hidden surprises, one map tile each. You no longer chart a number of tiles to open them: chart the right tile and "HIDDEN PLACE FOUND!" shows it, or the welcome-back report does if you were away. Until then nothing lists or names them (skill pages, wiki, completion log). The one hint: their tile takes 25% more surveys. Places you had already opened stay open
 - Skill proficiency: hidden places aren't needed for a skill's 100%; working one adds to it. Woodcutting, Mining, Fishing and Foraging can show a slightly higher percent than before
 - The Reaper's Hall is a sinister shop now. His goods stand in a cabinet of black wood and bone, with toe tags for prices, and what he took from you sits behind bars. The one you pick lies on his counter, over a card with its price and the souls you'd have left; relics show how far off they are. With living light on, the page is his room: a torn awning, souls in jars, a raven and the Reaper himself. The blurry boxes are gone from this page

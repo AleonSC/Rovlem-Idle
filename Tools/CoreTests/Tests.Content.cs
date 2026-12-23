@@ -1378,14 +1378,14 @@ static partial class Tests
         var c = ContentDb.CreateDefault();
         var s = c.AddSkill(new SkillDef { Id = "beekeeping", Name = "Beekeeping", Kind = SkillKind.Gathering });
         s.AddNode(new NodeDef { Id = "hive_honey", Name = "Honey Hive", LevelRequired = 5, Xp = 0 });
-        c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb", Category = ItemCategory.Food });
+        c.AddItem(new ItemDef { Id = "royal_jelly", Name = "Royal Jelly", Category = ItemCategory.Food });
         c.AddMonster(new MonsterDef { Id = "rat", Name = "Rat" });
         var errors = string.Join("\n", c.Validate().ToArray());
         foreach (var want in new[] {
             "beekeeping: skill needs Color", "beekeeping: skill needs About text", "beekeeping: skill needs a pet", "beekeeping: no level achievements",
             "beekeeping: skill needs a scene Verb", "beekeeping: skill needs a Sound", "beekeeping: skill needs shop upgrades",
             "beekeeping: no level 1 node", "hive_honey: Xp must be > 0", "hive_honey: node gives nothing",
-            "honeycomb: needs a SellValue", "honeycomb: Food items need Heal", "honeycomb: nothing gives this item",
+            "royal_jelly: needs a SellValue", "royal_jelly: Food items need Heal", "royal_jelly: nothing gives this item",
             "rat: monster drops nothing", "rat: no kill achievement" })
             Check(errors.Contains(want), "expected: " + want);
         c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb 2", SellValue = 1 });

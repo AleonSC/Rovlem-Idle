@@ -67,8 +67,29 @@ namespace Lemrov
             star.Outputs.Add(new Drop("diamond", 1, 1, 0.01));
             herbs.Forage = new ForageDef { JunkItemId = "weeds", JunkChance = 0.45 };
 
+            // Five more, each with a twist of its own; two lie past Homeland.
+            var hive = Hide(c, Node(c.Skill("foraging"), "wild_hive", "Wild Hive", 22, 6.5, 33, "honeycomb"), 18, 5, "Charted Land");
+            hive.Settles = true; // the bees calm down while you stay (Settling.cs)
+            hive.Forage = new ForageDef { JunkItemId = "weeds", JunkChance = 0.40 };
+            var thieving = c.Skill("thieving");
+            // Nobody guards it, so nobody catches you: about half what a guarded strongbox pays, and no lockpick.
+            var stash = Hide(c, Job(thieving, TheftKind.BreakIn, "breakin_smugglers_stash", "Smuggler's Stash", 45, 4.5, 26, 0, 0, 0, Coins(8, 20),
+                new Drop("cloth", 1, 2, 0.15), new Drop("sapphire", 1, 1, 0.02)), 1, 12, TheftDef.Group(TheftKind.BreakIn));
+            stash.Theft.Unguarded = true;
+            stash.Theft.Perception = 0;
+            var cove = HideAt(c, Node(wc, "tree_driftwood_cove", "Driftwood Cove", 62, 6.5, 47, "log_normal"), WorldMap.Tile(25, 39), "Charted Land");
+            cove.Outputs[0] = Drop.Random(null, 1, 2, 1, "log_normal", "log_oak", "log_willow", "log_maple", "log_yew");
+            cove.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
+            var geode = HideAt(c, Node(mining, "rock_crystal_geode", "Crystal Geode", 62, 8.0, 44, "amethyst"), WorldMap.Tile(9, 23), "Charted Land");
+            geode.Outputs[0] = Drop.Random(null, 1, 1, 1, "amethyst", "sapphire", "emerald", "ruby", "diamond");
+            // Caught is a full minute's stun, four times the Royal Treasury's.
+            var hoard = HideAt(c, Job(thieving, TheftKind.Heist, "heist_dragons_hoard", "The Dragon's Hoard", 88, 50.0, 640, 70, 310, 60, Coins(1500, 2800),
+                new Drop("ruby", 1, 2, 0.30), new Drop("diamond", 1, 1, 0.30), new Drop("bar_starsteel", 2, 4, 0.04)), WorldMap.Tile(43, 4), TheftDef.Group(TheftKind.Heist));
+            hoard.Rank = Ranks.Master;
+
             // In level order with the rest of each skill's nodes; level 40+ needs a practitioner like every other node.
-            foreach (var n in new[] { parchment, carto.Node("draw_treasure_map"), report, carto.Node("draw_sea_chart"), seam, royal, herbs, deeps, yew, star })
+            foreach (var n in new[] { parchment, carto.Node("draw_treasure_map"), report, carto.Node("draw_sea_chart"), seam, royal, herbs, deeps, yew, star,
+                hive, stash, cove, geode, hoard })
             {
                 var list = c.Skill(n.SkillId).Nodes;
                 list.Remove(n);
@@ -105,9 +126,12 @@ namespace Lemrov
         }
 
         /// <summary>Hides a node on one Homeland tile: nothing shows it until that tile is charted (Cartography.Known).</summary>
-        static NodeDef Hide(GameContent c, NodeDef n, int col, int row, string group)
+        static NodeDef Hide(GameContent c, NodeDef n, int col, int row, string group) { return HideAt(c, n, WorldMap.Home(col, row), group); }
+
+        /// <summary>As <see cref="Hide"/>, on any tile of the world map (WorldMap.Tile).</summary>
+        static NodeDef HideAt(GameContent c, NodeDef n, int tile, string group)
         {
-            n.HiddenTile = WorldMap.Home(col, row);
+            n.HiddenTile = tile;
             n.Group = group;
             c.HiddenNodes.Add(n);
             return n;

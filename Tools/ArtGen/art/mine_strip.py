@@ -39,7 +39,7 @@ GLOW = {"rock_aurorite": (0.6, (0.4, 1.0, 0.65)), "rock_rift_vein": (0.7, (0.7, 
         "rock_skyshard": (0.4, (0.3, 0.65, 1.0)), "rock_duskite": (0.3, (0.6, 0.42, 0.9)),
         "rock_ruby": (0.25, (1.0, 0.25, 0.4)), "rock_sapphire": (0.25, (0.3, 0.45, 1.0)),
         "rock_emerald": (0.25, (0.25, 0.9, 0.5)), "rock_amethyst": (0.25, (0.7, 0.4, 1.0)),
-        "rock_diamond": (0.25, (0.75, 0.9, 1.0))}
+        "rock_diamond": (0.25, (0.75, 0.9, 1.0)), "rock_crystal_geode": (0.45, (0.85, 0.7, 1.0))}
 
 
 def _dist(x, y, ky=1.0):

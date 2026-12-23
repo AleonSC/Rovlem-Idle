@@ -1,5 +1,5 @@
 """Thieving in the strip over the list (WorkScene.cs strip mode; mockups/thieving-strip): the farm strips' look, each job at
-one of ten living places at 2x, in the game's own time of day; lamps and windows come on at dusk.
+one of the living places (living_thieving.py) at 2x, in the game's own time of day; lamps and windows come on at dusk.
 
 fx(places): each place per look as one still and small loops where it moves (BackdropFx, cross-faded by LivingLooks), and for each
 job "farmstrip_<job>_living_<look>", which plays its place's (living_thieving.py JOBS says which: jobs share the sheets). The
@@ -753,11 +753,222 @@ def palace(s, r):
             s.lamp(q, 26, 18)
 
 
+def _rock(s, seed, top, bottom, c, k=1.0):
+    """Broken stone wherever top(x) <= y < bottom(x): blocks lit from the upper left, dark between them."""
+    r, px = random.Random(seed), s.im.load()
+    at = [[(gx * 13 + r.uniform(1, 12), gy * 9 + r.uniform(1, 8), r.uniform(.72, 1.18)) for gx in range(-1, W // 13 + 2)] for gy in range(-1, 8)]
+    for x in range(W):
+        for y in range(max(0, int(top(x))), min(G + 1, int(bottom(x)))):
+            gx, gy, a, b = x // 13 + 1, y // 9 + 1, (99, 0, 0, 1), (99, 0, 0, 1)
+            for j in (-1, 0, 1):
+                for i in (-1, 0, 1):
+                    if 0 <= gy + j < 8 and 0 <= gx + i < len(at[0]):
+                        u, v, q = at[gy + j][gx + i]
+                        d = math.sqrt((x - u) ** 2 + ((y - v) * 1.4) ** 2)
+                        a, b = ((d, x - u, y - v, q), a) if d < a[0] else (a, (d,)) if d < b[0] else (a, b)
+            v = a[3] * (1 - .022 * a[1] - .045 * a[2]) * (.55 if b[0] - a[0] < 1.3 else 1) * k
+            px[x, y] = shade(c, v) + (255,)
+
+
+def _teeth(s, r, xs, y, c, up=False):
+    """Stalactites from y down (up: stalagmites standing on it)."""
+    for x in xs:
+        n, w = r.randint(7, 15), r.randint(2, 4)
+        for i in range(n):
+            hw, yy = w * (1 - i / n), y - i if up else y + i
+            s.d.line((x - hw, yy, x + hw, yy), fill=shade(c, .78 if i % 4 == 3 else 1))
+            s.d.line((x - hw, yy, x - hw * .4, yy), fill=shade(c, 1.3))
+            s.d.point((x + hw, yy), fill=shade(c, .6))
+
+
+CAVE = (92, 82, 98)
+
+
+def cove(s, r):
+    """The smugglers' cave: the sea through its arches, their goods stacked under lanterns. Nobody is about."""
+    t, d = s.t, s.d
+    arches = ((60, 150), (330, 452), (520, 640), (806, 912))
+    for a, b in arches:  # the sea, a ship at anchor, light on the water
+        d.rectangle((a - 8, 33, b + 8, G), fill=(52, 124, 150))
+        d.line((a - 8, 33, b + 8, 33), fill=(128, 188, 200))
+        for i in range((b - a) // 3):
+            x, y, q = r.randint(a, b), r.randint(35, G - 2), math.sin(TAU * (t + r.random()))
+            if q > .1:
+                d.line((x, y, x + 2 + q * 3, y), fill=(150, 210, 214))
+        run = round(1.3 * math.sin(TAU * t + a))
+        d.line((a - 8, G - 2 + run, b + 8, G - 2 + run), fill=(230, 246, 244))
+    for x in (374, 592):
+        b = 34 + round(.6 * math.sin(TAU * t + x))
+        d.polygon([(x - 13, b - 4), (x + 13, b - 4), (x + 9, b + 2), (x - 10, b + 2)], fill=(56, 44, 52))
+        for q, h in ((-7, 10), (0, 13), (7, 9)):
+            d.line((x + q, b - 5, x + q, b - 5 - h), fill=(56, 44, 52))
+            d.rectangle((x + q - 3, b - 4 - h, x + q + 3, b - 8), fill=(62, 58, 74))
+        s.glow.append(("p", (x + 12, b - 5), (255, 206, 110), False))
+
+    def roof(x):  # where the rock ends: just the vault over an arch, the floor between them
+        for a, b in arches:
+            if a < x < b:
+                q = (x - (a + b) / 2) / ((b - a) / 2)
+                return 8 + 42 * (1 - math.sqrt(max(0, 1 - q * q * q * q))) + 1.5 * math.sin(x * .5) + 1.5 * math.sin(x * .21)
+        return G + 1
+    _rock(s, 5, lambda x: 0, roof, CAVE)
+    for a, b in arches:
+        _teeth(s, r, [a + 16 + i * 13 + r.randint(-3, 3) for i in range((b - a - 24) // 13)], 9, shade(CAVE, .9))
+    s.ground((198, 170, 128), (176, 148, 112), "sand", r)
+    for x in (12, 176, 262, 474, 668, 734, 926):  # the goods
+        crate(d, x, G + 2, 14), crate(d, x + 15, G + 2, 12, (150, 106, 68)), crate(d, x + 4, G - 13, 12, (188, 140, 86))
+        if x % 4:
+            barrel(d, x - 11, G + 2)
+        for i, c in enumerate(((172, 52, 62), (62, 92, 168), (128, 72, 150))[:1 + x % 3]):  # bolts of cloth
+            d.rectangle((x + 16, G - 13 - i * 3, x + 27, G - 11 - i * 3), fill=c)
+            d.line((x + 16, G - 13 - i * 3, x + 27, G - 13 - i * 3), fill=shade(c, 1.3))
+            d.line((x + 19, G - 13 - i * 3, x + 19, G - 11 - i * 3), fill=(240, 204, 100))
+    for x in (212, 300, 708, 776):  # kegs on their sides
+        for q, b in ((0, G + 2), (13, G + 2), (6, G - 9)):
+            d.ellipse((x + q, b - 12, x + q + 12, b), fill=(134, 88, 54), outline=(84, 82, 92))
+            d.line((x + q + 3, b - 9, x + q + 3, b - 3), fill=(168, 116, 72))
+            d.line((x + q + 6, b - 10, x + q + 6, b - 2), fill=(100, 64, 42))
+            d.point((x + q + 8, b - 6), fill=(236, 190, 110))
+    for x in (100, 396, 850):  # a boat drawn up
+        d.polygon([(x - 24, G - 6), (x + 24, G - 6), (x + 17, G + 3), (x - 17, G + 3)], fill=(56, 104, 122))
+        d.polygon([(x - 21, G - 2), (x + 21, G - 2), (x + 17, G + 3), (x - 17, G + 3)], fill=(42, 80, 100))
+        d.line((x - 25, G - 7, x + 25, G - 7), fill=(204, 158, 100))
+        d.line((x - 19, G - 10, x + 30, G - 7), fill=(176, 130, 84))
+    for x in (38, 200, 286, 490, 690, 762, 940):  # lanterns on hooks
+        d.line((x, 0, x, 20), fill=(52, 46, 56))
+        d.rectangle((x - 2, 20, x + 2, 27), fill=(52, 46, 56))
+        s.glow += [("r", (x - 1, 22, x + 1, 26), (255, 206, 100), True), ("p", (x, 24), (255, 250, 210), True)]
+        s.lamp(x, 24, 40, WARM, 1.15, True, True)
+    for i, x in enumerate((130, 560, 880)):  # crabs, the only ones home
+        q = x + round(11 * math.sin(TAU * t + i * 2))
+        d.rectangle((q, G + 4, q + 5, G + 6), fill=(214, 84, 56))
+        d.line((q + 1, G + 3, q + 4, G + 3), fill=(244, 138, 96))
+        for z in (-1, 6):
+            d.point((q + z, G + 3 - int(t * 24 + z) % 2), fill=(214, 84, 56))
+
+
+GILT = ((122, 70, 24), (190, 126, 34), (238, 184, 58), (255, 224, 122), (255, 248, 206))
+
+
+def _hoard(x):
+    return G - 7 - 5 * math.sin(x / 41 + 1) - 3 * math.sin(x / 17)
+
+
+def lair(s, r):
+    """The dragon's hall behind Drake's Spire: gold in drifts, lava down the walls, and a great red back that rises and falls."""
+    t, d = s.t, s.d
+    _rock(s, 9, lambda x: 0, lambda x: G + 1, (84, 66, 82), .92)
+    for a, b in ((70, 176), (260, 350), (640, 742), (850, 930)):  # halls going on into the dark
+        for x in range(a, b):
+            q = (x - (a + b) / 2) / ((b - a) / 2)
+            y = 11 + 39 * (1 - math.sqrt(max(0, 1 - q * q)))
+            d.line((x, y, x, G), fill=(30, 22, 36))
+            d.line((x, y, x, y + 2), fill=(54, 40, 56))
+    _teeth(s, r, range(9, W, 23), 0, (92, 72, 88))
+    for x in (40, 236, 612, 800, 946):  # lava down the wall
+        for y in range(12, G):
+            q = x + 1.6 * math.sin(y * .23 + x)
+            k = math.sin(TAU * (y / 13 - t * 2)) + math.sin(TAU * (y / 5 - t * 3) + 1)
+            s.glow += [("l", (q - 2, y, q + 2, y), (150, 40, 24), True), ("l", (q - 1, y, q + 1, y), (255, 214, 96) if k > .8 else (255, 140, 40) if k > -.4 else (226, 78, 28), True)]
+        s.lamp(x, 30, 44, FIRE, 1.2, True, True)
+    red = ((66, 18, 28), (120, 32, 36), (176, 52, 42), (222, 88, 56), (250, 150, 92))
+    breath = 1.6 * math.sin(TAU * t)
+
+    def part(cx, cy, rx, ry):  # a rounded, scaled piece of it
+        for y in range(int(cy - ry), min(G + 1, int(cy + ry) + 1)):
+            hw = rx * math.sqrt(max(0, 1 - ((y - cy) / ry) ** 2))
+            for x in range(int(cx - hw), int(cx + hw) + 1):
+                u, v = (x - cx) / rx, (y - cy) / ry
+                k = 2.7 - 1.3 * v - .4 * u - (.9 if (x + (y // 2 % 2) * 2) % 4 == 0 and y % 2 else 0) + ((x + y) % 2 - .5) * .5
+                d.point((x, y), fill=red[max(0, min(4, int(k)))])
+    x = 404  # it lies there asleep
+    for i in range(26):  # tail
+        q = i / 25
+        part(x + 74 + 46 * q, 42 - 10 * math.sin(q * 2.4) + 6 * q, 8 * (1 - q) + 1.5, 7 * (1 - q) + 1.5)
+    part(x + 52, 40, 27, 15), part(x + 14, 37 - breath * .6, 38, 19 + breath * .6)
+    for i in range(24):  # neck
+        q = i / 23
+        part(x - 14 - 50 * q, 33 - breath * (1 - q) * .5 + 8 * q * q, 13 - 6 * q, 12 - 5 * q)
+    for i in range(11):  # plates down its back
+        q = x - 52 + i * 12
+        y = 33 - 15 * math.sin(max(0, min(1, (i + 1) / 11)) * math.pi) - breath * .5
+        d.polygon([(q - 3, y + 6), (q + 3, y + 6), (q + 4, y)], fill=red[1])
+        d.line((q - 2, y + 5, q + 4, y), fill=red[4])
+    w = (x + 24, 2 - breath)  # the folded wing
+    tips = [(x + 60, 8 - breath * .6), (x + 78, 20), (x + 76, 34), (x + 54, 41)]
+    web = [(x - 2, 28 - breath), w]
+    for i, (a, b) in enumerate(tips):
+        web.append((a, b))
+        if i < 3:
+            e, f = tips[i + 1]
+            web.append((((a + e) / 2) * .84 + w[0] * .16, ((b + f) / 2) * .84 + w[1] * .16))
+    d.polygon(web, fill=(104, 28, 38))
+    for a, b in tips:
+        d.line((*w, a, b), fill=red[3])
+    d.line((x - 2, 28 - breath, *w), fill=red[3], width=3)
+    d.line((x - 3, 27 - breath, w[0] - 1, w[1]), fill=red[4])
+    part(x + 44, 45, 15, 10)
+    px = s.im.load()
+    for x in range(W):  # the gold, drifted against the walls
+        for y in range(int(_hoard(x)), G + 1):
+            q = ((x * 7 + y * 13 + (x // 3) * (y // 2) * 5) % 17) / 17
+            v = 1.1 + 2.3 * q + (1.2 if y < _hoard(x) + 1 else 0) - (y - _hoard(x)) * .05
+            px[x, y] = GILT[max(0, min(4, int(v)))] + (255,)
+    X = 338
+    y = _hoard(X - 6) - 5 + breath * .4  # its head, chin on the gold
+    for a, b in ((8, -6), (12, -2)):
+        d.line((X + 4, y - 4, X + a + 9, y + b - 6), fill=(234, 206, 156), width=2)
+    d.polygon([(X + 11, y - 6), (X + 3, y - 8), (X - 6, y - 3), (X - 18, y - 3), (X - 23, y + 1), (X - 20, y + 6), (X + 9, y + 6)], fill=red[2])
+    d.line((X + 11, y - 6, X + 3, y - 8, X - 6, y - 3, X - 18, y - 3, X - 23, y + 1), fill=red[4])
+    d.line((X - 20, y + 4, X + 4, y + 3), fill=red[0])
+    for a in range(-18, 2, 4):
+        d.line((X + a, y + 4, X + a, y + 5), fill=(255, 244, 214))
+    d.line((X - 5, y - 1, X, y - 1), fill=(40, 12, 16))
+    d.point((X - 20, y), fill=(40, 12, 16))
+    for i in range(6):  # smoke off its nose
+        q = (t * 2 + i / 6) % 1
+        z, a, b = 1 + 2 * q, X - 24 - 12 * q + 2 * math.sin(q * 7 + i), y - 2 - 26 * q
+        d.ellipse((a - z, b - z, a + z, b + z), fill=tuple(int(v + (w - v) * (1 - q) * .7) for v, w in zip((34, 26, 40), (206, 190, 196))))
+    s.ground(GILT[1], GILT[2], "coins", r, GILT[3])
+    for i in range(520):  # coins by themselves, brighter
+        x, y = r.randrange(W), r.randrange(G - 6, H)
+        if y > _hoard(x):
+            d.line((x, y, x + 1 + i % 2, y), fill=GILT[3 + (i % 5 == 0)])
+            d.line((x, y + 1, x + 2, y + 1), fill=GILT[0])
+    for i in range(90):
+        x, y = r.randrange(W), r.randrange(G - 4, H)
+        if y > _hoard(x):
+            s.glow.append(("r", (x, y, x + 1, y + 1), ((255, 90, 110), (90, 226, 140), (110, 186, 255), (214, 150, 255), (244, 255, 255))[i % 5], True))
+    for i in range(70):  # winks
+        x, y, ph = r.randrange(W), r.randrange(G - 5, H - 2), r.random()
+        if y > _hoard(x) and math.sin(TAU * (t * 2 + ph)) > .8:
+            s.glow += [("l", (x - 1, y, x + 1, y), (255, 244, 190), True), ("l", (x, y - 1, x, y + 1), (255, 255, 240), True)]
+    for x in (20, 206, 262, 540, 690, 772, 884):  # chests, cups and swords in it
+        b = G + 3
+        s.box(x, b - 9, x + 17, b, (134, 60, 48))
+        d.polygon([(x, b - 10), (x + 17, b - 10), (x + 19, b - 17), (x - 2, b - 17)], fill=(104, 42, 40))
+        d.line((x - 2, b - 17, x + 19, b - 17), fill=GILT[3])
+        for q in range(x + 1, x + 17, 2):
+            d.rectangle((q, b - 12 - q % 3, q + 1, b - 10), fill=GILT[2 + q % 3])
+        for q in (x, x + 8, x + 16):
+            d.line((q, b - 9, q, b), fill=GILT[3])
+        q = x + 32
+        d.line((q, b, q + 5, b - 22), fill=(214, 224, 240))
+        d.line((q + 1, b, q + 6, b - 22), fill=(130, 140, 166))
+        d.line((q + 1, b - 19, q + 9, b - 17), fill=GILT[3])
+        d.polygon([(x - 15, b - 9), (x - 7, b - 9), (x - 9, b - 4), (x - 13, b - 4)], fill=GILT[2])
+        d.line((x - 15, b - 9, x - 7, b - 9), fill=GILT[4])
+        d.line((x - 11, b - 4, x - 11, b), fill=GILT[2])
+        d.line((x - 14, b, x - 8, b), fill=GILT[3])
+    for x in range(30, W, 118):
+        s.lamp(x, G, 60, WARM, .55, False, True)
+
+
 PLACES = dict(farmstead=farmstead, docks=docks, guardhouse=guardhouse, market=market, warehouses=warehouses, estate=estate,
-              bank=bank, barracks=barracks, tower=tower, palace=palace)
+              bank=bank, barracks=barracks, tower=tower, palace=palace, cove=cove, lair=lair)
 MORE = {}  # other skills' places drawn with this kit and light (brew_strip.py adds Herblore's, shrine_strip.py Devotion's)
 VEIL = {"tower": (88, 48, 150, 62)}  # over the sky: colour and alpha
-HAZE = {"market": .2, "warehouses": .2, "guardhouse": .2}  # how far the busy ones sink back
+HAZE = {"market": .2, "warehouses": .2, "guardhouse": .2, "cove": .04, "lair": 0}  # how far the busy ones sink back
 
 
 def draw(place, t):
