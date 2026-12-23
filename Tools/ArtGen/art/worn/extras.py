@@ -484,6 +484,13 @@ HATS = {
 ..3222222Dsss
 ...322233DDS
 ..DDDDDDDDDD"""),
+    "fur": (12, """
+.........RR
+....22222Rr
+...122222233
+..DdDDdDDdDDd
+..dDDdDDdDDdD
+..DdDdDDdDdDd""" + FACE),
     "tricorn": (12, """
 ......dddd
 .D..ddddddd

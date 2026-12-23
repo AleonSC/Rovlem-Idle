@@ -53,7 +53,8 @@ TREES = {
                              wood=(240, 206, 150)),
 }
 
-KINDS = dict(TREES)  # what tree(), floor() and _leaves() draw: these, and Foraging's woods (forage_strip.py)
+KINDS = dict(TREES)  # what tree(), floor() and _leaves() draw: these, Foraging's woods (forage_strip.py) and Hunter's places (hunt_strip.py)
+MORE = {}  # another skill's places in this kit (hunt_strip.py): id -> (place(d, t, r), behind(far): what stands behind the far woods, or None)
 
 # ---------------------------------------------------------------- a tree at any size
 
@@ -324,7 +325,9 @@ def spread(*xs):
 
 def place(tid, d, t, r):
     """The tree's own place, on the forest floor behind the workers."""
-    if tid == "tree_normal":
+    if tid in MORE:
+        MORE[tid][0](d, t, r)
+    elif tid == "tree_normal":
         for x in spread(CX + 96):
             cabin(d, x)
             for i in range(4):  # its chimney smoking
@@ -473,7 +476,7 @@ OPEN = ("tree_driftwood_cove",)  # no woods behind: its own place is all there i
 @lru_cache(None)
 def layers(tid):
     """(far woods, near trees), unlit; the near ones sway."""
-    t = TREES[tid]
+    t = KINDS[tid]
     if tid in OPEN:
         return Image.new("RGBA", (W, H)), Image.new("RGBA", (W, H))
     r = random.Random(tid)
@@ -491,6 +494,8 @@ def layers(tid):
         a = np.asarray(lay).astype(float)
         a[..., :3] += (np.array(ridge) * 1.12 - a[..., :3]) * k
         far.alpha_composite(Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA"))
+    if tid in MORE and MORE[tid][1]:
+        far = MORE[tid][1](far)
     near = Image.new("RGBA", (W, H))
     x = 14
     while x < W - 40:
@@ -538,7 +543,7 @@ BEAM = {"day": .22, "dawn": .3, "dusk": .24, "night": .13}
 
 def _lit(tid, look, slow, t):
     """The forest under the sky (RGBA, the sky see-through) at step slow of the gust and time t of its place."""
-    th = TREES[tid]
+    th = KINDS[tid]
     _, amb, (sx, sc, strength), lamps = fs.LOOKS[look]
     g = slow / SLOW
     far, near = layers(tid)
@@ -630,10 +635,10 @@ def fx(ids):
             y0, y1 = int(ys[0]), int(ys[-1]) + 1
             loops = [(name, 0, 0, FPS, [pic(still)]), (name + "_gust", 0, y0, 2, [pic(g[y0:y1].copy()) for g in gust])]
             loops += [("%s_%d" % (name, i), b[0], b[1], FPS, p) for i, (b, p) in enumerate(zip(boxes, parts))]
-            if TREES[tid]["fly"]:
-                frames = motes(tid, look, TREES[tid]["fly"])
+            if KINDS[tid]["fly"]:
+                frames = motes(tid, look, KINDS[tid]["fly"])
                 loops += [(name + "_motes", x, 10, FPS, frames) for x in range(0, W, MOTE_W)]
-            if TREES[tid]["fall"]:
+            if KINDS[tid]["fall"]:
                 frames = _leaves(tid, look)
                 loops += [(name + "_leaves", x, 4, 12, frames) for x in range(0, W, LEAF_W)]
             out["farmstrip_%s_living_%s" % (tid, look)] = {"scene_w": W, "scene_h": H, "loops": loops}

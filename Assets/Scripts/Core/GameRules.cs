@@ -194,6 +194,11 @@ namespace Lemrov
         public const double PetAverageHours = 30;
         // Foraging (ForageDef): the junk chance shrinks to nothing at this node proficiency.
         public const int ForageCleanProficiency = 50;
+        /// <summary>Hunter's bait (Bait.cs): your catches take this much less time with it, and one lasts this many.</summary>
+        public const double BaitCut = 0.20;
+        public const int BaitCatches = 5;
+        /// <summary>Barbed arrows (ArrowDef.Bleed): the seconds a hit's bleed runs over.</summary>
+        public const double BarbSeconds = 3;
         /// <summary>Farming (Composting.cs): a composted plot's harvest gives this much more of its crop.</summary>
         public const double CompostBonus = 0.25;
         /// <summary>Farming (Sifting.cs): the chance a sift of weeds turns up a seed.</summary>

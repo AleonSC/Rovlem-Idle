@@ -19,6 +19,50 @@ Entry format:
 - Details (Claude's choice): the colours ease over 0.8 s, the card fades in over 0.6 s as they finish; the portrait fades and settles instead of
   popping from nothing; the doors stay shut about a second longer.
 
+## 2026-12-23: Hunter goes in the game, part 1 first (mockups/hunter)
+- Decision: "Build Hunter part 1". The design and the page's look are approved; part 1 is the skill itself: beasts, bait, materials, shop, ranks,
+  pet, horn weapons and barbed arrows.
+- Why: not given beyond the go-ahead.
+- Later, on the owner's word: part 2 (the rare drops, capes, boots and gloves), part 3 (the three sets).
+- Details (Claude's choice, not yet approved): the horn weapons are the Horn, Titanhorn and Starhorn Bow and Staff (Crafting 42 to 76). Trapper's Gloves
+  make a beast's chance drops 25% more likely, as the rare drops they were meant for come in part 2. The page has no rare-drop line until then. On a phone only
+  you show in the scene, as a trap and its beast fill it; the tag counts the crew. The places behind the cards are
+  borrowed from Combat and Foraging, as in the mockup.
+
+## 2026-12-23: Hunter keeps bait: the right one makes catches quicker (mockups/hunter)
+- Decision: Hunter has a bait system. You need a specific bait for quicker catch times. A check box next to the bait turns it off, and
+  it is off by default.
+- Why: "i do like the idea of a bait system. you need a specific bait for quicker catch times"; "add a check box next to the bait to disable it, and
+  keep it disabled by default".
+- Details (Claude's choice, not yet approved): one bait per beast, all items the game already has (Raw Salmon for the Great Bear, Willow
+  Logs for the River Beaver). 20% less time a catch; one bait lasts 5 catches; each beast remembers its own
+  box. A slot top right of the scene is the same switch for the beast being hunted.
+
+## 2026-12-23: Hunter gear is made from lots of materials, not trophies (mockups/hunter)
+- Decision: Hunter's gear takes a significant amount of certain materials, and maybe a rare drop from specific animals. No trophies.
+- Why: "i dont want gear to be made with trophies, i wanted it to be made with a significant amount of materials of certain types, and
+  maybe a rare drop from specific animals". The trails that led to trophies weren't clear either ("i dont get the trail stuff").
+- Rejected: a guaranteed trophy from two hours on one beast (the alpha) as the way to make each piece.
+- Details (Claude's choice, not yet approved): trails, alphas and trophies are gone altogether (bait came back: the entry above). Pieces cost about half an hour of
+  hunting (wear 10) to 2.5 hours (wear 60 and up). Six beasts from level 55 have a rare drop, about one every 3-5 hours, each used in
+  one piece; sets need it for the body only.
+
+## 2026-12-23: Hunter's design is the base for its page (mockups/hunter)
+- Decision: go on from the written design (13 beasts, trails and alphas, trophies, new materials and gear) to a mockup of the page.
+  The page's look isn't approved yet and nothing is built.
+- Why: not given ("Mock up Hunter page").
+- Details (Claude's choice): beasts are grouped by place. The first pictures had trails and trophies; see the entry above.
+
+## 2026-12-23: Hunter (planned skill): no rate rule on feathers or hides, normal tool upgrades
+- Decision: three rules for the Hunter skill being planned (nothing built yet). Monsters keep their hide drops when Hunter gives hides
+  too, with no side-rate rule on hides. Feathers have no side-rate rule from any skill or monster. Hunter gets the five shop tool
+  upgrades like every other skill. Its gear may sit at the same tier as other gear and differ by its effects.
+- Why: "monsters can have hides, feathers dont have a true "source" so theres no rule for it. hunter shouldnt skip the upgrades";
+  "im completely okay with having gear as certain tiers as others and just having cool effects".
+- Rejected: Claude's suggestion that Hunter skip the tool upgrades to save starsteel bars.
+- Details (Claude's choice): no drop rate changes; the tests stop holding feathers and hides (`NoSideRule`), and a monster that drops
+  feathers needs no other signature material.
+
 ## 2026-12-23: Five new hidden places (mockups/hidden-nodes)
 - Decision: build ideas 1, 3, 4, 5 and 10: Wild Hive, Smuggler's Stash, Driftwood Cove, Crystal Geode, The Dragon's Hoard.
 - Why: not given.

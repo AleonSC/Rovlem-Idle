@@ -82,6 +82,20 @@ namespace Lemrov
             return null;
         }
 
+        /// <summary>Pick the arrow bows fire while you hold it (null = always the best one). Null if done, else why not.</summary>
+        public string SetArrow(string itemId)
+        {
+            if (itemId != null)
+            {
+                var it = Content.Item(itemId);
+                if (it == null || it.Arrow == null) return "Unknown arrow";
+                if (State.Level(SkillIds.Ranged) < it.Arrow.Level) return it.Name + " needs Archery level " + it.Arrow.Level;
+            }
+            State.ArrowId = itemId;
+            InvalidateStats();
+            return null;
+        }
+
         /// <summary>Pick a stance for a style (null = plain attacks). Null if done, else why not.</summary>
         public string SetStance(string style, string stanceId)
         {

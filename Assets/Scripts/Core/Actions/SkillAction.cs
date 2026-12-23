@@ -62,10 +62,10 @@ namespace Lemrov
         int ProficiencyLevel { get { return Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id); } }
 
         /// <summary>Seconds per action of the whole crew together after proficiency and shop boosts (workers, tools, encyclopedia),
-        /// and what staying put has earned.</summary>
+        /// the bait in your trap and what staying put has earned.</summary>
         public double Duration
         {
-            get { return PenSlot >= 0 ? Game.TendSeconds(Node) : Game.ActionSeconds(Node) / (1 + SettleBonus); }
+            get { return PenSlot >= 0 ? Game.TendSeconds(Node) : Game.CrewSeconds(Node, Game.BaitSet(Node)) / (1 + SettleBonus); }
         }
 
         /// <summary>Hired and temp workers work this node (not quest nodes, plots or tending).</summary>
@@ -84,7 +84,8 @@ namespace Lemrov
         double MemberSeconds(SkillBoosts b, int i)
         {
             if (!Crewed) return Duration;
-            return Duration * b.WorkerPower / b.MemberPower(i);
+            double plain = Game.ActionSeconds(Node) / (1 + SettleBonus) * b.WorkerPower / b.MemberPower(i);
+            return i == 0 && Game.BaitSet(Node) ? plain * (1 - GameRules.BaitCut) : plain; // Hunter: bait is yours alone
         }
 
         /// <summary>Members working now: you, then each hired worker and a temp worker.</summary>
@@ -269,6 +270,8 @@ namespace Lemrov
                 info.Extra = Game.RollExtra(Node, Game.Rng);
                 IList<Drop> outputs = Node.SiftsSeeds ? Sifting.Loot(Game) : (IList<Drop>)Node.Outputs;
                 double cooked = PerkValue(gloves, GlovePerk.Cooked);
+                double keen = PerkValue(gloves, GlovePerk.Keen);
+                if (keen > 0) outputs = Gloves.Likelier(outputs, keen);
                 if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
                 // Thieving: stealth above the mark's perception makes its stealth item likelier.
                 if (Node.Theft != null) outputs = Stealth.BoostItems(Game.Content, outputs, Stealth.ItemFactor(Node, Game.StealthOn(Node)));
@@ -308,6 +311,7 @@ namespace Lemrov
             double seconds = PetSeconds();
             if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, seconds); // Devotion: favor and the relic roll
             if (devotion) Game.SpendIncense(); // a Devotion action uses a charge of the lit stick
+            if (yours && Game.BaitSet(Node)) Game.SpendBait(Node);
             RollFinds(seconds); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
 
@@ -316,6 +320,7 @@ namespace Lemrov
             else if (Game.WellFullReason(Node) != null) Game.StopAction(Game.WellFullReason(Node));
             else if (info.Charted || info.PoiExplored)
                 Game.MapMoveOn(Node, info.Charted); // Cartography: the tile queue, else auto explore (off: stop)
+            if (yours && Game.CurrentAction == this) Game.SetOutBait(Node); // Hunter: the next catch's bait
         }
 
         /// <summary>The pet (and on quest work the Questing pet) and wish orb rolls for the real time this action took.</summary>

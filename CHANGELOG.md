@@ -5,6 +5,13 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-23
 
 - Entering the game is smoother behind the keep doors: they slam and settle first, then ease into your colours instead of switching at once, and your portrait and the Welcome back card fade in gently. On a slow load the card used to skip its fade and pop up
+- New skill: Hunter. Set traps for 13 beasts in five lands, from Wood Pigeons (1) to the White Stag (99). Each catch is slower than other gathering but gives something good: hides for leather, horn, fur, fangs or musk. It has tools, hired trappers, a foreman, three ranks (Trapper, Tracker, Huntmaster), a pet to find (Tuft the Lynx), its own outfit, gloves and level 99 look
+- Hunter bait: each beast likes one thing you already make or gather. Tick the box on its card (off until you do) and your catches take 20% less time while you have some; one bait lasts 5 catches. The slot at the top right of the scene is the same switch
+- New bows and staves made of horn, worn at 30, 50 and 70. Some of their attacks use no arrow or glyphs (10%, 15%, 20%)
+- New barbed arrows (Fletching 60, 75, 90), made with a beast's fang. They hit softer but make the enemy bleed
+- Combat: you can pick which arrow your bow fires. Click one in the Gear popup; click it again to go back to the best you have
+- Fur can be made into cloth in place of cotton, and musk does for sage, thyme or lavender in potions and incense
+- Amethyst jewellery and Solenne's blessing now help Hunter too
 - Cartography: five more hidden places to find by charting the map, one tile each, some of them past Homeland: two in Thieving and one each in Foraging, Woodcutting and Mining. Each has a twist of its own and its own drawn scenes, and one gives a new food. If you had already charted one of their tiles, the place is simply yours
 - Cartography: six places to work in other skills are now hidden surprises, one map tile each. You no longer chart a number of tiles to open them: chart the right tile and "HIDDEN PLACE FOUND!" shows it, or the welcome-back report does if you were away. Until then nothing lists or names them (skill pages, wiki, completion log). The one hint: their tile takes 25% more surveys. Places you had already opened stay open
 - Skill proficiency: hidden places aren't needed for a skill's 100%; working one adds to it. Woodcutting, Mining, Fishing and Foraging can show a slightly higher percent than before

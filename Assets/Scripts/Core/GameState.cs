@@ -112,6 +112,11 @@ namespace Lemrov
         /// <summary>Recipes with a material choice (NodeDef.Materials): node id -> the material picked. No entry = first option.</summary>
         public readonly Dictionary<string, string> NodeMaterials = new Dictionary<string, string>();
 
+        /// <summary>Hunter: beasts whose bait the player ticked (node ids; Bait.cs). None to start with.</summary>
+        public readonly HashSet<string> BaitOn = new HashSet<string>();
+        /// <summary>Hunter: catches left on the bait in each beast's trap. No entry = none set out.</summary>
+        public readonly Dictionary<string, int> BaitLeft = new Dictionary<string, int>();
+
         /// <summary>Devotion: favor per god (0..Devotion.MaxFavor). No entry = none.</summary>
         public readonly Dictionary<string, double> Favor = new Dictionary<string, double>();
         /// <summary>Devotion: the god the pyres burn for (one at a time). Null = none chosen yet.</summary>
@@ -181,6 +186,8 @@ namespace Lemrov
         public string FoodItemId;
         /// <summary>Spell the Sorcery style casts (<see cref="Spells"/>); null for none.</summary>
         public string SpellId;
+        /// <summary>Arrow the player picked for the bow (<see cref="Arrows.Picked"/>); null: always the best one held.</summary>
+        public string ArrowId;
         /// <summary>The player switched scouting reports off: kills keep them in the bank (Combat panel toggle).</summary>
         public bool ScoutingReportsOff;
         /// <summary>Stance picked per combat style (Stances.cs): style skill id → stance id. Missing = plain attacks.</summary>

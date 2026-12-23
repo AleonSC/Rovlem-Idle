@@ -280,6 +280,7 @@ namespace Lemrov.Unity.UI
             Row(p, "Counter-attacks", Stat.Counters);
             Row(p, "Spells cast", Stat.SpellsCast);
             Row(p, "Arrows fired", Stat.ArrowsFired);
+            Row(p, "Shots and casts that cost nothing", Stat.AmmoSaved);
             Row(p, "Double loot kills", Stat.DoubleLoot);
             Row(p, "Scouting reports used", Stat.ReportsUsed);
             Row(p, "Skill points spent", Stat.TalentRanks);
@@ -439,6 +440,9 @@ namespace Lemrov.Unity.UI
             Row(box, "Animals cared for", Stat.AnimalCare);
             Trade(box, "foraging");
             Row(box, "Junk found", () => Sum("skill.junk."), Whole);
+            Trade(box, Bait.SkillId);
+            Row(box, "Bait used", Stat.BaitUsed);
+            Row(box, "Catches made quicker by bait", Stat.BaitedCatches);
             Trade(box, "sailing");
             Row(box, "Sea charts used", Stat.SuppliesUsed);
             Ui.MarkEnds(box);

@@ -9,7 +9,8 @@ from .crafting import TOTEM_WOOD
 
 
 STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple": "#e8842e", "yew": "#d0524a",
-              "ironwood": "#a9c3e0", "elderwood": "#c08af0"}
+              "ironwood": "#a9c3e0", "elderwood": "#c08af0", "horn": "#e8b04a", "titanhorn": "#9fe0ec", "starhorn": "#ff8a4a"}
+HORNS = {"horn": "#cfae7e", "titanhorn": "#8e7a66", "starhorn": "#5a4a78"}  # Hunter's bows and staves (ContentDb.HornWeapons)
 
 
 def _bow(c, wood, arrow=False, strung=True):
@@ -30,6 +31,7 @@ def _bow(c, wood, arrow=False, strung=True):
         c.poly([(0.22, 0.82), (0.24, 0.66), (0.38, 0.80)], hexc("#c2483f"))
 
 
+FANG = "#f6ecd0"
 # Arrows (ContentDb.ArrowRecipes): tier -> (shaft wood, head colour or None for a sharpened wooden point, fletching).
 ARROWS = {
     "wooden": ("normal", None, "#e8e4da"),
@@ -40,6 +42,9 @@ ARROWS = {
     "starsteel": ("yew", METALS["starsteel"], "#c2483f"),
     "ironwood": ("ironwood", METALS["starsteel"], "#c2483f"),
     "elderwood": ("elderwood", METALS["starsteel"], "#e8c060"),
+    "barbed_yew": ("yew", FANG, "#7a9a4a"),  # a Hunter's fang for a head
+    "barbed_ironwood": ("ironwood", FANG, "#6aa0c8"),
+    "barbed_elderwood": ("elderwood", FANG, "#b06ad0"),
 }
 
 
@@ -57,6 +62,9 @@ def arrows(tier):
             # Head: a little kite at the tip.
             c.poly([(x1 + 0.10, y1 - 0.10), (x1 - 0.06, y1 - 0.02), (x1 - 0.02, y1 + 0.02), (x1 + 0.02, y1 + 0.06)], shade(h, 0.75))
             c.poly([(x1 + 0.10, y1 - 0.10), (x1 - 0.03, y1 - 0.01), (x1 + 0.01, y1 + 0.03)], h)
+            if head == FANG:  # barbs, pointing back
+                c.poly([(x1 + 0.02, y1 - 0.08), (x1 - 0.13, y1 - 0.01), (x1 - 0.02, y1 + 0.01)], h)
+                c.poly([(x1 + 0.08, y1 - 0.02), (x1 + 0.01, y1 + 0.13), (x1 - 0.01, y1 + 0.02)], shade(h, 0.8))
             # Fletching: two vanes at the tail.
             c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.02, y0 - 0.14), (x0 - 0.06, y0 - 0.04)], f)
             c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.14, y0 - 0.02), (x0 + 0.04, y0 + 0.06)], shade(f, 0.8))

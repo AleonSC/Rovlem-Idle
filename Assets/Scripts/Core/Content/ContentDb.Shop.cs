@@ -15,6 +15,7 @@ namespace Lemrov
             Pet(c, "pet_fishing", "Gil the Otter", "fishing", "Shares exactly none of its catch.");
             Pet(c, "pet_smithing", "Ember the Salamander", "smithing", "Naps in the furnace. Somehow fine.");
             Pet(c, "pet_foraging", "Bramble the Hedgehog", "foraging", "Finds every berry. Eats most of them.");
+            Pet(c, "pet_hunter", "Tuft the Lynx", Bait.SkillId, "Tracks anything. Mostly dinner.");
             Pet(c, "pet_sailing", "Gully the Seagull", "sailing", "Rides the mast. Steals your lunch at every port.");
             Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
@@ -48,6 +49,7 @@ namespace Lemrov
             Upgrades(c, "cooking", "Pan", "cook");
             Upgrades(c, "thieving", "Fingerguards", "pickpocket");
             Upgrades(c, "foraging", "Sickle", "forager");
+            Upgrades(c, Bait.SkillId, "Trap", "trapper");
             Upgrades(c, "sailing", "Compass", "sailor");
             Upgrades(c, "crafting", "Knife", "crafter");
             Upgrades(c, "inscription", "Stylus", "scribe");
@@ -271,8 +273,8 @@ namespace Lemrov
         /// <summary>
         /// Every gathering and processing skill's career (Ranks.cs): Apprentice (learn: the nodes below level 40),
         /// Practitioner (do: claimed at 40 with a workplace another skill makes; opens the rest) and Master (direct:
-        /// claimed at 60 for a guild fee; hires workers and a foreman). Sailing sets its own first. Thieving and
-        /// Sailing name their ranks their own way.
+        /// claimed at 60 for a guild fee; hires workers and a foreman). Sailing sets its own first. Thieving,
+        /// Sailing and Hunter name their ranks their own way.
         /// </summary>
         /// <summary>One skilling outfit per gathering/processing skill (Outfits.cs): sold in the skill's shop page,
         /// fills head, body and legs, +5% XP in its skill.</summary>
@@ -281,7 +283,7 @@ namespace Lemrov
             foreach (var o in new[] {
                 new { Skill = "woodcutting", N = "Lumberjack" }, new { Skill = "mining", N = "Prospector" },
                 new { Skill = "fishing", N = "Angler" }, new { Skill = "foraging", N = "Forager" },
-                new { Skill = "thieving", N = "Rogue" }, new { Skill = "sailing", N = "Sailor" },
+                new { Skill = Bait.SkillId, N = "Trapper" }, new { Skill = "thieving", N = "Rogue" }, new { Skill = "sailing", N = "Sailor" },
                 new { Skill = "smithing", N = "Blacksmith" }, new { Skill = "cooking", N = "Chef" },
                 new { Skill = "crafting", N = "Artisan" }, new { Skill = "fletching", N = "Fletcher" },
                 new { Skill = "inscription", N = "Scribe" }, new { Skill = "farming", N = "Farmer" },
@@ -306,6 +308,7 @@ namespace Lemrov
                 new { Skill = "mining", N = "Prospector's Gloves", P = GlovePerk.Gem, V = 0.03 },
                 new { Skill = "fishing", N = "Angler's Gloves", P = GlovePerk.Cooked, V = 0.25 },
                 new { Skill = "foraging", N = "Forager's Gloves", P = GlovePerk.NoJunk, V = 0.0 },
+                new { Skill = Bait.SkillId, N = "Trapper's Gloves", P = GlovePerk.Keen, V = 0.25 },
                 new { Skill = "thieving", N = "Rogue's Gloves", P = GlovePerk.Slippery, V = 0.5 },
                 new { Skill = "sailing", N = "Sailor's Gloves", P = GlovePerk.Swift, V = 0.15 },
                 new { Skill = "smithing", N = "Blacksmith's Gloves", P = GlovePerk.Keep, V = 0.15 },
@@ -377,6 +380,9 @@ namespace Lemrov
                 "Row your own boat out to the streams and runs.", "Hire fishers and a foreman to work the water.");
             Career(c, c.Skill("foraging"), "foragers_basket", "Pick the patches by the road.",
                 "Carry a proper basket to the far hedges and glades.", "Hire foragers and a foreman to pick for you.");
+            Career(c, c.Skill(Bait.SkillId), "hunting_blind", "Set snares in the meadow for pigeons, hares and foxes.",
+                "Hide in a blind of your own: beavers and deer, and later wolves and bears.", "Lead the hunt: hire trappers and a foreman to work your traps.",
+                null, new[] { "Trapper", "Tracker", "Huntmaster" });
             Career(c, c.Skill("thieving"), "crowbar", "Lift purses in town and pick the locks of small chests.",
                 "With a crowbar of your own, break into townhouses and shops, and rob couriers, nobles and bankers.",
                 "Run a gang: pull heists, take on the richest marks and hire pickpockets to steal for you.",

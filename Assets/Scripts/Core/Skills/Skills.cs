@@ -219,6 +219,8 @@ namespace Lemrov
         public TheftDef Theft;
         /// <summary>Foraging plant: chance of junk instead of the plant, shrinking with proficiency. Null for normal nodes.</summary>
         public ForageDef Forage;
+        /// <summary>Hunter beast: the one item it likes as bait, for quicker catches when ticked (Bait.cs). Null for other nodes.</summary>
+        public string Bait;
         /// <summary>Cooking: a food recipe that may burn into Burnt Food (Burning.cs). Teas don't.</summary>
         public bool Burns;
         /// <summary>Farming's Sift Weeds: its seeds follow the crops you can plant (Sifting.cs), not Outputs.</summary>

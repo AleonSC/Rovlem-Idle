@@ -159,6 +159,7 @@ namespace Lemrov
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             Totems.Normalize(content, state);
             Potions.Normalize(content, state);
+            Bait.Normalize(content, state);
             Incense.Normalize(content, state);
             if (state.RiteGod != null && content.God(state.RiteGod) == null) { state.RiteGod = null; state.RiteSeconds = 0; }
             RestoreAction();
@@ -215,6 +216,7 @@ namespace Lemrov
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null; // doing something by hand pauses the queue
             var skill = Content.Skill(skillId);
+            SetOutBait(skill.Node(nodeId)); // Hunter: a ticked bait goes in the trap first
             SetAction(new SkillAction(this, skill, skill.Node(nodeId), 0));
             return true;
         }

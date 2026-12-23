@@ -321,6 +321,22 @@ def forage():
     return out
 
 
+def trap():
+    """Hunter: a rope pulled tight, then the jaws snap shut: a hard click, a short iron ring and a thud in the grass. Own
+    fixed seed, like carve()."""
+    r = np.random.default_rng(91)
+    sec = 0.55
+    out = np.zeros(int(SR * sec))
+    n = int(SR * 0.12)
+    out += at(lowpass(highpass(r.uniform(-1, 1, n), 500), 2200) * env(n, 0.07, 0.03) * 0.35, 0.0, sec)
+    n = int(SR * 0.05)
+    out += at(highpass(r.uniform(-1, 1, n), 1800) * env(n, 0.001, 0.010) * 0.8, 0.12, sec)
+    out += at(bell(830, 0.30, decay=0.09, partials=((1, 1), (1.51, 0.6), (2.76, 0.4), (4.1, 0.2))) * 0.32, 0.12, sec)
+    n = int(SR * 0.16)
+    out += at((sine(118, 0.16) * 0.7 + lowpass(r.uniform(-1, 1, n), 500) * 0.5) * env(n, 0.002, 0.05), 0.13, sec)
+    return out
+
+
 def pyre():
     """Devotion: a soft whoosh as the offering catches, crackles, then a low temple chime. Own fixed seed, like carve()."""
     r = np.random.default_rng(57)
@@ -712,7 +728,7 @@ SFX = {
     "chop": chop, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
     "click": click, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
-    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest, "survey": survey,
+    "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "trap": trap, "sail": sail, "harvest": harvest, "survey": survey,
     "shutter_close": shutter_close, "shutter_open": shutter_open, "drink": drink,
     "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,

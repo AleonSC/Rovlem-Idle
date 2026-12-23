@@ -345,6 +345,9 @@ static partial class Tests
             h.StartSkill("foraging", hive.Id, out why);
             if (big) h.Tick(900); else for (int i = 0; i < 900 * 16; i++) h.Tick(1.0 / 16);
             var a = (SkillAction)h.CurrentAction;
+            double rate = 0; // everyone settles in, hired workers too: their paces add up to the crew's
+            for (int i = 0; i < a.CrewSize; i++) rate += (1 - a.MemberProgress01(i)) / a.MemberSecondsLeft(i);
+            Check(Math.Abs(1 / rate - a.Duration) < 1e-6 && a.SettleBonus == 0.25, "a crew of " + a.CrewSize + " settles in together: " + 1 / rate + " vs " + a.Duration);
             return new[] { h.State.Bank.Count("honeycomb"), a.Stayed, h.State.Skill("foraging").Xp, a.Progress01 };
         };
         foreach (bool crew in new[] { false, true })
