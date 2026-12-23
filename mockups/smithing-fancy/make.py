@@ -1,5 +1,5 @@
-"""Mockup: Smithing's lava works in living light, redrawn (scene.py). Writes the loops, the stills the page uses, and today
-against new. Run: python3 mockups/smithing-fancy/make.py, then node shot.js, then python3 make.py grid."""
+"""Mockup (built): Smithing's lava works in living light, redrawn. Writes the loops, the stills the page uses, and the old
+one (kept in today*.png) against the new. Run: python3 mockups/smithing-fancy/make.py, then node shot.js, then python3 make.py grid."""
 
 import os
 import sys
@@ -9,8 +9,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from scene import N, frames  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art.living_smithing import N, frames  # noqa: E402 (built: the scene lives there now)
 
 BG, GOLD = (18, 16, 14), (243, 205, 117)
 STILL = 6
@@ -54,18 +54,8 @@ def one(a):
 
 
 def today(tall):
-    """The loop in the game now, from its own sheets (4 or 14 frames a row)."""
-    fx = os.path.join(HERE, "..", "..", "Assets", "Resources", "Art", "BackdropFx", "living_smithing_%s.png")
-    path = os.path.join(HERE, "today-tall.png" if tall else "today.png")
-    if not os.path.exists(path):  # kept, so it is still there once this is built
-        w, h = (144, 256) if tall else (432, 150)
-        im = Image.new("RGBA", (144, 256) if tall else (864, 150))
-        for i, n in enumerate(("tall",) if tall else ("0", "1")):
-            sheet = Image.open(fx % n).convert("RGBA")
-            x, y = STILL % (sheet.width // w) * w, STILL // (sheet.width // w) * h
-            im.paste(sheet.crop((x, y, x + w, y + h)), (i * w, 0))
-        im.save(path)
-    return Image.open(path)
+    """The loop as it was in the game before this one."""
+    return Image.open(os.path.join(HERE, "today-tall.png" if tall else "today.png"))
 
 
 def sheet(ims, k, path, down):

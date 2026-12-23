@@ -1,5 +1,8 @@
 # Smithing: the lava works (mockup)
 
+**Built** on 2026-12-23 at 45% (option B): `Tools/ArtGen/art/living_smithing.py`, shown by `SkillPanel.Living`. "Today" in
+the pictures is from before it (`today*.png`).
+
 The living light backdrop behind the Smithing recipes, redrawn at the detail of Sailing's and Woodcutting's places. Same
 scene and layout (two lava falls, the river, the paddle wheel, the bucket lift, basalt columns, glowing cracks), same
 sizes (864x150 with the shaft still at x 432, so it still slides under your furnace; upright 144x256), same 4 s loop.
