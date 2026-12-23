@@ -1,0 +1,16 @@
+// node shot.js [scale] [only]: the pictures, and anything cut off on 16:9, 16:10, 4:3 and phone pages.
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const S={'1-page':{on:'magma',crew:1,order:[1,2,0,3]},'2-every-wisp':{on:'',all:1,tall:1},'3-places':{places:1},'4-phone':{on:'magma',phone:1,order:[1,2,0,3]}};
+(async()=>{const b=await chromium.launch(),root=path.resolve(__dirname,'../..'),srv=http.createServer((q,r)=>{fs.readFile(path.join(root,decodeURIComponent(q.url.split('?')[0])),(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(q.url)]||'text/plain'});r.end(d)})}).listen(0,'127.0.0.1');
+await new Promise(r=>srv.on('listening',r));const only=process.argv[3],open=async scale=>{const p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:scale});p.setDefaultTimeout(8000);p.on('response',r=>r.status()>399&&console.log(r.status(),r.url()));p.on('pageerror',e=>console.log(e.message));p.on('console',m=>console.log(m.text()));
+ await p.goto(`http://127.0.0.1:${srv.address().port}/mockups/divination/index.html`);return p};
+await Promise.all([...Object.entries(S).filter(([n])=>!only||n.includes(only)).map(async([n,o])=>{const p=await open(+process.argv[2]||2);
+ const bad=await p.evaluate(async o=>{const out=document.getElementById('out');
+  if(o.places){out.innerHTML='<div id="shot" style="width:1346px;background:#12100e;padding:16px"><div id="at"></div></div>';const host=await mount(document.getElementById('at')),a=app(host,1314,10,false);const c=a.querySelector('.content');c.style.cssText+='height:auto;padding:0;background:none';for(const id of ['fern','magma','veil','first'])c.append(sceneCard(1302,by(id),{crew:1}));await paint(host);return misfits(a)}
+  if(o.phone||o.tall){out.innerHTML='<div id="shot" style="width:max-content;background:#12100e"><div id="at"></div></div>'}else out.innerHTML='<div id="shot" style="width:1600px;height:900px;overflow:hidden">'+screen(by(o.on))+'</div>';
+  const host=await mount(document.getElementById('at')),s=o.phone?[480,0]:o.tall?[1370,0]:[1370,836],a=divination(host,...s,!!o.phone,o),c=a.querySelector('.content');await new Promise(r=>requestAnimationFrame(r));
+  if(!s[1]){const t=a.querySelector('.carousel-track'),last=t.lastElementChild.getBoundingClientRect().bottom-c.getBoundingClientRect().top;c.style.height=Math.min(o.phone?1560:9999,last+10)+'px'}
+  await new Promise(r=>requestAnimationFrame(r));await paint(host);return misfits(a)},o);
+ await p.waitForTimeout(250);await p.locator('#shot').screenshot({path:`${__dirname}/${n}.png`});console.log(n,bad.length?bad:'fits')}),
+ (async()=>{if(only)return;const p=await open(1);console.log(await p.evaluate(async()=>{const o={};for(const [n,w,h,up] of [['16:9',1370,836],['16:10',1210,836],['4:3',970,836],['large text',1225,754],['phone',480,860,1],['phone large text',436,780,1]])for(const v of [{on:'magma',crew:1},{on:'heart'}]){document.getElementById('out').innerHTML='<div id="at"></div>';const a=divination(await mount(document.getElementById('at')),w,h,!!up,v);await new Promise(r=>requestAnimationFrame(r));const m=misfits(a);if(m.length)o[n+' '+v.on]=m}return o}))})()]);
+await b.close();srv.close()})();

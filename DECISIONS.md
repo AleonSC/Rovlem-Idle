@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Energies, not residue, and a Divination skill to gather them (mockups/divination)
+- Decision: enchanting uses several types of energy, which some enemies drop, instead of one residue from Sorcery. Then: mock up a
+  Divination skill that gathers the energy. Mockup only; its look, name and numbers are not approved yet.
+- Why: "instead of residue, we use certain types of energy. some enemies can drop some energies or you can get it elsewhere"; "could we
+  make energy gathering in to a divination skill?".
+- Rejected: Arcane Residue left by Sorcery casts.
+- Details (Claude's choice, not yet approved): four energies (Vital, Ember, Shade, Astral), 12 wisps, the surge (+50% on one energy at a time),
+  50% more energy from staff kills, enchant ranks at Arcana 20, 55 and 90.
+
 ## 2026-12-23: Arcana enchants gear slots (mockups/arcana-enchanting)
 - Decision: explore enchanting as the way to tie Arcana to Sorcery and Inscription, on the gear slot: whatever is worn there has the enchant. Mockup only so far; its look and numbers are not approved yet.
 - Why: the owner wanted "to tie arcana into sorcery and inscription", asked "could arcana be used to enchant objects?", then picked this option ("Mock up slot enchants"). Reasoning not given.

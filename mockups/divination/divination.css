@@ -1,0 +1,54 @@
+/* Only what the Divination page adds to the game's own styles (written as the USS would be). */
+/* the surge strip: a tile per energy, then the "Follow the surge" check box (Hunter's bait box) */
+.surge-card { padding: 7px; margin-bottom: 14px; flex-direction: row; flex-shrink: 0; }
+.surge-tiles { flex-direction: row; flex-grow: 1; }
+.surge-tile { flex: 1 1 0; flex-direction: row; align-items: center; height: 46px; margin-right: 6px; padding: 0 10px 0 6px; border: 1px solid var(--border); background-color: var(--panel-2); }
+.surge-tile.on { border-color: var(--gold); background-color: var(--panel-3); }
+.surge-tile.locked { opacity: 0.5; }
+.surge-icon { width: 32px; height: 32px; flex-shrink: 0; margin-right: 8px; background-size: 100% 100%; }
+.surge-words { flex-grow: 1; }
+.surge-line { justify-content: space-between; }
+.surge-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.surge-held { font-size: 14px; font-weight: 700; color: var(--gold-bright); }
+.surge-state { font-size: 10px; font-weight: 700; letter-spacing: .8px; color: var(--text-dim); margin-top: 2px; }
+.surge-tile.on .surge-state { color: var(--good); }
+.surge-gem { position: absolute; top: -5px; left: 50%; margin-left: -4px; }
+.bait-row { align-items: center; padding: 0 10px 0 8px; border: 1px solid var(--border); background-color: var(--bg-deep); }
+.bait-row.on { border-color: var(--gold-dark); }
+.follow-row { margin-top: 0; width: 236px; height: 46px; flex-shrink: 0; }
+.bait-check { width: 20px; height: 20px; flex-shrink: 0; margin-right: 9px; border: 1px solid var(--gold); background-color: var(--panel-3); align-items: center; justify-content: center; }
+.bait-tick { width: 14px; height: 14px; background-size: 100% 100%; }
+.bait-name { font-size: 13px; font-weight: 700; color: var(--text); }
+.follow-sub { font-size: 11px; color: var(--text-dim); }
+.surge-tag { margin-left: 12px; color: var(--good); border-color: var(--good); }
+/* a wisp's card: its place behind it, and the energy a draw gives in place of a loot list (there is only ever the one) */
+.node-place { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-size: auto 300px; background-position: 50% 88%; opacity: .5; }
+.draw-row { align-items: center; height: 30px; margin-top: 6px; padding: 0 6px 0 4px; border: 1px solid var(--border); background-color: var(--panel-2); }
+.draw-row.on { border-color: var(--gold-dark); }
+.draw-icon { width: 22px; height: 22px; margin-right: 5px; background-size: 100% 100%; }
+.draw-name { font-size: 12px; color: var(--text); }
+.draw-count { font-size: 12px; font-weight: 700; color: var(--gold-bright); margin-left: 5px; }
+.draw-surge { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--good); }
+.app .node-card .node-status { padding: 1px 6px 1px 4px; background-color: var(--bg-deep); border: 1px solid var(--gold-dark); }
+/* a wisp stands right of the level tag and "+ Queue" (portrait has room) */
+.app .node-card .node-sprite { left: 28px; }
+.app.portrait .node-card .node-sprite { left: 0; }
+/* the scene */
+.div-bg { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-size: 1312px auto; }
+.div-shade { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(13,11,9,.45); }
+.work-scene { background-color: #12100e; }
+.hunt-art, .wisp-light { position: absolute; background-size: 100% 100%; }
+.hunt-plate { position: absolute; height: 20px; border: 1px solid var(--gold-dark); background-color: #0d0b09; flex-direction: row; align-items: center; justify-content: center; }
+.hunt-plate-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(110, 88, 45); }
+.work-scene > .hunt-caption { right: 12px; top: 10px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--gold-bright); flex-direction: row; align-items: center; }
+.hunt-caption .banner-gem { margin-right: 8px; }
+/* phone */
+.portrait .skill-xp-to { margin-left: 6px; }
+.portrait .surge-card { flex-direction: column; margin-bottom: 8px; }
+.portrait .surge-tiles { flex-wrap: wrap; justify-content: space-between; }
+.portrait .surge-tile { flex: 0 0 49%; margin: 0 0 6px 0; padding: 0 7px 0 5px; }
+.portrait .surge-icon { margin-right: 6px; }
+.portrait .surge-state { letter-spacing: 0; }
+.portrait .follow-row { width: 100%; }
+.portrait .work-scene > .hunt-caption { left: auto; right: 8px; top: 6px; }
+.portrait .surge-tag { margin-left: 5px; padding: 1px 5px; letter-spacing: 0; }

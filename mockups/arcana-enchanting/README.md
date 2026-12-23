@@ -1,15 +1,16 @@
 # Arcana: slot enchants (mockup, not approved)
 
-A third Arcana group, **Enchanting**, that ties Arcana to Inscription and Sorcery. You enchant the gear **slot**, so
+A third Arcana group, **Enchanting**, fed by Divination's energies (`../divination`) and Inscription's scrolls. You enchant the gear **slot**, so
 whatever you wear there has the enchant (bank items stack by id, so single items can't differ; and nothing is wasted on an upgrade).
 
 - `1-enchanting.png`: the group on Arcana's page. Pick a slot, idle its next rank. Ten slots (not Ammo or pockets), three ranks each.
 - `2-gear-window.png`: the Gear window with rank diamonds on each slot and the enchants listed.
-- `3-the-loop.png`: Inscription writes scrolls; Sorcery casts leave Arcane Residue; Arcana spends both, and gives back
-  Echo, Living Ink (a well for Inscription) and Residue to Void.
+- `3-the-loop.png`: what an enchant is made of: energy (Divination, or monsters; staff kills drop 50% more) + a scroll (Inscription).
+  Arcana also gets Turn Energy (3 of one into 1 of another) and Living Ink (a well for Inscription).
 - `4-phone.png`: portrait.
 
-Ranks: I (Arcana 60, 100 casts), II (75, 250), III (90, 500); a cast uses 1 scroll of that rank and 3 residue.
+Ranks: I (Arcana 20, 100 casts), II (55, 250), III (90, 500). A cast uses 1 scroll of that rank and 3 of the slot's energy; rank III also 1 Astral.
+Vital: Body, Legs, Amulet. Ember: Weapon, Shield, Gloves. Shade: Head, Cape, Boots, Ring.
 All numbers are placeholders until balanced (`Tools/Balance`).
 
 | Slot | Enchant | I / II / III |
@@ -25,5 +26,5 @@ All numbers are placeholders until balanced (`Tools/Balance`).
 | Boots | Wayfarer | +3 / 6 / 9% Sailing and Cartography speed |
 | Ring | Fortune | +3 / 6 / 9% rare drops |
 
-Placeholder sprites: `sprites.py` (scrolls, residue, ink); the rest is the game's art and `../arcana`'s kit.
+Placeholder sprites: `sprites.py` (scrolls, ink); the rest is the game's art and `../arcana`'s kit.
 Render: `node shot.js 2`.

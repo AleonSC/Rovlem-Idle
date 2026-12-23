@@ -32,3 +32,4 @@
 .ring{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
 .phone{width:420px;height:900px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
 .sheet{width:1440px;background:var(--bg);padding:26px 28px;display:flex;flex-direction:column;gap:18px}
+.slot .en-sign{position:absolute;left:4px;top:4px;width:16px;height:16px}

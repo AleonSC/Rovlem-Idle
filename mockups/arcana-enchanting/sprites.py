@@ -17,16 +17,6 @@ for k, col, lite in ((1, (120, 125, 145, 255), (185, 190, 205, 255)), (2, (130, 
     for i in range(k): d.rectangle([15 - (k - 1) * 2 + i * 4 - 1, 21, 15 - (k - 1) * 2 + i * 4, 22], fill=col)
     im.save('scroll_%d.png' % k)
 
-# Arcane Residue: a heap of glowing violet dust with shards in it
-im, d = new()
-d.polygon([(3, 27), (7, 21), (11, 18), (15, 13), (18, 15), (22, 19), (26, 22), (29, 27)], fill=(98, 66, 170, 255), outline=O)
-d.polygon([(7, 25), (11, 20), (15, 15), (18, 18), (21, 25)], fill=VIO)
-d.polygon([(11, 24), (15, 18), (17, 24)], fill=VIOL)
-for x, y in ((8, 23), (13, 21), (20, 22), (24, 25), (17, 25), (10, 26)): d.point((x, y), fill=W)
-d.polygon([(21, 20), (23, 12), (25, 20)], fill=VIOL, outline=O)
-spark(d, 8, 11, VIOL); spark(d, 17, 6); spark(d, 26, 7, VIOL); d.point([(12, 8), (22, 4), (5, 16)], fill=W)
-im.save('residue.png')
-
 # Living Ink (the Inscription well): a bottle of violet ink with a drop rising out of it
 im, d = new()
 d.rectangle([7, 15, 24, 28], fill=(46, 58, 92, 255), outline=O); d.rectangle([9, 19, 22, 26], fill=VIO); d.line([9, 19, 22, 19], fill=VIOL)
