@@ -1,0 +1,101 @@
+/* What the mockup adds to the game's own styles (USS turned into CSS by ../combat-headers/page.js). */
+.lb b { color: var(--gold-pale); font-weight: 700; }
+.window-close > .sprite { align-self: center; }
+.tb { position: relative; flex-shrink: 0; }
+.tb .wood-plank { min-width: 250px; height: 44px; padding: 0 22px; flex-shrink: 0; }
+.tb .wood-plank-text { font-size: 19px; letter-spacing: 2px; line-height: 40px; }
+.tb-plank { align-items: center; margin-top: -22px; z-index: 2; }
+.tb-x { position: absolute; right: 12px; top: 12px; width: 32px; height: 32px; align-items: center; justify-content: center; background-color: var(--panel-2); border: 1px solid var(--gold-dark); z-index: 3; }
+.tb-x > .sprite { width: 16px; height: 16px; }
+.tb-text { font-size: 16px; line-height: 1.38; color: var(--text); text-align: center; }
+.tb-foot { flex-direction: row; align-items: center; justify-content: center; }
+.tb-more { height: 34px; padding: 0 16px; margin: 0 20px 0 0; border: 1px solid var(--gold-dark); background-color: var(--panel-2); color: var(--gold-bright); font-size: 13px; font-weight: 700; justify-content: center; }
+.tb-note { font-size: 11px; color: var(--text-dim); text-align: center; }
+.tb .ribbon.small { width: 190px; height: 38px; }
+.tb .ribbon.small > .btn { font-size: 14px; letter-spacing: 3px; }
+.tb-new { flex-direction: row; align-items: center; padding: 2px 9px; background-color: var(--panel); border: 1px solid var(--gold); }
+
+/* The moment, in the game's own art at 2x (as fights are drawn). */
+.sc { height: 144px; overflow: hidden; background-color: var(--bg-deep); }
+.sc-in { position: absolute; left: 50%; width: 0; top: 0; bottom: 0; }
+.sc-in > * { position: absolute; }
+.sc-edge { position: absolute; left: 0; top: 0; right: 0; bottom: 0; box-shadow: inset 0 0 34px 6px rgba(0,0,0,.55); }
+.sc-pop { font-size: 18px; font-weight: 700; color: #f3cd75; text-shadow: 0 2px 0 #000, 0 0 4px #000; white-space: nowrap; }
+.sc-bar { height: 8px; border: 1px solid #000; background-color: rgba(10,7,6,.85); flex-direction: row; }
+.sc-glow { background-size: 100% 100%; }
+.sc-dark { filter: grayscale(1) brightness(.62); }
+
+/* A: the scene */
+.tA { width: 560px; padding: 0 5px 16px; }
+.tA > .tb-x { top: 9px; width: 26px; height: 26px; }
+.tA > .tb-x > .sprite { width: 12px; height: 12px; }
+.tA .sc { margin-top: 18px; border-top: 1px solid var(--gold-dark); border-bottom: 2px solid var(--gold); }
+.tA .tb-new { align-self: center; margin-top: -11px; z-index: 2; }
+.tA .tb-text { margin: 12px 34px 16px; }
+.tA .tb-note { margin-top: 11px; }
+
+/* B: a pinned note */
+.tB { width: 540px; padding: 30px 38px 32px 32px; }
+.tB .tb-pin { position: absolute; left: 50%; top: 6px; width: 16px; height: 20px; margin-left: -11px; }
+.tB .tb-kick { font-size: 12px; font-weight: 700; letter-spacing: 3px; color: var(--book-red); text-align: center; }
+.tB .tb-title { font-size: 26px; font-weight: 700; letter-spacing: 1px; color: var(--book-ink); text-align: center; margin-top: 3px; }
+.tB .sc { margin: 10px 0 0; background-color: transparent; mix-blend-mode: multiply; filter: grayscale(1) sepia(.85) contrast(1.05) brightness(1.45); -webkit-mask: linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent), linear-gradient(transparent,#000 14%,#000 88%,transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.tB .sc-edge { display: none; }
+.tB .sc-pop { color: #1c1006 !important; text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff; }
+.tB .tb-x > .sprite { --tint: var(--book-ink); }
+.tB .banner-rule { margin: 10px 60px; }
+.tB .tb-text { color: var(--book-ink); }
+.tB .lb b { color: var(--book-red); }
+.tB .tb-foot { margin-top: 16px; }
+.tB .tb-more { background: transparent; border-color: var(--note-line); color: var(--book-ink); }
+.tB .tb-note { color: var(--note-ink-soft); margin-top: 11px; }
+.tB .tb-x { background: transparent; border-color: var(--note-line); right: 22px; top: 18px; }
+
+/* C: three pictures */
+.tC { width: 560px; padding: 0 22px 16px; }
+.tC .tb-new { align-self: center; margin-top: 8px; }
+.tC-row { flex-direction: row; align-items: stretch; margin-top: 14px; }
+.tC-step { flex: 1 1 0; align-items: center; padding: 14px 8px 12px; background-color: var(--panel-2); border: 1px solid var(--gold-dark); }
+.tC-step.last { border-color: var(--gold); background-color: var(--panel-3); }
+.tC-pic { width: 100%; height: 72px; align-items: center; justify-content: center; }
+.tC-cap { font-size: 14px; font-weight: 700; color: var(--text); text-align: center; margin-top: 9px; line-height: 1.25; }
+.tC-step.last .tC-cap { color: var(--gold-pale); }
+/* A drained heart: dark, with a little red left at its foot. */
+.tC-heart { width: 64px; height: 64px; }
+.tC-heart > .sprite { position: absolute; left: 0; top: 0; filter: grayscale(1) brightness(.5); }
+.tC-heart > .sprite.left { filter: none; clip-path: inset(76% 0 0 0); }
+.tC-go { width: 24px; align-items: center; justify-content: center; flex-shrink: 0; }
+.tC-go > .sprite { width: 12px; height: 12px; --tint: var(--gold); }
+.tC-num { position: absolute; left: 50%; top: -9px; width: 18px; margin-left: -9px; height: 18px; background-color: var(--panel); border: 1px solid var(--gold-dark); font-size: 11px; line-height: 16px; font-weight: 700; color: var(--gold-bright); text-align: center; }
+.tC .tb-hint { font-size: 14px; color: var(--text); text-align: center; margin-top: 12px; }
+.tC .tb-foot { margin-top: 14px; }
+.tC .tb-note { margin-top: 11px; }
+
+/* D: in the corner, the game goes on */
+.tD { width: 450px; padding: 5px; }
+.tD-in { flex-direction: row; }
+.tD .sc { width: 124px; height: 146px; flex-shrink: 0; align-self: center; margin: 9px 0 9px 9px; border: 1px solid var(--gold-dark); }
+.tD .sc-in { top: auto; height: 144px; }
+.tD-col { flex: 1 1 0; padding: 9px 10px 10px 13px; }
+.tD-title { font-size: 16px; font-weight: 700; color: var(--gold-bright); margin: 6px 30px 0 0; }
+.tD .tb-new { align-self: flex-start; }
+.tD .tb-text { font-size: 13px; text-align: left; margin-top: 4px; line-height: 1.32; }
+.tD .tb-foot { justify-content: space-between; margin-top: 10px; }
+.tD .tb-more { height: 30px; padding: 0 11px; font-size: 12px; margin: 0; }
+.tD .ribbon.small { width: 124px; height: 34px; }
+.tD .ribbon.small > .btn { font-size: 12px; letter-spacing: 2px; }
+.tD .tb-x { right: 9px; top: 9px; width: 26px; height: 26px; }
+.tD .tb-x > .sprite { width: 12px; height: 12px; }
+
+.portrait .tA, .portrait .tC { width: 460px; }
+.portrait .tB { width: 460px; padding: 30px 30px 32px 24px; }
+.portrait .tA .tb-text { margin: 12px 20px 16px; }
+.portrait .tC { padding: 0 14px 16px; }
+.portrait .tC-go { width: 16px; }
+.portrait .tC-cap { font-size: 13px; }
+.portrait .tD { width: 456px; }
+.over { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; z-index: 5; }
+.over.dimmed { background-color: var(--scrim); }
+.over.corner { align-items: flex-end; justify-content: flex-end; padding: 18px; }
+.cap-l { font-size: 17px; font-weight: 700; color: #e8e8e8; letter-spacing: .5px; }
+.cap-s { font-size: 13px; color: #9fb0c4; margin-top: 3px; }

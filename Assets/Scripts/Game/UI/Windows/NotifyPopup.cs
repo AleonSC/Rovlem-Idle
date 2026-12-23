@@ -15,8 +15,8 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement Open(VisualElement from, Game game, Toasts toasts)
         {
-            var body = Ui.Div("tip-body", "notify-body");
-            body.Add(Ui.Text("Want your phone to tell you when something needs you, while the game is closed?", "tip-text"));
+            var body = Ui.Div("notify-body");
+            body.Add(Ui.Text("Want your phone to tell you when something needs you, while the game is closed?", "notify-text"));
             var list = Ui.Div("notify-kinds");
             foreach (var k in NotifyPrefs.All)
             {
@@ -26,7 +26,7 @@ namespace Lemrov.Unity.UI
                 list.Add(row);
             }
             body.Add(list);
-            var foot = Ui.Div("row", "tip-foot");
+            var foot = Ui.Div("row", "notify-foot");
             VisualElement layer = null;
             foot.Add(Ui.Btn("No thanks", () =>
             {
@@ -42,12 +42,12 @@ namespace Lemrov.Unity.UI
                 Popup.Dismiss(layer);
                 toasts.Show("Notifications on. Pick which ones in Settings, Alerts.", "toast-info");
             }, "btn-primary", "notify-yes");
-            foot.Add(Banner.Ribbon(yes, "small", "tip-ribbon"));
+            foot.Add(Banner.Ribbon(yes, "small", "notify-ribbon"));
             body.Add(foot);
-            body.Add(Ui.Text("For this profile only. Change them any time in Settings, Alerts.", "dim", "small", "tip-note"));
+            body.Add(Ui.Text("For this profile only. Change them any time in Settings, Alerts.", "dim", "small", "notify-note"));
 
-            var sub = Banner.GemTag("WHILE YOU'RE AWAY", "tip-kicker");
-            layer = Popup.Open(from, Art.Load("Ui", "icon_bell"), "Notifications", sub, body, "tip-window", "notify-window");
+            var sub = Banner.GemTag("WHILE YOU'RE AWAY", "notify-kicker");
+            layer = Popup.Open(from, Art.Load("Ui", "icon_bell"), "Notifications", sub, body, "notify-window");
             return layer;
         }
     }

@@ -488,8 +488,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GameScreen.Tutorial.cs`; a new skill shows after the tutorial on its own.
 - [ ] **Shipped steps: never reorder or remove** (saves store the step index); add new ones before the farewell only
       with a save migration (bump `TutorialOrder` in `SaveSerializer.Tutorial.cs` and remap older indices there).
-- [ ] A new tip: a `TipDef` in `Tips.All`, its trigger in `Tips.Triggered` and its icon in `TipPopup.Icon`. The
-      `TutorialTips` test checks each has a title and text.
+- [ ] A new tip: a `TipDef` in `Tips.All` (its key words in `<b></b>`), its trigger in `Tips.Triggered` and its ink drawing: a row in
+      `SCENES` (`Tools/ArtGen/art/tips.py`; `artgen.py tips`). Words on the drawing are optional: `CAPTIONS` there, `TipPopup.Mark` and a
+      `.tip-mark-<id>` rule. The `TutorialTips` test checks the text, `ContentWiredIn` the drawing.
 
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.

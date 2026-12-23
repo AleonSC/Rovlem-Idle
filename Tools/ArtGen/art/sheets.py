@@ -10,6 +10,7 @@ from .backdrops import backdrops
 from .backgrounds import backgrounds
 from .cursors import cursors
 from .construction import rooms
+from . import tips
 
 
 def sample_sheet():
@@ -58,6 +59,7 @@ def build(style_name):
     rooms()  # the house's room backdrops (Art/Home)
     import anim  # work-scene animation strips use these sprites
     anim.build()
+    tips.build()  # the one-time tips' ink drawings (Art/Tips), from the sprites above
 
 
 # "LEMROV." wordmark (title design 2, "engraved serif"): 13 px tall caps with thick stems, thin hairlines and
