@@ -256,41 +256,11 @@ namespace Lemrov
             if (devotion) Game.RefillIncense(); // a stick made since the last burnt out
             double favor = Node.Pyre != null ? Game.FavorPerBurn(Node) : 0; // Devotion: what this burn's offering is worth, before it burns
             if (Node.QuestId == null) Game.RefillPotion(PotionKind.Skilling); // a potion brewed since the last one ran out
+            double star = Star; // before the dose is spent
             UseInputs(info);
 
             var gloves = WornGloves();
-            info.Junk = Game.RollJunk(Node, proficiency, gloves != null && gloves.Perk == GlovePerk.NoJunk, info.Gained, Game.Rng);
-            if (!info.Junk && Game.RollBurn(Node, info.Gained, Game.Rng))
-            {
-                info.Junk = info.Burnt = true; // the inputs went into it all the same
-                info.Xp *= GameRules.BurnXpShare;
-            }
-            if (!info.Junk)
-            {
-                info.Extra = Game.RollExtra(Node, Game.Rng);
-                IList<Drop> outputs = Node.SiftsSeeds ? Sifting.Loot(Game) : (IList<Drop>)Node.Outputs;
-                double cooked = PerkValue(gloves, GlovePerk.Cooked);
-                double keen = PerkValue(gloves, GlovePerk.Keen);
-                if (keen > 0) outputs = Gloves.Likelier(outputs, keen);
-                if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
-                // Thieving: stealth above the mark's perception makes its stealth item likelier.
-                if (Node.Theft != null) outputs = Stealth.BoostItems(Game.Content, outputs, Stealth.ItemFactor(Node, Game.StealthOn(Node)));
-                Game.RollDrops(outputs, (1 + info.Extra) * Game.Yield(Node), info.Gained);
-                // Cooking's Butchery: now and then the meat comes double.
-                if (Node.Butchers != null && Game.Rng.NextDouble() < Butchery.DoubleChance(Game.State, Node))
-                {
-                    Game.RollDrops(new[] { outputs[0] }, (1 + info.Extra) * Game.Yield(Node), info.Gained);
-                    info.DoubleMeat = true;
-                }
-                // A supply (Sailing's sea charts): one per action while the bank holds any, for one more roll of the
-                // coins and rare finds. Cargo (other skills' materials) isn't rolled again: it stays under their rates.
-                if (Node.Supply != null && Game.State.Bank.TryRemove(Node.Supply, 1))
-                {
-                    Game.RollDrops(Drop.WithoutCargo(outputs), Game.Yield(Node), info.Gained);
-                    Game.State.Stats.Add(Stat.SuppliesUsed, 1);
-                }
-                GlovePerks(gloves, info);
-            }
+            Give(info, proficiency, gloves, star);
             if (Node.Survey != null) Game.Survey(Node, info); // Cartography: count it on the map
             if (Node.Repair > 0) Game.RepairShack(Node, info); // Construction: one of the shack's repairs
             if (Node.Edge != EdgeSite.None) Game.EdgeTry(Node, info); // the ice wall or the firmament: a remark (before CountAction)
@@ -298,6 +268,7 @@ namespace Lemrov
             else Game.DrinkWells(Node); // a well helping this action gives up a unit
 
             Game.CountAction(Node, info.Doubled, info.Junk);
+            bool reflect = yours && Node.QuestId == null && Node.Repair == 0 && Potions.ReflectionDue(Game.Content, Game.State); // a repair is done once
             if (yours)
             {
                 Game.AddXp(Skill.Id, info.Xp, Node.QuestId == null ? XpCharges.Both : XpCharges.Totem); // quest work spends no potion
@@ -312,8 +283,9 @@ namespace Lemrov
             if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, seconds); // Devotion: favor and the relic roll
             if (devotion) Game.SpendIncense(); // a Devotion action uses a charge of the lit stick
             if (yours && Game.BaitSet(Node)) Game.SpendBait(Node);
-            RollFinds(seconds); // quest work can turn up the Questing pet too
+            RollFinds(seconds * (1 + star)); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
+            if (reflect && Game.CurrentAction == this && Game.WellFullReason(Node) == null) Reflect(info, proficiency, gloves);
 
             if (info.Repaired) Game.StopAction("Repaired"); // a repair is done once
             else if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
@@ -321,6 +293,94 @@ namespace Lemrov
             else if (info.Charted || info.PoiExplored)
                 Game.MapMoveOn(Node, info.Charted); // Cartography: the tile queue, else auto explore (off: stop)
             if (yours && Game.CurrentAction == this) Game.SetOutBait(Node); // Hunter: the next catch's bait
+        }
+
+        /// <summary>What an action gives, into <paramref name="info"/> and the bank: its drops (or junk, or a burnt dish), a supply's
+        /// second roll, what the gloves find and Midas's coins.</summary>
+        void Give(ActionCompletedInfo info, int proficiency, GloveDef gloves, double star)
+        {
+            info.Junk = Game.RollJunk(Node, proficiency, gloves != null && gloves.Perk == GlovePerk.NoJunk, info.Gained, Game.Rng);
+            if (!info.Junk && Game.RollBurn(Node, info.Gained, Game.Rng))
+            {
+                info.Junk = info.Burnt = true; // the inputs went into it all the same
+                info.Xp *= GameRules.BurnXpShare;
+            }
+            if (info.Junk) return;
+            info.Extra = Game.RollExtra(Node, Game.Rng);
+            IList<Drop> outputs = Node.SiftsSeeds ? Sifting.Loot(Game) : (IList<Drop>)Node.Outputs;
+            double cooked = PerkValue(gloves, GlovePerk.Cooked);
+            double keen = PerkValue(gloves, GlovePerk.Keen);
+            if (star > 0) outputs = Gloves.Likelier(outputs, star, GameRules.HallRareBelow); // a Star Philter: the rare ones
+            if (keen > 0) outputs = Gloves.Likelier(outputs, keen);
+            if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
+            // Thieving: stealth above the mark's perception makes its stealth item likelier.
+            if (Node.Theft != null) outputs = Stealth.BoostItems(Game.Content, outputs, Stealth.ItemFactor(Node, Game.StealthOn(Node)));
+            Game.RollDrops(outputs, (1 + info.Extra) * Game.Yield(Node), info.Gained);
+            // Cooking's Butchery: now and then the meat comes double.
+            if (Node.Butchers != null && Game.Rng.NextDouble() < Butchery.DoubleChance(Game.State, Node))
+            {
+                Game.RollDrops(new[] { outputs[0] }, (1 + info.Extra) * Game.Yield(Node), info.Gained);
+                info.DoubleMeat = true;
+            }
+            // A supply (Sailing's sea charts): one per action while the bank holds any, for one more roll of the
+            // coins and rare finds. Cargo (other skills' materials) isn't rolled again: it stays under their rates.
+            if (Node.Supply != null && !info.Mirrored && Game.State.Bank.TryRemove(Node.Supply, 1))
+            {
+                Game.RollDrops(Drop.WithoutCargo(outputs), Game.Yield(Node), info.Gained);
+                Game.State.Stats.Add(Stat.SuppliesUsed, 1);
+            }
+            GlovePerks(gloves, info);
+            PayMidas(info);
+        }
+
+        /// <summary>Mirror Philter: right after yours, your reflection does the same action once more for nothing. It rolls its own loot
+        /// and gives the XP, but takes no time, materials, doses, totem charges or supplies, is never caught, and finds no pet
+        /// (that goes by time). <paramref name="yours"/> learns if it finished charting the place, for the stop checks.</summary>
+        void Reflect(ActionCompletedInfo yours, int proficiency, GloveDef gloves)
+        {
+            var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp, Mirrored = true };
+            double favor = Node.Pyre != null ? Game.FavorPerBurn(Node) : 0;
+            Give(info, proficiency, gloves, 0);
+            if (Node.Survey != null && !yours.Charted && !yours.PoiExplored)
+            {
+                Game.Survey(Node, info);
+                yours.Charted = info.Charted;
+                yours.PoiExplored = info.PoiExplored;
+            }
+            if (Node.Well != null) Game.FillWell(Node);
+            Game.CountAction(Node, info.Doubled, info.Junk);
+            Game.AddXp(Skill.Id, info.Xp, XpCharges.None);
+            Game.AddProficiencyXp(Skill.Id, Node.Id, Node.ProficiencyXpPerAction * (1 + PerkValue(gloves, GlovePerk.Proficiency)));
+            if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, 0);
+            Game.RaiseCompleted(info);
+        }
+
+        /// <summary>A Star Philter's bonus here (pets, wish orbs, rare drops), or 0. Quest work spends no dose, so it gets none.</summary>
+        double Star { get { return Node.QuestId == null ? Potions.SkillBonus(Game.Content, Game.State, Skill.Id, PotionEffect.Star) : 0; } }
+
+        /// <summary>Midas Philter: what was gathered (stolen too, but not made from materials) also pays a share of its price in coins; the
+        /// odd fraction of a coin is a chance of one, so cheap goods pay their share too.</summary>
+        void PayMidas(ActionCompletedInfo info)
+        {
+            if (Skill.Kind != SkillKind.Gathering || Node.QuestId != null || (Node.Theft == null && !Game.Gathers(Node))) return;
+            double share = Potions.SkillBonus(Game.Content, Game.State, Skill.Id, PotionEffect.Midas);
+            if (share <= 0) return;
+            double pay = Worth(info) * share;
+            long coins = (long)System.Math.Floor(pay + 1e-9);
+            if (Game.Rng.NextDouble() < pay - coins) coins++;
+            if (coins > 0) Game.GainDrop(ItemIds.Coins, (int)System.Math.Min(int.MaxValue, coins), info.Gained, Game.Rng);
+        }
+
+        /// <summary>What an action's goods sell for (coins it gave don't count).</summary>
+        double Worth(ActionCompletedInfo info)
+        {
+            double worth = 0;
+            foreach (var g in info.Gained)
+            {
+                var it = Game.Content.Item(g.ItemId);
+                if (it != null && g.ItemId != ItemIds.Coins) worth += (double)it.SellValue * g.Count;
+            }
+            return worth;
         }
 
         /// <summary>The pet (and on quest work the Questing pet) and wish orb rolls for the real time this action took.</summary>
@@ -334,13 +394,7 @@ namespace Lemrov
             if (gem > 0 && Game.Rng.NextDouble() < gem) Game.GainDrop("sapphire", 1, info.Gained, Game.Rng);
             if (stipend > 0)
             {
-                double worth = 0;
-                foreach (var g in info.Gained)
-                {
-                    var it = Game.Content.Item(g.ItemId);
-                    if (it != null && g.ItemId != ItemIds.Coins) worth += (double)it.SellValue * g.Count;
-                }
-                long coins = (long)System.Math.Round(worth * stipend);
+                long coins = (long)System.Math.Round(Worth(info) * stipend);
                 if (coins > 0) Game.GainDrop(ItemIds.Coins, (int)coins, info.Gained, Game.Rng);
             }
         }
@@ -416,7 +470,7 @@ namespace Lemrov
                 }
                 else PlayerStature.RefillWorker(st, member - 1);
             }
-            RollFinds(PetSeconds()); // every attempt counts towards the pet
+            RollFinds(PetSeconds() * (1 + Star)); // every attempt counts towards the pet
             UseInputs(info); // the lockpick snaps even when you're caught
             Game.RaiseCompleted(info);
             if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
@@ -431,9 +485,17 @@ namespace Lemrov
             string why = Game.CanTend(PenSlot, Care);
             if (why != null && !Switch()) { Game.StopAction(why); return; }
             var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, FromClick = fromClick };
+            double star = Star;
+            bool reflect = Potions.ReflectionDue(Game.Content, Game.State);
             Game.TendOnce(PenSlot, Care, info);
-            RollFinds(PetSeconds());
+            RollFinds(PetSeconds() * (1 + star));
             Game.RaiseCompleted(info);
+            if (reflect && Game.CurrentAction == this && (Game.CanTend(PenSlot, Care) == null || Switch())) // Mirror: your reflection tends once more, on its own feed
+            {
+                var again = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Mirrored = true };
+                Game.TendOnce(PenSlot, Care, again);
+                Game.RaiseCompleted(again);
+            }
             if (Game.CanTend(PenSlot, Care) != null && !Switch())
                 Game.StopAction(Game.MaxedNeeds(PenSlot) == 3 ? Node.Name + " is maxed out until the next harvest" : Game.CanTend(PenSlot, Care));
         }

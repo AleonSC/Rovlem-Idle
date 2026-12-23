@@ -23,6 +23,7 @@ from .arcana import ALCHEMY
 from .barn_poses import COLS, FRAMES, HANDS, STAGES, keys
 from .chore_poses import BURST, IMPACT, RECOVER, bits, lerp, outline, shade
 from .core import ground
+from .philters import RECIPES
 
 CW, PX, TAU = 116, 12, math.tau
 AT, WIDE = -2, 104  # WorkScene.cs SpellAt, SpellWide
@@ -34,15 +35,21 @@ SPELLS = {"cast_hydrate_plots": ("water", (96, 184, 250), (75, 13)), "cast_kindl
           "cast_scrying": ("storm", (120, 206, 255), (72, 20)),
           "transmute_copper_tin": ("earth", (150, 206, 120), None), "transmute_sand_glass": ("fire", (255, 150, 70), None),
           "transmute_logs_coal": ("fire", (255, 142, 56), None), "transmute_bones_compost": ("mud", (176, 214, 110), None),
-          "transmute_iron_silver": ("steam", (190, 224, 250), None), "transmute_silver_gold": ("magma", (255, 206, 84), None)}
+          "transmute_iron_silver": ("steam", (190, 224, 250), None), "transmute_silver_gold": ("magma", (255, 206, 84), None),
+          "distill_storm_philter": ("storm", (127, 176, 255), None), "distill_mist_philter": ("steam", (207, 226, 234), None),
+          "distill_mirror_philter": ("smoke", (217, 178, 246), None), "distill_midas_philter": ("magma", (248, 200, 74), None),
+          "distill_void_philter": ("void", (150, 96, 230), None), "distill_star_philter": ("soul", (111, 224, 208), None)}
 NODES = tuple(SPELLS)
 # How many pieces circle the plinth: what the recipe takes (ContentDb.Arcana.cs; a core test checks).
 COUNT = {"transmute_copper_tin": 3, "transmute_sand_glass": 2, "transmute_logs_coal": 3, "transmute_bones_compost": 2,
-         "transmute_iron_silver": 4, "transmute_silver_gold": 3}
+         "transmute_iron_silver": 4, "transmute_silver_gold": 3,
+         "distill_storm_philter": 1, "distill_mist_philter": 1, "distill_mirror_philter": 1, "distill_midas_philter": 1, "distill_void_philter": 1,
+         "distill_star_philter": 1}  # one potion: its glyphs do the circling (distil)
 RUNES = {"water": [(1, 1), (2, 2), (1, 3), (2, 4)], "fire": [(2, 1), (1, 2), (3, 2), (1, 3), (2, 3), (3, 3), (2, 4)], "mud": [(1, 1), (2, 2), (3, 1), (2, 3), (2, 4)],
          "air": [(1, 2), (2, 1), (3, 2), (1, 4), (2, 3), (3, 4)], "storm": [(3, 1), (2, 2), (1, 3), (2, 3), (3, 3), (2, 4), (1, 5)],
          "earth": [(1, 1), (2, 1), (3, 1), (2, 2), (2, 3), (1, 4), (2, 4), (3, 4)], "steam": [(1, 1), (3, 1), (2, 2), (1, 3), (3, 3), (1, 5), (3, 5)],
-         "magma": [(1, 1), (3, 1), (2, 2), (2, 3), (1, 4), (3, 4)]}
+         "magma": [(1, 1), (3, 1), (2, 2), (2, 3), (1, 4), (3, 4)], "smoke": [(2, 1), (3, 2), (2, 3), (1, 4), (2, 5)],
+         "void": [(1, 1), (2, 1), (3, 1), (1, 2), (3, 2), (1, 3), (3, 3), (1, 4), (2, 4), (3, 4)], "soul": [(2, 1), (1, 2), (2, 2), (3, 2), (2, 3), (2, 4), (2, 5)]}
 
 
 def canvas():
@@ -340,6 +347,21 @@ def put(im, s, x, y):
 CRATE = [(94, 34), (103, 34), (98, 28), (107, 29), (102, 24)]
 
 
+def crate(d):
+    d.rectangle((90, 34, 111, 46), fill=(168, 116, 72))
+    for y in (34, 38, 42):
+        d.line((90, y, 111, y), fill=(210, 154, 100) if y == 34 else (122, 80, 52))
+    for x in (90, 109):
+        d.rectangle((x, 34, x + 2, 46), fill=(196, 146, 76))
+
+
+def plinth(d):
+    d.rectangle((58, 40, 82, 46), fill=(116, 100, 140))
+    d.ellipse((53, 34, 87, 43), fill=(148, 130, 176))
+    d.ellipse((53, 33, 87, 41), fill=(186, 170, 214))
+    d.ellipse((56, 34, 84, 40), fill=(72, 54, 100))
+
+
 def alchemy(im, li, n, t, since, u, node, col):
     before, after = ALCHEMY[node]
     shadow(im, 53, 112)
@@ -347,19 +369,7 @@ def alchemy(im, li, n, t, since, u, node, col):
     for i in range(n - (1 if flying else 0)):
         put(im, small(after, 10), *CRATE[i])
 
-    def crate(d):
-        d.rectangle((90, 34, 111, 46), fill=(168, 116, 72))
-        for y in (34, 38, 42):
-            d.line((90, y, 111, y), fill=(210, 154, 100) if y == 34 else (122, 80, 52))
-        for x in (90, 109):
-            d.rectangle((x, 34, x + 2, 46), fill=(196, 146, 76))
     im.alpha_composite(lay(crate))
-
-    def plinth(d):
-        d.rectangle((58, 40, 82, 46), fill=(116, 100, 140))
-        d.ellipse((53, 34, 87, 43), fill=(148, 130, 176))
-        d.ellipse((53, 33, 87, 41), fill=(186, 170, 214))
-        d.ellipse((56, 34, 84, 40), fill=(72, 54, 100))
     im.alpha_composite(lay(plinth))
     d = ImageDraw.Draw(li)
     d.ellipse((57, 34, 83, 40), outline=shade(col, 0.9))
@@ -379,14 +389,53 @@ def alchemy(im, li, n, t, since, u, node, col):
         for s, x in sorted(its):
             put(im, small(before, 11 if s > -.2 else 9), x, 34 - rise * 15 + 3.5 * s)
     if flying:
-        for w, a in ((9, 90), (6, 140), (3, 220)):  # the pillar of light
-            d.rectangle((70 - w * (1 - since), 0, 70 + w * (1 - since), 37), fill=(col if w > 3 else WHITE) + (int(a * (1 - since / 0.7)),))
+        pillar(d, since, col)
         p = max(0, (since - 0.15) / 0.55)
         ex, ey = CRATE[(n - 1) % 5]
         put(li, small(after, 15 - int(4 * p + 0.5)), lerp(70, ex, p), lerp(20, ey, p) - 5 * math.sin(math.pi * p))
 
 
-TARGET = dict(cast_hydrate_plots=hydrate, cast_kindle_forge=kindle, cast_quicken_roots=roots, cast_fair_winds=winds, cast_scrying=scry)
+def pillar(d, since, col):
+    """The light the plinth goes up in."""
+    for w, a in ((9, 90), (6, 140), (3, 220)):
+        d.rectangle((70 - w * (1 - since), 0, 70 + w * (1 - since), 37), fill=(col if w > 3 else WHITE) + (int(a * (1 - since / 0.7)),))
+
+
+def distil(node, im, li, n, t, since):
+    """A philter: a potion glows over the plinth, its glyphs circling closer until the light makes them one; the crate fills."""
+    potion, glyph, count = RECIPES[node]
+    made, col = ALCHEMY[node][1], SPELLS[node][1]
+    u = 0 if since is not None else (t % 7) / .2 / IMPACT
+    shadow(im, 53, 112)
+    flying = since is not None and since < .7
+    for i in range(n - flying):
+        put(im, small(made, 12), *CRATE[i])
+    im.alpha_composite(lay(crate))
+    im.alpha_composite(lay(plinth))
+    d = ImageDraw.Draw(li)
+    d.ellipse((57, 34, 83, 40), outline=col)
+    if flying:
+        pillar(d, since, col)
+        put(li, small(made, 17), 70, 21)
+        return
+    ph, rad = u * 4 + u * u * 5, 14 * (1 - u ** 3)
+    around = sorted((math.sin(ph + k * TAU / count), 70 + rad * math.cos(ph + k * TAU / count)) for k in range(count))
+
+    def glyphs(front):
+        for s, x in around:
+            if (s > 0) == front:
+                put(im, small("glyph_" + glyph, 8), x, 26 + 4 * s)
+    glyphs(False)
+    for r, a in ((11, 60), (8, 90)):
+        halo, h = canvas()
+        h.ellipse((70 - r, 18 - r, 70 + r, 18 + r), fill=col + (int(a * (.5 + u)),))
+        im.alpha_composite(halo)
+    put(im, small(potion, 16), 70, 18)
+    glyphs(True)
+
+
+TARGET = dict(cast_hydrate_plots=hydrate, cast_kindle_forge=kindle, cast_quicken_roots=roots, cast_fair_winds=winds, cast_scrying=scry,
+              **{node: functools.partial(distil, node) for node in RECIPES})
 
 # ---------------------------------------------------------------- the caster
 

@@ -77,6 +77,7 @@ namespace Lemrov.Save
                 if (a.PenSlot >= 0) { ((Dictionary<string, object>)d["action"])["pen"] = (long)a.PenSlot; ((Dictionary<string, object>)d["action"])["care"] = (long)a.Care; }
                 if (a.DungeonId != null) { ((Dictionary<string, object>)d["action"])["dungeon"] = a.DungeonId; ((Dictionary<string, object>)d["action"])["fight"] = (long)a.Fight; }
                 if (a.Slayer) ((Dictionary<string, object>)d["action"])["slayer"] = true;
+                if (a.Spill > 0) ((Dictionary<string, object>)d["action"])["spill"] = (long)a.Spill;
                 if (a.CrewTimers != null && a.CrewTimers.Count > 0)
                 {
                     var crew = new List<object>();
@@ -527,6 +528,8 @@ namespace Lemrov.Save
                     DungeonId = Json.GetString(a, "dungeon"),
                     Fight = Json.GetInt(a, "fight"),
                     Slayer = Json.GetBool(a, "slayer"),
+                    // Additive: a Storm Philter's leftover damage; older saves have none.
+                    Spill = Json.GetInt(a, "spill"),
                     // Additive: each worker's own swing; older saves start the workers' swings afresh.
                     CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
                     // Additive: how long you've stayed at a node that settles; older saves start it over.

@@ -93,6 +93,11 @@ pass. Finish the content instead.
       recipe, value and group follow), a description in `Descriptions`, and its colour and flask shape in `POTIONS`
       (`art/herblore.py`). For its scene, add it to a place in `BREWED` (`art/brew_strip.py`) and its herbs and what rises
       off it to `BREWS` (`art/brew_poses.py`). `Validate()` and the `HerbloreBrewing` test check (it must sell above its vial and inputs).
+- [ ] A philter (a `PotionEffect` from `Carry` on; `PotionDef.Philter`) bends a rule, never adds a plain boost. Add it as a row in `PhilterRows`
+      (`ContentDb.Arcana.cs`: a finished potion of its kind, then glyphs; doses, time, XP and price follow), its words in `Potions.Effect`, a
+      description, its colours and sign in `PHILTERS` and its recipe in `RECIPES` (`art/philters.py`), and rows in `SPELLS` and `COUNT`
+      (`art/arcana_poses.py`; the rest of its scene follows). It must work the same offline, and hired workers use no doses. `Validate()` and
+      the `PhilterContent` test check.
 - [ ] A well (an Arcana spell, `NodeDef.Well`) is a row in `WellRows` (`ContentDb.Arcana.cs`): glyph inputs, no
       outputs, its own store id and name, a real skill other than Arcana to serve (plot wells serve Farming, survey wells
       Cartography), bonus up to 50%, and a cap of at least 50 casts. Add its sprite in `SPELLS` (`art/arcana.py`) and a
@@ -154,7 +159,8 @@ pass. Finish the content instead.
       adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it, and gems only keep the
       under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). **No side-rate rule at all, from
       any skill or monster, on bones, feathers (no one true source) and hides (monsters keep theirs, whatever skill gives
-      them too): owner's call, `NoSideRule` in the tests.** The
+      them too): owner's call, `NoSideRule` in the tests.** Rates are the normal ones: what an open Star Philter adds may go
+      over (owner's call). The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its

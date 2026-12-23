@@ -1,0 +1,19 @@
+/* Only what philters add to the game's own styles (written as the USS would be). */
+/* The potion picker: Herblore's and Arcana's in two named rows. */
+.potion-pick-kicker { margin: 4px 0 8px 0; }
+.potion-pick-kicker.second { margin-top: 6px; }
+/* What a philter does takes two lines: centred, as the rest of the card, and the same height on every card. */
+.node-card .node-potion { text-align: center; min-height: 28px; }
+.portrait .node-card .node-potion { min-height: 0; }
+.node-need-count { white-space: nowrap; flex-shrink: 0; }
+/* Only for this layout: Unity lets a title spill into its plank's padding and keeps the ribbon clear of the text; CSS doesn't. */
+.popup-head .banner-head-rule { display: none; }
+.popup-head .wood-plank.banner-head-plank { min-width: 300px; padding: 0 6px; }
+.popup-head .banner-head-plank > .wood-plank-text { margin: 0; }
+.potion-side { flex-shrink: 0; }
+/* The scene is laid out here from stills; WorkScene.cs does it in the game. */
+.lab { position: absolute; left: 50%; top: -51px; width: 2880px; height: 195px; margin-left: -1440px; background-size: 100% 100%; }
+.lab-art { position: absolute; background-size: 100% 100%; }
+.work-scene > .lab-caption { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--gold-bright); flex-direction: row; align-items: center; }
+.lab-caption .banner-gem { margin-right: 8px; }
+.portrait .skill-xp-to { margin-left: 6px; }

@@ -21,6 +21,8 @@ namespace Lemrov
         public double MonsterTimer = -1;
         /// <summary>Combat only: seconds until the monster respawns (0 = alive).</summary>
         public double RespawnTimer;
+        /// <summary>Combat only: the Storm Philter's leftover damage (CombatAction.spill).</summary>
+        public int Spill;
         /// <summary>Combat only: the dungeon this fight is part of (null: none), which fight of the run it is (-1 = between
         /// two runs), and whether the Slayer page started it (the fight then follows the posters).</summary>
         public string DungeonId;

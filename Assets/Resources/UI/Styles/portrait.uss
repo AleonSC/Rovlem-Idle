@@ -112,6 +112,7 @@
 .portrait .plot-sprite { width: 128px; height: 128px; }
 /* Phones: a tapped card keeps :hover, so no lift there (the click pulse and unlock bounce still show). */
 .portrait .node-card:hover { scale: 1 1; translate: 0 0; }
+.portrait .node-card .node-potion { min-height: 0; }
 .portrait .node-card.pulse { scale: 0.97 0.97; }
 .portrait .node-card.unlock-bounce { scale: 1.06 1.06; }
 .portrait .route-stop { width: 76px; }
@@ -579,6 +580,7 @@
 .volume.muted .volume-seg.lit { background-color: var(--text-dim); border-color: var(--border); }
 .volume-pct { width: 40px; -unity-text-align: middle-right; }
 .scene-popup-danger { color: var(--danger); }
+.scene-popup-mirror { color: rgb(217, 178, 246); }
 
 /* Hover card (HoverCard.cs): a dim banner card (Banner kit), nearly opaque. Head: the icon in a well, the name and its
    dim gold tags (price, bank count), the category in gold caps. Dim summary, square stat boxes with a gold-dark top

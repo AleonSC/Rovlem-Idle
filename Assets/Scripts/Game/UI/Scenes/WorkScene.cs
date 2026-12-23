@@ -1059,12 +1059,31 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
             // Each lane is one crew member (SkillAction's crew: you first).
             var lane = lanes[Math.Min(info.Member, lanes.Count - 1)];
+            if (info.Mirrored) { sessionLogs++; Mirrored(lane, info); return; }
             if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
             if (info.Failed) { Caught(lane, info.Member == 0 ? info.Damage : 0); return; } // a worker's Stature is hidden
             sessionLogs++;
             Land(lane, info);
         }
+
+        /// <summary>Mirror Philter: your reflection's go, just after yours lands: its loot pops beside yours, named. The job itself goes no
+        /// further (its stages follow your own hands).</summary>
+        void Mirrored(Lane lane, ActionCompletedInfo info)
+        {
+            double xp = info.Xp;
+            bool doubled = info.Doubled;
+            ItemStack? got = info.Gained.Count > 0 ? info.Gained[0] : (ItemStack?)null;
+            UiRoot.After(MirrorAfter, () =>
+            {
+                if (Root.panel == null || !lanes.Contains(lane)) return;
+                PopLane(lane).Pops.Text("Reflection", "scene-popup-text", "scene-popup-mirror", null, lane.TargetAt * lane.Scale, 1.2f);
+                if (got.HasValue) Popup(lane, got.Value, doubled);
+                if (xp > 0) XpPopup(lane, xp);
+            });
+        }
+
+        const float MirrorAfter = 0.35f;
 
         /// <summary>A foreman trip: the next hired worker lands (they take turns) and the foreman points.</summary>
         void OnForeman(ActionCompletedInfo info)

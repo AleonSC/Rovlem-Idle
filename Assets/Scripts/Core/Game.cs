@@ -33,6 +33,8 @@ namespace Lemrov
         public bool Burnt;
         /// <summary>Cooking's Butchery: the meat came double (Butchery.cs).</summary>
         public bool DoubleMeat;
+        /// <summary>Your reflection did this one, for nothing (Mirror Philter), right after your own.</summary>
+        public bool Mirrored;
         /// <summary>Farming: a hired farmhand harvested this plot (not you).</summary>
         public bool Farmhand;
         /// <summary>Farming: which plot (index in field order) was harvested; -1 for other actions.</summary>
@@ -80,6 +82,9 @@ namespace Lemrov
         public bool Stunned, Warded;
         /// <summary>Player: Hunter's Mark put on the enemy (no attack, no damage).</summary>
         public bool Marked;
+        /// <summary>Player, philters: the last kill's leftover damage striking the next monster (Storm), or the last of a monster's HP
+        /// falling away (Void). No attack of their own.</summary>
+        public bool Spill, Fell;
     }
 
     /// <summary>
@@ -453,11 +458,11 @@ namespace Lemrov
                     // A dungeon run goes on where it was; if the run changed since, from its first fight.
                     bool same = d != null && m != null && (a.Fight == -1 ? a.RespawnTimer > 0 : a.Fight >= 0 && a.Fight <= d.Fights.Count && d.MonsterAt(a.Fight) == m.Id);
                     if (d == null || !Dungeons.IsOpen(State, d)) State.CurrentAction = null;
-                    else if (same) current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer, d, a.Fight, a.Slayer);
+                    else if (same) current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer, d, a.Fight, a.Slayer, a.Spill);
                     else current = new CombatAction(this, Content.Monster(d.MonsterAt(0)), a.Timer, -1, -1, 0, d, 0, a.Slayer);
                 }
                 else if (m != null && (!Content.IsQuestBoss(m) || Quests.BossQuest(Content, State, m) != null))
-                    current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer, null, 0, a.Slayer);
+                    current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer, null, 0, a.Slayer, a.Spill);
                 else State.CurrentAction = null; // content changed or materials gone: go idle
             }
         }
