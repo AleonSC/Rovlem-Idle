@@ -1,8 +1,6 @@
 """The Training Yard, the farmyard and the road: three dummies, the chicken, the bandit, the skeleton."""
-import math
-
-from kit import Creature, lerp, polar, ramp
-from parts import *
+from .clay import Creature, polar, ramp
+from .parts import *
 
 STRAW = ramp("#5a3a1c", "#96682a", "#cb9a3c", "#ecc75e", "#fff0a4")
 SACK = ramp("#3b291f", "#6d4f33", "#a17c4e", "#c9a56c", "#ebd19c")
@@ -59,7 +57,7 @@ def straw_dummy(c, j):
             c.spark(-18 - (i * 7) % 13, 14 + (i * 11) % 20, STRAW[3 + i % 2])
 
 
-Creature("straw_dummy", "Straw Dummy", straw_dummy, dict(lean=0, dx=0, arms=0, head=(0, 0)),
+Creature("straw_dummy", straw_dummy, dict(lean=0, dx=0, arms=0, head=(0, 0)),
          dict(lean=-17, arms=-4, head=(1.5, 0)), dict(lean=25, arms=6, head=(-2, -.5)), dict(lean=-20, arms=5, head=(2, 1)),
          face=(-15, 16), rim="#ffb466", wide=24, death="crumble")
 
@@ -108,7 +106,7 @@ def wooden_dummy(c, j):
             c.spark(-19 - (i * 5) % 11, 20 + (i * 9) % 18, WOOD[3 + i % 2])
 
 
-Creature("wooden_dummy", "Wooden Dummy", wooden_dummy, dict(lean=0, dx=0, pegs=0, head=(0, 0), arm=(172, -172)),
+Creature("wooden_dummy", wooden_dummy, dict(lean=0, dx=0, pegs=0, head=(0, 0), arm=(172, -172)),
          dict(lean=-12, arm=(150, 165), pegs=-3), dict(lean=21, arm=(184, 176), pegs=3, head=(-1, 0)), dict(lean=-15, arm=(160, -160), head=(1, .6)),
          face=(-16, 17), rim="#ffb466", wide=24, death="crumble")
 
@@ -158,7 +156,7 @@ def armoured_dummy(c, j):
         swoosh(c, (-2, 26), 28, 115, 190)
 
 
-Creature("armoured_dummy", "Armoured Dummy", armoured_dummy, dict(lean=0, dx=0, shield=(0, 0), head=(0, 0), arm=(20, 70, 82)),
+Creature("armoured_dummy", armoured_dummy, dict(lean=0, dx=0, shield=(0, 0), head=(0, 0), arm=(20, 70, 82)),
          dict(lean=-11, shield=(3, 1), arm=(70, 85, 50)), dict(lean=19, shield=(6, -3), arm=(150, 180, 192), head=(-1, 0)),
          dict(lean=-15, shield=(4, 3), arm=(-10, 30, 60), head=(1.5, .5)),
          face=(-16, 20), rim="#ffb466", wide=26, death="crumble")
@@ -212,7 +210,7 @@ def chicken(c, j):
             c.spark(x + 1, y, HEN[3])
 
 
-Creature("chicken", "Chicken", chicken, dict(lean=0, dx=0, up=0, claw=0, tail=0, wing=-14, head=(0, 0), beak=0),
+Creature("chicken", chicken, dict(lean=0, dx=0, up=0, claw=0, tail=0, wing=-14, head=(0, 0), beak=0),
          dict(lean=-16, dx=3, up=2, wing=80, tail=-14, head=(3, 1), beak=1.6), dict(lean=17, dx=-7, up=5, wing=62, tail=12, head=(-4, -1), beak=2, claw=2),
          dict(lean=-18, dx=3, up=2, wing=40, tail=-10, head=(3, 0), beak=2.4),
          face=(-22, 5), rim="#ffc27a", wide=22)
@@ -264,13 +262,9 @@ def bandit(c, j):
         swoosh(c, (-3, 26), 32, 110, 196, "#fff6e0", width=4)
 
 
-def lerp2(a, b, t):
-    return lerp(a[0], b[0], t), lerp(a[1], b[1], t)
-
-
 HIDEB = ramp("#8a6a3c")
 
-Creature("bandit", "Bandit", bandit, dict(lean=0, dx=0, step=0, cape=0, head=(0, 0), arm=(-140, 172, 128), far=(-60, -150, 170)),
+Creature("bandit", bandit, dict(lean=0, dx=0, step=0, cape=0, head=(0, 0), arm=(-140, 172, 128), far=(-60, -150, 170)),
          dict(lean=-9, dx=2, cape=-3, head=(1, 0), arm=(62, 80, 42), far=(-100, 175, 165)),
          dict(lean=13, dx=-5, step=6, cape=7, head=(-1, -.6), arm=(172, 186, 198), far=(-40, -30, 10)),
          dict(lean=-13, dx=4, cape=5, head=(1.5, 1), arm=(-60, 10, 60), far=(-30, -10, 30)),
@@ -349,7 +343,7 @@ def skeleton(c, j):
 
 RUSTY = ramp("#33292a", "#5e4f48", "#8c7c6c", "#b6a890", "#e0d8bc")
 
-Creature("skeleton", "Skeleton", skeleton, dict(lean=0, dx=0, step=0, head=(0, 0), jaw=0, arm=(-128, 178, 122), far=(-50, -78)),
+Creature("skeleton", skeleton, dict(lean=0, dx=0, step=0, head=(0, 0), jaw=0, arm=(-128, 178, 122), far=(-50, -78)),
          dict(lean=-9, dx=2, head=(1, 0), jaw=1, arm=(65, 85, 45), far=(-150, 178)),
          dict(lean=13, dx=-5, step=6, head=(-1.4, -1), jaw=2.4, arm=(174, 188, 200), far=(-40, -70)),
          dict(lean=-13, dx=3, head=(2.4, 1.6), jaw=3, arm=(-70, 0, 55), far=(-120, 160)),

@@ -1,8 +1,8 @@
 """The crags to the frost: wyvern, stone golem, wraith, frost giant."""
 import math
 
-from kit import Creature, lerp, polar, ramp
-from parts import *
+from .clay import Creature, lerp, polar, ramp
+from .parts import *
 
 WYV = ramp("#12232f", "#1d4648", "#2f745f", "#5aa873", "#b5dc94")
 WSKIN = ramp("#1c1c34", "#3a2c4c", "#6a3f5c", "#a05f62", "#d6956f")
@@ -66,7 +66,7 @@ def wyvern(c, j):
 
 RED2 = ramp("#3a1224", "#74202c", "#b03a34", "#e0684a", "#ffb07c")
 
-Creature("wyvern", "Wyvern", wyvern, dict(lean=0, dx=0, up=0, flap=0, tail=0, head=(0, 0), jaw=0),
+Creature("wyvern", wyvern, dict(lean=0, dx=0, up=0, flap=0, tail=0, head=(0, 0), jaw=0),
          dict(lean=-9, dx=3, flap=26, tail=5, head=(7, 4), jaw=2.4), dict(lean=11, dx=-6, flap=-46, tail=16, head=(-14, -17), jaw=5),
          dict(lean=-9, dx=5, flap=14, tail=-3, head=(8, 1), jaw=4), face=(-42, 41), rim="#b9c4ff", wide=60, scale=.83, death="slump",
          limp=dict(lean=5, dx=0, flap=-52, tail=4, head=(-8, -22), jaw=2))
@@ -149,7 +149,7 @@ def stone_golem(c, j):
 
 MOSS2 = ramp("#1c2a1c", "#36482a", "#5a6c34", "#8c9a48", "#c0c674")
 
-Creature("stone_golem", "Stone Golem", stone_golem, dict(lean=0, dx=0, step=0, head=(0, 0), arm=(-66, -88), far=(-118, -98)),
+Creature("stone_golem", stone_golem, dict(lean=0, dx=0, step=0, head=(0, 0), arm=(-66, -88), far=(-118, -98)),
          dict(lean=-8, dx=3, head=(2, 1), arm=(66, 100), far=(112, 84)), dict(lean=20, dx=-7, step=5, head=(-3, -4), arm=(-150, -128), far=(-172, -116)),
          dict(lean=-9, dx=4, head=(2, 2), arm=(-40, -20), far=(-140, -170)), face=(-26, 36), rim="#ffcf8a", wide=52, scale=.94, death="crumble")
 
@@ -210,7 +210,7 @@ def wraith(c, j):
             swoosh(c, (0, 36), r, 128, 206, "#9ff6dc", width=2)
 
 
-Creature("wraith", "Wraith", wraith, dict(lean=4, dx=0, trail=0, head=(0, 0), jaw=0, arm=(-140, 172), far=(-160, 178)),
+Creature("wraith", wraith, dict(lean=4, dx=0, trail=0, head=(0, 0), jaw=0, arm=(-140, 172), far=(-160, 178)),
          dict(lean=-7, dx=3, trail=-3, head=(2, 1), jaw=1, arm=(92, 118), far=(-170, 165)), dict(lean=20, dx=-9, trail=12, head=(-3, -1), jaw=3, arm=(178, 200), far=(170, 190)),
          dict(lean=-13, dx=4, trail=-4, head=(2, 2), jaw=3.4, arm=(-120, -60), far=(-60, -20)), face=(-22, 28), rim="#7af0d0", rim_amount=.4, wide=30, death="fade")
 
@@ -309,11 +309,7 @@ def frost_giant(c, j):
         dust(c, -52, n=6, wide=20, size=4, col="#e8f8ff", a=.6)
 
 
-def lerp2(a, b, t):
-    return lerp(a[0], b[0], t), lerp(a[1], b[1], t)
-
-
-Creature("frost_giant", "Frost Giant", frost_giant, dict(lean=0, dx=0, step=0, head=(0, 0), jaw=0, arm=(-128, -170, 100), far=(-72, -105)),
+Creature("frost_giant", frost_giant, dict(lean=0, dx=0, step=0, head=(0, 0), jaw=0, arm=(-128, -170, 100), far=(-72, -105)),
          dict(lean=-8, dx=3, head=(1.6, 1), jaw=1, arm=(98, 66, 30), far=(-60, -140)), dict(lean=13, dx=-5, step=6, head=(-2, -3), jaw=3, arm=(180, 200, 204), far=(-50, -70)),
          dict(lean=-9, dx=4, head=(2, 1), jaw=2.6, arm=(-110, -120, 84), far=(-30, -40)), face=(-21, 47), rim="#8dfce0", wide=52, scale=.80, death="slump",
          limp=dict(lean=16, dx=0, head=(-3, -6), jaw=2, arm=(-100, -110, 150), far=(-80, -90)))

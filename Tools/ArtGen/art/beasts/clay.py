@@ -146,7 +146,7 @@ class Clay:
             t = np.clip(((X - x0) * dx + (Y - y0) * dy) / (dx * dx + dy * dy + 1e-6), 0, 1)
             ex, ey = X - (x0 + dx * t), Y - (y0 + dy * t)
             r = np.maximum(r0 + (r1 - r0) * t, .35)
-            q = np.hypot(ex, ey) / r
+            q = np.sqrt(ex * ex + ey * ey) / r
             w = q < best
             best = np.where(w, q, best)
             nx, ny = np.where(w, ex / r, nx), np.where(w, ey / r, ny)
@@ -195,7 +195,7 @@ class Clay:
         """tex: roughness; lift: tones up or down; clip: only over these pixels; edge: tones its contact shadow takes off."""
         if clip is not None:
             m = m & clip
-        v = n @ LIGHT
+        v = n[..., 0] * LIGHT[0] + n[..., 1] * LIGHT[1] + n[..., 2] * LIGHT[2]  # not a matrix product: that rounds differently per CPU
         if tex:
             key = (self.seed + seed, cell)
             if key not in NOISE:
@@ -495,10 +495,10 @@ class Creature:
     """draw(c, j): a creature in pose j. rest, wind, strike, hurt: its joints (what a key leaves out is as at rest)."""
     all = {}
 
-    def __init__(self, id, name, draw, rest, wind, strike, hurt, face, rim=None, wide=30, death="fall", rim_amount=.5, crop=None, scale=1.0, limp=()):
+    def __init__(self, id, draw, rest, wind, strike, hurt, face, rim=None, wide=30, death="fall", rim_amount=.5, scale=1.0, limp=()):
         self.limp = dict(limp)  # how a "slump" death leaves it
         self.scale = scale  # in the fight (the portrait is drawn at 1)
-        self.id, self.name, self.draw, self.rest, self.wind, self.strike, self.hurt = id, name, draw, rest, wind, strike, hurt
+        self.id, self.draw, self.rest, self.wind, self.strike, self.hurt = id, draw, rest, wind, strike, hurt
         self.face, self.rim, self.wide, self.death, self.rim_amount = face, rim, wide, death, rim_amount
         Creature.all[id] = self
 
@@ -514,7 +514,6 @@ class Creature:
                 c.xf = lambda x, y: (lambda p: (p[0], p[1] * low))(own(x, y))
             c.body = lower
         if body:
-            c.fallen = True
             c.body(**body)
             inner = c.xf
             keep = c.body

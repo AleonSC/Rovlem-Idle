@@ -1,9 +1,8 @@
 """Quests (Beyond the Tear)"""
 
-from .core import hexc, shade
-from .late_monsters import astral_titan
+from .core import hexc
 
-VOID, RIFT, EDGE, SOUL = "#1a1a3a", "#7a4ad8", "#7ff0e0", "#bfe8f4"
+VOID, RIFT, EDGE = "#1a1a3a", "#7a4ad8", "#7ff0e0"
 
 
 def quest_beyond_the_tear():
@@ -25,24 +24,4 @@ def quest_beyond_the_tear():
         c.ellipse(0.46, 0.39, 0.54, 0.48, hexc("#e6dcc4"))  # skull
         c.circle(0.48, 0.43, 0.012, (20, 14, 18, 255))
         c.circle(0.52, 0.43, 0.012, (20, 14, 18, 255))
-    return draw
-
-
-def threshold_titan():
-    """Quest boss: the Astral Titan's kind, but cracked with rift light, souls drifting from the cracks."""
-    titan = astral_titan()
-    rift, edge, soul = hexc(RIFT), hexc(EDGE), hexc(SOUL)
-
-    def draw(c):
-        c.ellipse(0.04, 0.50, 0.96, 0.98, (122, 74, 216, 60))  # rift glow behind it
-        titan(c)
-        for pts in (((0.26, 0.34), (0.32, 0.48), (0.28, 0.60)), ((0.70, 0.34), (0.66, 0.46), (0.72, 0.58)),
-                    ((0.40, 0.62), (0.46, 0.70), (0.42, 0.76))):
-            c.line(list(pts), rift, 0.03)  # cracks
-            c.line(list(pts), edge, 0.012)
-        c.circle(0.50, 0.50, 0.09, rift)  # its heart burns violet
-        c.circle(0.50, 0.50, 0.05, edge)
-        for x, y in ((0.20, 0.14), (0.80, 0.12), (0.12, 0.26)):  # souls drifting up
-            c.circle(x, y, 0.03, soul)
-            c.line([(x, y + 0.02), (x - 0.01, y + 0.08)], shade(soul, 0.8), 0.015)
     return draw

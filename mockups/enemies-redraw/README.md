@@ -1,7 +1,10 @@
-# Enemies, redrawn (mockup, waiting for approval)
+# Enemies, redrawn (mockup)
+
+**Built** on 2026-12-23, all 19 ("Build all 19"): drawn by `Tools/ArtGen/art/beasts/`, shown by `Beast` and `CombatScene`. "Today" in the
+pictures is from before it.
 
 Asked 2026-12-23: "can you upgrade the combat enemies visuals and show me mockups?", then "if the player needs to "shrink" to make
-room for bigger enemies, thats fine". Nothing in the game has changed yet.
+room for bigger enemies, thats fine".
 
 ## What changes
 
@@ -26,7 +29,7 @@ room for bigger enemies, thats fine". Nothing in the game has changed yet.
 
 - On desktop big enemies stand further in, so the nameplate doesn't cover them. On a phone the longest tails and wings run off the right edge.
 - The drake and the Hollow Star strike from a distance; the rest walk up to you as today.
-- Clips become idle 8 frames, attack 7, hit 3, death 7, each cut to its own size (`make.py` writes the boxes to `art/data.js`), in place of
+- Clips become idle 8 frames, attack 7, hit 3, death 7, each cut to its own size (the boxes are in `Anim/monsters.txt`), in place of
   fixed 48 px frames, so `CombatScene`, `AnimSprite` and `Tools/ArtGen` need the change too.
 
-`kit.py` is the drawing kit, `parts.py` shared pieces, `beasts1-4.py` the creatures. Rebuild: `python3 make.py; node shot.js; python3 make.py shots`.
+The drawing code moved to `Tools/ArtGen/art/beasts/` with the build; `art/` keeps the mockup's own copies so the page still plays.

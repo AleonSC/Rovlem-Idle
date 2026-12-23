@@ -753,7 +753,11 @@ namespace Lemrov.Unity.UI
             RefreshStances(style);
         }
 
-        public override void SetPortrait(bool portrait) { backdrop.SetPortrait(portrait); }
+        public override void SetPortrait(bool portrait)
+        {
+            backdrop.SetPortrait(portrait);
+            scene.SetPortrait(portrait);
+        }
 
         public override void Refresh()
         {

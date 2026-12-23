@@ -347,6 +347,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
   your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; with a sword you stand on guard,
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
+  the enemy is drawn to its size, from a chicken or a goblin about as tall as you to giants and titans twice your height, with its own wind-up, blow,
+  flinch and death; the drake's fire and the Hollow Star's beam reach you from where they stand; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
   Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from

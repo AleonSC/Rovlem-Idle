@@ -1,8 +1,6 @@
-"""The first two: goblin and troll."""
-import math
-
-from kit import Creature, lerp, ramp
-from parts import *
+"""Goblin and troll."""
+from .clay import Creature, ramp
+from .parts import *
 
 IRON = ramp("#2b2830", "#544f56", "#7f7a7c", "#aca79e", "#ddd6c2")
 GOB = ramp("#1d2f22", "#33552c", "#578238", "#86ad4a", "#c2d877")
@@ -55,7 +53,7 @@ def cleaver(c, h, deg):
     c.dots(turn(h, deg, [(9, 3.2), (12.5, 2.6), (7, 1)]), "#8a4a2c")
 
 
-Creature("goblin", "Goblin", goblin,
+Creature("goblin", goblin,
          dict(lean=0, dx=0, step=0, head=(0, 0), ear=0, jaw=0, arm=(-128, -172, 150)),
          dict(lean=-9, dx=2, head=(1.5, .5), ear=2, arm=(75, 60, 40)),
          dict(lean=13, dx=-5, step=5, head=(-1, -1), ear=-3, jaw=1.6, arm=(176, 200, 200)),
@@ -131,7 +129,7 @@ def club(c, h, deg):
     c.carve(turn(h, deg, [(16, -2), (24, -1.6)]), 1)
 
 
-Creature("troll", "Troll", troll,
+Creature("troll", troll,
          dict(lean=0, dx=0, step=0, head=(0, 0), jaw=0, arm=(-118, -98, 197), far=(-75, -115)),
          dict(lean=-8, dx=2, head=(2, 2), jaw=1, arm=(78, 62, 25), far=(-120, -150)),
          dict(lean=12, dx=-6, step=6, head=(-2, -3), jaw=4, arm=(168, 196, 196), far=(-60, -80)),

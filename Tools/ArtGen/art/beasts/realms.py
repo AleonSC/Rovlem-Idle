@@ -2,10 +2,10 @@
 Star, the Titan at the Threshold."""
 import math
 
-from beasts1 import GOB, goblin_head
-from beasts2 import BEAK, HEN, RED
-from kit import Creature, lerp, polar, ramp
-from parts import *
+from .brutes import goblin_head
+from .roads import BEAK, HEN, RED
+from .clay import Creature, lerp, polar, ramp
+from .parts import *
 
 DRAKE = ramp("#2a0f1c", "#5c1a24", "#9c2c2a", "#d2543a", "#ff9a5e")
 DBELLY = ramp("#5a2e18", "#a0622a", "#dca044", "#f8d070", "#fff4bc")
@@ -107,7 +107,7 @@ def elder_drake(c, j):
         flame(c, x, y, 188 + j.lean * .3, 64 if j.hit < 1 else 112, 8 if j.hit < 1 else 14, j.t)
 
 
-Creature("elder_drake", "Elder Drake", elder_drake, dict(lean=0, dx=0, step=0, flap=0, tail=0, head=(0, 0), jaw=0),
+Creature("elder_drake", elder_drake, dict(lean=0, dx=0, step=0, flap=0, tail=0, head=(0, 0), jaw=0),
          dict(lean=-7, dx=4, flap=20, tail=6, head=(12, 6), jaw=1.4), dict(lean=5, dx=-4, step=3, flap=-16, tail=12, head=(-1, -16), jaw=5.4),
          dict(lean=-6, dx=5, flap=12, tail=-3, head=(9, 3), jaw=4), face=(-52, 41), rim="#ff8a3c", wide=66, scale=.80, death="slump",
          limp=dict(lean=2, dx=0, flap=-44, tail=4, head=(-4, -24), jaw=2))
@@ -177,7 +177,7 @@ def rift_stalker(c, j):
             swoosh(c, (-20, 30), r, 130, 215, "#8ffff0", width=2)
 
 
-Creature("rift_stalker", "Rift Stalker", rift_stalker, dict(lean=0, dx=0, up=0, stride=0, tail=0, head=(0, 0), jaw=0),
+Creature("rift_stalker", rift_stalker, dict(lean=0, dx=0, up=0, stride=0, tail=0, head=(0, 0), jaw=0),
          dict(lean=-9, dx=6, stride=-4, tail=6, head=(5, -5), jaw=1.6), dict(lean=13, dx=-9, up=5, stride=8, tail=-8, head=(-5, 1), jaw=4.6),
          dict(lean=-12, dx=5, stride=-3, tail=8, head=(5, 4), jaw=4), face=(-47, 23), rim="#a45cff", rim_amount=.7, wide=54, death="fade")
 
@@ -204,10 +204,6 @@ def starfist(c, s, ang, col, heart, far=False, l1=16, l2=15):
         c.carve(turn(q, ang[1], [(-1, v), (4, v)]), 1)
     c.line(turn(lerp2(e, h, .2), ang[1], [(0, 1), (4, 3), (7, 0)]), "#8fa6ff")
     return h
-
-
-def lerp2(a, b, t):
-    return lerp(a[0], b[0], t), lerp(a[1], b[1], t)
 
 
 def titan(c, j, col, heart, gate):
@@ -304,9 +300,9 @@ def titan(c, j, col, heart, gate):
 TKEYS = (dict(lean=0, dx=0, step=0, head=(0, 0), far=(-116, -100), arm=(-64, -88)),
          dict(lean=-8, dx=4, head=(1.6, 0), far=(70, 120), arm=(-40, -110)), dict(lean=13, dx=-7, step=6, head=(-2, -2), far=(182, 190), arm=(-40, -20)),
          dict(lean=-9, dx=4, head=(2, 1), far=(-150, 170), arm=(-30, -10)))
-Creature("astral_titan", "Astral Titan", lambda c, j: titan(c, j, STAR, SUN, False), *TKEYS, face=(-19, 50), rim="#b48cff", rim_amount=.6, wide=56, scale=.79, death="crumble")
+Creature("astral_titan", lambda c, j: titan(c, j, STAR, SUN, False), *TKEYS, face=(-19, 50), rim="#b48cff", rim_amount=.6, wide=56, scale=.79, death="crumble")
 GATE = ramp("#140f2c", "#282050", "#43357a", "#6e58aa", "#b8a0e4")
-Creature("threshold_titan", "Titan at the Threshold", lambda c, j: titan(c, j, GATE, VIO, True), *TKEYS, face=(-19, 50), rim="#6af0e4", rim_amount=.6, wide=56, scale=.77, death="crumble")
+Creature("threshold_titan", lambda c, j: titan(c, j, GATE, VIO, True), *TKEYS, face=(-19, 50), rim="#6af0e4", rim_amount=.6, wide=56, scale=.77, death="crumble")
 
 COAT = ramp("#0f1e24", "#1e383c", "#335654", "#557c70", "#8fb09a")
 WEED = ramp("#14281c", "#284a26", "#4a7434", "#7ea24a", "#c0d27c")
@@ -394,7 +390,7 @@ def lamp(c, x, y, f):
     c.line([(x + 4, y - 5), (x + 4.4, y + 3)], "#4f3631")
 
 
-Creature("drowned_lamplighter", "The Drowned Lamplighter", drowned_lamplighter, dict(lean=0, dx=0, step=0, head=(0, 0), jaw=0, swing=0, arm=(-128, 176, 88), far=(-60, -110)),
+Creature("drowned_lamplighter", drowned_lamplighter, dict(lean=0, dx=0, step=0, head=(0, 0), jaw=0, swing=0, arm=(-128, 176, 88), far=(-60, -110)),
          dict(lean=-9, dx=3, head=(1, .6), jaw=1.4, swing=3, arm=(70, 95, 58), far=(-150, 175)), dict(lean=13, dx=-5, step=5, head=(-1.4, -1), jaw=2.4, swing=-3, arm=(180, 190, 168), far=(-40, -60)),
          dict(lean=-13, dx=4, head=(2, 1), jaw=3, swing=4, arm=(-150, 160, 100), far=(-30, 0)), face=(-18, 27), rim="#7af0a0", wide=28, death="fade")
 
@@ -450,7 +446,7 @@ def grubb(c, j):
 SACKC = ramp("#3f2c24", "#735438", "#a88256", "#d0ad78", "#f0d8a8")
 VEST = ramp("#3a1a24", "#66282c", "#983c34", "#c25c42", "#e6906a")
 
-Creature("grubb", "Grubb", grubb, dict(lean=0, dx=0, step=0, sack=(16, 19), head=(0, 0), ear=0, jaw=0, arm=(-35, 78)),
+Creature("grubb", grubb, dict(lean=0, dx=0, step=0, sack=(16, 19), head=(0, 0), ear=0, jaw=0, arm=(-35, 78)),
          dict(lean=-9, dx=3, sack=(22, 22), head=(1.6, .5), ear=2, jaw=1, arm=(20, 60)), dict(lean=11, dx=-5, step=5, sack=(-28, 15), head=(1, -2), ear=-4, jaw=2.4, arm=(-158, -178)),
          dict(lean=-13, dx=4, sack=(20, 16), head=(2, 1), ear=-5, jaw=2.6, arm=(-30, 60)), face=(-21, 12), rim="#ffc27a", wide=28)
 
@@ -514,6 +510,6 @@ def hollow_star(c, j):
                     c.spark(x, cy - 2 + y, "#ffffff" if v < .35 else "#ffe08a" if v < .6 else "#ff8a3c" if v < .85 else "#a03ab0", 1 - max(0, u - .8) * 3)
 
 
-Creature("hollow_star", "The Hollow Star", hollow_star, dict(lean=0, dx=0, size=1.0, open=0, spin=0, jaw=0),
+Creature("hollow_star", hollow_star, dict(lean=0, dx=0, size=1.0, open=0, spin=0, jaw=0),
          dict(dx=6, size=.84, open=1.2, spin=-24, jaw=.6), dict(dx=-3, size=1.1, open=.2, spin=22, jaw=4), dict(dx=6, size=.95, open=.8, spin=-12, jaw=3),
          face=(-15, 23), rim=None, wide=40, scale=.86, death="fade")

@@ -1,4 +1,4 @@
-// Pictures of the page: python3 make.py; node shot.js; python3 make.py shots
+// Pictures of the page (the mockup, before the build): node shot.js
 const {chromium}=require('playwright'),fs=require('fs'),D=__dirname+'/';
 (async()=>{const b=await chromium.launch(),open=async(w,h,s)=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:s});
  p.on('pageerror',e=>console.log('error',e.message));p.on('requestfailed',r=>r.url().startsWith('file')&&console.log('missing',r.url()));

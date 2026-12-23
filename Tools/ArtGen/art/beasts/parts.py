@@ -1,7 +1,7 @@
 """Shared joints and gear for the creatures."""
 import math
 
-from kit import lerp, polar, ramp
+from .clay import lerp, polar, ramp
 
 STEEL = ramp("#2a2c3a", "#4d5264", "#7f8798", "#b4bcc8", "#eef2f4")
 RUST = ramp("#2c1d1e", "#4f3631", "#7d5a48", "#a98467", "#d6bd98")
@@ -10,6 +10,10 @@ BONE = ramp("#4a3a3c", "#857061", "#bfa988", "#e4d5b2", "#fbf4dc")
 GOLD = ramp("#4f2f16", "#8a5a20", "#c98f30", "#ecc256", "#fff0a8")
 LEATHER = ramp("#24161a", "#422822", "#65402c", "#8d5f3c", "#b98a58")
 CLOTH = ramp("#1f1a26", "#352c3a", "#504450", "#6f616a", "#988a8c")
+
+
+def lerp2(a, b, t):
+    return lerp(a[0], b[0], t), lerp(a[1], b[1], t)
 
 
 def turn(at, deg, pts):
