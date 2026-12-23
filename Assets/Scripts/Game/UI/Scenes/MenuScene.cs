@@ -15,6 +15,7 @@ namespace Lemrov.Unity.UI
     /// A living place fills the screen on one pixel grid: 108 rows of it (116 upright), its sky or ceiling going on over the
     /// strip's 72 (ArtGen menu_scene.py), the adventurer at the same scale, their feet on it, with a shadow at a trunk's or
     /// bench's foot, grass close to the camera (<see cref="Grass"/>) and dark corners (<see cref="Corners"/>).
+    /// Resting, fighting or anywhere else without a scene: the keep's hall (<see cref="KeepHall"/>), the adventurer standing in it.
     /// <see cref="ProfileScreen"/> owns it; <see cref="MenuFx"/> moves the layers. Display only.
     /// </summary>
     public sealed class MenuScene
@@ -31,23 +32,25 @@ namespace Lemrov.Unity.UI
         /// <summary>Lands with bare stone, planks, sand or water in front, where no grass would grow ("farmstrip_" and this).</summary>
         static readonly string[] Bare = { "breakin_", "chest_", "npc_", "heist_", "dock_", "crew_", "sail_", "cast_kindle_forge", "cast_scrying", "shrine_aurel", "shrine_varkhul", "spot_moonray", "yard" };
 
-        /// <summary>A backdrop: a still picture, or a strip's living place (made the first time one shows).</summary>
+        /// <summary>A backdrop: a still picture, a strip's living place or the keep's hall (each made the first time one shows).</summary>
         sealed class Layer
         {
-            public VisualElement Root, Host, MineHost;
+            public VisualElement Root, Host, MineHost, HallHost;
             public FarmStripSky Strip;
             public MineStrip Mine;
-            /// <summary>Which of the two shows (neither: the still picture).</summary>
-            public bool Living, Mining;
+            public KeepHall Hall;
+            /// <summary>Which of the three shows (none: the still picture).</summary>
+            public bool Living, Mining, Resting;
 
             public Color Tint { get { return Living ? Strip.Tint : Mining ? MineStrip.Tint : Color.white; } }
-            /// <summary>px to a scene px in a living place, as last drawn.</summary>
-            public float Scale { get { return Living ? Strip.Scale : Mining ? Mine.Scale : 0f; } }
+            /// <summary>px to a scene px in a living place or the hall, as last drawn.</summary>
+            public float Scale { get { return Living ? Strip.Scale : Mining ? Mine.Scale : Resting ? Hall.Scale : 0f; } }
 
             public void Tick(float dt)
             {
                 if (Living) Strip.Tick(dt);
                 if (Mining) Mine.Tick(dt);
+                if (Resting) Hall.Tick();
             }
         }
 
@@ -57,6 +60,8 @@ namespace Lemrov.Unity.UI
         public readonly VisualElement Figure;
         /// <summary>Grass close to the camera, over the adventurer, and the picture's dark corners (living places only).</summary>
         public readonly VisualElement Grass = Ui.Div("menu-grass"), Corners = Ui.Div("menu-corners");
+        /// <summary>The hall's light that passes in front of the adventurer.</summary>
+        public readonly VisualElement Haze = Ui.Div("menu-haze");
 
         readonly Layer[] layers = new Layer[2];
         int front;
@@ -130,15 +135,17 @@ namespace Lemrov.Unity.UI
         {
             for (int i = 0; i < 2; i++)
             {
-                var l = layers[i] = new Layer { Root = Ui.Div("menu-scene"), Host = Ui.Div("scene-daynight"), MineHost = Ui.Div("scene-daynight") };
+                var l = layers[i] = new Layer { Root = Ui.Div("menu-scene"), Host = Ui.Div("scene-daynight"), MineHost = Ui.Div("scene-daynight"), HallHost = Ui.Div("scene-daynight") };
                 l.Root.pickingMode = PickingMode.Ignore;
                 l.Host.pickingMode = PickingMode.Ignore;
                 l.MineHost.pickingMode = PickingMode.Ignore;
+                l.HallHost.pickingMode = PickingMode.Ignore;
                 l.Root.Add(l.Host);
                 l.Root.Add(l.MineHost);
+                l.Root.Add(l.HallHost);
                 Layers[i] = l.Root;
             }
-            Grass.pickingMode = Corners.pickingMode = PickingMode.Ignore;
+            Grass.pickingMode = Corners.pickingMode = Haze.pickingMode = PickingMode.Ignore;
             Corners.style.backgroundImage = new StyleBackground(Art.Load("MenuScene", "corners"));
             SetView();
             Figure = Ui.Div("hero-figure");
@@ -157,18 +164,21 @@ namespace Lemrov.Unity.UI
             rite = new RiteFx(Figure, "hero-part");
         }
 
-        /// <summary>Whether an activity's scene is up.</summary>
-        public bool Showing { get { return swing != null; } }
         /// <summary>...and it's a living place (or the mine), not a still picture.</summary>
         public bool Living { get { return swing != null && (layers[front].Living || layers[front].Mining); } }
+        /// <summary>The keep's hall is up, with the adventurer standing in it.</summary>
+        public bool Resting { get { return layers[front].Resting; } }
+        /// <summary>It's drawn on one pixel grid, the adventurer too, and moves by itself.</summary>
+        public bool OnGrid { get { return Living || Resting; } }
 
         /// <summary>What floats about in a living place ("menu-motes" classes): sparks by a fire or a lamp, fireflies in the dark
-        /// and under deep leaves, else specks of light.</summary>
+        /// and under deep leaves, moonlit dust in the hall at night, else specks of light.</summary>
         public string Motes
         {
             get
             {
                 var l = layers[front];
+                if (l.Resting) return l.Hall.Moonlit ? "moondust" : "specks";
                 if (l.Mining || landId == FarmStripSky.Forge || landId == FarmStripSky.Kitchen || landId == FarmStripSky.Workshop || landId == FarmStripSky.Fletchery) return "sparks";
                 return l.Living && landId != FarmStripSky.Library && (l.Strip.Dark || l.Strip.Roofed) ? "flies" : "specks";
             }
@@ -216,7 +226,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Loads the scene for the profile's activity, picked as <see cref="WorkScene"/> picks it: the node's own
         /// place, the care kind's or node's verb, the tool's metal, a Captain's ship. False (and clears it) when there's none
-        /// or no art.</summary>
+        /// or no art: then it's the keep's hall.</summary>
         public bool Set(GameContent content, ProfileSummary p)
         {
             swing = nodeIdle = nodeHit = nodeWork = tall = creelClip = burstClip = beast = job = glowClip = simmerClip = spellClip = null;
@@ -279,8 +289,11 @@ namespace Lemrov.Unity.UI
             var l = layers[front];
             l.Living = strip;
             l.Mining = mine;
+            l.Resting = !ok && HallFor(l) != null;
             Ui.Show(l.Host, strip);
             Ui.Show(l.MineHost, mine);
+            Ui.Show(l.HallHost, l.Resting);
+            foreach (var each in layers) if (each.Hall != null) Ui.Show(each.Hall.Haze, each == l && l.Resting);
             l.Root.style.backgroundImage = ok && !strip && !mine ? new StyleBackground(bg) : new StyleBackground(StyleKeyword.None);
             if (strip) l.Strip.ShowLand(land);
             landId = strip ? land : null;
@@ -290,8 +303,8 @@ namespace Lemrov.Unity.UI
             {
                 units = Frame;
                 targetAt = Frame - NodeOffset;
-                scale = 0;
-                Size(); // for StandingSize
+                scale = grid = 0;
+                Size(); // for Standing
                 return false;
             }
 
@@ -343,6 +356,12 @@ namespace Lemrov.Unity.UI
             return l.Strip ?? (l.Strip = FarmStripSky.For(l.Host, view));
         }
 
+        KeepHall HallFor(Layer l)
+        {
+            if (l.Hall == null && (l.Hall = KeepHall.For(l.HallHost)) != null) Haze.Add(l.Hall.Haze);
+            return l.Hall;
+        }
+
         MineStrip MineFor(Layer l)
         {
             return l.Mine ?? (l.Mine = MineStrip.For(l.MineHost, view.Rows));
@@ -372,10 +391,11 @@ namespace Lemrov.Unity.UI
         {
             if (fading) layers[1 - front].Tick(dt);
             if (upright != UiRoot.Portrait) { upright = UiRoot.Portrait; SetView(); }
-            if (swing != null) layers[front].Tick(dt);
+            if (Resting) StandInHall();
+            layers[front].Tick(dt);
             TickGrass(dt);
+            if (OnGrid && layers[front].Scale > 0f && layers[front].Scale != grid) Size();
             if (swing == null) return;
-            if (Living && layers[front].Scale > 0f && layers[front].Scale != grid) Size();
             Tint(layers[front].Tint);
             target.Tick(dt);
             burst.Tick(dt);
@@ -509,9 +529,10 @@ namespace Lemrov.Unity.UI
             if (stage == null) return;
             var r = stage.contentRect;
             if (float.IsNaN(r.width) || r.width <= 0) return;
-            if (Living && layers[front].Scale > 0f) grid = layers[front].Scale;
+            if (OnGrid && layers[front].Scale > 0f) grid = layers[front].Scale;
             bool onGrid = Living && grid > 0f;
-            StandOn(stage, onGrid);
+            StandOn(stage, onGrid ? (upright ? TallFeet : Feet) * grid : Resting ? layers[front].Hall.HeroUp : 0f);
+            if (Resting) return; // no figure: the standing sprite
             int at = theft ? SackRoom : job != null ? Math.Max(0, -WorkScene.JobAt(shown)) : 0; // where the worker stands in the figure
             int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : fletch ? WorkScene.FletchRoom : Math.Max(units, targetAt + Frame);
             int high = boatKind != null ? boatKind.H : job != null || Brew || craft || fletch ? Frame : units; // a stablehand's, brewer's, smith's or fletcher's frame is only bigger for room to swing
@@ -588,12 +609,33 @@ namespace Lemrov.Unity.UI
 
         /// <summary>In a living place the stage's floor is its ground, however far the picture reaches below the stage's box (a phone's
         /// home bar); elsewhere the USS places it.</summary>
-        void StandOn(VisualElement stage, bool onGrid)
+        /// <param name="up">How far above the picture's bottom the ground is (px); 0: as the USS says.</param>
+        void StandOn(VisualElement stage, float up)
         {
-            if (!onGrid) { stage.style.bottom = StyleKeyword.Null; return; }
+            if (up <= 0f) { stage.style.bottom = StyleKeyword.Null; return; }
             float under = stage.parent != null ? layers[front].Root.layout.yMax - stage.parent.layout.height : 0f;
             if (float.IsNaN(under)) under = 0f;
-            stage.style.bottom = Mathf.Round((upright ? TallFeet : Feet) * grid - under);
+            stage.style.bottom = Mathf.Round(up - under);
+        }
+
+        /// <summary>The hall lies so its two windows are either side of the stage's middle.</summary>
+        void StandInHall()
+        {
+            var stage = Figure.parent;
+            if (stage == null || float.IsNaN(stage.layout.width)) return;
+            layers[front].Hall.At = stage.layout.center.x - layers[front].Root.layout.x;
+        }
+
+        /// <summary>Where mote <paramref name="i"/> hangs in the hall's light (px in the scene's box): it drifts a little of the way down it as
+        /// <paramref name="p"/> goes 0..1. False when the hall isn't up.</summary>
+        public bool Dust(int i, float a, float b, float p, out float x, out float y)
+        {
+            x = y = 0f;
+            var l = layers[front];
+            if (!l.Resting || !l.Hall.Dust(i % 2, 0.1f + 0.8f * a, b, 0.15f + 0.6f * ((a * 7f + b * 3f) % 1f) + 0.2f * p, out x, out y)) return false;
+            x += l.Root.layout.x;
+            y += l.Root.layout.y;
+            return true;
         }
 
         /// <summary>A sprite of this frame size, this far into the figure (units); its feet on the ground (profile.uss).</summary>
@@ -604,7 +646,16 @@ namespace Lemrov.Unity.UI
             e.style.left = at * scale;
         }
 
-        /// <summary>The standing sprite's size beside this scale: 32 px art as tall as a 48 px worker, in whole pixels.</summary>
-        public int StandingSize { get { return 32 * Math.Max(1, (int)(Frame * scale / 32)); } }
+        /// <summary>The standing sprite's size: on the hall's grid (smaller only if the stage can't hold it), else as tall as a 48 px worker,
+        /// in whole pixels.</summary>
+        public float Standing
+        {
+            get
+            {
+                if (!Resting || Figure.parent == null) return 32 * Math.Max(1, (int)(Frame * scale / 32));
+                var r = Figure.parent.contentRect;
+                return float.IsNaN(r.width) ? 0f : Math.Min(layers[front].Hall.HeroSize, Math.Min(r.width, r.height));
+            }
+        }
     }
 }

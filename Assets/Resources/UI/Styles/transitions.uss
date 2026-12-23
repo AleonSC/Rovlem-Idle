@@ -38,8 +38,8 @@
 .door-right { right: 0; }
 .door-wall {
     position: absolute; top: 0; bottom: 0; width: 200%;
-    background-color: var(--bg-deep); background-image: resource("Art/Ui/tile_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
-    -unity-background-image-tint-color: var(--hero-wall-tint);
+    background-color: var(--bg-deep); background-image: resource("Art/Ui/tile_keep_wall"); background-size: 768px 384px; background-repeat: repeat repeat;
+    -unity-background-image-tint-color: var(--door-wall-tint);
 }
 .door-left .door-wall { left: 0; }
 .door-right .door-wall { left: -100%; }

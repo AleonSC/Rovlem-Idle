@@ -1,14 +1,13 @@
 """The Background cosmetics (scenes in background_scenes.py) and a small wall tile."""
 
 import os
-import random
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-from . import jobs
+from . import jobs, menu_hall
 from .background_scenes import H, SCENES, W
-from .core import ART, OUT, font, hexc, shade
+from .core import ART, OUT, font, hexc
 
 FRAMES, COLS = 24, 6  # a loop's sheet is 3840x1680: within the 4096 px PixelArtImporter allows
 COLOURS = 256
@@ -16,31 +15,8 @@ THUMB = (240, 158)
 LOOP = "cosmetic_"  # Art/BackdropFx/cosmetic_<id>; backdrop_fx.build leaves these alone
 
 
-def _noise(img, rng, amount, chance=1.0):
-    """Darken or lighten single pixels a little (stone grain)."""
-    px = img.load()
-    for y in range(img.height):
-        for x in range(img.width):
-            if rng.random() < chance:
-                px[x, y] = shade(px[x, y], 1 + rng.uniform(-amount, amount))
-
-
-def tile_keep_wall(rng):
-    img = Image.new("RGBA", (32, 16), hexc("#1a1410"))
-    d = ImageDraw.Draw(img)
-    cols = ["#4a352a", "#3f2d23", "#523b2e", "#46322a"]
-    bricks = [(0, 0, 15, 7), (16, 0, 31, 7), (-8, 8, 7, 15), (8, 8, 23, 15), (24, 8, 39, 15)]
-    for i, (x0, y0, x1, y1) in enumerate(bricks):
-        c = hexc(cols[i % 4])
-        for dx in (0, -32, 32):
-            d.rectangle([x0 + dx + 1, y0 + 1, x1 + dx - 1, y1 - 1], fill=c)
-            d.line([x0 + dx + 1, y0 + 1, x1 + dx - 1, y0 + 1], fill=shade(c, 1.15))
-    _noise(img, rng, 0.05, 0.3)
-    return img
-
-
-# Seamless tile for the keep doors and the title screen: Art/Ui/<name>.
-TILES = {"tile_keep_wall": (tile_keep_wall, "bg_keep_wall")}
+# Seamless tile for the keep doors: Art/Ui/<name>.
+TILES = {"tile_keep_wall": menu_hall.tile}
 
 
 def _palette(img):
@@ -80,8 +56,8 @@ def backgrounds():
     Appearance), Art/BackdropFx/cosmetic_<id> (the moving ones' loop: BackgroundScene.cs) and out/backgrounds_sheet.png."""
     for d in ("Backgrounds", os.path.join("Backgrounds", "Thumbs"), "BackdropFx", "Ui"):
         os.makedirs(os.path.join(ART, d), exist_ok=True)
-    for name, (fn, seed) in TILES.items():
-        fn(random.Random(seed)).save(os.path.join(ART, "Ui", name + ".png"))
+    for name, fn in TILES.items():
+        fn().save(os.path.join(ART, "Ui", name + ".png"))
     stills = jobs.run([(_write, bid) for bid in SCENES])
     os.makedirs(OUT, exist_ok=True)
     pad, cols = 18, 3
