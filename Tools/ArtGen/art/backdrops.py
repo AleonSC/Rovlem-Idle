@@ -15,6 +15,7 @@ from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import jobs
 from . import living_backdrops as living
+from . import living_barn_cat
 from . import living_combat
 from . import living_construction
 from . import living_devotion
@@ -228,7 +229,7 @@ def backdrops():
         style_fx["herblore_living_brew" + ("_portrait" if tall else "")] = spec
         if not tall:
             imgs.append(("herblore (brewing)", frames[0]))
-    # Farming's and Husbandry's living light: the scene redrawn and relit at each look (living_looks.py), cross-faded
+    # The living light that follows the hour (living_looks.SKILLS): the scene redrawn and relit at each look, cross-faded
     # by the hour (LivingLooks.cs); the cards' blur from the day look.
     for sid in living_looks.SKILLS:
         for look in living_looks.LOOK_NAMES:
@@ -386,6 +387,7 @@ def backdrops():
         for i, img in enumerate(overlays):
             img.save(os.path.join(dl, "%s_%02d.png" % (sid, i)))
     workshop_cat.build()  # Crafting's cat (CraftingCat.cs walks it round the workshop)
+    living_barn_cat.build()  # Husbandry's, in living light (BarnCat.cs walks it round the lofts)
     fx = dict(gathering.FX)
     fx["husbandry"] = barn.fx()  # the pens' animals, the cat and a swallow
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
