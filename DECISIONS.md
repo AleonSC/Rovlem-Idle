@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: You may be drawn smaller in fights (mockups/enemies-redraw)
+- Decision: the player can shrink in the fight scene so enemies can be bigger. The redrawn enemies themselves are a mockup, not approved yet.
+- Why: "if the player needs to "shrink" to make room for bigger enemies, thats fine".
+- Details (Claude's choice, in the mockup): fighters are drawn at 2x in place of 3x, the size of the living backdrop's pixels.
+
 ## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
 - Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's
   skills beside it.

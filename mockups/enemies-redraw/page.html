@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Enemies, redrawn</title>
+<meta name="claude:search" content="Game art mockup for an idle RPG: all 19 enemies redrawn as bigger, animated pixel art. Pick an enemy to watch a knight fight it in its own area, switch between today's look and the new one, and between desktop and phone. Below, every enemy side by side with today's version. Dark screen with gold edges.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#12100e;--panel:#1c1815;--well:#2a251f;--gold:#d9ad55;--edge:#5a4b3c;--ink:#efe3cc;--dim:#b5a58c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1184px;margin:auto;padding:22px 16px 56px}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.08;margin:0 0 4px;color:var(--gold)}
+h2{font-size:22px;line-height:1.2;margin:34px 0 2px}
+p{margin:0;color:var(--dim)}
+canvas{image-rendering:pixelated;display:block}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin:16px 0 10px}
+.bar h2{margin:0}.segs{display:flex;flex-wrap:wrap;gap:12px}.seg{display:flex}
+button{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--edge);min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1d1408;border-color:var(--gold)}
+#frame{border:2px solid var(--gold);padding:3px;background:var(--panel);position:relative;margin:auto}
+#frame.phone{max-width:390px}
+#hero{width:100%;height:144px}
+.plate{position:absolute;top:13px;width:220px;padding:7px 10px;background:rgba(18,16,14,.7);border:1px solid var(--edge);border-top-color:var(--gold);font-size:13px;line-height:16px}
+.plate.l{left:13px}.plate.r{right:13px}
+.plate div{display:flex;justify-content:space-between;gap:8px;font-weight:600;white-space:nowrap}
+.plate div b{overflow:hidden;text-overflow:ellipsis}.plate div span{font-size:12px;flex:none}
+.plate i{display:block;border:1px solid #3e342b;background:#14110f;height:8px;margin-top:4px}
+.plate i+i{height:4px;margin-top:3px;border:0}
+.plate i u{display:block;height:100%;background:#c2483f}.plate i+i u{background:var(--gold)}
+#frame.phone .plates{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-top:4px}
+#frame.phone .plate{position:static;width:auto}
+#pick{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}
+@media(max-width:800px){#pick{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}#size{display:none}}
+#pick button{padding:2px;display:grid;place-items:center;height:70px;background:var(--well)}
+#pick button[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#pick img{width:64px;height:64px;image-rendering:pixelated}
+#all{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,372px),1fr));gap:10px;margin-top:12px}
+#all button{padding:0;text-align:left;background:var(--panel);display:block}
+#all canvas{width:100%;height:176px;background:var(--well)}
+#all span{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;font-weight:400;font-size:14px;color:var(--dim)}
+#all b{color:var(--ink)}
+</style></head><body><main>
+<h1>Enemies, redrawn</h1>
+<p>Preview, not in the game yet. Pick an enemy to fight it.</p>
+<div class="bar"><div><h2 id="name"></h2><p id="place"></p></div><div class="segs">
+<div class="seg" id="look"><button data-v="0" aria-pressed="false">Today</button><button data-v="1" aria-pressed="true">New</button></div>
+<div class="seg" id="size"><button data-v="0" aria-pressed="true">Desktop</button><button data-v="1" aria-pressed="false">Phone</button></div></div></div>
+<div id="frame"><canvas id="hero" role="img" aria-label="The fight"></canvas><div class="plates">
+<div class="plate l"><div><b>You</b><span id="yn"></span></div><i><u id="yh"></u></i><i><u id="ys"></u></i></div>
+<div class="plate r"><div><b id="mname"></b><span id="mn"></span></div><i><u id="mh"></u></i><i><u id="ms"></u></i></div></div></div>
+<div id="pick"></div>
+<h2>All 19, at their size in a fight</h2><p>Today on the left, new on the right.</p>
+<div id="all"></div>
+</main><script src="art/data.js"></script><script>
+{
+const $=i=>document.getElementById(i),N=48,FPS=12,H=144,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BG=location.protocol==='file:'?'../../Assets/Resources/Art/BackdropFx/living_combat_bar_':'bg/living_combat_bar_';
+const got={},img=s=>{if(!got[s]){got[s]=new Image;got[s].src=s}return got[s]},ok=i=>i.complete&&i.naturalWidth;
+let cur=FOES.find(f=>f.id===location.hash.slice(1))||FOES.find(f=>f.id==='troll'),fresh=true,phone=false,since=0;
+const pressed=(box,on)=>[...box.children].forEach((b,i)=>b.setAttribute('aria-pressed',on(b,i)));
+const show=()=>{$('name').textContent=$('mname').textContent=cur.name;$('place').textContent=cur.place;pressed($('pick'),(b,i)=>FOES[i]===cur);
+ pressed($('look'),b=>b.dataset.v==fresh);pressed($('size'),b=>b.dataset.v==phone);$('frame').className=phone||innerWidth<=800?'phone':''};
+addEventListener('resize',()=>show());
+const pick=f=>{cur=f;since=performance.now()/1000;show()};
+$('pick').innerHTML=FOES.map((f,i)=>`<button data-i="${i}" aria-label="${f.name}" title="${f.name}"><img alt="" src="art/${f.id}.png"></button>`).join('');
+$('all').innerHTML=FOES.map((f,i)=>`<button data-i="${i}"><canvas></canvas><span><b>${f.name}</b>${f.place}</span></button>`).join('');
+for(const id of ['pick','all'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;pick(FOES[b.dataset.i]);if(id==='all')scrollTo({top:0,behavior:still?'auto':'smooth'})};
+$('look').onclick=e=>{const b=e.target.closest('button');if(b){fresh=b.dataset.v==='1';show()}};
+$('size').onclick=e=>{const b=e.target.closest('button');if(b){phone=b.dataset.v==='1';show()}};
+const cards=[...$('all').children],seen=new Set,io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target)));
+cards.forEach(c=>io.observe(c));
+const fit=(c,h)=>{const w=Math.max(1,c.clientWidth);if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,w,h);return x};
+const layer=()=>document.createElement('canvas').getContext('2d'),dark=layer(),lit2=layer();
+// one frame of a strip. Lit by the scene: its shape in black, then its colours times the light added on top (so soft edges stay right)
+const put=(x,im,k,w,h,l,t,s,tint,al=1)=>{if(!ok(im)||al<=0)return;l=Math.round(l);t=Math.round(t);x.globalAlpha=al;
+ if(!tint)x.drawImage(im,k*w,0,w,h,l,t,w*s,h*s);
+ else{for(const c of [dark,lit2]){c.canvas.width=w;c.canvas.height=h}
+  dark.drawImage(im,k*w,0,w,h,0,0,w,h);dark.globalCompositeOperation='source-in';dark.fillRect(0,0,w,h);
+  lit2.fillRect(0,0,w,h);lit2.drawImage(im,k*w,0,w,h,0,0,w,h);lit2.globalCompositeOperation='multiply';lit2.fillStyle=tint;lit2.fillRect(0,0,w,h);
+  x.drawImage(dark.canvas,l,t,w*s,h*s);x.globalCompositeOperation='lighter';x.drawImage(lit2.canvas,l,t,w*s,h*s);x.globalCompositeOperation='source-over'}
+ x.globalAlpha=1};
+const AT={idle:0,attack:2,hit:9,death:12};
+// the enemy with its feet's middle at px, standing on row ground
+const foe=(x,f,now,clip,k,px,ground,tint,al)=>{if(now){const b=f.box[clip];put(x,img(`art/${f.id}_${clip}.png`),k,b[2],b[3],px+b[0]*2,ground+b[1]*2,2,tint,al)}
+ else put(x,img(`art/${f.id}_today.png`),AT[clip]+Math.min(k,clip==='idle'?1:clip==='death'?5:9),48,48,px-72,ground-138,3,tint,al)};
+const you=(x,now,k,px,ground,tint)=>{const s=now?2:3;put(x,img('art/you.png'),k,48,48,px-15*s,ground-46*s,s,tint)};
+// CombatScene's timing. A blow every 2.4 s each, yours first; the fourth kills, then the next one fades in.
+const S=2.4,LOOP=4*S;
+const swing=(a,q)=>a<.09?4:a<.21?5:a<.35?6:q<.2?0:q<.4?1:q<.6?2:q<.88?3:4,lunge=a=>a<0?0:a<.09?a/.09:a<.15?1:a<.37?1-(a-.15)/.22:0,knock=a=>a>0&&a<.16?Math.sin(a/.16*Math.PI):0;
+const fight=(x,w,f,now,t,frame,small)=>{
+ const G=FEET*2,lit=LIGHT[f.area][frame],b=f.box,right=(b.idle[0]+b.idle[2])*2;
+ let mx=w*.8;if(now)mx=small?Math.min(mx,w-right*.55):Math.min(mx,w-233-right);
+ const px=w*.2,front=now?f.half*2+34:80,reach=Math.max(0,mx-px-front),arm=now?Math.max(40,-b.attack[0]*2*.85):80,far=Math.max(0,mx-px-arm);
+ const u=((t%LOOP)+LOOP)%LOOP,dead=u<.09||u>LOOP-.01?-1:0,yq=(u/S)%1,ya=yq*S;                 // your blow lands .09 after each swing
+ const mt=u-S/2,mq=((mt/S)%1+1)%1,ma=mt<0?9:mq*S,alive=u<3*S+.09;                              // its blows: 1.2, 3.6, 6.0
+ const hitM=ya-.09,hitY=ma-.09,since=u-(3*S+.09);
+ // it
+ let clip='idle',k=now?Math.floor(t*8)%8:Math.floor(t*3)%2,al=1,off=0;
+ if(alive){if(hitM>0&&hitM<.19){clip='hit';k=Math.min(2,Math.floor(hitM*16))}else if(ma<.35||mq>.55&&u<3*S-.01&&mt>-S*.45){clip='attack';k=swing(ma,mq)}
+  off=-lunge(ma)*far+knock(hitM)*12}
+ else if(since<.64){clip='death';k=Math.min(6,Math.floor(since*11));off=knock(since)*12}else al=Math.max(0,Math.min(1,(since-1.4)/.5));
+ const hurt=hitY>0&&hitY<.26,yk=hurt?9+Math.min(2,Math.floor(hitY/.087)):swing(ya,alive||yq>.7?yq:.1);
+ foe(x,f,now,clip,k,mx+off,G,lit[1],al);
+ you(x,now,yk,px+lunge(ya)*reach-knock(hitY)*10,G,lit[0]);
+ const blows=Math.min(4,Math.floor((u-.09)/S)+1),hp=alive?1-Math.max(0,blows)*.25:since>1.4?1:0,taken=Math.max(0,Math.min(3,Math.floor((u-S/2-.09)/S)+1));
+ return{hp,you:1-taken*.13,ys:yq,ms:alive?Math.max(0,mq):0}};
+const back=(x,w,a,k)=>{const im=img(BG+a+'.png');if(!ok(im))return;let l=Math.round((w-1152)/2);while(l>0)l-=1152;for(;l<w;l+=1152)x.drawImage(im,k%3*576,Math.floor(k/3)*72,576,72,l,0,1152,H)};
+const draw=t=>{const k=Math.floor(t*FPS)%N,x=fit($('hero'),H),w=$('hero').width;back(x,w,cur.area,k);
+ const s=fight(x,w,cur,fresh,t-since,k,w<600),n=v=>Math.round(v).toLocaleString('en');
+ $('mh').style.width=s.hp*100+'%';$('ms').style.width=s.ms*100+'%';$('yh').style.width=s.you*100+'%';$('ys').style.width=s.ys*100+'%';$('mn').textContent=n(s.hp*cur.hp)+' / '+n(cur.hp);$('yn').textContent=n(s.you*650)+' / 650';
+ cards.forEach((c,i)=>{if(!seen.has(c))return;const f=FOES[i],x=fit(c.firstChild,176),w=c.firstChild.width,b=f.box.idle;x.fillStyle='#3b332a';x.fillRect(0,160,w,16);
+  foe(x,f,false,'idle',Math.floor(t*3)%2,80,166);foe(x,f,true,'idle',Math.floor(t*8)%8,152+(w-152-b[2]*2)/2-b[0]*2,166)})};
+show();window.at=draw;window.pick=(id,now,small)=>{fresh=now;phone=small;pick(FOES.find(f=>f.id===id));since=0};
+let last=0;const loop=n=>{if(!window.hold&&n-last>30){last=n;draw(still?since+1.9:n/1000)}requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+</script></body></html>
