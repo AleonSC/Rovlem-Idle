@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lemrov bandolier mockup</title>
+<meta name="claude:search" content="A playable mockup of the Combat page of Lemrov, a pixel-art idle RPG. A leather bandolier under the fight holds three bombs (Acid Bomb, Fire Pot, Flash Bomb) that you throw at the boss by clicking or with keys 1, 2 and 3. Dark cave scene with gold-edged panels.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;background:#0b0a09;color:#d9cdb4;font:14px/1.4 Inter,sans-serif;overflow-x:clip}
+#bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;min-height:52px;padding:4px 12px}
+#bar button{font:inherit;color:#f2e6c8;background:#241f1a;border:1px solid #8a6a30;min-height:44px;padding:0 14px;cursor:pointer}
+#bar button:hover{background:#352c22}#bar button:focus-visible{outline:2px solid #f2c866}
+#fit{margin:0 auto;overflow:hidden}.stage{transform-origin:0 0}
+</style></head><body>
+<div id="bar"><span id="how">Throw: click a loop, or keys 1, 2, 3. Sample numbers.</span><button id="cool" aria-pressed="false">Cooldown: 20s</button><button id="turn">Phone layout</button></div>
+<div id="fit"></div>
+<script>window._img={{img}};</script>
+<script>{{fight}}</script>
+<script>{{page}}</script>
+<script>{
+const SHEET={{sheet}},STAGES={{stages}},VARS={{vars}},LIGHT=['#dfd6d4','#e4deda'];
+const $=i=>document.getElementById(i),fit=$('fit');let free=false,now=innerWidth<900?1:0;
+const vars=document.createElement('style');vars.textContent=':root{'+VARS.map((u,i)=>`--i${i}:url(${_img[u]})`).join(';')+'}';document.head.append(vars);
+const made=STAGES.map(g=>{const at=document.createElement('div');at.className='stage';at.style.width=g.w+'px';at.style.height=g.h+'px';const sh=at.attachShadow({mode:'open'}),s=document.createElement('style'),host=document.createElement('div');s.textContent=SHEET;host.innerHTML=g.html;sh.append(s,host);fit.append(at);return{at,g,root:host}});
+function show(){made.forEach((m,i)=>m.at.style.display=i==now?'':'none');const{at,g}=made[now],k=Math.min(document.documentElement.clientWidth/g.w,Math.max(.55,(innerHeight-$('bar').offsetHeight-8)/g.h),1.5);at.style.transform=`scale(${k})`;fit.style.width=g.w*k+'px';fit.style.height=g.h*k+'px';$('turn').textContent=now?'Wide layout':'Phone layout'}
+$('cool').onclick=e=>{free=!free;e.target.textContent=free?'Cooldown: off':'Cooldown: 20s';e.target.setAttribute('aria-pressed',free);if(free)fights.forEach(f=>f.S.cool=Math.min(f.S.cool,.5))};$('turn').onclick=()=>{now=1-now;show()};addEventListener('resize',show);show();
+let fights=[];art().then(imgs=>{fights=made.map(m=>{const f=fight(m.root,imgs,{box:m.g.box,light:LIGHT,free:()=>free});f.bind();f.run();return f})});
+}</script></body></html>

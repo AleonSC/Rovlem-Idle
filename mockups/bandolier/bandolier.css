@@ -1,0 +1,85 @@
+/* Only what the bandolier adds to the game's own styles (written as the USS would be). It is a thing you wear, so it is drawn as one
+   (README "Player-facing and character-facing UI"): a leather strap along the scene's lower edge, three loops, brass studs. */
+.bandolier { flex-direction: row; align-items: stretch; height: 64px; margin-top: 5px; flex-shrink: 0; }
+.band-buckle { width: 80px; flex-shrink: 0; background-image: url("/mockups/bandolier/art/buckle.png"); background-size: 100% 100%; cursor: pointer; }
+.band-tail { width: 88px; flex-shrink: 0; background-image: url("/mockups/bandolier/art/tail.png"); background-size: 100% 100%; }
+.band-slots { flex-direction: row; flex-grow: 1; flex-shrink: 1; min-width: 0; background-image: url("/mockups/bandolier/art/strap.png"); background-size: 96px 64px; background-repeat: repeat-x; }
+.band-seam { width: 18px; flex-shrink: 0; background-image: url("/mockups/bandolier/art/seam.png"); background-size: 100% 100%; }
+.band-slot { flex-direction: row; align-items: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; padding: 0 10px 0 8px; cursor: pointer; }
+.band-loop { width: 56px; height: 56px; flex-shrink: 0; align-items: center; justify-content: center; }
+.band-back, .band-front { position: absolute; left: 0; top: 0; width: 56px; height: 56px; background-size: 100% 100%; }
+.band-back { background-image: url("/mockups/bandolier/art/loop_back.png"); }
+.band-front { background-image: url("/mockups/bandolier/art/loop_front.png"); }
+.band-bomb { width: 48px; height: 48px; margin-bottom: 2px; background-size: 100% 100%; }
+.band-slot:hover .band-bomb { translate: 0 -4px; }
+.band-slot:active .band-bomb { translate: 0 1px; }
+.band-col { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-left: 11px; justify-content: center; }
+/* Words pressed into the leather: light gold with a dark edge, so they read on any grain. */
+.band-name { font-size: 15px; font-weight: 700; color: var(--gold-bright); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); white-space: nowrap; }
+.band-effect { margin-top: 2px; font-size: 12px; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); white-space: nowrap; }
+.band-slot.acting .band-effect { font-weight: 700; color: var(--good-bright); }
+.band-end { align-items: flex-end; justify-content: center; flex-shrink: 0; margin-left: 8px; }
+.band-count { font-size: 14px; font-weight: 700; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.band-key { margin-top: 4px; width: 20px; height: 18px; font-size: 11px; font-weight: 700; text-align: center; align-content: center; color: var(--text); background-color: rgba(0, 0, 0, 0.45); border: 1px solid var(--gold-dark); }
+/* One cooldown for all three: the thrown one's loop is empty, the others go dull, and the time stands in each loop. */
+.band-time { position: absolute; left: 0; right: 0; top: 0; bottom: 6px; display: none; text-align: center; align-content: center; font-size: 18px; font-weight: 700; color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.bandolier.cooling .band-time { display: block; }
+.bandolier.cooling .band-bomb { opacity: 0.32; }
+.bandolier.cooling .band-slot:not(.acting) .band-name, .bandolier.cooling .band-slot:not(.acting) .band-effect { opacity: 0.6; }
+.band-slot.thrown .band-bomb { opacity: 0 !important; }
+.band-slot.gone .band-bomb { opacity: 0.25; }
+.band-slot.gone .band-count { color: var(--danger-light); }
+.band-cool { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; display: none; background-color: rgba(0, 0, 0, 0.55); }
+.band-cool-fill { width: 0; height: 4px; background-color: var(--gold-bright); }
+.bandolier.cooling .band-cool { display: flex; }
+/* Narrow windows: no tongue. */
+.bandolier.narrow > .band-tail { display: none; }
+.bandolier.narrow .band-seam { width: 12px; }
+/* Upright: under the nameplates, the loop over its name, the whole pouch a thumb's target. */
+.portrait .bandolier { height: 92px; margin-top: 6px; }
+.portrait .band-slots { background-image: url("/mockups/bandolier/art/strap_tall.png"); background-size: 96px 92px; }
+.portrait .band-buckle { width: 48px; background-image: url("/mockups/bandolier/art/buckle_tall.png"); }
+.portrait .band-tail, .portrait .band-key, .portrait .band-effect { display: none; }
+.portrait .band-slot { flex-direction: column; justify-content: center; padding: 0 2px; }
+.portrait .band-col { flex-grow: 0; margin: 1px 0 0 0; }
+.portrait .band-name { font-size: 12px; }
+.portrait .band-end { position: absolute; right: 5px; top: 13px; margin: 0; }
+.portrait .band-count { font-size: 13px; }
+.portrait .band-loop { margin-top: 2px; }
+/* Option B: three loops on a short strap over the scene. */
+.bandolier.over { position: absolute; left: 50%; bottom: 9px; width: 252px; margin-left: -126px; }
+.bandolier.over .band-buckle, .bandolier.over .band-tail, .bandolier.over .band-col { display: none; }
+.bandolier.over .band-slot { padding: 0 2px; justify-content: center; }
+.bandolier.over .band-end { position: absolute; right: 7px; bottom: 5px; margin: 0; }
+.bandolier.over .band-key { display: none; }
+.bandolier.over .band-count { font-size: 12px; }
+
+/* the fight: one canvas at the scene's own pixel size (2x), the numbers over it as labels */
+.fight-canvas { position: absolute; left: 0; top: 0; height: 144px; image-rendering: pixelated; }
+.fight-pop { position: absolute; left: 0; top: 0; white-space: nowrap; }
+.combat-plate .combat-stun-tag.acid { border-color: var(--good); color: var(--good-bright); }
+.combat-plate .combat-stun-tag.fire { border-color: var(--flame); color: var(--flame-tip); }
+
+/* the popup behind the buckle */
+.band-popup-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.6); align-items: center; justify-content: center; z-index: 5; }
+.popup.band-popup { width: 520px; max-width: 96%; }
+.band-popup .bandolier { margin-top: 14px; }
+.band-popup .band-slot { justify-content: center; padding: 0; }
+.band-popup .band-slot.picked .band-back { box-shadow: 0 0 0 2px var(--gold-bright); }
+.portrait .bandolier .band-seam { width: 12px; }
+.modal-close { align-items: center; justify-content: center; }
+.app .band-popup .band-slots { background-image: url("/mockups/bandolier/art/strap.png"); background-size: 96px 64px; }
+.app .band-popup .bandolier { height: 64px; }
+.band-popup .band-num { position: absolute; left: 9px; top: 22px; font-size: 16px; font-weight: 700; color: var(--gold-bright); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); z-index: 1; }
+.band-popup-hint { margin: 9px 0 12px 0; font-size: 12px; color: var(--text-dim); text-align: center; }
+.band-row { flex-direction: row; align-items: center; padding: 7px 9px; margin-bottom: 6px; border: 1px solid var(--border); background-color: var(--panel-2); }
+.band-row.on { border-color: var(--gold); background-color: var(--panel-3); }
+.band-row-well { width: 46px; height: 46px; flex-shrink: 0; }
+.band-row-well > .banner-well-sprite { width: 40px; height: 40px; }
+.band-row-col { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 10px; }
+.band-row-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.band-row-line { font-size: 12px; color: var(--text-dim); margin-top: 1px; }
+.band-row-count { flex-shrink: 0; white-space: nowrap; font-size: 14px; font-weight: 700; color: var(--text); margin-right: 10px; }
+/* a long food name is shortened, as in the game */
+.app .combat-bar-title { white-space: nowrap; }
+.band-row > .gold-tag { flex-shrink: 0; }
