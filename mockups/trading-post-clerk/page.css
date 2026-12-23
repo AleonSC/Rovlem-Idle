@@ -1,0 +1,48 @@
+/* New rules only; the rest is the game's own USS. ART/x is Art/Ui/x. */
+.app.tc:not(.portrait) .trade-body { flex-direction: row; align-items: stretch; }
+.tc-left { flex-grow: 1; flex-shrink: 1; min-width: 0; flex-direction: column-reverse; }
+.tc .trade-merchant { display: none; }
+.app.tc:not(.portrait) .trade-sign-scroll { right: 5px; }
+/* 13 signs over the stall only: smaller names; on narrower screens only the picked one's, as on phones. */
+.app.tc:not(.portrait) .trade-sign { min-width: 0; margin-right: 4px; }
+.app.tc:not(.portrait) .trade-sign.last { margin-right: 0; }
+.app.tc:not(.portrait) .trade-sign-name { font-size: 10px; letter-spacing: -0.2px; }
+.app.tc:not(.portrait) .bare-signs .trade-sign.selected { flex-grow: 1.7; }
+.app.tc:not(.portrait) .bare-signs .trade-sign.selected .trade-sign-name { display: block; }
+
+/* The merchant's booth, 3 px a pixel: its foot is the counter; the taller the page, the more wall over his head. */
+.tc-right { width: 366px; flex-shrink: 0; z-index: 1; }
+.tc-right.slim { width: 300px; }
+.tc-booth { flex-grow: 0; flex-shrink: 1; flex-basis: 264px; min-height: 228px; overflow: hidden; z-index: 1; }
+.tc-scene { position: absolute; left: 0; bottom: 0; width: 366px; height: 354px; background-size: 100% 100%; }
+.slim .tc-scene { width: 300px; }
+.tc-booth > .trade-beam { z-index: 2; }
+.tc-booth > .trade-post { top: 6px; bottom: 36px; }
+.tc-awning { position: absolute; left: 0; right: 0; top: 9px; height: 42px; overflow: hidden; }
+.tc-awning > div { top: auto !important; height: 96px; }
+.tc-front { position: absolute; left: 0; right: 0; bottom: 0; height: 480px; background-size: 366px 480px; background-position: left bottom; }
+.tc-stand { position: absolute; left: 27px; bottom: 18px; width: 96px; height: 96px; }
+.slim .tc-stand { left: 15px; }
+.tc-stand-item, .tc-stand-shadow { position: absolute; left: 0; top: 0; width: 96px; height: 96px; }
+.tc-stand-shadow { left: 6px; top: 4px; --tint: rgba(0, 0, 0, 0.45); }
+.tc-stand-glow { position: absolute; left: -50px; top: -50px; width: 196px; height: 196px; background-image: url(ART/stall_glow); --tint: rgba(255, 206, 108, 0.28); }
+.app.tc:not(.portrait) .shop-card.trade-deal { width: auto; align-self: stretch; flex-grow: 1; margin: 0 12px 15px 12px; min-height: 396px; }
+
+/* Phones: he stands between the stall and the card. The awning and the rank's strip give up some height for him. */
+.portrait.tc:not(.tc-short) .trade-awning { height: 72px; overflow: hidden; }
+.portrait.tc:not(.tc-short) .trade-awning > div { top: auto; height: 96px; }
+.portrait.tc:not(.tc-short) .trade-nameplate { top: 9px; }
+.portrait.tc:not(.tc-short) .trade-goods { top: 40px; bottom: 40px; }
+.portrait.tc:not(.tc-short) .trade-goods > .carousel-track { padding-top: 30px; }
+.portrait.tc:not(.tc-short) .trade-counter { height: 45px; padding: 9px 10px 0 10px; }
+.portrait.tc:not(.tc-short) .banner-card.trade-rank { padding: 2px 10px 2px 6px; }
+.portrait.tc:not(.tc-short) .banner-frame.trade-rank-icon { width: 24px; height: 24px; margin-right: 8px; }
+.portrait.tc:not(.tc-short) .trade-rank-icon > .banner-frame-sprite { width: 20px; height: 20px; }
+.portrait.tc:not(.tc-short) .trade-rank-col { flex-direction: row; align-items: center; }
+.portrait.tc:not(.tc-short) .trade-rank-level { flex-grow: 0; margin-right: 12px; }
+.portrait.tc:not(.tc-short) .bar.trade-rank-bar { flex-grow: 1; margin: 0 0 0 12px; }
+.portrait .tc-booth { flex-shrink: 0; flex-basis: 174px; min-height: 0; margin: 0 -10px; z-index: 0; }
+.portrait .tc-scene { left: 50%; margin-left: -243px; bottom: -12px; width: 486px; height: 228px; }
+.portrait .tc-stand { left: 56px; bottom: 6px; width: 80px; height: 80px; }
+.portrait .tc-stand-item, .portrait .tc-stand-shadow { width: 80px; height: 80px; }
+.portrait.tc:not(.tc-short) .shop-card.trade-deal { margin-top: 0; }

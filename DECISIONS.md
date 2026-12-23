@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Trading Post: the merchant stands where the other shops' keepers do (mockups/trading-post-clerk)
+- Decision: keep the page mostly as built, but move the clerk to the Shop's and the Reaper's shop's spot: top right behind a counter, over the
+  card. Mocked up; building it is not decided yet.
+- Why: "keep mostly how we have it but adjust the clerk to be in the same spot as the reaper shop and the basic shop as well".
+
 ## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
 - Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of
   boxes, two numbers, the ribbon). Your items stand on the shelf with hanging paper tags, as in the Shop rework's Sell tab; what's for sale stays
