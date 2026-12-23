@@ -1210,8 +1210,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`living_construction.py`), Crafting's workshop (`living_crafting.py`), Farming's farm (`living_farm.py`), Husbandry's barn (`living_barn.py`), Cooking's pantry (`living_pantry.py`), Fletching's workshop (`living_workshop.py`) and Herblore's cellar (`living_herblore.py`) show as strong (`SkillPanel.LivingStrength`; the skills
     whose loops follow the hour take it as `LivingLooks.Strength`, so two looks cross-fading never show stronger than one).
     Arcana's sanctum (`living_arcana.py`, on the trees' kit, always night) shows as strong too.
-    Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
-    `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
+    Foraging: each plant has its own place behind the node list the same way, at the same 45% (`ForageBackdrops/<nodeId>` and its
+    loop, `Tools/ArtGen/art/living_forage.py`, on the trees' kit): fields, lanes and a farmyard early on (`living_forage_fields.py`),
+    old woods, a sea cliff, a marsh and night glades later (`living_forage_deep.py`), what grows in them in `living_forage_kit.py`.
     Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
   - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging, fishing and sailing; not mining, which is underground): the backdrop's drawn
     colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,

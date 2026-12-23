@@ -789,7 +789,7 @@ static partial class Tests
             foreach (var clip in new[] { "tall", "shake0", "shake1", "shake2", "shake3", "shake4", "fell", "stump", "grow", "burst" })
                 if (!File.Exists(art + "Anim/" + n.Id + "_" + clip + ".png")) missing.Add("Anim/" + n.Id + "_" + clip);
         }
-        // Foraging's plant scenes (ArtGen forage_scenes.py, forage_bars.py): every plant has its own place behind the node
+        // Foraging's plant scenes (ArtGen living_forage.py, forage_bars.py): every plant has its own place behind the node
         // list (with its blur) and behind the work scene (Anim/bg_<plant>, with a DayLight spec for day and night).
         foreach (var n in content.Skill("foraging").Nodes)
         {
