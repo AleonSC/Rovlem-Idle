@@ -259,11 +259,12 @@ def backdrops():
         if "_living_day" in name:
             imgs.append((name, frames[0]))
     # The Reaper's Hall (living_hall.py) and the Trading Post per look (living_market.py), wide and tall: pages, so no
-    # still; the cards' blurs per look (PageScene.cs).
+    # still; the Hall's frosted cards need its blurs (PageScene.cs).
     for page in (living_hall, living_market):
         for name, spec, blur_name, blur, frames in page.specs(draw):
             style_fx[name] = spec
-            blur.save(os.path.join(dl_, blur_name + ".png"))
+            if blur_name:
+                blur.save(os.path.join(dl_, blur_name + ".png"))
             if name in ("reaperhall_living", "trading_living_day", "trading_living_night"):
                 imgs.append((name, frames[0]))
     # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene

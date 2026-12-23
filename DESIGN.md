@@ -571,7 +571,7 @@ The shop has four tabs: Supplies (a header per skill, folded until you open it),
 Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. On a wide screen a skill's page is three shelves of tiles, Upgrades, Crew and Gear, and the tile you pick shows in full on a card at the right with its Buy button; upright phones have a folding list. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
-Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
+Shop supplies are bought from a card each: the name on a wooden plank, the picture with the
 price (coin) at its left and how many you have (chest) at its right, ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
 Custom bar that turns into a box to type any amount, and Buy at the bottom ("Buy - 150g") for the picked amount.
 
@@ -586,6 +586,13 @@ belongs to the skill whose lowest-level node makes it):
   don't count as gathered.
 - **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
   a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
+
+Every stall is a hanging sign, tagged +25% or +50% once it pays you more; the one you pick is a market stall with an awning in the skill's
+colour. What's for sale stands in crates with a paper price tag, fuller or emptier as the stock runs down. Your own items stand on the
+shelf under them, each with how many you have and a hanging tag with its name and what the stall pays for all of it. Your rank in the
+skill and what it earns you are on the counter. Pick anything to see its card at the right (under the stall on upright phones): five
+amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
+**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first.
 
 With Settings → Graphics → Living light on, the market shows behind the page and follows the time of day: two
 striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.
