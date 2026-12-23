@@ -134,13 +134,13 @@ namespace Lemrov.Unity.UI
         int sceneOn;
         float sceneFade = 1f; // 0..1 through the cross-fade; 1 = settled
         const float SceneFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
-        /// <summary>A tree's own place, and the place of a Thieving job (living light only), show brighter (the owner's picks,
-        /// as Sailing's 45%). A tree's takes only half the hour's tint, as it has a light of its own (a moon, a sunset); a job's
+        /// <summary>A tree's or plant's own place, and the place of a Thieving job (living light only), show brighter (the owner's picks,
+        /// as Sailing's 45%). A tree's or plant's takes only half the hour's tint, as it has a light of its own (a moon, a sunset); a job's
         /// is always at night and takes none. Their cards' blurs stay at BackdropOpacity, so they read as well.</summary>
         const float PlaceOpacity = 0.45f, PlaceTint = 0.5f;
         /// <summary>Per scene layer: it shows such a place (or Foraging's living tent, <see cref="BasePlace"/>).</summary>
         readonly bool[] scenePlace = new bool[2];
-        bool BrightPlaces { get { return skill.Id == "woodcutting" || skill.Id == "thieving"; } }
+        bool BrightPlaces { get { return ArtScenes(skill.Id) != null || skill.Id == "thieving"; } }
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef sceneNode;
         /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
@@ -899,7 +899,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Skills whose nodes have their own scene behind the node list: Fishing (Art/Underwater, its fish
         /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen living_trees.py) and Foraging (Art/ForageBackdrops,
-        /// forage_scenes.py).</summary>
+        /// living_forage.py).</summary>
         static bool NodeScenes(string skillId) { return skillId == "fishing" || ArtScenes(skillId) != null; }
 
         /// <summary>Skills whose nodes have scenes only in living light (SkillPanel.LivingSpots): Thieving's jobs. With the
@@ -970,7 +970,7 @@ namespace Lemrov.Unity.UI
         int waterLitBlurs = -1, waterLitPlaces = -1;
 
         /// <summary>Day and night on a node scene (DayLight.Underwater: under the water, under the trees): both layers,
-        /// their blurs and fish take the time of day's tint, with its light from above on top (a tree's own place: half of both). Restyled only when it changes (1/64 steps).</summary>
+        /// their blurs and fish take the time of day's tint, with its light from above on top (a tree's or plant's own place: half of both). Restyled only when it changes (1/64 steps).</summary>
         void LightWater()
         {
             UnityEngine.Color tint, glow;
@@ -1144,14 +1144,19 @@ namespace Lemrov.Unity.UI
             TintBlurs(sailing.Tint);
         }
 
-        /// <summary>The cards' blurs take the hour's light (change-only; cards added later too).</summary>
+        /// <summary>The cards' blurs take the hour's light (change-only; cards added later too). The upright ones only over
+        /// Farming's living farm: the still upright scenes are always day.</summary>
         void TintBlurs(UnityEngine.Color c)
         {
             var tint = Step(c);
             if (tint == blurTint && blurs.Count == blurTintCount) return;
             blurTint = tint;
             blurTintCount = blurs.Count;
-            foreach (var b in blurs) b.El.style.unityBackgroundImageTintColor = tint;
+            foreach (var b in blurs)
+            {
+                b.El.style.unityBackgroundImageTintColor = tint;
+                if (farm != null && b.Tall != null) b.Tall.style.unityBackgroundImageTintColor = livingShown == 1 ? tint : UnityEngine.Color.white;
+            }
         }
 
         /// <summary>The vessel of the highest Sailing voyage you can work (the ferry while you're still on dock chores).</summary>
