@@ -149,6 +149,7 @@ namespace Lemrov.Unity.UI
         void ShowDeal()
         {
             Ui.Show(deal, pick != null);
+            ShowStand(pick != null ? Art.Item(pick) : null);
             dealStamp = -1;
             if (pick == null) return;
             lot = selling ? sellLot : buyLot;

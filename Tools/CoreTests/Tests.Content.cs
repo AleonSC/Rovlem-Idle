@@ -137,6 +137,36 @@ static partial class Tests
     static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow", "cook_tea", "scribe_glyph", "scribe_staff", "scribe_sheet", "incense", "build_mould", "build_glass", "build_paint" };
 
     /// <summary>A PNG's width, from its header.</summary>
+    /// <summary>The Reaper's Hall: his room (living_crypt.py) is the size, and has its counter where, ReaperHallPanel lays the page out;
+    /// the still counters are cut to match, and hall.uss's furniture (hall_pieces.py) is there.</summary>
+    static void ReaperShopArt(string art)
+    {
+        string panel = File.ReadAllText("Assets/Scripts/Game/UI/Panels/ReaperHallPanel.Counter.cs"), room = File.ReadAllText("Tools/ArtGen/art/living_crypt.py");
+        var at = System.Text.RegularExpressions.Regex.Match(room, @"^CARD, LIP, TALL_LIP, STILL = \((\d+), (\d+)\), (\d+), (\d+),", System.Text.RegularExpressions.RegexOptions.Multiline);
+        Check(at.Success, "living_crypt.py says where the card stands");
+        int left = int.Parse(at.Groups[1].Value), right = int.Parse(at.Groups[2].Value), lip = int.Parse(at.Groups[3].Value), tallLip = int.Parse(at.Groups[4].Value);
+        Check(panel.Contains("CardL = " + left + "f, CardR = " + right + "f, Lip = " + lip + "f,"), "ReaperHallPanel knows the wide counter");
+        Check(panel.Contains("TallLip = " + tallLip + "f,"), "ReaperHallPanel knows the tall counter");
+        foreach (var side in new[] { "", "_portrait" })
+        {
+            string spec = art + "BackdropFx/reaperhall_living" + side + ".txt";
+            Check(File.Exists(spec), "the Reaper's Hall page has its room (living_crypt.py)" + side);
+            if (!File.Exists(spec)) continue;
+            var size = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(spec), @"^scene (\d+) (\d+)", System.Text.RegularExpressions.RegexOptions.Multiline);
+            Check(panel.Contains((side == "" ? "SceneW = " : "TallW = ") + size.Groups[1].Value + "f, " + (side == "" ? "SceneH = " : "TallH = ") + size.Groups[2].Value + "f,"), "ReaperHallPanel knows the room's size" + side);
+        }
+        Check(PngWidth(art + "Ui/hall_counter.png") == right - left && PngHeight(art + "Ui/hall_counter.png") == lip, "the still counter is what's over the card");
+        Check(PngWidth(art + "Ui/hall_counter_tall.png") == 160 && PngHeight(art + "Ui/hall_counter_tall.png") == tallLip, "and the tall one");
+        // The room covers the page's margins: .content's padding, the room's reach (skills.uss, portrait.uss) and the panel's numbers agree.
+        string skills = File.ReadAllText("Assets/Resources/UI/Styles/skills.uss"), upright = File.ReadAllText("Assets/Resources/UI/Styles/portrait.uss");
+        Check(skills.Contains(".content { flex-grow: 1; padding: 20px 24px 0 24px; }") && skills.Contains(".page-scene.room { left: -24px; right: -24px; bottom: 0; }")
+            && panel.Contains("MarginX = 24f, MarginTop = 20f,"), "the Reaper's room covers the page's margins");
+        Check(upright.Contains(".portrait .content { padding: 12px 10px 0 10px; }") && skills.Contains(".portrait .page-scene.room { left: -10px; right: -10px; }")
+            && panel.Contains("TallMarginX = 10f, TallMarginTop = 12f;"), "and upright");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText("Assets/Resources/UI/Styles/hall.uss"), @"resource\(""Art/Ui/([^""]+)""\)"))
+            Check(File.Exists(art + "Ui/" + m.Groups[1].Value + ".png"), "hall.uss: art " + m.Groups[1].Value);
+    }
+
     static int PngWidth(string path)
     {
         var b = File.ReadAllBytes(path);
@@ -409,8 +439,12 @@ static partial class Tests
                     if (!File.Exists(art + "BackdropFx/questing_living_portrait.txt")) missing.Add("BackdropFx/questing_living_portrait.txt");
                     continue;
                 }
-                bool hall = id == "reaperhall"; // the Reaper's Hall page (living_hall.py, PageScene): no still; a tall loop and blurs, as any
-                Check(hall || File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
+                if (id == "reaperhall") // the Reaper's Hall page (living_crypt.py, PageScene): no still or blurs, a tall loop
+                {
+                    if (!File.Exists(art + "BackdropFx/reaperhall_living_portrait.txt")) missing.Add("BackdropFx/reaperhall_living_portrait.txt");
+                    continue;
+                }
+                Check(File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
                 foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
                 // Herblore's brewing loop (living_herblore.py) comes tall too.
@@ -426,6 +460,7 @@ static partial class Tests
                 id = id.Substring(0, id.Length - "_living_day".Length);
                 if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places, Crafting's workshop and Smithing's forge, checked below
                 if (id == "citygate") continue; // the launch screen's gate, checked below
+                if (id == "trading_booth") continue; // the Trading Post's merchant, checked below
                 bool page = id == "daily" || id == "bank" || id == "shop"; // whole pages (living_daily.py, living_rooms.py): solid cards, no still scene, so no blurs
                 if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still, and no frosted cards, so no blurs
                 {
@@ -618,8 +653,25 @@ static partial class Tests
             foreach (var need in new[] { "MineStrip/" + n.Id + ".png", "BackdropFx/minestrip_" + n.Id + ".txt" })
                 if (!File.Exists(art + need)) missing.Add(need);
         Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
-        Check(File.Exists(art + "BackdropFx/reaperhall_living.txt"), "the Reaper's Hall page has its hall (living_hall.py)");
+        ReaperShopArt(art);
         Check(File.Exists(art + "BackdropFx/trading_living_day.txt"), "the Trading Post page has its market (living_market.py)");
+        // The Trading Post's merchant at his counter (living_booth.py, TradingPostPanel.Booth.cs): each shape at every look, drawn at a third
+        // of the size trading.uss shows it, so his counter meets the card; and the counter's front (stall.py).
+        string stallUss = File.ReadAllText("Assets/Resources/UI/Styles/trading.uss");
+        foreach (var shape in new[] { new[] { "", "" }, new[] { "_slim", ".narrow" }, new[] { "_portrait", ".tall" } })
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            {
+                string spec = art + "BackdropFx/trading_booth_living_" + look + shape[0] + ".txt";
+                if (!File.Exists(spec)) { missing.Add(spec); continue; }
+                var size = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(spec), @"(?m)^scene (\d+) (\d+)");
+                Check(size.Success, spec + " says its scene's size");
+                if (!size.Success) continue;
+                var rule = System.Text.RegularExpressions.Regex.Match(stallUss, @"(?m)^\.trade-booth-scene" + shape[1].Replace(".", @"\.") + @" \{([^}]*)\}").Groups[1].Value;
+                Check(rule.Contains("width: " + 3 * int.Parse(size.Groups[1].Value) + "px"), "trading.uss shows " + Path.GetFileName(spec) + " as wide as it's drawn");
+                Check(shape[1] == ".narrow" || rule.Contains("height: " + 3 * int.Parse(size.Groups[2].Value) + "px"), "trading.uss shows " + Path.GetFileName(spec) + " as high as it's drawn");
+            }
+        foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+            if (!File.Exists(art + "Ui/stall_front_" + look + ".png")) missing.Add("Ui/stall_front_" + look + ".png");
         // The Bank's vault and the Shop's store (living_rooms.py), drawn at the sizes RoomBackdrop.cs places the pages by.
         string rooms = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/RoomBackdrop.cs");
         foreach (var page in new[] { "bank", "shop" })
@@ -992,6 +1044,29 @@ static partial class Tests
 
     /// <summary>Each style file is in order.txt once, and none imports another: Unity can drop such a link for good, and the file's
     /// screens then show as plain text (UiStyles.cs).</summary>
+    /// <summary>Quest steps with a place of their own behind the node list (ArtGen living_quests.py, SkillPanel.NodeScene): each still
+    /// names a quest-only node and comes with its blur, its loop and the loop's blur; the ones the owner approved are there.</summary>
+    static void QuestPlaces()
+    {
+        const string art = "Assets/Resources/Art/";
+        var content = ContentDb.CreateDefault();
+        var steps = new Dictionary<string, NodeDef>();
+        foreach (var sk in content.SkillList) foreach (var n in sk.QuestNodes) steps[n.Id] = n;
+        var places = new HashSet<string>();
+        foreach (var f in Directory.GetFiles(art + "QuestBackdrops", "*.png")) places.Add(Path.GetFileNameWithoutExtension(f));
+        foreach (var id in new[] { "quest_wade_reeds", "quest_slip_past", "quest_follow_feathers", "quest_stake_out", "quest_mine_starstone" })
+            Check(places.Contains(id), id + " has a place of its own");
+        foreach (var id in places)
+        {
+            NodeDef n;
+            Check(steps.TryGetValue(id, out n), "a quest place for a real quest step: " + id);
+            if (n == null) continue;
+            Check(n.QuestId != null, id + " belongs to a quest (SkillPanel.SceneFolder asks that)");
+            foreach (var need in new[] { "QuestBackdropBlur/" + id + ".png", "BackdropFx/" + n.SkillId + "_living_" + id + ".txt", "BackdropFx/living_" + id + ".png", "LivingBackdrops/" + n.SkillId + "_" + id + "_blur.png" })
+                Check(File.Exists(art + need), "quest place art: " + need);
+        }
+    }
+
     static void UssOrder()
     {
         var order = StyleOrder();

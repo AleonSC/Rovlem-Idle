@@ -729,18 +729,12 @@
     opacity: 0.2; /* as .node-backdrop's */
 }
 .themed .node-blur { display: flex; }
-/* A page's living light scene (PageScene.cs: the Reaper's Hall, the Trading Post), placed as a skill's is from behind the
-   page's head down, its strength set in C#. Its cards show it blurred (.page-frost, lined up in C#); the head's text gets
-   a shadow to read over it. */
+/* A page's living light scene (PageScene.cs), its strength set in C#: the Trading Post's, placed as a skill's is from behind the
+   page's head down (the head's text gets a shadow to read over it); the Reaper's Hall's (.room), over all of the page's margins. */
 .page-scene { position: absolute; left: 0; right: 0; top: -20px; bottom: 14px; overflow: hidden; }
 .portrait .page-scene { top: -12px; }
-.page-frost {
-    position: absolute; display: none;
-    background-size: cover; background-repeat: no-repeat;
-    background-position-x: center; background-position-y: bottom;
-}
-.page-living .page-frost { display: flex; }
-.page-living .page-frosted { overflow: hidden; }
+.page-scene.room { left: -24px; right: -24px; bottom: 0; }
+.portrait .page-scene.room { left: -10px; right: -10px; }
 .page-living .banner-head-col > .dim { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 /* Group headers: a dark veil over their blur so the title reads (SkillPanel.AddBlur). */
 .node-head-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg-deep); opacity: 0.6; }

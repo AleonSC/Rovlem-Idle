@@ -470,8 +470,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   fighting), Borrowed Time 250 (a killing blow leaves you at 1 HP; hold up to 3), Soul Ward 800 (the next death takes
   nothing), his Keep bought back for souls (the coin toll / 40). Relics, once each: Reaper's Scythe 20,000 (melee, 95),
   Gravecloth outfit 6,000, Grave Edges card frame 3,000, Lantern Shade pet 30,000 (+3% XP to every combat style).
-  Souls sell for 40 coins each. With Settings → Graphics → Living light on, his hall shows behind the page: the
-  Reaper before the glowing tear, souls streaming from it into his jars, scales and hourglass, and the gear he took behind bars.
+  Souls sell for 40 coins each. The page is his shop, laid out like the Shop but sinister: a cabinet of black wood and bone with boons and
+  protection, relics, and the gear he took behind bars. Prices hang on toe tags (teal edge = you can pay, grey = not yet, tick = yours). The
+  thing you pick lies on his counter, over a card with its price and what you'd have left. With Settings → Graphics → Living light on, the
+  whole page is his room: a torn awning, a window on the tear, souls drifting into jars, and the Reaper with his raven; off, a still
+  picture of the counter hangs over the card.
 
 ## Goals and collection
 - **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet
@@ -482,7 +485,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 - **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Finished ones you didn't claim pay by themselves at midnight. Rewards don't depend on playing every day (no login streak). With Settings → Graphics → Living light on, the page shows the adventurers' guild hall, short of the sides and faded at the top and bottom like a skill's backdrop: the tasks are parchments pinned to its notice board (a ribbon when ready to claim, a DONE stamp after; the bonus on a plank with a wax seal per task claimed), between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger. Off, the page is plain.
 - **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, a window on the street, a lantern, and a shopkeeper with his sleeping cat behind the counter; what you pick lies on the counter in front of him). Off: plain pages; the Shop keeps its wooden cabinet.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
-  bonuses and new nodes. The quest log is a list of parchment notices on pins (darker while locked, stamped DONE when finished); the
+  bonuses and new nodes. Five steps worked on a skill page show a place of their own behind the list instead of the skill's room, as
+  bright as the plants' (45%): the Hollow Reeds at night with green lanterns bobbing towards a drowned lighthouse, the lighthouse's
+  flooded stair with its lamp-headed Lightkeepers, the feather trail to the old mill, Odda's coop seen from the straw as Grubb creeps
+  out with his sack, and the Spire's slopes where glowing starstone leans towards the rift. They move with Living light on and stand
+  still with it off; phones held upright keep the skill's tall picture. The quest log is a list of parchment notices on pins (darker while locked, stamped DONE when finished); the
   picked one slides out and its quest is written in ink on a big sheet beside it (over the list on upright phones): requirements and
   rewards side by side, then the journal and the current step. With Settings → Graphics → Living light on, a guild hall comes alive behind the
   quest log, redrawn in full detail and as bright as the skills' rooms (45%): a fire crackles under a steaming kettle, a lantern
@@ -612,9 +619,11 @@ belongs to the skill whose lowest-level node makes it):
 Every stall is a hanging sign, tagged +25% or +50% once it pays you more; the one you pick is a market stall with an awning in the skill's
 colour. What's for sale stands in crates with a paper price tag, fuller or emptier as the stock runs down. Your own items stand on the
 shelf under them, each with how many you have and a hanging tag with its name and what the stall pays for all of it. Your rank in the
-skill and what it earns you are on the counter. Pick anything to see its card at the right (under the stall on upright phones): five
-amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
-**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first.
+skill and what it earns you are on the counter. Beside the stall, top right, the merchant stands behind a counter of his own (a parrot on his
+strongbox, an arch looking out on the bazaar at the hour it is). Pick anything and it lies on the counter beside him, with its card as the
+counter's front: five amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
+**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first. On upright phones
+the merchant and the card are under the stall; a phone too short for that (or Large text on many) leaves him out.
 
 With Settings → Graphics → Living light on, the market shows behind the page and follows the time of day: two
 striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.

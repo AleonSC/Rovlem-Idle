@@ -16,17 +16,19 @@ from . import backdrop_styles as styles
 from . import jobs
 from . import living_backdrops as living
 from . import living_barn_cat
+from . import living_booth
 from . import living_areas
 from . import living_combat
 from . import living_construction
 from . import living_devotion
 from . import living_forage
 from . import living_questing
+from . import living_quests
 from . import living_rooms
 from . import living_sailing
 from . import living_herblore
 from . import living_daily
-from . import living_hall
+from . import living_crypt
 from . import living_market
 from . import living_looks
 from . import living_tall
@@ -111,13 +113,31 @@ def _loops():
     calls += [(m.frames, sid, look) for m in (living_looks, living_tall) for sid in living_looks.SKILLS for look in looks]
     calls += [(living_daily.frames, look, tall) for look in living_daily.LOOK_NAMES for tall in both]
     calls += [(living_rooms.frames, page, look, tall) for page in living_rooms.SCENES for look in living_rooms.LOOK_NAMES for tall in both]
-    calls += [(living_hall.frames, tall) for tall in both]
+    calls += [(living_crypt.frames, tall) for tall in both]
     calls += [(living_market.frames, look, tall) for look in living_market.LOOK_NAMES for tall in both]
+    calls += [(living_booth.frames, kind, look) for kind in living_booth.KINDS for look in living_booth.LOOKS]
     calls += [(living_spots.frames, look) for look in living_spots.SCENES.values()]
     calls += [(living_trees.frames, key) for key in tree_scenes.TREE_IDS]
     calls += [(living_forage.frames, node) for node in living_forage.SCENES]
     calls += [(living_thieving.frames, place) for place in living_thieving.SCENES.values()]
+    calls += [(living_quests.frames, node) for node in living_quests.SCENES]
     return calls
+
+
+def quest_places(draw, style_fx, imgs):
+    """Quest steps with a place of their own (living_quests.py; shown while you work the step), the same way as the plants':
+    a still (Art/QuestBackdrops) and, in living light, a loop named by the step's skill; each with its blur."""
+    qd, qdb, dl_ = (os.path.join(ART, f) for f in ("QuestBackdrops", "QuestBackdropBlur", "LivingBackdrops"))
+    os.makedirs(qd, exist_ok=True)
+    os.makedirs(qdb, exist_ok=True)
+    for node, (_, skill, _) in living_quests.SCENES.items():
+        frames = draw(living_quests.frames, node)
+        style_fx["%s_living_%s" % (skill, node)] = {"loops": [("living_" + node, 0, 0, living_quests.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "%s_%s_blur.png" % (skill, node)))
+        still = frames[living_quests.STILL]
+        still.save(os.path.join(qd, node + ".png"))
+        still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(qdb, node + ".png"))
+        imgs.append((node, still))
 
 
 def backdrops():
@@ -260,15 +280,16 @@ def backdrops():
         style_fx[name] = spec
         if "_living_day" in name:
             imgs.append((name, frames[0]))
-    # The Reaper's Hall (living_hall.py) and the Trading Post per look (living_market.py), wide and tall: pages, so no
-    # still; the Hall's frosted cards need its blurs (PageScene.cs).
-    for page in (living_hall, living_market):
-        for name, spec, blur_name, blur, frames in page.specs(draw):
+    # The Reaper's shop (living_crypt.py) and the Trading Post per look (living_market.py), wide and tall: pages, so no
+    # still and no blur (PageScene.cs).
+    for page in (living_crypt, living_market):
+        for name, spec, frames in page.specs(draw):
             style_fx[name] = spec
-            if blur_name:
-                blur.save(os.path.join(dl_, blur_name + ".png"))
             if name in ("reaperhall_living", "trading_living_day", "trading_living_night"):
                 imgs.append((name, frames[0]))
+    # ...and the Trading Post's merchant at his counter, part of its page at any setting (living_booth.py, TradingPostPanel.Booth.cs).
+    for name, spec, frames in living_booth.specs(draw):
+        style_fx[name] = spec
     # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
     # layer in place of its still (SkillPanel.Living), and its blur.
     for name, look in living_spots.SCENES.items():
@@ -308,6 +329,7 @@ def backdrops():
         frames = draw(living_thieving.frames, place)
         style_fx["thieving_living_" + job] = {"loops": [("living_thieving_" + place, 0, 0, living_thieving.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "thieving_" + job + "_blur.png"))
+    quest_places(draw, style_fx, imgs)
     # Combat's areas in living light: the fight's backdrop (living_combat.py; "combat_bar_<area>": its loop and the light
     # on the fighters, CombatLight.cs) and the area behind the Combat page (living_areas.py; CombatBackdrop.cs), a loop
     # "combat_living_<area>" (tall "..._portrait") with a still for when the setting is off.

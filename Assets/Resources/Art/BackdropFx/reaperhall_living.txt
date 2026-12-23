@@ -1,5 +1,6 @@
 # Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/reaperhall_living.
-scene 480 270
-fadetop 18
-loop living_reaperhall_0 0 0 12 48 8
-loop living_reaperhall_1 240 0 12 48 8
+scene 650 290
+loop living_reaperhall_0 0 0 12 48 12
+loop living_reaperhall_1 162 0 12 48 12
+loop living_reaperhall_2 325 0 12 48 12
+loop living_reaperhall_3 487 0 12 48 12

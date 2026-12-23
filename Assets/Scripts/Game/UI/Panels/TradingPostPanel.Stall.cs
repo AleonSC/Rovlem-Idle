@@ -8,15 +8,14 @@ namespace Lemrov.Unity.UI
 {
     // The stall (art: Tools/ArtGen stall.py): an awning in the skill's colour over two shelves. For sale, in crates (the fuller the stock,
     // the fuller the crate) with a price on paper; your items, standing on the shelf with a name tag hung from its board. The shelves
-    // scroll when they don't fit. In front, the counter with your rank and what it earns you here, and the merchant.
+    // scroll when they don't fit. In front, the counter with your rank and what it earns you here.
     public sealed partial class TradingPostPanel
     {
         sealed class Crate { public StallGood Good; public VisualElement Root; public Label Left; public long Shown = -1; }
         sealed class Item { public string Id; public VisualElement Root; public Label Count, Worth; public long Shown = -1; }
 
-        /// <summary>The narrowest a big crate, a small one and one of your items get, the most a row leaves free for the merchant, and
-        /// what a row's ends take.</summary>
-        const float BigCrate = 184f, SmallCrate = 96f, ItemWide = 102f, ItemTall = 82f, MerchantRoom = 120f, RowEnds = 20f;
+        /// <summary>The narrowest a big crate, a small one and one of your items get, and what a row's ends take.</summary>
+        const float BigCrate = 184f, SmallCrate = 96f, ItemWide = 102f, ItemTall = 82f, RowEnds = 20f;
         /// <summary>How bright the lanterns glow at night, dawn, day and dusk (DayLight's looks).</summary>
         static readonly float[] LanternGlow = { 1f, 0.75f, 0.55f, 0.85f };
 
@@ -69,9 +68,6 @@ namespace Lemrov.Unity.UI
                 glows.Add(Scenery(lantern, "trade-lantern-glow"));
                 Scenery(lantern, "trade-lantern-lamp");
             }
-            var merchant = Art.Sprite(Art.Load("Nodes", "npc_merchant"), 0, "Merchant", "trade-merchant");
-            merchant.pickingMode = PickingMode.Ignore;
-            stall.Add(merchant);
             stall.Add(BuildCounter());
 
             var awning = Ui.Div("trade-awning"); // takes the pointer: goods scrolled under it aren't clicked through it
@@ -136,6 +132,7 @@ namespace Lemrov.Unity.UI
             var sk = game.Content.Skill(stallId);
             var colour = Theme.Skill(stallId);
             awningDye.style.unityBackgroundImageTintColor = colour;
+            boothDye.style.unityBackgroundImageTintColor = colour;
             pennantDye.style.unityBackgroundImageTintColor = colour;
             Ui.SetText(stallName, (portrait ? sk.Name : sk.Name + " stall").ToUpperInvariant());
 
@@ -165,8 +162,7 @@ namespace Lemrov.Unity.UI
             items.Clear();
             itemRows.Clear();
             var held = game.Stall(stallId).Goods.FindAll(g => game.State.Bank.Count(g.ItemId) > 0);
-            float room = width - RowEnds - (portrait || slim ? 0 : MerchantRoom);
-            int fit = Math.Max(1, (int)(room / (portrait ? ItemTall : ItemWide)));
+            int fit = Math.Max(1, (int)((width - RowEnds) / (portrait ? ItemTall : ItemWide)));
             if (held.Count == 0) itemRows.Add(Ui.Text("Nothing here yet: this stall buys what " + sk.Name + " makes.", "trade-none"));
             Shelves(itemRows, held.Count, fit, i => MakeItem(held[i].ItemId), "tagged");
             shownRate = shownAll = -1;
@@ -302,12 +298,14 @@ namespace Lemrov.Unity.UI
             RefreshSellAll();
         }
 
+        /// <summary>The lanterns and the merchant's counter follow the hour.</summary>
         void LightLanterns()
         {
             int a, b;
             float t;
             DayLight.LookNow(out a, out b, out t);
             foreach (var g in glows) g.style.opacity = Mathf.Lerp(LanternGlow[a], LanternGlow[b], t);
+            LightFront(a, b, t);
         }
 
         // ---------------- Sell all ----------------

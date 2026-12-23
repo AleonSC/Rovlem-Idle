@@ -30,6 +30,7 @@ shop
 achievements
 queue
 reaper
+hall
 slayer
 trading
 home

@@ -458,6 +458,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Node steps use `QuestNode(...)` (`SkillDef.AddQuestNode`): id starts with `quest_`, in a gathering or processing
       skill, `QuestId` set, sprite `Nodes/<id>`. Never in `Nodes`. XP like a normal node of its level, and a little loot
       (about a third of a normal node's: its skill's own material, coins, or for a one-action step a coin purse; `Validate`).
+- [ ] A node step that happens somewhere of its own (not at your bench): a place in `SCENES` (`Tools/ArtGen/art/living_quests.py`),
+      shown behind the node list while you work it (`QuestBackdrops/<id>`, its loop and blurs; a core test checks). Without one
+      the skill's own scene stays.
 - [ ] Boss steps use `c.AddQuestBoss(monster, areaId)`: sprite `Monsters/<id>` plus its `Anim` clips. Not in `MonsterList`.
 - [ ] A node gated by `RequiresQuest` must be that quest's `Reward.NodeId`.
 - [ ] Every step has an objective and journal text; choices have ids, labels and a reward. Each quest gets a

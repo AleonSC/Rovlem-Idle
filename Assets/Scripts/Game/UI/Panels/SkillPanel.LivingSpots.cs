@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Node scenes in "living light" (Settings.LivingBackdrops): Fishing's spot waters (Tools/ArtGen living_spots.py; brighter
     /// than their stills, SkillPanel.BrightPlaces), Woodcutting's trees (living_trees.py), Foraging's plants (living_forage.py) and Thieving's jobs (living_thieving.py, as bright as the trees'
-    /// places; these have no stills, so with the setting off a job keeps the alley), and Hunter's lands (hunt_backdrops.py). While the setting is on, the scene of the node you work plays as a loop
+    /// places; these have no stills, so with the setting off a job keeps the alley), Hunter's lands (hunt_backdrops.py), and the quest steps with a place of their own in any skill (living_quests.py). While the setting is on, the scene of the node you work plays as a loop
     /// (Art/BackdropFx "&lt;skill&gt;_living_&lt;scene&gt;", the scene named as its still is: the node's own, else its
     /// group's, as Art/Underwater names a water) on the scene layer in place of its still, under the light from above
     /// and the fish, with its blur from Art/LivingBackdrops ("&lt;skill&gt;_&lt;scene&gt;_blur"). It cross-fades with the
@@ -37,7 +37,7 @@ namespace Lemrov.Unity.UI
         {
             if (n == null) return null;
             var s = SpotNamed(i, n.Id);
-            if (s == null && n.Group != null) s = SpotNamed(i, n.Group.ToLowerInvariant());
+            if (s == null && n.Group != null && skill.Id == "fishing") s = SpotNamed(i, n.Group.ToLowerInvariant()); // asked every frame: Mining's rocks have none
             return s;
         }
 

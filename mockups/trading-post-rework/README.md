@@ -2,7 +2,8 @@
 
 The owner asked for a visual rework of the Trading Post (2026-12-23). **Latest: `7`, `8`, `9`**, option A with the deal card and items the owner asked for.
 Built the same day ("Build it"): `TradingPostPanel*.cs`, `trading.uss`, art in `Tools/ArtGen/art/stall.py`. `10-built.png` and `11-built-phone.png` show it as built (`12-built-art.png`: its sprites),
-laid out with the game's own USS and art by `node built-shot.js` (not a game capture; it also checks every screen size for cut-off text).
+laid out with the game's own USS and art by `node built-shot.js` (not a game capture; it also checks every screen size for cut-off text). They have the merchant
+at the counter he got the same day (`../trading-post-clerk`).
 
 Today (`0-today.png`): a list of stalls at the left, tall buy cards, and the Sell list under them. The Cooking stall offers 18 goods,
 which pushes the Sell list far below the fold.
