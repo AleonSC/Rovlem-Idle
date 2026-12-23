@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Bank: "Where to get it" and "Used for" on an item's card are centred and folded up. Click a title to open it; each item you pick starts with both closed
 - Settings: the tabs and the settings under them are centred below the Settings sign instead of sitting at the left. New: a search box, right of the sign (under it on phones held upright, above the tabs on the title screen). Type and matching settings from every tab show together, under their tab's name; tabs without a match dim. Click a tab to end the search
 - Skill pages: the animation bar no longer has the chip at the top right naming what you're working on (FARMER and so on). Farming and Husbandry keep theirs, which show the time to the next harvest or baby
 - Fixed the wiki, completion log and Statistics showing as plain rows of text after an update, with no book behind them. Unity could miss a new style file while the update was still being copied in. The editor now notices that and loads it again

@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The bank card's lists are centred and start folded
+- Decision: in the bank only, an item's "Where to get it" and "Used for" are centred, fold up, and start closed.
+- Why: not given.
+- Details (Claude's choice): every item you pick starts closed, so nothing is remembered between items. Hover cards stay as they were.
+
 ## 2026-12-23: Settings centred, with a search box
 - Decision: the settings tabs and cards sit centred under the "Settings" header, and the page gets a search bar.
 - Why: not given ("can you center the settings box and tabs under the "Settings" header. and add a search bar").
