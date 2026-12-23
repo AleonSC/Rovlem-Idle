@@ -21,6 +21,16 @@ Entry format:
 - Details (Claude's choice): three small additions, a potted ivy, a patch on the canvas and birds outside. The still tent
   (setting off) and each plant's own place are unchanged.
 
+## 2026-12-22: Crafting's living light workshop redrawn, at 45% (mockups/crafting-fancy)
+- Decision: build the redrawn workshop into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%).
+- Why: the owner asked for it "as detailed as sailing and woodcutting", "basically ... the same scene, just better details",
+  then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): props added to fill bare spots (wall timbers, dyed yarn, an apron, a rope coil, a trunk, bench
+  drawers, a cushion for the cat), pointed out in the mockup with the offer to take any out. The cat shows at 55% over the
+  brighter room (30% over the still one), so it is still easy to spot. The still workshop (setting off) is unchanged.
+
 ## 2026-12-22: Herblore's living light cellar redrawn, at 45% (mockups/herblore-fancy)
 - Decision: build the redrawn cellar into the living light setting, idle and brewing, wide and upright, at 45% strength
   (option B: the cards' own frosted glass stays at 20%).
