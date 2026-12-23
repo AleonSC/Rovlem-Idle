@@ -2,6 +2,11 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-23
+
+- Herblore with living light on: the cellar stays as bright while you brew as when you don't. It used to get much brighter (about 70% instead of the 45% it is meant to show at)
+- Sailing with living light on, on phones held upright: the scene no longer gets brighter for a moment while the time of day changes or you switch voyage
+
 ## 2026-12-22
 
 - Crafting with living light on: the workshop behind the recipes is redrawn as detailed as Sailing's and Woodcutting's places, and shows more than twice as bright (45%, was 20%), on PC and phones held upright. It is the same room, now with every tool, pot and plank drawn out, and the lantern, candles and window light their shapes and throw shadows that swing with the lantern. The spinning wheel turns with its treadle, herbs sway, dust hangs in the window's beams, and outside there is a windmill, a cottage and fields through dawn, day, dusk and night. New in it: wall timbers, dyed yarn, an apron, a coil of rope, a trunk, drawers in the bench and a cushion where the cat naps. The cat shows brighter to match

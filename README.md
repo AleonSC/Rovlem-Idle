@@ -1207,7 +1207,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     chop it like Fishing's water, at 45% with the cards' blurs still at 20% (`SkillPanel.PlaceOpacity`). The skill's own living forest
     (`living_forest.py`, on the same kit, `living_trees_kit.py`), Foraging's living tent (`living_tent.py`), Construction's house
     (`living_construction.py`), Crafting's workshop (`living_crafting.py`) and Herblore's cellar (`living_herblore.py`) show as strong (`SkillPanel.LivingStrength`; the skills
-    whose loops follow the hour take it as `LivingLooks.Strength`, so two looks cross-fading never show stronger than one).
+    whose loops follow the hour take it as `LivingLooks.Strength`, so two looks cross-fading never show stronger than one; Herblore's idle
+    and brewing loops and upright Sailing's voyages share theirs out with `LivingLooks.Mix` for the same reason).
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
     Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
