@@ -1,0 +1,3 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/combat_living_troll_cave_portrait.
+scene 144 256
+loop living_combat_troll_cave_tall 0 0 12 48 14

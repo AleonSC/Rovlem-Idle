@@ -1,4 +1,4 @@
-"""The 11 combat areas (Core ContentDb.Monsters.cs) in living light, each with one clear light: drawn in scene units
+"""The 11 combat areas and the dungeons (Core ContentDb.Monsters.cs) in living light, each with one clear light: drawn in scene units
 (576x72, the ground at y 60) by living_combat.py's kit, which plays them as the fight's backdrop and, twice as large,
 as the scene behind the Combat page. mockups/combat-areas-living. Add an area: a Scene class and its line in AREAS.
 Only + - * / sqrt floor on numpy arrays (dsin, dexp and friends), so the art check matches on any CPU."""
@@ -1079,8 +1079,155 @@ class AstralRift(Scene):
             d.point((int(k * 48 + 20 + 3 * sin(q + k * 0.2)), int(G + 4 - q * 30)), fill=(140, 240, 240) if q < 0.6 else (120, 96, 210))
 
 
+# ------------------------------------------------------------------------------------------------ dungeons
+class TrollCave(Scene):
+    """The Troll Cave (a dungeon, off the Troll Hills): heaped rock round a cook fire, lanterns on chains, what the trolls
+    dug up, bones, glowing mushrooms, a passage going down with something blinking in it."""
+    amb = (0.30, 0.29, 0.38)
+    LAMPS = (52, 178, 398, 524)
+    FIRE_X = 288
+    SHROOMS = ((226, 47), (346, 40), (14, 50), (560, 44), (446, 33), (134, 30), (268, -14), (304, -34))
+
+    def build(self, p):
+        r = self.rng
+        self.stones(p, r)
+        for x, n in ((22, 10), (92, 15), (112, 8), (150, 19), (214, 12), (238, 24), (262, 9), (318, 13), (342, 22), (366, 9), (432, 18), (456, 10), (492, 14), (556, 17)):
+            top = min(0, V.top)
+            w = n * 0.24
+            p.poly([(x - w - 1, top), (x + w + 1, top), (x + 0.4, top + n)], "#2e2628", 0, 0.7)
+            p.poly([(x - w - 1, top), (x + w * 0.2, top), (x + 0.2, top + n)], "#54464a", 0, 0.7)
+            p.line([(x - w, top), (x, top + n - 1)], "#7e6c66", 0, 0.7)
+        # the passage down, its mouth ringed with propped timber
+        p.ell(262, 16, 314, 90, "#17121a", 0, 0.45); p.ell(266, 22, 310, 90, "#0e0a10", 0, 0.3)
+        for x0, x1 in ((258, 263), (318, 313)):
+            p.line([(x0, G), (x1, 19)], "#4a3220", 0, 1, 4); p.line([(x0 - 1, G), (x1 - 1, 19)], "#8a5e38")
+        p.line([(254, 18), (322, 16)], "#4a3220", 0, 1, 4); p.line([(254, 16), (322, 14)], "#94683e")
+        terrain(p, ridge(141, G, (22, 1.4)), "#2e2628", "#7a6a5c", 1, 142, tex=(80, 3), slope=0, rim="#9a8670")
+        for _ in range(70):
+            x, y = r.randint(0, W), r.randint(G + 2, H - 2); p.rect(x, y, x + r.randint(0, 3), y + 1, r.choice(["#8e7c6a", "#4a3e3c", "#a89480"]))
+        for x, n in ((116, 25), (440, 28), (6, 14)):                                         # what they dug up
+            self.heap(p, r, x, n)
+        for x, y, w, h in ((206, G, 18, 11), (372, G, 22, 13), (498, G, 16, 9), (64, G, 20, 12), (332, G + 1, 10, 6)):
+            boulder(p, x, y, w, h, "#3a3234", "#776a64", "#b0a090")
+        # leaning tools, a barrel, a troll's furs, a giant ribcage
+        p.line([(150, G), (158, 40)], "#6e4a2c", 0, 1, 2); p.line([(148, 43), (156, 39), (166, 42)], "#b0b8c4", 0, 1, 2)
+        p.line([(410, G), (404, 42)], "#6e4a2c", 0, 1, 2); p.poly([(398, 38), (410, 38), (409, 45), (399, 45)], "#98a0ac")
+        p.rect(168, 47, 181, G, "#5a3c26"); p.rect(168, 47, 171, G, "#8a6038"); p.rect(168, 50, 181, 51, "#9aa0a8"); p.rect(168, 56, 181, 57, "#9aa0a8")
+        p.poly([(226, G + 1), (232, 55), (246, 54), (254, G + 1)], "#5a4030"); p.poly([(230, 58), (234, 55), (246, 54), (249, 57)], "#94704c")
+        for k in range(5):
+            x = 470 + k * 6
+            p.line([(x, G + 1), (x + 1, 49 - (2 - abs(k - 2)) * 2), (x + 5, 45 - (2 - abs(k - 2)) * 2)], "#d8ccac", 0, 1, 1)
+        p.line([(472, 47), (484, 42), (502, 46)], "#ece2c4", 0, 1, 2)
+        for x in (190, 338, 420, 90, 538):                                                   # gnawed bones
+            p.line([(x, 66), (x + 8, 64)], "#e4dabc"); p.dot(x - 1, 66, "#fff6dc"); p.dot(x + 9, 64, "#fff6dc")
+        for a in range(-17, 18, 5):                                                          # hearth stones
+            h = 5 - abs(a) // 7
+            p.ell(self.FIRE_X + a - 3, G - h + 3, self.FIRE_X + a + 3, G + 4, "#4a4040"); p.ell(self.FIRE_X + a - 3, G - h + 3, self.FIRE_X + a + 1, G + 1, "#8a7a6e")
+        for x, y in self.SHROOMS:                                                            # a ledge under each clump
+            p.ell(x - 9, y, x + 9, y + 4, "#3c3634"); p.line([(x - 7, y + 1), (x + 6, y + 1)], "#7a8a4a")
+
+    def stones(self, p, r):
+        """Heaped rock: a stone round each point, its joints dark, its face turned to the nearest light."""
+        pts = [(r.uniform(0, W), r.uniform(-60, G + 6), r.uniform(0.74, 1.12)) for _ in range(900)]
+        d1, d2 = V.zeros()[..., 0] + 1e9, V.zeros()[..., 0] + 1e9
+        cx, cy, tone = V.zeros()[..., 0], V.zeros()[..., 0], V.zeros()[..., 0]
+        for x, y, k in pts:
+            if y < V.top - 16:
+                continue
+            dx, dy = (V.X - x + W / 2) % W - W / 2, V.Y - y
+            q = dx * dx + dy * dy * 1.8
+            near = q < d1
+            d2 = np.where(near, d1, np.minimum(d2, q))
+            d1 = np.where(near, q, d1)
+            cx, cy, tone = np.where(near, dx, cx), np.where(near, dy, cy), np.where(near, k, tone)
+        edge = np.clip((np.sqrt(d2) - np.sqrt(d1)) / 2.4, 0.3, 1)
+        face = V.zeros()[..., 0] + 0.62
+        for x, y, k in [(self.FIRE_X, 52, 1.0)] + [(x, 18, 0.6) for x in self.LAMPS]:
+            dx, dy = (x - V.X + W / 2) % W - W / 2, y - V.Y
+            far = np.sqrt(dx * dx + dy * dy) + 8
+            face = face + np.clip((cx * dx / 9 + cy * dy / 7) / far, -1, 1) * k * np.clip(1.3 - far / 150, 0, 1)
+        v = np.clip(edge * tone * np.clip(face, 0.2, 1.5) * (0.84 + 0.32 * noise(143, V.X, V.Y, 190, 2)), 0, 1.5)
+        v = np.floor(v * 9 + 0.5) / 9
+        moss = (noise(144, V.X, V.Y, 26, 11) > 0.66) & (cy < -1)
+        rgb = np.where(moss[..., None], arr("#6a7a4c"), arr("#8c7e78")) * v[..., None]
+        p.paste(V.Y < G + 3, rgb, 0, 0.95)
+
+    def heap(self, p, r, x, n):
+        for _ in range(n * 7):
+            a = r.gauss(0, n * 0.36)
+            y = G + 2 - r.uniform(0, max(0, 1 - abs(a) / n) * n * 0.5)
+            col = r.choice(["#86684a", "#5e4a3c", "#5a6878", "#a07c50", "#7a5ea8"])
+            p.rect(x + a, y - 1, x + a + 2, y, col); p.dot(x + a, y - 1, [min(255, v + 46) for v in c(col)])
+        self.glints = getattr(self, "glints", []) + [(x + r.uniform(-n * 0.5, n * 0.5), G - r.uniform(1, n * 0.28)) for _ in range(4)]
+
+    def lampat(self, k, t):
+        a = 0.2 * sin(t + k * 0.3)
+        return self.LAMPS[k] + 18 * math.sin(a), 18 * math.cos(a)
+
+    def sky(self, t):
+        return V.zeros() + arr("#141014")
+
+    def dyn(self, p, t):
+        top = min(0, V.top)
+        for k in range(4):
+            x, y = self.lampat(k, t)
+            for j in range(int(top), int(y) - 3, 2):
+                q = max(0, j) / max(1, y)
+                p.dot(self.LAMPS[k] + (x - self.LAMPS[k]) * q, j, "#a08050" if j % 4 else "#6a5030")
+            p.rect(x - 3, y - 3, x + 3, y + 5, "#4a3422"); p.rect(x - 2, y - 1, x + 2, y + 3, "#ffd478", 1); p.line([(x - 4, y + 5), (x + 4, y + 5)], "#8a6438")
+        q = t % 1                                                                             # something in the passage
+        if 0.18 < q < 0.72 and not 0.43 < q < 0.46:
+            for x in (280, 296):
+                p.rect(x - 1, 33, x + 1, 34, "#ffb43c", 1)
+        for x, y in self.SHROOMS:
+            g = 0.55 + 0.3 * sin(t + x * 0.07)
+            for a, h, w in ((-5, 3, 2), (0, 6, 3), (5, 4, 2)):
+                p.line([(x + a, y), (x + a, y - h)], "#b8c8b0", 0.2); p.poly([(x + a - w, y - h), (x + a - 1, y - h - 2), (x + a + 1, y - h - 2), (x + a + w, y - h)], "#5ae0c0", g)
+        x = self.FIRE_X
+        for a in (-10, -4, 5, 11):                                                            # logs, fire, the pot over it
+            p.line([(x + a, G + 1), (x + a * 0.3, G - 6)], "#3a261a", 0, 1, 2)
+        for k, (a, s) in enumerate(((-9, 1.0), (-4, 1.5), (1, 1.9), (6, 1.4), (10, 0.9))):
+            flame(p, x + a, G, t, k * 0.37, s)
+        p.line([(x - 17, G + 2), (x, 27)], "#4a3220", 0, 1, 2); p.line([(x + 17, G + 2), (x, 27)], "#6a4a2c", 0, 1, 2)
+        p.line([(x, 27), (x, 35)], "#8a8a94")
+        p.ell(x - 9, 34, x + 9, 47, "#262226"); p.line([(x - 7, 38), (x - 7, 43)], "#564c50"); p.line([(x - 6, 43), (x - 3, 45)], "#564c50"); p.rect(x - 10, 34, x + 10, 36, "#4e464c"); p.line([(x - 8, 33), (x + 8, 33)], "#7a9a4a")
+        b = (t * 4) % 1
+        p.dot(x - 4 + 7 * (int(t * 4) % 2), 32 - (1 if b < 0.5 else 0), "#b0d070")
+
+    def lights(self, t):
+        out = [(self.FIRE_X, 50, 190, 74, (1.0, 0.58, 0.27), 1.9 * flick(t), 0.16)]
+        for k in range(4):
+            x, y = self.lampat(k, t)
+            out.append((x, y + 12, 100, 72, (1.0, 0.72, 0.40), 1.5 * flick(t, 0.2 + k * 0.31), 0.12))
+        for k, (x, y) in enumerate(self.SHROOMS):
+            out.append((x, y - 4, 30, 22, (0.25, 0.95, 0.78), 0.6 + 0.25 * sin(t + x * 0.07), 0.06))
+        return out
+
+    def air(self, rgb, L, t):
+        rgb = mist(rgb, L, t, 145, "#8a7a70", 63, 6, 0.28, 30)
+        dx = V.X - self.FIRE_X - 5 * dsin(TAU * (V.Y / 40 + t))                                # steam and smoke going up
+        k = np.clip(1 - np.abs(dx) / (5 + np.clip(32 - V.Y, 0, 90) * 0.28), 0, 1) * smooth(33, 26, V.Y) * (0.35 + 0.65 * flow(146, t, 0, -40, 40, 12, 2)) * 0.34
+        return rgb * (1 - k[..., None]) + arr("#b8a898") * k[..., None]
+
+    def post(self, d, t):
+        sparks(d, self.FIRE_X, G - 14, t, 12, 26, 44, ["#fff0b0", "#ffb040", "#e8602a", "#7a3020"], 0.2)
+        for k, (x, y) in enumerate(self.glints):                                              # a glint of ore in turn
+            if abs(((t - k / len(self.glints)) % 1) - 0.5) < 0.04:
+                d.line([x - 2, y, x + 2, y], fill=(255, 250, 220)); d.line([x, y - 2, x, y + 2], fill=(255, 250, 220))
+        for k, x in enumerate((92, 238, 342, 492)):                                           # water dripping off the rock
+            q = (t + k * 0.27) % 1
+            if q < 0.35:
+                d.point((x, int(16 + (G - 14) * (q / 0.35) ** 2)), fill=(150, 200, 220))
+            elif q < 0.45:
+                d.line([x - 2, G + 3, x + 2, G + 3], fill=(150, 200, 220))
+        for k in range(14):                                                                   # dust in the light
+            q = (t + k * 0.618) % 1
+            if 0.1 < q < 0.9:
+                d.point((int(self.LAMPS[k % 4] + ((k * 37) % 56) - 28 + 4 * sin(q + k * 0.1)) % W, int(24 + (k * 11) % 20 + 10 * q)), fill=(200, 160, 112))
+
+
 AREAS = {
     "training_yard": TrainingYard, "town_outskirts": TownOutskirts, "forest_road": ForestRoad, "old_barrow": OldBarrow,
     "troll_hills": TrollHills, "wyvern_crags": WyvernCrags, "deep_quarry": DeepQuarry, "hollow_marsh": HollowMarsh,
-    "frostreach": Frostreach, "drakes_spire": DrakesSpire, "astral_rift": AstralRift,
+    "frostreach": Frostreach, "drakes_spire": DrakesSpire, "astral_rift": AstralRift, "troll_cave": TrollCave,
 }

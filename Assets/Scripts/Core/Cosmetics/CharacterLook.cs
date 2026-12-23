@@ -192,6 +192,8 @@ namespace Lemrov
             new Outfit("bandit", "Bandit", "ST", "T", "L", ""),
             // The Reaper's Hall only (ReaperHall.Hood): picked in Appearance once bought with souls.
             new Outfit("gravecloth", "Gravecloth", "T", "TL", null, ""),
+            // Slayer points only (Slayer.HunterOutfit).
+            new Outfit("bounty_hunter", "Bounty Hunter", "S", "TL", "L", ""),
             new Outfit("circuit", "Circuit suit", "G", "G", "G", "G"),
             new Outfit("sentinel", "Grid sentinel", "G", "G", "G", "G"),
             // Mastery outfits: one per skill, unlocked at level 99 in it (MasteryOutfits). Art: ArtGen art/mastery_art.py.
@@ -217,6 +219,7 @@ namespace Lemrov
             Mastery("ranged", "Dragonscale Hunter", "bow", null),
             Mastery("magic", "Stormcaller", "staff", null, legs: null, hands: "S"),
             Mastery("hitpoints", "Phoenix Heart", "none", null),
+            Mastery("slayer", "Dread Hunter", "sword", null, head: ""),
             Mastery("questing", "Living Legend", "tool", "Hero's banner"),
         };
 

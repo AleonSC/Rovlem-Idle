@@ -381,7 +381,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       and hurt; no taller than 69 px standing, `scale` shrinks it), and `"<id>": ("Monsters", beast("<id>"))` in `subjects.py`. The build makes the
       portrait `Monsters/<id>`, the clips `Anim/<id>_idle/attack/hit/death` and its line in `Anim/monsters.txt` (the art test checks).
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
-- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
+- [ ] `TaskKills`: the kills its Slayer task asks for, about an hour in plate of its level (`Tools/Balance` prints kills an
+      hour), a round number. Not for dummies or a dungeon's monsters (`Validate` checks).
+- [ ] Its reasons to be wanted (`SlayerReasons`): five lines of at most 72 letters, four funny and the last serious. New ones go at
+      a list's end, as posters are saved with their line's place (`Validate` checks there are 3 or more, and their length).
+- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters) or in one dungeon, never both (`Validate` checks), in the same order as the monster list. A new
       area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` kills of any monsters in the
       previous area (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
       are saved).
@@ -390,9 +394,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (`Tools/ArtGen/art/worldareas.py`; a core test checks the tile and the trail).
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).
-- [ ] ...and its living light: a `Scene` class and its `AREAS` line in `Tools/ArtGen/art/living_combat_scenes.py` (one clear
-      light, everything wraps sideways and in 4 s). It draws the fight's loop and the scene behind the Combat page, wide
-      and tall (`CENTRE` / `TALL_CENTRE` put its landmark in the middle). The art test checks.
+- [ ] ...and its living light, both in `Tools/ArtGen/art/` and looping in 4 s: the fight's strip, a `Scene` class and its `AREAS`
+      line in `living_combat_scenes.py` (one clear light, wraps sideways), and the place behind the Combat page, an `Area`
+      class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
       doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
@@ -402,6 +406,21 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
+
+## Dungeon
+- [ ] `c.AddDungeon(...)` in `ContentDb.DungeonsContent` (`ContentDb.Monsters.cs`), easiest first: an id no monster has, `Name`, `Flavour`,
+      `ArmourTier` and `PoiId`, a point of interest on the world map with no other job (exploring it opens the dungeon).
+- [ ] Its monsters are its own: added like any monster (above; toughness order, drops, sprite, ribbon), with no area and no
+      `TaskKills`. 10 `Fights` in order (mix them), then `BossId` with `BossSlayerLevel` (35 in the first; plan 55 and 75 next).
+      Vary the weaknesses so no one style has it easiest.
+- [ ] Both chests: `Chest` (after the boss: coins, a signature material, one rare piece of gear at about 1 in 60 runs) and a clearly
+      smaller `SmallChest` without the rare. Another skill's material is `Drop.AsCargo` and stays under 75% of its home rate over
+      a whole run, fights and chest together (the `CombatSideRates` test checks). The Tusk's rule: the rare hits harder than
+      shop or crafted gear of its level but isn't truer, so nobody has to have it.
+- [ ] `TaskRuns`: the runs a Slayer task asks for, about an hour. And its reasons to be wanted, as a monster's (`SlayerReasons`).
+- [ ] Art by its id, as a new area's: `area_<id>` in `anim.py`, the fight's strip (a `Scene` in
+      `living_combat_scenes.py`) and the place behind the page, wide and tall (an `Area` in `living_areas_dungeons.py`). Its middle is
+      also its picture on Slayer posters, so put the landmark there. `Validate()` and the art test check.
 
 ## Spell
 - [ ] `ContentDb.MagicSpells`: id (lower_snake_case), name, `Level` (in order), `MaxHit > 0`, `Accuracy`, and at
@@ -536,6 +555,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
   - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `art/cursors.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
+- [ ] A look sold for something other than coins (`HallOnly` for souls, `SlayerOnly` for Slayer bounty points) costs 0 and needs an offer on
+      that page (`Validate` checks).
 - [ ] A frame that moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
       it with `.fx-<id> { color; border-left-color; border-right-color }` in `Styles/cosmetics.uss`. A new kind of motion is a
       new `FxKind` and a case in `FxDraw.Paint`.

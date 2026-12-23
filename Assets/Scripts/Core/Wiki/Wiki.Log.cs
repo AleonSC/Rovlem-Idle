@@ -38,7 +38,14 @@ namespace Lemrov
                 var area = c.AreaOf(id);
                 if (area != null) ways.Add(new LogWay(area.Name, area.Leagues > 0 ? area.Leagues + " " + Format.Plural("league", area.Leagues) + " from town" : "in town", null));
                 string locked = Areas.Locked(c, g.State, m);
-                if (locked != null) ways.Add(new LogWay(char.ToUpperInvariant(locked[locked.IndexOf(':') + 2]) + locked.Substring(locked.IndexOf(':') + 3), "to open it", null));
+                var d = c.DungeonOf(id);
+                if (d != null)
+                {
+                    ways.Add(new LogWay(d.Name, id == d.BossId ? "the boss" : "a dungeon", null));
+                    if (!Dungeons.IsOpen(g.State, d)) ways.Add(new LogWay("Explore it on the Cartography map", "to open it", Find(WikiKind.Skill, Cartography.SkillId)));
+                    if (id == d.BossId && !Dungeons.BossOpen(g.State, d)) ways.Add(new LogWay("Slayer level " + d.BossSlayerLevel, "to face it", Find(WikiKind.Skill, SkillIds.Slayer)));
+                }
+                else if (locked != null) ways.Add(new LogWay(char.ToUpperInvariant(locked[locked.IndexOf(':') + 2]) + locked.Substring(locked.IndexOf(':') + 3), "to open it", null));
             }
             return ways;
         }

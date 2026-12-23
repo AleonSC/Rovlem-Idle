@@ -133,6 +133,8 @@ static partial class Tests
         return g;
     }
 
+    static bool IsBoss(MonsterDef m) { var d = content.DungeonOf(m.Id); return d != null && d.BossId == m.Id; }
+
     static void MonsterLevelMatchesPlayer()
     {
         // At its own combat level: armour of its suggested tier keeps it Fair at most; one tier behind costs more food
@@ -150,8 +152,8 @@ static partial class Tests
             if (t == ArmourTiers.None) continue;
             var on = Fighter(m.CombatLevel, t);
             Check(ArmourTiers.Of(content, on.State) == t, m.Id + ": the set is tier " + t);
-            Check(!CombatFormulas.IsDangerous(content, on.State, m) && CombatFormulas.ThreatOf(content, on.State, m) <= Threat.Fair,
-                m.Id + ": its tier's set makes it Fair at most: " + CombatFormulas.ThreatOf(content, on.State, m));
+            Check(!CombatFormulas.IsDangerous(content, on.State, m) && CombatFormulas.ThreatOf(content, on.State, m) <= (IsBoss(m) ? Threat.Hard : Threat.Fair),
+                m.Id + ": its tier's set makes it Fair at most (a dungeon's boss Hard): " + CombatFormulas.ThreatOf(content, on.State, m));
             if (t < 2) continue;
             var behind = Fighter(m.CombatLevel, t - 1);
             Check(CombatFormulas.ThreatOf(content, behind.State, m) != Threat.Deadly, m.Id + ": one tier behind isn't Deadly");
@@ -171,7 +173,7 @@ static partial class Tests
         int[] cook = { 1, 10, 20, 30, 40, 45, 50, 55, 60, 70, 80, 90 };
         foreach (var m in content.MonsterList)
         {
-            if (m.ArmourTier < 2) continue;
+            if (m.ArmourTier < 2 || content.DungeonOf(m.Id) != null) continue; // dungeons: DungeonHour
             string food = fish[0];
             for (int i = 0; i < fish.Length; i++) if (cook[i] <= m.CombatLevel) food = fish[i];
             foreach (bool armour in new[] { true, false })

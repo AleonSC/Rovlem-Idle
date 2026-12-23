@@ -41,6 +41,8 @@ namespace Lemrov
         public long Cost { get; set; }
         /// <summary>Not sold for coins: the Reaper's Hall unlocks it with souls (Cost stays 0).</summary>
         public bool HallOnly { get; set; }
+        /// <summary>Not sold for coins: Slayer points unlock it (Cost stays 0).</summary>
+        public bool SlayerOnly { get; set; }
         /// <summary>Owned from the start like the default (the empty-handed "None" weapon).</summary>
         public bool Free { get; set; }
 

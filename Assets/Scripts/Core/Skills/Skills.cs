@@ -27,6 +27,8 @@ namespace Lemrov
         public const string Hitpoints = "hitpoints";
         /// <summary>Trained only by quests (Quests.cs); its level opens later quests.</summary>
         public const string Questing = "questing";
+        /// <summary>Trained by defeating what a poster wants (Slayer.cs).</summary>
+        public const string Slayer = "slayer";
         /// <summary>Its work scene has its own mine (WorkScene, MineStrip).</summary>
         public const string Mining = "mining";
     }

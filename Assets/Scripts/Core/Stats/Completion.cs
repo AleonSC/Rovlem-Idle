@@ -182,6 +182,11 @@ namespace Lemrov
                     if (n.Forage != null && n.Forage.JunkItemId == itemId) return true;
                 }
             foreach (var m in c.MonsterList) foreach (var d in m.Drops) if (d.ItemId == itemId) return true;
+            foreach (var dn in c.DungeonList)
+            {
+                foreach (var d in dn.Chest) if (d.ItemId == itemId) return true;
+                foreach (var d in dn.SmallChest) if (d.ItemId == itemId) return true;
+            }
             foreach (var it in c.ItemList) if (it.Contents != null) foreach (var d in it.Contents) if (d.ItemId == itemId) return true;
             foreach (var q in c.QuestList)
             {
@@ -223,6 +228,10 @@ namespace Lemrov
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == itemId && !list.Contains("Combat: " + m.Name)) list.Add("Combat: " + m.Name);
+            // Dungeon chests, and the charm Slayer points buy.
+            foreach (var dn in c.DungeonList)
+                if (dn.Chest.Exists(d => d.ItemId == itemId) || dn.SmallChest.Exists(d => d.ItemId == itemId)) list.Add("Dungeon: " + dn.Name + " chest");
+            if (itemId == Slayer.Charm && c.Item(itemId) != null) list.Add("Slayer: " + GameRules.SlayerCharmPoints + " points on the Slayer page");
             // The Reaper's Hall: relics bought with souls (ReaperHall.Offers).
             foreach (var o in ReaperHall.Offers)
                 if (o.Gives == itemId && c.Item(itemId) != null) list.Add("The Reaper's Hall: " + Util.Format.Whole(o.Price) + " souls");

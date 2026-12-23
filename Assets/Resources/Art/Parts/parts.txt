@@ -7,6 +7,7 @@ outfit pirate 14 20
 outfit ranger 14 23
 outfit bandit 14 23
 outfit gravecloth 13 -1
+outfit bounty_hunter 14 22
 outfit circuit 13 22
 outfit sentinel 14 23
 outfit mastery_woodcutting 14 24
@@ -31,6 +32,7 @@ outfit mastery_melee 13 24
 outfit mastery_ranged 14 25
 outfit mastery_magic 14 -1
 outfit mastery_hitpoints 13 25
+outfit mastery_slayer 13 23
 outfit mastery_questing 13 25
 clip sword 32 s,0:0:0,0:0,-,-
 clip axe 32 s,0:0:0,0:0,-,-

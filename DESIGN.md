@@ -16,12 +16,12 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
   own skill's rate: enough to get by, slower than training it.
 
-## Skills (23)
+## Skills (24)
 | Kind | Skills |
 |---|---|
 | Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
 | Processing (9) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction, Arcana |
-| Combat (4) | Melee, Archery, Sorcery, Hitpoints |
+| Combat (5) | Melee, Archery, Sorcery, Hitpoints, Slayer |
 | Other (1) | Questing (quests only) |
 
 Levels go to 99. Every skill drops a pet. Each gathering and processing skill also has a skilling outfit (+5% XP)
@@ -398,7 +398,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   leather/adept 3 (20), steel/bogleather/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/scaleleather/sage 6
   (50), starsteel/wyvern hide/arcane 7 (60), starforged/frostfur/archmage 8 (70), aurorite/drakehide/void 9 (80),
   astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
-  (tier 1) on, each monster suggests a tier (a label only); none suggests 4, 6 or 8 yet. Your tier is the
+  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Troll Cave's, none suggests 6 or 8 yet. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
   level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
@@ -414,6 +414,29 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   backdrop come alive, each area with its own light, which also falls on you and your foe: torches and a brazier in the
   yard, a low sun past the turning windmill, shafts through the pines, grave light, cloud shadows, storm light, swinging
   lanterns, drifting wisps, the aurora, lava and the rift.
+- **Slayer**: a combat skill trained by hunting what a wanted poster asks for. Its page is a wooden board of posters: the
+  big one is your task, up to three more hang beside it. HUNT starts it (WATCH and RETREAT while you're at it).
+  - A task takes about an hour: a number of kills of one monster from the areas you've opened (the five toughest up to 5
+    levels above you), or from Slayer 20 a number of runs of a dungeon you've found. The first poster comes by itself
+    once the Town Outskirts are open. Every kill the poster wants gives Slayer XP (0.2 per HP, whatever style you use), on top of combat XP.
+  - About half the posters say why the target is wanted: a line of its own (five each, four jokes and a serious one) or now
+    and then one that fits anyone. Only words. The line stays with its poster.
+  - A finished task pays Slayer bounty points (10, a dungeon's 15) and the poster marked NEXT takes its place: the one you picked, else
+    the first that isn't Deadly. A hunt started from the Slayer page goes straight on to it, offline too. Swap takes a poster
+    now instead; the old one goes back on the board with its count kept.
+  - Bounty points buy: fresh posters (5), tearing one down so it's never posted again (40, up to 3; putting it back up is
+    free), Slayer's Charm (150; a pocket item, +10% damage to what your poster wants) and the Bounty Hunter outfit (400, a look). No XP or drop
+    boosts: the Reaper sells those.
+  - Levels: dungeon posters at 20, each dungeon's boss at a level of its own (Old Mossback 35), the Dread Hunter mastery outfit at 99.
+    Pet: Snare the Bloodhound. A monster your poster wants wears a red WANTED tag on the Combat page.
+- **Dungeons**: places Cartography finds on the map; exploring one opens it (at once if you already had). They're the
+  Dungeons tab of the Combat page, beside Areas (the tabs show once Cartography does). A run is 10 fights, the boss, then
+  a chest, and runs repeat until you leave, offline too. Knocked out or gone: the run ends without the chest. Below the
+  boss's Slayer level a run ends after the 10 fights with a smaller chest. Over the fight, a gem per fight, the boss and the
+  chest show how far you are. Their monsters live nowhere else; no Slayer level is needed to go in. One so far, more to come:
+  - **Troll Cave** (Cartography 36, armour tier 4): Cave Hounds (combat 38, weak to Archery), Troll Diggers (42, Sorcery) and
+    Old Mossback (46, Melee, Slayer 35). About 9 minutes a run at its level. Chest: 600-1,200 coins, 3-6 duskite ore, 2-4 bog
+    hide, and 1 in 60 Mossback's Tusk, the hardest-hitting amulet worn at 40. The small one: 250-500 coins, 1-3 ore, 1-2 hide.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 - **The Reaper's Hall** (after the quest Beyond the Tear): every kill gives souls, one per armour tier of the monster

@@ -414,12 +414,13 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        static string PriceOf(CosmeticDef def) { return def.Cost > 0 ? Format.Compact(def.Cost) + "g" : "HALL"; }
+        static string PriceOf(CosmeticDef def) { return def.Cost > 0 ? Format.Compact(def.Cost) + "g" : def.SlayerOnly ? "SLAYER" : "HALL"; }
 
-        /// <summary>An outfit or weapon not owned: bought in the shop (or in the Reaper's Hall).</summary>
+        /// <summary>An outfit or weapon not owned: bought in the shop (or in the Reaper's Hall, or on the Slayer page).</summary>
         void ShowForSale(CosmeticDef def)
         {
             if (def.HallOnly) toasts.Show(def.Name + ": bought with souls in the Reaper's Hall", "toast-danger");
+            else if (def.SlayerOnly) toasts.Show(def.Name + ": bought with " + Slayer.PointsName + " on the Slayer page", "toast-danger");
             else if (OpenShop != null) OpenShop(def);
         }
 
@@ -655,7 +656,7 @@ namespace Lemrov.Unity.UI
             if (equipped) info.Add(Ui.Text("EQUIPPED", "tile-state", "state-equipped"));
             else if (owned) info.Add(Ui.Text("OWNED", "tile-state", "state-owned"));
             else if (c.Cost > 0) info.Add(Ui.Text(Format.Compact(c.Cost) + "g", "tile-state", "state-price"));
-            else info.Add(Ui.Text(c.HallOnly ? "REAPER'S HALL" : "UNLOCKED ELSEWHERE", "tile-state"));
+            else info.Add(Ui.Text(c.HallOnly ? "REAPER'S HALL" : c.SlayerOnly ? "SLAYER BOUNTY" : "UNLOCKED ELSEWHERE", "tile-state"));
             tile.Add(info);
             Ui.OnClick(tile, e =>
             {

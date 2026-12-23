@@ -299,17 +299,19 @@ static partial class Tests
         foreach (var style in CombatStyle.Skills)
             if (!File.Exists(art + "Anim/player_fight_" + style + "_arm.png")) missing.Add("Anim/player_fight_" + style + "_arm");
         MonsterClips(art, missing);
-        // Every combat area has a fight-scene backdrop (CombatScene.cs, anim.py AREA_BACKGROUNDS).
-        foreach (var a in content.AreaList)
-            if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
+        // Every combat area and dungeon has a fight-scene backdrop (CombatScene.cs, anim.py AREA_BACKGROUNDS).
+        var places = content.AreaList.ConvertAll(a => a.Id);
+        places.AddRange(content.DungeonList.ConvertAll(d => d.Id));
+        foreach (var a in places)
+            if (!File.Exists(art + "Anim/bg_area_" + a + ".png")) missing.Add("Anim/bg_area_" + a);
         // ...its living light (living_combat_scenes.py): the fight's loop (CombatLight) with the light on both fighters in
         // every frame, and the scene behind the Combat page (CombatBackdrop), wide and tall, a loop and a still each.
-        foreach (var a in content.AreaList)
+        foreach (var a in places)
         {
-            foreach (var need in new[] { "BackdropFx/combat_bar_" + a.Id + ".txt", "BackdropFx/combat_living_" + a.Id + ".txt",
-                "BackdropFx/combat_living_" + a.Id + "_portrait.txt", "CombatBackdrops/" + a.Id + ".png", "CombatBackdrops/" + a.Id + "_tall.png" })
+            foreach (var need in new[] { "BackdropFx/combat_bar_" + a + ".txt", "BackdropFx/combat_living_" + a + ".txt",
+                "BackdropFx/combat_living_" + a + "_portrait.txt", "CombatBackdrops/" + a + ".png", "CombatBackdrops/" + a + "_tall.png" })
                 if (!File.Exists(art + need)) missing.Add(need);
-            string bar = art + "BackdropFx/combat_bar_" + a.Id + ".txt";
+            string bar = art + "BackdropFx/combat_bar_" + a + ".txt";
             if (!File.Exists(bar)) continue;
             int frames = 0, lights = 0;
             foreach (var line in File.ReadAllLines(bar))
@@ -318,7 +320,7 @@ static partial class Tests
                 if (p[0] == "loop") frames = int.Parse(p[5]);
                 if (p[0] == "light") lights++;
             }
-            Check(frames > 0 && lights == frames, "combat_bar_" + a.Id + ": " + lights + " lights for " + frames + " frames");
+            Check(frames > 0 && lights == frames, "combat_bar_" + a + ": " + lights + " lights for " + frames + " frames");
         }
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
         foreach (var d in Decor.All) if (!File.Exists(art + "Home/decor_" + d.Id + ".png")) missing.Add("Home/decor_" + d.Id);
@@ -1247,7 +1249,7 @@ static partial class Tests
         {
             var mg = NewGame();
             string why;
-            Check(mg.StartCombat(m.Id, out why), "fight " + m.Id + ": " + why);
+            Check(StartFight(mg, m, out why), "fight " + m.Id + ": " + why);
             mg.Tick(5);
         }
 
@@ -1275,6 +1277,7 @@ static partial class Tests
             foreach (var st in x.Steps) foreach (var ch in st.Choices) ids.Add("choice " + x.Id + "/" + ch.Id);
         }
         foreach (var x in c.AreaList) ids.Add("area " + x.Id);
+        foreach (var x in c.DungeonList) ids.Add("dungeon " + x.Id);
         foreach (var x in c.PetList) ids.Add("pet " + x.Id);
         foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
         foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);

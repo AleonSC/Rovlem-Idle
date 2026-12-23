@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The scene behind the Combat page's list, as a skill page has (".node-backdrop" in skills.uss): the area picked on
-    /// the route, cross-fading to the next one picked. Settings.LivingBackdrops on: the area as a loop (Art/BackdropFx
+    /// the route or the dungeon picked, cross-fading to the next one picked. The Slayer page has one too (the place its task is in). Settings.LivingBackdrops on: the area as a loop (Art/BackdropFx
     /// "combat_living_&lt;area&gt;", upright "..._portrait"; Tools/ArtGen art/living_areas.py); off: its still
     /// (Art/CombatBackdrops "&lt;area&gt;", "&lt;area&gt;_tall"). Settings.SkillBackdrops off or a Background cosmetic worn (PageBackdrops): no scene. Only what shows
     /// is loaded: the picked area, wide or tall. Display only.

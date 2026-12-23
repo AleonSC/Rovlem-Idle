@@ -21,11 +21,22 @@ namespace Lemrov
         public double MonsterTimer = -1;
         /// <summary>Combat only: seconds until the monster respawns (0 = alive).</summary>
         public double RespawnTimer;
+        /// <summary>Combat only: the dungeon this fight is part of (null: none), which fight of the run it is (-1 = between
+        /// two runs), and whether the Slayer page started it (the fight then follows the posters).</summary>
+        public string DungeonId;
+        public int Fight;
+        public bool Slayer;
         /// <summary>Husbandry tending (a skill action on an animal): the pen slot (-1 = not tending) and the care (CareKind).</summary>
         public int PenSlot = -1;
         public int Care;
         /// <summary>Skill only: seconds into each worker's own swing (hired, then temp), below zero while stunned. Null = none.</summary>
         public List<double> CrewTimers;
+
+        /// <summary>What to go back to when it's resumed: the action without its timers.</summary>
+        public ActionSave Again()
+        {
+            return new ActionSave { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, PenSlot = PenSlot, Care = Care, DungeonId = DungeonId, Slayer = Slayer };
+        }
     }
 
     /// <summary>A skill's foreman: the node they work and how far into the current trip (Game.Foreman.cs).</summary>
@@ -175,6 +186,8 @@ namespace Lemrov
         public readonly ReaperState Reaper = new ReaperState();
         /// <summary>The Reaper's Hall: souls, boons held, relics bought (ReaperHall.cs).</summary>
         public readonly SoulState Hall = new SoulState();
+        /// <summary>Slayer's posters, points and what they bought (Slayer.cs).</summary>
+        public readonly SlayerState Slayer = new SlayerState();
         /// <summary>The Trading Post: what was bought from its stalls today (TradingPost.cs).</summary>
         public readonly TradeState Trade = new TradeState();
         /// <summary>Arcana's well stores (Wells.cs): store id ("water") -> amount held. No entry = empty.</summary>

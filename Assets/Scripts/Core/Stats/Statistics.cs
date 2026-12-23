@@ -109,6 +109,14 @@ namespace Lemrov
         // Combat
         public static string Kills(string monsterId) { return Key("combat.kills.", monsterId); }
         public const string CombatSeconds = "combat.seconds";
+        /// <summary>Dungeon runs cleared (Dungeons.cs), in one and in all.</summary>
+        public static string DungeonRuns(string dungeonId) { return Key("dungeons.runs.", dungeonId); }
+        public const string DungeonRunsTotal = "dungeons.runs";
+        /// <summary>Slayer (Slayer.cs): tasks finished, kills the posters wanted, points earned and spent.</summary>
+        public const string SlayerTasks = "slayer.tasks";
+        public const string SlayerKills = "slayer.kills";
+        public const string SlayerPoints = "slayer.pointsEarned";
+        public const string SlayerPointsSpent = "slayer.pointsSpent";
         public const string DamageDealt = "combat.damageDealt";
         public const string DamageTaken = "combat.damageTaken";
         public const string Hits = "combat.hits";

@@ -350,6 +350,7 @@ namespace Lemrov
             if (Active(s)) return s.Tutorial.Revealed.Contains(key);
             if (key == Pets) return s.Pets.Count > 0;
             if (key == Hall) return ReaperHall.Open(s);
+            if (key == SkillIds.Slayer) return s.Slayer.Current != null; // once there is something to hunt
             if (key == Trading) return TradingPost.Open(s);
             if (key == Home) return Shack.Learned(s);
             if (key == Achievements) return s.Achievements.Count > 0;

@@ -32,6 +32,8 @@ namespace Lemrov
         /// <summary>Weapons: a tier 0 starter weapon (slingshot, simple wand, wooden sword) that never uses arrows or glyphs.
         /// It gets no ammo bonus either, so it hits weaker (<see cref="Ammo.Free"/>).</summary>
         public bool NoAmmo;
+        /// <summary>Extra damage (0.1 = +10%) to what your Slayer poster wants (<see cref="Slayer.CharmBonus"/>): the charm, a pocket item.</summary>
+        public double SlayerDamage;
     }
 
     /// <summary>The bonuses of everything worn, added up.</summary>
@@ -118,6 +120,7 @@ namespace Lemrov
             if (e.Accuracy != 0) parts.Add("+" + e.Accuracy + " accuracy");
             if (e.Strength != 0) parts.Add("+" + e.Strength + " max hit");
             if (e.Defence != 0) parts.Add("+" + e.Defence + " defence");
+            if (e.SlayerDamage > 0) parts.Add("+" + Util.Format.Percent(e.SlayerDamage) + " damage to what your Slayer poster wants");
             return string.Join("  ·  ", parts.ToArray());
         }
 

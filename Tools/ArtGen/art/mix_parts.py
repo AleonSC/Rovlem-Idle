@@ -1,6 +1,6 @@
 """Mix and match: the player's outfits as parts the game puts together (head, body, legs with boots, hands).
 
-34 outfits make millions of mixes, so nothing is drawn per outfit. Art/Parts holds, once each:
+36 outfits make millions of mixes, so nothing is drawn per outfit. Art/Parts holds, once each:
 
   Outfits/<id>.png   what the outfit gives: its side-view head, body and legs, the portrait's pieces, its hand colours (atlas)
   Anim/player_*.png  per clip, the clip without an outfit over a map that says where the parts show (clip)
@@ -36,6 +36,7 @@ CUTS = {
     "wizard": dict(neck=14, hem=None, over="tT", to=16), "knight": dict(neck=13, hem=24),
     "pirate": dict(neck=14, hem=20, legs="78K"), "ranger": dict(neck=14, hem=23, legs="78kn", back=lambda x, y: x > 20 and y > 9),
     "bandit": dict(neck=14, hem=23, over="Mm", to=14), "gravecloth": dict(neck=13, hem=None),
+    "bounty_hunter": dict(neck=14, hem=22, over="Rr", to=15, legs="78kn"),
     "circuit": dict(neck=13, hem=22), "sentinel": dict(neck=14, hem=23),
     M + "woodcutting": dict(neck=14, hem=24, over="B0", to=16),
     M + "mining": dict(neck=13, hem=23, over="B0", to=15, bare="Cc", back=lambda x, y: y > 10 and (x < 11 or x > 20)),
@@ -50,6 +51,7 @@ CUTS = {
     M + "melee": dict(neck=13, hem=24), M + "ranged": dict(neck=14, hem=25, over="HhLl", to=16, back=lambda x, y: x > 21 and y > 6),
     M + "magic": dict(neck=14, hem=None, over="Tt", to=16),
     M + "hitpoints": dict(neck=13, hem=25, back=lambda x, y: y > 6 and (x < 10 or x > 21)), M + "questing": dict(neck=13, hem=25),
+    M + "slayer": dict(neck=13, hem=23, over="NnV", to=14, legs="DdNnKk"),
 }
 
 

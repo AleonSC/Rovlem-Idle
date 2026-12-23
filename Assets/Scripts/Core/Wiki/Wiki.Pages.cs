@@ -246,6 +246,11 @@ namespace Lemrov
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == it.Id) from.Add("Dropped by " + m.Name, DropText(d), Find(WikiKind.Monster, m.Id));
+            foreach (var dn in c.DungeonList)
+                foreach (var full in new[] { true, false })
+                    foreach (var d in full ? dn.Chest : dn.SmallChest)
+                        if (d.ItemId == it.Id) from.Add(dn.Name + (full ? " chest" : " small chest"), DropText(d) + "  ·  " + (full ? "a run with its boss" : "a run without its boss"), null, Dungeons.IsOpen(st, dn) ? 0 : ToneBad);
+            if (it.Id == Slayer.Charm) from.Add("Slayer page", GameRules.SlayerCharmPoints + " " + Slayer.PointsName, Find(WikiKind.Skill, SkillIds.Slayer), g.OwnsSlayerCharm ? ToneGood : 0);
             foreach (var box in c.ItemList)
                 if (box.Contents != null)
                     foreach (var d in box.Contents)
@@ -335,6 +340,7 @@ namespace Lemrov
                     how.Add("Reaper's Mark", "wearing nothing: −" + (int)(GameRules.ReaperMarkXpCut * 100) + "% combat xp for your next "
                         + (int)(GameRules.ReaperMarkSeconds / 60) + " minutes of fighting");
                     how.Add("Areas", "start in town; each new area opens after enough kills in the one before");
+                    how.Add("Dungeons", "found on the Cartography map: a run is a row of fights and a chest at the end, over and over. Leave or fall and that run's chest is lost");
                     how.Add("Skill trees", "each style earns 1 skill point every " + GameRules.LevelsPerSkillPoint + " levels");
                     break;
                 default:
@@ -354,6 +360,13 @@ namespace Lemrov
                     foreach (var m in a.MonsterIds) { var md = c.Monster(m); names.Add(md != null ? md.Name : m); }
                     bool open = Areas.IsOpen(st, a);
                     ar.Add(a.Name, string.Join(", ", names.ToArray()) + (open ? "" : "  ·  locked"), null, open ? 0 : ToneBad);
+                }
+                var ds = p.NewSection("Dungeons");
+                foreach (var d in c.DungeonList)
+                {
+                    bool open = Dungeons.IsOpen(st, d);
+                    ds.Add(d.Name, d.Fights.Count + " fights, then " + c.Monster(d.BossId).Name + " (Slayer level " + d.BossSlayerLevel + ") and a chest"
+                        + (open ? "" : "  ·  locked: explore it on the Cartography map"), Find(WikiKind.Monster, d.BossId), open ? 0 : ToneBad);
                 }
             }
         }
@@ -451,6 +464,19 @@ namespace Lemrov
                         sps.Add(sp.Name + (sp == picked ? "  (picked)" : ""), "Lv " + sp.Level + "  ·  " + Spells.Describe(c, sp), null, ok ? (sp == picked ? ToneGood : 0) : ToneBad);
                     }
                 }
+            }
+
+            if (s.Id == SkillIds.Slayer)
+            {
+                o.Add("XP", Format.Percent(GameRules.SlayerXpPerHp) + " of the hitpoints of every kill your poster wants");
+                o.Add("Bounty points", Format.Whole(st.Slayer.Points) + "  ·  " + GameRules.SlayerPointsMonster + " a task, " + GameRules.SlayerPointsDungeon + " a dungeon task");
+                var un = p.NewSection("Unlocks");
+                foreach (var u in Slayer.Unlocks(c)) un.Add(u.Name, "Lv " + u.Level + "  ·  " + u.Note, null, ss.Level >= u.Level ? ToneGood : ToneBad);
+                var sh = p.NewSection("What " + Slayer.PointsName + " buy (the Slayer page)");
+                sh.Add("Fresh posters", GameRules.SlayerRerollPoints + " points  ·  a new board to pick from");
+                sh.Add("Tear one down", GameRules.SlayerTearPoints + " points  ·  that target is never posted again (at most " + GameRules.SlayerTornMax + "; put one back up any time)");
+                sh.Add(ItemName(Slayer.Charm), GameRules.SlayerCharmPoints + " points  ·  " + Gear.Describe(c.Item(Slayer.Charm).Equip), Find(WikiKind.Item, Slayer.Charm));
+                sh.Add(CharacterLooks.FindOutfit(Slayer.HunterOutfit).Name + " outfit", GameRules.SlayerOutfitPoints + " points  ·  only a look");
             }
 
             if (s.Id == SkillIds.Hitpoints)
@@ -646,7 +672,8 @@ namespace Lemrov
         {
             var st = g.State;
             var area = c.AreaOf(m.Id);
-            p.Summary = m.Name + " is a monster you can fight in Combat" + (area != null ? ", in the " + area.Name + "." : ".");
+            var dungeon = c.DungeonOf(m.Id);
+            p.Summary = m.Name + " is a monster you can fight in Combat" + (area != null ? ", in the " + area.Name + "." : dungeon != null ? ", only in the " + dungeon.Name + " dungeon." : ".");
             p.Flavour = m.Description;
             p.PlainSummary = true;
             var o = p.NewSection("Stats");
@@ -656,6 +683,12 @@ namespace Lemrov
                 o.Add("Area", area.Name + (area.Leagues > 0 ? " (" + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town)" : " (in town)"),
                     null, lockedWhy == null ? 0 : ToneBad);
                 if (lockedWhy != null) o.Add("Locked", lockedWhy.Substring(lockedWhy.IndexOf(':') + 2), null, ToneBad);
+            }
+            if (dungeon != null)
+            {
+                o.Add("Dungeon", dungeon.Name, null, Dungeons.IsOpen(st, dungeon) ? 0 : ToneBad);
+                if (!Dungeons.IsOpen(st, dungeon)) o.Add("Locked", "explore it on the Cartography map", null, ToneBad);
+                if (m.Id == dungeon.BossId) o.Add("Boss", "waits at the end of a run once your Slayer level is " + dungeon.BossSlayerLevel, Find(WikiKind.Skill, SkillIds.Slayer), Dungeons.BossOpen(st, dungeon) ? ToneGood : ToneBad);
             }
             var match = CombatFormulas.MatchupOf(st, m);
             o.Add("Combat level", m.CombatLevel + " (yours: " + CombatStyle.Level(st) + ")", null,

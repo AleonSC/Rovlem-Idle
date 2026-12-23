@@ -26,7 +26,7 @@ namespace Lemrov
             e.OnlyNew = false;
             switch (e.Limit)
             {
-                case QueueLimit.Actions: e.Amount = e.IsCombat ? 50 : 100; break;
+                case QueueLimit.Actions: e.Amount = e.DefaultCount; break;
                 case QueueLimit.Level: e.Amount = Math.Min(XpTable.MaxLevel, State.Level(e.SkillId) + 5); break;
                 case QueueLimit.Gained: case QueueLimit.Used: e.Amount = 100; break;
                 case QueueLimit.Found: e.Amount = 1; e.OnlyNew = IsUnique(e.ItemId); break;
@@ -102,6 +102,11 @@ namespace Lemrov
         public List<Drop> QueueDrops(QueueEntry e)
         {
             IList<Drop> drops;
+            if (e.DungeonId != null)
+            {
+                var d = Content.Dungeon(e.DungeonId);
+                return d == null ? null : Dungeons.RunDrops(Content, State, d);
+            }
             if (e.IsCombat)
             {
                 var m = Content.Monster(e.MonsterId);
@@ -149,6 +154,12 @@ namespace Lemrov
         /// when unknown.</summary>
         public double QueueSecondsPerAction(QueueEntry e)
         {
+            if (e.DungeonId != null)
+            {
+                var d = Content.Dungeon(e.DungeonId);
+                double run = d == null ? -1 : Dungeons.RunSeconds(Content, State, d);
+                return double.IsInfinity(run) || double.IsNaN(run) ? -1 : run;
+            }
             if (e.IsCombat)
             {
                 var m = Content.Monster(e.MonsterId);

@@ -178,7 +178,7 @@ namespace Lemrov.Unity.UI
             Build();
         }
 
-        /// <summary>Behind you: the area you're fighting in, else the furthest one you can travel to.</summary>
+        /// <summary>Behind you: the area or dungeon you're fighting in, else the furthest one you can travel to.</summary>
         void ShowArea()
         {
             var c = game.Content;
@@ -186,8 +186,9 @@ namespace Lemrov.Unity.UI
             var area = fight != null ? c.AreaOf(fight.Monster.Id) : null;
             if (area == null)
                 foreach (var a in c.AreaList) if (area == null || Areas.IsOpen(game.State, a)) area = a;
-            if (area == null || area.Id == shownArea) return;
-            shownArea = area.Id;
+            string place = fight != null && fight.Dungeon != null ? fight.Dungeon.Id : area != null ? area.Id : null;
+            if (place == null || place == shownArea) return;
+            shownArea = place;
             Backdrop(areaWide, shownArea);
             Backdrop(areaTall, shownArea + "_tall");
         }

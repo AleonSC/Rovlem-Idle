@@ -12,6 +12,23 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Slayer, and dungeons found with Cartography (mockups/slayer)
+- Decision: build both together: Slayer as a board of wanted posters, and the Troll Cave as the first dungeon, on a Dungeons tab of the
+  Combat page.
+- Why: not given ("Build both"). Earlier: "i want to add the "slayer" skill, but im not sure how to go aboutit", "what if we added
+  dungeons that can be found in the cartography skill".
+- Rejected: Slayer tasks first, the dungeon later.
+- Details (Claude's choice, told to the owner): a Swap button on each poster, torn posters go back up free, a smaller chest below Slayer
+  35, a WANTED tag on monster cards, dungeon steps in the queue. Lakeheart Cave and Whitepeak Summit, in the mockup's list, aren't
+  built or shown yet. All numbers are first guesses from the kill rates. The cave's three monsters are drawn in the new enemy style, with moves of their own.
+
+## 2026-12-23: Slayer bounty points, and why they're wanted
+- Decision: Slayer's points are called "Slayer bounty points", and a Slayer task has a chance of a random line saying why its target is
+  wanted, "most funny, some serious".
+- Why: not given.
+- Details (Claude's choice): half the posters have one; five lines per monster and dungeon (four funny, one serious) and eight that
+  fit any monster. The full name shows on the page's total and in messages; prices and headings on the Slayer page say "bounty points".
+
 ## 2026-12-23: All 19 enemies redrawn, bigger, with real moves (mockups/enemies-redraw)
 - Decision: build all 19 as mocked up, and draw the player smaller in fights to make room.
 - Why: "can you upgrade the combat enemies visuals"; on size: "if the player needs to "shrink" to make room for bigger enemies, thats fine";

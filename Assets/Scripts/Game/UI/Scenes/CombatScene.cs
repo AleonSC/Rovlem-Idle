@@ -8,9 +8,9 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The fight at the top of the Combat panel, drawn like a skill's <see cref="WorkScene"/>: the area's backdrop
-    /// ("bg_area_&lt;areaId&gt;") tiled at 3x (or its living light loop, <see cref="CombatLight"/>), you on the left and the monster on the right, both at
+    /// ("bg_area_&lt;areaId&gt;", a dungeon's id for its cave) tiled at 3x (or its living light loop, <see cref="CombatLight"/>), you on the left and the monster on the right, both at
     /// 2x, the living loop's pixel size, so the big monsters have room. The enemy's nameplate (a small banner card, top right) carries its HP
-    /// and swing bars (yours are in the Combat panel's bar under the scene), the kill streak is a gold tag at the top centre; damage splats float over each fighter.
+    /// and swing bars (yours are in the Combat panel's bar under the scene), the kill streak is a gold tag at the top centre (in a dungeon the run's <see cref="DungeonTrack"/>); damage splats float over each fighter.
     ///
     /// You are a <see cref="Fighter"/>: layers of what you wear. The monster is a <see cref="Beast"/>: idle, attack, hit and
     /// death clips, each its own size, placed by the ground between its feet. It walks up to you to strike, but only as near
@@ -39,6 +39,8 @@ namespace Lemrov.Unity.UI
         const float IdleFps = 8f;
         /// <summary>The monster starts its wind-up frames once its swing bar is this full.</summary>
         const double WindUpFrom = 0.55;
+        /// <summary>From the last fall of a dungeon run to its chest.</summary>
+        const float ChestSeconds = 0.5f;
         /// <summary>A critical hit freezes the fight this long, then shakes the stage (<see cref="Settings.ScreenShake"/>).</summary>
         const float CritFreezeSeconds = 0.07f, ShakeSeconds = 0.25f, ShakePixels = 5f;
 
@@ -51,6 +53,7 @@ namespace Lemrov.Unity.UI
         readonly Fighter you;
         readonly Beast beast;
         readonly Bar monsterHp, monsterSwing;
+        readonly DungeonTrack track;
         readonly Label monsterName, monsterHpText, caption, streak;
         /// <summary>Kill counts where the streak badge steps up a tier (bigger, warmer): "streak-1" from the first, and so on.</summary>
         static readonly int[] StreakTiers = { 2, 10, 25, 50, 100 };
@@ -58,10 +61,10 @@ namespace Lemrov.Unity.UI
         readonly List<ItemStack> gained = new List<ItemStack>();
         readonly System.Random rand = new System.Random();
 
-        /// <summary>The area to show when not fighting (the route map's selection).</summary>
-        public AreaDef IdleArea;
+        /// <summary>What to show when not fighting: the picked area or dungeon and its first monster (ids).</summary>
+        public string IdlePlace, IdleMonster;
 
-        AreaDef shownArea;
+        string shownPlace;
         bool shownBg, shownLiving;
         /// <summary>The area in living light, in place of the still strip while the setting is on; it lights the fighters.</summary>
         readonly CombatLight light = new CombatLight();
@@ -135,6 +138,9 @@ namespace Lemrov.Unity.UI
             caption = Ui.Text("", "combat-caption");
             caption.pickingMode = PickingMode.Ignore;
             Root.Add(caption);
+
+            track = new DungeonTrack(game);
+            Root.Add(track.Root);
 
             streak = Banner.Tag("", "combat-streak");
             streak.pickingMode = PickingMode.Ignore;
@@ -260,14 +266,32 @@ namespace Lemrov.Unity.UI
             // The killing blow is still travelling: fall once it lands.
             if (fall == null) fall = () => { if (Root.panel != null) SetMonster(MonsterState.Death); };
             UiRoot.After(pTravel, fall);
-            if (ca != null) ShowStreak(ca.Kills, true);
+            if (ca != null && ca.Dungeon == null) ShowStreak(ca.Kills, true);
             // Rare drops fly to the Bank.
             if (ca != null)
                 foreach (var g in gained)
                     if (Rarity.IsRare(Rarity.OfItem(ca.Monster.Drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), monster);
+            // The last fight of a dungeon run: the chest's loot after it.
+            if (ca != null && ca.OpenedChest != null)
+            {
+                var chest = ca.OpenedChest;
+                UiRoot.After(pTravel + ChestSeconds, () => { if (Root.panel != null) PopChest(chest); });
+            }
             for (int i = 0; i < gained.Count && i < 3; i++)
                 lootPops.Loot(gained[i], MonsterX() - 40 + i * 34, 1.2f, false, "combat-loot", 30 + i * 6);
             gained.Clear();
+        }
+
+        /// <summary>The chest at a run's end: its loot pops up between the fighters, and anything rare flies to the Bank.</summary>
+        void PopChest(DungeonRun run)
+        {
+            track.OpenChest();
+            var drops = run.Boss ? run.Dungeon.Chest : run.Dungeon.SmallChest;
+            for (int i = 0; i < run.Loot.Count; i++)
+            {
+                lootPops.Loot(run.Loot[i], Width() * 0.5f - 60 + i * 34, 1.6f, false, "combat-loot", 30 + i * 6);
+                if (Rarity.IsRare(Rarity.OfItem(drops, run.Loot[i].ItemId))) LootFlight.Fly(Art.Item(run.Loot[i].ItemId), track.Root);
+            }
         }
 
         /// <summary>"×12" kills this fight, top centre: from the 2nd kill, a tier bigger and warmer at each of
@@ -334,17 +358,18 @@ namespace Lemrov.Unity.UI
             return Math.Max(x, PlayerX() + beast.Half + SwordReach);
         }
 
-        void ShowArea(AreaDef area)
+        /// <summary>Shows an area's or a dungeon's backdrop, by its id.</summary>
+        void ShowPlace(string place)
         {
             bool living = Settings.LivingBackdrops;
-            if (area == shownArea && shownBg && living == shownLiving) return;
-            shownArea = area;
+            if (place == shownPlace && shownBg && living == shownLiving) return;
+            shownPlace = place;
             shownBg = true;
             shownLiving = living;
-            bool lit = light.Show(living && area != null ? area.Id : null);
+            bool lit = light.Show(living ? place : null);
             Ui.Show(still, !lit);
             if (lit) return;
-            var tex = (area != null ? Art.Load("Anim", "bg_area_" + area.Id) : null) ?? Art.Load("Anim", "bg_woodcutting");
+            var tex = (place != null ? Art.Load("Anim", "bg_area_" + place) : null) ?? Art.Load("Anim", "bg_woodcutting");
             SceneKit.SetTiles(tiles, tex);
         }
 
@@ -390,13 +415,14 @@ namespace Lemrov.Unity.UI
 
             var c = game.Content;
             var ca = game.CurrentAction as CombatAction;
-            ShowArea(ca != null ? c.AreaOf(ca.Monster.Id) ?? IdleArea : IdleArea);
+            var area = ca != null && ca.Dungeon == null ? c.AreaOf(ca.Monster.Id) : null;
+            ShowPlace(ca != null && ca.Dungeon != null ? ca.Dungeon.Id : area != null ? area.Id : IdlePlace);
             light.Tick(Time.unscaledDeltaTime); // runs on through a crit's freeze
             LightFighters();
             Root.EnableInClassList("idle", ca == null);
             bool alive = ca != null && ca.MonsterAlive;
 
-            if (beast.Load(ca != null ? ca.Monster.Id : IdleArea != null && IdleArea.MonsterIds.Count > 0 ? IdleArea.MonsterIds[0] : null))
+            if (beast.Load(ca != null ? ca.Monster.Id : IdleMonster))
                 SetMonster(MonsterState.Idle);
             float px = PlayerX(), mx = MonsterX();
             // How far each goes to strike: you until your sword bites, it until its blow lands on you.
@@ -464,9 +490,10 @@ namespace Lemrov.Unity.UI
             }
 
             RefreshCooldowns(ca, dt);
-            ShowStreak(ca != null ? ca.Kills : 0, false); // a new fight (or none) resets it without a pop
-            if (new Stamp().Add(ca != null).Add(ca != null ? ca.Kills : 0).Add(ca != null ? ca.Monster : null).Changed(ref captionStamp))
-                Ui.SetText(caption, ca == null ? "Pick a foe on the route below"
+            track.Refresh(ca);
+            ShowStreak(ca != null && ca.Dungeon == null ? ca.Kills : 0, false); // a new fight (or none) resets it without a pop; a run has its track there
+            if (new Stamp().Add(ca != null).Add(ca != null ? ca.Kills : 0).Add(ca != null ? ca.Monster : null).Add(IdlePlace).Changed(ref captionStamp))
+                Ui.SetText(caption, ca == null ? (c.Dungeon(IdlePlace) != null ? "Enter the dungeon below" : "Pick a foe on the route below")
                     : (ca.Kills > 0 ? ca.Kills + " kill" + (ca.Kills == 1 ? "" : "s") + "  ·  " : "") + "click to attack sooner");
         }
 
