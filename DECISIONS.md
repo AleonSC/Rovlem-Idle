@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The bank card's lists are centred and start folded
+- Decision: in the bank only, an item's "Where to get it" and "Used for" are centred, fold up, and start closed.
+- Why: not given.
+- Details (Claude's choice): every item you pick starts closed, so nothing is remembered between items. Hover cards stay as they were.
+
 ## 2026-12-23: No node name on the animation bars
 - Decision: the chip at the top right of a skill's animation bar that named the node you're using is gone, in every skill.
 - Why: not given ("remove the chip that says what node youre using on the top right of the animation bars").
