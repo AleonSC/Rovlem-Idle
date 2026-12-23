@@ -480,8 +480,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 ## Title screen and loading screen
 - **Loading**: the city's gate seen from the road outside, at the real time of day: two towers, a raised portcullis over oak doors, the
   town and its castle behind, two guards and two burning braziers. The wordmark drops in over the doors and a bar fills under it.
-- **Title**: the adventurer you picked is at work in their own place, at the time of day (idle or in combat: standing in front of the keep's
-  bricks). Their card shows that place, their level, name and what they were doing; the others show their place, skill and level. Up to 5
+- **Title**: the adventurer you picked is at work in their own place, at the time of day (idle, in combat or surveying: standing in the
+  keep's hall, castle stone with two tall windows whose light falls across the wall and floor and changes with the hour). Their card shows that place, their level, name and what they were doing; the others show their place, skill and level. Up to 5
   adventurers.
 
 ## Settings
