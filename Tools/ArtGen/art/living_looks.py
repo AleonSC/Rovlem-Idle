@@ -191,7 +191,7 @@ def frames(sid, look):
         farm = _FARM[0] if _FARM else _FARM.append(_Farm()) or _FARM[0]
         return [farm.frame(look, i) for i in range(N)]
     if sid == "cooking":
-        from . import living_pantry  # drawn on first use (its base is drawn at import)
+        from . import living_pantry  # drawn on first use
         return living_pantry.frames(look)
     if sid == "crafting":
         from . import living_crafting  # the same, workshop.py's workshop
