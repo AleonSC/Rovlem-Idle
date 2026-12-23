@@ -12,6 +12,48 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: No black bar under the feet at work
+- Decision: remove the black bar under the characters' feet in the work scenes too, as fights already had.
+- Why: not given ("Remove the black bar").
+- Rejected: leaving it, which would have saved redrawing about 100 MB of outfit pictures.
+- Details (Claude's choice): a soft shadow takes its place, as in fights, so nobody floats. The solid black strips under dock jobs,
+  barn jobs, farm chores, spells and rites became soft shadows too: beside the new feet they read as the same bar.
+
+## 2026-12-23: Worn gear redrawn, and shown wherever you wear it (mockups/worn-gear)
+- Decision: build the whole mockup: a shape of its own for every tier of armour and weapon, matching icons, gear that never showed
+  (skilling outfits, skill gloves, stealth gear, capes, boots) drawn on you, and you in the Gear window.
+- Why: not given ("Build all of it").
+- Rejected: building only the gear shown in fights.
+- Details (Claude's choice): while you work, your skilling outfit shows over the default Adventurer look only; an outfit picked in
+  Appearance wins (proposed to the owner, who didn't change it). Jewellery stays undrawn: at this size it would be a pixel or two. The
+  Cutpurse's Knife and Shuttered Lantern don't show at work, as your hands hold the job's tools.
+
+## 2026-12-23: Menu sounds are parchment, with a bell on hover (mockups/ui-nav-sounds)
+- Decision: build set B (Parchment) for every menu sound, but with set C's (Chime) hover sound.
+- Why: not given ("build parchment everything but chimes hover sound"). The hover sound was open to change too ("you can change
+  the hover sound too").
+- Rejected: A (Timber: wooden knocks and latches); C (Chime: small gold bells) for the rest.
+- Details (Claude's choice): one press makes one sound, so these replace the click and never add to it. Ordinary buttons keep
+  the click. Tabs, filter chips and entries in a book's list share the tab tick; links and Back in a book turn the page.
+  The mockup's tabs rose very slightly in pitch from left to right; the game's don't: on paper it
+  is hardly a pitch.
+
+## 2026-12-23: The bank card's lists are centred and start folded
+- Decision: in the bank only, an item's "Where to get it" and "Used for" are centred, fold up, and start closed.
+- Why: not given.
+- Details (Claude's choice): every item you pick starts closed, so nothing is remembered between items. Hover cards stay as they were.
+
+## 2026-12-23: Settings centred, with a search box
+- Decision: the settings tabs and cards sit centred under the "Settings" header, and the page gets a search bar.
+- Why: not given ("can you center the settings box and tabs under the "Settings" header. and add a search bar").
+- Details (Claude's choice): the box sits right of the header, as the Shop's does. It searches every tab at once and shows
+  the matches together, so you don't need to know which tab a setting is on.
+
+## 2026-12-23: No node name on the animation bars
+- Decision: the chip at the top right of a skill's animation bar that named the node you're using is gone, in every skill.
+- Why: not given ("remove the chip that says what node youre using on the top right of the animation bars").
+- Details (Claude's choice): Farming's and Husbandry's chips stay: they show the time to the next harvest or baby, not a node.
+
 ## 2026-12-23: Statistics as a record book
 - Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
 - Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik

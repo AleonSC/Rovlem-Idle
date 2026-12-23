@@ -33,7 +33,13 @@ namespace Lemrov.Unity.UI
         {
             Button btn = null;
             Action apply = null;
-            btn = Ui.Btn("", () => { Settings.SetOpen(key, header.ClassListContains("minimized")); apply(); }, "btn-ghost", "square-fold-btn", "header-fold-btn");
+            btn = Ui.Btn("", () =>
+            {
+                bool open = header.ClassListContains("minimized");
+                Settings.SetOpen(key, open);
+                apply();
+                UiSound.Fold(open);
+            }, "btn-ghost", "square-fold-btn", "header-fold-btn");
             var icon = Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "Minimize", "header-fold-icon");
             btn.Add(icon);
             apply = () =>
@@ -730,6 +736,7 @@ namespace Lemrov.Unity.UI
                 foreach (var g in groups) g.SetOpen(!folded, false);
                 foreach (var c in cards) c.SetFolded(folded, false);
                 Settings.SaveFolds(); // once, not per card
+                UiSound.Fold(!folded);
             }, "btn-ghost", "fold-all-btn", "square-fold-btn");
             // Two chevrons stacked: "all" rather than one card's fold.
             btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
@@ -747,7 +754,7 @@ namespace Lemrov.Unity.UI
             {
                 bool f = folded;
                 string chevron = f ? "chevron_up" : "chevron_down", hint = f ? "Fold every card here" : "Unfold every card here";
-                var btn = Ui.Btn("", () => fold(f), "btn-ghost", "group-fold-btn", "square-fold-btn");
+                var btn = Ui.Btn("", () => { fold(f); UiSound.Fold(!f); }, "btn-ghost", "group-fold-btn", "square-fold-btn");
                 btn.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                 btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
                 btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
@@ -1799,7 +1806,9 @@ namespace Lemrov.Unity.UI
                 Ui.OnClick(fold, e =>
                 {
                     e.StopPropagation(); // folding shouldn't start/stop the card's action
-                    SetFolded(!Root.ClassListContains("folded"));
+                    bool shut = !Root.ClassListContains("folded");
+                    SetFolded(shut);
+                    UiSound.Fold(!shut);
                 });
                 Root.Add(fold);
                 foldKey = "fold.node/" + node.Id;

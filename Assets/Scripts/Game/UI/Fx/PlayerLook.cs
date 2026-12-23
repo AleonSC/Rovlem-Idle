@@ -11,6 +11,8 @@ namespace Lemrov.Unity.UI
     /// already showing update at once. An outfit's art is the same sprite redrawn (Tools/ArtGen art/wardrobe.py) at
     /// Art/Outfits/&lt;outfit&gt;/&lt;Folder&gt;/&lt;id&gt;, same size and frames; missing or mismatched, the default is shown.
     /// The portrait also holds the <see cref="LookWeapon"/> (Characters/player_&lt;weapon&gt; in the outfit's folder).
+    /// Worn gear (Art/Anim/gear_*, glove_*, <see cref="Fighter"/>'s layers) is only recoloured, and only its skin: the bare
+    /// hands and faces in it. The work clips also show the gear you wear for that skill (<see cref="WorkGear"/>).
     /// Colours: the art is drawn in the default colours (Tools/ArtGen anim.py LOOKS["player"]) and their shades
     /// (ArtGen core.shade, f 0.50-1.00): each of those exact colours maps to the same shade of the picked colour.
     /// Needs the textures readable (PixelArtImporter); an unreadable one is shown as drawn.
@@ -22,6 +24,8 @@ namespace Lemrov.Unity.UI
         sealed class Made
         {
             public string Path;          // "<Folder>/<id>"
+            public string Clip;          // a clip of yours (Anim/player_*): its id; else null
+            public bool Gear;            // worn gear: only its skin takes your colours
             public Texture2D Drawn, Copy; // the default outfit's art as drawn, the copy shown
             public Outfit Pinned;        // an outfit preview always shows this outfit; null = the one worn
             public CharacterLook Own;    // a profile's portrait: its own outfit, weapon and colours (Apply leaves it alone)
@@ -56,22 +60,30 @@ namespace Lemrov.Unity.UI
         static Dictionary<int, KeyValuePair<int, double>> keys;
         /// <summary>Drawn colour -> colour now. Rebuilt when the look changes.</summary>
         static readonly Dictionary<int, Color32> map = new Dictionary<int, Color32>();
+        /// <summary>The same for the skin alone (worn gear).</summary>
+        static readonly Dictionary<int, Color32> skin = new Dictionary<int, Color32>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            made.Clear(); glowing.Clear(); pulse = 1f; nextPulse = 0f; map.Clear(); outfitArt.Clear(); previews.Clear(); portraits.Clear(); wearing = null; holding = everyday = null; Menu = null;
+            made.Clear(); glowing.Clear(); pulse = 1f; nextPulse = 0f; map.Clear(); skin.Clear(); outfitArt.Clear(); previews.Clear(); portraits.Clear(); wearing = null; holding = everyday = null; Menu = null;
             Array.Clear(current, 0, current.Length);
         }
 
-        /// <summary>Whether Art/&lt;folder&gt;/&lt;id&gt; shows the player (and so is dressed).</summary>
+        /// <summary>Whether Art/&lt;folder&gt;/&lt;id&gt; shows the player or what they wear (and so is dressed).</summary>
         public static bool IsPlayerArt(string folder, string id)
         {
-            return (folder == "Anim" && id.StartsWith("player_", StringComparison.Ordinal)) || (folder == "Characters" && id == "player");
+            return (folder == "Anim" && (IsClip(id) || IsGear(id))) || (folder == "Characters" && id == "player");
         }
 
+        static bool IsClip(string id) { return id.StartsWith("player_", StringComparison.Ordinal); }
+        static bool IsGear(string id) { return id.StartsWith("gear_", StringComparison.Ordinal) || id.StartsWith("glove_", StringComparison.Ordinal); }
+
         /// <summary>A dressed copy of Art/&lt;folder&gt;/&lt;id&gt; (src), kept in step with the look from then on.</summary>
-        public static Texture2D Dress(Texture2D src, string folder, string id) { return Make(src, folder + "/" + id, null); }
+        public static Texture2D Dress(Texture2D src, string folder, string id)
+        {
+            return Make(src, folder + "/" + id, null, folder == "Anim" && IsClip(id) ? id : null, folder == "Anim" && IsGear(id));
+        }
 
         /// <summary>The portrait in this outfit and the current colours (the Outfit picker's tiles).</summary>
         public static Texture2D Preview(Outfit outfit)
@@ -109,18 +121,23 @@ namespace Lemrov.Unity.UI
             return copy;
         }
 
-        static Texture2D Make(Texture2D src, string path, Outfit pinned)
+        static Texture2D Make(Texture2D src, string path, Outfit pinned, string clip = null, bool gear = false)
         {
             if (src == null || !src.isReadable) return src;
             var copy = NewCopy(src);
-            var m = new Made { Path = path, Drawn = src, Copy = copy, Pinned = pinned };
+            var m = new Made { Path = path, Drawn = src, Copy = copy, Pinned = pinned, Clip = clip, Gear = gear };
             made.Add(m);
             Paint(m);
             return copy;
         }
 
         /// <summary>Follow the open profile's look, or with no game the title screen's <see cref="Menu"/>. Cheap when unchanged.</summary>
-        public static void Apply(Game game) { Apply(game != null ? game.State.Look : Menu); }
+        public static void Apply(Game game)
+        {
+            Apply(game != null ? game.State.Look : Menu);
+            if (!WorkGear.Sync(game) || wearing != CharacterLooks.Outfits[0]) return;
+            foreach (var m in made) if (m.Clip != null && WorkGear.Changed(m.Clip)) Paint(m);
+        }
 
         /// <summary>Dress the shared copies in this look (null = the defaults).</summary>
         public static void Apply(CharacterLook look)
@@ -142,9 +159,9 @@ namespace Lemrov.Unity.UI
             holding = weapon;
             everyday = usual;
             if (!recolour && !redress && !rearm) return;
-            if (recolour) BuildMap(map, current);
+            if (recolour) { BuildMap(map, current); BuildMap(skin, current, true); }
             foreach (var m in made)
-                if (recolour || (redress && m.Pinned == null) || (rearm && m.Path == PortraitPath)) Paint(m);
+                if (recolour || (redress && m.Pinned == null && !m.Gear) || (rearm && m.Path == PortraitPath)) Paint(m);
         }
 
         /// <summary>A look's colour as a UI colour (swatches).</summary>
@@ -157,6 +174,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The art to paint a copy from: its outfit's, else the default as drawn.</summary>
         static Texture2D Source(Made m)
         {
+            if (m.Gear) return m.Drawn;
             var o = m.Own != null ? m.Own.OutfitWorn() : m.Pinned ?? wearing ?? CharacterLooks.Outfits[0];
             var w = m.Own != null ? m.Own.WeaponShown() : m.Pinned == null || m.Pinned == wearing ? holding
                 : CharacterLooks.FindWeapon(m.Pinned.Holds) ?? everyday; // a preview holds what that outfit would
@@ -179,14 +197,16 @@ namespace Lemrov.Unity.UI
         {
             if (m.Copy == null || m.Drawn == null) return;
             if (map.Count == 0 && current[0] == null) Apply((CharacterLook)null);
-            var colours = map;
+            var colours = m.Gear ? skin : map;
+            var worn = m.Clip != null && wearing == CharacterLooks.Outfits[0] ? WorkGear.Outfit(m.Clip, m.Drawn.width, m.Drawn.height) : null;
+            if (worn != null) colours = skin;
             if (m.Own != null)
             {
                 for (int i = 0; i < scratch.Length; i++) scratch[i] = m.Own.Of(CharacterLooks.Parts[i]);
                 BuildMap(ownMap, scratch);
                 colours = ownMap;
             }
-            var px = Source(m).GetPixels32();
+            var px = (worn ?? Source(m)).GetPixels32();
             var glow = GlowKeys();
             List<int> halo = null;
             for (int i = 0; i < px.Length; i++)
@@ -198,6 +218,8 @@ namespace Lemrov.Unity.UI
                 Color32 to;
                 if (colours.TryGetValue(key, out to)) { to.a = p.a; px[i] = to; }
             }
+            if (m.Clip != null && wearing == CharacterLooks.Outfits[0]) // your gloves and stealth gear, laid over it
+                foreach (var piece in WorkGear.Pieces(m.Clip, m.Drawn.width, m.Drawn.height)) Lay(piece.GetPixels32(), px);
             m.Px = px;
             if (halo == null) { m.Halo = null; m.HaloA = null; glowing.Remove(m); }
             else
@@ -210,6 +232,20 @@ namespace Lemrov.Unity.UI
             }
             m.Copy.SetPixels32(px);
             m.Copy.Apply(false);
+        }
+
+        /// <summary>A worn piece's pixels over px, its skin in your colour; alpha 1 clears a pixel.</summary>
+        static void Lay(Color32[] piece, Color32[] px)
+        {
+            for (int i = 0; i < px.Length; i++)
+            {
+                var p = piece[i];
+                if (p.a == 0) continue;
+                Color32 to;
+                if (p.a == 1) p = new Color32(0, 0, 0, 0);
+                else if (skin.TryGetValue(Pack(p.r, p.g, p.b), out to)) { to.a = p.a; p = to; }
+                px[i] = p;
+            }
         }
 
         /// <summary>
@@ -251,8 +287,8 @@ namespace Lemrov.Unity.UI
             return glowKeys;
         }
 
-        /// <summary>Fill into: drawn colour -> the same shade of the option worn per part (picks[i] for Parts[i]).</summary>
-        static void BuildMap(Dictionary<int, Color32> into, LookOption[] picks)
+        /// <summary>Fill into: drawn colour -> the same shade of the option worn per part (picks[i] for Parts[i]), or of the skin alone.</summary>
+        static void BuildMap(Dictionary<int, Color32> into, LookOption[] picks, bool skinOnly = false)
         {
             if (keys == null)
             {
@@ -270,6 +306,7 @@ namespace Lemrov.Unity.UI
             into.Clear();
             foreach (var kv in keys)
             {
+                if (skinOnly && CharacterLooks.Parts[kv.Value.Key] != LookPart.Skin) continue;
                 var o = picks[kv.Value.Key];
                 if (o == null || o == CharacterLooks.Default(CharacterLooks.Parts[kv.Value.Key])) continue; // as drawn
                 var t = Parse(o.Hex);
