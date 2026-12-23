@@ -359,4 +359,236 @@ static partial class Tests
         }
         Check(missing.Count == 0, "Hunter art missing: " + string.Join(", ", missing.ToArray()));
     }
+
+    static void RareFinds()
+    {
+        var want = new[] { new { B = "beast_deer", I = "crowned_antler", H = 3 }, new { B = "beast_wolf", I = "dire_pelt", H = 3 }, new { B = "beast_bear", I = "great_claw", H = 3 },
+            new { B = "beast_leopard", I = "ghost_pelt", H = 3 }, new { B = "beast_sabrecat", I = "sabre_tooth", H = 4 }, new { B = "beast_stag", I = "moonlit_antler", H = 5 } };
+        int rares = 0;
+        foreach (var n in content.Skill(Bait.SkillId).Nodes)
+        {
+            var w = Array.Find(want, x => x.B == n.Id);
+            Check(n.RareFind == (w != null ? w.I : null), n.Id + "'s rare find: " + n.RareFind);
+            if (w == null) continue;
+            rares++;
+            var d = n.Outputs[n.Outputs.Count - 1];
+            double hours = n.ActionSeconds / d.Chance / 3600;
+            Check(d.ItemId == w.I && d.Min == 1 && d.Max == 1 && Math.Abs(hours - w.H) < 0.02, n.Id + ": one about every " + w.H + "h: " + hours);
+            var page = Lines(new Wiki(content), WikiKind.Node, n.Id, NewGame());
+            Check(page.Contains("Rare find") && page.Contains(content.ItemName(w.I) + "  ·  about 1 in " + Math.Round(1 / d.Chance) + " catches"), n.Id + "'s wiki page: " + page);
+            Check(Math.Abs(Gloves.Likelier(n.Outputs, 0.25)[n.Outputs.Count - 1].Chance - d.Chance * 1.25) < 1e-12, "keen gloves: 25% more often");
+        }
+        Check(rares == 6, "six beasts have one");
+        // It really drops: the last roll of a catch, at its chance.
+        var luck = new FixedRng { Value = 1 / 541.0 };
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), luck);
+        g.DevSetLevel(Bait.SkillId, 60);
+        string why;
+        Check(g.StartSkill(Bait.SkillId, "beast_deer", out why), "hunt: " + why);
+        g.Tick(g.CrewSeconds(content.Node(Bait.SkillId, "beast_deer")) * 1.001);
+        Check(g.State.Bank.Count("crowned_antler") > 0, "a lucky catch");
+        luck.Value = 1 / 539.0;
+        long had = g.State.Bank.Count("crowned_antler"), caught = Caught(g, "beast_deer");
+        g.Tick(g.CrewSeconds(content.Node(Bait.SkillId, "beast_deer")) * 1.001);
+        Check(Caught(g, "beast_deer") > caught && g.State.Bank.Count("crowned_antler") == had, "just missed");
+    }
+
+    static readonly string[] HunterPieces = { "harefoot_boots", "foxtail_cape", "boartusk_gloves", "crocskin_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak" };
+
+    /// <summary>A fighter at 99 with a sword, one piece on (null: none), fighting this monster.</summary>
+    static Game PieceGame(string piece, string monster, IRng rng = null, string weapon = "iron_sword", string stance = null)
+    {
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), rng ?? new SystemRng(7));
+        g.DevOpenAllAreas();
+        foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, 99);
+        string why;
+        g.State.Bank.Add(weapon, 1);
+        Check(g.Equip(weapon, out why), "hold " + weapon + ": " + why);
+        if (piece != null)
+        {
+            g.State.Bank.Add(piece, 1);
+            Check(g.Equip(piece, out why), "wear " + piece + ": " + why);
+        }
+        if (stance != null) Check(g.SetStance(CombatStyle.Of(content, g.State), stance) == null, "stance " + stance);
+        if (monster != null) Check(g.StartCombat(monster, out why), "fight: " + why);
+        return g;
+    }
+
+    static void HunterGearPieces()
+    {
+        int found = 0;
+        foreach (var it in content.ItemList)
+        {
+            if (it.Equip == null || it.Equip.Effect == GearEffect.None) continue;
+            found++;
+            Check(Array.IndexOf(HunterPieces, it.Id) >= 0, it.Id + " is one of the nine");
+            var e = it.Equip;
+            Check(Gear.Score(e) == 0 && e.SkillId == null, it.Id + ": no stats, any style");
+            string says = GearEffects.Describe(e.Effect, e.EffectValue);
+            Check(says.Length > 0 && Gear.Describe(e) == says && Gear.Perk(e) == says, it.Id + " says what it does: " + Gear.Describe(e));
+            var tip = Lines(new Wiki(content), WikiKind.Item, it.Id, NewGame());
+            Check(tip.Contains(says), it.Id + "'s wiki page says so: " + tip);
+            var r = content.Node("crafting", "craft_" + it.Id);
+            Check(r != null && r.LevelRequired > e.Level && r.LevelRequired <= e.Level + 10, it.Id + ": made a few levels above where it's worn: " + r.LevelRequired);
+            // Mostly the hunting: half an hour to three hours of catches at base speed, whichever beast is quickest for each.
+            double hours = 0;
+            foreach (var i in r.Inputs)
+            {
+                double best = 0;
+                foreach (var b in content.Skill(Bait.SkillId).Nodes)
+                    foreach (var d in b.Outputs)
+                        if (d.ItemId == i.ItemId && b.RareFind != i.ItemId) best = Math.Max(best, d.Chance * (d.Min + d.Max) / 2 * 3600 / b.ActionSeconds);
+                if (best > 0) hours += i.Count / best;
+            }
+            Check(hours >= 0.4 && hours <= 5, it.Id + ": " + hours.ToString("0.0") + "h of hunting");
+        }
+        Check(found == HunterPieces.Length, "nine pieces: " + found);
+
+        // Equip best: an empty slot takes the highest level you can wear; a piece you picked only makes way for more of the same.
+        var g = PieceGame(null, null);
+        g.State.Bank.Add("foxtail_cape", 1);
+        g.State.Bank.Add("whitestag_cloak", 1);
+        Check(g.BestFor(EquipSlot.Cape).Id == "whitestag_cloak", "empty: the highest level");
+        g.Equip("foxtail_cape");
+        Check(g.BestFor(EquipSlot.Cape).Id == "foxtail_cape", "your pick stays");
+        g.State.Bank.Add("golden_mantle", 1);
+        Check(g.BestFor(EquipSlot.Cape).Id == "golden_mantle", "but more double loot beats some");
+        // They go in every combat set, and need the level in any one style.
+        var low = NewGame();
+        low.State.Bank.Add("harefoot_boots", 1);
+        string why;
+        Check(!low.Equip("harefoot_boots", out why) && why.Contains("level 10"), "too low: " + why);
+        low.DevSetLevel(SkillIds.Magic, 10);
+        Check(low.Equip("harefoot_boots", out why), "any style's level does: " + why);
+    }
+
+    static void GearEffectsInFights()
+    {
+        var none = PieceGame(null, null);
+        var chicken = content.Monster("chicken");
+        var foe = content.Monster("stone_golem");
+        Func<string, Game> with = p => PieceGame(p, null);
+
+        // Harefoot: one second less between monsters, live and in the forecast.
+        var hare = with("harefoot_boots");
+        Check(CombatFormulas.RespawnSeconds(content, none.State) == 2 && CombatFormulas.RespawnSeconds(content, hare.State) == 1, "a second sooner");
+        Check(Math.Abs(CombatFormulas.SecondsPerKill(content, none.State, chicken) - CombatFormulas.SecondsPerKill(content, hare.State, chicken) - 1) < 1e-9, "the forecast knows");
+        foreach (var p in new[] { null, "harefoot_boots" })
+        {
+            var g = PieceGame(p, "chicken");
+            var ca = (CombatAction)g.CurrentAction;
+            while (ca.MonsterAlive) g.Tick(0.05);
+            double t = 0;
+            while (!ca.MonsterAlive) { g.Tick(0.05); t += 0.05; }
+            Check(Math.Abs(t - (p == null ? 2 : 1)) < 0.11, (p ?? "nothing") + ": the next came after " + t + "s");
+            Check(ca.Respawn01 == 1, "alive");
+        }
+        // Put on during the wait, it cuts what is left.
+        var late = PieceGame(null, "chicken");
+        late.State.Bank.Add("harefoot_boots", 1);
+        var la = (CombatAction)late.CurrentAction;
+        while (la.MonsterAlive) late.Tick(0.05);
+        late.Equip("harefoot_boots");
+        late.Tick(1.01);
+        Check(la.MonsterAlive, "no longer than the boots' wait");
+
+        // Capes: more double loot, counted.
+        Check(Math.Abs(CombatFormulas.DoubleLootChance(content, with("foxtail_cape").State, SkillIds.Melee) - 0.03) < 1e-9
+            && Math.Abs(CombatFormulas.DoubleLootChance(content, with("golden_mantle").State, SkillIds.Melee) - 0.08) < 1e-9, "3% and 8% double loot");
+        var loot = PieceGame("golden_mantle", "chicken");
+        loot.Tick(6 * 3600);
+        double kills = loot.State.Stats.Get(Stat.Kills("chicken")), twice = loot.State.Stats.Get(Stat.DoubleLoot);
+        Check(kills > 2000 && Math.Abs(twice / kills - 0.08) < 0.02, "about 8% of kills: " + twice + " of " + kills);
+
+        // Boar-Tusk: only the first hit on each monster, half as much again.
+        var plainHits = new List<int>();
+        var tuskHits = new List<int>();
+        foreach (var p in new[] { null, "boartusk_gloves" })
+        {
+            var g = PieceGame(p, foe.Id, new FixedRng { Value = 0.3 });
+            var into = p == null ? plainHits : tuskHits;
+            g.CombatHit += h => { if (h.ByPlayer && h.Hit && !h.Bleed) into.Add(h.Damage); };
+            for (int i = 0; i < 400 && into.Count < 3; i++) g.Tick(0.1);
+        }
+        Check(plainHits.Count >= 3 && tuskHits.Count >= 3 && tuskHits[0] == (int)Math.Round(plainHits[0] * 1.5) && tuskHits[1] == plainHits[1] && tuskHits[2] == plainHits[2],
+            "the first only: " + string.Join(",", tuskHits.ConvertAll(x => x.ToString()).ToArray()) + " for " + string.Join(",", plainHits.ConvertAll(x => x.ToString()).ToArray()));
+        Check(CombatFormulas.SecondsPerKill(content, with("boartusk_gloves").State, foe) <= CombatFormulas.SecondsPerKill(content, none.State, foe), "the forecast knows");
+
+        // Crocskin: 4% less damage, on top of Hardy's share; Ramhorn: 2% critical chance.
+        Check(Math.Abs(PlayerHealth.DamageTaken(content, with("crocskin_boots").State) - 0.96) < 1e-9 && Math.Abs(PlayerHealth.DamageTakenSteady(content, with("crocskin_boots").State) - 0.96) < 1e-9, "4% less");
+        Check(Math.Abs(CombatFormulas.CritChance(content, with("ramhorn_gloves").State) - CombatFormulas.CritChance(content, none.State) - 0.02) < 1e-9, "2% crits");
+
+        // Frostpaw: slower monsters, but not in Cautious, where you wait for them.
+        var frost = with("frostpaw_boots");
+        Check(Math.Abs(CombatFormulas.MonsterAttackSeconds(content, frost.State, foe) - foe.AttackSeconds * 1.06) < 1e-9, "6% slower");
+        Check(CombatFormulas.DamageTakenPerKill(content, frost.State, foe) < CombatFormulas.DamageTakenPerKill(content, none.State, foe), "so it hurts you less");
+        var wary = PieceGame("frostpaw_boots", null, null, "iron_sword", "cautious");
+        Check(CombatFormulas.MonsterAttackSeconds(content, wary.State, foe) == foe.AttackSeconds && CombatFormulas.AttackSecondsVs(content, wary.State, foe) == foe.AttackSeconds, "Cautious: as ever");
+        var sniper = PieceGame("frostpaw_boots", null, null, "bow_maple", "sniper");
+        Check(Math.Abs(CombatFormulas.MonsterAttackSeconds(content, sniper.State, foe) - foe.AttackSeconds * 1.3 * 1.06) < 1e-9, "with Sniper shot: both");
+        Check(Math.Abs(((CombatAction)PieceGame("frostpaw_boots", foe.Id).CurrentAction).MonsterAttackSeconds - foe.AttackSeconds * 1.06) < 1e-9, "in the fight too");
+
+        // Sabreclaw: 5% more, bled out, with any weapon; it adds to barbed arrows.
+        var claw = PieceGame("sabreclaw_gloves", foe.Id);
+        double hits = 0, bled = 0;
+        claw.CombatHit += h => { if (!h.ByPlayer) return; if (h.Bleed) bled += h.Damage; else hits += h.Damage; };
+        for (int i = 0; i < 6000; i++) { claw.State.PlayerHp = 900; claw.Tick(0.1); }
+        Check(hits > 1000 && bled / hits > 0.03 && bled / hits <= 0.05, "about 5% more: " + bled + " on " + hits);
+        var barbed = PieceGame("sabreclaw_gloves", null, null, "bow_maple");
+        barbed.State.Bank.Add("arrow_barbed_yew", 10);
+        Check(Math.Abs(CombatLoadout.Of(content, barbed.State).Bleed - 0.09) < 1e-9, "4% + 5%");
+
+        // White Stag: 2% of what you hit for comes back.
+        var stag = PieceGame("whitestag_cloak", foe.Id);
+        double dealt = 0;
+        stag.CombatHit += h => { if (h.ByPlayer) dealt += h.Damage; };
+        for (int i = 0; i < 3000; i++) { stag.State.PlayerHp = 500; stag.Tick(0.1); }
+        Check(dealt > 1000 && Math.Abs(stag.State.Stats.Get(Stat.HpLeeched) / dealt - 0.02) < 0.001, "2% back: " + stag.State.Stats.Get(Stat.HpLeeched) + " of " + dealt);
+        // Nothing worn, nothing given.
+        foreach (GearEffect e in Enum.GetValues(typeof(GearEffect))) if (e != GearEffect.None) Check(GearEffects.Of(content, none.State, e) == 0, e + ": none without gear");
+    }
+
+    /// <summary>One long tick does what many small ones do, whatever you wear.</summary>
+    static void GearEffectsAway()
+    {
+        // 607.3s, so no swing lands right on the end; the troll takes several hits, the chicken one. Your swing
+        // and the troll's often land together: you strike first both ways.
+        foreach (var p in HunterPieces)
+            foreach (var foe in new[] { "chicken", "troll" })
+            {
+                Func<bool, string> run = big =>
+                {
+                    var g = PieceGame(p, foe, new SystemRng(11));
+                    g.State.Bank.Add("salmon", 100000);
+                    g.State.FoodItemId = "salmon";
+                    if (big) g.Tick(607.3); else for (int i = 0; i < 6073; i++) g.Tick(0.1);
+                    var st = g.State.Stats;
+                    return st.Get(Stat.Kills(foe)) + " kills, " + st.Get(Stat.DamageDealt) + " dealt, " + st.Get(Stat.DamageTaken) + " taken, " + st.Get(Stat.DoubleLoot) + " doubled, "
+                        + st.Get(Stat.HpLeeched).ToString("0.###") + " healed, " + Items(g) + " items";
+                };
+                string one = run(true), many = run(false);
+                Check(one == many, p + " on a " + foe + ": away " + one + "; watched " + many);
+            }
+    }
+
+    static long Items(Game g) { long n = 0; foreach (var i in g.State.Bank.Items) n += i.Count; return n; }
+
+    static void DailiesSkipBigJobs()
+    {
+        // At every Crafting level, the daily Make goal is never hunting gear, horn weapons or a boat.
+        var big = new HashSet<string>();
+        foreach (var s in content.SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) if (i.Count >= GameRules.DailyMaxInput) big.Add(n.Outputs[0].ItemId);
+        foreach (var p in HunterPieces) Check(big.Contains(p), p + " is a big job");
+        int makes = 0;
+        for (int lvl = 1; lvl <= 99; lvl++)
+        {
+            var g = NewGame();
+            foreach (var id in new[] { "crafting", "fletching" }) g.DevSetLevel(id, lvl);
+            for (int day = 0; day < 4; day++)
+                foreach (var t in Dailies.Generate(g, day))
+                    if (t.Kind == DailyKind.Make) { makes++; Check(!big.Contains(t.TargetId), "level " + lvl + " asks for " + t.Amount + " " + t.TargetId); }
+        }
+        Check(makes > 50, "Make goals are still asked for: " + makes);
+        if (Environment.GetEnvironmentVariable("LEMROV_BIG_JOBS") != null) Console.WriteLine(string.Join(" ", new List<string>(big).ToArray()));
+    }
 }

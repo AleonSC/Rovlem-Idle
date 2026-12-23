@@ -42,7 +42,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 ### Core rules
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Pottery & Glass, Rank Items).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Pottery & Glass, Rank Items).
   Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
@@ -363,6 +363,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     drops are any style. Hovers and the wiki say which style a piece is for.
   - Accuracy and defence scale your hit and evasion ratings: `(level + 8) × (64 + bonus)`. Strength adds to your
     max hit.
+  - **Gear effects** (`Core/Combat/GearEffects.cs`, `EquipStats.Effect` and `EffectValue`): Hunter's capes, boots and gloves have no stats and do one
+    thing each, whatever your style: `Haste` (seconds off the wait for the next monster, `CombatFormulas.RespawnSeconds`), `Loot` (double loot), `Ambush` (your
+    first hit on a monster at full HP), `Shelter` (less damage taken, with Hardy under `MaxDamageCut`), `Crit`, `Chill` (monsters attack slower; nothing in
+    Cautious, where you wait for their swing), `Bleed` (as barbed arrows, added to them) and `Leech` (heals you). `GearEffects.Of` sums what you wear;
+    `CombatLoadout` carries it into the fight. The forecasts (time per kill, damage taken) count all but Leech, as they leave out the lifesteal talent.
   - **Armour soaks damage**: gear defence D cuts a monster's hits by D / (D + 2 × its combat level)
     (`CombatFormulas.DamageReduction`, `GameRules.ArmourSoakPerLevel`), so a set blocks less against stronger monsters.
     A hit rolls from `MonsterMinHit` (a share of the max: `GameRules.MinHitShareLow` 10% at level 1 to
@@ -394,7 +399,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Worn items leave the bank, so they can't be sold. Equip from the bank's item detail. `Game.EquipBest` (no button
     since the Equipment restyle; kept for code and tests) picks the best `Gear.Score` per slot that your levels allow, armour scored for the style of your weapon;
     a worn weapon is only swapped for one of the same style, and empty hands only take a weapon whose arrows or glyphs
-    the bank holds). Click a slot to take the item off.
+    the bank holds; a piece with an effect only makes way for more of the same effect, `Gear.Beats`). Click a slot to take the item off.
     A slot shows a small green ◆ when the bank has something better. Saved as `"equipment"` (additive, no version bump).
   - **Gear sets** (`Combat/GearSets.cs`, `Game.GearSets.cs`): each skill with nodes, and each combat style (Melee,
     Archery, Sorcery: keys are the style skill ids, `GearSets.IsCombat`), keeps its own gear in 3 loadouts. A style's
@@ -773,7 +778,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `Game.CrewSeconds(node)` is the crew's time per catch with your bait counted: use it, not `ActionSeconds`, wherever the player reads a
   time. Bait doesn't change XP per action. Sell all keeps a ticked beast's bait (`IsBaitInUse`). Saved as `"bait"` (`on`, `left`; additive).
   Horn makes bows and staves (`HornWeapons`, worn at 30, 50, 70), fangs barbed arrows, fur cloth (a `NodeDef.Materials` option), and musk stands in
-  for sage, thyme or lavender (`MuskFor`). Rare drops, capes, boots, gloves and the armour sets are designed but not built (`mockups/hunter/README.md`).
+  for sage, thyme or lavender (`MuskFor`). Six beasts have a **rare find** (`NodeDef.RareFind`, the last of their `Outputs`: one about every 3 to 5 hours
+  at base speed; keen gloves help), a gold line on the card (`LootTable`). `HunterGear` makes a catch into nine capes, boots and gloves with an effect each
+  (Gear effects, below). The three armour sets are designed but not built (`mockups/hunter/README.md`).
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
@@ -825,7 +832,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     the Skills tab then just fits; else the wall scrolls. `AchievementBoard.NextUp` lists the closest unfinished ones.
 - **Daily tasks** (`Core/Daily/Dailies.cs`, sidebar → Activity → `DailyPanel`; the entry reads "2 ready" and, in portrait, the More tab carries the count): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
-  lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
+  lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A recipe that takes `GameRules.DailyMaxInput` (40) or more of one material is never a "Make" task. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
   (2× that) for all three; there is no login streak. What is finished but unclaimed at midnight is paid then (`Dailies.PayFinished`, from `Roll`; the coins
   come with `Game.DailyRolled` and `OfflineReport.DailyCoins`). The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.

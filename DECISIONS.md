@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter part 2: rare finds, capes, boots and gloves (mockups/hunter)
+- Decision: "Build Hunter part 2". The six rare drops and the nine pieces, with the design's numbers.
+- Why: not given beyond the go-ahead.
+- Later, on the owner's word: part 3 (the three armour sets), which is what the Crowned Antler, Dire Pelt and Great Claw are for.
+- Details (Claude's choice, not yet approved): Crafting levels 18 to 95, a group of their own called Hunting Gear, a piece sells for 1.2 times its
+  materials. Frostpaw Boots do nothing in the Cautious stance, which waits for the monster's swing (slower monsters would only slow you down).
+  "Better in the bank" only marks a piece that does more of the same thing, never a different effect. Daily tasks skip recipes that take 40 or
+  more of one material.
+
 ## 2026-12-23: Hunter goes in the game, part 1 first (mockups/hunter)
 - Decision: "Build Hunter part 1". The design and the page's look are approved; part 1 is the skill itself: beasts, bait, materials, shop, ranks,
   pet, horn weapons and barbed arrows.

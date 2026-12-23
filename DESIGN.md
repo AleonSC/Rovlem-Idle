@@ -124,7 +124,11 @@ the rest) stay landscape-only.
     Hired trappers don't use it. The scene names the beast you hunt, with its bait as a slot top right: the same switch, with
     how many you hold and a bar of catches left. When you run out, you hunt on at the normal speed. Sell all keeps a ticked beast's bait.
   - **What it makes**: horn → bows and staves worn at 30, 50 and 70 (see Combat); fangs → barbed arrows; fur → cloth (two fur make three, where two cotton make
-    one; picked on Cloth's card); musk does for sage, thyme or lavender in potions and incense, one for one.
+    one; picked on Cloth's card); musk does for sage, thyme or lavender in potions and incense, one for one. Lots of one catch, and
+    on the best a rare find, make nine capes, boots and gloves (see Combat).
+  - **Rare finds**: six beasts can give one, a gold line on the card. At base speed about one every 3 hours: Crowned Antler (Musk Deer, 1 in 540 catches),
+    Dire Pelt (Dire Wolf, 450), Great Claw (Great Bear, 432), Ghost Pelt (Snow Leopard, 348); every 4 hours Sabre Tooth (Sabrecat, 554); every 5 hours
+    Moonlit Antler (White Stag, 643). The first three have no use yet: they are for three armour sets still to come.
   - Ranks: Trapper, Tracker (40 + a Hunting Blind, Crafting 17), Huntmaster (60 + the fee: hired trappers and a foreman). Pet: Tuft the Lynx.
     Gloves: Trapper's Gloves (what a beast only sometimes gives comes 25% more often). Solenne's blessing (more items) covers Hunter.
   - The scene, close up like the others: you kneel behind a bush with the trap's rope while the beast creeps up to the bait; the jaws snap, it's gone in
@@ -393,6 +397,20 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   other weapons of their level; 10%, 15% or 20% of their attacks use no arrow or glyphs.
 - **Barbed arrows** (Hunter's fangs, 60, 75 and 90): hit softer than the metal arrow of their level, but each hit bleeds for 4% of its damage more over
   3s. A bow fires the best arrow you hold; click one in the Gear popup to fire that one while it lasts, and again to go back.
+- **Capes, boots and gloves** (Crafting's Hunting Gear, from a Hunter's catch): no stats, one effect each, for any style. Half an hour to 2.5 hours of
+  hunting a piece.
+
+  | Wear | Piece | Crafting | Made from | Effect |
+  |---:|---|---:|---|---|
+  | 10 | Harefoot Boots | 18 | 120 Leather Hide | the next monster comes 1s sooner |
+  | 20 | Foxtail Cape | 28 | 150 Tanned Hide, 60 Leather Hide | 3% double loot |
+  | 20 | Boar-Tusk Gloves | 29 | 200 Thick Hide, 50 Tanned Hide | your first hit on each monster does +50% |
+  | 40 | Crocskin Boots | 48 | 200 Bog Hide, 15 Fang | 4% less damage taken |
+  | 40 | Ramhorn Gloves | 49 | 250 Horn, 100 Thick Hide, 10 Titanium Bars | +2% critical chance |
+  | 60 | Golden Fleece Mantle | 68 | 1,000 Fur, 1 Golden Fleece | 8% double loot |
+  | 70 | Frostpaw Boots | 78 | 200 Frost Pelt, 300 Fur, 10 Starforged Bars, 1 Ghost Pelt | monsters attack 6% slower (not in Cautious) |
+  | 80 | Sabreclaw Gloves | 88 | 800 Fang, 300 Fur, 10 Starforged Bars, 1 Sabre Tooth | hits bleed for 5% more |
+  | 90 | White Stag Cloak | 95 | 1,500 Horn, 400 Fur, 250 Musk, 1 Moonlit Antler | heals 2% of the damage you deal |
 - **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs, on a slightly
   see-through card. The Abilities tab fits one screen: the rotation strip, then the **ability chain**, one sideways row
   (‹ › to slide it) of every unlock in proficiency order, the style's abilities and the rotation slots that open at 20,
