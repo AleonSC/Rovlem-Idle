@@ -22,6 +22,15 @@ Entry format:
   (a log pile, a bow's drawing, a hank of strings, a shelf under the bench, green lower panels, an archery range and a robin
   outside). The still workshop (setting off) is unchanged.
 
+## 2026-12-22: Herblore's living light cellar redrawn, at 45% (mockups/herblore-fancy)
+- Decision: build the redrawn cellar into the living light setting, idle and brewing, wide and upright, at 45% strength
+  (option B: the cards' own frosted glass stays at 20%).
+- Why: the owner asked to "make it as detailed as sailing and woodcutting", then picked the brightness ("Build it at 45%").
+  Claude had recommended 45%, as most of the new detail is lost at 20%.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the still room (setting off) is unchanged. On a PC the cards still cover most of the cauldron,
+  as before, which the mockup pointed out.
+
 ## 2026-12-22: Foraging's living light tent redrawn at Arcana's level of detail, at 45% (mockups/forage-tent-fancy)
 - Decision: build a redrawn forager's tent into the living light setting, wide and upright, at 45% strength (option B: the
   cards' own frosted glass stays at 20%), with the detail lowered from the approved mockup to "something like arcana".
