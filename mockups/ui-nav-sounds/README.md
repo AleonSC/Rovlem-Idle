@@ -1,6 +1,6 @@
 # Menu sounds (mockup)
 
-Three sets of ten navigation sounds. Open `index.html`: pick a set, click round a small copy of the menus, or play every
+Three sets of eleven navigation sounds. Open `index.html`: pick a set, click round a small copy of the menus, or play every
 sound side by side. "Today" is what plays now, for comparison.
 
 - **A Timber**: wooden knocks and small iron latches (the planks, the keep doors).
@@ -12,7 +12,8 @@ elements, and `UiRoot` only clicks for Buttons, chips, switches and settings row
 
 How it would play in the game:
 - One sound per press: a navigation sound replaces the click, it never adds to it.
-- Ordinary buttons keep the click, and the hover tick stays.
+- Ordinary buttons keep the click. The hover tick changes with the set (the owner said it can), about 8 dB under the
+  click like today's, and very short: it plays on every row the mouse crosses.
 - A locked skill gets its own dull sound instead of the page sound.
 - A and B get a touch of random pitch, as the click has; C gets none, or it would go out of tune.
 

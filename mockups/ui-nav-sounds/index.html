@@ -128,7 +128,7 @@ section h2.t{font-size:24px;line-height:1.1;font-weight:800;color:var(--gb)}
 <body>
 <header class="wrap">
 <h1>Menu sounds</h1>
-<p>Pick a set, then click round the small Lemrov below. Buttons that aren't navigation, and the hover tick, keep today's sound in every set.</p>
+<p>Pick a set, then click round the small Lemrov below. Ordinary buttons, like Buy, keep today's click in every set.</p>
 </header>
 <div class="pick"><div class="wrap">
 <div class="sets" id="sets" role="group" aria-label="Sound set"></div>
@@ -171,7 +171,8 @@ const ROLES=[
  ['page','Turn a page','wiki, statistics, completion log',[]],
  ['on','Switch on','settings',['click']],
  ['off','Switch off','settings',['click']],
- ['locked','Not open yet','a skill still locked',[]]];
+ ['locked','Not open yet','a skill still locked',[]],
+ ['hover','Mouse over','anything you can click; no mouse, no sound',['hover']]];
 const ROLE=Object.fromEntries(ROLES.map(r=>[r[0],r]));
 let set='a', page='woodcutting', turn=0, tab={}, folded={}, on={'Level-ups':1,'Daily tasks':1,'Tips':1}, cur=0;
 try{const s=localStorage.getItem('uisnd');if(SETS.some(x=>x.k===s))set=s}catch(e){}
@@ -194,7 +195,7 @@ async function clip(k,jit,pitch=1){
 const has=(s,r)=>s!=='t'||ROLE[r][3].length;
 const SCALE=[1,4/3,3/2,16/9,2,8/3]; // C: D G A C D G, so tabs climb left to right
 function sound(s,r,step=0){
- if(s==='t'){ROLE[r][3].forEach(k=>clip('t_'+k,k==='click'?.05:.03));return}
+ if(s==='t'){ROLE[r][3].forEach(k=>clip('t_'+k,{click:.05,hover:.04}[k]||.03));return}
  clip(s+'_'+r,s==='c'?0:.03,r==='tab'?(s==='c'?SCALE[step%6]*.6674:1+step*.03):1);
 }
 function play(r,step){
@@ -205,7 +206,7 @@ function play(r,step){
 }
 function plain(){clip('t_click',.05);$('said').className='said';$('said').innerHTML='<span><b>Ordinary button</b> · today\'s click, kept in every set</span>'}
 addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
-let over;$('game').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button');if(b===over)return;over=b;if(b)clip('t_hover',.04)});
+let over;$('game').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button');if(b===over)return;over=b;if(b)sound(set,'hover')});
 
 // ---- the little game ----
 document.documentElement.style.setProperty('--plank',`url(${art('plank_wood')})`);

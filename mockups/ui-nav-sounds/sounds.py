@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""UI navigation sounds mockup: three sets of ten sounds, built with the game's own synth (Tools/SoundGen/soundgen.py).
+"""UI navigation sounds mockup: three sets of eleven sounds, built with the game's own synth (Tools/SoundGen/soundgen.py).
 
     python3 sounds.py          # writes wav/<set>_<sound>.wav and assets.js (what index.html loads)
 
@@ -84,6 +84,8 @@ def a_on(r):     return seq(0.16, (0, 0.35, iron(r, 1500)), (0.036, 1, knock(r, 
 def a_off(r):    return seq(0.17, (0, 0.35, iron(r, 1250)), (0.036, 1, knock(r, 330, 0.8, 0.12, 1500)))
 def a_locked(r): return seq(0.30, *[(s, g, knock(r, 233, 0.6, 0.12, 900) + iron(r, 760, 0.12, 0.012) * 0.45) for s, g in ((0, 1), (0.075, 0.8), (0.135, 0.5))])
 
+def a_hover(r):  return seq(0.07, (0, 1, knock(r, 311, 0.38, 0.07, 700)))
+
 
 # ---- B Parchment: the ledger, the pinned notices, the books ----
 def b_nav(r):    return seq(0.26, (0, 1.7, paper(r, 0.12, 1000, 3000, 0.65)), (0.095, 0.55, pat(r, 170)))
@@ -101,6 +103,8 @@ def b_on(r):     return seq(0.14, (0, 0.9, paper(r, 0.035, 2400, 3600, 0.5, 0.3)
 def b_off(r):    return seq(0.14, (0, 0.7, paper(r, 0.035, 2600, 1500, 0.4, 0.3)), (0.04, 0.8, pat(r, 205, 0.09, 0.018)))
 def b_locked(r): return seq(0.26, (0, 1, pat(r, 235, 0.12, 0.02)), (0.105, 0.75, pat(r, 205, 0.12, 0.02)))
 
+def b_hover(r):  return seq(0.07, (0, 1, paper(r, 0.04, 1300, 2100, 0.45, 0.4)))
+
 
 # ---- C Chime: gold and glass. Only D, G, A and C: they sit in all three music tracks (gameplay G, menu C, combat D) ----
 def c_nav(r):    return seq(0.42, (0, 1, chime(r, G5)), (0.045, 0.45, chime(r, D6, 0.36, 0.09)))
@@ -114,9 +118,12 @@ def c_on(r):     return seq(0.30, (0, 0.6, chime(r, A5, 0.28, 0.03)), (0.05, 1, 
 def c_off(r):    return seq(0.30, (0, 0.6, chime(r, D6, 0.28, 0.03)), (0.05, 1, chime(r, A5, 0.24, 0.05)))
 def c_locked(r): return seq(0.30, (0, 1, chime(r, G4, 0.2, 0.024)), (0.095, 0.8, chime(r, G4, 0.2, 0.024)))
 
+def c_hover(r):  return seq(0.10, (0, 1, chime(r, G5, 0.1, 0.016)))
+
 
 # Sound -> how loud it should seem next to a button click (dB). Closing, folding and off sit under their opposites.
-ROLES = [("nav", 1), ("tab", 0), ("unfold", 0), ("fold", -1), ("open", 2), ("close", 0), ("page", 1), ("on", 0), ("off", -1), ("locked", 0)]
+ROLES = [("nav", 1), ("tab", 0), ("unfold", 0), ("fold", -1), ("open", 2), ("close", 0), ("page", 1), ("on", 0), ("off", -1), ("locked", 0),
+         ("hover", -8)]  # as far under the click as today's hover tick
 SETS = "abc"
 TODAY = [("click", 0.5), ("hover", 0.35), ("open", 0.5), ("close", 0.4)]  # the volumes UiRoot and Popup play them at
 
