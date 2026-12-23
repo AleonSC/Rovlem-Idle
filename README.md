@@ -1207,6 +1207,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `_shake<cuts>`, every 5th log `_fell`, `_stump`, `_grow`; `_burst` is the chips and leaves. The title screen shows all of it large (`MenuScene`).
     Mining: pickaxe in a lantern-lit tunnel;
     every 5th ore the rock crumbles and reforms.
+    Quest steps: one with a place behind the node list has it over the list too, in its skill's own clips and only while you work it (`WorkScene`'s `usual` node comes back after).
+    `art/quest_strip.py` draws the places ("farmstrip_<step>", or for Mining `MineStrip/<step>` and "minestrip_<step>", under the open sky: `MineStrip.Open`), `art/quest_work.py` what's
+    worked: plants to pick (the reeds, where you wade: `<who>_quest_wade_reeds_strip`; the burrow), marks to rob (a Lightkeeper in a 96px frame, so its light reaches you: `WorkScene.TheftAt`;
+    Grubb) and a starstone as big as a tree. All but the feather trail are always at night (`FarmStripSky.Nights`, `WorkScene.Nights`). A step without a row in both shows the skill's last node.
     Fishing: strip mode too, as close up, each spot its own water (`art/fish_strip.py`, "farmstrip_<spot>"; it mirrors its shore and sky). The angler
     (`art/fish_poses.py`: verb `fish_strip`, or the spot's own `<spot>_strip`: the shrimp spot's pot) and the line and float (`<spot>_work`) share
     their frames: the wait and the bite over the progress, impact, recovery, then the cast by the clock (`WorkScene.Pose`). `<spot>_find` is the
@@ -1224,7 +1228,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `wheel_strip`; `WorkScene.TheftVerb`), and per job `<job>_work` (the mark, chest or front, frame for frame with the thief), `_rest`,
     `_caught` ("!", while the thief is stunned), `_find` (the loot flying to the sack) and `_creel` (the cover and the sack, 0-5 hauls), all bigger than 48 px (of yours only the lowest 42 show).
     A pocket's wind-up follows the progress; the other kinds take up to a minute, so theirs loops by the clock (`WorkScene.RoundPose`).
-    The title screen shows the same clips (`MenuScene`); `_idle`, `_hit`, `_alert` and `player_steal` are the fallback (a quest's job has no place).
+    The title screen shows the same clips (`MenuScene`); `_idle`, `_hit`, `_alert` and `player_steal` are the fallback.
     Hunter: strip mode too, as close up, a place per land (`art/hunt_strip.py` `PLACES`, "farmstrip_hunt_<land>", on Woodcutting's strip kit). `art/hunt_poses.py`: you
     behind a bush with the trap's rope (`player_hunt_strip`), and `<beast>_job` as the barn chores' (rope, trap, beast and the pack, five catches to a job); the beasts
     themselves in `art/wild_beasts.py`, drawn big and used for their cards too. A lane is 134 units wide, so a phone shows only you (`WorkScene.PlaceHunt`)

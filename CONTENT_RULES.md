@@ -461,6 +461,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A node step that happens somewhere of its own (not at your bench): a place in `SCENES` (`Tools/ArtGen/art/living_quests.py`),
       shown behind the node list while you work it (`QuestBackdrops/<id>`, its loop and blurs; a core test checks). Without one
       the skill's own scene stays.
+- [ ] ...and that place over the list as well: a row in `STEPS` (`Tools/ArtGen/art/quest_strip.py`) and what you work there in `NODES` and `MAKE`
+      (`quest_work.py`), in its skill's clips. If it's always night there: `FarmStripSky.Nights` (Mining: `MineStrip.Open`), `WorkScene.Nights` and
+      `MenuScene.Bare`. The core test's `QuestStrip` checks the clips.
 - [ ] Boss steps use `c.AddQuestBoss(monster, areaId)`: sprite `Monsters/<id>` plus its `Anim` clips. Not in `MonsterList`.
 - [ ] A node gated by `RequiresQuest` must be that quest's `Reward.NodeId`.
 - [ ] Every step has an objective and journal text; choices have ids, labels and a reward. Each quest gets a

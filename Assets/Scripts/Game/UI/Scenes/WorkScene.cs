@@ -76,8 +76,11 @@ namespace Lemrov.Unity.UI
     /// And Hunter (mockups/hunter, art/hunt_strip.py, hunt_poses.py, wild_beasts.py), a place per land: you kneel behind a bush with the
     /// trap's rope, the beast creeps up to the bait as the action winds up, and a job of five catches fills the pack.
     ///
+    /// A quest step at a place of its own (mockups/quest-strip, art/quest_strip.py, quest_work.py) has that place and its own thing to work, in its skill's
+    /// clips, while you work it; then the skill's last ordinary node is back (<see cref="usual"/>).
+    ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
-    /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
+    /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever (but the fallen starstone's: as big as a tree, with splinters of its own).
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -152,7 +155,7 @@ namespace Lemrov.Unity.UI
             /// <summary>Mining: the seconds left on the plate, and the tenths it shows (-1 none yet).</summary>
             public Label BarTime;
             public int BarTenths = -1;
-            /// <summary>Strip mode: where the pointer finds the target (its frame can be far bigger than what's drawn in it).</summary>
+            /// <summary>Strip mode and Mining: where the pointer finds the target (its frame can be far bigger than what's drawn in it).</summary>
             public VisualElement Hover;
             public int BarShown = -1;
             /// <summary>A Skipper voyage: their skiff, behind them (null elsewhere); and how far down the swell has them, px.</summary>
@@ -179,7 +182,10 @@ namespace Lemrov.Unity.UI
         internal const int TallTrunk = 32, TrunkAt = 43;
         /// <summary>A theft (Thieving's strip): its clips' frames are bigger than 48 px and start here in the worker's, in units
         /// (thief_poses.py WORK, SACK, BURST).</summary>
-        internal const int TheftWorkAt = 18, TheftSackAt = -20, TheftBurstAt = -22;
+        internal const int TheftSackAt = -20, TheftBurstAt = -22;
+        const int TheftWorkAt = 18, TheftWorkPx = 56;
+        /// <summary>...and where its mark's does: one that throws light over you has a frame as wide as the loot's flight, from the same place.</summary>
+        internal static int TheftAt(Clip work) { return work.Size > TheftWorkPx ? TheftBurstAt : TheftWorkAt; }
         /// <summary>Workers this close together (px) go without cover and sack; the pet stands clear of yours given this much room.</summary>
         const float TheftCrowded = 150f, TheftPetRoom = 94f, TheftSackRoom = 38f;
         bool Theft { get { return strip != null && workClip != null && node != null && node.Theft != null; } }
@@ -265,8 +271,14 @@ namespace Lemrov.Unity.UI
         internal const int TossAt = -24, TossPx = 96, PlantRight = 74;
         /// <summary>Plants, and molten glass, that give their own light: the hour's tint only half reaches them (forage_plants.py GLOW).</summary>
         static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade", "build_window_pane" };
+        /// <summary>Quest steps where it's always night: what's worked is drawn in that light already (quest_work.py).</summary>
+        static readonly HashSet<string> Nights = new HashSet<string> { "quest_wade_reeds", "quest_slip_past", "quest_stake_out", "quest_mine_starstone" };
         /// <summary>The hour's tint on what's worked (a spell's gives its own light too).</summary>
-        internal static Color TargetTint(NodeDef n, Color hour) { return Glowing.Contains(n.Id) || n.SkillId == Wells.SkillId ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
+        internal static Color TargetTint(NodeDef n, Color hour) { return Nights.Contains(n.Id) ? Color.white : Glowing.Contains(n.Id) || n.SkillId == Wells.SkillId ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
+        /// <summary>The shown node is the fallen starstone: rock as tall as a tree, whose own clips throw the splinters.</summary>
+        bool Starstone { get { return mine != null && tallClip != null; } }
+        /// <summary>The side of the target's frame, in units.</summary>
+        int TargetPx { get { return tallClip != null ? tallClip.Size : Theft ? workClip.Size : 48; } }
         /// <summary>The shown node is a plant to pick: as tall as a tree's, with a basket to toss it into.</summary>
         bool Plant { get { return tallClip != null && creelClip != null; } }
         // A worker's plate width and its middle in the lane (units).
@@ -283,7 +295,9 @@ namespace Lemrov.Unity.UI
         const float PetOverhang = 30f;
 
         NodeDef node;
+        NodeDef usual; // the last ordinary node shown: a quest step's place goes with the work
         string material = "?", laneVerb;
+        int laneTarget; // the target's frame the lanes were last laid out for
         // Sailing's own boats (Boat.cs): what the shown node is sailed in (null: nothing of yours), and your ship.
         Boat.Kind boatKind;
         Boat ship;
@@ -521,7 +535,9 @@ namespace Lemrov.Unity.UI
             lanesMaterial = mat;
             string v = SceneVerb();
             bool sails = boatKind != null;
-            if (lanes.Count == b.Crew && mat == material && v == laneVerb && !sails && !sailed) return;
+            int target = TargetPx; // the same motion can work something bigger: a Lightkeeper, the fallen starstone
+            if (lanes.Count == b.Crew && mat == material && v == laneVerb && target == laneTarget && !sails && !sailed) return;
+            laneTarget = target;
             sailed = sails;
             material = mat;
             laneVerb = v;
@@ -550,8 +566,8 @@ namespace Lemrov.Unity.UI
                 // Mining, woodcutting and smithing land the tool on the front of the target, so the worker is drawn over it (target first,
                 // then the worker pulled back over it); other verbs keep the target in front.
                 // A tall tree's frame is bigger, its trunk standing where the axe lands.
-                int at = (tallClip != null ? TrunkAt - TallTrunk : Theft ? TheftWorkAt : jobClip != null ? JobAt(node) : l.TargetAt) * l.Scale;
-                int treePx = (tallClip != null ? tallClip.Size : Theft ? workClip.Size : 48) * l.Scale;
+                int at = (tallClip != null ? TrunkAt - TallTrunk : Theft ? TheftAt(workClip) : jobClip != null ? JobAt(node) : l.TargetAt) * l.Scale;
+                int treePx = target * l.Scale;
                 int treeWide = jobClip != null ? JobWide(node) * l.Scale : treePx;
                 l.Tree.style.width = treeWide;
                 l.Tree.style.height = treePx;
@@ -939,7 +955,7 @@ namespace Lemrov.Unity.UI
             l.Tree = new AnimSprite(frame, "scene-tree");
             // Hovering a target (tree, rock, spot, anvil, fire, NPC) shows the node's card.
             var hover = l.Tree as VisualElement;
-            if (strip != null)
+            if (Plates)
             {
                 l.Hover = hover = Ui.Div("chore-target");
                 hover.style.left = (48 - 26) * scale;
@@ -1167,7 +1183,7 @@ namespace Lemrov.Unity.UI
             if (PopLane(lane) == lane) // not over a worker who wasn't
                 lane.Pops.Text("Caught!" + (damage > 0 ? "  −" + damage + " Stature" : ""), "scene-popup-text", "scene-popup-danger", null,
                     lane.TargetAt * lane.Scale, 1.2f);
-            if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
+            if (Clip.Load(node.Id + (Theft ? "_caught" : "_alert")) != null) SetTree(lane, TreeState.Alert);
         }
 
         void Land(Lane lane, ActionCompletedInfo info)
@@ -1185,20 +1201,22 @@ namespace Lemrov.Unity.UI
             else if (laneVerb == "smith") { hitX = 13; hitY = 27; }
             else if (laneVerb == "smelt") { hitX = 8; hitY = 38; } // the metal splashing into the mould (art/forge.py MOULD)
             bool junk = node.Forage != null && info.Gained.Count > 0 && info.Gained[0].ItemId == node.Forage.JunkItemId;
-            if (info.Gained.Count > 0 && !junk && !info.Burnt) lane.Kept++;
-            if (strip == null) particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
+            // A quest step's coins aren't what its basket is for: they fly in, and it's no fuller.
+            bool coins = info.Gained.Count > 0 && node.Outputs.Count > 0 && info.Gained[0].ItemId != node.Outputs[0].ItemId && Clip.Load(node.Id + "_coins") != null;
+            if (info.Gained.Count > 0 && !junk && !coins && !info.Burnt) lane.Kept++;
+            if (strip == null) { if (!Starstone) particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale); }
             else if (Skiff) lane.Boat.Land(info.Gained.Count > 0);
             else if (Ship) ship.Land(info.Gained.Count > 0);
             else if (Brew || Fletch) Shelve(lane);
-            else if (jobClip == null) BurstOff(lane, info.Burnt ? "_burnt" : junk ? "_weed" : info.Gained.Count > 0 ? "_find" : "_burst"); // (a job's own frames show the go landing)
+            else if (jobClip == null) BurstOff(lane, info.Burnt ? "_burnt" : junk ? "_weed" : coins ? "_coins" : info.Gained.Count > 0 ? "_find" : "_burst"); // (a job's own frames show the go landing)
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
                 if (!node.SiftsSeeds && Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), PopLane(lane).Popups);
             if (boatKind != null || workClip != null || jobClip != null || lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
-            bool deplete = lane.Logs % FellEvery == 0 && (Plant || Clip.Load(node.Id + "_deplete") != null);
+            bool deplete = lane.Logs % FellEvery == 0 && (Plant || Starstone || Clip.Load(node.Id + "_deplete") != null);
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
-            if (deplete && !Plant)
+            if (deplete && !Plant && !Starstone)
             {
                 // Dust rolls out as it comes down (the deplete clip lands about half a second in; a tall tree takes longer
                 // and lies further out).
@@ -1209,7 +1227,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode: what flies off as the action lands ("_find" when a sift turned up a seed, a fish bit or a
-        /// pick came off, "_weed" for a weed; "_burst" when nothing did, or there's no such clip; "_burnt": any burnt dish's smoke).</summary>
+        /// pick came off, "_weed" for a weed, "_coins" for a quest step's coins; "_burst" when nothing did, or there's no such clip; "_burnt": any burnt dish's smoke).</summary>
         void BurstOff(Lane l, string what)
         {
             var clip = Clip.Load(what == "_burnt" ? "cook_burnt" : node.Id + what) ?? Clip.Load(node.Id + "_burst");
@@ -1411,7 +1429,7 @@ namespace Lemrov.Unity.UI
                 case TreeState.Idle:
                     if (Craft || Fletch) l.Tree.Show(Clip.Load(node.Id + "_rest") ?? workClip, 0); // the raw piece, waiting on the bench or stove (a cold bar on the anvil)
                     else if (jobClip != null) l.Tree.Show(jobClip, JobFrame(node, l.Logs, 99f, 0));
-                    else if (Plant) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
+                    else if (Plant || Starstone) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
                     else if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);
                     else if (creelClip != null && !Theft && !Brew) l.Tree.Drop(); // nobody fishing: the line is reeled in
                     else l.Tree.Play(IdleClip(), Theft ? TheftIdleFps : TargetIdleFps, true);
@@ -1453,7 +1471,8 @@ namespace Lemrov.Unity.UI
             SetForemanMode(fm);
 
             // Show the active tree (or the foreman's), else keep the last one (or the first tree with art).
-            var want = active != null && HasArt(active) ? active : fm ? fnode : (node ?? FirstNodeWithArt());
+            var want = active != null && HasArt(active) ? active : fm ? fnode : (usual ?? FirstNodeWithArt());
+            if (want != null && want.QuestId == null) usual = want;
             if (want != node)
             {
                 node = want;
@@ -1461,7 +1480,7 @@ namespace Lemrov.Unity.UI
                 if (nodeBg != null) SetBackground(nodeBg, node.Id); else SetBackground(skillBg, skill.Id); // not ??: Unity's null check
                 SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
                 hits = sessionLogs = 0;
-                if (mine != null && node != null) mine.Show(node.Id);
+                if (mine != null && node != null) { mine.Show(node.Id); tallClip = Clip.Load(node.Id + "_tall"); }
                 if (strip != null && node != null)
                 {
                     boatKind = Boat.Of(node);
@@ -1554,7 +1573,7 @@ namespace Lemrov.Unity.UI
             if (mine != null)
             {
                 mine.Tick(dt);
-                TintSprites(MineStrip.Tint);
+                TintSprites(mine.Tint);
                 return;
             }
             var dn = DayNightFor();
@@ -1608,7 +1627,7 @@ namespace Lemrov.Unity.UI
             {
                 l.Worker.style.unityBackgroundImageTintColor = tint;
                 if (l.Boat != null) l.Boat.Tint(tint);
-                l.Tree.style.unityBackgroundImageTintColor = Scribe ? Color.white : strip != null && node != null ? TargetTint(node, tint) : tint;
+                l.Tree.style.unityBackgroundImageTintColor = Scribe ? Color.white : Plates && node != null ? TargetTint(node, tint) : tint;
                 var own = Brew ? Color.white : tint; // potions keep their colour at night
                 if (l.Burst != null) l.Burst.style.unityBackgroundImageTintColor = Scribe ? Color.white : own;
                 if (l.Creel != null) l.Creel.style.unityBackgroundImageTintColor = own;
