@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_quest_follow_feathers_living_night.
+scene 960 72
+loop farmstrip_quest_follow_feathers_night 0 0 6 1 1
+loop farmstrip_quest_follow_feathers_night_0 0 1 6 24 2

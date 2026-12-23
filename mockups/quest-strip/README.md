@@ -17,4 +17,4 @@ Same look as the skills' strips: you at 3x, hired workers at 2x with a plate, th
 goes by the time of day; the other four are always at night, as on their pages. The +1s are stand-ins for the step's real finds.
 
 `places.py` draws the places, `work.py` you and what you work, `make.py` lays them out with the game's numbers (not a game capture).
-Run: `python3 mockups/quest-strip/make.py` (a few seconds).
+Run: `python3 mockups/quest-strip/make.py` (a few seconds). Built since: `built.py <folder>` draws the same from the game's art.

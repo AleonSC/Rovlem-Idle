@@ -30,7 +30,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A living place: the rows shown, and how far up them the adventurer stands; upright, the tall ones.</summary>
         const int Rows = 108, TallRows = 116, Feet = 15, TallFeet = 17, GrassRows = 22, ShadowH = 5; // menu_scene.py GRASS_H
         /// <summary>Lands with bare stone, planks, sand or water in front, where no grass would grow ("farmstrip_" and this).</summary>
-        static readonly string[] Bare = { "breakin_", "chest_", "npc_", "heist_", "dock_", "crew_", "sail_", "cast_kindle_forge", "cast_scrying", "shrine_aurel", "shrine_varkhul", "spot_moonray", "yard" };
+        static readonly string[] Bare = { "breakin_", "chest_", "npc_", "heist_", "dock_", "crew_", "sail_", "cast_kindle_forge", "cast_scrying", "shrine_aurel", "shrine_varkhul", "spot_moonray", "yard", "quest_wade_reeds", "quest_slip_past", "quest_stake_out" };
 
         /// <summary>A backdrop: a still picture, a strip's living place or the keep's hall (each made the first time one shows).</summary>
         sealed class Layer
@@ -42,7 +42,7 @@ namespace Lemrov.Unity.UI
             /// <summary>Which of the three shows (none: the still picture).</summary>
             public bool Living, Mining, Resting;
 
-            public Color Tint { get { return Living ? Strip.Tint : Mining ? MineStrip.Tint : Color.white; } }
+            public Color Tint { get { return Living ? Strip.Tint : Mining ? Mine.Tint : Color.white; } }
             /// <summary>px to a scene px in a living place or the hall, as last drawn.</summary>
             public float Scale { get { return Living ? Strip.Scale : Mining ? Mine.Scale : Resting ? Hall.Scale : 0f; } }
 
@@ -179,7 +179,7 @@ namespace Lemrov.Unity.UI
             {
                 var l = layers[front];
                 if (l.Resting) return l.Hall.Moonlit ? "moondust" : "specks";
-                if (l.Mining || landId == FarmStripSky.Forge || landId == FarmStripSky.Kitchen || landId == FarmStripSky.Workshop || landId == FarmStripSky.Fletchery) return "sparks";
+                if (l.Mining && !l.Mine.Outdoors || landId == FarmStripSky.Forge || landId == FarmStripSky.Kitchen || landId == FarmStripSky.Workshop || landId == FarmStripSky.Fletchery) return "sparks";
                 return l.Living && landId != FarmStripSky.Library && (l.Strip.Dark || l.Strip.Roofed) ? "flies" : "specks";
             }
         }
@@ -260,9 +260,9 @@ namespace Lemrov.Unity.UI
                 nodeIdle = Clip.Load(node.Id + "_idle");
                 nodeHit = Clip.Load(node.Id + "_hit") ?? nodeIdle;
                 nodeWork = Clip.Load(node.Id + "_work"); // what's worked moves with the hands (a chore, a fishing line)
+                if (strip || mine) tall = Clip.Load(node.Id + "_tall"); // (of the rocks, only the fallen starstone is that big)
                 if (strip)
                 {
-                    tall = Clip.Load(node.Id + "_tall");
                     creelClip = Clip.Load(node.Id + "_creel");
                     glowClip = Clip.Load(node.Id + "_glow");
                     simmerClip = Clip.Load(node.Id + "_simmer");
@@ -499,6 +499,7 @@ namespace Lemrov.Unity.UI
             else if (beast != null) target.Show(beast, 0);
             else if (job != null) target.Show(job, WorkScene.JobFrame(shown, landed, 99f, 0));
             else if (Plant) target.Play(Clip.Load(nodeId + "_sway" + landed % WorkScene.FellEvery) ?? tall, WorkScene.TargetIdleFps, true);
+            else if (tall != null && layers[front].Mining) target.Play(Clip.Load(nodeId + "_sway" + landed % WorkScene.FellEvery) ?? tall, WorkScene.TargetIdleFps, true);
             else if (tall != null) target.Show(tall, landed % WorkScene.FellEvery);
             else if (strip && nodeWork != null) target.Show(nodeWork, 0);
             else target.Play(nodeIdle, WorkScene.TargetIdleFps, true);
@@ -517,7 +518,7 @@ namespace Lemrov.Unity.UI
             foreach (var e in crew) e.style.unityBackgroundImageTintColor = c;
             boat.Tint(c);
             if (Brew) foreach (var e in new[] { glow, simmer, creel, burst }) e.style.unityBackgroundImageTintColor = Color.white;
-            if (strip) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(shown, c);
+            if (Living) target.style.unityBackgroundImageTintColor = WorkScene.TargetTint(shown, c);
             if (spellClip != null) foreach (var e in new[] { target, glow, burst }) e.style.unityBackgroundImageTintColor = Color.white;
         }
 
@@ -534,7 +535,7 @@ namespace Lemrov.Unity.UI
             StandOn(stage, onGrid ? (upright ? TallFeet : Feet) * grid : Resting ? layers[front].Hall.HeroUp : 0f);
             if (Resting) return; // no figure: the standing sprite
             int at = theft ? SackRoom : job != null ? Math.Max(0, -WorkScene.JobAt(shown)) : 0; // where the worker stands in the figure
-            int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftWorkAt + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : fletch ? WorkScene.FletchRoom : Math.Max(units, targetAt + Frame);
+            int wide = boatKind != null ? boatKind.W : craft && creelClip != null ? WorkScene.CraftCrateAt + creelClip.Size : theft ? at + WorkScene.TheftAt(nodeWork) + nodeWork.Size : job != null ? at + WorkScene.JobAt(shown) + WorkScene.JobWide(shown) : Brew ? WorkScene.RackRoom : fletch ? WorkScene.FletchRoom : Math.Max(units, targetAt + Frame);
             int high = boatKind != null ? boatKind.H : job != null || Brew || craft || fletch ? Frame : units; // a stablehand's, brewer's, smith's or fletcher's frame is only bigger for room to swing
             float s = onGrid ? Math.Min(grid, r.width / wide) : Math.Max(1, Math.Min((int)(r.height / high), (int)(r.width / wide)));
             if (s == scale) return;
@@ -584,7 +585,7 @@ namespace Lemrov.Unity.UI
             }
             if (theft)
             {
-                Put(target, nodeWork.Size, at + WorkScene.TheftWorkAt);
+                Put(target, nodeWork.Size, at + WorkScene.TheftAt(nodeWork));
                 Put(creel, creelClip != null ? creelClip.Size : Frame, at + WorkScene.TheftSackAt);
                 Put(burst, burstClip != null ? burstClip.Size : Frame, at + WorkScene.TheftBurstAt);
                 return;

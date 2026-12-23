@@ -1,0 +1,4 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/minestrip_quest_mine_starstone.
+scene 960 72
+loop minestrip_quest_mine_starstone_0 0 0 6 24 2
+roof top_quest_mine_starstone 280 -48 1 1 1
