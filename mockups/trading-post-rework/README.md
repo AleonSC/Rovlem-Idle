@@ -12,10 +12,17 @@ which pushes the Sell list far below the fold.
   every row. One click per trade, one amount for the whole page, less market feel. Long lists turn pages.
 - Phones (`4-phone.png`): today, A, B. A keeps both lists and the deal on one screen; B shows one page at a time.
 
+The owner wasn't sure (2026-12-23): the blurry boxes "are starting to not fit the ui design well in many areas", though the skill pages'
+node cards need them. The game has them in three places: the skill pages, the Reaper's Hall and the Trading Post. In A only the deal card was
+one; B has none. So A again with a solid deal card:
+
+- **A on wood** (`5`): a dark board framed in the stall's posts. Blends in with the stall.
+- **A on paper** (`6`; recommended): an order slip in the price tags' paper and the ledger's ink. Stands out from the stall.
+
 Both add one thing the game doesn't have: **Sell all**, for everything the stall buys. Both drop the line under the title.
 
-`node shot.js` draws the pictures and lists anything cut off, for three stalls in seven screen sizes (16:9, 16:10, 4:3, 21:9, Large text, phone,
-phone with Large text): nothing. `OUT=dir node shot.js` also draws Cooking, Mining, 4:3, ultrawide and selling on a phone.
+`node shot.js` draws the pictures and lists anything cut off, for three stalls (and both solid cards) in seven screen sizes (16:9, 16:10, 4:3, 21:9, Large text, phone,
+phone with Large text): nothing. `OUT=dir node shot.js` also draws Cooking, Mining, 4:3, ultrawide, and selling and phones with each card.
 
 HTML at the game's own canvas size with its own styles and art, not a game capture. Levels, bank and stock left are made up; `data.js` (goods, prices, ranks,
 one restock) is dumped from the game's content. The stall's art (awning, crates, signs, lanterns) is a stand-in drawn in `kit.js`: the real thing would

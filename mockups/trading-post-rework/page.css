@@ -173,3 +173,31 @@
 .portrait.app .btn.btn-danger.btn-small.tp-all { height: 32px; min-height: 32px; right: 8px; padding: 0 10px; }
 .tl-pays-num { white-space: nowrap; flex-shrink: 0; }
 .tp-crate:not(.big) .tp-out { margin-top: 12px; }
+
+/* The deal without the blur: on a wooden board, or on an order slip in the ledger's ink */
+.tp-deal.wood, .tp-deal.paper { border-width: 0; background-color: transparent; padding: 22px 26px; }
+.tp-deal.wood > .banner-card-frame, .tp-deal.paper > .banner-card-frame { display: none; }
+.tp-deal.wood .tp-sum-row { border-color: rgba(200,144,88,.35); }
+.tp-deal.wood .tp-sum-key, .tp-deal.wood .sell-stat-label { color: #cbb089; }
+.tp-deal.paper { padding: 30px 24px 22px 24px; }
+.tp-deal.paper .kicker-text, .tp-deal.paper .banner-section-title { color: var(--book-red); }
+.tp-deal.paper .kicker-line, .tp-deal.paper .banner-section-line { background-image: none; background-color: var(--book-line); }
+.tp-deal.paper .sell-portrait { background-color: transparent; border-width: 0; }
+.tp-deal.paper .banner-frame-sprite { filter: drop-shadow(0 4px 0 rgba(70,40,15,.3)); }
+.tp-deal.paper .sell-card-name { color: var(--book-ink); }
+.tp-deal.paper .sell-stats, .tp-deal.paper .sell-stat { background-color: transparent; border-color: var(--book-line); }
+.tp-deal.paper .sell-stat-label, .tp-deal.paper .tp-sum-key { color: var(--book-ink-soft); }
+.tp-deal.paper .sell-stat-value, .tp-deal.paper .tp-sum-num { color: var(--book-ink); }
+.tp-deal.paper .sell-stat-value.good-text { color: var(--book-good); }
+.tp-deal.paper .tp-sum-row { border-color: var(--book-line); }
+.app .tp-deal.paper .seg, .app .tp-deal.paper .btn.tp-custom, .app .tp-deal.paper .btn.sell-quick-btn, .app .tp-deal.paper .btn.sell-step { background-color: transparent; border-color: var(--book-ink-soft); }
+.app .tp-deal.paper .seg > .btn { background-color: transparent; border-color: var(--book-line); }
+.app .tp-deal.paper .btn:not(.btn-primary):not(.btn-danger) > .btn-text { color: var(--book-ink-soft); }
+.app .tp-deal.paper .seg > .btn.selected { background-color: var(--book-ink); }
+.app .tp-deal.paper .seg > .btn.selected > .btn-text { color: var(--parchment-light); }
+.tp-deal.paper .field-input { background-color: #f3e6c4; border-color: var(--book-ink-soft); color: var(--book-ink); }
+.app .tp-deal.paper .btn.btn-danger.sell-go { background-color: var(--book-red); border-color: var(--book-red); color: var(--parchment-light); }
+.tp-deal.paper .sell-slider-fill, .tp-deal.paper .sell-slider-knob { background-color: var(--book-bar); }
+.tp-deal.paper .btn-icon-img { --tint: var(--book-ink-soft); }
+.app .tp-deal.wood .btn.sell-quick-btn, .app .tp-deal.wood .btn.tp-custom, .app .tp-deal.wood .btn.sell-step { background-color: var(--bg-deep); }
+.portrait .banner-card.tp-deal.wood, .portrait .banner-card.tp-deal.paper { padding: 13px 18px; }

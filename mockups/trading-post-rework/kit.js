@@ -54,6 +54,18 @@ const beam=w=>draw('beam',w,3,r=>{r(0,0,w,3,'#7e5432');r(0,0,w,1,'#c08a54');r(0,
 const chain=(h)=>draw('chain',2,h,r=>{for(let y=0;y<h;y++)r(y%4<2?0:1,y,1,1,y%2?'#a88440':'#e0be70')});
 const lantern=()=>draw('lantern',9,16,r=>{r(4,0,1,4,'#c89a48');r(2,4,5,1,'#8a6428');r(1,5,7,1,'#c89a48');r(1,6,7,8,'#5a3f1c');r(2,6,5,8,'#ffd86a');r(3,7,3,6,'#fff3b8');r(4,8,1,4,'#ffffff');r(0,14,9,1,'#c89a48');r(1,15,7,1,'#6e4c20')});
 
+/** The deal's board: dark planks lying flat in a frame of the stall's posts, a nail in each corner. */
+const board=(w,h)=>draw('board',w,h,(r,cut)=>{for(let y=0,i=0;y<h;y+=17,i++){const b=.94+.12*noise(3,i);r(0,y,w,17,mul('#38251a',b));r(0,y,w,1,'#2b1b12');r(0,y+1,w,1,mul('#40291d',b));for(let n=0;n<w/16;n++)r(5+Math.floor(noise(n,i)*(w-16)),y+3+Math.floor(noise(i,n+7)*12),3+Math.floor(noise(n+2,i)*6),1,mul('#312016',b))}
+ r(4,4,w-8,2,'rgba(10,5,2,.5)');r(4,4,1,h-8,'rgba(10,5,2,.4)');
+ for(const[x,y,W,H]of[[0,0,4,h],[w-4,0,4,h],[0,0,w,4],[0,h-4,w,4]]){r(x,y,W,H,'#4c301c');r(x,y,W-(W<9?1:0),H-(H<9?1:0),'#8a5c38');W<9?r(x,y,1,H,'#bd8650'):r(x,y,W,1,'#c89058')}
+ for(let y=12;y<h-12;y+=21){r(2,y,1,7,'#744a2c');r(w-2,y+5,1,7,'#744a2c')}for(let x=14;x<w-14;x+=19){r(x,2,6,1,'#744a2c');r(x+4,h-2,6,1,'#744a2c')}
+ for(const x of[1,w-3])for(const y of[1,h-3]){r(x,y,2,2,'#d8d2c4');r(x+1,y+1,1,1,'#6c655a')}});
+/** The deal's order slip: a sheet of the price tags' paper, worn at the edges, nailed up at the top. */
+const slip=(w,h)=>draw('slip',w,h,(r,cut)=>{r(0,0,w,h,'#5b3b20');r(1,1,w-2,h-2,'#e6d2a4');r(1,1,w-2,1,'#f6eac8');r(1,h-3,w-2,2,'#cdb27c');r(1,1,1,h-3,'#f0e0b8');r(w-2,1,1,h-3,'#d3ba86');
+ for(let i=0;i<w*h/70;i++){const x=3+Math.floor(noise(i,1)*(w-10)),y=3+Math.floor(noise(2,i)*(h-8));r(x,y,2+Math.floor(noise(i,3)*4),1,noise(i,5)>.5?'#dec795':'#eedcb2')}
+ for(let y=6;y<h-6;y++){if(noise(y,11)>.9)cut(0,y,1,1+(y%2));if(noise(y,12)>.9)cut(w-1,y,1,1+(y%2))}for(let x=6;x<w-6;x++)if(noise(x,13)>.86)cut(x,h-1,1+(x%2),1);
+ for(const[x,y]of[[0,0],[w-1,0],[0,h-1],[w-1,h-1]])cut(x,y,1,1);if(h<90)return;const n=Math.floor(w/2)-2;r(n,3,4,4,'#4a4038');r(n,3,3,3,'#a8a090');r(n+1,3,1,1,'#efe9da');r(n+1,7,4,1,'#c4aa78')});
+
 /** Tinted and sliced backgrounds drawn once per element, as Unity draws them. */
 const cache={};
 async function paint(root){const load=u=>cache[u]=cache[u]||new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=u}),probe=document.createElement('div');probe.style.display='none';root.append(probe);
