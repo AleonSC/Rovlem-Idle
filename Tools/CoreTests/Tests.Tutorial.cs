@@ -295,6 +295,8 @@ static partial class Tests
         Check(back.Tutorial.TipsSeen.Contains(Tips.Death) && !back.Tutorial.TipsSeen.Contains(Tips.Pets), "seen tips are saved");
         foreach (var t in Tips.All)
             Check(!string.IsNullOrEmpty(t.Title) && !string.IsNullOrEmpty(t.Body) && (t.WikiKind == null) == (t.WikiId == null), t.Id + ": tip needs a title and text");
+        foreach (var t in Tips.All) // the key words, in red ink: at least one pair of tags, each closed
+            Check(System.Text.RegularExpressions.Regex.IsMatch(t.Body, "^([^<>]*<b>[^<>]+</b>)+[^<>]*$"), t.Id + ": tip needs its key words in <b></b>");
 
         var chop = TutorialGame();
         chop.TutorialContinue();
