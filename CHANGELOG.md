@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- The "New to you" tip boxes are pinned parchment notes now, like quests, each with an ink drawing of what just happened and the key words in red. The line under GOT IT is gone; tips still turn off in Settings → Help
 - Combat: the route from town and the area's name sit on solid dark bars, so they read on any background and in any colours. Locked areas say "14 / 20 kills", with a small bar once you've started, and an area's description is right under its name
 - Combat: the Areas and Dungeons tabs are centred, with your Slayer task at the right. "+ Queue" is beside Fight on the monster cards, and the Rotation, Style, Food and Gear labels are a little bigger and brighter
 - Fixed the Slayer page showing as plain stretched rows after an update, with no board or posters. Unity could lose a new style file that arrived while the editor was open; the game now loads each style file itself, so this can't happen to a new page again
