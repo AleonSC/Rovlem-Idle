@@ -104,22 +104,38 @@ namespace Lemrov
         /// <summary>One line per thing given: "5,000 coins", "Lamplighter's Lantern", "+5% Foraging speed for good".</summary>
         public List<string> Describe(GameContent c)
         {
-            var lines = new List<string>();
-            if (Coins > 0) lines.Add(Format.Whole(Coins) + " coins");
-            foreach (var i in Items) lines.Add((i.Count > 1 ? Format.Whole(i.Count) + " × " : "") + c.ItemName(i.ItemId));
+            var texts = new List<string>();
+            foreach (var l in Lines(c)) texts.Add(l.Text);
+            return texts;
+        }
+
+        /// <summary>The lines of <see cref="Describe"/>, each with what it gives (for its icon).</summary>
+        public List<QuestRewardLine> Lines(GameContent c)
+        {
+            var lines = new List<QuestRewardLine>();
+            if (Coins > 0) lines.Add(new QuestRewardLine { Text = Format.Whole(Coins) + " coins", ItemId = ItemIds.Coins });
+            foreach (var i in Items)
+                lines.Add(new QuestRewardLine { Text = (i.Count > 1 ? Format.Whole(i.Count) + " × " : "") + c.ItemName(i.ItemId), ItemId = i.ItemId });
             if (SpeedSkillId != null)
             {
                 var sk = c.Skill(SpeedSkillId);
-                lines.Add("+" + Format.Percent(Speed) + " " + (sk != null ? sk.Name : SpeedSkillId) + " speed for good");
+                lines.Add(new QuestRewardLine { Text = "+" + Format.Percent(Speed) + " " + (sk != null ? sk.Name : SpeedSkillId) + " speed for good", SkillId = SpeedSkillId });
             }
             if (NodeId != null)
             {
                 var n = c.Node(NodeSkillId, NodeId);
                 var sk = c.Skill(NodeSkillId);
-                lines.Add("New " + (sk != null ? sk.Name : NodeSkillId) + " node: " + (n != null ? n.Name : NodeId));
+                lines.Add(new QuestRewardLine { Text = "New " + (sk != null ? sk.Name : NodeSkillId) + " node: " + (n != null ? n.Name : NodeId), Node = n });
             }
             return lines;
         }
+    }
+
+    /// <summary>One thing a quest gives: its text and the item (coins too), skill or node it is about (the other two null).</summary>
+    public sealed class QuestRewardLine
+    {
+        public string Text, ItemId, SkillId;
+        public NodeDef Node;
     }
 
     /// <summary>One answer to a <see cref="QuestStepKind.Choice"/> step.</summary>

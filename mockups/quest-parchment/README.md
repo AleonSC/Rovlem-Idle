@@ -1,4 +1,4 @@
-# Quests on parchment (mockup)
+# Quests on parchment (mockup; A approved and built 2026-12-23)
 
 The picked quest is written on parchment, and the quest list is made to match. Three looks to pick from:
 
@@ -18,3 +18,7 @@ The picked quest is written on parchment, and the quest list is made to match. T
 
 The page is HTML laid out after the game's styles over the game's own art, not a game capture; levels and statuses are examples.
 Run: `node shot.js`, `python3 sheet.py`.
+
+`6-built.png`: look A as built, from `built.js`, which lays the page out with the game's own USS and art (still not a game capture).
+Run: `node built-shot.js [folder]`: a picture of every quest state, wide and upright, and a check that no text is cut or leaves its
+paper; then `python3 built-sheet.py [folder]`.

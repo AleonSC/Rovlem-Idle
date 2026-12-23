@@ -297,6 +297,34 @@ static partial class Tests
         Check(g.ExtraChance(tree) > extra, "reaching an unlock by XP alone takes effect at once");
     }
 
+    static void QuestRewardLines()
+    {
+        int seen = 0, items = 0, skills = 0, nodes = 0;
+        foreach (var q in content.QuestList)
+        {
+            var rewards = new List<QuestReward> { q.Reward };
+            foreach (var s in q.Steps) foreach (var ch in s.Choices) rewards.Add(ch.Reward);
+            foreach (var rw in rewards)
+            {
+                var lines = rw.Lines(content);
+                var texts = rw.Describe(content);
+                Check(lines.Count == texts.Count && (lines.Count == 0) == rw.IsEmpty, q.Id + ": a line per thing given");
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    var l = lines[i];
+                    bool item = content.Item(l.ItemId) != null, skill = l.SkillId != null && content.Skill(l.SkillId) != null, node = l.Node != null;
+                    Check((item ? 1 : 0) + (skill ? 1 : 0) + (node ? 1 : 0) == 1, q.Id + ": \"" + l.Text + "\" is about one item, skill or node");
+                    Check(l.Text == texts[i] && l.Text.Length > 0, q.Id + ": the same text as Describe");
+                    seen++;
+                    if (item) items++;
+                    if (skill) skills++;
+                    if (node) nodes++;
+                }
+            }
+        }
+        Check(seen > 0 && items > 0 && skills > 0 && nodes > 0, "every kind of reward is in the quests: " + items + " items, " + skills + " skills, " + nodes + " nodes");
+    }
+
     static void QuestProficiency()
     {
         var g = NewGame();

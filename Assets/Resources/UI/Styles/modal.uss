@@ -10,9 +10,9 @@
    ".ui-open" is added a frame after the layer appears and removed to close (Popup.AnimSeconds). */
 .ui-anim { opacity: 0; transition-property: opacity; transition-duration: 0.12s; transition-timing-function: ease-out; }
 .ui-anim.ui-open { opacity: 1; }
-.ui-anim > .card { scale: 0.92 0.92; transition-property: scale; transition-duration: 0.14s; transition-timing-function: ease-out-back; }
-.ui-anim.ui-open > .card { scale: 1 1; }
-.ui-anim.ui-closing > .card { transition-timing-function: ease-in; }
+.ui-anim > .card, .ui-anim > .parchment { scale: 0.92 0.92; transition-property: scale; transition-duration: 0.14s; transition-timing-function: ease-out-back; }
+.ui-anim.ui-open > .card, .ui-anim.ui-open > .parchment { scale: 1 1; }
+.ui-anim.ui-closing > .card, .ui-anim.ui-closing > .parchment { transition-timing-function: ease-in; }
 /* The report scrolls (Carousel sized to its content) once the modal hits max-height; Collect never shrinks away. */
 .modal-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; margin: 8px 0 16px 0; }
 .modal > .h1 { flex-shrink: 0; }
