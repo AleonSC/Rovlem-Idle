@@ -1155,7 +1155,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     progress, then impact and recovery (`WorkScene.Pose`). Per recipe, coloured by its wood, head and feathers: `<recipe>_work` (the piece and what the hands hold,
     frame for frame), `_creel` (the rack or barrel, 0-5) and `_find0` to `_find4` (the piece going to its place). The title screen shows the same; `_idle`, `_hit` and `player_fletch` are the fallback.
     Cooking: the same bench work (`WorkScene.IsCook`) in one kitchen (`art/cook_strip.py`, "farmstrip_kitchen", lit by `craft_strip.back` as another `Indoors` room).
-    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
+    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites,
+    drawn afresh small (`anim.item_drawn`; `FOOD` px on a station, `SERVED` on the table, less for what's in `SMALL`), and a tossed one stays under `VIEW`, where the strip cuts yours off.
     `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto
     the serving table (`_creel`, 0-5); a burnt one plays `cook_burnt` instead and isn't served. `_idle`, `_hit` and `player_cook` are the fallback.
     Construction: Smithing's way (`WorkScene.IsBuild`, in `IsCraft`), every recipe in one open-air yard (`art/build_strip.py` on `thief_strip.py`'s kit, a land per stage of the

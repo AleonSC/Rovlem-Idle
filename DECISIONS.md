@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Food in Cooking's scene is in proportion to the cook
+- Decision: food being cooked is drawn small (about two thirds of the old size, shrimp half) and never leaves the bar.
+- Why: "make it so the cooking food isnt so big in the animation bar. the shrimp is massive and cuts off".
+
 ## 2026-12-23: The completion log is a collector's album (mockups/completion-rework)
 - Decision: build look A: the wiki's open book in green leather, finds mounted on the left page, the picked one on the right.
 - Why: the owner wanted it to match "recent things like the quest window ui rework and wik window rework". Why A over the others:

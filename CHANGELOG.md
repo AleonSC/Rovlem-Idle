@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Cooking: the food in the animation bar is in proportion to the cook. It was as wide as three heads, so a shrimp tossed in the pan was cut off at the top of the bar. Every dish, joint and cup is about two thirds of that size (shrimp half), crisply redrawn, and stays in view when tossed or served
+- Mining with living light on: the mole by the track no longer shows through the ground and the rails while it is down in its hole
 - Completion log: it is a collector's album now, a green leather book like the wiki's. Everything you find is mounted on a page with paper corners; what's missing is a faint shape in a dashed outline. Ten chapters on bookmark tabs instead of one long grid (Materials, Food, Weapons, Armour, Skilling, Magic, Home, Curios, Pets, Monsters), each with its count, and pages that turn (buttons or mouse wheel) instead of scrolling
 - Completion log: the picked entry gets the right-hand page: a big picture stamped LOGGED or NOT YET, how many you've found, have and what it sells for, and where to get it, easiest first, with each place a link to its wiki page. Monsters show what they drop. The red ribbon has your total; click it for the contents page
 - Completion log: a Missing only button shows just what you still need in a chapter
