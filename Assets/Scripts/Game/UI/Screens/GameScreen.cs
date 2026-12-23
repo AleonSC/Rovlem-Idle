@@ -547,6 +547,7 @@ namespace Lemrov.Unity.UI
                 game.PetFound -= OnPetFound;
                 game.ActionCompleted -= OnAnimalBorn;
                 game.ActionCompleted -= OnShack;
+                game.ActionCompleted -= OnDungeonFound;
                 game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
                 game.RankClaimed -= OnRankClaimed;
@@ -554,6 +555,7 @@ namespace Lemrov.Unity.UI
                 game.TempWorkerEnded -= OnTempWorkerEnded;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
+                game.SlayerTaskDone -= OnSlayerTaskDone;
                 game.DailyRolled -= OnDailyRolled;
                 game.DailyTaskDone -= OnDailyTaskDone;
                 game.QuestStepDone -= OnQuestStepDone;
@@ -602,6 +604,7 @@ namespace Lemrov.Unity.UI
             game.PetFound += OnPetFound;
             game.ActionCompleted += OnAnimalBorn;
             game.ActionCompleted += OnShack;
+            game.ActionCompleted += OnDungeonFound;
             game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
             game.RankClaimed += OnRankClaimed;
@@ -609,6 +612,7 @@ namespace Lemrov.Unity.UI
             game.TempWorkerEnded += OnTempWorkerEnded;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
+            game.SlayerTaskDone += OnSlayerTaskDone;
             game.DailyRolled += OnDailyRolled;
             game.DailyTaskDone += OnDailyTaskDone;
             game.QuestStepDone += OnQuestStepDone;
@@ -876,6 +880,7 @@ namespace Lemrov.Unity.UI
                     n.SetClass("untrained", ss.Xp <= 0 && !locked);
                     active = skillAction != null && (skillAction.Skill.Id == n.SkillId
                         || n.SkillId == SkillIds.Questing && skillAction.Node.QuestId != null);
+                    if (n.SkillId == SkillIds.Slayer) active = game.OnSlayerTask;
                 }
                 else if (n.Key == BankKey) { int d = st.Bank.DistinctItems; if (n.Changed(d)) n.SetLevel(d.ToString()); }
                 else if (n.Key == ShopKey)

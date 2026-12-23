@@ -72,11 +72,11 @@ namespace Lemrov
 
         /// <summary>
         /// Seconds spent in a skill, counted once: every swing trains Hitpoints and the style you fight in at the same
-        /// time, so Hitpoints has none of its own. For shares of your time; the skill's own time is Stat.SkillSeconds.
+        /// time, so Hitpoints has none of its own (nor has Slayer, trained by the same fights). For shares of your time; the skill's own time is Stat.SkillSeconds.
         /// </summary>
         public static double OwnSeconds(GameState s, string skillId)
         {
-            return skillId == SkillIds.Hitpoints ? 0 : s.Stats.Get(Stat.SkillSeconds(skillId));
+            return skillId == SkillIds.Hitpoints || skillId == SkillIds.Slayer ? 0 : s.Stats.Get(Stat.SkillSeconds(skillId));
         }
     }
 }

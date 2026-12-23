@@ -1,0 +1,187 @@
+/* ---------------- The Slayer page (SlayerPanel.cs, mockups/slayer): a board of wanted posters ---------------- */
+/* The task's place behind the page (CombatBackdrop), from edge to edge. */
+.slayer-scene { position: absolute; left: -24px; right: -24px; top: -20px; bottom: 0; overflow: hidden; }
+.slayer-scene > .node-backdrop, .slayer-scene > .node-backdrop-tall { bottom: 0; }
+.slayer-panel > .banner-head { margin-bottom: 18px; }
+/* The level hangs on the head's icon, the xp and points boxes at the right. */
+.slayer-panel .banner-head-slot.left > .gold-tag {
+    position: absolute; left: -58px; top: 16px; width: 64px; margin: 0; padding: 0; font-size: 11px; letter-spacing: 1px; -unity-text-align: middle-center;
+}
+.slayer-totals { flex-shrink: 0; }
+.slayer-total { height: 36px; padding: 0 13px; margin-left: 10px; }
+.slayer-total-icon { width: 20px; height: 20px; margin-right: 7px; }
+.slayer-total-num { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); }
+.slayer-total-of { font-size: 12px; color: var(--text-dim); margin-left: 6px; }
+.banner-head .bar.slayer-total-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; margin: 0; border-width: 0; }
+.slayer-closed { align-items: center; padding: 60px 20px; }
+.slayer-closed > .hint { font-size: 14px; white-space: normal; -unity-text-align: middle-center; color: var(--text); }
+
+.slayer-scroll > .carousel-track { padding-bottom: 14px; }
+.slayer-cols { flex-direction: row; align-items: stretch; margin-bottom: 14px; }
+
+/* The board: planks in a wooden frame, the posters pinned on. */
+.slayer-board {
+    flex-direction: row; flex-grow: 1; flex-shrink: 1; min-width: 0; padding: 30px 26px 26px 28px;
+    background-image: resource("Art/Ui/bounty_board"); background-size: 384px 336px; background-repeat: repeat repeat;
+    border-width: 3px; border-color: var(--outline);
+}
+.slayer-rim {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; border-width: 11px;
+    border-top-color: var(--slayer-wood-light); border-left-color: var(--slayer-wood); border-right-color: var(--slayer-wood); border-bottom-color: var(--slayer-wood-dark);
+}
+.slayer-rim-shade { position: absolute; left: 11px; right: 11px; top: 11px; bottom: 11px; border-width: 4px; border-color: var(--slayer-shade); border-bottom-width: 0; border-right-width: 2px; }
+
+/* A poster: ink on parchment under a pin. */
+.slayer-poster { align-items: center; flex-shrink: 0; }
+.slayer-poster > .parchment-pin { left: 50%; top: 6px; margin-left: -9px; }
+.slayer-kicker { color: var(--book-red); -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; }
+.slayer-pic { align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; background-color: var(--note-well); border-width: 2px; border-color: var(--note-line); }
+.slayer-poster-body { align-self: stretch; align-items: center; }
+.slayer-name { color: var(--book-ink); -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; }
+.slayer-place { font-size: 12px; color: var(--note-ink-soft); -unity-text-align: middle-center; white-space: nowrap; margin-top: 1px; }
+.slayer-time { font-size: 12px; color: var(--book-ink); white-space: nowrap; }
+.slayer-time.bad { color: var(--book-red); -unity-font-style: bold; }
+.slayer-pay { justify-content: center; }
+.slayer-pay-part { flex-shrink: 0; }
+.slayer-pay-icon { width: 16px; height: 16px; margin-right: 4px; }
+.slayer-pay-text { font-size: 12px; -unity-font-style: bold; color: var(--note-pay); white-space: nowrap; }
+.slayer-btns, .slayer-hunting { flex-direction: row; align-self: stretch; }
+.slayer-poster .slayer-btn { flex-grow: 1; flex-basis: 0; margin: 0 6px 0 0; padding: 0; height: 28px; font-size: 12px; }
+.slayer-poster .slayer-btn.last { margin-right: 0; }
+.slayer-poster .slayer-btn.selected { background-color: var(--book-good); border-color: var(--book-good); color: var(--parchment-light); }
+/* "NEXT", "HUNTING": a gold label over the sheet's corner. */
+.slayer-poster > .gold-tag.slayer-flag {
+    position: absolute; left: -9px; top: -9px; rotate: -6deg; padding: 2px 9px;
+    background-color: var(--gold); border-color: var(--gold-pale); color: var(--on-gold);
+}
+.slayer-current { width: 330px; flex-shrink: 0; margin-right: 30px; }
+.slayer-poster.big { flex-grow: 1; padding: 22px 32px 24px 26px; }
+.big > .slayer-kicker { font-size: 38px; letter-spacing: 8px; margin: 0 0 6px 8px; }
+.big > .slayer-pic { width: 200px; height: 184px; margin-bottom: 8px; }
+.big > .slayer-pic > .slayer-pic-art { width: 168px; height: 168px; }
+.big .slayer-name { font-size: 24px; letter-spacing: 1px; }
+.big .slayer-place { font-size: 13px; }
+.slayer-rule { align-self: stretch; margin: 9px 0; }
+.slayer-line { align-self: stretch; align-items: flex-end; }
+.slayer-done { font-size: 18px; -unity-font-style: bold; color: var(--book-ink); }
+.slayer-of { font-size: 13px; color: var(--book-ink); margin: 0 0 1px 5px; }
+.big .slayer-time { margin: 0 0 1px auto; }
+.slayer-bar { align-self: stretch; height: 12px; margin: 4px 0 11px 0; border-radius: 0; border-color: var(--note-ink-soft); background-color: var(--note-well); }
+.slayer-bar > .bar-fill { border-radius: 0; background-color: var(--book-red); }
+.big .slayer-pay { align-self: stretch; justify-content: space-between; margin-bottom: 14px; }
+.big .slayer-pay-icon { width: 20px; height: 20px; }
+.big .slayer-pay-text { font-size: 13px; }
+.ribbon.slayer-hunt { width: 220px; height: 42px; }
+.slayer-hunting { height: 42px; align-items: center; }
+.slayer-hunting > .btn.slayer-btn { height: 34px; }
+
+.slayer-next { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; align-items: center; }
+.slayer-next-title { margin-top: 16px; font-size: 15px; letter-spacing: 3px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 2px 0 rgba(0, 0, 0, 1); white-space: nowrap; }
+.slayer-next-note { margin: 4px 0 26px 0; font-size: 13px; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); -unity-text-align: middle-center; white-space: normal; }
+.slayer-posters { flex-direction: row; align-self: stretch; justify-content: center; }
+.slayer-poster.small { width: 184px; flex-shrink: 1; margin-right: 14px; padding: 22px 16px 17px 10px; }
+.slayer-poster.small.last { margin-right: 0; }
+.slayer-poster.tilt-0 { rotate: -1.1deg; }
+.slayer-poster.tilt-1 { rotate: 0.8deg; }
+.slayer-poster.tilt-2 { rotate: -0.5deg; }
+.small > .slayer-kicker { font-size: 18px; letter-spacing: 4px; margin-left: 4px; }
+.small > .slayer-pic { width: 120px; height: 108px; margin: 7px 0 9px 0; }
+.small > .slayer-pic > .slayer-pic-art { width: 88px; height: 88px; }
+.small > .slayer-pic.place > .slayer-pic-art, .big > .slayer-pic.place > .slayer-pic-art { width: 100%; height: 100%; -unity-background-scale-mode: scale-and-crop; }
+.small .slayer-name { font-size: 16px; }
+.small .slayer-time { margin: 8px 0 7px 0; }
+.small .slayer-pay-part { margin: 0 5px; }
+.small > .slayer-btns { margin-top: 12px; }
+
+/* What points buy, and the tally. */
+.slayer-side { width: 300px; flex-shrink: 0; margin-left: 16px; }
+.slayer-card { flex-shrink: 0; padding: 15px 16px 9px 16px; }
+.slayer-shop { margin-bottom: 14px; }
+.slayer-tally { flex-grow: 1; }
+.slayer-offer { padding: 9px 0; border-top-width: 1px; border-color: var(--border); }
+.slayer-offer.first { border-top-width: 0; }
+.slayer-offer-well { width: 46px; height: 46px; margin-right: 10px; }
+.slayer-offer-well > .banner-well-sprite { width: 40px; height: 40px; }
+.slayer-offer-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 8px; }
+.slayer-offer-name { font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: normal; }
+.slayer-offer-note { font-size: 11px; color: var(--text-dim); white-space: normal; margin-top: 1px; }
+.slayer-offer > .btn.slayer-offer-buy { flex-direction: row; align-items: center; justify-content: center; width: 64px; height: 28px; margin: 0; padding: 0; border-radius: 0; flex-shrink: 0; }
+.slayer-offer > .btn { flex-shrink: 0; border-radius: 0; margin: 0; }
+.slayer-offer-icon { width: 14px; height: 14px; margin-right: 5px; }
+.slayer-offer-price { font-size: 13px; -unity-font-style: bold; color: var(--on-gold); }
+.slayer-offer-buy.btn-secondary > .slayer-offer-price { color: var(--text-dim); }
+.slayer-offer-buy.btn-secondary > .slayer-offer-icon { opacity: 0.5; }
+.slayer-tally-row { justify-content: space-between; padding: 4px 0; }
+.slayer-tally-name { font-size: 13px; color: var(--text-dim); }
+.slayer-tally-num { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); }
+
+/* What each Slayer level opens. */
+.slayer-levels { padding: 14px 20px 14px 20px; }
+.slayer-steps { flex-direction: row; }
+.slayer-step { flex-direction: row; align-items: center; flex-grow: 1; flex-basis: 0; justify-content: center; opacity: 0.6; }
+.slayer-step.got, .slayer-step.now { opacity: 1; }
+.slayer-step-well { width: 54px; height: 54px; margin-right: 11px; }
+.slayer-step-well > .banner-well-sprite { width: 48px; height: 48px; }
+.slayer-step.got > .slayer-step-well { border-color: var(--gold); }
+.slayer-step-name { font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: nowrap; }
+.slayer-step-note { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+.slayer-step-lv { margin-top: 3px; }
+.slayer-step-lv-text { font-size: 11px; letter-spacing: 1px; -unity-font-style: bold; color: var(--text-dim); }
+.slayer-step.got .slayer-step-lv-text, .slayer-step.now .slayer-step-lv-text { color: var(--gold-bright); }
+.slayer-step-gem.banner-gem { width: 8px; height: 8px; margin: 0 8px 0 2px; border-width: 1px; border-color: var(--border-light); background-color: var(--bg-deep); }
+.slayer-step.now .slayer-step-gem { border-color: var(--gold-bright); }
+.slayer-step.got .slayer-step-gem { border-color: var(--gold-pale); background-color: var(--gold); }
+
+/* Tear one down (a popup). */
+.popup.slayer-tear-popup { width: 440px; }
+.slayer-tear-hint { font-size: 12px; white-space: normal; margin-bottom: 12px; }
+.slayer-tear-torn { margin-top: 12px; }
+
+/* No room beside the board (4:3 and small windows): the shop and the tally go under it, side by side. */
+.slayer-narrow .slayer-cols { flex-direction: column; }
+.slayer-narrow .slayer-side { width: auto; flex-direction: row; margin: 14px 0 0 0; }
+.slayer-narrow .slayer-shop { flex-grow: 2; flex-basis: 0; margin: 0 14px 0 0; }
+.slayer-narrow .slayer-tally { flex-basis: 0; }
+.slayer-narrow .slayer-current { width: 300px; margin-right: 20px; }
+.slayer-narrow .slayer-poster.small { margin-right: 8px; }
+.slayer-narrow .slayer-total-xp > .slayer-total-of { display: none; }
+/* 16:10, or large text: all of it a little slimmer. */
+.slayer-tight .slayer-board { padding: 28px 20px 24px 22px; }
+.slayer-tight .slayer-current { width: 290px; margin-right: 18px; }
+.slayer-tight .slayer-poster.big { padding: 20px 26px 22px 20px; }
+.slayer-tight .big > .slayer-kicker { font-size: 32px; }
+.slayer-tight .slayer-poster.small { margin-right: 8px; }
+.slayer-tight .slayer-side { width: 264px; margin-left: 12px; }
+.slayer-tight .slayer-card { padding-left: 12px; padding-right: 12px; }
+
+/* Upright: all of it in one column, a poster to pick is a row (picture, words, buttons). */
+.portrait .slayer-scene { left: -10px; right: -10px; top: -12px; }
+.portrait .slayer-panel > .banner-head { margin-bottom: 12px; }
+.portrait .slayer-panel .banner-head-slot.left > .gold-tag { left: -50px; top: 12px; width: 56px; }
+.portrait .slayer-totals { margin-top: 14px; }
+.portrait .slayer-total { margin: 0 5px; }
+.portrait .slayer-cols { flex-direction: column; }
+.portrait .slayer-board { flex-direction: column; padding: 26px 20px 22px 20px; }
+.portrait .slayer-current { width: auto; margin: 0; }
+.portrait .slayer-poster.big { padding: 20px 26px 22px 20px; }
+.portrait .big > .slayer-pic { width: 170px; height: 150px; }
+.portrait .big > .slayer-pic > .slayer-pic-art { width: 144px; height: 144px; }
+.portrait .slayer-next { flex-basis: auto; }
+.portrait .slayer-next-note { margin-bottom: 16px; }
+.portrait .slayer-posters { flex-direction: column; }
+.portrait .slayer-poster.small { flex-direction: row; width: auto; margin: 0 0 14px 0; padding: 14px 18px 16px 12px; }
+.portrait .slayer-poster.small.last { margin-bottom: 0; }
+.portrait .small > .slayer-pic { width: 76px; height: 84px; margin: 0 10px 0 0; }
+.portrait .small > .slayer-pic > .slayer-pic-art { width: 64px; height: 64px; }
+.portrait .small > .slayer-poster-body { flex-grow: 1; flex-shrink: 1; flex-basis: 0; align-items: flex-start; }
+.portrait .small .slayer-kicker { font-size: 11px; letter-spacing: 2px; margin: 0; }
+.portrait .small .slayer-time { margin: 3px 0; }
+.portrait .small .slayer-pay-part { margin: 0 8px 0 0; }
+.portrait .small > .slayer-btns { flex-direction: column; align-self: center; width: 66px; margin: 0 0 0 8px; }
+.portrait .slayer-btns > .btn.slayer-btn { flex-grow: 0; flex-basis: auto; height: 34px; margin: 0 0 6px 0; }
+.portrait .slayer-btns > .btn.slayer-btn.last { margin-bottom: 0; }
+.portrait .slayer-side { width: auto; margin: 14px 0 0 0; }
+.portrait .slayer-levels { padding: 14px 14px 6px 14px; }
+.portrait .slayer-levels .banner-section-note { display: none; }
+.portrait .slayer-steps { flex-direction: column; }
+.portrait .slayer-step { flex-basis: auto; justify-content: flex-start; margin-bottom: 10px; }

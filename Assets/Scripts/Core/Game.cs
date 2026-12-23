@@ -151,6 +151,7 @@ namespace Lemrov
             // A seeded game (tests) gets a seeded foreman stream too, without drawing from the main one.
             ForemanRng = rng == null ? new SystemRng() : new SystemRng(0x5eed);
             RibbonRng = rng == null ? new SystemRng() : new SystemRng(0x51bb);
+            SlayerRng = rng == null ? new SystemRng() : new SystemRng(0x51a4);
             Areas.Refresh(content, state);
             NormalizeUpgrades(content, state);
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
@@ -161,6 +162,8 @@ namespace Lemrov
             RestoreAction();
             NormalizeGearSets();
             Home.Normalize(content, state);
+            Slayer.Normalize(content, state);
+            SlayerCheck();
             // Saves from before burning that can no longer burn anything get the one Burnt Food the completion log needs.
             if (!Completion.HasItem(state, Burning.ItemId) && content.Item(Burning.ItemId) != null && Burning.AllMastered(content, state))
             {
@@ -214,11 +217,22 @@ namespace Lemrov
             return true;
         }
 
-        public bool StartCombat(string monsterId, out string reason)
+        public bool StartCombat(string monsterId, out string reason) { return StartMonster(monsterId, false, 0, out reason); }
+
+        /// <param name="slayer">Started from the Slayer page: the fight goes on to the next poster.</param>
+        /// <param name="wait">Seconds until the monster shows up (0: it's there).</param>
+        bool StartMonster(string monsterId, bool slayer, double wait, out string reason)
         {
             var m = Content.Monster(monsterId);
             reason = m == null ? "Unknown monster " + monsterId : Areas.Locked(Content, State, m);
-            if (reason == null && Reaper.Awaits(State)) reason = "The Reaper awaits: give him one of your items before you fight again";
+            return reason == null && BeginFight(m, null, slayer, wait, out reason);
+        }
+
+        /// <summary>Start a fight in an open area or dungeon, unless the Reaper waits, the ammo is out or it is a quest foe.</summary>
+        bool BeginFight(MonsterDef m, DungeonDef dungeon, bool slayer, double wait, out string reason)
+        {
+            reason = null;
+            if (Reaper.Awaits(State)) reason = "The Reaper awaits: give him one of your items before you fight again";
             if (reason == null && Content.IsQuestBoss(m) && Quests.BossQuest(Content, State, m) == null)
                 reason = m.Name + " is a quest foe: you can only fight it on its quest step";
             if (reason != null) return false;
@@ -230,7 +244,7 @@ namespace Lemrov
             if (reason != null) return false;
             WearSetFor(CombatSet);
             if (!fromQueue) State.QueueActive = null;
-            SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1));
+            SetAction(new CombatAction(this, m, CombatFormulas.AttackSeconds(Content, State), -1, -1, wait, dungeon, wait > 0 ? -1 : 0, slayer));
             return true;
         }
 
@@ -253,8 +267,7 @@ namespace Lemrov
             WearSetFor(GearSets.For(State, action));
             current = action;
             State.CurrentAction = action.Capture();
-            var c = State.CurrentAction;
-            State.LastAction = new ActionSave { Kind = c.Kind, SkillId = c.SkillId, NodeId = c.NodeId, MonsterId = c.MonsterId, PenSlot = c.PenSlot, Care = c.Care };
+            State.LastAction = State.CurrentAction.Again();
             if (ActionChanged != null) ActionChanged(null);
         }
 
@@ -267,7 +280,8 @@ namespace Lemrov
             var a = State.LastAction;
             if (current != null) { reason = "Already busy"; return false; }
             if (a == null) { reason = "Nothing to resume yet"; return false; }
-            if (a.Kind == ActionSave.KindCombat) return StartCombat(a.MonsterId, out reason);
+            if (a.Kind == ActionSave.KindCombat && a.Slayer && State.Slayer.Current != null) return StartSlayer(out reason);
+            if (a.Kind == ActionSave.KindCombat) return a.DungeonId != null ? StartDungeon(a.DungeonId, out reason) : StartCombat(a.MonsterId, out reason);
             if (a.PenSlot >= 0)
             {
                 var animal = PenAnimal(a.PenSlot);
@@ -331,7 +345,7 @@ namespace Lemrov
             State.History.Tick(dt, State, Content, IsSimulating);
             XpRates.Tick(dt);
             sinceAchievementCheck += dt;
-            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); CheckTutorial(); }
+            if (sinceAchievementCheck >= 1) { sinceAchievementCheck = 0; CheckAchievements(); CheckDailies(); CheckTutorial(); SlayerCheck(); }
         }
 
         /// <summary>Safety net: queue steps one tick may run through.</summary>
@@ -428,8 +442,17 @@ namespace Lemrov
             else
             {
                 var m = a.Kind == ActionSave.KindCombat ? Content.Monster(a.MonsterId) : null;
-                if (m != null && (!Content.IsQuestBoss(m) || Quests.BossQuest(Content, State, m) != null))
-                    current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer);
+                var d = Content.Dungeon(a.DungeonId);
+                if (a.Kind == ActionSave.KindCombat && a.DungeonId != null)
+                {
+                    // A dungeon run goes on where it was; if the run changed since, from its first fight.
+                    bool same = d != null && m != null && (a.Fight == -1 ? a.RespawnTimer > 0 : a.Fight >= 0 && a.Fight <= d.Fights.Count && d.MonsterAt(a.Fight) == m.Id);
+                    if (d == null || !Dungeons.IsOpen(State, d)) State.CurrentAction = null;
+                    else if (same) current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer, d, a.Fight, a.Slayer);
+                    else current = new CombatAction(this, Content.Monster(d.MonsterAt(0)), a.Timer, -1, -1, 0, d, 0, a.Slayer);
+                }
+                else if (m != null && (!Content.IsQuestBoss(m) || Quests.BossQuest(Content, State, m) != null))
+                    current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer, null, 0, a.Slayer);
                 else State.CurrentAction = null; // content changed or materials gone: go idle
             }
         }
@@ -602,6 +625,7 @@ namespace Lemrov
         {
             foreach (var a in Content.AreaList)
                 if (State.Areas.Add(a.Id) && AreaOpened != null) AreaOpened(a);
+            SlayerCheck();
         }
 
         /// <summary>Dev tool: die now, as if a monster hit you to 0 HP (the Reaper comes, the fight stops). Works
@@ -719,11 +743,13 @@ namespace Lemrov
         /// Roll for the skill's pet after one action/attack of actionSeconds. Returns the pet if found.
         /// Never drops a pet that is already owned.
         /// </summary>
-        public PetDef RollPet(string skillId, double actionSeconds)
+        public PetDef RollPet(string skillId, double actionSeconds) { return RollPet(skillId, actionSeconds, Rng); }
+
+        PetDef RollPet(string skillId, double actionSeconds, IRng rng)
         {
             var pet = Content.PetForSkill(skillId);
             if (pet == null || State.Pets.ContainsKey(pet.Id)) return null;
-            if (Rng.NextDouble() >= PetChance.PerAction(actionSeconds)) return null;
+            if (rng.NextDouble() >= PetChance.PerAction(actionSeconds)) return null;
             State.Pets[pet.Id] = new PetRecord
             {
                 FoundUtc = Now(),
@@ -780,9 +806,9 @@ namespace Lemrov
             if (MonsterKilled != null) MonsterKilled(monsterId);
             QuestBossKilled(monsterId);
             var opened = Areas.RefreshOpened(Content, State);
-            if (opened != null) foreach (var a in opened) if (AreaOpened != null) AreaOpened(a);
+            if (opened != null) { SlayerCheck(); foreach (var a in opened) if (AreaOpened != null) AreaOpened(a); }
             var q = State.QueueActive;
-            CountForQueue(q != null && q.IsCombat && q.MonsterId == monsterId);
+            CountForQueue(q != null && q.IsCombat && q.DungeonId == null && q.MonsterId == monsterId);
         }
     }
 

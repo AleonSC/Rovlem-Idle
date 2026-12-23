@@ -12,7 +12,7 @@ namespace Lemrov
     {
         /// <summary>No early stop: runs its full time.</summary>
         UntilStops,
-        /// <summary>Or after N actions (kills in combat).</summary>
+        /// <summary>Or after N actions (kills in combat, runs in a dungeon).</summary>
         Actions,
         /// <summary>Or once the skill reaches level N (skills only).</summary>
         Level,
@@ -35,6 +35,8 @@ namespace Lemrov
         public string SkillId;
         public string NodeId;
         public string MonsterId;
+        /// <summary>Combat: clear this dungeon over and over (<see cref="MonsterId"/> is null then).</summary>
+        public string DungeonId;
         /// <summary>How long the step runs, at most.</summary>
         public int Minutes;
         /// <summary>Seconds spent on it while running.</summary>
@@ -76,6 +78,20 @@ namespace Lemrov
             return new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = monsterId, Minutes = minutes, Limit = limit, Amount = amount };
         }
 
+        public static QueueEntry Dungeon(string dungeonId, int minutes, QueueLimit limit = QueueLimit.UntilStops, int amount = 0)
+        {
+            return new QueueEntry { Kind = ActionSave.KindCombat, DungeonId = dungeonId, Minutes = minutes, Limit = limit, Amount = amount };
+        }
+
+        /// <summary>"+ Queue" from a dungeon's card: 1 hour or 5 runs.</summary>
+        public static QueueEntry DefaultFor(DungeonDef dungeon) { return Dungeon(dungeon.Id, 60, QueueLimit.Actions, 5); }
+
+        /// <summary>What one of its actions is called: "action", "kill" or "run".</summary>
+        public string Unit { get { return DungeonId != null ? "run" : IsCombat ? "kill" : "action"; } }
+
+        /// <summary>The count a new "N actions" goal starts on.</summary>
+        public int DefaultCount { get { return DungeonId != null ? 5 : IsCombat ? 50 : 100; } }
+
         /// <summary>"+ Queue" from a node card: 1 hour (processing also stops when out of materials).</summary>
         public static QueueEntry DefaultFor(NodeDef node) { return Skill(node.SkillId, node.Id, 60); }
 
@@ -87,7 +103,7 @@ namespace Lemrov
         {
             switch (Limit)
             {
-                case QueueLimit.UntilStops: Limit = QueueLimit.Actions; Amount = IsCombat ? 50 : 100; break;
+                case QueueLimit.UntilStops: Limit = QueueLimit.Actions; Amount = DefaultCount; break;
                 case QueueLimit.Actions:
                     if (IsCombat) { Limit = QueueLimit.UntilStops; Amount = 0; }
                     else { Limit = QueueLimit.Level; Amount = Math.Min(XpTable.MaxLevel, s.Level(SkillId) + 5); }
@@ -98,13 +114,13 @@ namespace Lemrov
 
         public const int MaxAmount = 100000;
 
-        /// <summary>Change the early-stop amount by one step (counts: 10, or 50 from 100 up, 500 from 1000 up; levels and
-        /// finds: 1), clamped.</summary>
+        /// <summary>Change the early-stop amount by one step (counts: 10, or 50 from 100 up, 500 from 1000 up; levels,
+        /// finds and dungeon runs: 1), clamped.</summary>
         public void StepAmount(int dir)
         {
             if (Limit == QueueLimit.UntilStops || dir == 0) return;
             if (Limit == QueueLimit.Found && OnlyNew) { Amount = 1; return; }
-            bool ones = Limit == QueueLimit.Level || Limit == QueueLimit.Found;
+            bool ones = Limit == QueueLimit.Level || Limit == QueueLimit.Found || (Limit == QueueLimit.Actions && DungeonId != null);
             int up = dir > 0 ? Amount : Amount - 1;
             int step = ones ? 1 : up >= 1000 ? 500 : up >= 100 ? 50 : 10;
             SetAmount(Amount + Math.Sign(dir) * step);
@@ -125,11 +141,12 @@ namespace Lemrov
 
         public QueueEntry Copy()
         {
-            return new QueueEntry { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, Minutes = Minutes, Elapsed = Elapsed, Limit = Limit, Amount = Amount, Done = Done, ItemId = ItemId, OnlyNew = OnlyNew };
+            return new QueueEntry { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, DungeonId = DungeonId, Minutes = Minutes, Elapsed = Elapsed, Limit = Limit, Amount = Amount, Done = Done, ItemId = ItemId, OnlyNew = OnlyNew };
         }
 
         public string What(GameContent c)
         {
+            if (DungeonId != null) { var d = c.Dungeon(DungeonId); return "Clear the " + (d != null ? d.Name : DungeonId); }
             if (IsCombat) { var m = c.Monster(MonsterId); return "Fight " + (m != null ? m.Name : MonsterId); }
             var s = c.Skill(SkillId);
             var n = s != null ? s.Node(NodeId) : null;
@@ -152,7 +169,7 @@ namespace Lemrov
         {
             switch (Limit)
             {
-                case QueueLimit.Actions: return Amount + (IsCombat ? " kills" : " actions");
+                case QueueLimit.Actions: return Amount + " " + Format.Plural(Unit, Amount);
                 case QueueLimit.Level: return "level " + Amount;
                 case QueueLimit.Gained: return Amount + " " + ItemName(c) + " gained";
                 case QueueLimit.Used: return Amount + " " + ItemName(c) + " used";

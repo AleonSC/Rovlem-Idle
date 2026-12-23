@@ -36,10 +36,12 @@ namespace Lemrov
             return k < a.UnlockKills ? k : a.UnlockKills;
         }
 
-        /// <summary>Null when the monster's area is open, else why it can't be fought yet.</summary>
+        /// <summary>Null when the monster's area is open, else why it can't be fought (yet, or on its own: a dungeon's monster).</summary>
         public static string Locked(GameContent c, GameState s, MonsterDef m)
         {
             var a = c.AreaOf(m.Id);
+            var d = a == null ? c.DungeonOf(m.Id) : null;
+            if (d != null) return Dungeons.Locked(s, d) ?? d.Name + " only: enter the dungeon to fight it"; // never on its own
             if (a == null || IsOpen(s, a)) return null;
             return a.Name + " is locked: " + Requirement(a) + " (" + Progress(s, a) + "/" + a.UnlockKills + ")";
         }

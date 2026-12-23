@@ -9,7 +9,8 @@ namespace Lemrov.Unity.UI
     /// Idle combat: a skill-page header for the style you fight with (CombatPanel.Header.cs), the fight scene (<see cref="CombatScene"/>: you and the monster trading blows in the
     /// area's backdrop; your nameplate with HP and the eat line at its top left), the loadout bar (Rotation, Style, Food,
     /// Gear buttons that open their popups; CombatPanel.Bar.cs), the route of areas from town outward in one sideways row
-    /// (Areas.cs), and the selected area's monsters. The route and the monsters fold under centred headers.
+    /// (Areas.cs), and the selected area's monsters. The route and the monsters fold under centred headers. A second tab
+    /// lists the dungeons instead (CombatPanel.Dungeons.cs).
     /// </summary>
     public sealed partial class CombatPanel : Panel
     {
@@ -191,8 +192,12 @@ namespace Lemrov.Unity.UI
             gearBody = BuildGear(openGear); // shown in the Gear popup
             scroll.Add(BuildLoadoutBar());
 
-            BuildRoute(scroll);
-            BuildMonsterList(scroll);
+            scroll.Add(BuildViewTabs());
+            areasView = Ui.Div("combat-areas");
+            BuildRoute(areasView);
+            BuildMonsterList(areasView);
+            scroll.Add(areasView);
+            BuildDungeons(scroll);
         }
 
         /// <summary>The style tiles (click to fight with it: puts on that style's loadout).</summary>
@@ -364,7 +369,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Route: areas from town outward in one sideways row (scroll it, or its chevrons). Each stop is a square
         /// well (its first monster, or a lock while shut); the picked one has a gold glow edge. Folds under its header.</summary>
-        void BuildRoute(Carousel scroll)
+        void BuildRoute(VisualElement scroll)
         {
             routeScroll = new Carousel("route-scroll");
             routeScroll.SetHorizontal(true);
@@ -398,7 +403,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Monsters of the selected area: a centred fold header (the area's name in gold), a box with its flavour,
         /// the lock reason, then a card per monster.</summary>
-        void BuildMonsterList(Carousel scroll)
+        void BuildMonsterList(VisualElement scroll)
         {
             var body = Ui.Div("area-body");
             Label _;
@@ -410,7 +415,7 @@ namespace Lemrov.Unity.UI
             areaLock = Ui.Text("", "small", "area-lock");
             body.Add(areaLock);
             var list = Ui.Div("card-grid", "monster-grid");
-            foreach (var m in game.Content.MonsterList) list.Add(MonsterCard(m));
+            foreach (var m in game.Content.MonsterList) if (game.Content.DungeonOf(m.Id) == null) list.Add(MonsterCard(m));
             body.Add(list);
             scroll.Add(body);
         }
@@ -448,6 +453,9 @@ namespace Lemrov.Unity.UI
             var headCol = Ui.Div("monster-head-col");
             var nameRow = Ui.Div("monster-name-row");
             nameRow.Add(HoverCard.Attach(Ui.Text(m.Name, "monster-name"), WikiKind.Monster, m.Id));
+            var wanted = Banner.Tag("WANTED", "small", "monster-wanted");
+            HoverCard.Hint(wanted, "Your Slayer task");
+            nameRow.Add(wanted);
             headCol.Add(nameRow);
             var stats = Ui.Div("row", "monster-stats");
             stats.Add(StatChip(Art.Skill(SkillIds.Hitpoints), Format.Whole(m.Hitpoints), "HP", "hp", "Its hitpoints"));
@@ -765,6 +773,7 @@ namespace Lemrov.Unity.UI
             {
                 kv.Value.EnableInClassList("tutorial-target", Tutorial.Wants(c, st, null, kv.Key.Id));
                 kv.Value.EnableInClassList("tutorial-guide", Tutorial.Guides(c, st, null, kv.Key.Id));
+                kv.Value.EnableInClassList("wanted", st.Slayer.Current != null && st.Slayer.Current.MonsterId == kv.Key.Id);
             }
             int hpl = st.Level(SkillIds.Hitpoints);
             long styleLevels = 0;
@@ -790,10 +799,15 @@ namespace Lemrov.Unity.UI
                 o.Hp.Set(hp / o.Monster.Hitpoints);
                 Ui.SetText(o.HpText, ca.MonsterAlive ? Format.Whole(Math.Ceiling(hp)) + " / " + Format.Whole(o.Monster.Hitpoints) + " HP" : "Respawning");
             }
+            RefreshTabs(ca);
             RefreshRoute(ca);
-            scene.IdleArea = selectedArea;
+            RefreshDungeons(ca);
+            string place = showDungeons && selectedDungeon != null ? selectedDungeon.Id : selectedArea != null ? selectedArea.Id : null;
+            scene.IdlePlace = place;
+            scene.IdleMonster = showDungeons && selectedDungeon != null ? selectedDungeon.Fights[0]
+                : selectedArea != null && selectedArea.MonsterIds.Count > 0 ? selectedArea.MonsterIds[0] : null;
             scene.Refresh();
-            backdrop.Refresh(selectedArea != null ? selectedArea.Id : null, UnityEngine.Time.unscaledDeltaTime);
+            backdrop.Refresh(place, UnityEngine.Time.unscaledDeltaTime);
             foreach (var v in fightViews)
             {
                 bool fighting = ca != null && ca.Monster == v.Monster;

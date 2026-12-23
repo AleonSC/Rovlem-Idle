@@ -356,6 +356,8 @@ def ui_assets():
     notices(d)
     from .parchment import parchment  # the banner kit's parchment: the quests
     parchment(d)
+    from .slayer import bounty_board  # Slayer's page
+    bounty_board(d)
     from .living_rooms import chain  # the Shop's tab chains
     chain(d)
     from .book import book  # the open books: the wiki, the completion log, Statistics

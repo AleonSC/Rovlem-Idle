@@ -78,11 +78,11 @@ namespace Lemrov.Unity.UI
             return b;
         }
 
-        /// <summary>Count what: each action (kill), each output gained, each input used up, or Any item… (gained).</summary>
+        /// <summary>Count what: each action (kill, dungeon run), each output gained, each input used up, or Any item… (gained).</summary>
         VisualElement CountPicks(int i, QueueEntry e)
         {
             var picks = Ui.Div("queue-picks");
-            picks.Add(Pick(Art.Skill(e.IsCombat ? "combat" : e.SkillId), e.IsCombat ? "Kills" : "Actions", "each one",
+            picks.Add(Pick(Art.Skill(e.DungeonId != null ? "dungeon" : e.IsCombat ? "combat" : e.SkillId), e.DungeonId != null ? "Runs" : e.IsCombat ? "Kills" : "Actions", "each one",
                 e.Limit == QueueLimit.Actions, () => game.SetQueuedGoal(i, QueueLimit.Actions)));
             bool shown = e.Limit != QueueLimit.Gained;
             foreach (var id in DropIds(e))
@@ -262,7 +262,7 @@ namespace Lemrov.Unity.UI
                     double p = game.QueueFindChance(e), odds = game.QueueFindOdds(e, cap);
                     if (p <= 0 || odds < 0) return "Not a drop here, or no estimate: the step runs until it is found or its cap ends.";
                     late = odds < 0.5;
-                    string per = p >= 0.01 ? Format.Percent(p) + (e.IsCombat ? " a kill" : " an attempt") : "1 in " + Format.Whole(Math.Round(1 / p)) + (e.IsCombat ? " kills" : " attempts");
+                    string per = p >= 0.01 ? Format.Percent(p) + (e.DungeonId != null ? " a run" : e.IsCombat ? " a kill" : " an attempt") : "1 in " + Format.Whole(Math.Round(1 / p)) + (e.DungeonId != null ? " runs" : e.IsCombat ? " kills" : " attempts");
                     return "About " + per + " (≈ " + Format.Duration(sec) + " on average); within " + Format.Minutes(e.Minutes) + ": " + Format.Percent(odds) + " chance.";
                 }
             }

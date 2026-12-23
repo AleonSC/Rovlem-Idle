@@ -17,7 +17,7 @@ alpha over the background only: the outline stays dark so the silhouette stays c
 from . import mastery_art
 from .core import hexc, shade
 
-IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit", "gravecloth", "circuit", "sentinel") + tuple(
+IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit", "gravecloth", "bounty_hunter", "circuit", "sentinel") + tuple(
     mastery_art.PREFIX + s for s in mastery_art.OUTFITS)
 CURRENT = ["adventurer"]  # the outfit being drawn now (anim.build_outfits sets it)
 

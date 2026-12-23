@@ -363,3 +363,115 @@
 .monster-card.folded .monster-foot { margin-top: 8px; }
 
 .portrait .monster-card { padding: 10px; }
+
+/* ---- Areas / Dungeons tabs and the Slayer task (CombatPanel.Dungeons.cs, mockups/slayer) ---- */
+.combat-tab-row { flex-direction: row; align-items: center; flex-shrink: 0; margin: 2px 0 12px 0; }
+.combat-tabs { flex-direction: row; flex-shrink: 0; }
+.app .btn.tab.shop-tab.combat-tab { width: 200px; min-height: 0; height: 40px; padding: 0 14px; }
+.combat-tab > .shop-tab-label { font-size: 14px; }
+.combat-tab > .shop-tab-icon { width: 26px; height: 26px; margin-right: 9px; }
+.combat-tab-count { margin-left: auto; font-size: 12px; -unity-font-style: bold; color: var(--text-dim); white-space: nowrap; }
+.combat-tab.selected > .combat-tab-count { color: var(--gold); }
+.combat-task { height: 36px; padding: 0 13px; margin-left: auto; flex-shrink: 1; min-width: 0; }
+.combat-task:hover { border-color: var(--gold); }
+.combat-task-icon { width: 20px; height: 20px; margin-right: 8px; }
+.combat-task-text { font-size: 13px; color: var(--text); flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-task-count { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); margin-left: 8px; white-space: nowrap; }
+.monster-wanted { display: none; margin-left: 8px; background-color: var(--danger); border-color: var(--danger-light); color: var(--text); }
+.monster-card.wanted .monster-wanted { display: flex; }
+
+/* The Dungeons tab: the dungeons, who waits in the picked one, its chest. */
+.dungeon-view { flex-direction: row; align-items: flex-start; padding-bottom: 14px; }
+.dungeon-sites { width: 280px; flex-shrink: 0; margin-right: 16px; }
+.dungeon-site { flex-direction: row; align-items: center; height: 82px; padding: 0 12px; margin-bottom: 9px; border-color: var(--border); background-color: var(--panel-2); }
+.dungeon-site:hover { border-color: var(--gold-dark); }
+.dungeon-site.selected { border-color: var(--gold); background-color: var(--panel-3); }
+.dungeon-site > .banner-card-frame { display: none; }
+.dungeon-site.selected > .banner-card-frame { display: flex; }
+.dungeon-site.here > .dungeon-site-well { border-bottom-width: 2px; border-bottom-color: var(--danger); }
+.dungeon-site-well { width: 58px; height: 58px; margin-right: 12px; }
+.dungeon-site-well > .banner-well-sprite { width: 48px; height: 48px; }
+.dungeon-site.locked .banner-well-sprite { opacity: 0.35; }
+.dungeon-site-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.dungeon-site-name { font-size: 15px; -unity-font-style: bold; color: var(--text); }
+.dungeon-site.selected .dungeon-site-name { color: var(--gold-bright); }
+.dungeon-site.locked .dungeon-site-name { color: var(--text-dim); }
+.dungeon-site-sub { font-size: 11px; color: var(--text-dim); white-space: normal; margin-top: 2px; }
+.dungeon-site-lock { width: 18px; height: 22px; margin-left: 8px; }
+.dungeon-note { font-size: 12px; color: var(--text-dim); white-space: normal; padding: 2px; }
+.dungeon-middle { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.dungeon-title { flex-direction: row; align-items: flex-end; flex-wrap: wrap; margin-bottom: 10px; }
+.dungeon-name { font-size: 20px; -unity-font-style: bold; color: var(--text); margin-right: 12px; }
+.dungeon-flavour { font-size: 13px; -unity-font-style: italic; color: var(--text-dim); white-space: normal; margin-bottom: 2px; }
+.dungeon-foes { flex-direction: row; }
+.dungeon-foe { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; margin-right: 12px; padding: 14px 8px 14px 8px; align-items: center; }
+.dungeon-foe.last { margin-right: 0; }
+.dungeon-foe-face { width: 108px; height: 108px; border-width: 1px; }
+.dungeon-foe-face > .framed-portrait-sprite { width: 96px; height: 96px; }
+.dungeon-foe.boss, .dungeon-foe.boss .dungeon-foe-face { border-color: var(--danger); }
+.dungeon-foe.boss .dungeon-foe-face .gold-tag { border-color: var(--danger); color: var(--danger-light); }
+.dungeon-foe.boss.shut .framed-portrait-sprite { -unity-background-image-tint-color: rgba(0, 0, 0, 0.75); }
+.dungeon-foe-col { align-items: center; align-self: stretch; }
+.dungeon-foe-name { font-size: 15px; -unity-font-style: bold; color: var(--text); margin-top: 9px; }
+.dungeon-foe-note { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.dungeon-foe.boss .dungeon-foe-note { color: var(--danger-light); }
+.dungeon-foe-chips { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 9px; }
+.dungeon-foe-chip { margin: 0 3px 4px 3px; padding: 2px 8px; font-size: 11px; -unity-font-style: bold; white-space: nowrap; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border); color: var(--text); }
+.dungeon-rules { flex-direction: row; justify-content: space-between; flex-wrap: wrap; margin-top: 12px; }
+.dungeon-rule { flex-direction: row; align-items: center; margin-bottom: 6px; }
+.dungeon-rule-gem.banner-gem { width: 8px; height: 8px; margin: 0 10px 0 4px; border-width: 1px; border-color: var(--gold-pale); }
+.dungeon-rule-gem.banner-gem.bad { background-color: var(--danger); border-color: var(--danger-light); }
+.dungeon-rule-text { font-size: 13px; color: var(--text); white-space: normal; flex-shrink: 1; }
+.dungeon-chest-col { width: 272px; flex-shrink: 0; margin-left: 16px; }
+.dungeon-chest { padding: 13px 16px 11px 16px; align-items: center; }
+.dungeon-chest > .banner-section { align-self: stretch; }
+.dungeon-chest-art { width: 64px; height: 64px; margin: 0 0 5px 0; }
+.dungeon-loot { align-self: stretch; margin-bottom: 10px; }
+.dungeon-loot-row { height: 34px; border-top-width: 1px; border-color: var(--border); }
+.dungeon-loot-name { font-size: 13px; color: var(--text); margin-left: 9px; }
+.dungeon-loot-count { font-size: 13px; -unity-font-style: bold; color: var(--text); margin-left: auto; }
+.dungeon-loot-row.rare .dungeon-loot-name, .dungeon-loot-row.rare .dungeon-loot-count { color: var(--gold-bright); }
+.ribbon.dungeon-enter { width: 210px; height: 42px; }
+.dungeon-enter > .btn-secondary { color: var(--text-dim); }
+.btn.dungeon-retreat { align-self: stretch; height: 42px; margin: 0; border-radius: 0; }
+.btn.dungeon-queue { margin: 9px 0 0 0; border-radius: 0; }
+.dungeon-view.narrow { flex-wrap: wrap; }
+.dungeon-view.narrow > .dungeon-sites { width: 100%; margin: 0 0 10px 0; }
+.dungeon-view.narrow > .dungeon-middle { flex-basis: 400px; }
+
+/* The run over the fight (DungeonTrack.cs): its count, a gem per fight, the boss, the chest. */
+.dungeon-track { position: absolute; left: 50%; top: 8px; translate: -50% 0; align-items: center; padding: 5px 12px 4px 12px; background-color: var(--scrim-panel); border-width: 1px; border-color: var(--gold-dark); }
+.dungeon-track-title { margin-bottom: 1px; }
+.dungeon-track-row { height: 30px; }
+.dungeon-track-gem.banner-gem { width: 9px; height: 9px; margin: 0 4px; border-width: 1px; border-color: var(--border-light); background-color: var(--bg-deep); }
+.dungeon-track-gem.banner-gem.won { background-color: var(--gold); border-color: var(--gold-pale); }
+.dungeon-track-gem.banner-gem.now { border-width: 2px; border-color: var(--gold-bright); }
+.dungeon-track-link { width: 10px; height: 2px; margin: 0 4px; background-color: var(--gold-dark); }
+.dungeon-track-art { width: 28px; height: 28px; }
+.dungeon-track-boss { opacity: 0.6; }
+.dungeon-track-boss.now, .dungeon-track-boss.won { opacity: 1; }
+.dungeon-track-boss.now { scale: 1.15 1.15; }
+.dungeon-track-boss.shut > .dungeon-track-art { -unity-background-image-tint-color: rgba(0, 0, 0, 0.8); }
+.dungeon-track-chest { opacity: 0.7; transition-property: scale; transition-duration: 0.12s; }
+.dungeon-track-chest.won { opacity: 1; }
+.dungeon-track-chest.streak-pop { scale: 1.35 1.35; }
+
+/* Upright: the tabs share the width with the task under them; one column, a foe is a row. */
+.portrait .combat-tab-row { flex-direction: column; align-items: stretch; }
+.app.portrait .btn.tab.shop-tab.combat-tab { height: 38px; }
+.portrait .combat-tab-count { margin-left: 8px; }
+.portrait .combat-task { margin: 8px 0 0 0; justify-content: center; }
+.portrait .dungeon-view { flex-direction: column; align-items: stretch; }
+.portrait .dungeon-sites { width: auto; margin: 0 0 12px 0; }
+.portrait .dungeon-middle { flex-basis: auto; }
+.portrait .dungeon-foes { flex-direction: column; }
+.portrait .dungeon-foe { flex-direction: row; flex-basis: auto; margin: 0 0 10px 0; padding: 10px 12px; }
+.portrait .dungeon-foe-face { width: 72px; height: 72px; margin: 8px 14px 0 6px; }
+.portrait .dungeon-foe-face > .framed-portrait-sprite { width: 64px; height: 64px; }
+.portrait .dungeon-foe-col { flex-grow: 1; flex-shrink: 1; align-items: flex-start; align-self: center; }
+.portrait .dungeon-foe-name { margin-top: 0; }
+.portrait .dungeon-foe-chips { justify-content: flex-start; margin: 7px 0 0 -3px; }
+.portrait .dungeon-chest-col { width: auto; margin: 8px 0 0 0; }
+.portrait .dungeon-track { padding: 4px 8px 3px 8px; }
+.portrait .dungeon-track-gem.banner-gem { width: 7px; height: 7px; margin: 0 3px; }
+.portrait .dungeon-track-link { width: 6px; }

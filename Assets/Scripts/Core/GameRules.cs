@@ -124,6 +124,26 @@ namespace Lemrov
         /// <summary>What a stall adds to the shop's price for its skill's goods at Practitioner and at Master.</summary>
         public const double TradeSellPractitioner = 0.25, TradeSellMaster = 0.50;
 
+        // Slayer (Slayer.cs)
+        /// <summary>Slayer XP per hitpoint of a kill your poster wants.</summary>
+        public const double SlayerXpPerHp = 0.2;
+        /// <summary>Points a finished monster task and dungeon task pay.</summary>
+        public const int SlayerPointsMonster = 10, SlayerPointsDungeon = 15;
+        /// <summary>Posters up to pick the next task from.</summary>
+        public const int SlayerPosters = 3;
+        /// <summary>Tasks come from the toughest this many monsters you can reach, up to this far above your combat level.</summary>
+        public const int SlayerPool = 5, SlayerLevelsAbove = 5;
+        /// <summary>Slayer level from which posters ask for dungeon runs too.</summary>
+        public const int SlayerDungeonLevel = 20;
+        /// <summary>A task's size varies by this share either way.</summary>
+        public const double SlayerAmountSpread = 0.2;
+        /// <summary>Prices in points: fresh posters, tearing one down for good (at most <see cref="SlayerTornMax"/>), the
+        /// charm and the outfit.</summary>
+        public const int SlayerRerollPoints = 5, SlayerTearPoints = 40, SlayerCharmPoints = 150, SlayerOutfitPoints = 400;
+        public const int SlayerTornMax = 3;
+        /// <summary>Slayer's Charm: extra damage to what your poster wants.</summary>
+        public const double SlayerCharmDamage = 0.10;
+
         // The Reaper's Hall (ReaperHall.cs): his souls store, opened by the quest Beyond the Tear.
         /// <summary>Mark for Death: how many kills a mark lasts, and how much likelier its rare drops are.</summary>
         public const int HallMarkKills = 100;

@@ -53,6 +53,7 @@ namespace Lemrov
             foreach (var m in c.MonsterList)
             {
                 var kw = "monster enemy combat";
+                if (c.DungeonOf(m.Id) != null) kw += " dungeon " + c.DungeonOf(m.Id).Name;
                 foreach (var d in m.Drops) kw += " " + ItemName(d.ItemId);
                 Add(WikiKind.Monster, m.Id, m.Name, "Monster · " + m.Hitpoints + " HP", null, kw);
             }
@@ -214,8 +215,14 @@ namespace Lemrov
             skillId = e.Kind == WikiKind.Quest ? null : e.Kind == WikiKind.Topic ? TopicSkill(c, e.Id) : e.SkillId;
             if (skillId == SkillIds.Questing) skillId = null; // its hall has no still backdrop
             areaId = null;
+            if (skillId == SkillIds.Slayer) // nor has its board: the first dungeon
+            {
+                skillId = null;
+                if (c.DungeonList.Count > 0) areaId = c.DungeonList[0].Id;
+                return;
+            }
             if (e.Kind == WikiKind.Quest) areaId = c.Quest(e.Id).AreaId;
-            else if (e.Kind == WikiKind.Monster) { var a = c.AreaOf(e.Id); if (a != null) areaId = a.Id; }
+            else if (e.Kind == WikiKind.Monster) areaId = Lair(e.Id);
             else if (e.Kind == WikiKind.Item && skillId == null)
             {
                 // Not made by a skill: the shop it's sold in, else where the first monster that drops it lives.
@@ -224,10 +231,20 @@ namespace Lemrov
                 foreach (var m in c.MonsterList)
                     foreach (var d in m.Drops)
                     {
-                        var a = d.ItemId == e.Id ? c.AreaOf(m.Id) : null;
-                        if (a != null) { areaId = a.Id; return; }
+                        areaId = d.ItemId == e.Id ? Lair(m.Id) : null;
+                        if (areaId != null) return;
                     }
+                foreach (var d in c.DungeonList) // from its chest; the charm from the Slayer page, set there too
+                    if (d.Chest.Exists(x => x.ItemId == e.Id) || e.Id == Slayer.Charm) { areaId = d.Id; return; }
             }
+        }
+
+        /// <summary>Where a monster lives: its combat area's id, or its dungeon's (null for neither).</summary>
+        string Lair(string monsterId)
+        {
+            var a = c.AreaOf(monsterId);
+            var d = a == null ? c.DungeonOf(monsterId) : null;
+            return a != null ? a.Id : d != null ? d.Id : null;
         }
 
         /// <summary>Topic pages: id, title, extra words search matches on. Skill-type topics use the SkillKind name.</summary>

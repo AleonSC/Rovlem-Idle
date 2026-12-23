@@ -378,7 +378,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       sprite (`Items/ribbon_<id>`, drawn in its colours by artgen) and a description is made for it. `ValidateHome` checks.
 - [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
-- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
+- [ ] `TaskKills`: the kills its Slayer task asks for, about an hour in plate of its level (`Tools/Balance` prints kills an
+      hour), a round number. Not for dummies or a dungeon's monsters (`Validate` checks).
+- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters) or in one dungeon, never both (`Validate` checks), in the same order as the monster list. A new
       area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` kills of any monsters in the
       previous area (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
       are saved).
@@ -399,6 +401,20 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
+
+## Dungeon
+- [ ] `c.AddDungeon(...)` in `ContentDb.DungeonsContent` (`ContentDb.Monsters.cs`), easiest first: an id no monster has, `Name`, `Flavour`,
+      `ArmourTier` and `PoiId`, a point of interest on the world map with no other job (exploring it opens the dungeon).
+- [ ] Its monsters are its own: added like any monster (above; toughness order, drops, sprite, ribbon), with no area and no
+      `TaskKills`. 10 `Fights` in order (mix them), then `BossId` with `BossSlayerLevel` (35 in the first; plan 55 and 75 next).
+      Vary the weaknesses so no one style has it easiest.
+- [ ] Both chests: `Chest` (after the boss: coins, a signature material, one rare piece of gear at about 1 in 60 runs) and a clearly
+      smaller `SmallChest` without the rare. Another skill's material is `Drop.AsCargo` and stays under 75% of its home rate over
+      a whole run, fights and chest together (the `CombatSideRates` test checks). The Tusk's rule: the rare hits harder than
+      shop or crafted gear of its level but isn't truer, so nobody has to have it.
+- [ ] `TaskRuns`: the runs a Slayer task asks for, about an hour.
+- [ ] Art by its id, as a new area's: `area_<id>` in `anim.py`, a `Scene` in `living_combat_scenes.py` (wide and tall). Its middle is
+      also its picture on Slayer posters, so put the landmark there. `Validate()` and the art test check.
 
 ## Spell
 - [ ] `ContentDb.MagicSpells`: id (lower_snake_case), name, `Level` (in order), `MaxHit > 0`, `Accuracy`, and at
@@ -531,6 +547,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
   - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `art/cursors.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
+- [ ] A look sold for something other than coins (`HallOnly` for souls, `SlayerOnly` for Slayer points) costs 0 and needs an offer on
+      that page (`Validate` checks).
 - [ ] A frame that moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
       it with `.fx-<id> { color; border-left-color; border-right-color }` in `Styles/cosmetics.uss`. A new kind of motion is a
       new `FxKind` and a case in `FxDraw.Paint`.

@@ -381,6 +381,7 @@ namespace Lemrov.Unity.UI
                 else if (key == DailyKey) p = new DailyPanel(game, toasts);
                 else if (key == HomeKey) p = new HomePanel(game, toasts, Select);
                 else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
+                else if (key == SkillIds.Slayer) p = new SlayerPanel(game, toasts, () => Select(CombatKey));
                 else p = new SkillPanel(game, game.Content.Skill(key), toasts) { Open = Select };
                 panels[key] = p;
                 p.SetPortrait(portrait);

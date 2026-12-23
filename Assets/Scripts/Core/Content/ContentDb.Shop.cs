@@ -33,6 +33,7 @@ namespace Lemrov
             Pet(c, SkillIds.Magic, "Hex the Owlet", SkillIds.Magic, "Knows one spell. It's 'hoot'.");
             Pet(c, "pet_questing", "Wisp the Marsh-light", SkillIds.Questing, "Followed you home from a quest. Won't say which.");
             Pet(c, SkillIds.Hitpoints, "Pip the Phoenix Chick", SkillIds.Hitpoints, "Gets back up. Every time.");
+            Pet(c, "pet_slayer", "Snare the Bloodhound", SkillIds.Slayer, "Has the scent before you have the poster.");
             // The Reaper's Hall only (a relic bought with souls): no skill drops it; its bonus is every combat style's.
             c.AddPet(new PetDef { Id = ReaperHall.Shade, Name = "Lantern Shade", AllCombat = true, Flavour = "Lights the way to the Hall. Never says where it got the lantern." });
 
@@ -119,6 +120,7 @@ namespace Lemrov
             Cosmetic(c, "outfit_ranger", "Ranger", CosmeticSlot.Outfit, 100000, "Woodland gear, light on the feet.");
             Cosmetic(c, "outfit_bandit", "Bandit", CosmeticSlot.Outfit, 75000, "Nobody saw your face.");
             Cosmetic(c, CosmeticDef.OutfitPrefix + ReaperHall.HoodOutfit, "Gravecloth", CosmeticSlot.Outfit, 0, "Your face in shadow, two pale eyes. From the Reaper's Hall.").HallOnly = true;
+            Cosmetic(c, CosmeticDef.OutfitPrefix + Slayer.HunterOutfit, "Bounty Hunter", CosmeticSlot.Outfit, 0, "Wide brim, long coat, a list of names. Bought with Slayer points.").SlayerOnly = true;
             Cosmetic(c, "outfit_circuit", "Circuit suit", CosmeticSlot.Outfit, 300000, "Dark armour with glowing seams, in a colour you pick.");
             Cosmetic(c, "outfit_sentinel", "Grid sentinel", CosmeticSlot.Outfit, 300000, "Heavy armour lit from within, in a colour you pick.");
             Cosmetic(c, "weapon_sword", "Sword & shield", CosmeticSlot.Weapon, 0, "The adventurer's pair. Only a look: combat shows the gear you wear.", true);

@@ -537,6 +537,7 @@ namespace Lemrov
             if (c == null) return "Unknown cosmetic";
             if (OwnsCosmetic(c.Id)) return "Owned";
             if (c.HallOnly) return "Bought with souls in the Reaper's Hall";
+            if (c.SlayerOnly) return "Bought with Slayer points";
             if (c.Cost <= 0) return "Not for sale";
             if (!State.Bank.Has(ItemIds.Coins, c.Cost)) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
             return null;

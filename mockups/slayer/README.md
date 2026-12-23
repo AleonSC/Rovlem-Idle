@@ -1,7 +1,9 @@
-# Slayer, and dungeons found with Cartography (mockup)
+# Slayer, and dungeons found with Cartography (built)
 
 Asked 2026-12-23: "i want to add the "slayer" skill, but im not sure how to go about it", then "what if we added dungeons that can be
-found in the cartography skill". Nothing is built and none of it is approved yet.
+found in the cartography skill". The owner said "Build both" the same day: Slayer and the Troll Cave are in the game (the other two
+dungeons aren't). `built-*.png` are the real pages, laid out from the game's own styles by `built.js` (`node shot.js built`); `1-` and
+`2-` are the mockup.
 
 - `1-slayer.png`, the Slayer page: a board of wanted posters (parchment, like the quests). The big one is your task. Three more hang
   beside it: pick your next one, or the first starts by itself, so nights offline keep going.
@@ -24,5 +26,5 @@ found in the cartography skill". Nothing is built and none of it is approved yet
 Skeleton 133, Wyvern 85). Slayer XP is 0.2 per HP, the same as Hitpoints, so about 7.4K an hour on Trolls. A cave run is about 9 minutes
 at combat 42 to 46. New monsters, prices, chest contents and the save shown are made up.
 
-HTML at the game's own canvas (1600 x 900), not a game capture. Upright phones aren't drawn yet. New sprites are placeholders.
+HTML at the game's own canvas (1600 x 900), not a game capture. New sprites in it are placeholders.
 Run: `python3 make.py` (art), then `node shot.js` (pictures, and lists anything cut off).

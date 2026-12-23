@@ -76,7 +76,7 @@ namespace Lemrov
             double blessed = (1 + Devotion.Bonus(c, s, BlessingKind.Damage, null)) // Korrath's blessing
                 * (1 + Potions.Bonus(c, s, PotionEffect.MaxHit)); // a combat potion
             return (int)Math.Floor(flat * CombatStyle.DamageMultiplier(style) * Stances.DamageOf(lo.Stance) * (1 + Talent(c, s, style, TalentEffect.MaxHit))
-                * CombatStyle.WeaknessMultiplier(vs, style) * blessed * (1 + Home.RibbonBonus(c, s, vs)) + 1e-9);
+                * CombatStyle.WeaknessMultiplier(vs, style) * blessed * (1 + Home.RibbonBonus(c, s, vs)) * (1 + Slayer.CharmBonus(c, s, vs)) + 1e-9);
         }
 
         /// <summary>Seconds between your attacks on this monster: your speed, or its speed in the Cautious stance
@@ -327,7 +327,18 @@ namespace Lemrov
     /// </summary>
     public sealed class CombatAction : GameAction
     {
-        public readonly MonsterDef Monster;
+        /// <summary>The one you fight now. A dungeon run moves on to the next as each new one shows up.</summary>
+        public MonsterDef Monster { get; private set; }
+        /// <summary>The dungeon this is a run of, or null.</summary>
+        public readonly DungeonDef Dungeon;
+        /// <summary>Which fight of the run this is, from 0 (the boss comes last); -1 = between two runs, or on the way in.</summary>
+        public int Fight { get; private set; }
+        /// <summary>Runs cleared since this fight started.</summary>
+        public int Runs { get; private set; }
+        /// <summary>The chest opened last, while you wait for the next run to start; else null.</summary>
+        public DungeonRun OpenedChest { get; private set; }
+        /// <summary>Started from the Slayer page: goes on to the next poster when a task is done (Game.SlayerFollow).</summary>
+        public readonly bool ForSlayer;
         double playerTimer;   // seconds until the player's next swing
         double monsterTimer;  // seconds until the monster's next swing
         double respawnTimer;  // > 0 while waiting for the next spawn
@@ -384,9 +395,12 @@ namespace Lemrov
         public AbilityDef NextAbility { get { return PickAbility(CombatStyle.Of(Game.Content, Game.State)); } }
 
         public CombatAction(Game game, MonsterDef monster, double playerTimer, double monsterHp,
-            double monsterTimer = -1, double respawnTimer = 0) : base(game)
+            double monsterTimer = -1, double respawnTimer = 0, DungeonDef dungeon = null, int fight = 0, bool slayer = false) : base(game)
         {
             Monster = monster;
+            Dungeon = dungeon;
+            Fight = dungeon != null ? fight : 0;
+            ForSlayer = slayer;
             this.playerTimer = Math.Max(0, playerTimer);
             double monsterSwing = CombatFormulas.MonsterAttackSeconds(game.Content, game.State, monster);
             this.monsterTimer = monsterTimer >= 0 ? Math.Min(monsterTimer, monsterSwing) : monsterSwing;
@@ -395,7 +409,7 @@ namespace Lemrov
             PlayerHealth.Ensure(game.Content, game.State);
         }
 
-        public override string Describe { get { return "Combat: " + Monster.Name; } }
+        public override string Describe { get { return "Combat: " + (Dungeon != null ? Dungeon.Name : Monster.Name); } }
         public bool MonsterAlive { get { return respawnTimer <= 0; } }
         public double MaxHp { get { return PlayerHealth.Max(Game.Content, Game.State); } }
         /// <summary>Seconds between your attacks right now (style and skill tree).</summary>
@@ -583,6 +597,14 @@ namespace Lemrov
         void Spawn()
         {
             respawnTimer = 0;
+            if (Dungeon != null)
+            {
+                // The next fight of the run; after the chest (or the way in), the first.
+                Fight = Fight + 1 < Dungeons.FightsInRun(Game.State, Dungeon) ? Fight + 1 : 0;
+                Monster = Game.Content.Monster(Dungeon.MonsterAt(Fight));
+                OpenedChest = null;
+                timingValid = false; // each monster swings at its own pace
+            }
             MonsterHp = Monster.Hitpoints;
             monsterTimer = TickMonsterSeconds;
             undyingUsed = false;
@@ -686,6 +708,7 @@ namespace Lemrov
             st.Stats.Add(Stat.SkillActions(SkillIds.Hitpoints), 1);
             st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
             Game.RollFinds(style, SkillIds.Hitpoints, swing);
+            Game.SlayerSwing(Monster, Dungeon, swing);
             if (MonsterHp <= 0) Killed(style);
         }
 
@@ -715,9 +738,21 @@ namespace Lemrov
             Game.HallKill(Monster); // souls, the mark's count
             Game.SpendTotem(TotemKind.Combat);
             Kills++;
+            Game.SlayerKill(Monster, Dungeon);
+            // The last fight of a dungeon run: its chest, then a new run.
+            bool cleared = Dungeon != null && Fight + 1 >= Dungeons.FightsInRun(st, Dungeon);
+            if (cleared)
+            {
+                OpenedChest = Game.OpenChest(Dungeon, Monster.Id == Dungeon.BossId);
+                Runs++;
+                Fight = -1;
+                Game.SlayerRun(Dungeon);
+            }
             Game.RaiseKilled(Monster.Id);
+            if (cleared) Game.RaiseCleared(OpenedChest);
             TryEat(true); // auto-eat, or Steady Breath's bite
             respawnTimer = GameRules.MonsterRespawnSeconds;
+            Game.SlayerFollow(this);
         }
 
         /// <summary>What the last kill dropped (filled before MonsterKilled fires), for the scene's loot pops.</summary>
@@ -792,6 +827,9 @@ namespace Lemrov
                 MonsterHp = MonsterAlive ? MonsterHp : -1,
                 MonsterTimer = monsterTimer,
                 RespawnTimer = respawnTimer,
+                DungeonId = Dungeon != null ? Dungeon.Id : null,
+                Fight = Fight,
+                Slayer = ForSlayer,
             };
         }
     }

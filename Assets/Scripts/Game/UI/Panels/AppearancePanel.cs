@@ -324,12 +324,13 @@ namespace Lemrov.Unity.UI
             lookTiles.Add(new LookTile { Def = def, Root = tile, Price = price });
         }
 
-        /// <summary>Wear an owned outfit or weapon; one that isn't is bought in the shop (or in the Reaper's Hall).</summary>
+        /// <summary>Wear an owned outfit or weapon; one that isn't is bought in the shop (or in the Reaper's Hall, or on the Slayer page).</summary>
         void WearLook(CosmeticDef def)
         {
             if (charPage.Dragged || game.EquipCosmetic(def.Id)) return;
             if (def.Slot == CosmeticSlot.Weapon && game.SetWeapon(def.LookId)) return; // free with the mastery outfit worn
             if (def.HallOnly) toasts.Show(def.Name + ": bought with souls in the Reaper's Hall", "toast-danger");
+            else if (def.SlayerOnly) toasts.Show(def.Name + ": bought with Slayer points on the Slayer page", "toast-danger");
             else if (OpenShop != null) OpenShop(def);
         }
 
@@ -550,7 +551,7 @@ namespace Lemrov.Unity.UI
             if (equipped) info.Add(Ui.Text("EQUIPPED", "tile-state", "state-equipped"));
             else if (owned) info.Add(Ui.Text("OWNED", "tile-state", "state-owned"));
             else if (c.Cost > 0) info.Add(Ui.Text(Format.Compact(c.Cost) + "g", "tile-state", "state-price"));
-            else info.Add(Ui.Text(c.HallOnly ? "REAPER'S HALL" : "UNLOCKED ELSEWHERE", "tile-state"));
+            else info.Add(Ui.Text(c.HallOnly ? "REAPER'S HALL" : c.SlayerOnly ? "SLAYER POINTS" : "UNLOCKED ELSEWHERE", "tile-state"));
             tile.Add(info);
             Ui.OnClick(tile, e =>
             {

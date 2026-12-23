@@ -46,6 +46,10 @@ namespace Lemrov.Unity.UI
         public static Texture2D Item(string id) { return Load("Items", id); }
         public static Texture2D Monster(string id) { return Load("Monsters", id); }
         public static Texture2D Skill(string id) { return Load("Skills", id); }
+        /// <summary>A dungeon's small picture: a cave mouth with eyes in it (its spot on the map is too small to read in a well).</summary>
+        public static Texture2D DungeonIcon { get { return Skill("dungeon"); } }
+        /// <summary>A dungeon's place (or a combat area's), painted: crop it to its middle.</summary>
+        public static Texture2D PlaceView(string id) { return Load("CombatBackdrops", id); }
         public static Texture2D Character(string id) { return Load("Characters", id); }
         /// <summary>Skill tree talents share one icon per effect (Tools/ArtGen "Talents").</summary>
         public static Texture2D Talent(TalentEffect effect) { return Load("Talents", Talents.IconId(effect)); }

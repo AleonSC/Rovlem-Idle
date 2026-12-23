@@ -25,6 +25,7 @@
 @import url("Styles/achievements.uss");
 @import url("Styles/queue.uss");
 @import url("Styles/reaper.uss");
+@import url("Styles/slayer.uss");
 @import url("Styles/trading.uss");
 @import url("Styles/home.uss");
 @import url("Styles/rooms.uss");

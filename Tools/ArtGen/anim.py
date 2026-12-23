@@ -2324,11 +2324,33 @@ def area_astral_rift(w=128, h=48):
     return img
 
 
+def area_troll_cave(w=128, h=48):
+    """The Troll Cave: heaped stones, a cook fire in the mouth of a passage, a lantern each side."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#241e20", "#2c2526", "#342b2a", "#3a302c"])
+    rnd = random.Random(14)
+    for y in range(-2, h - 8, 6):  # stones in rows, their joints dark
+        for x in range(-6 + (y // 6 % 2) * 5, w, 10):
+            c = rnd.choice(["#4e4440", "#574b45", "#463c3a", "#5e5149"])
+            d.ellipse([x + rnd.randint(-1, 1), y, x + 9, y + 5], fill=hexc(c))
+    d.ellipse([52, 14, 76, 66], fill=hexc("#120e12"))
+    for x in (52, 76):  # propped timber
+        d.line([(x, h - 8), (x, 15)], fill=hexc("#7a5130"), width=2)
+    d.line([(49, 14), (79, 14)], fill=hexc("#8a5e38"), width=2)
+    for k, (c, r) in enumerate((("#e8602a", 6), ("#ffb040", 4), ("#fff0b0", 2))):
+        d.polygon([(64 - r, h - 8), (64, h - 10 - r * 2), (64 + r, h - 8)], fill=hexc(c))
+    for x in (22, 106):
+        d.line([(x, 0), (x, 12)], fill=hexc("#6a5030"))
+        d.rectangle([x - 2, 12, x + 2, 17], fill=hexc("#ffd478"))
+    _ground(d, w, h, "#5a4c42", "#7a6a5c", "#241c1c", "#8e7c6a", 9)
+    return img
+
+
 AREA_BACKGROUNDS = {
     "training_yard": area_training_yard, "town_outskirts": area_town_outskirts, "forest_road": area_forest_road,
     "old_barrow": area_old_barrow, "troll_hills": area_troll_hills, "wyvern_crags": area_wyvern_crags,
     "deep_quarry": area_deep_quarry, "hollow_marsh": area_hollow_marsh, "frostreach": area_frostreach,
-    "drakes_spire": area_drakes_spire, "astral_rift": area_astral_rift,
+    "drakes_spire": area_drakes_spire, "astral_rift": area_astral_rift, "troll_cave": area_troll_cave,
 }
 
 
@@ -2890,7 +2912,7 @@ def areas_preview(out_name="areas_preview.png", scale=3):
     first = {"training_yard": "straw_dummy", "town_outskirts": "chicken", "forest_road": "bandit", "old_barrow": "skeleton",
              "troll_hills": "troll", "wyvern_crags": "wyvern", "deep_quarry": "stone_golem", "hollow_marsh": "wraith",
              "frostreach": "frost_giant", "drakes_spire": "elder_drake",
-             "astral_rift": "rift_stalker"}
+             "astral_rift": "rift_stalker", "troll_cave": "cave_hound"}
     player = Image.open(os.path.join(artgen.ART, "Characters", "player.png")).convert("RGBA")
     rows = []
     for area, fn in AREA_BACKGROUNDS.items():

@@ -170,6 +170,8 @@ namespace Lemrov
             new Outfit("bandit", "Bandit", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             // The Reaper's Hall only (ReaperHall.Hood): picked in Appearance once bought with souls.
             new Outfit("gravecloth", "Gravecloth", LookPart.Tunic, LookPart.Trousers),
+            // Slayer points only (Slayer.HunterOutfit).
+            new Outfit("bounty_hunter", "Bounty Hunter", LookPart.Skin, LookPart.Tunic, LookPart.Trousers),
             new Outfit("circuit", "Circuit suit", LookPart.Glow),
             new Outfit("sentinel", "Grid sentinel", LookPart.Glow),
             // Mastery outfits: one per skill, unlocked at level 99 in it (MasteryOutfits). Fixed colours but the skin,
@@ -196,6 +198,7 @@ namespace Lemrov
             Mastery("ranged", "Dragonscale Hunter", "bow", null, LookPart.Skin),
             Mastery("magic", "Stormcaller", "staff", null, LookPart.Skin),
             Mastery("hitpoints", "Phoenix Heart", "none", null, LookPart.Skin),
+            Mastery("slayer", "Dread Hunter", "sword", null),
             Mastery("questing", "Living Legend", "tool", "Hero's banner", LookPart.Skin),
         };
 

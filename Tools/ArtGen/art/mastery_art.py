@@ -1438,6 +1438,72 @@ RFFFP
 ...RFFRFFRFFfr
 ...FF.FFF.FF.f""")),
     # Living Legend
+    # Dread Hunter
+    "slayer": Mastery({"D": "#4a3f4c", "d": "#332a36", "G": "#e0b040", "g": "#94702a", "K": "#5e3a26", "k": "#40261a",
+                         "N": "#e8dfc6", "n": "#b9ab88", "R": "#a8282a", "r": "#6e181c", "V": "#0c090e", "X": "#ff5040",
+                         "Y": "#fff0a0"},
+        "#5a4c5c", "#e8dfc6", "D", False, "sword",
+        (0, """
+......N..................n
+.....NN..................nn
+.....NN..................nn
+.....NNN....DDDDdddd....nnn
+......NNN..DDDDDddddd..nnn
+.......NNNDDDNNNnnndddnnn
+........NNDDNNNNnnnnddnn
+..........DDNNNNnnnndd
+..........DNVVVNnVVVnd
+..........DNVXVNnVXVnd
+..........DNVVNNnnVVnd
+..........DDNNNVVnnndd
+...........DNNNNnnnnd
+..........RRNVNVnVnVrr
+.........RRRRNVNVnVrrrr
+.......NNRRRRRRRrrrrrrrnn
+......NNNNGRRRRRrrrrrgnnnn
+......NDDDDGGRRRrrrggdddnn
+......RDDDDDDGYYGGdddddddr
+......RRD.DNDDDDddddnd.drr
+......RR..DDNDDDdddndd..rr
+......RR..DDDNDDddnddd..rr
+......RR..KKKKKYYkkkkk..rr
+......RR..DDDRRDdrrddd..rr
+......RR..DDRRRDdrrrdd..rr
+......R...DDRR.D.d.rrd...r
+............DDD..ddd
+............NNN..nnn
+............DDD..ddd
+...........KKKK..kkkk"""),
+        (8, """
+N
+NN
+.NN...DDDDd
+..NN.DDDDDDd
+..NNNDDDDNNNn
+...NNNDDNNNNNn
+...DNDDDNNNNNN
+...DDDDDNNNVVVN
+...DDDDDNNNVXVN
+...DDDDDNNNVVVN
+...RDDDDDNNNNNV
+..RRRDDDDNNNNNN
+.RRRRRDDDDVNVNV
+.RRRRRRRRRNVNV.
+RRR.RRRRRRRr"""), (24, """
+..NNNRRRRRRrr
+..NNNNGRRRrdd
+.RNNDDDGRRGdd
+.RRDDDDDGYGdd
+.RRDDNDDDDDdd
+.RRRDDNDDDDdd
+.RRRDDDNDDDdd
+.RRRKKKKKKKYYk
+.RRRDDRRRDDdd
+.RRRDRRRRDDdd
+.RRRDRRRRRDdd
+.RRR.RRR.R
+.RR..RR
+.R""")),
     "questing": Mastery({"0": "#4495b7", "A": "#5fd0ff", "C": "#6a3fa0", "c": "#482a70", "E": "#1c130d", "G": "#e0b040",
                          "g": "#94702a", "H": "#8a5a30", "h": "#5e3c1e", "K": "#6b452a", "k": "#472c1a", "R": "#c4392f",
                          "r": "#84231f", "T": "#e8e2d0", "t": "#b8ae94", "Y": "#fff0a0"},

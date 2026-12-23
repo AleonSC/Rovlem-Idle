@@ -102,6 +102,7 @@ static partial class Tests
         Run("Selling items", Selling);
         Run("Side sources: Sailing and Thieving materials stay at 50-75% of their own skill", SideSourceRates);
         Run("Side sources: combat's materials: 1-2 signature ones at 50-75%, the rest under 75%", CombatSideRates);
+        Run("Side sources: a dungeon's chests stay under 75% of other skills", ChestSideRates);
         Run("Side sources: other skills' materials from gathering nodes stay under 75%", GatheringSideRates);
         Run("Side sources: Farming's plots stay under 75% of other skills", FarmingSideRates);
         Run("Side sources: what a node makes to open from the bank stays under 75% of other skills", ContainerSideRates);
@@ -343,6 +344,14 @@ static partial class Tests
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
+        Run("Slayer: posters within reach, once there's something to hunt; dungeons from level 20", SlayerBoard);
+        Run("Slayer: kills on the poster, points, the next poster, picking, swapping, offline", SlayerTasks);
+        Run("Slayer: fresh posters, tearing down, the charm and the outfit", SlayerShop);
+        Run("Slayer: save round trip, older saves, unknown targets", SlayerSave);
+        Run("Dungeons: opened on the map, fights in order, boss, chests, leaving and falling", DungeonRuns);
+        Run("Dungeons: Slayer tasks there, saved mid-run, offline the same", DungeonTaskAndSave);
+        Run("Dungeons: queued by runs", DungeonQueue);
+        Run("Dungeons: an hour at its level in its tier's plate lives, no armour dies", DungeonHour);
         Run("Reaper: dying in gear, he waits for a piece of it", ReaperTakesGear);
         Run("Reaper: buying an item back from his Keep", ReaperKeepToll);
         Run("Reaper: dying with nothing on leaves his Mark", ReaperMark);
@@ -411,6 +420,16 @@ static partial class Tests
         g.DevClaimShack(); // Construction learned and the house repaired; the Shack tests cover the locks
         if (masters) AllMasters(g);
         return g;
+    }
+
+    /// <summary>Fight this monster: a dungeon's by a run of its dungeon (from the fight it is met at).</summary>
+    static bool StartFight(Game g, MonsterDef m, out string why)
+    {
+        var d = content.DungeonOf(m.Id);
+        if (d == null) return g.StartCombat(m.Id, out why);
+        g.DevOpenDungeons();
+        if (m.Id == d.BossId) g.DevSetLevel(SkillIds.Slayer, Math.Max(g.State.Level(SkillIds.Slayer), d.BossSlayerLevel));
+        return g.StartDungeon(d.Id, out why);
     }
 
     static void AllMasters(Game g)

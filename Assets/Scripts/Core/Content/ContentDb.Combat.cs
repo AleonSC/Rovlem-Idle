@@ -21,12 +21,15 @@ namespace Lemrov
             Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a", "#8c6a1e").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP. A finished quest also adds to your Questing proficiency, more for longer, harder quests; it unlocks bonus Questing XP. Quests ask for levels in other skills, a combat level or an open area, not Questing.";
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b", "#a83a52").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
+            Skill(c, SkillIds.Slayer, "Slayer", SkillKind.Combat, "#b5533c", "#8a3420").HowTo = "Trained by defeating what your poster wants: every such kill gives Slayer XP, whatever style you use, and a finished task pays points for the Slayer page's shop. The next poster starts by itself, and a hunt started from the Slayer page follows it. Dungeon posters come at level " + GameRules.SlayerDungeonLevel + ", and higher levels let you face the dungeons' bosses.";
+
             EarlyMonsters(c);
             MidMonsters(c);
             LateMonsters(c);
             EndgameMonsters(c);
             CombatSupplies(c);
             CombatAreas(c);
+            DungeonsContent(c);
         }
 
         /// <summary>
@@ -48,6 +51,9 @@ namespace Lemrov
                       G = new[] { new Drop("glyph_fire", 3, 8, 0.20), Drop.AsCargo("bark_birch", 1, 3, 0.2) } },
                 new { M = "troll", R = new[] { new Drop("arrow_steel", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_dust", 2, 5, 0.15), new Drop("glyph_mud", 2, 5, 0.10) } },
+                new { M = "cave_hound", R = new[] { new Drop("arrow_steel", 4, 10, 0.12) }, G = new[] { new Drop("glyph_mud", 2, 5, 0.10) } },
+                new { M = "troll_digger", R = new[] { new Drop("arrow_steel", 6, 14, 0.12) }, G = new[] { new Drop("glyph_dust", 2, 5, 0.15) } },
+                new { M = "old_mossback", R = new[] { new Drop("arrow_duskite", 8, 16, 0.4) }, G = new[] { new Drop("glyph_mud", 6, 12, 0.4) } },
                 new { M = "wyvern", R = new[] { new Drop("arrow_duskite", 5, 12, 0.15), Drop.AsCargo("log_maple", 6, 12, 0.355) },
                       G = new[] { new Drop("glyph_storm", 2, 6, 0.15), new Drop("cloth", 1, 3, 0.10) } },
                 new { M = "stone_golem", R = new[] { new Drop("arrow_duskite", 6, 14, 0.15) },

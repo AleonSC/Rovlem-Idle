@@ -299,6 +299,14 @@ namespace Lemrov.Unity.UI
                 infoRewardSlots.Add(learn);
                 infoRewardSlots.Add(RewardSlot(Art.Skill("home"), "", "A home"));
             }
+            var dungeon = game.Content.DungeonAt(poi.Id);
+            if (dungeon != null)
+            {
+                var open = RewardSlot(Art.Skill("dungeon"), "", "Its dungeon");
+                open.AddToClassList("map-info-reward-skill");
+                HoverCard.Hint(open, "Opens the " + dungeon.Name + " under Combat, Dungeons");
+                infoRewardSlots.Add(open);
+            }
             foreach (var d in poi.Reward)
             {
                 var item = game.Content.Item(d.ItemId);

@@ -6,14 +6,14 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The scene behind the Combat page's list, as a skill page has (".node-backdrop" in skills.uss): the area picked on
-    /// the route, cross-fading to the next one picked. Settings.LivingBackdrops on: the area as a loop (Art/BackdropFx
+    /// the route or the dungeon picked, cross-fading to the next one picked. The Slayer page has one too (the place its task is in). Settings.LivingBackdrops on: the area as a loop (Art/BackdropFx
     /// "combat_living_&lt;area&gt;", upright "..._portrait"; Tools/ArtGen art/living_combat.py); off: its still
     /// (Art/CombatBackdrops "&lt;area&gt;", "&lt;area&gt;_tall"). Settings.SkillBackdrops off or a Background cosmetic worn (PageBackdrops): no scene. Only what shows
     /// is loaded: the picked area, wide or tall. Display only.
     /// </summary>
     public sealed class CombatBackdrop
     {
-        const float FadeSeconds = 0.9f, Opacity = 0.2f; // as SkillPanel's scenes
+        const float FadeSeconds = 0.9f;
 
         sealed class Layer
         {
@@ -23,6 +23,7 @@ namespace Lemrov.Unity.UI
         }
 
         readonly VisualElement host;
+        readonly float strength;
         readonly Layer[] layers = new Layer[2];
         int front;
         float fade = 1f, outFrom; // outFrom: how far the scene fading out had come in when it was left
@@ -30,10 +31,12 @@ namespace Lemrov.Unity.UI
         bool portrait, living, on;
         bool built;
 
-        /// <summary>Adds its layers to <paramref name="host"/>: call before the list is added, so they sit under it.</summary>
-        public CombatBackdrop(VisualElement host)
+        /// <summary>Adds its layers to <paramref name="host"/>: call before the list is added, so they sit under it.
+        /// <paramref name="strength"/>: how much of the scene shows (0.2 as SkillPanel's scenes).</summary>
+        public CombatBackdrop(VisualElement host, float strength = 0.2f)
         {
             this.host = host;
+            this.strength = strength;
             for (int i = 0; i < 2; i++)
             {
                 var l = new Layer { Wide = Ui.Div("node-backdrop"), Tall = Ui.Div("node-backdrop-tall") };
@@ -83,8 +86,8 @@ namespace Lemrov.Unity.UI
                 if (fade >= 1f) Fill(layers[1 - front], null);
             }
             float k = Smooth(fade);
-            SetOpacity(layers[front], Opacity * k);
-            SetOpacity(layers[1 - front], Opacity * outFrom * (1f - k));
+            SetOpacity(layers[front], strength * k);
+            SetOpacity(layers[1 - front], strength * outFrom * (1f - k));
             foreach (var l in layers) if (l.Fx != null) l.Fx.Tick(dt);
         }
 

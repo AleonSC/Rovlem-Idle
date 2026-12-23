@@ -242,8 +242,9 @@ namespace Lemrov.Unity.UI
             var foe = RecordBook.MostFought(c, st);
             builtFoe = FoeId();
             var area = foe != null ? c.AreaOf(foe.Id) : null;
+            var dungeon = foe != null ? c.DungeonOf(foe.Id) : null;
             VisualElement view;
-            p.Add(Book.Picture(Art.Load("CombatBackdrops", area != null ? area.Id : TrainingYard), out view, "stats-fight"));
+            p.Add(Book.Picture(Art.Load("CombatBackdrops", area != null ? area.Id : dungeon != null ? dungeon.Id : TrainingYard), out view, "stats-fight"));
             var pair = Ui.Div("stats-fighters");
             pair.Add(Art.Sprite(Art.Character("player"), 0, st.ProfileName, "stats-fighter"));
             if (foe != null) pair.Add(Art.Sprite(Art.Monster(foe.Id), 0, foe.Name, "stats-fighter", "foe"));
@@ -278,6 +279,8 @@ namespace Lemrov.Unity.UI
             Row(p, "Double loot kills", Stat.DoubleLoot);
             Row(p, "Scouting reports used", Stat.ReportsUsed);
             Row(p, "Skill points spent", Stat.TalentRanks);
+            Row(p, "Dungeon runs cleared", Stat.DungeonRunsTotal);
+            Row(p, "Slayer tasks done", Stat.SlayerTasks);
         }
 
         void Surviving(VisualElement p)

@@ -549,15 +549,15 @@ static partial class Tests
         Check(g.EquipCosmetic("outfit_adventurer") && g.EquippedCosmetic(CosmeticSlot.Outfit).IsDefault, "back to the default");
         Check(g.CanBuyCosmetic("weapon_none") == "Owned" && g.CanBuyCosmetic("outfit_gravecloth") != null, "empty hands are free, Gravecloth is the Hall's");
         foreach (var c in content.CosmeticList)
-            if (CosmeticDef.IsLook(c.Slot)) { Check(c.IsDefault || c.Free || c.HallOnly || c.Cost > 0, c.Id + " has a price"); if (c.Cost > 0) g.UnlockCosmetic(c.Id); }
+            if (CosmeticDef.IsLook(c.Slot)) { Check(c.IsDefault || c.Free || c.HallOnly || c.SlayerOnly || c.Cost > 0, c.Id + " has a price"); if (c.Cost > 0) g.UnlockCosmetic(c.Id); }
 
         // Outfits: unique ids, the first is the default, colours kept, saved, bad data falls back, Reset clears it.
         var outfitIds = new HashSet<string>();
         foreach (var o in CharacterLooks.Outfits)
             Check(outfitIds.Add(o.Id) && (o.IsMastery || o.Uses(LookPart.Tunic) || o.Uses(LookPart.Glow)), "outfit " + o.Id + ": unique, shows a tunic (or glow)");
-        foreach (var id in new[] { "knight", "gravecloth", "circuit", "sentinel", "mastery_arcana", "mastery_thieving", "mastery_melee" }) // gauntlets, bone hands, gloves: no skin to colour
+        foreach (var id in new[] { "knight", "gravecloth", "circuit", "sentinel", "mastery_arcana", "mastery_thieving", "mastery_melee", "mastery_slayer" }) // gauntlets, bone hands, gloves: no skin to colour
             Check(!Array.Find(CharacterLooks.Outfits, o => o.Id == id).Uses(LookPart.Skin), "outfit " + id + " covers the skin");
-        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Uses(LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 7, "the others show their hands");
+        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Uses(LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 8, "the others show their hands");
         Check(CharacterLooks.Outfits[0].Id == "adventurer", "the default outfit is the art as drawn");
         Check(g.OutfitOf() == CharacterLooks.Outfits[0], "starts in the default outfit");
         g.SetLook(LookPart.Skin, "umber");
@@ -1565,6 +1565,31 @@ static partial class Tests
             bool dummy = content.AreaOf(m.Id) != null && content.AreaOf(m.Id).Id == "training_yard";
             Check(materials == 0 || (signature >= (gems || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
+    }
+
+    /// <summary>Dungeon chests: another skill's material in one stays under 75% of that skill's rate at the dungeon's level,
+    /// at the pace a well-geared player of that level clears runs.</summary>
+    static void ChestSideRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        foreach (var dn in content.DungeonList)
+            foreach (bool boss in new[] { true, false })
+            {
+                double seconds = 0;
+                foreach (var id in dn.Fights) seconds += 3600 / KillsPerHour(content.Monster(id));
+                if (boss) seconds += 3600 / KillsPerHour(content.Monster(dn.BossId));
+                if (print) Console.WriteLine(string.Format("  {0,-22} {1:0.0} minutes a run{2}", dn.Id, seconds / 60, boss ? " with its boss" : ""));
+                foreach (var d in boss ? dn.Chest : dn.SmallChest)
+                {
+                    if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                    double home = HomeRate(d.ItemId, "combat", Dungeons.CombatLevel(content, dn));
+                    if (home <= 0) continue;
+                    double share = 3600 / seconds * d.Chance * (d.Min + d.Max) / 2.0 / home;
+                    if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", dn.Id + " chest", d.ItemId, share));
+                    Check(d.Cargo, dn.Id + " chest: " + d.ItemId + " is another skill's material: Drop.AsCargo");
+                    Check(share <= 0.75, dn.Id + " chest: " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                }
+            }
     }
 
     /// <summary>

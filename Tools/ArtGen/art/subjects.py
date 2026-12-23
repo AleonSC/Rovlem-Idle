@@ -10,6 +10,7 @@ from .pets import icon_book_check, icon_chart, icon_exchange, icon_medal, icon_p
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_signal_flags, icon_drafting_table, icon_fixative_ink, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, gem, icon_mask, pet_ferret, plated, ring, stew, tool_gloves
 from .townsfolk import person
+from .slayer import SUBJECTS as SLAYER
 from .gear import GEAR_METALS, bandit, skeleton, troll, wyvern
 from .late_monsters import astral_titan, elder_drake, rift_stalker, fish, fish_spot, frost_giant, reaper, stone_golem, wraith
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
@@ -530,6 +531,7 @@ SUBJECTS = {
     "pet_construction": ("Pets", pet_badger()),
     **{"construction_tool_%s" % m: ("Upgrades", tool_saw(METALS[m])) for m in METALS},
     "home": ("Skills", icon_home()),
+    **SLAYER,  # Slayer and the Troll Cave: icon, pet, the cave's monsters, the points shop, chests (slayer.py)
 }
 
 SAMPLE = ["log_normal", "ore_copper", "bar_bronze", "raw_shrimp", "tree_normal", "chicken"]

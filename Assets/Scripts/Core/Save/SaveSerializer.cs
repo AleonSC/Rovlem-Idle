@@ -75,6 +75,8 @@ namespace Lemrov.Save
                     { "monsterTimer", a.MonsterTimer }, { "respawn", a.RespawnTimer },
                 };
                 if (a.PenSlot >= 0) { ((Dictionary<string, object>)d["action"])["pen"] = (long)a.PenSlot; ((Dictionary<string, object>)d["action"])["care"] = (long)a.Care; }
+                if (a.DungeonId != null) { ((Dictionary<string, object>)d["action"])["dungeon"] = a.DungeonId; ((Dictionary<string, object>)d["action"])["fight"] = (long)a.Fight; }
+                if (a.Slayer) ((Dictionary<string, object>)d["action"])["slayer"] = true;
                 if (a.CrewTimers != null && a.CrewTimers.Count > 0)
                 {
                     var crew = new List<object>();
@@ -88,6 +90,8 @@ namespace Lemrov.Save
                 var l = s.LastAction;
                 var last = new Dictionary<string, object> { { "kind", l.Kind }, { "skill", l.SkillId }, { "node", l.NodeId }, { "monster", l.MonsterId } };
                 if (l.PenSlot >= 0) { last["pen"] = (long)l.PenSlot; last["care"] = (long)l.Care; }
+                if (l.DungeonId != null) last["dungeon"] = l.DungeonId;
+                if (l.Slayer) last["slayer"] = true;
                 d["lastAction"] = last;
             }
 
@@ -396,6 +400,7 @@ namespace Lemrov.Save
             d["exchangeTaken"] = taken;
             WriteTutorial(s, d);
             WriteHall(s, d);
+            WriteSlayer(s, d);
             WriteTrading(s, d);
             WriteWells(s, d);
             WriteHome(s, d);
@@ -483,6 +488,8 @@ namespace Lemrov.Save
                     MonsterId = Json.GetString(la, "monster"),
                     PenSlot = (int)Json.GetDouble(la, "pen", -1),
                     Care = (int)Json.GetDouble(la, "care", 0),
+                    DungeonId = Json.GetString(la, "dungeon"),
+                    Slayer = Json.GetBool(la, "slayer"),
                 };
 
             var a = Json.GetObject(d, "action");
@@ -501,14 +508,15 @@ namespace Lemrov.Save
                     // Additive: Husbandry tending (a pen slot and a care); older saves weren't tending.
                     PenSlot = (int)Json.GetDouble(a, "pen", -1),
                     Care = (int)Json.GetDouble(a, "care", 0),
+                    // Additive: a dungeon run (which fight of it) and a hunt started from the Slayer page.
+                    DungeonId = Json.GetString(a, "dungeon"),
+                    Fight = Json.GetInt(a, "fight"),
+                    Slayer = Json.GetBool(a, "slayer"),
                     // Additive: each worker's own swing; older saves start the workers' swings afresh.
                     CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
                 };
             if (s.LastAction == null && s.CurrentAction != null)
-            {
-                var c = s.CurrentAction; // older saves: what was running is the last action
-                s.LastAction = new ActionSave { Kind = c.Kind, SkillId = c.SkillId, NodeId = c.NodeId, MonsterId = c.MonsterId, PenSlot = c.PenSlot, Care = c.Care };
-            }
+                s.LastAction = s.CurrentAction.Again(); // older saves: what was running is the last action
 
             var stats = Json.GetObject(d, "stats");
             if (stats != null)
@@ -875,6 +883,7 @@ namespace Lemrov.Save
         {
             ReadTutorial(d, s);
             ReadHall(d, s);
+            ReadSlayer(d, s);
             ReadTrading(d, s);
             ReadWells(d, s);
             ReadHome(d, s);
@@ -1040,6 +1049,7 @@ namespace Lemrov.Save
                 { "minutes", (long)e.Minutes }, { "elapsed", e.Elapsed },
                 { "limit", e.Limit.ToString() }, { "amount", (long)e.Amount }, { "done", e.Done },
             };
+            if (e.DungeonId != null) d["dungeon"] = e.DungeonId;
             if (e.ItemId != null) d["item"] = e.ItemId;
             if (e.OnlyNew) d["onlyNew"] = true;
             return d;
@@ -1053,7 +1063,7 @@ namespace Lemrov.Save
             return new QueueEntry
             {
                 Kind = Json.GetString(o, "kind", ActionSave.KindSkill), SkillId = Json.GetString(o, "skill"),
-                NodeId = Json.GetString(o, "node"), MonsterId = Json.GetString(o, "monster"),
+                NodeId = Json.GetString(o, "node"), MonsterId = Json.GetString(o, "monster"), DungeonId = Json.GetString(o, "dungeon"),
                 Minutes = Json.GetInt(o, "minutes"), Elapsed = Json.GetDouble(o, "elapsed"),
                 Limit = limit, Amount = Json.GetInt(o, "amount"), Done = Json.GetDouble(o, "done"),
                 ItemId = Json.GetString(o, "item"), OnlyNew = Json.GetBool(o, "onlyNew"),
