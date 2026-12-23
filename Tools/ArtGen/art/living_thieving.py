@@ -1,8 +1,8 @@
-"""Thieving's "living light" (Settings → Living light backdrops; mockups/thieving-living): the alley behind the job list
-redrawn (wide and tall, "thieving_living"/"_portrait"), and a scene for each job's place, which fades in while you work
-the job ("thieving_living_<job id>", SkillPanel.LivingSpots; Thieving has no still job scenes, so with the setting off
-the jobs keep the alley). All at night, lit per pixel by moonlight and their own lamps, ordered-dithered per channel
-(11 levels), as 4 s loops. The 25 jobs share 10 places (JOBS). Everything moves: lamps and torches flicker and throw warm
+"""Thieving's jobs in "living light" (Settings → Living light backdrops; mockups/thieving-living): a scene for each job's
+place, which fades in while you work the job ("thieving_living_<job id>", SkillPanel.LivingSpots; Thieving has no still
+job scenes, so with the setting off the jobs keep the still alley). The living alley they fade in over is
+living_alley.py. All at night, lit per pixel by moonlight and their own lamps, ordered-dithered per channel (11
+levels), as 4 s loops. The 25 jobs share 10 places (JOBS). Everything moves: lamps and torches flicker and throw warm
 pools, lit windows come and go, thin clouds drift, stars twinkle, and each place has its own life (see each class).
 Only + - * / sqrt on numpy, so the art check matches on any CPU.
 """
@@ -209,114 +209,6 @@ def flag(d, x, y, t, col, w=10, h=6):
 
 
 # ======================================================================== the places
-
-class Alley(Scene):
-    """The skill backdrop: today's alley (rooftops, brick walls, laundry, a door with a sign, a lantern, wet cobbles),
-    with the laundry swaying, the sign creaking, the lantern's pool flickering, puddles rippling and a cat on the wall.
-    Wide (432x150) or tall (144x256: narrower walls, the same alley seen upright)."""
-
-    def draw(self):
-        tall = self.w < 300
-        dy = self.G - G   # how far the ground sits below the wide one
-        self.lw, self.rw = (30, 112) if tall else (118, 316)
-        lw, rw = self.lw, self.rw
-        self.moon = ((lw + rw) // 2 + 8, 16) if tall else (250, 16)
-        self.line_y = 70 if tall else 30   # the laundry line's ends
-        self.sky()
-        r = self.rng
-        x = lw - 6
-        while x < rw + 4:  # far rooftops through the gap, a few lit windows and chimneys
-            w, h = r.randint(16, 28), r.randint(22, 48) + (40 if tall else 0)
-            top = 118 + dy - h
-            self.d.rectangle([x, top, x + w, 130 + dy], fill=c("#2a2640"))
-            self.d.polygon([(x - 2, top), (x + w // 2, top - 12), (x + w + 2, top)], fill=c("#242036"))
-            if r.random() < 0.5:
-                self.d.rectangle([x + w - 9, top - 18, x + w - 4, top - 4], fill=c("#242036"))
-            for _ in range(r.randint(0, 2) + (1 if tall else 0)):
-                self.window(x + r.randint(3, max(4, w - 9)), top + r.randint(6, max(7, h - 14)), 4, 5, lit=r.random() < 0.7)
-            x += w + r.randint(0, 6)
-        G_ = self.G
-        bricks(self.d, 0, 12, lw, G_, ["#4a4058", "#443a52", "#3e344c"], "#262034", r)
-        bricks(self.d, rw, 18, self.w, G_, ["#4a4058", "#443a52", "#3e344c"], "#262034", r)
-        self.d.rectangle([lw, 12, lw + 2, G_], fill=c("#1e1828"))
-        if tall:
-            self.window(8, 44, 12, 14)
-            self.window(8, 110, 12, 14, lit=False)
-            self.window(rw + 12, 40, 12, 14)
-            self.window(rw + 12, 96, 12, 14, lit=False)
-            dx = rw + 10
-        else:
-            self.window(lw - 60, 40, 12, 14)
-            self.window(rw + 46, 52, 12, 14, lit=False)
-            self.window(rw + 92, 36, 12, 14)
-            dx = rw + 14
-        self.d.rectangle([dx, G_ - 32, dx + 16, G_], fill=c("#3a2818"))
-        self.d.pieslice([dx, G_ - 40, dx + 16, G_ - 24], 180, 360, fill=c("#3a2818"))
-        for k in range(dx + 3, dx + 16, 4):
-            self.d.line([k, G_ - 34, k, G_ - 1], fill=c("#4a3420"))
-        self.d.point((dx + 12, G_ - 16), fill=c("#e0b050"))
-        self.sign = (dx - 8, G_ - 44)
-        self.d.line([dx - 10, G_ - 44, dx - 1, G_ - 44], fill=c("#2a2a2e"))
-        ly = G_ - 72
-        self.d.line([lw, ly, lw + 8, ly], fill=c("#2a2a2e"))
-        self.lamp = (lw + 8, ly)
-        self.lights.append((lw + 8, ly + 12, 70, 60, WARM, 1.3, 0.2))
-        self.cobbles()
-        self.puddles = [(r.randint(lw + 22, rw - 16), r.randint(G_ + 4, G_ + 14), r.randint(6, 12)) for _ in range(6 if not tall else 3)]
-        for x0, y0, w in self.puddles:
-            self.d.ellipse([x0, y0, x0 + w, y0 + 2], fill=c("#3a3450"))
-        bx = lw - 26 if not tall else lw + 4
-        for x0, y0 in ((bx, G_ - 12), (bx + 8, G_ - 12), (bx + 4, G_ - 24)):  # barrels by the left wall
-            self.d.rectangle([x0, y0, x0 + 10, y0 + 11], fill=c("#7a5430"))
-            self.d.line([x0, y0 + 2, x0 + 10, y0 + 2], fill=c("#4a4a52"))
-            self.d.line([x0, y0 + 9, x0 + 10, y0 + 9], fill=c("#4a4a52"))
-            self.d.line([x0 + 3, y0, x0 + 3, y0 + 11], fill=c("#5a3e24"))
-        cx_ = rw + 10 if not tall else rw - 24
-        for x0, y0, w in ((cx_, G_ - 12, 12), (cx_ + 12, G_ - 10, 10), (cx_ + 4, G_ - 22, 10)):  # crates by the door
-            self.d.rectangle([x0, y0, x0 + w, y0 + w], fill=c("#8a6438"))
-            self.d.rectangle([x0 + 1, y0 + 1, x0 + w - 1, y0 + w - 1], outline=c("#5a4024"))
-            self.d.line([x0 + 1, y0 + 1, x0 + w - 1, y0 + w - 1], fill=c("#5a4024"))
-
-    def dyn(self, d, e, t):
-        lw, rw, y0 = self.lw, self.rw, self.line_y
-        sway = 1.5 * math.sin(TAU * t)
-        for k in range(lw, rw + 1):  # the laundry line and its washing, swaying
-            q = (k - lw) / (rw - lw)
-            d.point((k, int(y0 + 14 * 4 * q * (1 - q) + sway * 4 * q * (1 - q))), fill=c("#8a809a"))
-        for k, col in ((0.22, "#a84a5a"), (0.4, "#e8e0d0"), (0.62, "#5a7aaa"), (0.78, "#d8c080")):
-            cx = lw + (rw - lw) * k
-            cy = y0 + 14 * 4 * k * (1 - k) + sway * 4 * k * (1 - k)
-            sk = 1.2 * math.sin(TAU * t + k * 4)
-            d.polygon([(cx - 4, cy), (cx + 4, cy), (cx + 4 + sk, cy + 9), (cx - 4 + sk, cy + 9)], fill=c(col))
-        sx, sy = self.sign  # the sign creaking
-        a = 1.5 * math.sin(TAU * t)
-        d.line([sx - 4, sy, sx - 4 + a * 0.3, sy + 3], fill=c("#2a2a2e"))
-        d.line([sx + 4, sy, sx + 4 + a * 0.3, sy + 3], fill=c("#2a2a2e"))
-        d.rectangle([sx - 6 + a, sy + 3, sx + 6 + a, sy + 11], fill=c("#7a5a32"))
-        d.ellipse([sx - 3 + a, sy + 5, sx + 3 + a, sy + 9], fill=c("#e0b050"))  # a coin purse painted on it
-        lx, ly = self.lamp  # the lantern on its bracket
-        d.line([lx, ly, lx, ly + 3], fill=c("#2a2a2e"))
-        d.rectangle([lx - 3, ly + 3, lx + 3, ly + 12], fill=c("#2a2a2e"))
-        d.rectangle([lx - 2, ly + 5, lx + 2, ly + 10], fill=c("#ffd890"))
-        e.rectangle([lx - 2, ly + 5, lx + 2, ly + 10], fill=255)
-        p = (t * 1) % 1  # a cat walking along the left wall's top, then sitting
-        cx = 10 + min(p, 0.6) / 0.6 * (lw - 28 if lw > 60 else lw - 18)
-        cy = 11
-        d.rectangle([cx - 4, cy - 3, cx + 3, cy], fill=c("#14101a"))
-        d.rectangle([cx + 2, cy - 5, cx + 5, cy - 2], fill=c("#14101a"))
-        d.point((cx + 2, cy - 6), fill=c("#14101a"))
-        d.point((cx + 5, cy - 6), fill=c("#14101a"))
-        d.line([cx - 4, cy - 2, cx - 8, cy - 6 + 2 * math.sin(TAU * t * 2)], fill=c("#14101a"))
-        d.point((cx + 4, cy - 4), fill=c("#c8e060"))
-        e.point((cx + 4, cy - 4), fill=255)
-
-    def post(self, d, t):
-        for k, (x0, y0, w) in enumerate(self.puddles):  # drips rippling the puddles
-            p = (t * 2 + k * 0.3) % 1
-            r = 1 + p * w / 2
-            if p < 0.8:
-                d.ellipse([x0 + w / 2 - r, y0 + 1 - r / 4, x0 + w / 2 + r, y0 + 1 + r / 4], outline=(140, 130, 170))
-
 
 class Farmstead(Scene):
     """A farmhouse at night: a lit window and a porch lantern, a barn, hay, a fence, the wheat swaying, a scarecrow,
@@ -760,12 +652,6 @@ PLACES = {"farmstead": Farmstead, "docks": Docks, "guardhouse": Guardhouse, "mar
 SCENES = {job: place for place, jobs in JOBS.items() for job in jobs}   # job id -> its place
 
 _cache = {}
-
-
-def alley(w=W, h=H):
-    """The skill backdrop's N frames (edges feathered), wide or tall."""
-    s = Alley("alley", w, h)
-    return [s.frame(i / N) for i in range(N)]
 
 
 def frames(place):

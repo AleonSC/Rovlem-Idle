@@ -1,20 +1,20 @@
-"""The alley behind Thieving's job list, redrawn with the trees' kit at the detail of Woodcutting's and Sailing's places.
-The same scene as today's: brick houses either side, washing on a line, a lantern on its bracket, the purse sign by a
-door, barrels and crates, wet cobbles, the town's roofs under the moon, a cat on the wall. Wide (432x150) and upright
-(144x256), a 4 s loop each. make.py writes the pictures."""
+"""Thieving's own backdrop in living light: the alley behind the job list (mockups/thieving-fancy), at the detail of
+Woodcutting's and Sailing's places and on the trees' kit. Brick houses either side, washing on a line, a lantern on its
+bracket, the purse sign by a door, barrels and crates, wet cobbles, the town's roofs and clock tower under the moon, a
+lookout with a rope, a cat on the eaves. Wide (432x150) and upright (144x256), a 4 s loop each; it shows at 45%
+(SkillPanel.LivingStrength). Each job's own place is in living_thieving.py.
+Only + - * / sqrt floor on numpy and python's math, so the art check matches on any CPU."""
 
 import math
-import os
 import random
-import sys
 
 import numpy as np
+from PIL import Image, ImageDraw
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools", "ArtGen"))
-from art.living_combat import V, arr, c, dexp, dsin, fbm, noise, sin, smooth  # noqa: E402
-from art.living_combat_scenes import clouds, mist  # noqa: E402
-from art.living_construction_house import IVY, STONE, TILE, WOOD, beam, ivy, masonry, plaster, sh, tiles  # noqa: E402
-from art.living_trees_kit import N, P, TAU, Scene, feather, mixc, ramp, rays  # noqa: E402
+from .living_combat import V, arr, c, dexp, dsin, fbm, noise, sin, smooth
+from .living_combat_scenes import clouds, mist
+from .living_construction_house import IVY, STONE, TILE, WOOD, beam, ivy, masonry, plaster, sh, tiles
+from .living_trees_kit import N, P, TAU, Scene, feather, mixc, ramp, rays
 
 BRICK = ramp("33202e 543440 764a50 986660 bd9078")
 BRICK2 = ramp("2e2234 4c3a4c 6b5262 8b6e78 b29690")
@@ -155,7 +155,6 @@ class Alley(Scene):
         p.paste(m, a, 0, lit)
         e = np.asarray(p.em).copy()
         e[m] = (em[m] * 255).astype(np.uint8)
-        from PIL import Image, ImageDraw
         p.em = Image.fromarray(e)
         p.ds[1] = ImageDraw.Draw(p.em)
 
@@ -393,7 +392,7 @@ class Alley(Scene):
             fa, fb = (a - q) * 2 - 1, (Y - int(y) + 1) / n * 2 - 1 - .12
             tone = h2(q, row, 3)
             v = 1.7 + 1.4 * tone - 1.05 * fb - .7 * fa * fa * (fa > 0) + .3 * (h2(X, Y, 4) - .5)
-            gap = fa ** 4 + fb ** 4 > .58
+            gap = (fa * fa) ** 2 + (fb * fb) ** 2 > .58
             v = np.where(gap, .25, v)
             col = shaded(COBBLE, v)
             col = np.where((h2(q, row, 8) < .16)[..., None], col * arr("#fff0e0") / 255 * [1.08, .98, .90], col)
@@ -438,7 +437,8 @@ class Alley(Scene):
         top = A.topl if left else A.topr
         ft = A.g + (A.b - A.g) * f
         tp = top + (A.h0 - top) * f * .26
-        u, v = np.floor((1 - (1 - np.clip(f, 0, 1)) ** 1.25) * A.side * 1.5), np.floor((Y - tp) / np.maximum(1, ft - tp) * (A.g - top))
+        far = 1 - np.clip(f, 0, 1)
+        u, v = np.floor((1 - far * np.sqrt(np.sqrt(far))) * A.side * 1.5), np.floor((Y - tp) / np.maximum(1, ft - tp) * (A.g - top))
         rgb, _ = brickwork(u, v, 21 if left else 22, BRICK if left else BRICK2, 7, 5, 0)
         k = self.grime(23) * (1.22 - .34 * f) * (1 - .35 * np.clip(1 - (ft - Y) / 9, 0, 1)) * (1 - .45 * np.clip(1 - (Y - tp) / 7, 0, 1))
         m &= (Y >= tp) & (Y <= ft)

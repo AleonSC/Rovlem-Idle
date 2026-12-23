@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-23
+
+- Thieving with living light on: the alley behind the job list is redrawn as detailed as Sailing's and Woodcutting's places, and shows more than twice as bright (45%, was 20%), on PC and phones held upright. The same brick houses, washing, lantern, purse sign and moonlit roofs, now with steps up to a clock tower, a hooded lookout with a rope, WANTED posters, ivy and sacks of loot. The cat walks the eaves, eyes look out of the door's peephole, a guard passes and a rat runs by. The cards stay as easy to read, and each job's own place is unchanged
+
 ## 2026-12-22
 
 - Construction with living light on: the house going up behind the recipes is redrawn as detailed as Sailing's and Woodcutting's places, and shows more than twice as bright (45%, was 20%), on PC and phones held upright. Same eight builds at the same levels, now stone by stone and tile by tile in a lake valley with snowy peaks, a village and a windmill. Builders hammer and saw while a treadwheel crane lifts the beams, stone and tiles; later come a garden, an apple tree, hens and a sleeping cat. The time of day moves on with each build, from a misty dawn at the ruin to a starry dusk at the manor. The cards stay as easy to read

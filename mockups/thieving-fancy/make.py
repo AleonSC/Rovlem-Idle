@@ -1,4 +1,4 @@
-"""Mockup: Thieving's own backdrop in living light (the alley behind the job list), redrawn (alley.py). Writes the
+"""Mockup (built): Thieving's own backdrop in living light (the alley behind the job list), redrawn (living_alley.py). Writes the
 loops, the stills the page uses, and today against new. Run: python3 mockups/thieving-fancy/make.py, then node shot.js,
 then python3 make.py grid."""
 
@@ -10,8 +10,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from alley import N, frames  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art.living_alley import N, frames  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
 STILL = 6

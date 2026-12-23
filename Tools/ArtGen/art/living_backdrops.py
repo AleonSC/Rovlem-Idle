@@ -15,9 +15,9 @@ something always moves.
   puddle, haze along the floor. The ore cart still rolls past (fx(): BackdropFx's cart, in front of the loop).
 - fletching: the bowyer's workshop redrawn in full (living_workshop.py; mockups/fletching-detailed): sun through the
   window, a brazier under the glue pot, a swinging lantern, feathers drying on a line, dust in the light.
-- thieving: the alley at night (living_thieving.py; mockups/thieving-living): moonlight, a flickering lantern, lit
-  windows coming and going, laundry swaying, a creaking sign, a cat on the wall. Each job's place has its own loop.
-
+- thieving: the alley at night, as detailed as the trees' places (living_alley.py; mockups/thieving-fancy): a clock
+  tower under the moon, a swinging lantern, washing and sign swaying, a lookout with a rope, a cat on the eaves, eyes at
+  the peephole, the watch passing. Each job's place has its own loop (living_thieving.py).
 - arcana: the sanctum redrawn in full (living_arcana.py; mockups/arcana-living): a rose window's pillar of light on a
   turning rune circle, an orrery floating over it, stained-glass moonlight, books, potions, a crystal, violet fire.
 
@@ -33,12 +33,12 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 
+from . import living_alley
 from . import living_arcana
 from . import living_forest
 from . import living_herblore
 from . import living_smithing
 from . import living_tent
-from . import living_thieving
 from . import living_workshop
 from .backdrop_styles import BAYER, dsin
 from .core import hexc
@@ -365,7 +365,7 @@ def frames(sid, tall=False):
     elif sid == "arcana":
         return living_arcana.frames(tall)  # feathered already
     elif sid == "thieving":
-        return living_thieving.alley(w, h)  # feathered already
+        return living_alley.frames(tall)  # feathered already
     elif sid == "smithing":
         return living_smithing.frames(tall)  # 864 wide, as the still; feathered already
     elif sid == "herblore":
