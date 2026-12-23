@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Sidebar: Achievements is now the first entry under Collection
 - New menu sounds, made of parchment: a sheet flicks over when you open a page, a scroll unrolls for a window and a book shuts when it closes, sections crinkle open and shut, book pages turn, and switches in Settings press like a stamp. The sidebar, the bottom tabs, folding headers and books were silent before. A skill you haven't learned yet gives two dull pats. Moving the mouse over something you can click rings a tiny bell instead of a tap. Each press makes one sound (a window's button used to click and whoosh at once); ordinary buttons still click
 - Bank: "Where to get it" and "Used for" on an item's card are centred and folded up. Click a title to open it; each item you pick starts with both closed
 - Settings: the tabs and the settings under them are centred below the Settings sign instead of sitting at the left. New: a search box, right of the sign (under it on phones held upright, above the tabs on the title screen). Type and matching settings from every tab show together, under their tab's name; tabs without a match dim. Click a tab to end the search

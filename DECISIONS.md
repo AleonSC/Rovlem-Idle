@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Achievements leads the Collection section
+- Decision: Achievements is the first entry under Collection in the sidebar, above Pets and Completion log.
+- Why: not given.
+
 ## 2026-12-23: Menu sounds are parchment, with a bell on hover (mockups/ui-nav-sounds)
 - Decision: build set B (Parchment) for every menu sound, but with set C's (Chime) hover sound.
 - Why: not given ("build parchment everything but chimes hover sound"). The hover sound was open to change too ("you can change
