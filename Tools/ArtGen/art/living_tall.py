@@ -1,11 +1,10 @@
 """Portrait (144x256) "living light" scenes for the skills whose living light follows the time of day (living_looks.py:
-Husbandry, Farming, Crafting; Cooking's is drawn by living_pantry.py and Inscription's by living_inscription.py): each
-drawn upright from its own art, unlit, lit per pixel by its own light at each look (night, dawn, day, dusk) and
-ordered-dithered per channel (11 levels), as a 4 s loop per look, like the wide ones. backdrops.py writes "<skill>_living_<look>_portrait"; LivingLooks.cs plays them on the tall layer in portrait.
+Husbandry, Farming, Cooking, Crafting): each drawn upright from its own art, unlit, lit per pixel by its own light at
+each look (night, dawn, day, dusk) and ordered-dithered per channel (11 levels), as a 4 s loop per look, like the wide
+ones. backdrops.py writes "<skill>_living_<look>_portrait"; LivingLooks.cs plays them on the tall layer in portrait.
 
-- crafting: the workshop upright: the window onto the hills (windmill turning, clouds, stars at night) with its shafts
-  and dust, the hide on its frame, drying herbs, the pegboard of tools over the workbench, the lantern swinging on its
-  chain, candles flickering, a moth round the lantern after dark.
+- cooking, crafting and inscription: drawn upright in their own files (living_pantry.py, living_crafting.py,
+  living_inscription.py).
 - husbandry: barn.portrait's barn: the door open on the yard at the hour (its light pooling on the straw, dust in it),
   the lantern lit from dusk to dawn, flies round the cow.
 - farming: the farm upright: the sky at the hour with the sun or moon, the farmhouse (its windows lit after dusk, smoke
@@ -22,8 +21,6 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import barn
-from . import workshop
-from .backdrop_kit import planks
 from .backdrop_styles import BAYER
 from .core import hexc
 from .library import Light
@@ -81,116 +78,6 @@ def dust(d, t, mask, light, box, n=60, seed=5):
         tw = 0.5 + 0.5 * math.sin(TAU * (t * 3 + ya))
         if 0 <= x < W and 0 <= y < H and mask[int(y), int(x)] > 0.3 and tw > 0.3:
             d.point((x, y), fill=light.ray if tw > 0.75 else tuple(int(v * 0.7) for v in light.ray))
-
-
-# ====================================================================== crafting
-
-class Crafting:
-    LOOKS = {  # ambient, the window's strength, the lamps'
-        "night": ((0.40, 0.42, 0.60), 0.8, 0.8), "dawn": ((0.70, 0.64, 0.68), 0.8, 0.45),
-        "day": ((0.96, 0.92, 0.84), 0.7, 0.25), "dusk": ((0.70, 0.60, 0.62), 0.8, 0.55)}
-    FLOOR = 218
-    MOVE = {"frame": (-20, 18), "sill": (-20, 18), "hide": (-12, 20), "herbs": (-27, 0),
-            "pegboard": (-114, 90), "bench": (-114, 90)}
-    PIVOT = (116, 8)
-
-    def __init__(self):
-        img = Image.new("RGBA", (W, H))
-        d = ImageDraw.Draw(img)
-        rng = random.Random(5)
-        fl = self.FLOOR
-        for x in range(0, W, 16):  # plank walls, as workshop._room
-            tone = ("#744c2c", "#684226")[(x // 16) % 2]
-            d.rectangle([x, 0, x + 15, fl], fill=c(tone))
-            d.line([x, 0, x, fl], fill=c("#8a5c36" if (x // 16) % 2 == 0 else "#7a5030"))
-            d.line([x + 15, 0, x + 15, fl], fill=c("#2e1d10"))
-            for _ in range(4):
-                gx, gy = x + rng.randint(3, 12), rng.randint(12, fl - 40)
-                d.line([gx, gy, gx, gy + rng.randint(18, 36)], fill=c("#634026"))
-            for ny in (12, fl - 8):
-                d.point((x + 7, ny), fill=c("#9a8c7a"))
-        d.rectangle([0, 0, W, 8], fill=c("#3a2414"))
-        d.line([0, 7, W, 8], fill=c("#24160b"))
-        d.rectangle([0, fl, W, H], fill=c("#3f2816"))
-        d.line([0, fl - 1, W, fl - 1], fill=c("#6b4729"))
-        for row, y in enumerate(range(fl + 1, H, 6)):
-            d.line([0, y + 5, W, y + 5], fill=c("#24170c"))
-            for x in range((row * 23) % 64, W, 64):
-                d.line([x, y, x, y + 5], fill=c("#24170c"))
-        for name in ("herbs", "hide", "pegboard", "bench", "frame", "sill"):
-            dx, dy = workshop.PLACE[name]
-            mx, my = self.MOVE[name]
-            workshop._prop(img, name, at=(dx + mx, dy + my), floor=fl)
-        x0, y0, x1, y1 = workshop.WIN
-        self.win = (x0 - 20, y0 + 18 + 0, x1 - 20, y1 + 18)  # the glass, moved with the frame
-        self.candles = ((108 - 20, 66 + 18), (275 - 114, 74 + 90))  # sill, bench (just off the right edge)
-        self.base = img
-
-    def lantern_at(self, t):
-        a = 0.09 * math.sin(TAU * t)
-        return self.PIVOT[0] + 12 * math.sin(a), self.PIVOT[1] + 12 * math.cos(a)
-
-    def frame(self, look, i):
-        from . import living_crafting as lc
-        t = i / N
-        amb, win, lamps = self.LOOKS[look]
-        li = Light(HOURS[look])
-        img = self.base.copy()
-        x0, y0, x1, y1 = self.win
-        img.paste(lc.view(li, t), (x0, y0))
-        d = ImageDraw.Draw(img)
-        lx, ly = self.lantern_at(t)
-        d.line([self.PIVOT, (lx, ly)], fill=c("#2a2a2a"))
-        lx, ly = int(round(lx)), int(round(ly))
-        d.rectangle([lx - 5, ly, lx + 5, ly + 2], fill=c("#2e2e33"))
-        d.rectangle([lx - 4, ly + 3, lx + 4, ly + 13], fill=c("#ffcf7a"))
-        for x in (lx - 5, lx, lx + 5):
-            d.line([x, ly + 3, x, ly + 13], fill=c("#2e2e33"))
-        d.rectangle([lx - 5, ly + 14, lx + 5, ly + 15], fill=c("#2e2e33"))
-        lamp = (lx, ly + 8)
-        alb = np.asarray(img.convert("RGB")).astype(np.float64) * 1.15
-        L = np.zeros((H, W, 3)) + np.array(amb)
-        k_sun = li.k * win * workshop.sill_fade(li.p)
-        floor_y = self.FLOOR + 8
-        drop = floor_y - y0
-        dx = drop * 0.6 * (0.5 - li.p) * 2
-        m = Image.new("L", (W, H))
-        md = ImageDraw.Draw(m)
-        w = x1 - x0
-        for a, b in ((0.0, 0.47), (0.53, 1.0)):
-            ax, bx = x0 + w * a, x0 + w * b
-            sp = (bx - ax) * 0.6
-            q = (y1 - y0) / drop
-            md.polygon([(ax + dx * q - sp * q, y1), (bx + dx * q + sp * q, y1), (bx + dx + sp, floor_y), (ax + dx - sp, floor_y)], fill=170)
-        md.ellipse([(x0 + x1) / 2 + dx - w * 1.1, floor_y - 5, (x0 + x1) / 2 + dx + w * 1.1, floor_y + 4], fill=150)
-        from PIL import ImageFilter
-        sh = np.asarray(m.filter(ImageFilter.GaussianBlur(2))).astype(np.float64) / 255.0
-        L += (sh * 0.75 * (1 + 0.08 * math.sin(TAU * t)) + blob((x0 + x1) / 2, (y0 + y1) / 2, 60, 50) * 0.45)[..., None] * (np.array(li.ray) / 255.0) * k_sun
-        L += (blob(lamp[0], lamp[1], 90, 80) * flick(t, 0, 0.1, 0.05) * lamps * 1.2)[..., None] * np.array((1.0, 0.74, 0.48))
-        for j, (cx, cy) in enumerate(self.candles):
-            L += (blob(cx, cy + 4, 46, 36) * flick(t, j * 0.4) * (0.2 + lamps * 0.6))[..., None] * np.array((1.0, 0.74, 0.48))
-        sel = ((XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1)) | ((np.abs(XX - lamp[0]) <= 4) & (np.abs(YY - lamp[1]) <= 5))
-        out = finish_frame(alb, L, sel[..., None] * 0.87)
-        d = ImageDraw.Draw(out)
-        fl = math.sin(TAU * t * 3)
-        d.rectangle([lamp[0] - 1, lamp[1] - 2, lamp[0], lamp[1] + 2], fill=(255, 154, 60))
-        d.point((lamp[0] - 1 + (1 if fl > 0.5 else 0), lamp[1] - 3), fill=(255, 242, 176))
-        for j, (cx, cy) in enumerate(self.candles):
-            fl = math.sin(TAU * (t * 3 + j * 0.4))
-            d.point((cx, cy + 1), fill=(255, 240, 180))
-            d.point((cx, cy), fill=(255, 200, 90))
-            if fl > -0.3:
-                d.point((cx + (1 if fl > 0.6 else 0), cy - 1), fill=(255, 150, 50))
-        if k_sun > 0.15:
-            dust(d, t, sh, li, (x0 - 40, y1, x1 + 60, self.FLOOR + 6), 80)
-        if lamps >= 0.7:
-            a = TAU * t * 2
-            mx, my = lamp[0] + 11 * math.cos(a), lamp[1] + 6 * math.sin(a) + 2 * math.sin(TAU * t * 6)
-            wing = 1 if math.sin(TAU * t * 24) > 0 else 0
-            d.point((mx, my), fill=(200, 184, 150))
-            d.point((mx - 1, my - wing), fill=(170, 154, 120))
-            d.point((mx + 1, my - wing), fill=(170, 154, 120))
-        return feather(out)
 
 
 # ====================================================================== husbandry
@@ -406,7 +293,7 @@ class Farming:
         return feather(out)
 
 
-SCENES = {"crafting": Crafting, "husbandry": Husbandry, "farming": Farming}
+SCENES = {"husbandry": Husbandry, "farming": Farming}
 _made = {}
 
 
@@ -415,8 +302,11 @@ def frames(sid, look):
     if sid == "cooking":
         from . import living_pantry  # drawn upright there
         return living_pantry.frames(look, tall=True)
+    if sid == "crafting":
+        from . import living_crafting  # the same
+        return living_crafting.frames(look, tall=True)
     if sid == "inscription":
-        from . import living_inscription  # drawn upright there
+        from . import living_inscription  # the same
         return living_inscription.frames(look, tall=True)
     if sid not in _made:
         _made[sid] = SCENES[sid]()
