@@ -688,12 +688,13 @@
    own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
    veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
 .backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
-/* Crafting's cat (Scenes/CraftingCat.cs): its layer is at full strength, with the cat's shape filled in the page's colour
-   under the cat itself at the scene's strength, so it is as calm as the room but nothing shows through it. */
-.craft-cat { opacity: 1; }
-.craft-cat-solid { -unity-background-image-tint-color: var(--bg); }
-.craft-cat-coat { opacity: 0.3; } /* a little over the room's 0.2, so it's easy to spot */
-.craft-cat.bright .craft-cat-coat { opacity: 0.55; } /* the living room shows at 0.45 (CraftingCat.Bright) */
+/* A backdrop's cat (Scenes/RoomCat.cs: Crafting's and Husbandry's): its layer is at full strength, with the cat's shape filled
+   in the page's colour under the cat itself at the scene's strength, so it is as calm as the room but nothing shows through it. */
+.room-cat { opacity: 1; }
+.room-cat-solid { -unity-background-image-tint-color: var(--bg); }
+.room-cat-coat { opacity: 0.3; } /* a little over the room's 0.2, so it's easy to spot */
+.barn-cat .room-cat-coat { opacity: 0.5; } /* over the living barn's 0.45 */
+.craft-cat.bright .room-cat-coat { opacity: 0.55; } /* the living workshop shows at 0.45 (RoomCat.Bright) */
 /* Sailing's scene shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
 .bright-backdrop .backdrop-veil { opacity: 0.55; }
 .bright-backdrop .node-blur { opacity: 0.45; }

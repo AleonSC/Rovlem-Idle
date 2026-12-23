@@ -289,7 +289,7 @@ def _upright(face, tail, hx=0.0, bib=True):
     return c.image()
 
 
-def _walk():
+def _walk(draw=draw):
     """12 frames, one scene px each: each paw holds the floor for 7 (going back a px a frame), then swings forward."""
     out, hold, n = [], 7, 12
     for i in range(n):
@@ -355,7 +355,7 @@ def _sleep():
     return out
 
 
-def _through(keys, n):
+def _through(keys, n, draw=draw):
     """n frames through the poses (at 0..1, pose), ends included."""
     out = []
     for i in range(n):

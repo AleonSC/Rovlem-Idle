@@ -30,13 +30,15 @@ namespace Lemrov.Unity.UI
         LivingLooks livingLooks, livingTallLooks;
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house, Crafting's workshop
-        /// and Herblore's cellar (brewing or not) as bright as they are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
+        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house, Crafting's workshop,
+        /// Husbandry's barn and Herblore's cellar (brewing or not) as bright as they are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
         float LivingStrength { get { return farm != null ? FarmOpacity : LivingTallStrength; } }
         /// <summary>The same upright (portrait), where Farming's shows as the others do.</summary>
         float LivingTallStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
         bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "crafting" || skill.Id == "herblore"
-            || skill.Id == Home.SkillId; } }
+            || skill.Id == "husbandry" || skill.Id == Home.SkillId; } }
+        /// <summary>Husbandry: the cat on its round over the living barn (null otherwise).</summary>
+        BarnCat barnCat;
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
@@ -91,6 +93,11 @@ namespace Lemrov.Unity.UI
             int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
                 : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
             nodeArea.Insert(at, livingLayer);
+            if (skill.Id == "husbandry")
+            {
+                barnCat = new BarnCat();
+                nodeArea.Insert(at + 1, barnCat.Layer);
+            }
             stillTex = backdropTex;
             stillBlurTex = blurTex;
             livingBlurTex = Art.Load("LivingBackdrops", LivingBlurKey + "_blur");
@@ -188,6 +195,7 @@ namespace Lemrov.Unity.UI
             }
             bool shown = on == 1 && backdropShown == 1;
             Ui.Show(livingLayer, shown);
+            if (barnCat != null) Ui.Show(barnCat.Layer, shown);
             if (livingTallHost != null) Ui.Show(livingTallHost, shown);
             if (!shown) return;
             float dt = UnityEngine.Time.unscaledDeltaTime;
@@ -203,6 +211,7 @@ namespace Lemrov.Unity.UI
                 // Once brewing is fully in, the idle loop under it is hidden.
                 if (k > 0f && livingFx != null && (brewFx == null || brewVis < 1f) && WideShown) livingFx.Tick(dt);
                 if (livingLooks != null && WideShown) livingLooks.Tick(dt);
+                if (barnCat != null && WideShown) barnCat.Tick(dt);
                 if (livingTallFx != null && (brewTallFx == null || brewVis < 1f) && TallShown) livingTallFx.Tick(dt);
                 if (livingTallLooks != null && TallShown) livingTallLooks.Tick(dt);
                 if (brewFx != null && brewVis > 0f && WideShown) brewFx.Tick(dt);
