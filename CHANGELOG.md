@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- New setting for landscape: Skill bar (Settings → General). Keep the bar with your skills on the left, move it to the right, or lay it along the bottom, where each section (Gathering, Processing...) is a tab with its skills beside it as cards. The bottom bar goes to two lines by itself once a section has too many skills for one, and scrolls sideways past that. Your profile, the queue, item gains and the hide button move with it
 - Fishing with living light on: the waters behind the spot list are redrawn as detailed as Woodcutting's and Sailing's places, and show more than twice as bright (45%, was 20%). The open water has a whale and her calf, a rowing boat overhead with a baited line and a chest of gold, on phones held upright too. The coast is a coral reef with a shipwreck, a turtle and a giant clam; the lake has a duck, a frog and drowned trees; the river a plunging fall, an otter and autumn leaves; the Abyssal Trench smoking vents, whale bones and an anglerfish that shows when its lure lights
 - Fishing with living light on: Leviathan's Pool has its own water now, a drowned temple with the Leviathan winding through it. It used to share the Abyssal Trench's
 - Sidebar: Achievements is now the first entry under Collection

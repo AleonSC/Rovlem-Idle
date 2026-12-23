@@ -496,6 +496,16 @@
 .set-elbow { position: absolute; left: 21px; top: 0; width: 10px; height: 25px; border-left-width: 1px; border-bottom-width: 1px; border-color: var(--gold-dark); }
 .set-seg { flex-shrink: 0; }
 .set-seg > .seg-btn { padding: 4px 11px; font-size: 12px; }
+/* Skill bar: a little screen before each side's name, the bar lit on it. */
+.set-seg > .seg-btn.set-pictured { flex-direction: row; align-items: center; justify-content: center; height: 30px; padding: 0 12px 0 10px; }
+.portrait .set-landscape { display: none; } /* means nothing while upright */
+.set-screen { width: 30px; height: 19px; margin-right: 7px; flex-shrink: 0; border-width: 1px; border-color: var(--border-light); background-color: var(--bg-deep); }
+.set-screen-bar { position: absolute; left: 1px; top: 1px; right: 1px; bottom: 1px; background-color: var(--border-light); }
+.set-screen-bar.at-left { right: auto; width: 7px; }
+.set-screen-bar.at-right { left: auto; width: 7px; }
+.set-screen-bar.at-bottom { top: auto; height: 5px; }
+.seg-btn.selected > .set-screen { border-color: var(--gold-bright); }
+.seg-btn.selected > .set-screen > .set-screen-bar { background-color: var(--gold-bright); }
 .set-notify-note { margin: 6px 13px 8px 13px; }
 .set-msg { margin: 4px 13px 10px 13px; color: var(--good); }
 .set-more .set-label { font-size: 12px; color: var(--text-dim); }

@@ -36,14 +36,14 @@ namespace Lemrov
                 Body = "Every node you work gets better on its own, up to 99. The higher it is, the faster that node goes and the better your chance of extra output.",
                 WikiKind = Lemrov.WikiKind.Topic, WikiId = Wiki.ProficiencyTopic },
             new TipDef { Id = Pets, Title = "Your first pet",
-                Body = "Each skill has one pet, found by chance while you train it. A pet gives +3% XP in its skill for good. Pets now has its own page in the sidebar." },
+                Body = "Each skill has one pet, found by chance while you train it. A pet gives +3% XP in its skill for good. Pets now has its own page in the skill bar." },
             new TipDef { Id = WishOrbs, Title = "Wish orbs",
                 Body = "Any action or attack may turn up one of seven wish orbs, about one every 40 hours. You can hold one of each. Collect them all." },
             new TipDef { Id = Death, Title = "You were knocked out",
                 Body = "When your HP runs out the fight stops. Bring food: you eat it on your own when your HP gets low. Pick it with the Food button in the Combat panel.",
                 WikiKind = Lemrov.WikiKind.Topic, WikiId = "combat" },
             new TipDef { Id = Quests, Title = "Quests",
-                Body = "Someone needs your help. Quests tell a story in a few steps and pay Questing XP and rewards. Find them under Quests in the sidebar." },
+                Body = "Someone needs your help. Quests tell a story in a few steps and pay Questing XP and rewards. Find them under Quests in the skill bar." },
         };
 
         public static TipDef Get(string id)

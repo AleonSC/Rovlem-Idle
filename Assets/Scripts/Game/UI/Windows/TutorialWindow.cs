@@ -73,7 +73,7 @@ namespace Lemrov.Unity.UI
                     return;
                 }
                 game.SkipTutorial();
-                toasts.Show("Tutorial skipped: everything is open in the sidebar", "toast-info");
+                toasts.Show("Tutorial skipped: everything is open in the skill bar", "toast-info");
                 Popup.Dismiss(layer);
             }, "btn-ghost", "btn-small", "tutorial-skip");
             HoverCard.Hint(skip, "Open everything now and skip the rest of First Day (its rewards too). Also in Settings.");

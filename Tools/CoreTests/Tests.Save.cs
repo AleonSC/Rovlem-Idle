@@ -30,6 +30,28 @@ static partial class Tests
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(st)).ProfileName == "color=redAl", "loaded profile name stripped");
     }
 
+    static void SkillBarFits()
+    {
+        // 1166: the room for entries on a 16:9 screen at normal text size.
+        var f = SkillBarFit.For(1166, 9, 7);
+        Check(f.Lines == 1 && f.Columns == 7 && f.Width == 162, "one line while the fullest section fits, filling the room");
+        Check(SkillBarFit.For(1166, 9, 2).Width == SkillBarFit.Max, "a few entries don't stretch across the screen");
+        f = SkillBarFit.For(1166, 10, 7);
+        Check(f.Lines == 2, "one entry too many in any section gives every section two lines, so the bar keeps its height");
+        Check(f.Columns == 5 && f.Total <= 1166, "the second line starts under the first");
+        f = SkillBarFit.For(1166, 30, 30);
+        Check(f.Lines == 2 && f.Columns == 15 && f.Width == SkillBarFit.MinRow && f.Total > 1166, "past two lines it scrolls instead of shrinking");
+        for (int n = 1; n <= 40; n++)
+            for (int view = 600; view <= 1700; view += 37)
+            {
+                f = SkillBarFit.For(view, n, n);
+                if (f.Columns * f.Lines < n || f.Width < SkillBarFit.MinCard || f.Width > SkillBarFit.Max)
+                    Check(false, n + " entries in " + view + " px: " + f.Lines + " x " + f.Columns + " x " + f.Width);
+            }
+        f = SkillBarFit.For(1166, 0, 0);
+        Check(f.Lines == 1 && f.Columns == 1, "nothing opened yet");
+    }
+
     static void TextSizeCanvas()
     {
         var c = UiScale.For(1920, 1080, UiScale.Normal);
