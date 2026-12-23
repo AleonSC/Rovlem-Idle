@@ -37,6 +37,8 @@ pass. Finish the content instead.
 - [ ] A Cooking meal (the "Meals" group) sells for about 3x its ingredients' sell values, at least 2.5x
       (`CookingMealsProfit` test; `LEMROV_MEAL_PRICES=1 Tools/CoreTests/run.sh` prints each).
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
+- [ ] **A chapter in the completion log:** food, gear, materials and the like sort themselves (`LogChapters.Of`); one it can't place
+      (mostly `Misc` items) gets a row in `LogChapters.Placed` (`ContentWiredIn` test checks).
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
       (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
@@ -371,6 +373,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` kills of any monsters in the
       previous area (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
       are saved).
+- [ ] A new area also has a place on the world map (`AreaDef.MapTile`, the column and row in `Area(...)`): a land tile of its
+      own (`Validate()` checks), with the same tile in `AREAS`, room in `ROOM`, a landmark in `PIECES` and the way there in `TRAIL`
+      (`Tools/ArtGen/art/worldareas.py`; a core test checks the tile and the trail).
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).
 - [ ] ...and its living light: a `Scene` class and its `AREAS` line in `Tools/ArtGen/art/living_combat_scenes.py` (one clear
@@ -494,6 +499,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## Achievement
 - [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.
 - [ ] Its icon is the skill's icon, or a `Skills/<IconId>` sprite.
+- [ ] Its place on the page: one of a series is a step of a banner (`Step(ladder, unit, mark, step, def)`, targets going up, a `Mark` of at
+      most 4 characters such as "50" or "10K"); a monster's sets `MonsterId` (a trophy); anything else is a feat. `Unit` ("kill", "level")
+      when it counts something, so it can say "12 kills" left. A new banner that isn't a skill's needs a `.cloth-<id>` colour in
+      `achievements.uss`; a new category needs a tab (`AchievementBoard.Categories`). `Validate()` checks the steps and the tab.
 
 ## Cosmetic
 - [ ] Not a theme: colours are the player's own (free wheels, `ThemeColors`); only `theme_stone` (the default) exists.

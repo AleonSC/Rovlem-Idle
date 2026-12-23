@@ -206,18 +206,19 @@ namespace Lemrov
         /// <summary>The combat areas, nearest to town first.</summary>
         static void CombatAreas(GameContent c)
         {
-            // ---- Areas: further from town as you go. Each opens after kills of any foe in the one before. ----
-            Area(c, "training_yard", "Training Yard", 0, 0, "Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
-            Area(c, "town_outskirts", "Lemrov Outskirts", 1, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
-            Area(c, "forest_road", "Forest Road", 3, 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
-            Area(c, "old_barrow", "Old Barrow", 6, 25, "A burial mound the dead don't stay in.", "skeleton");
-            Area(c, "troll_hills", "Troll Hills", 10, 25, "Boulders that sometimes stand up.", "troll");
-            Area(c, "wyvern_crags", "Wyvern Crags", 15, 25, "Cliffs, nests and a lot of screeching.", "wyvern");
-            Area(c, "deep_quarry", "Deep Quarry", 22, 25, "Abandoned when the rock started moving.", "stone_golem");
-            Area(c, "hollow_marsh", "Hollow Marsh", 30, 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
-            Area(c, "frostreach", "Frostreach", 40, 25, "Snowfields where the footprints are too big.", "frost_giant");
-            Area(c, "drakes_spire", "Drake's Spire", 55, 25, "The mountain at the edge of every map.", "elder_drake");
-            Area(c, "astral_rift", "Astral Rift", 75, 25, "A tear in the sky above the Spire. Things keep climbing down.", "rift_stalker", "astral_titan");
+            // ---- Areas: further from town as you go. Each opens after kills of any foe in the one before.
+            // The two numbers after the leagues: its tile on the world map (its landmark: ArtGen art/worldareas.py). ----
+            Area(c, "training_yard", "Training Yard", 0, 31, 27, 0, "Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
+            Area(c, "town_outskirts", "Lemrov Outskirts", 1, 26, 25, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
+            Area(c, "forest_road", "Forest Road", 3, 33, 24, 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
+            Area(c, "old_barrow", "Old Barrow", 6, 38, 23, 25, "A burial mound the dead don't stay in.", "skeleton");
+            Area(c, "troll_hills", "Troll Hills", 10, 29, 19, 25, "Boulders that sometimes stand up.", "troll");
+            Area(c, "wyvern_crags", "Wyvern Crags", 15, 34, 17, 25, "Cliffs, nests and a lot of screeching.", "wyvern");
+            Area(c, "deep_quarry", "Deep Quarry", 22, 8, 26, 25, "Abandoned when the rock started moving.", "stone_golem");
+            Area(c, "hollow_marsh", "Hollow Marsh", 30, 4, 20, 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
+            Area(c, "frostreach", "Frostreach", 40, 23, 8, 25, "Snowfields where the footprints are too big.", "frost_giant");
+            Area(c, "drakes_spire", "Drake's Spire", 55, 41, 5, 25, "The mountain at the edge of every map.", "elder_drake");
+            Area(c, "astral_rift", "Astral Rift", 75, 41, 2, 25, "A tear in the sky above the Spire. Things keep climbing down.", "rift_stalker", "astral_titan");
         }
     }
 }

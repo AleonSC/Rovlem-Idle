@@ -18,7 +18,7 @@ namespace Lemrov.Unity.UI
     ///
     /// Points of interest (PoiDef) are places of their own on the map (Art/Sites/&lt;id&gt;), shown once their tile is
     /// charted, with a gold sign in the tile's corner until they're explored; clicking an open one sends its terrain's
-    /// node to explore it.
+    /// node to explore it. Combat's areas are painted on the map; their trail and names show as they open (MapScene.Areas.cs).
     /// </summary>
     public sealed partial class MapScene : Panel
     {
@@ -67,6 +67,9 @@ namespace Lemrov.Unity.UI
             view.Add(canvas);
             marker = Art.Sprite(Art.Load("Ui", "map_marker"), 0, "You", "map-marker");
             Ui.NoPicking(marker);
+            areaNames = Ui.Div("map-areas"); // over the tiles, under the pennant and the fog
+            Ui.NoPicking(areaNames);
+            canvas.Add(areaNames);
             canvas.Add(marker);
             Root.Add(view);
             BuildView(); // zoom, fog and minimap (MapScene.View.cs); tile overlays come as the fog lifts (MakeTile)
@@ -74,6 +77,7 @@ namespace Lemrov.Unity.UI
             sites = Ui.Div("map-sites");
             Ui.NoPicking(sites);
             canvas.Insert(0, sites);
+            BuildAreas(); // combat's areas: the trail and the names (MapScene.Areas.cs)
             foreach (var p in game.Content.PoiList) AddSite(p);
 
             // The hint: a dark plate at the top of the map.
@@ -404,7 +408,8 @@ namespace Lemrov.Unity.UI
                 foreach (var n in skill.Nodes) openNodes = openNodes * 3 + (game.NodeLocked(n) ? 0 : 1);
             }
             RefreshFog();
-            if (new Stamp().Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)openNodes)
+            RefreshAreas();
+            if (new Stamp().Add(st.Areas.Count).Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)openNodes)
                 .Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Add((long)edgePick).Add(wallCol).Add(wallRow).Add(skyCol).Add(skyRow).Add(ActiveEdge()).Add(Active()).Changed(ref mapStamp))
                 RedrawTiles(target);
             RefreshCaption(target);
@@ -473,7 +478,8 @@ namespace Lemrov.Unity.UI
 
         string Hint(int t, TileState s)
         {
-            string name = PlaceName(t) + " (" + Coord(t) + ")";
+            string area = AreaName(t);
+            string name = (area != null ? area + ", " : "") + PlaceName(t) + " (" + Coord(t) + ")";
             var n = Mappable(t) ? NodeAt(t) : null;
             var poi = s == TileState.Charted ? FoundPoi(t) : null;
             int lvl = n != null ? Cartography.TileLevel(game.Content, t) : 0;

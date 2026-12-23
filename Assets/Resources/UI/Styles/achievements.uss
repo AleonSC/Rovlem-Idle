@@ -1,0 +1,215 @@
+/* ---------------- Achievements: a hall of banners (AchievementsPanel*.cs, mockups/achievements-layout option B) ----------------
+   The art is ArtGen achievement_hall.py, at 2x. Cloths are grey and take their banner's colour: a skill's from C# (Dye), the
+   others' from .cloth-<id> here. Heights and the marks' places are set in C# (AchievementsPanel.Wall.cs), as a banner is as
+   long as what it says. */
+
+/* The keep's wall behind the page (the title doors' stone), darker towards the floor. */
+.achievement-backdrop {
+    position: absolute; left: -24px; right: -24px; top: -20px; bottom: 0;
+    background-image: resource("Art/Ui/tile_keep_wall"); background-size: 768px 384px; background-repeat: repeat repeat;
+    -unity-background-image-tint-color: var(--hall-wall-tint);
+}
+.achievement-backdrop-shade {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; opacity: 0.6; background-image: resource("Art/Ui/fade_bottom");
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--bg-deep);
+}
+
+/* Head: "13 / 218" over a thin bar, "18.8K earned". */
+.achievement-totals { flex-direction: row; }
+.achievement-total {
+    flex-direction: row; align-items: center; height: 36px; margin-left: 12px; padding: 0 13px;
+    background-color: var(--panel); border-width: 1px; border-color: var(--gold-dark);
+}
+.achievement-total-num { font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); }
+.achievement-total-of { margin-left: 6px; font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+.achievement-total-icon { width: 22px; height: 22px; margin-right: 6px; }
+.banner-head .bar.achievement-total-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; margin: 0; border-width: 0; }
+
+/* Tabs: the Shop's boxes, one line high, with "11 / 182" at the right. */
+.achievement-tabs { flex-direction: row; margin-bottom: 8px; flex-shrink: 0; }
+.app .btn.tab.shop-tab.achievement-tab { width: 236px; min-height: 0; height: 42px; padding: 0 14px; }
+.achievement-tab-count { margin-left: auto; font-size: 12px; -unity-font-style: bold; color: var(--text-dim); white-space: nowrap; }
+.achievement-tab.selected > .achievement-tab-count { color: var(--gold); }
+.achievement-tab > .shop-tab-label { font-size: 14px; }
+.achievement-tab > .shop-tab-icon { width: 26px; height: 26px; margin-right: 9px; }
+
+.achievement-body { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; padding-bottom: 14px; }
+.achievement-scroll > .carousel-track { padding: 8px 12px 0 8px; }
+
+/* ---- Banners ---- */
+.achievement-banners { flex-direction: row; justify-content: space-between; margin-bottom: 6px; flex-shrink: 0; }
+.achievement-banner { width: 76px; flex-shrink: 0; }
+/* A frame round the hovered one, and a bright one round the picked one; down to where the cloth will end. */
+.achievement-frame {
+    position: absolute; left: -6px; right: -6px; top: -5px; bottom: 26px; display: none;
+    background-color: var(--hero-glow); border-width: 2px; border-color: var(--gold-dark);
+}
+.achievement-banner.done > .achievement-frame { bottom: -4px; }
+.achievement-banner:hover > .achievement-frame { display: flex; }
+.achievement-banner.selected > .achievement-frame { display: flex; border-color: var(--gold-bright); }
+
+/* The part still to come: a dashed outline (a strip repeated downwards). */
+.achievement-ghost {
+    position: absolute; left: 2px; top: 6px; width: 72px; border-bottom-width: 1px; border-color: var(--border-light);
+    background-image: resource("Art/Ui/banner_ghost"); background-size: 72px 8px; background-repeat: repeat-y; background-position: left top;
+}
+/* The cloth, down to the step being worked on; the roll hangs at its end, its middle (8 of its 18 px) right on that end. */
+.achievement-hang { position: absolute; left: 2px; top: 6px; width: 72px; }
+.achievement-cloth-shade { position: absolute; left: 4px; right: -4px; top: 3px; bottom: -3px; background-color: rgba(0, 0, 0, 0.35); }
+.achievement-cloth, .achievement-cloth-trim {
+    position: absolute; left: 0; top: 0; width: 72px; bottom: 0;
+    background-size: 72px 256px; background-repeat: no-repeat; background-position: left top;
+}
+.achievement-cloth { background-image: resource("Art/Ui/banner_cloth"); -unity-background-image-tint-color: var(--gold); }
+.achievement-cloth-trim { background-image: resource("Art/Ui/banner_cloth_trim"); }
+.achievement-roll, .achievement-roll-caps { position: absolute; left: -4px; bottom: -10px; width: 80px; height: 18px; background-size: 80px 18px; }
+.achievement-roll { background-image: resource("Art/Ui/banner_roll"); -unity-background-image-tint-color: var(--gold); }
+.achievement-roll-caps { background-image: resource("Art/Ui/banner_roll_caps"); }
+.achievement-tail, .achievement-tail-hem { position: absolute; left: 0; top: 100%; width: 72px; height: 32px; background-size: 72px 32px; }
+.achievement-tail { background-image: resource("Art/Ui/banner_tail"); -unity-background-image-tint-color: var(--gold); }
+.achievement-tail-hem { background-image: resource("Art/Ui/banner_tail_hem"); }
+.achievement-rod { position: absolute; left: -6px; top: 0; width: 88px; height: 12px; background-image: resource("Art/Ui/banner_rod"); background-size: 88px 12px; }
+
+/* The banners that aren't a skill's. */
+.cloth-kills .achievement-cloth, .cloth-kills .achievement-roll, .cloth-kills .achievement-tail { -unity-background-image-tint-color: var(--danger); }
+.cloth-pets .achievement-cloth, .cloth-pets .achievement-roll, .cloth-pets .achievement-tail { -unity-background-image-tint-color: var(--pet); }
+.cloth-items .achievement-cloth, .cloth-items .achievement-roll, .cloth-items .achievement-tail { -unity-background-image-tint-color: var(--good); }
+.cloth-spent .achievement-cloth, .cloth-spent .achievement-roll, .cloth-spent .achievement-tail { -unity-background-image-tint-color: var(--steel); }
+.cloth-kills .achievement-bar > .bar-fill { background-color: var(--danger); }
+.cloth-pets .achievement-bar > .bar-fill { background-color: var(--pet); }
+.cloth-items .achievement-bar > .bar-fill { background-color: var(--good); }
+.cloth-spent .achievement-bar > .bar-fill { background-color: var(--steel); }
+
+/* On the cloth: icon, name, action squares, then a ◆ and a number per step. */
+.achievement-banner-icon { position: absolute; left: 18px; top: 12px; width: 40px; height: 40px; }
+.achievement-banner-name {
+    position: absolute; left: -6px; right: -6px; top: 53px; font-size: 11px; -unity-font-style: bold; color: var(--text);
+    -unity-text-align: middle-center; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.achievement-counts { position: absolute; left: 0; right: 0; top: 69px; flex-direction: row; justify-content: center; }
+.achievement-square { width: 9px; height: 9px; margin: 0 3px; flex-shrink: 0; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-light); }
+.achievement-gem { width: 11px; height: 11px; flex-shrink: 0; rotate: 45deg; background-color: var(--bg-deep); border-width: 1px; border-color: var(--border-light); }
+.achievement-square.now, .achievement-gem.now { border-color: var(--gold-bright); }
+.achievement-square.done, .achievement-gem.done { background-color: var(--gold); border-color: var(--gold-pale); }
+.achievement-rung { position: absolute; left: 18px; right: 0; height: 18px; flex-direction: row; align-items: center; }
+.achievement-rung-text { margin-left: 9px; font-size: 12px; -unity-font-style: bold; color: var(--text-dim); white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.achievement-rung-text.done, .achievement-rung-text.now { color: var(--gold-pale); }
+.cloth-items > .achievement-rung { left: 14px; } /* "100%" is wide */
+.cloth-items > .achievement-rung > .achievement-rung-text { margin-left: 7px; font-size: 11px; }
+
+/* Tabs with a few banners: big ones, beside the trophies or on their own. */
+.achievement-big-row { flex-direction: row; align-items: flex-start; }
+.achievement-big { width: 114px; height: 372px; margin: 4px 30px 0 10px; flex-shrink: 0; }
+.achievement-big > .achievement-banner { scale: 1.5 1.5; transform-origin: 0% 0%; }
+.alone { justify-content: center; }
+.alone > .achievement-big { width: 152px; height: 498px; margin: 4px 60px 0 60px; }
+.alone > .achievement-big > .achievement-banner { scale: 2 2; }
+
+/* ---- Trophies: a monster on a shield, its name on a plank ---- */
+.achievement-trophies { flex-grow: 1; flex-shrink: 1; flex-basis: 0; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+.achievement-trophy { width: 150px; height: 184px; padding-top: 2px; align-items: center; flex-shrink: 0; }
+.achievement-shield { width: 128px; height: 136px; align-items: center; background-image: resource("Art/Ui/trophy_shield"); background-size: 128px 136px; }
+.done > .achievement-shield { background-image: resource("Art/Ui/trophy_shield_done"); }
+.achievement-beast { width: 96px; height: 96px; margin-top: 12px; }
+.started > .achievement-shield > .achievement-beast { -unity-background-image-tint-color: var(--trophy-dim); }
+.wood-plank.small.achievement-trophy-plank { min-width: 144px; height: 24px; margin-top: -14px; padding: 0 8px; }
+.wood-plank.small.achievement-trophy-plank .wood-plank-text { font-size: 12px; letter-spacing: 0; }
+.achievement-status { flex-direction: row; align-items: center; }
+.achievement-trophy-status { margin-top: 3px; }
+.achievement-status-text { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); white-space: nowrap; }
+.started > .achievement-status > .achievement-status-text { color: var(--gold-bright); }
+.achievement-status-text.good { color: var(--good); }
+.achievement-trophy-status > .achievement-status-text { text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
+.achievement-check { width: 12px; height: 12px; margin-right: 4px; flex-shrink: 0; }
+.achievement-trophy:hover, .achievement-trophy.selected { background-color: var(--hero-glow); }
+
+/* ---- Feats: small tiles, four a row ---- */
+.achievement-feats-title { margin: 2px 0 7px 0; flex-shrink: 0; }
+.achievement-feats { flex-direction: row; flex-wrap: wrap; margin-right: -1%; flex-shrink: 0; }
+.achievement-feat {
+    flex-direction: row; align-items: center; width: 23.9%; height: 42px; margin: 0 1% 7px 0; padding: 0 10px;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--panel-3);
+}
+.narrow .achievement-feat { width: 48.9%; }
+.achievement-feat:hover { border-color: var(--gold-dark); }
+.achievement-feat.done { border-color: var(--gold); }
+.achievement-feat.selected { border-width: 2px; border-color: var(--gold-bright); }
+.achievement-feat-icon { width: 30px; height: 30px; margin-right: 9px; flex-shrink: 0; opacity: 0.55; }
+.achievement-feat.done > .achievement-feat-icon { opacity: 1; }
+.achievement-feat-col { flex-shrink: 1; min-width: 0; }
+.achievement-feat-name { font-size: 12px; -unity-font-style: bold; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.achievement-feat.done .achievement-feat-name { color: var(--gold-bright); }
+.achievement-feat-status > .achievement-status-text { font-size: 11px; -unity-font-style: normal; }
+
+/* ---- The right column: the picked one's card, then Next up ---- */
+.achievement-side { width: 330px; flex-shrink: 0; margin: 8px 0 0 12px; }
+.achievement-pick { flex-shrink: 0; padding: 20px 18px 12px 18px; }
+.achievement-pick-head { flex-direction: row; align-items: center; margin-bottom: 12px; }
+.achievement-pick-frame { width: 76px; height: 76px; }
+.achievement-pick-frame > .banner-frame-sprite { width: 64px; height: 64px; }
+.achievement-pick-level { position: absolute; left: 8px; right: 8px; top: -11px; -unity-text-align: middle-center; }
+.achievement-pick-col { flex-grow: 1; flex-shrink: 1; margin-left: 16px; }
+.achievement-pick-name { font-size: 20px; -unity-font-style: bold; color: var(--text); }
+.achievement-pick-count { margin-top: 2px; font-size: 13px; color: var(--text-dim); }
+.achievement-pick-section { margin: 4px 0 4px 0; }
+
+.achievement-line { flex-direction: row; align-items: center; min-height: 35px; padding-left: 4px; flex-shrink: 0; }
+.achievement-line > .achievement-square { width: 11px; height: 11px; margin: 0; }
+.achievement-line-col { flex-grow: 1; flex-shrink: 1; margin-left: 13px; }
+.achievement-line-top { flex-direction: row; align-items: center; }
+.achievement-line-name { flex-shrink: 1; font-size: 13px; -unity-font-style: bold; color: var(--text-dim); }
+.achievement-line.done .achievement-line-name, .achievement-line.now .achievement-line-name { color: var(--text); }
+.achievement-line-note { margin-left: 7px; font-size: 11px; color: var(--text-dim); white-space: nowrap; }
+.achievement-line-end { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: auto; padding-left: 8px; }
+.achievement-line-coin { width: 14px; height: 14px; margin-right: 4px; }
+.achievement-line-pay { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); }
+.achievement-line.now .achievement-line-pay { color: var(--gold-bright); }
+.achievement-line-date { font-size: 12px; -unity-font-style: bold; color: var(--good); white-space: nowrap; }
+.achievement-line-progress { flex-direction: row; align-items: center; margin-top: 3px; }
+.bar.achievement-bar { height: 6px; border-radius: 0; border-color: var(--border); }
+.bar.achievement-bar > .bar-fill { border-radius: 0; }
+.achievement-line-progress > .achievement-bar { flex-grow: 1; margin-right: 8px; }
+.achievement-line-amount { flex-shrink: 0; font-size: 11px; color: var(--text); white-space: nowrap; }
+
+.achievement-next { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; margin-top: 12px; padding: 14px 16px 10px 16px; }
+.achievement-next-title { margin-bottom: 4px; flex-shrink: 0; }
+.achievement-next-list { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; overflow: hidden; }
+.achievement-next-row { flex-direction: row; align-items: center; height: 40px; flex-shrink: 0; }
+.achievement-next-row.cut { display: none; }
+.achievement-next-row:hover { background-color: var(--panel-3); }
+.achievement-next-well { width: 30px; height: 30px; }
+.achievement-next-well > .banner-well-sprite { width: 24px; height: 24px; }
+.achievement-next-col { flex-grow: 1; flex-shrink: 1; margin-left: 10px; }
+.achievement-next-top { flex-direction: row; align-items: center; margin-bottom: 4px; }
+.achievement-next-name { flex-shrink: 1; font-size: 12px; -unity-font-style: bold; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.achievement-next-left { flex-shrink: 0; margin-left: auto; padding-left: 8px; font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); white-space: nowrap; }
+.achievement-next-row .achievement-bar { height: 5px; }
+
+/* ---- Portrait: totals under the title, words-only tabs, Next up on top of the wall, a pick opens a popup ---- */
+.portrait .achievement-backdrop { left: -10px; right: -10px; top: -12px; }
+.portrait .achievement-totals { margin-top: 10px; }
+.portrait .achievement-total { margin: 0 6px; }
+.portrait .achievements-panel > .banner-head { margin-bottom: 10px; }
+.portrait .achievement-tabs { margin-bottom: 0; }
+.app.portrait .btn.tab.shop-tab.achievement-tab { flex-direction: column; justify-content: center; height: 48px; padding: 2px; }
+.portrait .achievement-tab-count { margin: 1px 0 0 0; font-size: 11px; }
+.portrait .achievement-tab > .shop-tab-label { font-size: 13px; }
+.portrait .achievement-body { padding-bottom: 0; }
+.portrait .achievement-scroll > .carousel-track { padding: 10px 6px 14px 6px; }
+.portrait .achievement-next { flex-grow: 0; flex-shrink: 0; flex-basis: auto; margin: 0 0 16px 0; padding: 12px 14px 8px 14px; }
+.portrait .achievement-next-list { flex-grow: 0; flex-shrink: 0; flex-basis: auto; }
+.portrait .achievement-banners { justify-content: space-around; }
+.portrait .achievement-big-row { flex-direction: column; align-items: center; }
+.portrait .achievement-big-row.alone { flex-direction: row; justify-content: center; align-items: flex-start; }
+.portrait .achievement-big { margin: 4px 0 6px 0; height: 370px; }
+.portrait .alone > .achievement-big { width: 114px; height: 380px; margin: 4px 30px 0 30px; }
+.portrait .alone > .achievement-big > .achievement-banner { scale: 1.5 1.5; }
+.portrait .achievement-trophies { flex-basis: auto; }
+.portrait .achievement-trophy { width: 144px; }
+.portrait .achievement-feats { margin-right: 0; justify-content: space-between; }
+.portrait .achievement-feat { width: 49%; margin: 0 0 7px 0; padding: 0 7px; }
+.portrait .popup.achievement-popup { width: 92%; }
+/* The popup's plank has the name already. */
+.achievement-popup .achievement-pick-name { display: none; }
+.achievement-popup .achievement-pick-count { font-size: 18px; }

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Lemrov
 {
-    /// <summary>Found/total for one completion-log section.</summary>
+    /// <summary>Found/total for one part of the completion log.</summary>
     public struct CompletionPart
     {
         public int Found;
@@ -18,6 +18,10 @@ namespace Lemrov
     public sealed class Completion
     {
         public CompletionPart Items, Pets, Monsters;
+        readonly CompletionPart[] chapters = new CompletionPart[LogChapters.Count];
+
+        /// <summary>One chapter of the log (<see cref="LogChapters"/>). The chapters add up to <see cref="Overall"/>.</summary>
+        public CompletionPart Chapter(LogChapter ch) { return chapters[(int)ch]; }
 
         public CompletionPart Overall
         {
@@ -56,14 +60,23 @@ namespace Lemrov
             var r = new Completion();
             // Only items a quest answer gives need the slower Missed check.
             var choiceItems = ChoiceRewardItems(c);
-            foreach (var it in c.ItemList)
+            for (int ch = 0; ch < LogChapters.Count; ch++)
             {
-                if (choiceItems.Contains(it.Id) && Missed(c, s, it.Id)) continue; // the other answer was picked: can't be had
-                r.Items.Total++;
-                if (HasItem(s, it.Id)) r.Items.Found++;
+                var part = new CompletionPart();
+                foreach (var it in LogChapters.Items(c, (LogChapter)ch))
+                {
+                    if (choiceItems.Contains(it.Id) && Missed(c, s, it.Id)) continue; // the other answer was picked: can't be had
+                    part.Total++;
+                    if (HasItem(s, it.Id)) part.Found++;
+                }
+                r.chapters[ch] = part;
+                r.Items.Total += part.Total;
+                r.Items.Found += part.Found;
             }
             foreach (var p in c.PetList) { r.Pets.Total++; if (HasPet(s, p.Id)) r.Pets.Found++; }
             foreach (var m in c.MonsterList) { r.Monsters.Total++; if (HasKilled(s, m.Id)) r.Monsters.Found++; }
+            r.chapters[(int)LogChapter.Pets] = r.Pets;
+            r.chapters[(int)LogChapter.Monsters] = r.Monsters;
             return r;
         }
 

@@ -115,6 +115,8 @@ static partial class Tests
         Run("USS: only pseudo-classes Unity knows", UssPseudoClasses);
         Run("Statistics count actions, items, combat", StatsCounting);
         Run("Completion log", CompletionLog);
+        Run("Completion log: chapters", CompletionChapters);
+        Run("Completion log: where to get an entry, and its numbers", CompletionLogPages);
         Run("Completion: the memoized log follows items, kills, pets and quest answers", CompletionMemoFollowsChanges);
         Run("Pets: drop, bonus, never twice", PetsDrop);
         Run("Pets: training with coins raises the bonus", PetTrainingBuys);
@@ -195,6 +197,7 @@ static partial class Tests
         Run("Queue: step count and progress of a run", QueueRunCount);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
+        Run("Achievements: the page's banners, trophies and feats", AchievementsBoard);
         Run("Bank: lock and sell all unlocked", BankLockSell);
         Run("Shop: new items in the Sell tab", SellNewItems);
         Run("Bank: new items", BankNewItems);

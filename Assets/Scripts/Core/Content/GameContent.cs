@@ -53,6 +53,8 @@ namespace Lemrov
         public readonly List<UpgradeDef> UpgradeList = new List<UpgradeDef>();
         public readonly List<AchievementDef> AchievementList = new List<AchievementDef>();
         readonly Dictionary<string, AchievementDef> achievements = new Dictionary<string, AchievementDef>();
+        /// <summary>The achievements page's banners (each step is also in <see cref="AchievementList"/>).</summary>
+        public readonly List<AchievementLadder> AchievementLadders = new List<AchievementLadder>();
         /// <summary>Sorcery spells, in level order (the Combat panel lists them so).</summary>
         public readonly List<SpellDef> SpellList = new List<SpellDef>();
         readonly Dictionary<string, SpellDef> spells = new Dictionary<string, SpellDef>();
@@ -72,6 +74,9 @@ namespace Lemrov
         internal HashSet<string> ChoiceItems;
         internal List<QuestDef> ChoiceGiverQuests;
         internal int ChoiceItemsFor = -1;
+        /// <summary>LogChapters.Items: the items of each completion-log chapter, for the item count <see cref="LogChapterItemsFor"/>.</summary>
+        internal List<ItemDef>[] LogChapterItems;
+        internal int LogChapterItemsFor = -1;
 
         public SpellDef AddSpell(SpellDef s) { spells[s.Id] = s; SpellList.Add(s); return s; }
         public SpellDef Spell(string id) { SpellDef v; return id != null && spells.TryGetValue(id, out v) ? v : null; }
@@ -711,6 +716,8 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(a.Name) && !string.IsNullOrEmpty(a.Flavour), a.Id + ": area needs a name and flavour text");
                 need(a.MonsterIds.Count > 0, a.Id + ": area has no monsters");
                 need(i == 0 || a.Leagues > AreaList[i - 1].Leagues, a.Id + ": areas go further from town (Leagues) in order");
+                need(WorldMap.InRange(a.MapTile) && WorldMap.Chartable(a.MapTile) && PoiAt(a.MapTile) == null, a.Id + ": area needs a land tile of its own on the world map (MapTile)");
+                for (int j = 0; j < i; j++) need(AreaList[j].MapTile != a.MapTile, a.Id + ": shares its map tile with " + AreaList[j].Id);
                 foreach (var id in a.MonsterIds)
                 {
                     need(Monster(id) != null, a.Id + ": unknown monster " + id);
@@ -841,6 +848,14 @@ namespace Lemrov
                 unique("achievement", a.Id);
                 need(a.Target > 0 && a.Value != null, a.Id + ": achievement needs a Target > 0 and a Value");
                 need(a.SkillId == null || Skill(a.SkillId) != null, a.Id + ": unknown skill " + a.SkillId);
+                need(Array.IndexOf(AchievementBoard.Categories, a.Category) >= 0, a.Id + ": no tab for achievement category " + a.Category);
+                need(a.Ladder == null || !string.IsNullOrEmpty(a.Mark) && a.Ladder.Category == a.Category, a.Id + ": a banner's step needs a Mark and the banner's category");
+            }
+            foreach (var l in AchievementLadders)
+            {
+                need(l.Steps.Count > 0, l.Id + ": banner without steps");
+                for (int i = 1; i < l.Steps.Count; i++)
+                    need(l.Steps[i].Target > l.Steps[i - 1].Target, l.Steps[i].Id + ": a banner's steps go from easiest to hardest");
             }
         }
 

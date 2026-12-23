@@ -472,7 +472,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
   fog is a soft texture (8 px a tile, bilinear, cloud noise). Art: `Tools/ArtGen/art/worldland.py` paints the map from the grid at 32 px a tile (`Ui/world_map`, mipmapped) and each
   point of interest's own sprite (`Art/Sites/<id>`, shown once found; `Ui/map_poi` is the sign on an open one);
-  `worldmap.py` the rest (`map_marker`, the rim and the sky).
+  `worldmap.py` the rest (`map_marker`, the rim and the sky). Combat's areas (`AreaDef.MapTile`, looks only) are painted into
+  `world_map` by `worldareas.py`, which also writes the trail's dots (`Ui/world_trail.txt`); `MapScene.Areas.cs` draws each
+  open area's leg of it and its name.
   **Links to other skills** (`ContentDb.CartographyLinks`):
   - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
     tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
@@ -758,7 +760,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Total level and proficiency milestones.
   - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
-    announced once, by the plaque (`AchievementFx`) or the welcome-back window. The panel's "Next up" shows the closest ones.
+    announced once, by the plaque (`AchievementFx`) or the welcome-back window.
+  - The page is a hall of banners (`AchievementsPanel*.cs`, `achievements.uss`). `AchievementBoard.Page` says what hangs on each tab: every
+    achievement is a step of a banner (`AchievementLadder`: a skill's levels and action counts, Kills, Pets, ...), a monster's
+    trophy (`MonsterId`) or a feat (the rest), in exactly one place (core test). A banner's cloth has one length, down to
+    `AchievementLadder.Next` (the first step not unlocked), and the roll is a child of the cloth's end, so it is always right behind that
+    step's mark. Cloths are grey art tinted in the skill's colour (`.cloth-<id>` for the others). Marks sit closer together when
+    the Skills tab then just fits; else the wall scrolls. `AchievementBoard.NextUp` lists the closest unfinished ones.
 - **Daily tasks** (`Core/Daily/Dailies.cs`, sidebar → Activity → `DailyPanel`; the entry reads "2 ready" and, in portrait, the More tab carries the count): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
@@ -783,8 +791,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
-  has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
-  saved.
+  has been found. Shown as one overall % plus a count per chapter (`LogChapters`: ten, sorted by what an item is; the odd ones
+  are named in `LogChapters.Placed`). It is calculated from the stats, so nothing extra is saved. Where to get an entry, easiest
+  first, and its numbers: `Wiki.LogWays`, `Wiki.LogFacts`.
 - **Stats graphs** (`Core/Stats/History.cs`, a card in the Statistics panel → `StatsGraphs`): a sample every 10 min of game time
   (offline included), the last 7 days kept (saved as only the skills whose XP moved since the sample before, ~55 KB with a
   full week; `SaveSerializer.AddIfChanged`), plus the offline stretches (`History.Offline`, shaded on
@@ -884,10 +893,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - `Banner.Parchment`: a pinned sheet of paper for what is written down (the quests; `slip` = a list row, `slip worn` = darker,
     locked), `.parchment` in `banner.uss`, art in `Tools/ArtGen/art/parchment.py`. Text, wells, rules, sections, tags and buttons
     inside turn to ink by themselves, in fixed colours (`--book-*`, `--note-*`): give new text there an ink colour, never `--text` or `--gold`.
-  - The wiki is a book of its own (`WikiPanel`, `Styles/wiki.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from the
-    `--book-*` colours, its own small inked buttons (`wiki-btn`), the WIKI plank over
-    the cover instead of `Banner.Head`. Its list turns pages (Back, Next, mouse wheel); the entry scrolls.
-  - `Banner.Head`: every panel's head except skill pages, the wiki and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
+  - The wiki and the completion log are open books (`Kit/Book.cs`, `Styles/book.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from
+    the `--book-*` colours, their own small inked buttons (`Book.InkBtn`), ruled headings (`Book.Heading`), bookmark tabs, and a plank
+    over the cover instead of `Banner.Head`. The left page turns (`PageTurner`: Back, Next, mouse wheel), the right one scrolls; phones
+    held upright show one page at a time. The wiki (`WikiPanel`, `wiki.uss`) is red leather, the log (`CompletionPanel`, `album.uss`) green.
+  - `Banner.Head`: every panel's head except the wiki, the completion log, and skill pages and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
     coins), a gold ◆ rule to the TITLE on a wooden plank in the middle, the rule again and a right slot (a
     `Banner.Tag`, buttons); a square bar and the subtitle centred under it.
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
@@ -950,13 +960,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`); ranks are a popup from the header's Ranks icon. The
   top bar's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
-  over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
+  over the bottom of the grid, and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
   cards open on a long press and stay after the finger lifts (that release is dropped, so reading a hint never acts); the next
   tap anywhere only closes the card, and holding the card opens its wiki page (`HoverCard`). Phones play in landscape; Settings → General → "Portrait mode"
   lets them also turn upright with the phone (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
 - Collection screens (`PetsPanel`, `CompletionPanel`, `StatisticsPanel`): Pets (found pets with details, missing ones as silhouettes showing training
-  time so far), Completion log (tile grids, detail card with where to find each entry), Statistics ("Hall of records":
+  time so far), Completion log (an album: a tab per chapter, finds mounted and missing ones a faint shape, the picked entry with its numbers and
+  where to get it on the right page, the contents behind the ribbon), Statistics ("Hall of records":
   a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
   achievements), a Graphs fold (`StatsGraphs`), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
   Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).
@@ -1306,6 +1317,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `python3 Tools/ArtGen/artgen.py build` (Pillow and numpy) writes every `SUBJECTS` sprite to `Assets/Resources/Art/<folder>/<id>.png` (Items, Nodes, Monsters, Characters, Skills, Pets, Upgrades, Gods, Talents, Abilities, Quests, Ui)
   and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetics (`art/backgrounds.py`: `Art/Backgrounds/<id>.png`, its preview in `Thumbs/`,
   its loop in `Art/BackdropFx/cosmetic_<id>`; scenes in `background_scenes.py`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
+  The achievements page's banners and trophy shields are `art/achievement_hall.py` (`Ui/banner_*`, `Ui/trophy_*`, shown at 2x; cloths grey, tinted in USS or C#).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
   `backdrop_workshops.py`, `living_backdrops.py` (Settings → Graphics → Living light: Woodcutting's forest (`living_forest.py`), Foraging's tent (`living_tent.py`, `living_tent_props.py`), Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's cavern (`living_cavern.py`), Fletching's workshop (`living_workshop.py`, on the trees' kit), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_<scene>_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py` on Crafting's canvas, its stone and cloth in `living_devotion_kit.py`, the gods' skies, statues, things and props in `living_devotion_skies.py`, `_statues.py`, `_things.py` and `_props.py`; a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py` on the trees' kit, its house in `living_construction_house.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level (`Home.BuildStage`) and rebuilt when you reach the next one, `SkillPanel.LivingVariantNow`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py` on the trees' kit, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, its furniture in `living_questing_props.py`, on Crafting's canvas; `questing_living`, played behind the quest list by `QuestsPanel.Living` at 45%, `.quest-backdrop`; the page has no still scene), the Reaper's Hall and the Trading Post (`living_hall.py`, `reaperhall_living`, and `living_market.py`, `trading_living_<look>`, on the kit `living_pages.py`; `PageScene` shows them behind their pages at 60%, no still scene, and blurred in the cards given to `PageScene.Frost`) and Thieving's alley (`living_alley.py`, on the trees' kit; `living_thieving.py` has a place per job, drawn in `living_thieving_streets.py` and `living_thieving_halls.py` with `living_thieving_kit.py` and played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;

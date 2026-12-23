@@ -1,0 +1,91 @@
+/* An open book (Kit/Book.cs): the wiki's (wiki.uss) and the completion log's (album.uss). Two leaves with the art behind
+   them (Tools/ArtGen book.py at 3x, 9-sliced, the middles tiled so the grain repeats), bookmark tabs over the cover's left
+   edge, a plank over the top. Dark ink on paper, so nothing here uses the dark panels' text colours. Portrait at the end:
+   one leaf at a time ("reading": the right one). */
+.book { flex-grow: 1; flex-basis: 0; flex-direction: row; margin: 20px 0 14px 104px; }
+.book-title { position: absolute; top: 0; left: 50%; min-width: 0; width: 260px; height: 44px; margin-left: -78px; background-image: resource("Art/Ui/plank_wood_mid"); } /* centred on the book, not the panel */
+.book-title > .wood-plank-text { font-size: 20px; }
+.book-leaf {
+    width: 50%; flex-shrink: 0; padding: 44px 36px 50px 36px; color: var(--book-ink);
+    -unity-slice-top: 14; -unity-slice-bottom: 16; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.book-left { background-image: resource("Art/Ui/book_left"); -unity-slice-left: 14; -unity-slice-right: 26; padding-left: 46px; }
+.book-right { background-image: resource("Art/Ui/book_right"); -unity-slice-left: 26; -unity-slice-right: 14; padding-right: 46px; }
+
+/* Bookmark tabs, each its own cloth (wiki.uss, album.uss); the picked one is paper and runs onto the page. */
+.book-tabs { position: absolute; left: 0; top: 74px; bottom: 60px; width: 140px; }
+.book-tab {
+    flex-direction: row; align-items: center; width: 106px; height: 46px; margin: 0 0 7px 10px; padding-left: 7px;
+    border-width: 2px; border-right-width: 0; border-color: var(--book-tab-edge);
+}
+.book-tab-icon { width: 22px; height: 22px; margin-right: 5px; }
+.book-tab-text { font-size: 12px; -unity-font-style: bold; color: var(--book-tab-text); }
+.book-tab:hover { margin-left: 4px; width: 112px; }
+.book-tab.selected { width: 130px; margin-left: 0; padding-left: 12px; background-color: var(--book-paper); border-color: var(--book-ink-soft); }
+.book-tab.selected > .book-tab-text { color: var(--book-red); }
+
+/* On the page: headings in red caps with a line, dotted leaders, small inked buttons, the page turner (Book.PageTurner). */
+.book-heading { flex-direction: row; align-items: center; margin: 14px 0 8px 0; flex-shrink: 0; }
+.book-heading-text { font-size: 12px; -unity-font-style: bold; letter-spacing: 2px; color: var(--book-red); flex-shrink: 1; white-space: normal; }
+.book-count { margin-left: 8px; font-size: 12px; color: var(--book-ink-soft); }
+.book-heading-line { flex-grow: 1; min-width: 20px; height: 1px; margin-left: 10px; background-color: var(--book-line); }
+.book-none { margin: 40px 20px; font-size: 14px; -unity-font-style: italic; color: var(--book-ink-soft); white-space: normal; -unity-text-align: middle-center; }
+.book-dots {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 12px; height: 2px; margin: 8px 9px 0 9px;
+    background-image: resource("Art/Ui/book_dots"); background-repeat: repeat-x; background-size: 4px 2px;
+}
+.book-turn { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 8px; flex-shrink: 0; }
+.book-page-count { font-size: 12px; -unity-font-style: bold; color: var(--book-ink-soft); }
+.book-btn { flex-direction: row; align-items: center; height: 30px; padding: 0 10px; border-width: 1px; border-color: var(--book-line); flex-shrink: 0; }
+.book-btn:hover { background-color: var(--book-light); border-color: var(--book-red); }
+.book-btn:disabled { opacity: 0.4; }
+.book-btn-text { font-size: 12px; -unity-font-style: bold; color: var(--book-ink); }
+.book-btn > .book-chevron { margin: 0 6px 0 0; }
+.book-btn > .book-chevron.after { margin: 0 0 0 6px; }
+.book-chevron {
+    width: 8px; height: 12px; flex-shrink: 0;
+    -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--book-ink);
+}
+
+/* The right page: what is picked, scrolling when it's long; above it Back to the list (upright phones). */
+.book-nav { display: none; flex-direction: row; margin-bottom: 10px; flex-shrink: 0; }
+.has-history > .book-right > .book-nav { display: flex; }
+.book-to-list { display: none; margin-right: 8px; }
+.book-scroll { flex-basis: 0; }
+.book-scroll > .carousel-fade { -unity-background-image-tint-color: var(--book-paper); }
+.book-scroll > .carousel-chevron:hover { background-color: var(--book-paper); border-color: var(--book-red); }
+.book-scroll > .carousel-chevron > .chevron-icon { -unity-background-image-tint-color: var(--book-red); }
+.book-flavour { margin: 10px 20px 0 20px; font-size: 14px; -unity-font-style: italic; color: var(--book-ink); -unity-text-align: middle-center; white-space: normal; }
+/* A fact: small caps, a big value. */
+.book-fact-label { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--book-ink-soft); -unity-text-align: middle-center; white-space: normal; }
+.book-fact-value { font-size: 18px; -unity-font-style: bold; color: var(--book-ink); white-space: normal; }
+/* Linked rows (what it gives, where it comes from). */
+.book-line { flex-direction: row; align-items: center; min-height: 42px; padding: 3px 9px; margin-bottom: 4px; border-width: 1px; border-color: var(--book-line); background-color: var(--book-light); }
+.book-line:hover { border-color: var(--book-red); }
+.book-line-name { width: 45%; margin-left: 9px; font-size: 14px; -unity-font-style: bold; color: var(--book-red); white-space: normal; }
+.book-line-note { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 13px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-right; white-space: normal; }
+.book-line > .book-chevron { margin-left: 9px; }
+/* Good and bad on paper: the usual light green and red don't read here. */
+.book .good-text { color: var(--book-good); }
+.book .danger-text { color: var(--book-red); }
+
+/* Upright phones: one leaf at a time, spine on the left, the tabs along the top (only the picked one named). */
+.portrait .book { margin: 86px 0 10px 0; }
+.portrait .book-title { width: 180px; height: 36px; margin-left: -90px; }
+.portrait .book-title > .wood-plank-text { font-size: 16px; }
+.portrait .book-leaf {
+    width: 100%; padding: 30px 40px 48px 32px; background-image: resource("Art/Ui/book_page");
+    -unity-slice-left: 26; -unity-slice-right: 14;
+}
+.portrait .book-right { display: none; }
+.portrait .reading > .book-right { display: flex; }
+.portrait .reading > .book-left { display: none; }
+.portrait .book-tabs { flex-direction: row; align-items: flex-end; left: 20px; right: 20px; top: 44px; bottom: auto; width: auto; height: 60px; }
+.portrait .book-tab { width: 34px; height: 38px; margin: 0 4px 0 0; padding: 0; justify-content: center; border-width: 2px; border-bottom-width: 0; }
+.portrait .book-tab-icon { margin: 0; }
+.portrait .book-tab-text { display: none; }
+.portrait .book-tab.selected { width: auto; height: 46px; padding: 0 8px; }
+.portrait .book-tab.selected > .book-tab-text { display: flex; margin-left: 5px; }
+.portrait .book-btn { height: 36px; }
+.portrait .book-nav { display: flex; }
+.portrait .book-to-list { display: flex; }

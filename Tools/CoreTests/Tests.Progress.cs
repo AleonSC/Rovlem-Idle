@@ -391,6 +391,74 @@ static partial class Tests
         Check(Completion.Sources(content, "ore_copper").Count == 5, "copper: mining (rock and Copper Hills Seam) + armoured dummy + goblin + guard");
     }
 
+    static void CompletionChapters()
+    {
+        // Every entry is in one chapter, and the chapters add up to the whole log, found and total.
+        var g = NewGame();
+        var c = Completion.Of(content, g.State);
+        int items = 0, total = 0;
+        for (int i = 0; i < LogChapters.Count; i++)
+        {
+            var ch = (LogChapter)i;
+            Check(c.Chapter(ch).Total > 0 && c.Chapter(ch).Found == 0, ch + " has entries, none found on a fresh profile");
+            total += c.Chapter(ch).Total;
+            items += LogChapters.Items(content, ch).Count;
+        }
+        Check(total == c.Overall.Total && items == content.ItemList.Count, "chapters cover the log once: " + total + " / " + c.Overall.Total);
+        foreach (var p in new[] { "ore_gold=Materials", "sapphire=Materials", "apple=Food", "nettle_draught=Food", "arrow_bronze=Weapons",
+            "unstrung_bow_oak=Weapons", "outfit_woodcutting=Skilling", "lockpick_iron=Skilling", "crowbar=Skilling", "glyph_air=Magic",
+            "relic_sun_disc=Magic", "wish_orb_1=Magic", "totem_oak=Magic", "altar=Home", "wooden_stool=Home", "coins=Curios", "ribbon_goblin=Curios", "hen=Curios" })
+        {
+            var kv = p.Split('=');
+            Check(LogChapters.Of(content, content.Item(kv[0])).ToString() == kv[1], kv[0] + " is in " + kv[1] + ": " + LogChapters.Of(content, content.Item(kv[0])));
+        }
+        foreach (var it in LogChapters.Items(content, LogChapter.Weapons))
+            Check(it.Equip == null || it.Equip.Slot == EquipSlot.Weapon || it.Equip.Slot == EquipSlot.Shield, it.Id + " is a weapon");
+
+        g.GainItem("sapphire", 2);
+        g.State.Stats.Add(Stat.Kills("goblin"), 3);
+        g.DevSetPet(content.PetList[0].Id, true);
+        c = Completion.Of(content, g.State);
+        Check(c.Chapter(LogChapter.Materials).Found == 1 && c.Chapter(LogChapter.Monsters).Found == 1 && c.Chapter(LogChapter.Pets).Found == 1
+            && c.Chapter(LogChapter.Food).Found == 0, "a find counts in its own chapter");
+        Check(c.Chapter(LogChapter.Materials).Found + 2 == c.Overall.Found, "and in the total");
+    }
+
+    /// <summary>The completion log's page: where each entry comes from, and the numbers under its name.</summary>
+    static void CompletionLogPages()
+    {
+        var g = NewGame();
+        var w = new Wiki(content);
+        foreach (var it in content.ItemList) Check(w.LogWays(WikiKind.Item, it.Id, g).Count > 0, it.Id + " says where to get it");
+        foreach (var m in content.MonsterList) Check(w.LogWays(WikiKind.Monster, m.Id, g).Count > 0, m.Id + " says where to find it");
+        foreach (var p in content.PetList) Check(w.LogWays(WikiKind.Pet, p.Id, g).Count > 0, p.Id + " says how to find it");
+
+        var ways = w.LogWays(WikiKind.Item, "sapphire", g);
+        var links = new HashSet<WikiEntry>();
+        foreach (var x in ways) Check(x.Link == null || links.Add(x.Link), "each place once: " + x.Name);
+        var rock = ways.Find(x => x.Name == "Sapphire Rock");
+        Check(rock != null && rock.Note == "Mining Lv " + content.Node("mining", "rock_sapphire").LevelRequired && rock.Link.Kind == WikiKind.Node, "a rock: its name, skill and level");
+        for (int i = 1; i < ways.Count; i++) Check(ways[i - 1].Level <= ways[i].Level, "easiest first: " + ways[i - 1].Name + ", " + ways[i].Name);
+        var shop = w.LogWays(WikiKind.Item, "training_sword", g);
+        Check(shop.Count == 1 && shop[0].Link != null && shop[0].Link.Id == "melee", "shop supplies link their skill");
+        var fresh = new Game(content, GameState.CreateNew("p2", "Fresh", T0)); // NewGame opens every area
+        var goblin = w.LogWays(WikiKind.Monster, "goblin", fresh);
+        Check(goblin.Count == 2 && goblin[0].Note == "1 league from town" && goblin[1].Name.StartsWith("Defeat 20"), "a monster: its area, and what opens it");
+        Check(w.LogWays(WikiKind.Monster, "goblin", g).Count == 1, "an open area needs nothing");
+
+        g.GainItem("sapphire", 5);
+        g.SellItem("sapphire", 2);
+        var facts = w.LogFacts(WikiKind.Item, "sapphire", g);
+        Check(facts.Count == 3 && facts[0].Value == "5" && facts[1].Value == "3" && facts[2].Value == content.Item("sapphire").SellValue + "g", "found 5, 3 in the bank, sells for");
+        Check(w.LogFacts(WikiKind.Item, "coins", g).Count == 2, "coins have no price");
+        g.State.Stats.Add(Stat.Kills("goblin"), 7);
+        Check(w.LogFacts(WikiKind.Monster, "goblin", g)[0].Value == "7", "a monster's kills");
+        var pet = content.PetForSkill("mining").Id;
+        Check(w.LogFacts(WikiKind.Pet, pet, g).Count == 1, "a pet not found: only its bonus");
+        g.DevSetPet(pet, true);
+        Check(w.LogFacts(WikiKind.Pet, pet, g).Count == 3, "a pet found: when, and after how long");
+    }
+
     static void PetTrainingBuys()
     {
         var g = NewGame();
@@ -605,6 +673,61 @@ static partial class Tests
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.Achievements.ContainsKey("lvl_mining_25") && s.Achievements["lvl_mining_25"] == T0, "saved with date");
         foreach (var a in content.AchievementList) Check(a.Target > 0 && a.Value(g.State) >= 0, a.Id + " evaluates");
+    }
+
+    static void AchievementsBoard()
+    {
+        // Every achievement hangs in exactly one place, on its category's tab.
+        var seen = new Dictionary<string, int>();
+        Action<AchievementDef, string> on = (a, tab) =>
+        {
+            int n;
+            seen.TryGetValue(a.Id, out n);
+            seen[a.Id] = n + 1;
+            Check(a.Category == tab, a.Id + " is on the " + tab + " tab");
+        };
+        foreach (var tab in AchievementBoard.Categories)
+        {
+            var p = AchievementBoard.Page(content, tab);
+            foreach (var l in p.Ladders) { foreach (var a in l.Steps) on(a, tab); foreach (var a in l.Counts) on(a, tab); }
+            foreach (var a in p.Trophies) { on(a, tab); Check(content.Monster(a.MonsterId) != null, a.Id + ": a monster to mount"); }
+            foreach (var a in p.Feats) on(a, tab);
+        }
+        foreach (var a in content.AchievementList) Check(seen.ContainsKey(a.Id) && seen[a.Id] == 1, a.Id + " hangs once on the achievements page");
+        Check(AchievementBoard.Page(content, "Skills").Ladders.Count == content.SkillList.Count + 1, "a banner per skill, and total level");
+        Check(AchievementBoard.Page(content, "Combat").Trophies.Count == content.MonsterList.Count, "a trophy per monster");
+
+        // The rolled-up end hangs behind the step being worked on: the first one not unlocked, however far along it is.
+        var g = NewGame();
+        g.Now = () => T0;
+        var mining = content.Achievement("lvl_mining_10").Ladder;
+        Check(mining.Steps.Count == 5 && mining.Counts.Count == 3 && mining.Next(g.State) == 0 && mining.NextCount(g.State) == 0, "a new skill's banner is rolled up to its first step");
+        foreach (var at in new[] { new[] { 9, 0 }, new[] { 10, 1 }, new[] { 11, 1 }, new[] { 24, 1 }, new[] { 25, 2 }, new[] { 38, 2 }, new[] { 49, 2 }, new[] { 98, 4 }, new[] { 99, 5 } })
+        {
+            g.State.Skill("mining").Xp = XpTable.XpForLevel(at[0]);
+            g.CheckAchievements();
+            int next = mining.Next(g.State);
+            Check(next == at[1], "level " + at[0] + " works on step " + at[1] + ", not " + next);
+            for (int i = 0; i < mining.Steps.Count; i++)
+                Check(g.State.Achievements.ContainsKey(mining.Steps[i].Id) == i < next, "level " + at[0] + ": the banner shows what's unlocked, step " + i);
+        }
+        foreach (var l in content.AchievementLadders) Check(l.Next(NewGame().State) == 0, l.Id + ": starts rolled up");
+
+        // Next up: closest first, never an unlocked one.
+        var h = NewGame();
+        h.State.Skill("sailing").Xp = XpTable.XpForLevel(24);
+        h.State.Stats.Add(Stat.SkillActions("sailing"), 931);
+        h.CheckAchievements();
+        var up = AchievementBoard.NextUp(content, h.State, a => a.Value(h.State), 4);
+        Check(up.Count == 4 && up[0].Id == "lvl_sailing_25" && up[1].Id == "act_sailing_1000", "closest first: " + string.Join(",", up.ConvertAll(a => a.Id).ToArray()));
+        Check(up.TrueForAll(a => !h.State.Achievements.ContainsKey(a.Id)), "only unfinished ones");
+        Check(AchievementBoard.Left(up[0], 24) == "1 level" && AchievementBoard.Left(up[1], 931) == "69 actions", "what's left: " + AchievementBoard.Left(up[1], 931));
+        Check(AchievementBoard.Amount(up[0], 24) == "24 / 25" && AchievementBoard.Amount(content.Achievement("items_50"), 31.7) == "31% / 50%", "how far along");
+        Check(AchievementBoard.Left(content.Achievement("items_50"), 31.7) == "19%" && AchievementBoard.Left(content.Achievement("deaths_1"), 0) == "", "percent, and a yes or no");
+
+        // Rows as even as they can be.
+        Check(AchievementBoard.PerRow(24, 12) == 12 && AchievementBoard.PerRow(24, 16) == 12 && AchievementBoard.PerRow(24, 10) == 8 && AchievementBoard.PerRow(24, 5) == 5
+            && AchievementBoard.PerRow(2, 12) == 2 && AchievementBoard.PerRow(0, 12) == 1 && AchievementBoard.PerRow(3, 0) == 1, "banners per row");
     }
 
     /// <summary>Idle the current quest node until its step is done (or give up after the time it should take x3).</summary>
