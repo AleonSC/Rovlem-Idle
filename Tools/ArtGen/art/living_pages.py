@@ -1,7 +1,7 @@
-"""Shared kit for the pages' "living light" backdrops shown at 60% (living_hall.py: the Reaper's Hall, living_market.py:
-the Trading Post): the canvas (colour, own glow, how far lamps reach a pixel), looping noise, the per-frame lighting pass
-(ordered-dithered per channel) and the BackdropFx specs. Everything wraps in t (0..1, a 4 s loop). PageScene.cs plays them.
-Only + - * / and sqrt on numpy arrays (decay and sines stand in for exp and sin), so every machine draws the same pixels."""
+"""Shared kit for the page's "living light" backdrop shown at 60% (living_market.py: the Trading Post): the canvas (colour, own
+glow, how far lamps reach a pixel), looping noise, the per-frame lighting pass (ordered-dithered per channel) and the BackdropFx
+specs. Everything wraps in t (0..1, a 4 s loop). PageScene.cs plays them. Only + - * / and sqrt on numpy arrays (decay and
+sines stand in for exp and sin), so every machine draws the same pixels."""
 
 import math
 import os
@@ -15,7 +15,6 @@ from .backdrop_styles import BAYER
 from .core import ART, hexc
 
 N, FPS, TAU, LEVELS = 48, 12, math.tau, 12
-BLUR = 4  # px: how soft the scene looks behind the page's cards
 
 
 def c(h):

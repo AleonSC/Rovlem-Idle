@@ -38,55 +38,14 @@
 .reaper-choice-name { color: var(--text); }
 
 
-/* ---------------- The Reaper's Hall (ReaperHallPanel.cs, mockups/reaper-store): his souls store ---------------- */
-/* Head: the soul counter left of the plank. Body: the Reaper's card at the left, then two columns (Boons over
-   Protection; Relics) in the shop's column look. Souls and their prices in his soul-cyan. */
-.hall-panel { flex-grow: 1; }
-.hall-souls { flex-direction: row; align-items: center; padding: 6px 12px; }
-.hall-souls-icon { width: 22px; height: 22px; margin-right: 6px; }
-.hall-souls-num { font-size: 18px; -unity-font-style: bold; color: var(--neon-cyan); margin-right: 6px; }
-.hall-body { flex-direction: row; flex-grow: 1; min-height: 0; }
-.hall-keeper { width: 270px; flex-shrink: 0; margin-right: 14px; padding: 16px; flex-direction: column; }
-.hall-portrait { align-self: center; margin-bottom: 10px; }
-.hall-reaper { width: 128px; height: 128px; }
-.hall-quote { font-size: 13px; -unity-font-style: italic; color: var(--reaper); white-space: normal; -unity-text-align: middle-center; margin-bottom: 10px; }
-.hall-text { font-size: 12px; white-space: normal; margin-bottom: 8px; }
-.hall-earned { font-size: 12px; color: var(--neon-cyan); padding: 6px 8px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
-.hall-fill { flex-grow: 1; min-height: 12px; }
-.hall-sells { margin-top: 8px; }
-.hall-sells > .btn { margin-right: 8px; border-radius: 0; }
-.hall-scroll { flex-grow: 1; }
-.hall-cols { flex-direction: row; align-items: flex-start; }
-.hall-stack { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 300px; flex-direction: column; margin-right: 12px; }
-.hall-stack.last { margin-right: 0; }
-.hall-col { margin: 0 0 12px 0; } /* the shop's .shop-col box and head */
-.hall-col-note { padding: 6px 10px; white-space: normal; flex-shrink: 0; }
-.hall-rows { flex-direction: column; flex-shrink: 0; padding: 0 10px 8px 10px; }
-.hall-row { flex-direction: row; flex-shrink: 0; align-items: center; padding: 8px 0; border-top-width: 1px; border-color: var(--border); }
+/* ---------------- The Reaper's Hall (ReaperHallPanel.cs): what his shop (hall.uss) and the mark's picker share ---------------- */
 .hall-well { width: 44px; height: 44px; flex-shrink: 0; margin-right: 10px; }
 .hall-well.small { width: 36px; height: 36px; }
 .hall-row-text { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
 .hall-row-name { font-size: 13px; -unity-font-style: bold; }
-.hall-row-effect { white-space: normal; }
-.hall-row-state { color: var(--gold-bright); margin-top: 2px; }
-.hall-progress { margin-top: 5px; height: 6px; }
-.hall-row-side { flex-shrink: 0; align-items: flex-end; margin-left: 10px; }
-.hall-row-side > .btn { border-radius: 0; margin-top: 4px; }
 .hall-price { align-items: center; }
 .hall-price-icon { width: 14px; height: 14px; margin-right: 3px; }
 .hall-price-num { font-size: 12px; -unity-font-style: bold; color: var(--neon-cyan); }
-.hall-note { padding-top: 8px; border-top-width: 1px; border-color: var(--border); white-space: normal; }
-.portrait .hall-body { flex-direction: column; }
-.portrait .hall-keeper { width: auto; margin: 0 0 10px 0; }
-/* Stacked, the columns must stretch to full width (flex-start shrank them to their content, wrapping names per letter).
-   The keeper card drops the big portrait (the head shows him) so the store gets the room. */
-.portrait .hall-cols { flex-direction: column; align-items: stretch; }
-.portrait .hall-keeper { padding: 10px 12px; }
-.portrait .hall-portrait, .portrait .hall-keeper > .banner-rule, .portrait .hall-fill { display: none; }
-.portrait .hall-quote { margin-bottom: 6px; }
-.portrait .hall-earned { margin-bottom: 8px; }
-.portrait .hall-sells { margin-top: 6px; }
-.portrait .hall-stack { margin-right: 0; min-width: 0; flex-grow: 0; flex-basis: auto; }
 
 /* Mark for Death's picker (a Popup): monster rows, the picked one gold-edged; the price and MARK ribbon at the foot. */
 .hall-mark-popup { max-width: 700px; }

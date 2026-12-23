@@ -1,0 +1,28 @@
+// The page as built, from the game's own USS and art (built.js). node built-shot.js [name]: built-*.png; OUT=dir puts them there, with more sizes.
+// node built-shot.js check: what doesn't fit, over every pick, purse and screen size, lit and plain (a browser per two sizes).
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const SIZES={'16:9':[1322,816],'16:10':[1162,816],'4:3':[922,816],'21:9':[1822,816],'32:9':[2922,816],'16:9 tabs below':[1552,700],'16:9 Large text':[1180,734],'4:3 Large text':[819,734],'phone 20:9':[460,849,1],'phone 16:9':[460,640,1],'phone Large text':[416,768,1],'tablet upright':[460,448,1]};
+if(process.argv[2]=='check'&&!process.argv[3]){const run=require('child_process').execFile,left=Object.keys(SIZES),go=()=>{const z=left.shift();if(z)run(process.execPath,[__filename,'check',z],{maxBuffer:1e8},(e,o)=>{console.log((o+(e||'')).trim());go()})};for(let i=0;i<4;i++)go();return}
+(async()=>{const check=process.argv[2]=='check',only=check?null:process.argv[2],b=await chromium.launch(),p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:check?1:+process.env.SCALE||2});
+p.on('response',r=>r.status()>399&&!r.url().endsWith('favicon.ico')&&console.log(r.status(),r.url()));p.on('pageerror',e=>console.log(e.stack));
+const root=path.resolve(__dirname,'../..'),srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(f)]||'text/plain'});r.end(d)})}).listen(0,'127.0.0.1');
+await new Promise(r=>srv.on('listening',r));await p.goto(`http://127.0.0.1:${srv.address().port}/mockups/reaper-shop/index.html`);await p.addScriptTag({path:path.join(__dirname,'built.js')});
+if(check){const z=process.argv[3];console.log(z+': '+((await p.evaluate(async([w,h,tall])=>{document.getElementById('out').innerHTML='<div id="at"></div>';const host=await builtHost(document.getElementById('at')),out=new Map(),r=e=>e.getBoundingClientRect();
+ for(const lit of[1,0])for(const c in YOU)for(const pick of[...OFFERS.map(o=>o.id),...YOU[c].keep.map(k=>k[0])]){const a=await built(host,{w,h,tall,lit,you:YOU[c],pick}),bad=[],q=s=>[...a.querySelectorAll(s)],say=e=>e.textContent.trim().slice(0,40);
+  const over=(b,k,what)=>{const x=r(b),y=r(k);if(y.width&&(y.right>x.right+1||y.left<x.left-1||y.bottom>x.bottom+1||y.top<x.top-1))bad.push(what+': '+say(k))};
+  q('.hall-tag,.hall-tag-line,.hall-hold,.hall-card,.hall-card-body,.hall-pair-cell,.hall-base,.hall-has,.hall-far,.hall-ledger').forEach(b=>[...b.children].forEach(k=>getComputedStyle(k).position!='absolute'&&over(b,k,b.className.split(' ')[0]+' overflows')));
+  q('.lb').forEach(l=>r(l).width&&(l.scrollWidth>l.clientWidth+1)&&bad.push('cut: '+say(l)));
+  q('.hall-bay').forEach(b=>{const l=b.querySelector('.hall-bay-label');if(!l)return;if(r(l).right>r(b).right)bad.push('label past its bay: '+say(l));b.querySelectorAll('.hall-art').forEach(g=>r(g).top<r(l).bottom-2&&r(g).left<r(l).right&&bad.push('art under the label: '+say(l)))});
+  q('.hall-base').forEach(b=>{const k=[...b.children].filter(e=>r(e).width);k.slice(1).forEach((e,i)=>r(e).left<r(k[i]).right+(k[i].matches('.hall-hold')?0:2)&&bad.push('base crowded at: '+say(e)))});
+  const s=q('.hall-shelves')[0],d=q('.carousel-track')[0];if(r(d).height>r(s).height+1)bad.push(`shelves scroll: ${Math.round(r(s).height)} of ${Math.round(r(d).height)}`);if(r(s).height<100)bad.push('shelves only '+Math.round(r(s).height));
+  if(!q('.hall-stand')[0])bad.push('no room for the thing on the counter');bad.forEach(m=>out.set(m,(out.get(m)||new Set()).add(c+(lit?'':' plain'))))}
+ return[...out].map(([m,c])=>'\n   '+m+'  ('+[...c].join(', ')+')').join('')},SIZES[z]))||'all fits'))}
+else{const now='mark_for_death',shots={'built-1':['16:9',{pick:now}],'built-2-relic':['16:9',{pick:'reapers_scythe'}],'built-3-plain':['16:9',{pick:now,lit:0}],'built-4-phone':['phone 20:9',{pick:now},{pick:now,lit:0}]},
+ more={'x-keep':['16:9',{pick:'astralite_platebody'}],'x-full':['16:9',{you:'full',pick:'wooden_sword'}],'x-none':['16:9',{you:'none',pick:now}],'x-1610':['16:10',{pick:'soul_ward'}],'x-43':['4:3',{pick:now}],'x-43large':['4:3 Large text',{pick:'reapers_scythe'}],'x-43plain':['4:3',{pick:now,lit:0}],'x-large':['16:9 Large text',{pick:now}],'x-219':['21:9',{pick:now}],'x-329':['32:9',{pick:now}],'x-below':['16:9 tabs below',{you:'full',pick:now}],
+ 'x-phones':['phone 16:9',{pick:now},{pick:'reapers_scythe',lit:0},{you:'none',pick:'soul_ward'}],'x-tablet':['tablet upright',{pick:now},{pick:'reapers_scythe',lit:0}],'x-phonelarge':['phone Large text',{you:'full',pick:'reapers_scythe'},{you:'full',pick:'wooden_sword',scroll:1}]};
+ if(process.env.OUT)Object.assign(shots,more);
+ for(const n in shots){if(only&&!n.startsWith(only))continue;const[z,...list]=shots[n],[w,h,tall]=SIZES[z];
+  await p.evaluate(async([list,w,h,tall])=>{const out=document.getElementById('out');out.innerHTML='<div id="row" style="display:flex;gap:24px;width:max-content">'+list.map(()=>'<div class="at"></div>').join('')+'</div>';
+   for(const[i,o]of list.entries()){const host=await builtHost(out.querySelectorAll('.at')[i]),a=await built(host,{w,h,tall,lit:1,...o,you:YOU[o.you||'now']});if(o.scroll){const d=a.querySelector('.carousel-track'),s=d.parentNode;d.style.transform=`translateY(${s.clientHeight-d.offsetHeight}px)`;s.classList.add('more-before');s.classList.remove('more-after')}await paint(host)}},[list,w,h,tall]);
+  await p.waitForTimeout(200);await p.locator('#row').screenshot({path:(process.env.OUT||__dirname)+'/'+n+'.png'})}}
+await b.close();srv.close()})();

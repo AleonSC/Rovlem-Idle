@@ -13,11 +13,12 @@ Entry format:
 ```
 
 ## 2026-12-23: The Reaper's Hall becomes a sinister shop (mockups/reaper-shop)
-- Decision: direction only, not built yet: his Hall is laid out like the Shop and the Trading Post, but looks more sinister.
+- Decision: his Hall is laid out like the Shop and the Trading Post, but looks more sinister. Built as the mockup shows ("Build the Reaper's shop").
 - Why: "make it similar to the shop and trading post but make it more of a sinister looking shop".
 - Rejected: today's page with solid cards (A), and tiles with a card beside them (B), both in mockups/reaper-solid.
 - Details (Claude's choice, in the mockup): the Reaper as shopkeeper with a raven, a torn black and blood-red awning, black wood with bones and
-  teeth, toe tags for prices, his Keep as a barred shelf.
+  teeth, toe tags for prices, his Keep as a barred shelf. In the build: with living light off, a still picture of his counter hangs over the
+  card; a full Keep goes on to more barred shelves.
 
 ## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
 - Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of

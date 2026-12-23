@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- The Reaper's Hall is a sinister shop now. His goods stand in a cabinet of black wood and bone, with toe tags for prices, and what he took from you sits behind bars. The one you pick lies on his counter, over a card with its price and the souls you'd have left; relics show how far off they are. With living light on, the page is his room: a torn awning, souls in jars, a raven and the Reaper himself. The blurry boxes are gone from this page
 - The Trading Post is a real market stall now. Pick a skill from the hanging signs and its stall opens under an awning in the skill's colour: goods for sale in crates that empty as the stock runs down, your own items on the shelf below with a tag saying what the stall pays for all of them. The picked one shows on a card at the right, with amounts drawn as growing piles (on phones: under the stall). The blurry boxes are gone from this page
 - Trading Post: a new Sell all button sells a stall everything it buys. Locked items, your combat food and tea are kept, and it asks once first
 - The "New to you" tip boxes are pinned parchment notes now, like quests, each with an ink drawing of what just happened and the key words in red. The line under GOT IT is gone; tips still turn off in Settings → Help
