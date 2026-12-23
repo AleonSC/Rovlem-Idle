@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Thieving's marks match the player's style
+- Decision: the ten people you pickpocket are redrawn like the player characters: pixel by pixel, with floating hands.
+- Why: not given ("update the thieving NPCS to look like the modern character designs"). Replaces "Townsfolk keep their look" in the
+  2026-12-22 floating hands entries.
+- Details (Claude's choice): each keeps their hat, colours and what they carry, so they are still known at a glance. Quest
+  portraits and the Bandit monster are not part of this.
+
 ## 2026-12-23: Rare babies at 15%
 - Decision: a plain pair's baby is a rare 15% of the time, up from 3%.
 - Why: the owner took Claude's suggestion ("Raise rares to 15%"). With babies taking 4 to 12 hours, 3% meant about 5 to 17 days for
