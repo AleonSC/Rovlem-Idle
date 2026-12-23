@@ -26,12 +26,14 @@ namespace Lemrov.Unity.UI
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
         /// a tree changes the place and not the brightness, and Foraging's tent, Mining's cavern, Construction's house,
-        /// Crafting's workshop and Herblore's cellar (brewing or not) as bright as they are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
+        /// Crafting's workshop, Husbandry's barn and Herblore's cellar (brewing or not) as bright as they are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
         float LivingStrength { get { return farm != null ? FarmOpacity : LivingTallStrength; } }
         /// <summary>The same upright (portrait), where Farming's shows as the others do.</summary>
         float LivingTallStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
         bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "mining" || skill.Id == "crafting" || skill.Id == "herblore"
-            || skill.Id == Home.SkillId; } }
+            || skill.Id == "husbandry" || skill.Id == Home.SkillId; } }
+        /// <summary>Husbandry: the cat on its round over the living barn (null otherwise).</summary>
+        BarnCat barnCat;
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
@@ -89,6 +91,11 @@ namespace Lemrov.Unity.UI
             int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
                 : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
             nodeArea.Insert(at, livingLayer);
+            if (skill.Id == "husbandry")
+            {
+                barnCat = new BarnCat();
+                nodeArea.Insert(at + 1, barnCat.Layer);
+            }
             stillTex = backdropTex;
             stillBlurTex = blurTex;
             livingBlurTex = Art.Load("LivingBackdrops", LivingBlurKey + "_blur");
@@ -170,6 +177,7 @@ namespace Lemrov.Unity.UI
             }
             bool shown = on == 1 && backdropShown == 1;
             Ui.Show(livingLayer, shown);
+            if (barnCat != null) Ui.Show(barnCat.Layer, shown);
             if (livingTallHost != null) Ui.Show(livingTallHost, shown);
             if (!shown) return;
             float dt = UnityEngine.Time.unscaledDeltaTime;
@@ -185,6 +193,7 @@ namespace Lemrov.Unity.UI
                 // Only the shown one of wide and tall animates (the spot loops are wide only).
                 if (k > 0f && livingFx != null && WideShown) livingFx.Tick(dt);
                 if (livingLooks != null && WideShown) livingLooks.Tick(dt);
+                if (barnCat != null && WideShown) barnCat.Tick(dt);
                 if (livingTallFx != null && TallShown) livingTallFx.Tick(dt);
                 if (livingTallLooks != null && TallShown) livingTallLooks.Tick(dt);
                 if (brewFx != null && brewVis > 0f && WideShown) brewFx.Tick(dt);
@@ -195,7 +204,7 @@ namespace Lemrov.Unity.UI
         }
 
         VisualElement sailTallHost, sailTallOld;
-        LivingLooks sailTallLooks;
+        LivingLooks sailTallLooks, sailTallOldLooks;
         /// <summary>The scene the portrait shows (SailingBackdrop.SceneOf), and how far it has faded in over the last one.</summary>
         string sailTallScene;
         float sailTallFade = 1f;
@@ -203,7 +212,8 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Sailing in portrait: the harbour or the voyage's own sea with its vessel, a loop per look
         /// ("sailing_&lt;scene&gt;_living_&lt;look&gt;_portrait", living_sailing.py) over the tall still, swapped with the setting;
-        /// a voyage's scene fades in over the last (the wide scenes are SailingBackdrop's).</summary>
+        /// a voyage's scene fades in over the last (the wide scenes are SailingBackdrop's). The looks carry the backdrop's
+        /// strength (LivingLooks.Strength), so neither the hour's fade nor the voyage's shows stronger halfway.</summary>
         void RefreshSailingTall()
         {
             if (livingCanBuild && Settings.LivingBackdrops && tallBackdrop != null)
@@ -222,6 +232,7 @@ namespace Lemrov.Unity.UI
             {
                 sailTallShown = on;
                 tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
+                tallBackdrop.style.opacity = on == 1 ? 1f : BackdropOpacity;
                 BlurSailingTall();
             }
             Ui.Show(sailTallHost, shown);
@@ -231,10 +242,22 @@ namespace Lemrov.Unity.UI
             if (sailTallFade < 1f)
             {
                 sailTallFade = Math.Min(1f, sailTallFade + Math.Min(dt, 0.1f) / SceneFadeSeconds);
-                sailTallHost.style.opacity = sailTallFade * sailTallFade * (3f - 2f * sailTallFade);
-                if (sailTallFade >= 1f && sailTallOld != null) { sailTallOld.RemoveFromHierarchy(); sailTallOld = null; }
+                float under, over;
+                LivingLooks.Mix(BackdropOpacity, sailTallFade * sailTallFade * (3f - 2f * sailTallFade), out under, out over);
+                sailTallLooks.Strength = over;
+                if (sailTallOldLooks != null) sailTallOldLooks.Strength = under;
+                if (sailTallFade >= 1f && sailTallOld != null)
+                {
+                    sailTallOld.RemoveFromHierarchy();
+                    sailTallOld = null;
+                    sailTallOldLooks = null;
+                }
             }
-            try { sailTallLooks.Tick(dt); }
+            try
+            {
+                if (sailTallOldLooks != null) sailTallOldLooks.Tick(dt); // takes its strength (and keeps moving) as it fades
+                sailTallLooks.Tick(dt);
+            }
             catch (Exception e) { UiRoot.Report(e); }
         }
 
@@ -252,10 +275,11 @@ namespace Lemrov.Unity.UI
             if (looks == null) return; // no art: keep what shows
             if (sailTallOld != null) sailTallOld.RemoveFromHierarchy();
             sailTallOld = sailTallHost;
+            sailTallOldLooks = sailTallLooks;
             sailTallHost = host;
             sailTallLooks = looks;
             sailTallFade = sailTallOld == null ? 1f : 0f;
-            host.style.opacity = sailTallFade;
+            looks.Strength = BackdropOpacity * sailTallFade;
             tallBackdrop.Add(host);
             livingTallBlurTex = Art.Load("LivingBackdrops", skill.Id + "_" + scene + "_tall_blur");
             if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;

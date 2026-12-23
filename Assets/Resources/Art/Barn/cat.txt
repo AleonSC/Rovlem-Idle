@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/living_barn_cat.py: Husbandry's cat (BarnCat.cs).
+sheet 49 38 24 31 170 14
+light #b5a4c8 #d5b8be #e5d3bd #e0afa6
+clip doze 0 24
+clip walk 24 12
+clip look 36 24
+clip eat 60 16
+clip lick 76 12
+clip wake 88 14
+clip stretch 102 20
+clip sit 122 7
+clip dip 129 5
+clip raise 134 5
+clip ready 139 9
+clip up 148 8
+clip down 156 8
+clip land 164 6
