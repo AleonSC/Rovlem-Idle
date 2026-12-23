@@ -1209,6 +1209,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     too, its props in `living_tent_props.py`), Mining's living cavern (`living_cavern.py`, the same kit), Construction's house
     (`living_construction.py`), Crafting's workshop (`living_crafting.py`), Husbandry's barn (`living_barn.py`), Cooking's pantry (`living_pantry.py`) and Herblore's cellar (`living_herblore.py`) show as strong (`SkillPanel.LivingStrength`; the skills
     whose loops follow the hour take it as `LivingLooks.Strength`, so two looks cross-fading never show stronger than one).
+    Arcana's sanctum (`living_arcana.py`, on the trees' kit, always night) shows as strong too.
     Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
     `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
     Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
