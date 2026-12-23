@@ -290,7 +290,7 @@ namespace Lemrov.Unity.UI
             // Only our own capture ending (a tab button loses its capture to Root when a drag starts).
             Root.RegisterCallback<PointerCaptureOutEvent>(e => { if (e.target == Root) CancelDrag(); });
             MarkTabs();
-            room = new RoomBackdrop(Root, "bank", 48f, 36f);
+            room = RoomBackdrop.Vault(Root);
         }
 
         static Label Stat(VisualElement strip, string label)

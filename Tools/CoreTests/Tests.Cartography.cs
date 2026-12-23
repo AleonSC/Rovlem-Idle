@@ -445,10 +445,12 @@ static partial class Tests
         Check(Math.Abs(b.SpeedMultiplier - before * 1.1) < 1e-9 && b.ToolMaterial == "bronze", "bronze: +10% speed, its metal in the scene");
         int t = g.SurveyTarget(grass);
         Check(Cartography.SurveysNeeded(content, s, t) == (int)Math.Round(Cartography.SurveysToChart(content, t) * 0.97), "bronze: 3% fewer surveys a tile");
+        double withSteel = b.With(content.Item("spyglass_steel")).OwnSpeed;
         Check(g.BuyHeldTool("spyglass_steel", out why) && Gear.Worn(s, EquipSlot.Weapon) == "spyglass_steel" && s.Bank.Count("spyglass_bronze") == 1,
             "a better one goes on; the old one to the bank: " + why);
         b = g.Boosts(Cartography.SkillId);
         Check(Math.Abs(b.SpeedMultiplier - before * 1.3) < 1e-9 && b.HeldTool.Id == "spyglass_steel", "steel alone: +30%, no stacking");
+        Check(Math.Abs(b.OwnSpeed - withSteel) < 1e-9, "the shop's \"with it\" for a spyglass is what wearing it gives");
         Check(Cartography.SurveysNeeded(content, s, t) == (int)Math.Round(Cartography.SurveysToChart(content, t) * 0.91), "steel: 9% fewer");
         // A tile charts at the lower count.
         for (int i = 0; i < Cartography.SurveysNeeded(content, s, t); i++) OneAction(g, grass);

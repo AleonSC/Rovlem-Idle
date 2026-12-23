@@ -6,10 +6,11 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The Sell tab (mockups/shop-sell, option A): sort chips over a grid of item tiles; the picked
-    // tile's sell card (big portrait, have / each / all worth, amount field with −/+, a slider, quick picks, one red
-    // SELL button and a lock toggle) at the right; under the grid in portrait, compacted (no slider, lock beside SELL); then a footer with what the unlocked items are worth and
-    // "Sell all unlocked".
+    // The Sell tab: everything in the bank that sells, a thing per kind on the shelves with its count and what the stack is
+    // worth on its tag, in the order of the picked sort chip. The card sells the picked one: have, each and all worth, an amount
+    // field with −/+, a slider, quick picks, one red Sell button and a lock toggle (compact on upright phones: no slider, the lock
+    // is an icon). On the cabinet's base what the unlocked items are worth, and "Sell all unlocked", which asks first unless
+    // turned off in Settings. Things update in place as the bank changes.
     public sealed partial class ShopPanel : Panel
     {
         sealed class SellTile
@@ -17,17 +18,20 @@ namespace Lemrov.Unity.UI
             public VisualElement Root;
             public ItemDef Item;
             public Label Count, Worth;
-            public VisualElement Lock;
         }
 
         enum SellSort { Found, Name, Worth, Count, Category }
         SellSort sellSort;
-        VisualElement sellSortRow;
+        /// <summary>The shelves' boards, and the things over them in a wrapping grid.</summary>
+        VisualElement sellShelves, sellBoards, sellGrid, sellSortRow;
         KeyedRows<SellTile> sellTiles;
         readonly List<ItemStack> sellStacks = new List<ItemStack>();
         readonly List<SellTile> liveTiles = new List<SellTile>();
         Label sellEmpty, sellWorth, sellSummary, sellAllLabel;
         Button sellAllBtn;
+        bool sellDirty = true;
+        /// <summary>"Sell all" was pressed once and asks "Sure?" until then (-1: not asking).</summary>
+        float confirmUntil = -1;
 
         // The sell card.
         string sellPick;
@@ -35,97 +39,75 @@ namespace Lemrov.Unity.UI
         float sellPickMoved = -1;
         long sellAmount = 1;
         string sellLastText = "1";
-        VisualElement sellCard, sellCardBody, sellPortraitSprite, sellNameSlot, sellSliderFill, sellSliderKnob, sellSlider;
-        Label sellCardEmpty, sellCategory, sellHave, sellEach, sellAllWorth, sellLockedNote;
+        VisualElement sellBody, sellPicture, sellNameSlot, sellSliderFill, sellSliderKnob, sellSlider;
+        Label sellKicker, sellHave, sellEach, sellAllWorth, sellStory, sellLockedNote;
         TextField sellAmountField;
-        Button sellGo, sellLockBtn;
+        Button sellGo;
         Label sellLockLabel;
         readonly List<Button> sellControls = new List<Button>();
+        readonly List<KeyValuePair<Button, Func<long, long>>> sellQuick = new List<KeyValuePair<Button, Func<long, long>>>();
 
-        void BuildSell(VisualElement view)
+        void BuildSell()
         {
-            var body = Ui.Div("sell-body");
-            var left = Ui.Div("sell-left");
-
-            // Tools: sort chips (the header's search box filters).
-            var tools = Ui.Div("row", "sell-tools");
-            sellSortRow = Ui.Div("chip-row", "bank-sort", "sell-sort");
-            sellSortRow.Add(Ui.Text("Sort", "dim", "bank-sort-label", "sell-sort-label"));
+            // The strip: sort chips (the header's search box filters), then "27 kinds · 4 locked".
+            sellSortRow = Ui.Div();
+            sellSortRow.Add(Ui.Text("Sort", "shop-chips-label"));
             foreach (SellSort ss in Enum.GetValues(typeof(SellSort)))
             {
                 var mode = ss;
-                var chip = Ui.Btn(ss.ToString(), () => { sellSort = mode; MarkSellSort(); sellDirty = true; }, "chip", "sell-sort-chip");
-                chip.userData = mode;
-                sellSortRow.Add(chip);
+                sellSortRow.Add(Chip(null, ss.ToString(), false, mode, () => { sellSort = mode; Ui.MarkSelected(sellSortRow, mode); sellDirty = true; }));
             }
+            Ui.MarkSelected(sellSortRow, sellSort);
             HoverCard.Hint(sellSortRow, "Found: the order you first got them. Worth: what the whole stack sells for.");
-            var sortScroll = new Carousel("sell-sort-scroll");
-            sortScroll.SetHorizontal(true);
-            sortScroll.Add(sellSortRow);
-            tools.Add(sortScroll);
-            left.Add(tools);
-            MarkSellSort();
+            Strip(ShopView.Sell, sellSortRow);
+            strips[(int)ShopView.Sell].AddToClassList("left");
+            sellSummary = Ui.Text("", "shop-strip-note");
+            strips[(int)ShopView.Sell].Add(sellSummary);
 
-            var scroll = new Carousel("panel-scroll", "sell-scroll");
-            var grid = Ui.Div("sell-grid");
-            sellTiles = new KeyedRows<SellTile>(grid, id => MakeSellTile(game.Content.Item(id)), t => t.Root);
-            scroll.Add(grid);
-            sellEmpty = Ui.Text("", "dim", "sell-empty");
-            scroll.Add(sellEmpty);
-            left.Add(scroll);
-            body.Add(left);
+            sellShelves = Ui.Div("shop-sell-shelves");
+            sellBoards = Deco("shop-sell-boards");
+            sellShelves.Add(sellBoards);
+            sellGrid = Ui.Div("shop-sell-grid");
+            sellTiles = new KeyedRows<SellTile>(sellGrid, id => MakeSellTile(game.Content.Item(id)), t => t.Root);
+            sellShelves.Add(sellGrid);
+            sellEmpty = Ui.Text("Nothing to sell yet. Gather something first.", "shop-sell-empty");
+            sellShelves.Add(sellEmpty);
+            shelfScroll.Add(sellShelves);
+            BuildSellCard();
 
-            body.Add(BuildSellCard());
-            view.Add(body);
-
-            // Footer: what the unlocked items are worth, kinds and locks, and the red "◆ Sell all unlocked · 44.3Kg".
-            var bar = Banner.Card("sell-bar", "dim");
-            var worthCol = Ui.Div("sell-worth-col");
-            worthCol.Add(Ui.Text("UNLOCKED WORTH", "sell-worth-label"));
-            var worthRow = Ui.Div("row", "sell-worth-row");
-            worthRow.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "sell-worth-icon"));
-            sellWorth = Ui.Text("", "sell-worth");
-            worthRow.Add(sellWorth);
-            worthCol.Add(worthRow);
-            bar.Add(worthCol);
-            sellSummary = Ui.Text("", "sell-summary");
-            bar.Add(sellSummary);
+            // The base: what the unlocked items are worth, and the red "◆ Sell all unlocked".
+            var line = bases[(int)ShopView.Sell] = Ui.Div("shop-base-line", "sell");
+            line.Add(Ui.Text("UNLOCKED WORTH", "shop-base-label"));
+            line.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "shop-base-coins"));
+            sellWorth = Ui.Text("", "shop-base-value");
+            line.Add(sellWorth);
+            line.Add(Ui.Div("shop-base-spacer"));
             sellAllBtn = Ui.Btn("", SellAllClicked, "btn-danger", "sell-all");
             sellAllBtn.Add(Ui.Div("sell-all-diamond"));
             sellAllLabel = Ui.Text("Sell all unlocked", "sell-all-label");
             sellAllBtn.Add(sellAllLabel);
             HoverCard.Hint(sellAllBtn, "Sells every unlocked item. Locked items and your combat food are kept.");
-            bar.Add(sellAllBtn);
-            view.Add(bar);
+            line.Add(sellAllBtn);
         }
 
-        VisualElement BuildSellCard()
+        void BuildSellCard()
         {
-            sellCard = Banner.Card("sell-card");
-            sellCardEmpty = Ui.Text("Pick an item to sell it.", "dim", "sell-card-empty");
-            sellCard.Add(sellCardEmpty);
-            sellCardBody = Ui.Div("sell-card-body");
-            sellCard.Add(sellCardBody);
-
-            Label kick;
-            sellCardBody.Add(Banner.Kicker("SELLING", out kick, "sell-kicker"));
-            sellPortraitSprite = Art.Slot(0);
-            sellCardBody.Add(Banner.Frame(sellPortraitSprite, "sell-portrait"));
+            sellBody = Ui.Div("shop-card-body", "sell-card-body");
+            pickCard.Add(sellBody);
+            sellPicture = Art.Slot(0);
+            sellBody.Add(Banner.Frame(sellPicture, "shop-card-portrait"));
+            sellBody.Add(Banner.Kicker("", out sellKicker, "shop-card-kicker"));
             sellNameSlot = Ui.Div("sell-name-slot");
-            sellCardBody.Add(sellNameSlot);
-            sellCategory = Banner.Tag("", "small", "sell-category");
-            sellCardBody.Add(sellCategory);
+            sellBody.Add(sellNameSlot);
 
-            var stats = Ui.Div("sell-stats");
-            sellHave = SellStat(stats, "YOU HAVE");
-            sellEach = SellStat(stats, "EACH");
-            sellAllWorth = SellStat(stats, "ALL WORTH");
+            var facts = Facts();
+            sellHave = Fact(facts, "YOU HAVE");
+            sellEach = Fact(facts, "EACH", Art.Item(ItemIds.Coins));
+            sellAllWorth = Fact(facts, "ALL WORTH", Art.Item(ItemIds.Coins));
             sellAllWorth.AddToClassList("gold-text");
-            Ui.MarkEnds(stats);
-            sellCardBody.Add(stats);
+            sellBody.Add(facts);
 
-            sellCardBody.Add(Banner.Section("Amount", null, "sell-amount-title"));
-            var amountRow = Ui.Div("row", "sell-amount-row");
+            var amountRow = Ui.Div("sell-amount-row");
             var minus = Ui.IconBtn("icon_minus", () => SetSellAmount(sellAmount - 1), "One less", "sell-step");
             amountRow.Add(minus);
             sellAmountField = new TextField { maxLength = 12, value = "1" };
@@ -135,17 +117,15 @@ namespace Lemrov.Unity.UI
             amountRow.Add(sellAmountField);
             var plus = Ui.IconBtn("icon_plus", () => SetSellAmount(sellAmount + 1), "One more", "sell-step");
             amountRow.Add(plus);
-            sellCardBody.Add(amountRow);
+            sellBody.Add(amountRow);
             sellControls.Add(minus);
             sellControls.Add(plus);
 
             // Slider: drag or click along the track to pick a share of the stack.
             sellSlider = Ui.Div("sell-slider");
-            sellSliderFill = Ui.Div("sell-slider-fill");
-            sellSliderFill.pickingMode = PickingMode.Ignore;
+            sellSliderFill = Deco("sell-slider-fill");
             sellSlider.Add(sellSliderFill);
-            sellSliderKnob = Ui.Div("sell-slider-knob");
-            sellSliderKnob.pickingMode = PickingMode.Ignore;
+            sellSliderKnob = Deco("sell-slider-knob");
             sellSlider.Add(sellSliderKnob);
             sellSlider.RegisterCallback<PointerDownEvent>(e =>
             {
@@ -155,75 +135,70 @@ namespace Lemrov.Unity.UI
             });
             sellSlider.RegisterCallback<PointerMoveEvent>(e => { if (sellSlider.HasPointerCapture(e.pointerId)) SlideTo(e.localPosition.x); });
             sellSlider.RegisterCallback<PointerUpEvent>(e => sellSlider.ReleasePointer(e.pointerId));
-            sellCardBody.Add(sellSlider);
+            sellBody.Add(sellSlider);
 
-            var quick = Ui.Div("row", "sell-quick");
+            var quick = Banner.Seg("buy-card-lots", "sell-quick");
             QuickPick(quick, "1", h => 1);
             QuickPick(quick, "10", h => 10);
             QuickPick(quick, "100", h => 100);
             QuickPick(quick, "Half", h => h / 2);
             QuickPick(quick, "Keep 1", h => h - 1);
             QuickPick(quick, "All", h => h);
-            Ui.MarkEnds(quick);
-            sellCardBody.Add(quick);
+            sellBody.Add(quick);
+            sellStory = Ui.Text("", "shop-card-story");
+            sellBody.Add(sellStory);
 
-            sellCardBody.Add(Ui.Div("sell-card-spacer")); // pushes the Sell button to the card's bottom
+            sellBody.Add(Ui.Div("shop-card-spacer")); // pushes Sell to the card's bottom
             var foot = Ui.Div("sell-card-foot");
             sellGo = Ui.Btn("", SellPicked, "btn-danger", "sell-go"); // red: it sells
             foot.Add(sellGo);
-            sellLockedNote = Ui.Text("Locked: Sell all keeps it, and it can't be sold.", "dim", "sell-locked-note");
+            sellLockedNote = Ui.Text("Locked: Sell all keeps it, and it can't be sold.", "sell-locked-note");
             foot.Add(sellLockedNote);
-            sellLockBtn = Ui.Btn("", ToggleSellLock, "btn-ghost", "btn-small", "btn-icon-text", "sell-lock");
-            sellLockBtn.Add(Art.Sprite(Art.Load("Ui", "unlock"), 0, "Lock", "btn-icon-img", "sell-lock-open"));
-            sellLockBtn.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Unlock", "btn-icon-img", "sell-lock-shut"));
+            var sellLock = Ui.Btn("", ToggleSellLock, "btn-ghost", "btn-icon-text", "sell-lock");
+            sellLock.Add(Art.Sprite(Art.Load("Ui", "unlock"), 0, "Lock", "sell-lock-img", "open"));
+            sellLock.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Unlock", "sell-lock-img", "shut"));
             sellLockLabel = Ui.Text("", "btn-icon-label");
-            sellLockBtn.Add(sellLockLabel);
-            HoverCard.Hint(sellLockBtn, "Lock: Sell all keeps it, and it can't be sold."); // portrait shows the icon only
-            foot.Add(sellLockBtn);
-            sellCardBody.Add(foot);
+            sellLock.Add(sellLockLabel);
+            HoverCard.Hint(sellLock, "Lock: Sell all keeps it, and it can't be sold."); // portrait shows the icon only
+            foot.Add(sellLock);
+            sellBody.Add(foot);
             sellControls.Add(sellGo);
-            return sellCard;
-        }
-
-        static Label SellStat(VisualElement row, string caps)
-        {
-            var cell = Ui.Div("sell-stat");
-            cell.Add(Ui.Text(caps, "sell-stat-label"));
-            var v = Ui.Text("", "sell-stat-value");
-            cell.Add(v);
-            row.Add(cell);
-            return v;
         }
 
         void QuickPick(VisualElement row, string label, Func<long, long> amount)
         {
-            var b = Ui.Btn(label, () => SetSellAmount(amount(game.State.Bank.Count(sellPick ?? ""))), "btn-ghost", "btn-small", "sell-quick-btn");
+            var b = Ui.Btn(label, () => SetSellAmount(amount(game.State.Bank.Count(sellPick ?? ""))), "seg-btn", "buy-card-lot");
+            b.EnableInClassList("first", row.childCount == 0); // no separator before it
             row.Add(b);
             sellControls.Add(b);
+            sellQuick.Add(new KeyValuePair<Button, Func<long, long>>(b, amount));
         }
 
         SellTile MakeSellTile(ItemDef item)
         {
-            // A square tile: count top left, the item in a well, its name and gold worth under it, a padlock top right when
-            // locked, NEW top right while unseen. Click to pick it for the sell card.
-            var t = new SellTile { Root = Ui.Div("sell-tile"), Item = item };
+            // A thing on a shelf: its count over its left shoulder, its name and what the stack is worth on its tag (a padlock
+            // in place of the coins when locked), NEW top right while unseen. Click to pick it for the sell card.
+            var t = new SellTile { Root = Ui.Div("shop-good", "sell-good"), Item = item };
             t.Root.userData = item.Id;
-            var well = Ui.Div("shop-well", "sell-tile-well");
-            well.Add(ItemIcon.Make(item, item.Id, "icon-large"));
-            t.Root.Add(well);
-            t.Count = Ui.Text("", "sell-tile-count");
+            t.Root.Add(Deco("shop-glow"));
+            var art = Ui.Div("shop-good-art");
+            art.Add(HoverCard.Attach(Art.Sprite(Art.Item(item.Id), 0, item.Name, "shop-good-icon"), WikiKind.Item, item.Id));
+            t.Count = Ui.Text("", "shop-good-count");
             t.Count.pickingMode = PickingMode.Ignore;
-            t.Root.Add(t.Count);
-            t.Root.Add(Ui.Text(item.Name, "sell-tile-name"));
-            t.Worth = Ui.Text("", "sell-tile-worth");
-            t.Root.Add(t.Worth);
-            t.Lock = Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "sell-tile-lock");
-            t.Lock.pickingMode = PickingMode.Ignore;
-            t.Root.Add(t.Lock);
-            var isNew = Banner.Tag("NEW", "small", "sell-new"); // shown by USS while the tile is .new
-            isNew.pickingMode = PickingMode.Ignore;
-            t.Root.Add(isNew);
-            // Pointing at a tile counts as seeing it.
+            art.Add(t.Count);
+            art.Add(NewTag());
+            t.Root.Add(art);
+            var tag = Ui.Div("shop-tag");
+            tag.Add(Deco("shop-tag-pin"));
+            tag.Add(Ui.Text(item.Name, "shop-tag-name"));
+            var line = Ui.Div("shop-tag-line");
+            line.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "shop-tag-icon", "coins"));
+            line.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "shop-tag-icon", "lock"));
+            t.Worth = Ui.Text("", "shop-tag-status");
+            line.Add(t.Worth);
+            tag.Add(line);
+            t.Root.Add(tag);
+            // Pointing at one counts as seeing it.
             t.Root.RegisterCallback<PointerEnterEvent>(e =>
             {
                 if (!t.Root.ClassListContains("new")) return;
@@ -242,14 +217,12 @@ namespace Lemrov.Unity.UI
             newCheck.Reset();
         }
 
-        void MarkSellSort() { Ui.MarkSelected(sellSortRow, sellSort); }
-
         static bool Sellable(ItemDef item, long count)
         {
             return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && count > 0;
         }
 
-        /// <summary>Sellable stacks in the chosen order; ties keep first-found order so tiles don't jump.</summary>
+        /// <summary>Sellable stacks in the chosen order; ties keep first-found order so things don't jump.</summary>
         void SortedSellStacks()
         {
             var c = game.Content;
@@ -295,16 +268,16 @@ namespace Lemrov.Unity.UI
                 if (!Hit(item.Name)) continue;
                 var t = sellTiles.Get(item.Id);
                 Ui.SetText(t.Count, Format.Compact(stack.Count));
-                Ui.SetText(t.Worth, Format.Compact(game.SellPrice(item.Id, stack.Count)) + "g");
+                Ui.SetText(t.Worth, Format.Compact(game.SellPrice(item.Id, stack.Count)));
                 t.Root.EnableInClassList("locked", locked);
-                Ui.Show(t.Lock, locked);
                 t.Root.EnableInClassList("new", game.IsNewToSell(item.Id));
                 t.Root.EnableInClassList("selected", item.Id == sellPick);
                 if (item.Id == sellPick) pickShown = true;
                 liveTiles.Add(t);
             }
             sellTiles.End();
-            // The pick sold out or was filtered away: pick the first tile on show (or none).
+            LaySellShelves();
+            // The pick sold out or was filtered away: pick the first thing on show (or none).
             if (!pickShown)
             {
                 sellPick = liveTiles.Count > 0 ? liveTiles[0].Item.Id : null;
@@ -314,13 +287,34 @@ namespace Lemrov.Unity.UI
                 ShowSellPick();
             }
             else UpdateSellCard();
+            Ui.Show(pickCard, sellPick != null);
 
-            Ui.Show(sellEmpty, kinds == 0 && query.Length == 0); // a search with no match: the note under the tabs
-            Ui.SetText(sellEmpty, "Nothing to sell yet. Gather something first.");
-            Ui.SetText(sellWorth, Format.Whole(game.ValueOfSellAll()) + "g");
-            Ui.SetText(sellSummary, kinds + (kinds == 1 ? " kind" : " kinds")
-                + (lockedKinds > 0 ? "  ·  " + lockedKinds + " locked (kept)" : "") + CoinBlessingNote());
+            Ui.Show(sellEmpty, kinds == 0 && query.Length == 0); // a search with no match: the note over the shelves
+            Ui.SetText(sellWorth, Money(game.ValueOfSellAll()) + "g");
+            Ui.SetText(sellSummary, kinds + (kinds == 1 ? " kind" : " kinds") + (lockedKinds > 0 ? "  ·  " + lockedKinds + " locked" : "") + CoinBlessingNote());
             UpdateSellAll();
+        }
+
+        int sellPer;
+        float sellRowHeight;
+
+        /// <summary>Enough boards behind the things (at least the shelves on show), and each thing as wide and high as its place.</summary>
+        void LaySellShelves()
+        {
+            int rows = Math.Max(rowsShown, (liveTiles.Count + perRow - 1) / perRow);
+            while (sellBoards.childCount > rows) sellBoards.RemoveAt(sellBoards.childCount - 1);
+            while (sellBoards.childCount < rows) sellBoards.Add(MakeRow(null));
+            if (sellPer != perRow || sellRowHeight != rowHeight)
+            {
+                sellPer = perRow;
+                sellRowHeight = rowHeight;
+                foreach (var r in sellBoards.Children()) r.style.height = rowHeight;
+            }
+            foreach (var t in liveTiles)
+            {
+                t.Root.style.width = Length.Percent(99.9f / perRow);
+                t.Root.style.height = rowHeight;
+            }
         }
 
         /// <summary>"  ·  +5% coins from Aurel" while the patron's blessing raises sell prices, else "".</summary>
@@ -342,17 +336,18 @@ namespace Lemrov.Unity.UI
             ShowSellPick();
         }
 
-        /// <summary>The pick changed: swap the card's portrait, name and category, then its numbers.</summary>
+        /// <summary>The pick changed: the item goes on the counter, its picture, name, kind and story on the card, then its numbers.</summary>
         void ShowSellPick()
         {
             var item = sellPick != null ? game.Content.Item(sellPick) : null;
-            Ui.Show(sellCardEmpty, item == null);
-            Ui.Show(sellCardBody, item != null);
+            stand.Clear();
             if (item == null) return;
-            Art.Set(sellPortraitSprite, Art.Item(item.Id));
+            LayOnCounter(new Good { Title = item.Name, Picture = Art.Item(item.Id), Wiki = WikiKind.Item, WikiId = item.Id });
+            Art.Set(sellPicture, Art.Item(item.Id));
+            Ui.SetText(sellKicker, item.Category.ToString().ToUpperInvariant());
             sellNameSlot.Clear();
-            sellNameSlot.Add(WikiLinks.Item(game.Content, item.Id, "sell-card-name"));
-            Ui.SetText(sellCategory, item.Category.ToString().ToUpperInvariant());
+            sellNameSlot.Add(WikiLinks.Item(game.Content, item.Id, "shop-card-name"));
+            Ui.SetText(sellStory, item.Description ?? "");
             SetSellAmount(sellAmount);
         }
 
@@ -384,21 +379,31 @@ namespace Lemrov.Unity.UI
             if (sellPick == null) return;
             long have = game.State.Bank.Count(sellPick);
             if (sellAmount > have && have > 0) { sellAmount = have; sellAmountField.value = sellLastText = have.ToString(); }
-            Ui.SetText(sellHave, "×" + Format.Whole(have));
-            Ui.SetText(sellEach, Format.Whole(game.SellPrice(sellPick, 1)) + "g");
-            Ui.SetText(sellAllWorth, Format.Whole(game.SellPrice(sellPick, have)) + "g");
+            Ui.SetText(sellHave, Money(have));
+            Ui.SetText(sellEach, Money(game.SellPrice(sellPick, 1)));
+            Ui.SetText(sellAllWorth, Money(game.SellPrice(sellPick, have)));
             float f = have > 0 ? Mathf.Clamp01((float)sellAmount / have) : 0;
             sellSliderFill.style.width = Length.Percent(f * 100);
             sellSliderKnob.style.left = Length.Percent(f * 100);
-            Ui.SetText(sellGo, "SELL " + Format.Whole(sellAmount) + "  ·  " + Format.Whole(game.SellPrice(sellPick, sellAmount)) + "g");
+            Ui.SetText(sellGo, "Sell " + Money(sellAmount) + " for " + Money(game.SellPrice(sellPick, sellAmount)) + "g");
+            bool marked = false; // the quick pick this amount is, if any
+            foreach (var kv in sellQuick)
+            {
+                bool on = !marked && kv.Value(have) == sellAmount;
+                kv.Key.EnableInClassList("selected", on);
+                marked |= on;
+            }
             bool locked = game.State.LockedItems.Contains(sellPick);
-            sellCard.EnableInClassList("locked", locked);
+            pickCard.EnableInClassList("locked", locked);
             foreach (var b in sellControls) b.SetEnabled(!locked);
             sellAmountField.SetEnabled(!locked);
             Ui.Show(sellGo, !locked);
             Ui.Show(sellLockedNote, locked);
-            Ui.SetText(sellLockLabel, locked ? "Unlock" : "Lock so Sell all keeps it");
+            Ui.SetText(sellLockLabel, locked ? "Unlock" : "Lock");
         }
+
+        /// <summary>A whole number while it is short enough for the card ("4,182"), else "1.2M".</summary>
+        static string Money(long n) { return n < 1000000 ? Format.Whole(n) : Format.Compact(n); }
 
         /// <summary>Read the typed amount (digits only). Clamping waits for focus-out or Sell, so typing isn't fought.</summary>
         void PollSell()
@@ -444,7 +449,7 @@ namespace Lemrov.Unity.UI
         {
             long v = game.ValueOfSellAll();
             sellAllBtn.SetEnabled(v > 0);
-            Ui.SetText(sellAllLabel, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : v > 0 ? "Sell all unlocked  ·  " + Format.Compact(v) + "g" : "Sell all unlocked");
+            Ui.SetText(sellAllLabel, confirmUntil > 0 ? "Sure? Sell for " + Format.Compact(v) + "g" : "Sell all unlocked");
             sellAllBtn.EnableInClassList("confirming", confirmUntil > 0);
         }
 

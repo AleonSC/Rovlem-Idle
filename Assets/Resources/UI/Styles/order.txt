@@ -26,6 +26,7 @@ tones
 cosmetics
 theme-colors
 exchange
+shop
 achievements
 queue
 reaper
