@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The Star Philter may go over the side-income limit
+- Decision: "Leave Star as it is". While one is open, another skill's rare drops can pass 75% of their home skill's rate: bird nests (up to 84% from
+  Woodcutting, 78% from Thieving) and the Wizard Tower heist's diamonds (77%).
+- Why: not given beyond the choice. It was put to them as a level 92 philter that runs out, with the rule still holding at normal rates.
+- Rejected: keeping Star's drops under 75%.
+
 ## 2026-12-23: Arcana makes philters, magical potions (mockups/philters)
 - Decision: "Build all six philters", as the mockup shows them: Storm, Mist, Mirror, Midas, Void and Star, each made with Arcana from a finished
   Herblore potion and glyphs. That includes the two asked about: Star makes pets, wish orbs and rare drops 25% likelier, Midas pays coins.
