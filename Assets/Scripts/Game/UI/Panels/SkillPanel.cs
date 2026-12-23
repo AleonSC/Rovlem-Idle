@@ -134,11 +134,13 @@ namespace Lemrov.Unity.UI
         int sceneOn;
         float sceneFade = 1f; // 0..1 through the cross-fade; 1 = settled
         const float SceneFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
-        /// <summary>A tree's own place shows brighter (the owner's pick, as Sailing's 45%) and, as it has a light of its own
-        /// (a moon, a sunset), takes only half the hour's tint. Its cards' blurs stay at BackdropOpacity, so they read as well.</summary>
+        /// <summary>A tree's own place, and the place of a Thieving job (living light only), show brighter (the owner's picks,
+        /// as Sailing's 45%). A tree's takes only half the hour's tint, as it has a light of its own (a moon, a sunset); a job's
+        /// is always at night and takes none. Their cards' blurs stay at BackdropOpacity, so they read as well.</summary>
         const float PlaceOpacity = 0.45f, PlaceTint = 0.5f;
         /// <summary>Per scene layer: it shows such a place (or Foraging's living tent, <see cref="BasePlace"/>).</summary>
         readonly bool[] scenePlace = new bool[2];
+        bool BrightPlaces { get { return skill.Id == "woodcutting" || skill.Id == "thieving"; } }
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef sceneNode;
         /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
@@ -1014,7 +1016,7 @@ namespace Lemrov.Unity.UI
         {
             int next = 1 - sceneOn;
             sceneLayers[next].style.backgroundImage = new StyleBackground(scene);
-            scenePlace[next] = sceneNode != null ? skill.Id == "woodcutting" : BasePlace;
+            scenePlace[next] = sceneNode != null ? BrightPlaces : BasePlace;
             foreach (var b in blurs) Layer(b, next).style.backgroundImage = new StyleBackground(blur);
             sceneOn = next;
             // Settled: from the start. Changed again mid-fade: carry on from the layers' current opacities (smoothstep

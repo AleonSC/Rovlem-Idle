@@ -139,10 +139,10 @@ the rest) stay landscape-only.
   behind the job list is redrawn at night in full detail and comes alive: washing and a purse sign sway, a lantern swings, a cat
   pads along the eaves, a hooded lookout waits on the roof with a rope down to an open window, eyes look out of a door's
   peephole, the watch passes at the foot of a clock tower and the wet cobbles mirror the lights. It shows as bright as
-  Woodcutting's places (45%). Each job fades in its own place while you work it: the farmstead, the docks, the
-  guardhouse, the market, the warehouses, a noble's estate, the bank, the barracks, the archmage's tower or the palace, each
-  lit by its own lamps and torches with things moving (a lighthouse beam, a pacing guard, a strutting peacock, circling
-  orbs...). With it off, the jobs keep the alley. The scene above the list is
+  Woodcutting's places (45%). Each job fades in its own place while you work it (PC), as detailed and as bright: the farmstead,
+  the docks, the guardhouse, the market, the warehouses, a noble's estate, the bank, the barracks, the archmage's tower or the
+  palace, each at night by its own lamps and torches with a life of its own (a sweeping lighthouse, a pacing guard, couples
+  waltzing past a window, a gold coin turning over the bank, orbs circling the tower...). With it off, the jobs keep the alley. The scene above the list is
   its own close-up, living version of those ten places (you large in the middle, workers smaller behind), following the time of day (windows, lamps and fires light up at dusk). Pockets: you hide
   behind something, creep out, freeze when the mark looks round ("?"), lift the purse and toss it in your sack, which fills up over five
   hauls. Chests: you kneel and work the lock until the lid springs open. Break-ins: a crowbar on the shutters, each building with its own

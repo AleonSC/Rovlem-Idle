@@ -1,7 +1,10 @@
 # Thieving: the ten job places (mockup)
 
+**Built** on 2026-12-23 at 45% (option B): `Tools/ArtGen/art/living_thieving.py`, shown by `SkillPanel.LivingSpots`. "Today" in
+the pictures is from before it (`today/`).
+
 What fades in behind Thieving's job list while you work a job, redrawn at the detail of the new alley and Woodcutting's
-trees. The same ten scenes, the same size (432x150, wide only) and the same 4 s loop. Nothing in the game changes yet.
+trees. The same ten scenes, the same size (432x150, wide only) and the same 4 s loop.
 
 - `0-today-vs-new.png`: today (left), new (right). `3-all-moving.gif`: all ten moving. `<place>.gif`, `preview.html`: one by one.
 - `1-in-page.png`: the guardhouse behind the cards at 45%. `2-dimming.png`: **A** today's 20% dimming, **B** 45%, as the
@@ -21,4 +24,4 @@ trees. The same ten scenes, the same size (432x150, wide only) and the same 4 s 
 | Palace | Treasurer, Royal Strongbox, Royal Treasury | gold domes glinting, banners, great door open, two guards marching |
 
 The page is HTML laid out after the game's styles, not a game capture; its work bar is a stand-in.
-Run: `python3 make.py` (1 min), `node shot.js`, `python3 make.py grid`. `today/`: the places as the game shows them now.
+Run: `python3 make.py` (1 min), `node shot.js`, `python3 make.py grid`. `today/`: the places as the game showed them before.

@@ -1,23 +1,21 @@
-"""Kit for Thieving's job places (places_a.py, places_b.py): the alley's bricks, tiles, stones and wet cobbles, plus walls,
-windows, columns, lamps, fires, banners and people. Every place is 432x150, at night, a 4 s loop; `moon` says where the
-moonlight comes from, and everything that meets the sky gets its rim.
-Only + - * / sqrt floor on numpy and python's math, so the art check would match on any CPU."""
+"""Kit for Thieving's job places in living light (living_thieving_streets.py, living_thieving_halls.py; mockups/
+thieving-places-fancy): the alley's bricks, tiles, stones and wet cobbles, plus walls, windows, columns, lamps, fires, banners
+and people. Every place is 432x150, at night, a 4 s loop; `moon` says where the moonlight comes from, and everything that meets
+the sky gets its rim.
+Only + - * / sqrt floor on numpy (dsin, dexp for the rest) and python's math, so the art check matches on any CPU."""
 
 import math
-import os
 import random
-import sys
 from types import SimpleNamespace
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools", "ArtGen"))
-from art.living_alley import BRICK, BRICK2, COBBLE, GLOW, IRON, LAMP, MOON, SLATE, WARM, Alley, brickwork, dots, h2, shaded  # noqa: E402,F401
-from art.living_combat import V, arr, c, dexp, dsin, fbm, noise, peaks, ridge, sin, smooth  # noqa: E402,F401
-from art.living_combat_scenes import clouds, flame, mist, sparks  # noqa: E402,F401
-from art.living_construction_house import IVY, STONE, TILE, WOOD, beam, masonry, pick, plaster, sh, tiles  # noqa: E402,F401
-from art.living_trees_kit import N, P, TAU, WATER, Scene, broad, feather, fern, fir, grass, ground, leaves, limb, mixc, ramp, rays, swayed  # noqa: E402,F401
+from .living_alley import BRICK, BRICK2, COBBLE, GLOW, IRON, LAMP, MOON, SLATE, WARM, Alley, brickwork, dots, h2, shaded  # noqa: F401
+from .living_combat import V, arr, c, dexp, dsin, fbm, noise, peaks, ridge, sin, smooth  # noqa: F401
+from .living_combat_scenes import clouds, flame, mist, sparks  # noqa: F401
+from .living_construction_house import IVY, STONE, TILE, WOOD, beam, masonry, pick, plaster, sh, tiles  # noqa: F401
+from .living_trees_kit import N, P, TAU, WATER, Scene, broad, fern, fir, grass, ground, leaves, limb, mixc, ramp, rays, swayed  # noqa: F401
 
 W, H = 432, 150
 FIRE, VIOLET, GREEN = (1.0, .56, .24), (.78, .46, 1.0), (.34, 1.0, .52)
@@ -26,7 +24,7 @@ GREY = ramp("3a3848 565468 747288 9896ac c0bed0")
 SAND = ramp("5c4c50 86726c ac9688 d0bca4 f0e2c8")
 GOLD = ramp("6c4020 a86c24 dca038 fcd060 fff4b8")
 RED, BLUE, PLUM, TEAL = (ramp("4c1420 8c2430 c43c40 e86c58"), ramp("16285c 28489c 4870d0 84a8f0"), ramp("341848 5c2c74 8848a4 bc80d4"), ramp("0c3c44 186470 2c94a0 6cccc8"))
-IRON = list(IRON) + ["#b8bcdc"] if len(IRON) < 5 else IRON
+IRON = list(IRON) + [c("#b8bcdc")]
 LEAF = ramp("0e2430 17383a 245244 387050 5c9458 94bc68")
 BARK = ramp("1c1620 32262c 4e3a38 70564a 947660")
 BOARD = ramp("33221e 53362a 7a5238 a0744c c89c68")
@@ -381,7 +379,7 @@ class Place(Alley):
 
     # ---------------------------------------------------------------- nature
     def bush(self, p, x, y, w, h, seed, leaf=LEAF, dab=(1.6, 2.6)):
-        im, d = _blank(w * 2 + 12, h + 10)
+        im, d = blank(w * 2 + 12, h + 10)
         leaves(d, [(w + 6, h + 5 - h * .45, w * .9, h * .5), (w * .5 + 6, h + 5 - h * .35, w * .5, h * .38), (w * 1.5 + 6, h + 5 - h * .35, w * .5, h * .38)], leaf, random.Random(seed), dab, 1.2, (.5 * self.sun, -.8))
         p.stamp(im, x - w - 6, y - h - 5)
 
@@ -491,11 +489,6 @@ def full(col):
     return np.broadcast_to(arr(col), (H, W, 3))
 
 
-def _blank(w, h):
-    from PIL import ImageDraw
+def blank(w, h):
     im = Image.new("RGBA", (int(w), int(h)))
     return im, ImageDraw.Draw(im)
-
-
-def view():
-    V.use(1, W, H, 0, 0)

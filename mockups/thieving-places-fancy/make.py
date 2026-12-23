@@ -1,6 +1,6 @@
-"""Mockup: Thieving's ten job places (behind the job list while you work a job), redrawn (kit.py, places_a.py,
-places_b.py). Writes the sheet, a loop per place, all ten moving, preview.html and the stills page.html needs.
-Run: python3 make.py (1 min), node shot.js, python3 make.py grid. today/: the places as the game shows them now."""
+"""Mockup (built): Thieving's ten job places (behind the job list while you work a job), redrawn. The scenes live in
+Tools/ArtGen/art/living_thieving.py now. Writes the sheet, a loop per place, all ten moving, preview.html and the stills page.html needs.
+Run: python3 make.py (1 min), node shot.js, python3 make.py grid. today/: the places as the game showed them before."""
 
 import os
 import sys
@@ -10,17 +10,15 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import kit  # noqa: E402
-import places_a as a  # noqa: E402
-import places_b as b  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_thieving as scenes  # noqa: E402
+from art.living_trees_kit import H, N, W  # noqa: E402
 
-N, W, H = kit.N, kit.W, kit.H
-PLACES = {"farmstead": (a.Farmstead, "Farmer, Farmhouse Chest"), "docks": (a.Docks, "Fisherman, Tackle Box"),
-          "guardhouse": (a.Guardhouse, "Guard, Guardhouse Chest"), "market": (a.Market, "Merchant, Townhouse, Strongbox, Jeweller's Shop"),
-          "warehouses": (a.Warehouses, "Courier, Warehouse"), "estate": (b.Estate, "Noble, Noble's Coffer, Country Estate"),
-          "bank": (b.Bank, "Banker, Bank Vault"), "barracks": (b.Barracks, "Knight, Barracks, Footlocker"),
-          "tower": (b.Tower, "Archmage, Wizard's Tower"), "palace": (b.Palace, "Treasurer, Royal Strongbox, Royal Treasury")}
+JOBS = {"farmstead": "Farmer, Farmhouse Chest", "docks": "Fisherman, Tackle Box",
+        "guardhouse": "Guard, Guardhouse Chest", "market": "Merchant, Townhouse, Strongbox, Jeweller's Shop",
+        "warehouses": "Courier, Warehouse", "estate": "Noble, Noble's Coffer, Country Estate",
+        "bank": "Banker, Bank Vault", "barracks": "Knight, Barracks, Footlocker",
+        "tower": "Archmage, Wizard's Tower", "palace": "Treasurer, Royal Strongbox, Royal Treasury"}
 BG, STILL = (18, 16, 14), 6
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 
@@ -43,9 +41,7 @@ def gif(fr, path):
 
 
 def one(key):
-    kit.view()
-    s = PLACES[key][0](key)
-    fr = [kit.feather(s.frame(i / N)) for i in range(N)]
+    fr = scenes.frames(key)
     f = [flat(x) for x in fr]
     gif(f, os.path.join(HERE, key + ".gif"))
     fr[STILL].save(os.path.join(HERE, key + ".png"))
@@ -56,7 +52,7 @@ def one(key):
 
 def main():
     with Pool(4) as p:
-        res = p.map(one, PLACES, chunksize=1)
+        res = p.map(one, JOBS, chunksize=1)
     for k, _, _, d in res:
         print("%-11s step mean %.2f max %.2f, seam %.2f" % (k, np.mean(d[1:]), max(d[1:]), d[0]))
     f, pad, th = ImageFont.truetype(FONT, 18), 10, 28
@@ -72,7 +68,7 @@ def main():
         d.text((pad + 4, y + 6), k.upper() + ": TODAY", (168, 151, 126), f); d.text((pad * 2 + W * 2 + 4, y + 6), "NEW", (243, 205, 117), f)
         sheet.paste(flat(Image.open(os.path.join(HERE, "today", k + ".png")).convert("RGBA")).resize((W * 2, H * 2), 0), (pad, y + th))
         sheet.paste(flat(im).resize((W * 2, H * 2), 0), (pad * 2 + W * 2, y + th))
-        html.append('<h2>%s</h2><p>%s: %s</p><img alt="" src="%s.gif">' % (k.upper(), PLACES[k][1], " ".join(PLACES[k][0].__doc__.split()), k))
+        html.append('<h2>%s</h2><p>%s: %s</p><img alt="" src="%s.gif">' % (k.upper(), JOBS[k], " ".join(scenes.PLACES[k].__doc__.split()), k))
     sheet.save(os.path.join(HERE, "0-today-vs-new.png"), optimize=True)
     with open(os.path.join(HERE, "preview.html"), "w") as o:
         o.write("".join(html) + "</body></html>")

@@ -17,7 +17,7 @@ something always moves.
   window, a brazier under the glue pot, a swinging lantern, feathers drying on a line, dust in the light.
 - thieving: the alley at night, as detailed as the trees' places (living_alley.py; mockups/thieving-fancy): a clock
   tower under the moon, a swinging lantern, washing and sign swaying, a lookout with a rope, a cat on the eaves, eyes at
-  the peephole, the watch passing. Each job's place has its own loop (living_thieving.py).
+  the peephole, the watch passing. Each job's place has its own loop, as detailed (living_thieving.py).
 - arcana: the sanctum redrawn in full (living_arcana.py; mockups/arcana-living): a rose window's pillar of light on a
   turning rune circle, an orrery floating over it, stained-glass moonlight, books, potions, a crystal, violet fire.
 

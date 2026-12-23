@@ -1,7 +1,6 @@
-"""Thieving's job places, the last five: the noble's estate, the bank, the barracks, the archmage's tower and the palace."""
+"""Thieving's job places in living light, the great houses (living_thieving.py): the noble's estate, the bank, the barracks, the archmage's tower and the palace."""
 
-from kit import *  # noqa: F401,F403
-from kit import _blank
+from .living_thieving_kit import *  # noqa: F401,F403
 
 NIGHT = "0e2432 163a40 24564c 3a7654 64a068"
 
@@ -531,7 +530,7 @@ class Tower(Place):
             p.tree(fir(34 + i % 3 * 9, "241850 342464 48347c 6448a0", "1c1440 2c2058", i + 3), x, 112, .08)
         # the crag it stands on
         x = np.arange(576)
-        top = 128 - 20 * dexp(-((x - 216) / 62.0) ** 4) + ridge(77, 0, (30, 2))
+        top = 128 - 20 * dexp(-(((x - 216) / 62.0) ** 2) ** 2) + ridge(77, 0, (30, 2))
         ground(p, top, "#241c44", "#5c4c8c", 77, "#9c88d0", tex=(26, 9), sun=1, slope=1.2)
         self.spire(p)
         ground(p, 134 + ridge(81, 0, (40, 1.6)), "#1c2c3c", "#3c5c5c", 81, "#6c9484", tex=(70, 5), sun=1)
@@ -594,7 +593,7 @@ class Tower(Place):
 
     def bare(self, p, x, y, h, seed, d):
         """A crooked tree with nothing on it but a few owls' thoughts."""
-        im, dr = _blank(h * 1.6, h + 6)
+        im, dr = blank(h * 1.6, h + 6)
         r = random.Random(seed)
         bark = ramp("140e24 241a38 3c2e54 5c4a78 8c78a8")
 

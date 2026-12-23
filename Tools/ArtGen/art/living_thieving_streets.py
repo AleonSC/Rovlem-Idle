@@ -1,7 +1,6 @@
-"""Thieving's job places, the first five: the farmstead, the docks, the guardhouse, the market and the warehouses."""
+"""Thieving's job places in living light, out in the streets and beyond (living_thieving.py): the farmstead, the docks, the guardhouse, the market and the warehouses."""
 
-from kit import *  # noqa: F401,F403
-from kit import _blank
+from .living_thieving_kit import *  # noqa: F401,F403
 
 WHEAT = ramp("4c3820 7c5c2c b08838 dcb850 f8e490")
 
@@ -467,7 +466,7 @@ class Docks(Place):
             rgb = rgb + (arr(col) - rgb) * k[..., None]
         under = (X > 158) & (Y > 121)
         rgb = np.where(under[..., None], rgb * (.52 + .20 * smooth(121, 150, Y))[..., None], rgb)
-        sh_ = dexp(-((X - 92) / 27) ** 4) * (Y > 128) * smooth(152, 128, Y) * .62  # under the boat
+        sh_ = dexp(-(((X - 92) / 27) ** 2) ** 2) * (Y > 128) * smooth(152, 128, Y) * .62  # under the boat
         return rgb * (1 - sh_)[..., None]
 
     def breath(self, rgb, L, t):
