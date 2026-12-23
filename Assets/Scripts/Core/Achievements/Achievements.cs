@@ -19,7 +19,17 @@ namespace Lemrov
         public Func<GameState, double> Value;
         public long RewardCoins;
 
-        public double Progress(GameState s) { return Math.Min(1, Math.Max(0, Value(s)) / Target); }
+        // ---- Its place on the achievements page (AchievementBoard) ----
+        /// <summary>The banner it is a step of, or null.</summary>
+        public AchievementLadder Ladder;
+        /// <summary>The monster whose trophy it is, or null. Neither a banner nor a monster: a feat.</summary>
+        public string MonsterId;
+        /// <summary>Its mark on the banner ("25", "1K", "50%"), and its line on the banner's card ("Adept"; null: its name).</summary>
+        public string Mark, Step;
+        /// <summary>What is counted ("level", "action", ...), for "69 actions" to go. Null: a yes or no, or a percentage.</summary>
+        public string Unit;
+
+        public double Progress(GameState s) { return AchievementBoard.Part(this, Value(s)); }
     }
 
     /// <summary>The default achievements, built from the content so new skills, monsters and pets get theirs.</summary>
@@ -34,16 +44,17 @@ namespace Lemrov
             foreach (var s in c.SkillList)
             {
                 var skill = s;
+                var ladder = Ladder(c, s.Id, s.Name, "Skills", s.Id, s.Id);
                 for (int i = 0; i < Levels.Length; i++)
                 {
                     int lvl = Levels[i];
-                    Add(c, "lvl_" + s.Id + "_" + lvl, s.Name + " " + LevelTitles[i], "Reach " + s.Name + " level " + lvl, "Skills", s.Id, null,
-                        lvl, st => st.Level(skill.Id), LevelRewards[i]);
+                    Step(ladder, "level", lvl.ToString(), LevelTitles[i], Add(c, "lvl_" + s.Id + "_" + lvl, s.Name + " " + LevelTitles[i], "Reach " + s.Name + " level " + lvl, "Skills", s.Id, null,
+                        lvl, st => st.Level(skill.Id), LevelRewards[i]));
                 }
                 if (s.Kind == SkillKind.Combat || s.Kind == SkillKind.Quest) continue;
                 foreach (var n in new[] { 100, 1000, 10000 })
-                    Add(c, "act_" + s.Id + "_" + n, s.Name + ": " + Format.Compact(n) + " actions", "Do " + Format.Whole(n) + " " + s.Name + " actions", "Skills", s.Id, null,
-                        n, st => st.Stats.Get(Stat.SkillActions(skill.Id)), n);
+                    Count(ladder, "action", Format.Short(n), Format.Whole(n) + " actions", Add(c, "act_" + s.Id + "_" + n, s.Name + ": " + Format.Compact(n) + " actions", "Do " + Format.Whole(n) + " " + s.Name + " actions", "Skills", s.Id, null,
+                        n, st => st.Stats.Get(Stat.SkillActions(skill.Id)), n));
             }
             foreach (var q in c.QuestList)
             {
@@ -51,20 +62,24 @@ namespace Lemrov
                 Add(c, "quest_" + q.Id, q.Name, "Finish the quest " + q.Name, "Skills", SkillIds.Questing, null,
                     1, st => Quests.IsDone(st, quest.Id) ? 1 : 0, 1000);
             }
+            var total = Ladder(c, "total", "Total level", "Skills", null, "statistics");
             foreach (var t in new[] { 50, 100, 250, 500, 1000 })
-                Add(c, "total_" + t, "Total level " + t, "Reach a total level of " + t, "Skills", null, "statistics",
-                    t, st => TotalLevel(c, st), t * 100L);
-            Add(c, "proficiency_50", "Getting good", "Reach proficiency 50 on any node", "Skills", null, "statistics", 50, st => BestProficiency(c, st), 5000);
-            Add(c, "proficiency_99", "Perfectionist", "Reach proficiency 99 on any node", "Skills", null, "statistics", 99, st => BestProficiency(c, st), 100000);
+                Step(total, "level", Format.Short(t), null, Add(c, "total_" + t, "Total level " + t, "Reach a total level of " + t, "Skills", null, "statistics",
+                    t, st => TotalLevel(c, st), t * 100L));
+            Add(c, "proficiency_50", "Getting good", "Reach proficiency 50 on any node", "Skills", null, "proficiency", 50, st => BestProficiency(c, st), 5000).Unit = "level";
+            Add(c, "proficiency_99", "Perfectionist", "Reach proficiency 99 on any node", "Skills", null, "proficiency", 99, st => BestProficiency(c, st), 100000).Unit = "level";
 
+            var kills = Ladder(c, "kills", "Kills", "Combat", null, "combat");
             foreach (var n in new[] { 10, 100, 1000, 10000 })
-                Add(c, "kills_" + n, Format.Compact(n) + " kills", "Defeat " + Format.Whole(n) + " monsters", "Combat", null, "combat",
-                    n, st => TotalKills(c, st), n * 10L);
+                Step(kills, "kill", Format.Short(n), null, Add(c, "kills_" + n, Format.Compact(n) + " kills", "Defeat " + Format.Whole(n) + " monsters", "Combat", null, "combat",
+                    n, st => TotalKills(c, st), n * 10L));
             foreach (var m in c.MonsterList)
             {
                 var mon = m;
-                Add(c, "kill_" + m.Id + "_100", m.Name + " hunter", "Defeat 100 " + m.Name + "s", "Combat", null, "combat",
+                var trophy = Add(c, "kill_" + m.Id + "_100", m.Name + " hunter", "Defeat 100 " + m.Name + "s", "Combat", null, "combat",
                     100, st => st.Stats.Get(Stat.Kills(mon.Id)), 500);
+                trophy.MonsterId = m.Id;
+                trophy.Unit = "kill";
             }
             // The edge of the world (WorldEdge): a try at the ice wall, and at the firmament.
             Add(c, "edge_of_world", "Edge of the World", "Try to survey the Ice Wall", "Skills", Cartography.SkillId, null,
@@ -73,32 +88,65 @@ namespace Lemrov
                 1, st => st.Stats.Get(Stat.NodeActions(WorldEdge.SkyNodeId)), 5000);
             Add(c, "deaths_1", "Not today", "Get defeated in combat", "Combat", null, "combat", 1, st => st.Stats.Get(Stat.Deaths), 50);
             Add(c, "caught_100", "Butterfingers", "Get caught pickpocketing 100 times", "Combat", "thieving", null,
-                100, st => st.Stats.Get(Stat.SkillFails("thieving")), 1000);
+                100, st => st.Stats.Get(Stat.SkillFails("thieving")), 1000).Unit = "time";
 
-            Add(c, "pets_1", "Best friend", "Find a pet", "Collection", null, "pets", 1, st => st.Pets.Count, 1000);
-            Add(c, "pets_5", "Menagerie", "Find 5 pets", "Collection", null, "pets", Math.Min(5, c.PetList.Count), st => st.Pets.Count, 25000);
-            Add(c, "pets_all", "Zookeeper", "Find every pet", "Collection", null, "pets", c.PetList.Count, st => st.Pets.Count, 500000);
+            var pets = Ladder(c, "pets", "Pets", "Collection", null, "pets");
+            int five = Math.Min(5, c.PetList.Count);
+            Step(pets, "pet", "1", null, Add(c, "pets_1", "Best friend", "Find a pet", "Collection", null, "pets", 1, st => st.Pets.Count, 1000));
+            Step(pets, "pet", Format.Short(five), null, Add(c, "pets_5", "Menagerie", "Find 5 pets", "Collection", null, "pets", five, st => st.Pets.Count, 25000));
+            Step(pets, "pet", Format.Short(c.PetList.Count), null, Add(c, "pets_all", "Zookeeper", "Find every pet", "Collection", null, "pets", c.PetList.Count, st => st.Pets.Count, 500000));
+            var items = Ladder(c, "items", "Items", "Collection", null, "completion");
             foreach (var pct in new[] { 25, 50, 75, 100 })
-                Add(c, "items_" + pct, "Collector " + pct + "%", "Obtain " + pct + "% of all items", "Collection", null, "completion",
-                    pct, st => Completion.Of(c, st).Items.Fraction * 100, pct * 200L);
+                Step(items, null, pct + "%", null, Add(c, "items_" + pct, "Collector " + pct + "%", "Obtain " + pct + "% of all items", "Collection", null, "completion",
+                    pct, st => Completion.Of(c, st).Items.Fraction * 100, pct * 200L));
             Add(c, "completion_100", "Completionist", "Reach 100% in the completion log", "Collection", null, "completion",
                 100, st => Completion.Of(c, st).Overall.Fraction * 100, 1000000);
 
+            var sales = Ladder(c, "sales", "Trader", "Wealth", null, "trading");
             foreach (var n in new[] { 1000L, 100000L, 10000000L })
-                Add(c, "sales_" + n, "Trader: " + Format.Compact(n), "Earn " + Format.Compact(n) + " coins from selling", "Wealth", null, "shop",
-                    n, st => st.Stats.Get(Stat.CoinsFromSales), n / 10);
+                Step(sales, "coin", Format.Short(n), null, Add(c, "sales_" + n, "Trader: " + Format.Compact(n), "Earn " + Format.Compact(n) + " coins from selling", "Wealth", null, "shop",
+                    n, st => st.Stats.Get(Stat.CoinsFromSales), n / 10));
+            var spent = Ladder(c, "spent", "Big spender", "Wealth", null, "shop");
             foreach (var n in new[] { 10000L, 1000000L })
-                Add(c, "spent_" + n, "Big spender: " + Format.Compact(n), "Spend " + Format.Compact(n) + " coins in the shop", "Wealth", null, "shop",
-                    n, st => st.Stats.Get(Stat.CoinsSpent), n / 10);
+                Step(spent, "coin", Format.Short(n), null, Add(c, "spent_" + n, "Big spender: " + Format.Compact(n), "Spend " + Format.Compact(n) + " coins in the shop", "Wealth", null, "shop",
+                    n, st => st.Stats.Get(Stat.CoinsSpent), n / 10));
             Add(c, "workers_1", "Management", "Hire a worker", "Wealth", null, "shop", 1, st => HiredWorkers(c, st), 5000);
             Add(c, "foreman_1000", "Hands-off", "Have your foremen make " + Format.Whole(1000) + " trips", "Wealth", null, "shop",
-                1000, st => st.Stats.Get(Stat.ForemanTripsTotal), 25000);
+                1000, st => st.Stats.Get(Stat.ForemanTripsTotal), 25000).Unit = "trip";
         }
 
-        static void Add(GameContent c, string id, string name, string desc, string cat, string skillId, string iconId,
+        static AchievementLadder Ladder(GameContent c, string id, string name, string cat, string skillId, string iconId)
+        {
+            var l = new AchievementLadder { Id = id, Name = name, Category = cat, SkillId = skillId, IconId = iconId };
+            c.AchievementLadders.Add(l);
+            return l;
+        }
+
+        /// <summary>Hangs <paramref name="a"/> on a banner as its next step.</summary>
+        static void Step(AchievementLadder ladder, string unit, string mark, string step, AchievementDef a)
+        {
+            Hang(ladder, ladder.Steps, unit, mark, step, a);
+        }
+
+        /// <summary>The same for an action count: a square under the banner's name.</summary>
+        static void Count(AchievementLadder ladder, string unit, string mark, string step, AchievementDef a)
+        {
+            Hang(ladder, ladder.Counts, unit, mark, step, a);
+        }
+
+        static void Hang(AchievementLadder ladder, List<AchievementDef> on, string unit, string mark, string step, AchievementDef a)
+        {
+            a.Ladder = ladder;
+            a.Unit = unit;
+            a.Mark = mark;
+            a.Step = step;
+            on.Add(a);
+        }
+
+        static AchievementDef Add(GameContent c, string id, string name, string desc, string cat, string skillId, string iconId,
                         double target, Func<GameState, double> value, long reward)
         {
-            c.AddAchievement(new AchievementDef
+            return c.AddAchievement(new AchievementDef
             {
                 Id = id, Name = name, Description = desc, Category = cat, SkillId = skillId, IconId = iconId ?? skillId,
                 Target = target, Value = value, RewardCoins = reward,

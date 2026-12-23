@@ -494,6 +494,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## Achievement
 - [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.
 - [ ] Its icon is the skill's icon, or a `Skills/<IconId>` sprite.
+- [ ] Its place on the page: one of a series is a step of a banner (`Step(ladder, unit, mark, step, def)`, targets going up, a `Mark` of at
+      most 4 characters such as "50" or "10K"); a monster's sets `MonsterId` (a trophy); anything else is a feat. `Unit` ("kill", "level")
+      when it counts something, so it can say "12 kills" left. A new banner that isn't a skill's needs a `.cloth-<id>` colour in
+      `achievements.uss`; a new category needs a tab (`AchievementBoard.Categories`). `Validate()` checks the steps and the tab.
 
 ## Cosmetic
 - [ ] Not a theme: colours are the player's own (free wheels, `ThemeColors`); only `theme_stone` (the default) exists.
