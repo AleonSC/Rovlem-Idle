@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Settings centred, with a search box
+- Decision: the settings tabs and cards sit centred under the "Settings" header, and the page gets a search bar.
+- Why: not given ("can you center the settings box and tabs under the "Settings" header. and add a search bar").
+- Details (Claude's choice): the box sits right of the header, as the Shop's does. It searches every tab at once and shows
+  the matches together, so you don't need to know which tab a setting is on.
+
 ## 2026-12-23: Statistics as a record book
 - Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
 - Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik

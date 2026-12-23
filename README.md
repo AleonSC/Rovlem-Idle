@@ -981,8 +981,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Settings (`SettingsPanel.cs`; `SettingsPanel.Saves.cs`: the Saves page and the error log): tabs General, Graphics,
   Sound, Alerts, Saves, Help. A page is banner cards (`Group`), a row per setting (`Switch`, `Choice`, `Row`) with what
   it does always written under its name; a card's note says when it is for this profile only; `Sub` indents a row that
-  belongs to the one above; anything that can't be undone uses `Sure`. One column, capped at 820 px in landscape. The
-  title screen's gear shows the same page without what needs an open profile (`SettingsPopup`).
+  belongs to the one above; anything that can't be undone uses `Sure`. One column, capped at 820 px in landscape and
+  centred under the header like the tabs. The search box (`SettingsPanel.Search.cs`, right of the header) shows every
+  tab's matching rows at once: `Row` and `Choice` give a row its words (name, note, choices), `Also` and `Page` add ones it
+  doesn't show ("font" finds Text size), and a row built by hand sets its own `userData`. The title screen's gear shows
+  the same page without what needs an open profile (`SettingsPopup`).
 - Settings that overrule others: scenes ask `Settings.LivingBackdrops` and `Settings.ScreenShake`, which already count
   Backdrops and Reduce motion; only the settings page reads the raw switches (`LivingChoice`, `ShakeChoice`). New
   motion that slides, shakes or zooms checks `Settings.ReduceMotion`.
