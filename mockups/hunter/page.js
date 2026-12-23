@@ -30,13 +30,14 @@ const B=[['pigeon','Wood Pigeon',0,1,5.5,15,[['Items/feather','Feather','x 2–3
 ['leopard','Snow Leopard',4,76,31,263,[['Items/hide_frost','Frost Pelt','x 1 - 100%'],['@fur','Fur','x 1–2 - 50%']],1,['@ghost_pelt','Ghost Pelt','x 1 - 0.29%']],
 ['sabre','Sabrecat',4,88,26,240,[['@fang','Fang','x 2–4 - 100%'],['@fur','Fur','x 1–3 - 50%']],1,['@sabre_tooth','Sabre Tooth','x 1 - 0.18%']]]
 .map(a=>({id:a[0],n:a[1],p:a[2],lv:a[3],s:a[4],xp:a[5],loot:a[6],prof:a[7],rare:a[8]}));
+const BAIT={pigeon:['Items/weeds','Weeds',1240],hare:['Items/cabbage','Cabbage',88],fox:['Items/egg','Egg',410],boar:['Items/potato','Potato',640],ram:['Items/wheat','Wheat',152],croc:['Items/raw_duck','Raw Duck',75],beaver:['Items/log_willow','Willow Logs',318],deer:['Items/apple','Apple',0],wolf:['Items/raw_goat','Raw Goat',64],bear:['Items/raw_salmon','Raw Salmon',186],leopard:['Items/raw_mutton','Raw Mutton',120],sabre:['Items/raw_yak','Raw Yak',47],stag:['Items/moonmelon','Moonmelon',22]}; // each beast's one bait: art, name, how many you hold
 const LV=68,by=id=>B.find(b=>b.id==id);
 const PLACE=['meadow','woods','highlands','marsh','frost'],BACK=['ForageBackdrops/flax_field','CombatBackdrops/forest_road','ForageBackdrops/cliffside_nests','ForageBackdrops/marsh_herb_beds','CombatBackdrops/frostreach'];
 // ---- SkillPanel.BuildHeader ----
 const iconBtn=(p,c='header-icon')=>btn([pic(p,c)],'btn-ghost header-icon-btn');
 const header=up=>el('panel-header skill-header',el('row skill-header-main min-body',
  st(el('framed-portrait skill-badge',pic('@skill','framed-portrait-sprite'),el('framed-portrait-tag-row',tag('LV '+LV,'framed-portrait-tag')),el('framed-portrait-tag-row skill-badge-name-row',tag('HUNTER','skill-badge-name'))),{borderColor:COLOR}),
- el('header-col',el('row skill-xp-row',pic('Ui/icon_xp','skill-xp-icon'),tx('634,000 / 668,051','skill-xp-nums'),tx('XP','skill-xp-word'),tx('·','skill-xp-sep'),tx('34,051','skill-xp-to'),tx('to LV 69','skill-xp-next'),tx('Next level in 1h 10m','skill-xp-eta')),
+ el('header-col',el('row skill-xp-row',pic('Ui/icon_xp','skill-xp-icon'),tx('634,000 / 668,051','skill-xp-nums'),tx('XP','skill-xp-word'),tx('·','skill-xp-sep'),tx('34,051','skill-xp-to'),tx('to LV 69','skill-xp-next'),tx('Next level in 56m','skill-xp-eta')),
   el('row skill-bars-row',el('skill-bars',bar(.46,'bar-xp',COLOR),bar(.18,'bar-skill-prof')),el('skill-header-icons',iconBtn('Ui/icon_about'),iconBtn('@trap_shut','header-icon header-rank-icon'),iconBtn('Ui/icon_proficiency','header-icon header-prof-icon'))),
   el('row skill-prof-row',pic('Ui/icon_proficiency','skill-prof-icon'),tx('Hunter proficiency 18%','skill-prof-text')))),
  btn([pic('Ui/chevron_up','header-fold-icon')],'btn-ghost square-fold-btn header-fold-btn'));
@@ -53,15 +54,18 @@ function scene(w,b,o={}){const s=el('work-scene',st(el('hunt-bg'),{backgroundIma
  const you=w>700?(o.crew?w*.14:w/2-(64+big)*1.5+20):w/2-(60+big)*(w<500?1.35:1.5)+(w<500?10:0);
  if(o.crew)s.append(...lane(2,w*.51,28,'worker2','@beast_'+b.id,'@trap',35,b.loot[0][0]).filter(Boolean),...lane(2,w*.757,28,'worker3','@beast_'+b.id,'@trap',70,b.loot[0][0]).filter(Boolean));
  s.append(...lane(3,you,14,'player','@beast_'+b.id).filter(Boolean));
- s.append(el('scene-caption hunt-caption',gem(''),tx(b.n.toUpperCase())));return PLATE(s)}
+ s.append(el('scene-caption hunt-caption',gem(''),tx(b.n.toUpperCase())));
+ // the bait slot, as the tea cup and the compost bin: the bar is the catches left in the one in use
+ const q=BAIT[b.id];s.append(btn([pic(q[0],'slot-btn-icon'),bar(.6,'slot-btn-bar'),tx(q[2]||22,'slot-btn-count')],'slot-btn on'));return PLATE(s)}
 const sceneCard=(...a)=>card('scene-card',scene(...a));
 // ---- NodeCard ----
-function node(b,w,o={}){const lock=!o.all&&b.lv>LV,act=o.on==b.id;
+function node(b,w,o={}){const lock=!o.all&&b.lv>LV,act=o.on==b.id,bait=BAIT[b.id],quick=!o.all&&bait[2]>0; // bait: 20% less time
  const c=card(`card node-card ${act?'active':''} ${lock?'locked':''}`,
   st(el('node-art',st(el('node-scene'),{}),el('node-soil'),st(pic('@node_'+b.id,'node-sprite'),{width:size['@node_'+b.id][0]*3+'px',height:size['@node_'+b.id][1]*3+'px',marginTop:'auto'}),
    el('node-corner',tx('LV '+b.lv,'level-badge'),!lock&&btn('+ Queue','btn-ghost btn-small queue-add')),
    act&&el('row node-status',gem('node-status-gem'),tx('HUNTING','node-status-text'))),{borderBottomColor:COLOR}),
-  el('node-body',el('row node-title-row',tx(b.n,'node-title'),bar(act?.45:0,'action-timer-inline action-timer','',el('action-timer-row',el('action-timer-stat',pic('Ui/icon_time','action-timer-icon icon-time'),tx(b.s+'s','action-timer-time')),tx('/','action-timer-sep'),el('action-timer-stat',pic('Ui/icon_xp','action-timer-icon icon-xp'),tx(`+${b.xp} xp`,'action-timer-xp'))))),
+  el('node-body',el('row node-title-row',tx(b.n,'node-title'),bar(act?.45:0,'action-timer-inline action-timer','',el('action-timer-row',el('action-timer-stat',pic('Ui/icon_time','action-timer-icon icon-time'),tx(+(b.s*(quick?.8:1)).toFixed(1)+'s','action-timer-time'+(quick?' baited':''))),tx('/','action-timer-sep'),el('action-timer-stat',pic('Ui/icon_xp','action-timer-icon icon-xp'),tx(`+${b.xp} xp`,'action-timer-xp'))))),
+   el('row bait-row'+(bait[2]?'':' none'),tx('BAIT','bait-kicker'),pic(bait[0],'bait-icon'),tx(bait[1],'bait-name'),tx(bait[2].toLocaleString('en-US'),'bait-count')),
    el('loot-table '+(o.open?'open':''),el('row loot-head',tx('Loot','loot-title'),pic('Ui/chevron_right','loot-caret')),el('loot-list',b.loot.map(l=>el('row loot-row',pic(l[0],'icon-small'),tx(l[1],'loot-name'),tx(l[2],'loot-info'))),b.rare&&el('row loot-row rare-row',pic(b.rare[0],'icon-small'),tx(b.rare[1],'loot-name'),tx(b.rare[2],'loot-info')))),
    bar(b.prof/99,'bar-proficiency proficiency-bar','',el('row proficiency-row',tx('Proficiency '+b.prof,'proficiency-text'),pic('Ui/icon_proficiency','proficiency-tree-btn')))),
   lock&&tx('Requires level '+b.lv,'lock-text'),el('node-fold',pic('Ui/chevron_up','node-fold-icon')));
@@ -93,7 +97,7 @@ async function mount(at){await Promise.all(B.flatMap(b=>['@beast_'+b.id,'@node_'
 /** Labels cut off, and boxes whose contents stick out of them or the page. */
 function misfits(a){const out=[],r=e=>e.getBoundingClientRect(),c=r(a.querySelector('.content')),q=s=>[...a.querySelectorAll(s)];
  q('.lb').forEach(e=>{if(!r(e).width)return;if(e.scrollWidth>e.clientWidth+1&&!e.matches('.wood-plank-text'))out.push('cut: '+e.textContent);if(r(e).right>c.right+.5||r(e).left<c.left-.5)out.push('past the page: '+e.textContent)});
- q('.banner-card,.btn,.node-body').forEach(e=>{const b=r(e);for(const k of e.children){if(getComputedStyle(k).position=='absolute'||!r(k).width)continue;const p=r(k);if(p.right>b.right+.5||p.bottom>b.bottom+.5||p.left<b.left-.5||p.top<b.top-.5)out.push(e.className.split(' ').slice(0,3).join('.')+' overflows: '+k.className.slice(0,30)+' '+(k.textContent||'').slice(0,20))}});return[...new Set(out)]}
+ q('.banner-card,.btn,.node-body,.bait-row').forEach(e=>{const b=r(e);for(const k of e.children){if(getComputedStyle(k).position=='absolute'||!r(k).width)continue;const p=r(k);if(p.right>b.right+.5||p.bottom>b.bottom+.5||p.left<b.left-.5||p.top<b.top-.5)out.push(e.className.split(' ').slice(0,3).join('.')+' overflows: '+k.className.slice(0,30)+' '+(k.textContent||'').slice(0,20))}});return[...new Set(out)]}
 // ---- the screen round the page: top bar and skill bar, from mockups/skill-bar-side ----
 const im=(p,a='')=>`<img src="${src(p)}" alt="" ${a}>`,cv=im('Ui/chevron_right','class="cv"');
 const NAV=[['Activity',[['bank','Bank','214'],['shop','Shop','3 new'],['daily','Daily tasks','2'],['trading','Trading Post',''],['home','Home','']]],['Exploration',[['sailing','Sailing',54,60,'#3f8fa8'],['cartography','Cartography',51,55,'#8a9bb0'],['questing','Questing',38,30,'#d6b45a']]],

@@ -1,15 +1,17 @@
 # Hunter: design, and the page mocked up (waiting for the owner)
 
 The owner took the design below as the base for the page on 2026-12-23, then changed how its gear is made: a lot of certain
-materials and maybe a rare drop, no trophies. Trails, alphas, trophies and bait went with that (their only real job was the trophies).
-Nothing is in the game yet.
+materials and maybe a rare drop, no trophies. Trails, alphas and trophies went with that. Bait stayed, as the right food for each beast
+to catch it quicker. Nothing is in the game yet.
 
-- `1-page.png`: the Hunter page. You hide behind a bush with the rope while the beast comes to the trap.
-- `2-every-beast.png`: all 13 beasts with their loot open (level 99, so nothing is locked).
+- `1-page.png`: the Hunter page. You hide behind a bush with the rope while the beast comes to the trap. The bait slot is top right of
+  the scene, like Thieving's tea and Farming's compost. No apples left, so the Musk Deer card keeps its normal time.
+- `2-every-beast.png`: all 13 beasts with their loot open (level 99, so nothing is locked; times are without bait).
 - `3-places.png`: the five hunting grounds.
 - `4-phone.png`: the page on a phone.
 
-It is a skill page as it is today; only the gold rare-drop line in the loot is new.
+It is a skill page as it is today. New on a card: the bait line (what the beast likes, how many you hold, a green time while it's
+quicker) and the gold rare-drop line in the loot.
 
 HTML laid out with the game's own styles, not a game capture. `hunter.css` is what the page adds to them. All Hunter art here is a
 placeholder (`python3 make.py` draws `art/`), the picture behind the cards is borrowed from Combat and Foraging, and the save is made up.
@@ -41,6 +43,33 @@ coins per hour sit inside the range of the other gathering skills.
 
 Hides come at 4x the rate of the monster that drops them. Monsters keep theirs. Troll, wyvern, drake and rift hides stay
 combat-only.
+
+## Bait
+
+Each beast likes one bait. With it, catches take **20% less time**; without it, hunting goes on at normal speed.
+
+- One bait lasts 5 catches. The slot uses the right bait for the beast by itself; click it to stop or start.
+- It works offline until it runs out. Your trappers don't use it.
+- All of them are things the game already has. Apples and Moonmelons are in no recipe today.
+
+| Beast | Bait | From | Catch | Bait an hour |
+|---|---|---|---:|---:|
+| Wood Pigeon | Weeds | Farming 1 | 5.5s → 4.4s | 164 |
+| Wild Hare | Cabbage | Farming 15 | 14.5s → 11.6s | 62 |
+| Red Fox | Egg | hens, Husbandry 1 | 17s → 13.6s | 53 |
+| Wild Boar | Potato | Farming 1 | 15s → 12s | 60 |
+| Mountain Ram | Wheat | Farming 25 | 16.5s → 13.2s | 55 |
+| Mire Crocodile | Raw Duck | Cooking 10 (butchering) | 22s → 17.6s | 41 |
+| River Beaver | Willow Logs | Woodcutting 30 | 19s → 15.2s | 47 |
+| Musk Deer | Apple | Farming 60 | 20s → 16s | 45 |
+| Dire Wolf | Raw Goat | Cooking 40 (butchering) | 24s → 19.2s | 37 |
+| Great Bear | Raw Salmon | Fishing 40 | 25s → 20s | 36 |
+| Snow Leopard | Raw Mutton | Cooking 46 (butchering), or Mountain Rams | 31s → 24.8s | 29 |
+| Sabrecat | Raw Yak | Cooking 72 (butchering) | 26s → 20.8s | 35 |
+| White Stag | Moonmelon | Farming 50 | 28s → 22.4s | 32 |
+
+With bait Hunter gives about 25% more XP and loot an hour than the table above, and finds rare drops sooner. That puts it ahead of
+Foraging while the bait lasts; getting the bait is the price.
 
 ## Rare drops
 
@@ -121,20 +150,22 @@ rare drop, so the other two never wait on luck. About 2.5 hours of materials a s
 | Herbs: 11-30 an hour from the whole field | 63 Musk an hour on top |
 | Cloth: 500 an hour from the cotton bush | About 1,080 an hour from Great Bear fur |
 | Titanium and Starforged Bars, Golden Fleece: hardly used | Each gets a new use |
+| Apples and Moonmelons: no recipe takes them | Bait |
 
 ## Build order
 
-1. The skill: beasts, materials, shop, ranks, pet, horn weapons, barbed arrows.
+1. The skill: beasts, bait, materials, shop, ranks, pet, horn weapons, barbed arrows.
 2. The rare drops and the nine capes, boots and gloves.
 3. The three sets.
 
-New rules the game needs: gear effects, a way to pick which arrow you fire (it always takes the best one now).
+New rules the game needs: bait, gear effects, a way to pick which arrow you fire (it always takes the best one now).
 Leather keeps its 4s a hide, and barbed arrows take as long to fletch as metal ones.
 
 ## Changed since the audit
 
 - Gear takes a lot of certain materials and, on the best pieces, one rare drop (owner). It took trophies before.
-- Trails, alphas, trophies and bait dropped with them (Claude's choice), so Truffles and Burnt Food get no new use.
+- Trails, alphas and trophies dropped with them (Claude's choice).
+- Bait is now one specific food per beast for quicker catches (owner). It filled the trail before, with Burnt Food or Truffles.
 - Blowpipe and Viper Gloves dropped: the horn bow fills level 30, and Sabreclaw Gloves carry the damage over time.
 - The sets moved from 50 to 60, to match the level you catch those beasts.
 - Fangs make their own arrows instead of replacing the bar in starsteel ones, which would have made cheap copies sell high.

@@ -12,12 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter keeps bait: the right one makes catches quicker (mockups/hunter)
+- Decision: Hunter has a bait system. You need a specific bait for quicker catch times.
+- Why: "i do like the idea of a bait system. you need a specific bait for quicker catch times".
+- Details (Claude's choice, not yet approved): one bait per beast, all items the game already has (Raw Salmon for the Great Bear, Willow
+  Logs for the River Beaver). 20% less time a catch; one bait lasts 5 catches; optional. A slot top right of the scene uses it by itself.
+
 ## 2026-12-23: Hunter gear is made from lots of materials, not trophies (mockups/hunter)
 - Decision: Hunter's gear takes a significant amount of certain materials, and maybe a rare drop from specific animals. No trophies.
 - Why: "i dont want gear to be made with trophies, i wanted it to be made with a significant amount of materials of certain types, and
   maybe a rare drop from specific animals". The trails that led to trophies weren't clear either ("i dont get the trail stuff").
 - Rejected: a guaranteed trophy from two hours on one beast (the alpha) as the way to make each piece.
-- Details (Claude's choice, not yet approved): trails, alphas, trophies and bait are gone altogether. Pieces cost about half an hour of
+- Details (Claude's choice, not yet approved): trails, alphas and trophies are gone altogether (bait came back: the entry above). Pieces cost about half an hour of
   hunting (wear 10) to 2.5 hours (wear 60 and up). Six beasts from level 55 have a rare drop, about one every 3-5 hours, each used in
   one piece; sets need it for the body only.
 

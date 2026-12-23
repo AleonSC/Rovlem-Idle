@@ -1,6 +1,16 @@
 /* Only what the Hunter page adds to the game's own styles (written as the USS would be). */
 .loot-row.rare-row { border-top: 1px solid var(--border); }
 .loot-row.rare-row .loot-name { color: var(--gold); font-weight: 700; }
+/* Each beast's bait: what it likes, and how many you hold. The time turns green while bait makes it quicker. */
+.bait-row { align-items: center; height: 24px; margin-top: 6px; padding: 0 7px; border: 1px solid var(--border); background-color: var(--bg-deep); }
+.bait-kicker { font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: var(--text-dim); }
+.bait-icon { width: 20px; height: 20px; margin: 0 5px 0 6px; background-size: 100% 100%; }
+.bait-name { font-size: 12px; color: var(--text); white-space: nowrap; }
+.bait-count { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--gold-bright); }
+.bait-row.none .bait-icon { opacity: 0.4; }
+.bait-row.none .bait-name { color: var(--text-dim); }
+.bait-row.none .bait-count { color: var(--danger-light); }
+.node-card .action-timer-time.baited { color: var(--good); }
 /* A beast is wider than an item's sprite: it stands right of the level tag and "+ Queue" (portrait has room). */
 .app .node-card .node-sprite { left: 30px; }
 .app.portrait .node-card .node-sprite { left: 0; }
@@ -11,8 +21,7 @@
 .hunt-art { position: absolute; background-size: 100% 100%; }
 .hunt-plate { position: absolute; height: 20px; border: 1px solid var(--gold-dark); background-color: #0d0b09; flex-direction: row; align-items: center; justify-content: center; }
 .hunt-plate-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(110, 88, 45); }
-.work-scene > .hunt-caption { right: 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--gold-bright); flex-direction: row; align-items: center; }
+.work-scene > .hunt-caption { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--gold-bright); flex-direction: row; align-items: center; }
 .hunt-caption .banner-gem { margin-right: 8px; }
 /* phone */
-.portrait .work-scene > .hunt-caption { right: auto; }
 .portrait .skill-xp-to { margin-left: 6px; }
