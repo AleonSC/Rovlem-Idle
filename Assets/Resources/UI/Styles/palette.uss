@@ -170,6 +170,8 @@
     --store-caps: #e8cf9c; --store-value: #ffe39a; --store-note: #f0d8a8; --store-gem: #f0c878;
     --store-shaded: #857c78; --store-glow: rgba(255, 206, 110, 0.62); --store-gilt: #ffe39a; --store-gilt-mid: #d9a03c;
     --store-gilt-dark: #7a5418; --store-gilt-line: #2a1a08; --store-shade: rgba(24, 14, 8, 0.88);
+    /* The Trading Post's stall (trading.uss): its back wall's shade, the lanterns' light and the picked item's. */
+    --stall-wall: #1e130c; --stall-lantern: rgba(255, 190, 86, 0.5); --stall-pick: rgba(255, 206, 108, 0.6);
     /* The open books (book.uss: the wiki, the completion log, Statistics): page and ink, faint rules, a lighter patch, a sunk
        one (bars), a plain bar's fill, red headings and links, green for good, a hover card, a missing thing's faint shape and
        its stamp's paper; then a cloth colour per bookmark tab. */

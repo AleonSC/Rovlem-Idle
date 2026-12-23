@@ -22,6 +22,17 @@ Entry format:
   phones the counter sits between the shelves and a shorter card, a short phone drops the counter, and the search box opens from a
   magnifier. "Sell all unlocked" no longer repeats the coins, which stand beside it.
 
+## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
+- Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of
+  boxes, two numbers, the ribbon). Your items stand on the shelf with hanging paper tags, as in the Shop rework's Sell tab; what's for sale stays
+  in crates. Built the same day ("Build it"), with a new Sell all button and without the line under the title.
+- Why: "the blurry boxes are starting to not fit the ui design well in many areas but theyre necessary for the node design"; then, with a
+  picture of the Skills card, "make it look like this and make "your items" look like items"; then, with a picture of the Shop rework, "mockup the
+  sell icons to look like this (the buy is fine since its a trading post they should be in crates)".
+- Rejected: option B, the trader's ledger (an open book); the deal card as frosted glass, a wooden board or a paper slip; your items as the
+  bank's tiles.
+- Details (Claude's choice): the strip's boxes are the amounts, as growing piles; a tag shows what the stall pays for all you have of it.
+
 ## 2026-12-23: Tip boxes as pinned notes (mockups/tip-boxes)
 - Decision: build look B: each "New to you" tip is a pinned parchment note with a brown ink drawing of the moment. The line under
   GOT IT ("Each tip shows once. Turn tips off in Settings, Help.") goes.

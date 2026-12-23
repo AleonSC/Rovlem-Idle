@@ -373,6 +373,7 @@ static partial class Tests
         Run("Trading Post: buying this restock's stock; restocks 4 hours on; saved", TradingPostBuy);
         Run("Trading Post: every 4 hours each stall offers a new third of its goods", TradingPostRotation);
         Run("Trading Post: stalls pay +25% at Practitioner, +50% at Master", TradingPostSell);
+        Run("Trading Post: Sell all sells a stall's goods, but not locked items or your combat food", TradingPostSellAll);
         Run("Trading Post: exploring its point of interest on the map opens it", TradingPostFoundOnTheMap);
         Run("Trading Post: the dev tool opens it", TradingPostDev);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);

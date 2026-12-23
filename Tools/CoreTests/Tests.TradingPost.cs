@@ -178,6 +178,26 @@ static partial class Tests
         Check(g.TradeSell("copper_sword", 1) == 0, "no stall buys gear");
     }
 
+    static void TradingPostSellAll()
+    {
+        var g = NewGame(47, masters: false);
+        g.State.Bank.Add("shrimp", 40);
+        g.State.Bank.Add("perch", 30);
+        g.State.Bank.Add("roast_chicken", 20);
+        g.State.Bank.Add("log_oak", 10);
+        Check(g.ValueOfTradeSellAll("cooking") == 0 && g.TradeSellAll("cooking") == 0 && g.State.Bank.Count("shrimp") == 40, "shut until the Trading Post is found");
+        OpenTradingPost(g);
+        g.State.Ranks["cooking"] = Ranks.Practitioner;
+        g.SetLocked("perch", true);
+        g.State.FoodItemId = "roast_chicken";
+        long value = g.ValueOfTradeSellAll("cooking"), coins = g.State.Coins;
+        Check(value > 0 && value == g.TradeSellPrice("shrimp", 40), "worth: at the stall's price, without locked items and your combat food");
+        Check(g.TradeSellAll("cooking") == value && g.State.Coins == coins + value, "sells for that much");
+        Check(g.State.Bank.Count("shrimp") == 0 && g.State.Bank.Count("perch") == 30 && g.State.Bank.Count("roast_chicken") == 20, "locked items and combat food stay");
+        Check(g.State.Bank.Count("log_oak") == 10, "other stalls' goods stay");
+        Check(g.ValueOfTradeSellAll("cooking") == 0 && g.TradeSellAll("no_such_stall") == 0, "nothing left to sell");
+    }
+
     static void TradingPostFoundOnTheMap()
     {
         // Charting its tile and exploring it opens the Trading Post (the sidebar entry follows).
