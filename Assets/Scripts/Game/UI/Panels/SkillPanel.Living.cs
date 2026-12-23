@@ -16,9 +16,14 @@ namespace Lemrov.Unity.UI
     public sealed partial class SkillPanel
     {
         VisualElement livingLayer, livingTallHost;
+        /// <summary>The boxes the loops play in. A box carries its loop's strength and what it stands in is at full opacity
+        /// (or the fade to a node's scene): UI Toolkit fades each child by its parent's opacity on its own, so two loops in a
+        /// parent at 45% would show at 70%.</summary>
+        VisualElement livingEl, livingTallEl;
         BackdropFx livingFx, livingTallFx;
-        /// <summary>Herblore's brewing loop ("&lt;skill&gt;_living_brew", tall "..._portrait"): over the idle loop,
-        /// faded in while one of the skill's recipes is worked (brewVis), as a node's scene fades in.</summary>
+        /// <summary>Herblore's brewing loop ("&lt;skill&gt;_living_brew", tall "..._portrait"): over the idle loop, faded in
+        /// while one of the skill's recipes is worked (brewVis), as a node's scene fades in, the idle one fading out under it
+        /// so the two never show stronger than one (FadeBrew).</summary>
         VisualElement brewEl, brewTallEl;
         BackdropFx brewFx, brewTallFx;
         float brewVis, brewOpacity = -1f;
@@ -77,15 +82,12 @@ namespace Lemrov.Unity.UI
             var layer = Ui.Div("node-backdrop", "living-backdrop");
             layer.pickingMode = PickingMode.Ignore;
             livingVariant = LivingVariantNow();
-            livingFx = BackdropFx.For(layer, LivingKey);
+            livingEl = LoopBox(layer, LivingKey, LivingStrength, out livingFx);
             if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry, Cooking: one per look
             if (!HasLiving) return;
             if (livingLooks != null) livingLooks.Strength = LivingStrength;
             livingLayer = layer;
-            var be = Ui.Div("living-look");
-            be.pickingMode = PickingMode.Ignore;
-            brewFx = BackdropFx.For(be, skill.Id + "_living_brew");
-            if (brewFx != null) { brewEl = be; layer.Add(be); Ui.Show(be, false); }
+            if (livingFx != null) brewEl = LoopBox(layer, skill.Id + "_living_brew", 0f, out brewFx);
             BuildLivingSpots(); // Fishing's spots and Woodcutting's trees as loops too (SkillPanel.LivingSpots)
             // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
             // A skill without node scenes (Mining, Fletching, Arcana, Farming, Husbandry, Cooking, Crafting): just over the still backdrop, which hides while the loop shows.
@@ -105,16 +107,13 @@ namespace Lemrov.Unity.UI
             {
                 var host = Ui.Div("living-tall-host");
                 host.pickingMode = PickingMode.Ignore;
-                livingTallFx = BackdropFx.For(host, LivingKey + "_portrait");
+                livingTallEl = LoopBox(host, LivingKey + "_portrait", LivingTallStrength, out livingTallFx);
                 if (livingTallFx == null && livingLooks != null) livingTallLooks = LivingLooks.For(host, skill.Id, "_portrait"); // upright, per look
                 if (livingTallLooks != null) livingTallLooks.Strength = LivingTallStrength;
                 if (livingTallFx != null || livingTallLooks != null)
                 {
                     livingTallHost = host;
-                    var bt = Ui.Div("living-look");
-                    bt.pickingMode = PickingMode.Ignore;
-                    brewTallFx = livingTallFx != null ? BackdropFx.For(bt, skill.Id + "_living_brew_portrait") : null;
-                    if (brewTallFx != null) { brewTallEl = bt; host.Add(bt); Ui.Show(bt, false); }
+                    if (livingTallFx != null) brewTallEl = LoopBox(host, skill.Id + "_living_brew_portrait", 0f, out brewTallFx);
                     tallBackdrop.Add(host);
                     stillTallTex = tallTex;
                     stillTallBlurTex = tallBlurTex;
@@ -122,6 +121,25 @@ namespace Lemrov.Unity.UI
                     if (livingTallBlurTex != null) livingTallBlurTex.filterMode = UnityEngine.FilterMode.Bilinear;
                 }
             }
+        }
+
+        /// <summary>Adds a loop in a box of its own, showing at this strength (0: hidden until it fades in); null when it has no art.</summary>
+        static VisualElement LoopBox(VisualElement host, string key, float strength, out BackdropFx fx)
+        {
+            var box = Ui.Div("living-look");
+            box.pickingMode = PickingMode.Ignore;
+            fx = BackdropFx.For(box, key);
+            if (fx == null) return null;
+            host.Add(box);
+            SetLoop(box, strength);
+            return box;
+        }
+
+        /// <summary>How strong a loop's box shows; at 0 it is hidden, so it doesn't draw.</summary>
+        static void SetLoop(VisualElement box, float strength)
+        {
+            box.style.opacity = strength;
+            Ui.Show(box, strength > 0f);
         }
 
         /// <summary>Per frame, before the node scene's fade: swaps between the still and the living scene when the
@@ -167,7 +185,7 @@ namespace Lemrov.Unity.UI
                 if (livingTallHost != null)
                 {
                     tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
-                    tallBackdrop.style.opacity = on == 0 ? BackdropOpacity : livingTallLooks != null ? 1f : LivingTallStrength;
+                    tallBackdrop.style.opacity = on == 0 ? BackdropOpacity : 1f; // the loops carry their strength themselves
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
@@ -186,16 +204,16 @@ namespace Lemrov.Unity.UI
             float step = opening > 0 ? 1f : Math.Min(dt, 0.1f) / SceneFadeSeconds;
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
-            float a = livingLooks != null ? k : LivingStrength * k; // the looks take their strength themselves (LivingLooks.Strength)
-            if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
+            if (k != livingOpacity) { livingOpacity = k; livingLayer.style.opacity = k; } // times the loop's own strength
             if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try
             {
                 // Only the shown one of wide and tall animates (the spot loops are wide only).
-                if (k > 0f && livingFx != null && WideShown) livingFx.Tick(dt);
+                // Once brewing is fully in, the idle loop under it is hidden.
+                if (k > 0f && livingFx != null && (brewFx == null || brewVis < 1f) && WideShown) livingFx.Tick(dt);
                 if (livingLooks != null && WideShown) livingLooks.Tick(dt);
                 if (barnCat != null && WideShown) barnCat.Tick(dt);
-                if (livingTallFx != null && TallShown) livingTallFx.Tick(dt);
+                if (livingTallFx != null && (brewTallFx == null || brewVis < 1f) && TallShown) livingTallFx.Tick(dt);
                 if (livingTallLooks != null && TallShown) livingTallLooks.Tick(dt);
                 if (brewFx != null && brewVis > 0f && WideShown) brewFx.Tick(dt);
                 if (brewTallFx != null && brewVis > 0f && TallShown) brewTallFx.Tick(dt);
@@ -262,13 +280,14 @@ namespace Lemrov.Unity.UI
             catch (Exception e) { UiRoot.Report(e); }
         }
 
-        /// <summary>Builds the scene of what you're doing now, over the one shown, when it changes.</summary>
+        /// <summary>Builds the scene of what you're doing now, over the one shown, when it changes. Changed again mid-fade:
+        /// once that fade is done, so the scene half in doesn't jump.</summary>
         void ShowSailingTall()
         {
             var doing = game.CurrentAction as SkillAction;
             var n = doing != null && doing.Skill == skill && doing.Node.Group != ContentDb.DockChores ? doing.Node : null;
             string scene = SailingBackdrop.SceneOf(n);
-            if (scene == sailTallScene) return;
+            if (scene == sailTallScene || sailTallFade < 1f) return;
             sailTallScene = scene;
             var host = Ui.Div("living-tall-host");
             host.pickingMode = PickingMode.Ignore;
@@ -294,7 +313,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Herblore: the brewing loop fades in over the idle one while a recipe of this skill is worked, and
-        /// out after (change-only opacity; hidden at 0, so it doesn't draw or tick).</summary>
+        /// out after, the two together as strong as one (change-only opacity; hidden at 0, so it doesn't draw or tick).</summary>
         void FadeBrew(float step)
         {
             var doing = game.CurrentAction as SkillAction;
@@ -303,8 +322,16 @@ namespace Lemrov.Unity.UI
             float k = brewVis * brewVis * (3f - 2f * brewVis);
             if (k == brewOpacity) return;
             brewOpacity = k;
-            if (brewEl != null) { brewEl.style.opacity = k; Ui.Show(brewEl, k > 0f); }
-            if (brewTallEl != null) { brewTallEl.style.opacity = k; Ui.Show(brewTallEl, k > 0f); }
+            if (brewEl != null) MixLoops(livingEl, brewEl, LivingStrength, k);
+            if (brewTallEl != null) MixLoops(livingTallEl, brewTallEl, LivingTallStrength, k);
+        }
+
+        static void MixLoops(VisualElement idle, VisualElement brew, float strength, float k)
+        {
+            float under, over;
+            LivingLooks.Mix(strength, k, out under, out over);
+            SetLoop(idle, under);
+            SetLoop(brew, over);
         }
 
         /// <summary>Which of the skill's loops shows (null: it has one): Construction's stage (Home.BuildStage, "s&lt;k&gt;"), Devotion's
@@ -346,7 +373,9 @@ namespace Lemrov.Unity.UI
                 foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
             }
             livingLayer = livingTallHost = null;
-            livingFx = livingTallFx = null;
+            livingEl = livingTallEl = brewEl = brewTallEl = null;
+            livingFx = livingTallFx = brewFx = brewTallFx = null;
+            brewOpacity = -1f;
             livingLooks = livingTallLooks = null;
             livingTallArt = stillTallTex;
             livingShown = -1;
