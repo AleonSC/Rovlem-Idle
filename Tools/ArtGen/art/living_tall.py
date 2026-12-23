@@ -1,241 +1,26 @@
-"""Portrait (144x256) "living light" scenes for the skills whose living light follows the time of day (living_looks.py:
-Farming, Husbandry, Cooking, Crafting, Inscription): each drawn upright from its own art, unlit, lit per pixel by its own light at
-each look (night, dawn, day, dusk) and ordered-dithered per channel (11 levels), as a 4 s loop per look, like the wide
-ones. backdrops.py writes "<skill>_living_<look>_portrait"; LivingLooks.cs plays them on the tall layer in portrait.
+"""Portrait (144x256) "living light" scenes for the skills whose living light follows the time of day (living_looks.py),
+each drawn upright in its own file, as a 4 s loop per look (night, dawn, day, dusk) like the wide ones. backdrops.py
+writes "<skill>_living_<look>_portrait"; LivingLooks.cs plays them on the tall layer in portrait."""
 
-- cooking, crafting, inscription and husbandry: drawn upright in their own files (living_pantry.py, living_crafting.py,
-  living_inscription.py, living_barn.py).
-- farming: the farm upright: the sky at the hour with the sun or moon, the farmhouse (its windows lit after dusk, smoke
-  from the chimney), the windmill turning, a scarecrow, wheat swaying with a gust of light through it, butterflies by
-  day and fireflies at night.
-
-Only + - * / sqrt on numpy, so the art check matches on any CPU.
-"""
-
-import math
-import random
-
-import numpy as np
-from PIL import Image, ImageDraw
-
-from .backdrop_styles import BAYER
-from .core import hexc
-from .library import Light
-
-N, FPS = 48, 12
-TAU = math.tau
-W, H = 144, 256
-LEVELS = 11
-YY, XX = np.mgrid[0:H, 0:W].astype(np.float64)
-D = np.tile(BAYER - 0.5, (H // 4 + 1, W // 4 + 1))[:H, :W][..., None]
-HOURS = {"night": 23.0, "dawn": 6.5, "day": 12.0, "dusk": 19.0}
-WARM = np.array((1.0, 0.72, 0.42))
-
-
-def c(h):
-    return hexc(h)[:3]
-
-
-def blob(x, y, rx, ry):
-    """A soft round falloff (1 at the centre, 0 past the radii), squared."""
-    px, py = (XX - x) / rx, (YY - y) / ry
-    g = np.clip(1 - np.sqrt(px * px + py * py), 0, 1)
-    return g * g
-
-
-def flick(t, ph, a=0.14, b=0.06):
-    return 1 + a * math.sin(TAU * (t * 3 + ph)) + b * math.sin(TAU * (t * 7 + ph))
-
-
-def finish_frame(alb, L, selflit=None):
-    """alb lit by L (the self-lit mask keeps its own colour), dithered, edges feathered."""
-    rgb = alb * L
-    if selflit is not None:
-        rgb = rgb * (1 - selflit) + alb * selflit
-    x = np.clip(rgb, 0, 255) / 255 * LEVELS + D
-    return Image.fromarray((np.clip(np.floor(x + 0.5), 0, LEVELS) * 255 / LEVELS).astype(np.uint8), "RGB").convert("RGBA")
-
-
-def feather(out):
-    e = np.clip(np.minimum(np.minimum(XX, YY), np.minimum(W - 1 - XX, H - 1 - YY)) / 18, 0, 1)
-    out.putalpha(Image.fromarray(((e * e * (3 - 2 * e)) * 255).astype(np.uint8), "L"))
-    return out
-
-
-def dust(d, t, mask, light, box, n=60, seed=5):
-    """Motes drifting down through a shaft (where mask > 0.3), glinting in its colour."""
-    if light.k < 0.3:
-        return
-    x0, y0, x1, y1 = box
-    r = random.Random(seed)
-    for _ in range(n):
-        xa, ya = r.uniform(x0, x1), r.uniform(y0, y1)
-        y = y0 + (ya - y0 + (y1 - y0) * t) % (y1 - y0)
-        x = xa + 3 * math.sin(TAU * t + ya)
-        tw = 0.5 + 0.5 * math.sin(TAU * (t * 3 + ya))
-        if 0 <= x < W and 0 <= y < H and mask[int(y), int(x)] > 0.3 and tw > 0.3:
-            d.point((x, y), fill=light.ray if tw > 0.75 else tuple(int(v * 0.7) for v in light.ray))
-
-
-# ====================================================================== farming
-
-class Farming:
-    LOOKS = {  # ambient, the sun's (or moon's) light, the windows'
-        "night": ((0.34, 0.38, 0.58), 0.35, 1.0), "dawn": ((0.74, 0.64, 0.68), 0.8, 0.35),
-        "day": ((1.0, 1.0, 0.96), 0.6, 0.0), "dusk": ((0.62, 0.50, 0.52), 0.9, 0.7)}
-    HZ = 150  # the far fields' line
-
-    def __init__(self):
-        r = random.Random("farming-tall")
-        land = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        d = ImageDraw.Draw(land)
-        pts = [(x, 128 - 6 * math.sin(x / 26 + 1) - 3 * math.sin(x / 9)) for x in range(0, W + 1, 4)]
-        d.polygon(pts + [(W, H), (0, H)], fill=c("#5f7890"))  # far hills
-        pts = [(x, 140 - 5 * math.sin(x / 20 + 3)) for x in range(0, W + 1, 4)]
-        d.polygon(pts + [(W, H), (0, H)], fill=c("#4f7046"))
-        for tx in (8, 30, 122):  # trees
-            d.rectangle([tx - 1, 132, tx + 1, 146], fill=c("#3a2a1c"))
-            for ox, oy in ((-4, 0), (4, 0), (0, -5)):
-                d.ellipse([tx + ox - 6, 126 + oy, tx + ox + 6, 138 + oy], fill=c("#3a5a32"))
-        d.rectangle([0, self.HZ, W, H], fill=c("#5a7a38"))
-        for y in range(self.HZ + 2, 200, 4):  # crop rows running away
-            d.line([0, y, W, y], fill=c("#4a6a2e"))
-        hx = 12  # the farmhouse
-        d.rectangle([hx, 118, hx + 46, 160], fill=c("#c8b090"))
-        d.polygon([(hx - 4, 120), (hx + 23, 98), (hx + 50, 120)], fill=c("#8a3a2a"))
-        for k in range(4):
-            d.line([hx - 4 + k * 6, 120 - k * 5, hx + 50 - k * 6, 120 - k * 5], fill=c("#6a2a1e"))
-        d.rectangle([hx + 34, 96, hx + 40, 112], fill=c("#6a5a50"))  # chimney
-        self.chimney = (hx + 37, 94)
-        d.rectangle([hx + 20, 142, hx + 28, 160], fill=c("#5a3a22"))
-        self.windows = [(hx + 6, 128, hx + 14, 136), (hx + 32, 128, hx + 40, 136)]
-        for box in self.windows:
-            d.rectangle(box, fill=c("#3a4a5a"))
-        mx = 112  # the windmill
-        d.polygon([(mx - 7, 160), (mx - 4, 116), (mx + 4, 116), (mx + 7, 160)], fill=c("#e0d4c0"))
-        d.polygon([(mx - 6, 117), (mx, 108), (mx + 6, 117)], fill=c("#7a4a2a"))
-        d.rectangle([mx - 2, 148, mx + 2, 160], fill=c("#5a3a22"))
-        self.hub = (mx, 116)
-        for x in range(0, W, 12):  # the fence
-            d.rectangle([x + 2, 166, x + 3, 182], fill=c("#7a5a36"))
-        d.line([0, 170, W, 170], fill=c("#a07a48"))
-        d.line([0, 177, W, 177], fill=c("#8a6a3e"))
-        self.land = land
-        self.wheat = [(x + r.uniform(-1, 1), y, r.randint(8, 14), r.choice(["#d8b860", "#c8a048", "#e8cc70"]))
-                      for y in range(188, H + 6, 3) for x in range(0, W, 3) if r.random() < 0.8]
-
-    def frame(self, look, i):
-        t = i / N
-        amb, sun, win = self.LOOKS[look]
-        li = Light(HOURS[look])
-        img = Image.new("RGBA", (W, H))
-        d = ImageDraw.Draw(img)
-        for y in range(H):  # the sky at the hour
-            k = min(1.0, y / 150)
-            d.line([0, y, W, y], fill=tuple(int(li.top[j] + (li.bot[j] - li.top[j]) * k) for j in range(3)))
-        night = li.dim / 70.0
-        r = random.Random(11)
-        if night > 0.3:
-            for j in range(40):
-                x, y = r.randint(0, W), r.randint(0, 100)
-                if math.sin(TAU * (t * 2 + j * 0.37)) > -0.5:
-                    d.point((x, y), fill=(220, 228, 255))
-        ox = 10 + li.p * (W - 20)
-        oy = 130 - math.sin(math.pi * li.p) * 100
-        rr = 7 if li.sun else 5
-        d.ellipse([ox - rr, oy - rr, ox + rr, oy + rr], fill=li.orb[:3])
-        if not li.sun:
-            d.ellipse([ox - rr + 3, oy - rr - 1, ox + rr + 3, oy + rr - 1], fill=tuple(int(li.top[j] + (li.bot[j] - li.top[j]) * oy / 150) for j in range(3)))
-        if li.sun:  # clouds drifting by day
-            for j in range(3):
-                cx = (j * 60 + t * (W + 60)) % (W + 60) - 30
-                cy = 24 + j * 16
-                d.ellipse([cx - 16, cy - 3, cx + 16, cy + 4], fill=(240, 240, 236))
-                d.ellipse([cx - 8, cy - 6, cx + 8, cy + 2], fill=(250, 250, 248))
-        img.alpha_composite(self.land)
-        d = ImageDraw.Draw(img)
-        hx, hy = self.hub
-        for j in range(4):
-            a = TAU * (t + j / 4)
-            d.line([(hx, hy), (hx + 16 * math.cos(a), hy + 16 * math.sin(a))], fill=c("#e8dcc8"), width=2)
-        d.ellipse([hx - 2, hy - 2, hx + 2, hy + 2], fill=c("#5a3a22"))
-        sx = 74  # the scarecrow, swaying
-        sw = 1.2 * math.sin(TAU * t)
-        d.line([sx, 210, sx + sw * 0.3, 178], fill=c("#5a4a32"))
-        d.line([sx - 10 + sw, 186, sx + 10 + sw, 186 + sw * 0.4], fill=c("#6a5a8a"), width=2)
-        d.ellipse([sx - 4 + sw, 172, sx + 4 + sw, 180], fill=c("#d8b860"))
-        d.polygon([(sx - 6 + sw, 174), (sx + sw, 166), (sx + 6 + sw, 174)], fill=c("#4a3a2a"))
-        gust = -40 + t * (W + 80)
-        for x, y, h, col in self.wheat:  # the wheat, swaying in a wave
-            s = 1.6 * math.sin(TAU * t - x / 30 + y * 0.02) + 1.2 * max(0.0, 1 - abs(x - gust) / 30)
-            d.line([x, y, x + s, y - h], fill=c(col))
-            d.point((x + s, y - h), fill=c("#f0dc90"))
-        alb = np.asarray(img.convert("RGB")).astype(np.float64)
-        L = np.zeros((H, W, 3)) + np.array(amb)
-        ray = np.array(li.ray) / 255.0
-        L += (blob(ox, oy, 170, 150) * sun)[..., None] * ray
-        gl = np.clip(1 - np.abs(XX - gust) / 26, 0, 1) * (YY > 184)  # a gust of light through the wheat
-        L += (gl * gl * 0.35 * min(1.0, sun + 0.2))[..., None] * ray
-        sel = (YY < 126) * (alb.sum(-1) > 0) * 0.9  # the sky lights itself
-        lit = []
-        if win > 0:
-            for j, (a, b, e, f) in enumerate(self.windows):
-                L += (blob((a + e) / 2, f + 6, 26, 18) * win * 0.8 * flick(t, j * 0.3, 0.08, 0.03))[..., None] * WARM
-                lit.append((a, b, e, f))
-        out = finish_frame(alb, L, sel[..., None])
-        d = ImageDraw.Draw(out)
-        for a, b, e, f in lit:
-            d.rectangle([a, b, e, f], fill=(255, 210, 120))
-            d.line([(a + e) // 2, b, (a + e) // 2, f], fill=(90, 60, 40))
-        sm = Image.new("RGBA", out.size)  # smoke from the chimney
-        sd = ImageDraw.Draw(sm)
-        cx, cy = self.chimney
-        for j in range(6):
-            p = (t + j / 6) % 1
-            rr_ = 1 + p * 4
-            sx_, sy_ = cx + 6 * p + 2 * math.sin(TAU * (p + t)), cy - p * 34
-            sd.ellipse([sx_ - rr_, sy_ - rr_, sx_ + rr_, sy_ + rr_], fill=(200, 200, 200, int(90 * (1 - p))))
-        out.alpha_composite(sm)
-        d = ImageDraw.Draw(out)
-        if li.sun:
-            for j in range(4):  # butterflies
-                p = j / 4
-                x = 20 + j * 34 + 10 * math.sin(TAU * (t + p))
-                y = 196 + 6 * math.sin(TAU * (t * 2 + p))
-                up = math.sin(TAU * (t * 8 + p)) > 0
-                col = ((240, 224, 160), (255, 255, 255), (168, 200, 240), (232, 160, 200))[j]
-                d.point((x - 1, y - up), fill=col)
-                d.point((x + 1, y - up), fill=col)
-        if night > 0.3:
-            for j in range(10):  # fireflies
-                p = (j * 0.37) % 1
-                b = math.sin(TAU * (t * 2 + p))
-                if b > 0.2:
-                    x = (j * 47) % W + 4 * math.sin(TAU * (t + p))
-                    y = 180 + (j * 13) % 60 + 3 * math.sin(TAU * (t * 2 + p))
-                    d.point((x, y), fill=(255, 250, 150) if b > 0.7 else (190, 200, 90))
-        return feather(out)
-
-
-SCENES = {"farming": Farming}
-_made = {}
+FPS = 12
 
 
 def frames(sid, look):
-    """The portrait loop's N frames at a look (edges feathered), for a skill of living_looks.SKILLS."""
+    """The portrait loop's 48 frames at a look (edges feathered), for a skill of living_looks.SKILLS. Each is loaded on
+    first use, as some draw their base at import."""
+    if sid == "farming":
+        from . import living_farm
+        return living_farm.frames(look, tall=True)
+    if sid == "husbandry":
+        from . import living_barn
+        return living_barn.frames(look, tall=True)
     if sid == "cooking":
-        from . import living_pantry  # drawn upright there
+        from . import living_pantry
         return living_pantry.frames(look, tall=True)
     if sid == "crafting":
-        from . import living_crafting  # the same
+        from . import living_crafting
         return living_crafting.frames(look, tall=True)
     if sid == "inscription":
-        from . import living_inscription  # the same
+        from . import living_inscription
         return living_inscription.frames(look, tall=True)
-    if sid == "husbandry":
-        from . import living_barn  # the same
-        return living_barn.frames(look, tall=True)
-    if sid not in _made:
-        _made[sid] = SCENES[sid]()
-    s = _made[sid]
-    return [s.frame(look, i) for i in range(N)]
+    raise KeyError(sid)

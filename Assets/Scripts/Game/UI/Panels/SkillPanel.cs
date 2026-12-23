@@ -1142,14 +1142,19 @@ namespace Lemrov.Unity.UI
             TintBlurs(sailing.Tint);
         }
 
-        /// <summary>The cards' blurs take the hour's light (change-only; cards added later too).</summary>
+        /// <summary>The cards' blurs take the hour's light (change-only; cards added later too). The upright ones only over
+        /// Farming's living farm: the still upright scenes are always day.</summary>
         void TintBlurs(UnityEngine.Color c)
         {
             var tint = Step(c);
             if (tint == blurTint && blurs.Count == blurTintCount) return;
             blurTint = tint;
             blurTintCount = blurs.Count;
-            foreach (var b in blurs) b.El.style.unityBackgroundImageTintColor = tint;
+            foreach (var b in blurs)
+            {
+                b.El.style.unityBackgroundImageTintColor = tint;
+                if (farm != null && b.Tall != null) b.Tall.style.unityBackgroundImageTintColor = livingShown == 1 ? tint : UnityEngine.Color.white;
+            }
         }
 
         /// <summary>The vessel of the highest Sailing voyage you can work (the ferry while you're still on dock chores).</summary>
