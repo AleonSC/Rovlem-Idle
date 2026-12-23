@@ -197,8 +197,6 @@
 .portrait .bank-sort .chip, .portrait .bank-file-row .chip { min-height: 34px; padding-top: 7px; padding-bottom: 7px; }
 /* Achievements categories: a tidy 4 + 3 grid instead of one chip dangling on a second row. */
 .portrait .achievements-panel > .achievement-chips > .banner-chip { flex-grow: 1; flex-basis: 22%; justify-content: center; min-height: 36px; margin: 0 4px 6px 0; }
-/* Completion log tiles: five per row by percentage (fixed 88 px left 2 px spare; a frame cosmetic dropped it to 4). */
-.portrait .log-tile { width: 19%; margin: 0 0.5% 8px 0.5%; }
 /* Exchange: the info column takes the free width instead of wrapping into a 150 px column. */
 .portrait .exchange-info { width: auto; flex-grow: 1; flex-shrink: 1; }
 .portrait .exchange-chart { height: 150px; }
@@ -587,7 +585,7 @@
    dim gold tags (price, bank count), the category in gold caps. Dim summary, square stat boxes with a gold-dark top
    edge, a green or red notice, a ◆ rule, list titles in gold caps with counts, a dim footer.
    ".card.item-tooltip" beats the frame cosmetics (".frame_x .card"). The same tooltip-* parts fill the bank's detail
-   card and the completion log (HoverCard.Fill). */
+   card (HoverCard.Fill). */
 .tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .item-tooltip {
     position: absolute; left: 0; top: 0; width: 340px; padding: 12px 14px; /* HoverCard.Place moves it (translate) */

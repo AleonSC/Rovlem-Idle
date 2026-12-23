@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The completion log is a collector's album (mockups/completion-rework)
+- Decision: build look A: the wiki's open book in green leather, finds mounted on the left page, the picked one on the right.
+- Why: the owner wanted it to match "recent things like the quest window ui rework and wik window rework". Why A over the others:
+  not given ("Build A, the album").
+- Rejected: B (a pinned notice per chapter, like the quest log) and C (a curio cabinet with a drawer per chapter).
+- Details (Claude's choice): ten chapters instead of Items / Pets / Monsters, pages that turn, a "Missing only" button, and a contents
+  page behind the red ribbon. As before, items and pets not found yet stay "???" but say where to get them.
+
 ## 2026-12-23: Thieving's marks match the player's style
 - Decision: the ten people you pickpocket are redrawn like the player characters: pixel by pixel, with floating hands.
 - Why: not given ("update the thieving NPCS to look like the modern character designs"). Replaces "Townsfolk keep their look" in the

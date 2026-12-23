@@ -72,6 +72,9 @@ namespace Lemrov
         internal HashSet<string> ChoiceItems;
         internal List<QuestDef> ChoiceGiverQuests;
         internal int ChoiceItemsFor = -1;
+        /// <summary>LogChapters.Items: the items of each completion-log chapter, for the item count <see cref="LogChapterItemsFor"/>.</summary>
+        internal List<ItemDef>[] LogChapterItems;
+        internal int LogChapterItemsFor = -1;
 
         public SpellDef AddSpell(SpellDef s) { spells[s.Id] = s; SpellList.Add(s); return s; }
         public SpellDef Spell(string id) { SpellDef v; return id != null && spells.TryGetValue(id, out v) ? v : null; }

@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Completion log: it is a collector's album now, a green leather book like the wiki's. Everything you find is mounted on a page with paper corners; what's missing is a faint shape in a dashed outline. Ten chapters on bookmark tabs instead of one long grid (Materials, Food, Weapons, Armour, Skilling, Magic, Home, Curios, Pets, Monsters), each with its count, and pages that turn (buttons or mouse wheel) instead of scrolling
+- Completion log: the picked entry gets the right-hand page: a big picture stamped LOGGED or NOT YET, how many you've found, have and what it sells for, and where to get it, easiest first, with each place a link to its wiki page. Monsters show what they drop. The red ribbon has your total; click it for the contents page
+- Completion log: a Missing only button shows just what you still need in a chapter
 - Sailing: the ferry's oars rest while it's moored at the pier. They used to keep rowing while you were idle; now they start when it casts off
 - Thieving: the ten people you pickpocket are redrawn in the style of your own character: proper faces, belts and boots, big floating hands, and what each carries held in one of them (the fisherman has a catch on his line, the banker a ledger, the treasurer a great gold key). The two guards at the city gate on the loading screen change with them
 - Quests are written on parchment. The quest log is a row of notices, each on its own pin, and the picked one slides out beside a big sheet with the quest on it (phones held upright: the sheet opens over the list). Locked quests are on darker paper, finished ones are stamped DONE. Requirements and rewards sit side by side, every reward has its picture, and the ink stays readable whatever colours you play with

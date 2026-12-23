@@ -1,12 +1,8 @@
-using System;
-using System.Collections.Generic;
-using UnityEngine;
 using UnityEngine.UIElements;
-using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    /// <summary>Shared bits for the Pets / Completion / Statistics screens.</summary>
+    /// <summary>The Pets panel's head.</summary>
     static class LogUi
     {
         /// <summary>A banner panel head (Banner.Head) with a square bar and a subtitle under the title.</summary>
@@ -20,21 +16,6 @@ namespace Lemrov.Unity.UI
             sub = Ui.Text("", "dim", "small");
             col.Add(sub);
             return header;
-        }
-
-        /// <summary>Square tile with a 48px sprite; not found shows a dark silhouette and a "?". The picked one (class
-        /// <c>picked</c>) gets a gold edge and its ◆.</summary>
-        public static VisualElement Tile(Texture2D tex, string name, bool found, Action onClick)
-        {
-            var t = Ui.Div("log-tile");
-            t.EnableInClassList("found", found);
-            t.Add(Banner.Diamond());
-            var sprite = Art.Sprite(tex, Art.Px2, name, "log-sprite");
-            sprite.EnableInClassList("locked-sprite", !found);
-            t.Add(sprite);
-            if (!found) t.Add(Ui.Text("?", "log-unknown"));
-            Ui.OnClick(t, e => onClick());
-            return t;
         }
     }
 }
