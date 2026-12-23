@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter's design is the base for its page (mockups/hunter)
+- Decision: go on from the written design (13 beasts, trails and alphas, trophies, new materials and gear) to a mockup of the page.
+  The page's look isn't approved yet and nothing is built.
+- Why: not given ("Mock up Hunter page").
+- Details (Claude's choice): the trail is a strip of 12 paw prints under the scene, with the bait slot and a Trophies button; trophies
+  hang on the Achievements page's shields; beasts are grouped by place.
+
 ## 2026-12-23: Hunter (planned skill): no rate rule on feathers or hides, normal tool upgrades
 - Decision: three rules for the Hunter skill being planned (nothing built yet). Monsters keep their hide drops when Hunter gives hides
   too, with no side-rate rule on hides. Feathers have no side-rate rule from any skill or monster. Hunter gets the five shop tool

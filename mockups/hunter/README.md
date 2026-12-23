@@ -1,4 +1,20 @@
-# Hunter: design (proposal, waiting for the owner)
+# Hunter: design, and the page mocked up (waiting for the owner)
+
+The owner took the design below as the base for the page on 2026-12-23. Nothing is in the game yet.
+
+- `1-page.png`: the Hunter page. You hide behind a bush with the rope while the beast comes to the trap. Under it is the **trail**: 12
+  paw prints of 10 minutes each up to the alpha, the bait slot on the left, the Trophies button on the right.
+- `2-every-beast.png`: all 13 beasts with their loot open (level 99, so nothing is locked).
+- `3-alpha.png`: an alpha is caught. The card stays until you close it.
+- `4-trophies.png`: the Trophies button's window: pick the bait, see every trail, each trophy and what it makes.
+- `5-places.png`: the five hunting grounds.
+- `6-phone.png`: the page on a phone.
+
+New on a beast's card: the trail bar, the trophies you hold, and an Alpha line in the loot. The rest is a skill page as it is today.
+
+HTML laid out with the game's own styles, not a game capture. `hunter.css` is what the page adds to them. All Hunter art here is a
+placeholder (`python3 make.py` draws `art/`), the picture behind the cards is borrowed from Combat and Foraging, and the save is made up.
+`node shot.js` makes the pictures and lists any text that is cut off on wide, 4:3 and phone screens.
 
 A gathering skill: pick a beast, set your traps, collect the catch. Slower than other gathering (a catch every 15-30s),
 but each one gives something good. No fighting and no HP: Slayer stays the skill for killing monsters.
