@@ -75,11 +75,11 @@ namespace Lemrov
             About(c, "herblore",
                 "Brew herbs, weeds and the odd monster part into potions. A combat potion sharpens every swing; a skilling potion speeds the work of every trade.",
                 "Rare herbs from the farm and the wild make the strongest brews.")
-                .Feed("melee", "combat potions").Feed("ranged", "combat potions").Feed("magic", "combat potions");
+                .Feed("melee", "combat potions").Feed("ranged", "combat potions").Feed("magic", "combat potions").Feed(Wells.SkillId, "potions");
             About(c, Wells.SkillId,
-                "Magic for everything but fighting. Cast wells that keep another trade going for hours, watering the farm, heating the forge, filling the sails, and transmute one material into another in the alchemy circle.",
+                "Magic for everything but swinging a staff. Cast wells that keep another trade going for hours, watering the farm, heating the forge, filling the sails; transmute one material into another in the alchemy circle; and turn a finished potion into a philter, which boosts nothing but bends a rule.",
                 "A full well hums. An empty one only sulks.")
-                .Feed("smithing", "ore, coal").Feed("crafting", "molten glass");
+                .Feed("smithing", "ore, coal").Feed("crafting", "molten glass").Feed("melee", "philters").Feed("ranged", "philters").Feed("magic", "philters");
             About(c, "construction",
                 "Saw planks and fire bricks, then build furniture for a house of your own. Arrange it room by room, and open new rooms with doors.",
                 "Most of it is just for show, but a ribbon board full of trophies makes the monsters they came from a little easier to beat.");

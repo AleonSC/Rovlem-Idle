@@ -179,11 +179,11 @@ static partial class Tests
         g.Tick(g.ActionSeconds(node) * 3 + 0.01);
         Check(g.State.Bank.Count("nettle_draught") >= 3, "brewed: " + g.State.Bank.Count("nettle_draught"));
         Check(g.State.Bank.Count("vial") <= 7, "vials used: " + g.State.Bank.Count("vial"));
-        // Every potion sells for more than its vial and herbs.
+        // Every potion sells for more than its vial and herbs (a philter, than its potion and glyphs).
         foreach (var it in content.ItemList)
         {
             if (it.Potion == null) continue;
-            var n = content.Node("herblore", "brew_" + it.Id);
+            var n = it.Potion.Philter ? content.Node(Wells.SkillId, "distill_" + it.Id) : content.Node("herblore", "brew_" + it.Id);
             Check(n != null, it.Id + " has a brew");
             if (n == null) continue;
             long cost = 0;

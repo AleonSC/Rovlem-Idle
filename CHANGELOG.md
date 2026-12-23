@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Arcana: six philters, a new kind of potion (levels 57 to 92). Each is made from a finished Herblore potion and some glyphs, and goes on the same potion belt. It loses the potion's boost and bends a rule instead. Storm: leftover damage from a kill strikes the next monster. Mist: 1 in 8 enemy attacks passes through you. Mirror: your reflection does every 12th action free. Midas: what you gather also pays 20% of its price in coins. Void: monsters fall at 10% HP. Star: pets, wish orbs and rare drops are 25% likelier
+- Potion belt: once you have a philter, the Choose window shows potions and philters in a row each
 - The eye button that hides a skill's list to show the scene has moved to the top right of the page, beside the arrow that minimises the header, and has a gold edge while the list is hidden
 - Phones held upright: with a skill's header minimised, the XP bar no longer touches the level
 - A hidden list no longer carries over: every list is back when you reload the game or enter a profile. While you play, each skill still remembers it

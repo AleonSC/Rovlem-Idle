@@ -7,7 +7,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Potion belt (top-bar flask): under the head a gold rule, then one combat and one skilling slot, each a banner row with the open potion, its doses
-    /// left as a bar, an Auto-drink toggle, Choose as a small ribbon (a popup of icon tiles: every potion of that kind in your bank, plus Empty) and Clear as a red trash diamond. Rules are in <see cref="Game.UsePotion"/> and <see cref="Potions"/>.
+    /// left as a bar, an Auto-drink toggle, Choose as a small ribbon (a popup of icon tiles: every potion of that kind in your bank, plus Empty, then Arcana's philters) and Clear as a red trash diamond. Rules are in <see cref="Game.UsePotion"/> and <see cref="Potions"/>.
     /// </summary>
     public sealed class PotionWindow : Window
     {
@@ -104,7 +104,8 @@ namespace Lemrov.Unity.UI
             return row;
         }
 
-        /// <summary>The Choose popup: Empty, then every potion of this kind in your bank as an icon tile (like the food picker).
+        /// <summary>The Choose popup: Empty, then every potion of this kind in your bank as an icon tile (like the food picker), and
+        /// Arcana's philters in a row of their own under a second heading (no headings while there are none).
         /// Picking one uses it (<see cref="Game.UsePotion"/>) and closes the popup.</summary>
         void OpenPicker(PotionKind kind, VisualElement from)
         {
@@ -113,16 +114,19 @@ namespace Lemrov.Unity.UI
             var body = Ui.Div("food-popup-body");
             body.Add(Ui.Text("Pick a " + Potions.KindName(kind).ToLowerInvariant() + " potion to drink, or Empty.", "food-picker-title"));
             var tiles = Ui.Div("food-tiles");
+            var philters = Ui.Div("food-tiles");
             tiles.Add(EmptyTile(kind, openId == null));
-            int n = 0;
             foreach (var it in BankPotions())
-            {
-                if (it.Potion.Kind != kind) continue;
-                tiles.Add(PotionTile(it, it.Id == openId));
-                n++;
-            }
+                if (it.Potion.Kind == kind) (it.Potion.Philter ? philters : tiles).Add(PotionTile(it, it.Id == openId));
+            Label caps;
+            if (philters.childCount > 0) body.Add(Banner.Kicker("POTIONS", out caps, "potion-pick-kicker"));
             body.Add(tiles);
-            if (n == 0) body.Add(Ui.Text("No " + Potions.KindName(kind).ToLowerInvariant() + " potions in your bank. Brew them with Herblore.", "dim", "small", "potion-pick-hint"));
+            if (philters.childCount > 0)
+            {
+                body.Add(Banner.Kicker("PHILTERS", out caps, "potion-pick-kicker", "second"));
+                body.Add(philters);
+            }
+            else if (tiles.childCount == 1) body.Add(Ui.Text("No " + Potions.KindName(kind).ToLowerInvariant() + " potions in your bank. Brew them with Herblore, or turn one into a philter with Arcana.", "dim", "small", "potion-pick-hint"));
             popup = Popup.Open(from, "Choose " + Potions.KindName(kind).ToLowerInvariant() + " potion", body, "food-popup");
         }
 

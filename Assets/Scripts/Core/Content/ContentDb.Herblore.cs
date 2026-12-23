@@ -43,6 +43,10 @@ namespace Lemrov
 
         public const string VialId = "vial";
 
+        /// <summary>A potion's time and XP by level, before KitchenPace stretches both (Arcana's philters pay the same XP a second).</summary>
+        static double BrewSeconds(int level) { return 3.0 + level / 25.0; }
+        static double BrewXp(int level) { return 8 + level * 1.2; }
+
         static void HerbloreSkill(GameContent c)
         {
             var vial = Item(c, VialId, "Empty Vial", ItemCategory.Misc, 1);
@@ -66,7 +70,7 @@ namespace Lemrov
                 var inputs = new ItemStack[r.Inputs.Length + 1];
                 r.Inputs.CopyTo(inputs, 0);
                 inputs[r.Inputs.Length] = new ItemStack(VialId, 1);
-                var n = Recipe(herb, "brew_" + r.Id, r.Name, r.Level, 3.0 + r.Level / 25.0, 8 + r.Level * 1.2, r.Id, inputs);
+                var n = Recipe(herb, "brew_" + r.Id, r.Name, r.Level, BrewSeconds(r.Level), BrewXp(r.Level), r.Id, inputs);
                 n.Group = r.Kind == PotionKind.Combat ? "Combat Potions" : "Skilling Potions";
                 MuskFor(n);
             }

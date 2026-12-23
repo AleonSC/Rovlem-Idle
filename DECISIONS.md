@@ -12,6 +12,20 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The Star Philter may go over the side-income limit
+- Decision: "Leave Star as it is". While one is open, another skill's rare drops can pass 75% of their home skill's rate: bird nests (up to 84% from
+  Woodcutting, 78% from Thieving) and the Wizard Tower heist's diamonds (77%).
+- Why: not given beyond the choice. It was put to them as a level 92 philter that runs out, with the rule still holding at normal rates.
+- Rejected: keeping Star's drops under 75%.
+
+## 2026-12-23: Arcana makes philters, magical potions (mockups/philters)
+- Decision: "Build all six philters", as the mockup shows them: Storm, Mist, Mirror, Midas, Void and Star, each made with Arcana from a finished
+  Herblore potion and glyphs. That includes the two asked about: Star makes pets, wish orbs and rare drops 25% likelier, Midas pays coins.
+- Why: potions should come from more than one source: "herblore could produce more grounded potions and alchemy in arcana can produce magical ones".
+- Details (Claude's choice, not yet approved): Midas pays for what your hired workers gather too (as a Fortune potion's extra does), not for plots, pens
+  or foremen. Mirror's free action comes after every 11th of yours; it gives XP and loot but no totem bonus and no pet roll. Storm's leftover never
+  crits, bleeds or heals.
+
 ## 2026-12-23: The eye button goes beside the minimise arrow (mockups/eye-button)
 - Decision: "A, by the arrow": top right of a skill page's header, left of the button that minimises it, with a gold edge while the list is
   hidden. Replaces bottom right over the scene from 2026-12-15.
@@ -309,6 +323,7 @@ Entry format:
   time. Each skill has a second, darker colour for paper. Hitpoints is left out of the shares of your time: it trains
   along with your combat style, so fighting would count twice. "Paid out" is everything ever paid; what isn't counted by name is one
   line, "Shop and fees".
+
 ## 2026-12-23: Food in Cooking's scene is in proportion to the cook
 - Decision: food being cooked is drawn small (about two thirds of the old size, shrimp half) and never leaves the bar.
 - Why: "make it so the cooking food isnt so big in the animation bar. the shrimp is massive and cuts off".
@@ -1171,6 +1186,7 @@ Entry format:
   transparent background (`--panel-glass`, the panel colour at 82%) over the style's backdrop.
 - Why: "make the skill tree backgrounds SLIGHTLY transparent to see these [the new abstract style backdrops] better".
 - Rejected: clearing the background entirely (owner asked for slightly).
+
 ## 2026-12-20: Build Arcana, the non-combat magic skill (mockups/arcana)
 - Decision: build the Arcana mockup: Wells (casts fill a big store another skill drinks from: Hydrate Plots, Kindle
   the Forge, Quicken Roots, Fair Winds, Scrying) and Alchemy (pick a recipe and idle it). Sorcery stays the combat magic.
@@ -1262,6 +1278,7 @@ Entry format:
 - Why: asked for "a fancy skill background behind the nodes for the crafting skill ... very detailed ... a night/day
   cycle through the window with a light ray", commented the changes on the mockup, then "build, merge".
 - Rejected: the old plain workshop; the mockup's first sun and moon (a circle round the window) and its sweeping ray.
+
 ## 2026-12-20: Sailing's scene slides from the dock to the sea
 - Decision: leaving port, the harbour slides out of the scene as the open sea slides in (the sea comes from the right;
   back to port the harbour comes from the left), in place of the cross-fade. Sailing's scene shows brighter, as

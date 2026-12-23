@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_distill_mist_philter_living_day.
+scene 960 72
+loop farmstrip_lab_day 0 0 12 1 1
+loop farmstrip_lab_day_0 282 19 12 24 24
+loop farmstrip_lab_day_1 295 16 12 24 24
+loop farmstrip_lab_day_2 370 21 12 24 24
+loop farmstrip_lab_day_3 382 16 12 24 24
+loop farmstrip_lab_day_4 458 23 12 24 24
+loop farmstrip_lab_day_5 502 20 12 24 24
+loop farmstrip_lab_day_6 546 25 12 24 24
+loop farmstrip_lab_day_7 558 16 12 24 24
+loop farmstrip_lab_day_8 634 16 12 24 24
+loop farmstrip_lab_day_9 678 24 12 24 24
+roof top_distill_mist_philter_day 280 -48 1 1 1
