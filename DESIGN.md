@@ -171,6 +171,10 @@ the rest) stay landscape-only.
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
   camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
   with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.
+  **Combat's areas** are on the map too, for looks only: a landmark each, further out as they get harder (the Training Yard
+  beside town, the Deep Quarry and Hollow Marsh in the far west, Frostreach, Drake's Spire and the Astral Rift on the northern
+  continent). Once an area is open in Combat, its name stands by it and a dotted trail leads there from the one before (gold on
+  land, white over water). The map never opens an area or starts a fight.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
   it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting

@@ -108,6 +108,7 @@
     --map-sea-charted: rgba(255, 255, 255, 0.06);
     --map-sea-tag: #1d4a5c; --map-sea-text: #bfeaf6;
     --map-ice-edge: #9fe0ff; --map-ice-tag: #1d3e52; --map-ice-text: #dff6ff; /* the edge of the world (MapScene.Edge.cs) */
+    --map-trail: #ffe08a; --map-trail-sea: #e6f4f8; --map-trail-edge: rgba(20, 14, 8, 0.7); /* combat's trail (MapScene.Areas.cs) */
     --map-unknown: #1e1a16; /* the fog's colour (the fog itself is a texture: MapScene.View.cs) */
     --map-plate: rgba(13, 11, 9, 0.9); /* the map's hint strip and Auto explore plate */
     --map-count-fill: rgba(217, 173, 85, 0.35); /* the side panel's surveys count */

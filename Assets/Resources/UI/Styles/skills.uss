@@ -180,6 +180,19 @@
 .map-tile.poi-open { border-color: var(--gold-bright); }
 .map-tile.poi-open:hover { background-color: var(--map-target); }
 .map-marker { position: absolute; translate: -50% -100%; }
+/* Combat's areas (MapScene.Areas.cs): the trail's dots (drawn: colour on land, left border's over water, right border's for
+   their edge) and the names of the open ones. */
+.map-trail {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    color: var(--map-trail); border-left-color: var(--map-trail-sea); border-right-color: var(--map-trail-edge);
+}
+.map-areas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.map-area-name {
+    position: absolute; translate: -50% 0; margin: 0; padding: 2px 8px; white-space: nowrap;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
+    font-size: 11px; -unity-font-style: bold; color: var(--gold-bright);
+}
+.map-area-name.above { translate: -50% -100%; }
 /* The bigger world (MapScene.View.cs): drag / scroll / pinch; fog over what isn't known; sea that Sailing charts. */
 .map-fog { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
 .map-tile.sea.charted { background-color: var(--map-sea-charted); }

@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Cartography: combat's areas are on the world map now, 11 landmarks from the Training Yard beside town to Drake's Spire and the Astral Rift on the northern continent. Once an area is open in Combat its name shows by it, and a dotted trail leads there from the one before. It's only for looks: nothing about charting or fighting changed
 - Sailing: the ferry's oars rest while it's moored at the pier. They used to keep rowing while you were idle; now they start when it casts off
 - Thieving: the ten people you pickpocket are redrawn in the style of your own character: proper faces, belts and boots, big floating hands, and what each carries held in one of them (the fisherman has a catch on his line, the banker a ledger, the treasurer a great gold key). The two guards at the city gate on the loading screen change with them
 - Quests are written on parchment. The quest log is a row of notices, each on its own pin, and the picked one slides out beside a big sheet with the quest on it (phones held upright: the sheet opens over the list). Locked quests are on darker paper, finished ones are stamped DONE. Requirements and rewards sit side by side, every reward has its picture, and the ink stays readable whatever colours you play with

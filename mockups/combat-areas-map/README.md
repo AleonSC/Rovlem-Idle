@@ -1,6 +1,6 @@
 # Cartography: combat areas on the map (mockup)
 
-Asked 2026-12-23: the map should "only visually match the combat area progression for base combat". Not built yet.
+Asked 2026-12-23: the map should "only visually match the combat area progression for base combat". **Built with the trail (option A)**: `Tools/ArtGen/art/worldareas.py` and `MapScene.Areas.cs`.
 
 - Every combat area gets a place on the world map, in combat's order and further out as it gets harder. Looks only: no fight
   buttons, no locks, and no change to tiles, levels, surveys or how areas open (kills).

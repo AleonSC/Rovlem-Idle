@@ -1,6 +1,7 @@
 """Cartography's world map (Art/Ui/world_map), painted from the grid in Core's WorldMap at 32 px a tile, and the points of
 interest's own sprites (Art/Sites/<poi id>, 64x64: two tiles each way, centred on their tile). MapScene shows a site once
-its tile is charted, so the map itself never gives one away (only the clearing, or a road to it).
+its tile is charted, so the map itself never gives one away (only the clearing, or a road to it). Combat's areas have a
+landmark each on the map (worldareas.py).
 
 Each pixel takes the terrain that weighs most around it, broken up by noise, so lands meet in rounded natural edges; a
 tile's centre is always its own terrain. Then the ground, water, fields, coasts, river and roads, and last the sprites
@@ -260,6 +261,7 @@ class World:
     """The map being painted: img (H x W x 3 floats), the terrain of each pixel, and where trees may not go."""
 
     def __init__(self, rows):
+        from . import worldareas  # it draws with this module's helpers
         self.rows = rows
         self.R, self.C = len(rows), len(rows[0])
         self.H, self.W = self.R * P, self.C * P
@@ -281,8 +283,11 @@ class World:
         self.river_and_roads()
         self.clearings()
         self.town()
+        grown = len(self.objs)
         self.scatter_all()
+        worldareas.place(self, grown)
         draw(sorted(self.objs, key=lambda o: o[0]), self.img)
+        worldareas.sky(self)
         self.marsh_lights()
 
     # ---- helpers ----
