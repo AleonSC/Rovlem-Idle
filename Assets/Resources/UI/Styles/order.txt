@@ -1,0 +1,36 @@
+# Every style file in this folder, in the order the game puts them on (Scripts/Game/UI/Kit/UiStyles.cs).
+# ORDER MATTERS: a later rule wins over an earlier one with the same specificity (portrait overrides come after the
+# screens; cosmetics after the base look), so put a new file in the right place. A core test checks none is left out.
+# palette holds every colour variable and the default theme.
+palette
+base
+controls
+banner
+profile
+transitions
+game-screen
+skills
+bank
+combat
+abilities
+collection
+toasts
+modal
+tutorial
+portrait
+book
+wiki
+statistics
+album
+tones
+cosmetics
+theme-colors
+exchange
+achievements
+queue
+reaper
+slayer
+trading
+home
+rooms
+magnifier
