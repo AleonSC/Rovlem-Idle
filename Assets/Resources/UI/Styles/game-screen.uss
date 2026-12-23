@@ -321,6 +321,7 @@
 .nav-two .nav-lv { flex-shrink: 0; margin-left: 4px; }
 .nav-two .nav-lv-caps { display: none; }
 .nav-two .nav-lock-hint { margin-top: 0; }
+.nav-cards .nav-lock-hint { font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* one line on the narrowest card */
 .nav-two .nav-item > .nav-new-dot { left: 24px; right: auto; top: 2px; border-width: 1px; } /* on the icon's corner: the level is at the right */
 /* Collapsed: a strip of every entry's icon, a line between the sections. */
 .nav-at-bottom .sidebar.collapsed { width: auto; height: 50px; padding: 9px 10px 6px 10px; }
