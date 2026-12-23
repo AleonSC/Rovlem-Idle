@@ -1305,7 +1305,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   whole scene is one 48-frame `loop` over an empty still, so no pixel is drawn twice; portrait has its own tall loop,
   `<skill id>_portrait.txt`, that SkillPanel plays on the tall backdrop; needs numpy), `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
   rising off the top edge; twice as wide, `SkillPanel.AlignLavaShaft` slides it (and the cards' blurs) so the shaft sits
-  under the first lane's furnace from `WorkScene.TargetWorldX`), one per gathering, processing and combat-style skill, and Hitpoints) are the
+  under the first lane's furnace from `WorkScene.TargetWorldX`; its living loop, `living_smithing.py` on the trees' kit, shows at 45%), one per gathering, processing and combat-style skill, and Hitpoints) are the
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books;
   Smithing's rising embers (`embers`: sparks BackdropFx moves itself), flowing river, pouring lava falls, turning wheel
