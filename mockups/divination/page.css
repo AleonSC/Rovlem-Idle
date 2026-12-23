@@ -1,0 +1,20 @@
+/* What the game's own styles don't have yet: the omen window's list (one row an omen). */
+.omen-list { margin-top: 4px; }
+.omen-row { flex-direction: row; align-items: center; padding: 5px 12px 5px 6px; margin-bottom: 5px; background-color: var(--panel-2); border: 1px solid var(--border); }
+.omen-row.lit { border-color: var(--gold); background-color: var(--panel-active); }
+.omen-row.none .omen-row-well, .omen-row.none .omen-row-col { opacity: 0.45; }
+.omen-row-well { width: 44px; height: 44px; flex-shrink: 0; align-items: center; justify-content: center; margin-right: 12px; background-color: var(--bg-deep); border: 1px solid var(--gold-dark); }
+.omen-row-well > .sprite { width: 32px; height: 32px; }
+.omen-row-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.omen-row-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.omen-row-text { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.omen-row-side { flex-direction: row; align-items: center; flex-shrink: 0; margin-left: 10px; }
+.omen-row-count { font-size: 13px; font-weight: 700; color: var(--gold-bright); margin-right: 10px; }
+.omen-row.none .omen-row-count { color: var(--text-dim); margin-right: 0; font-weight: 400; font-size: 12px; }
+.omen-row .btn { margin: 0; width: 62px; border-radius: 0; }
+.popup.censer-popup.omen-popup .modal-scroll { margin-top: 12px; }
+.omen-popup .censer-controls { margin-bottom: 14px; }
+.omen-popup .banner-section { margin-bottom: 8px; }
+.popup-subtitle { white-space: normal; }
+.panel-scroll { overflow: hidden; }
+.carousel-track { width: 100%; }
