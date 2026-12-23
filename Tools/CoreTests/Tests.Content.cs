@@ -139,6 +139,22 @@ static partial class Tests
     /// <summary>A PNG's width, from its header.</summary>
     /// <summary>The Reaper's Hall: his room (living_crypt.py) is the size, and has its counter where, ReaperHallPanel lays the page out;
     /// the still counters are cut to match, and hall.uss's furniture (hall_pieces.py) is there.</summary>
+    /// <summary>The Daily tasks page's own notice board (notices.py): every piece is there, and cosmetics.uss shows it at 3 px a pixel.</summary>
+    static void DailyBoardArt(string art)
+    {
+        string uss = File.ReadAllText("Assets/Resources/UI/Styles/cosmetics.uss");
+        foreach (var piece in new[] { "cork", "frame", "scrap_0", "scrap_1", "scrap_2", "scrap_3", "scrap_4", "scrap_5" })
+        {
+            string png = art + "Ui/board_" + piece + ".png";
+            Check(File.Exists(png), "the daily board has its " + piece + " (notices.py)");
+            Check(uss.Contains("resource(\"Art/Ui/board_" + piece + "\")"), "cosmetics.uss shows the daily board's " + piece);
+            if (!File.Exists(png) || piece == "frame") continue;
+            int w = 3 * PngWidth(png), h = 3 * PngHeight(png);
+            string size = piece == "cork" ? "background-size: " + w + "px " + h + "px;" : "." + piece.Replace('_', '-') + " { width: " + w + "px; height: " + h + "px;";
+            Check(uss.Contains(size), "cosmetics.uss shows the daily board's " + piece + " at 3 px a pixel");
+        }
+    }
+
     static void ReaperShopArt(string art)
     {
         string panel = File.ReadAllText("Assets/Scripts/Game/UI/Panels/ReaperHallPanel.Counter.cs"), room = File.ReadAllText("Tools/ArtGen/art/living_crypt.py");
@@ -653,6 +669,7 @@ static partial class Tests
             foreach (var need in new[] { "MineStrip/" + n.Id + ".png", "BackdropFx/minestrip_" + n.Id + ".txt" })
                 if (!File.Exists(art + need)) missing.Add(need);
         Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
+        DailyBoardArt(art);
         ReaperShopArt(art);
         Check(File.Exists(art + "BackdropFx/trading_living_day.txt"), "the Trading Post page has its market (living_market.py)");
         // The Trading Post's merchant at his counter (living_booth.py, TradingPostPanel.Booth.cs): each shape at every look, drawn at a third
