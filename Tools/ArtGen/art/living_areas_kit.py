@@ -27,6 +27,11 @@ def on(m, x, y):
     return 0 <= i < V.h and 0 <= j < V.w and bool(m[i, j])
 
 
+def pw(x, k):
+    """x ** k for x of 0 or more. numpy's own power differs in the last digit from one CPU to the next, so the art check would."""
+    return dexp(dlog(np.maximum(x, 1e-30)) * k) * (x > 0)
+
+
 def cells(X, Y, seed, cw, ch):
     """Broken stone: each pixel's piece (tone 0..1), how far it is from the piece's edge, and where it lies in it."""
     gx, gy = np.floor(X / cw), np.floor(Y / ch)
@@ -112,7 +117,7 @@ class Area(Place):
     def rock(self, p, x, y, w, h, cols, seed, k=1.0, cell=(9, 7), moss=None, catch=1.0, square=2.6, base=2.1):
         """A boulder standing on y, lit from the light's side; moss: a ramp for its crown."""
         u = (V.X - x) / (w / 2)
-        prof = h * np.clip(1 - np.abs(u) ** square, 0, 1) ** .62 * (.88 + .24 * (h2(np.floor((u + 3) * 3.1), 1, seed) - .3) * (1 - np.abs(u) * .5))
+        prof = h * pw(np.clip(1 - pw(np.abs(u), square), 0, 1), .62) * (.88 + .24 * (h2(np.floor((u + 3) * 3.1), 1, seed) - .3) * (1 - np.abs(u) * .5))
         up = y - V.Y
         m = (np.abs(u) < 1) & (up >= 0) & (up <= prof)
         p.ell(x - w * .56, y - 2, x + w * .56, y + 2.4, sh(cols[0], .55 * k), 0, catch)

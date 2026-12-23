@@ -5,9 +5,9 @@ import random
 
 import numpy as np
 
-from .living_areas_kit import (Area, BARK, COL, FIRE, GOLD, GREEN, H, IRON, LAMP, RED, STONE, TAU, V, W, WARM, WATER, WOOD,
+from .living_areas_kit import (BARK, COL, FIRE, GOLD, GREEN, H, IRON, LAMP, RED, STONE, TAU, V, W, WARM, WATER, WOOD, Area,
                                arr, beam, blank, broad, datan2, dexp, dots, dsin, fbm, fir, flow, full, ground, h2, limb,
-                               mist, mixc, noise, on, peaks, pick, ramp, ridge, sh, shaded, sin, smooth)
+                               mist, mixc, noise, on, peaks, pick, pw, ramp, ridge, sh, shaded, sin, smooth)
 
 
 class TrollHills(Area):
@@ -106,7 +106,7 @@ class TrollHills(Area):
     def cave(self, p):
         """His cave in the hill's flank."""
         x = 390
-        top = np.where(np.abs(COL - x) < 66, 122 - 58 * np.clip(1 - np.abs((COL - x) / 66.0) ** 2.6, 0, 1) ** .6 + (noise(31, COL, 0, 70, 1) - .5) * 6, 999)
+        top = np.where(np.abs(COL - x) < 66, 122 - 58 * pw(np.clip(1 - pw(np.abs((COL - x) / 66.0), 2.6), 0, 1), .6) + (noise(31, COL, 0, 70, 1) - .5) * 6, 999)
         self.crag(p, top, self.R, 33, (15, 11), .98, None, 1, 1.3)
         X, Y = V.X, V.Y
         d = Y - np.interp(X, COL, np.where(top > 900, 130, top))
@@ -530,7 +530,7 @@ class DeepQuarry(Area):
         R = ramp("38343c 5c545c 887c7c b4a498 dcc8b0 f8e8d0")
         def part(m, seed, base, l):
             self.stone(p, m, R, seed, (15, 12), base, 1.0, 1, l, .8)
-        sh_ = np.clip(1 - np.abs((X - x) / 45) ** 3.2, 0, 1) ** .5
+        sh_ = np.sqrt(np.clip(1 - pw(np.abs((X - x) / 45), 3.2), 0, 1))
         part((np.abs(X - x) < 45) & (Y > g - 46 * sh_) & (Y < g + 6), 41, 2.0, -.9 * (X - x) / 45 + 1.0 * np.clip((g - 34 - Y) / 14, -1, 1))
         for s in (-1, 1):  # pauldrons
             q = ((X - x - s * 38) / 15) ** 2 + ((Y - g + 34) / 14) ** 2

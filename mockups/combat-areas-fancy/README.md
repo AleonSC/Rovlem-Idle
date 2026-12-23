@@ -21,7 +21,7 @@ Woodcutting's trees. The same eleven areas, light and landmarks, the same size (
 | Deep Quarry | a stone golem waking, crane turning a block, gems, a mine cart |
 | Hollow Marsh | a witch's hut on stilts, face in the tree, wisps mirrored in the water, boat, heron |
 | Frostreach | longship frozen into the lake, lit lodge, a frost giant behind the peaks, a howling wolf |
-| Drake's Spire | lava lake, black keep, a drake on an old skull, another circling |
+| Drake's Spire | lava lake, black keep, a drake on an old skull, another standing on the volcano |
 | Astral Rift | floating temple and arch, a ring of rune stones, broken stair, ringed planet |
 
 - Not redrawn: the fight strip at the top of the page (576x72). The upright (phone) views were drawn with the build:

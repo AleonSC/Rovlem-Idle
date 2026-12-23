@@ -5,10 +5,9 @@ import random
 
 import numpy as np
 
-from .living_areas_kit import (Area, BLUE, COL, FIRE, GOLD, H, P, RED, STONE, TAU, V, W, WARM, WATER, WOOD, arr, beam,
+from .living_areas_kit import (BLUE, COL, FIRE, GOLD, H, P, RED, STONE, TAU, V, W, WARM, WATER, WOOD, Area, arr, beam,
                                blank, cells, datan2, dexp, dhyp, dlog, dots, dsin, fbm, fir, flow, full, ground, h2, mist,
-                               mixc, noise, peaks, pick, ramp, ridge, sh, shaded, sin, smooth, sparks)
-from .living_areas_wilds import WyvernCrags
+                               mixc, noise, peaks, pick, pw, ramp, ridge, sh, shaded, sin, smooth, sparks)
 
 
 class Frostreach(Area):
@@ -256,7 +255,8 @@ class Frostreach(Area):
 
 class DrakesSpire(Area):
     """The volcano, awake: lava down its flanks and over the cliff into the lake, the plume lit from under and flickering with its own
-    lightning. A black keep stands on the shoulder. One drake suns itself on the skull of a bigger one, another circles."""
+    lightning. A black keep stands on the shoulder. One drake suns itself on the skull of a bigger one, another
+    stands on the volcano's shoulder, looking into the crater."""
     body, moon = None, (216, 34, 9)
     skyc, far = ("#160a18", "#380f24", "#7c2424", "#d05428", "#ffa048"), 100
     cloud, cy, v = ("#24101c", "#b0482c", .45, .90), 12, 34
@@ -264,8 +264,8 @@ class DrakesSpire(Area):
     amb, rim, rimk = (.58, .44, .54), "#ff9c54", .55
     R = ramp("180f18 32222c 543a42 7c5852 ac8068")
     LAVA = (1.0, .44, .15)
-    rise, rests, wheels = 1.0, 100, (306, 30, 36)  # how tall the cone stands; where the skull lies; the other drake's round
-    tall = {"cx": 206, "rise": 1.5, "rests": 180, "wheels": (186, 20, -48)}
+    rise, rests, perch = 1.0, 100, 266  # how tall the cone stands; where the skull lies; where on the cone the other drake stands
+    tall = {"cx": 214, "rise": 1.5, "rests": 186, "perch": 253}
 
     def lift(self, y):
         """A height on the cone, whose foot stays put."""
@@ -378,7 +378,7 @@ class DrakesSpire(Area):
         lean = 216 + up * (.12 if self.up else .9)
         u = np.abs(V.X - lean) / wid
         k = (np.clip((1.18 - u) * 2.4, 0, 1) * smooth(.26, .50, n + (1 - u) * .16) * (V.Y < foot + 3))[..., None]
-        g = np.clip((V.Y - foot + 36) / 38, 0, 1)[..., None] ** 1.4
+        g = pw(np.clip((V.Y - foot + 36) / 38, 0, 1), 1.4)[..., None]
         col = (arr("#30202c") * (1 - g) + arr("#ff8c3c") * g * self.pulse(t)) * (.55 + .95 * n[..., None])
         f = self.flash(t) * dexp(-(((V.X - 236) / 40) ** 2 + ((V.Y - foot + 24) / 18) ** 2))[..., None]
         return rgb * (1 - k) + (col + arr("#ffd0c0") * f * .8) * k
@@ -426,9 +426,58 @@ class DrakesSpire(Area):
         p.ell(sx - 2, sy - 2, sx + 3, sy + 3, sh("#ff7830", b), .8); p.dot(sx, sy, "#ffe890", 1)
         # the drake asleep on it, one wing easing out
         cols = ("#48141c", "#8c2828", "#f07848", "#d8a45c")
-        x, r, y = self.wheels
-        WyvernCrags.wyvern(self, p, x - r * math.cos(TAU * t), y + 7 * math.sin(TAU * t * 2), 1 if math.sin(TAU * t) > 0 else -1, .62 * math.sin(TAU * t * 4) + .1, ("#200c14", "#4c1a20", "#e0683c", "#8c4830"), .3, .5, math.sin(TAU * t * 2))
+        self.perched(p, self.perch, t)
         self.resting(p, self.rests + 4, 100, t, cols)
+
+    def perched(self, p, x, t):
+        """The drake that stands on the volcano, dark against the sky with the crater's light on its edges: it breathes, its
+        raised wing eases, its tail sways."""
+        k, m, l, e = "#200c14", "#54202a", "#ff8c4c", "#a4583c"
+        g = ramp("200c14 3c141c 642630 94403c d07048")
+        q, s = .5 + .5 * sin(t), sin(t)
+        y = float(self.cone_[x]) + 1
+        up = float(self.cone_[x - 13]) + 1 - y  # its forefeet stand higher
+        self.wing(p, x + 4, y - 19, [(x, y - 51 - 2 * q), (x + 10, y - 48 - 2 * q), (x + 16, y - 36 - q), (x + 12, y - 20)], k, m, sh(k, .7), 0, .6)
+        for z in range(64):  # tail, down the slope and up at the tip
+            a = z / 63
+            xx, yy = x + 9 + 27 * a, y - 8 + 21 * a - 15 * a * a * a + 2.4 * s * a * a
+            w = 3.6 * (1 - a) + .8
+            p.line([(xx, yy - w), (xx, yy + w)], g[1], 0, .7); p.dot(xx, yy - w, l, .45, .7)
+        p.poly([(xx - 1, yy - 1), (xx + 4, yy - 6), (xx + 7, yy - 1), (xx + 3, yy + 3)], g[3], .2, .7)
+        for a, b, h in ((9, 0, 9), (-7, up * .55, 12)):  # the far legs
+            p.line([(x + a, y + b - h), (x + a + 2, y + b - h / 2), (x + a, y + b)], k, 0, .7, 3)
+        for z in range(30):  # body: rump to chest
+            a = z / 29
+            self.disc(p, x + 9 - 18 * a, y - 10 + (up - 6) * a * .72, 5.2 + 2.0 * math.sin(math.pi * a) + .5 * q * a, g, 1.9)
+        cy = y - 10 + (up - 6) * .72
+        for a in range(5):  # belly plates, lit by the lava
+            p.line([(x - 13 + a * 3, cy + 5 - a * .1 + a), (x - 11 + a * 3, cy + 6 + a)], e, .25, .8)
+        for a, b, h in ((5, 0, 8), (-13, up, 13)):  # the near legs and their claws
+            p.line([(x + a + 1, y + b - h), (x + a + 3, y + b - h / 2), (x + a, y + b)], g[2], 0, .8, 4); p.line([(x + a - 1, y + b - h), (x + a + 1, y + b - h / 2), (x + a - 2, y + b - 1)], l, .4, .8)
+            p.line([(x + a - 4, y + b), (x + a + 2, y + b)], g[3], .2, .8); p.dot(x + a - 4, y + b + 1, "#f4d8a8", .3); p.dot(x + a - 1, y + b + 1, "#f4d8a8", .3)
+        nx, ny = x - 11, cy - 3
+        for z in range(44):  # neck, a long S
+            a = z / 43
+            xx, yy = nx - 9 * a - 3.4 * math.sin(a * 5.2), ny - (17 + q) * a
+            w = 4.4 - 2.3 * a
+            p.line([(xx - w, yy), (xx + w, yy)], g[2], 0, .8); p.line([(xx + w * .2, yy), (xx + w, yy)], g[1], 0, .8); p.dot(xx - w, yy, l, .5, .8)
+            if z % 9 == 4:
+                p.poly([(xx + w, yy - 1.5), (xx + w, yy + 1.5), (xx + w + 3, yy - 2)], g[3], .1, .8)
+        hx, hy = xx - 1, yy - 1
+        for a, b in ((13, -6), (11, -2)):  # horns
+            p.line([(hx + 2, hy - 2), (hx + a, hy + b)], "#d8b088", .2, .9, 2)
+        p.poly([(hx + 4, hy - 4), (hx - 4, hy - 4), (hx - 14, hy + 1), (hx - 13, hy + 3), (hx - 4, hy + 4), (hx + 4, hy + 3)], g[2], 0, .8)
+        p.line([(hx + 4, hy - 4), (hx - 4, hy - 4), (hx - 14, hy + 1), (hx - 13, hy + 3)], l, .5, .9); p.line([(hx - 11, hy + 3), (hx - 3, hy + 2)], k)
+        p.rect(hx - 4, hy - 2, hx - 3, hy - 1, "#fff080", 1)
+        self.wing(p, x - 3, cy - 1, [(x + 9, y - 56 - 3 * q), (x + 23 + q, y - 48 - 3 * q), (x + 30 + q, y - 34 - 2 * q), (x + 27, y - 20 - q), (x + 11, y - 9)], m, l, k, .5, .75)
+        p.line([(x - 4, cy - 2), (x + 8, y - 56 - 3 * q)], l, .5, .8)
+
+    def disc(self, p, x, y, r, cols, base):
+        """One slice of a round body, lit from below left, where the crater is."""
+        for j in range(-int(r), int(r) + 1):
+            hw = math.sqrt(max(0, r * r - j * j))
+            for i in range(-int(hw), int(hw) + 1):
+                p.dot(x + i, y + j, pick(cols, base - 1.0 * i / r - .8 * j / r), 0, .8)
 
     def resting(self, p, x, y, t, cols):
         k, m, l, e = cols
@@ -589,7 +638,7 @@ class AstralRift(Area):
         a = np.zeros((im.height, im.width, 4), np.uint8)
         yy, xx = np.mgrid[0:im.height, 0:im.width].astype(np.float64)
         u = (xx - cx) / (w / 2)
-        dep = w * .52 * np.clip(1 - np.abs(u) ** 1.5, 0, 1) * (.62 + .7 * h2(np.floor((u + 2) * 5.3), seed, 3)) + 2
+        dep = w * .52 * np.clip(1 - pw(np.abs(u), 1.5), 0, 1) * (.62 + .7 * h2(np.floor((u + 2) * 5.3), seed, 3)) + 2
         m = (np.abs(u) < 1) & (yy >= y0) & (yy <= y0 + dep)
         tone, e, ox, oy = cells(xx + seed * 31, yy, 61 + seed, 9, 8)
         side = 1 if self.isles[seed][0] < 216 else -1
@@ -667,13 +716,13 @@ class AstralRift(Area):
         rr = dhyp(dx, dy) + 1
         a = datan2(dy, dx)
         arm = np.clip(dsin(a * 3 + dlog(rr) * 5 + TAU * t), 0, 1) ** 2 * dexp(-rr / 86)
-        arm2 = np.clip(dsin(a * 5 + dlog(rr) * 7 + TAU * t * 2 + 1), 0, 1) ** 4 * dexp(-rr / 70)
+        arm2 = pw(np.clip(dsin(a * 5 + dlog(rr) * 7 + TAU * t * 2 + 1), 0, 1), 4) * dexp(-rr / 70)
         rgb = rgb + arr("#b068ff") * arm[..., None] * 1.0 + arr("#60d8ff") * arm2[..., None] * .55
         f, mid, ok = self.field(t)
         rgb = rgb + arr("#8a50ff") * (dexp(-np.clip(-f, 0, 99) / 13) * ok)[..., None] * .9 * self.pulse(t)
         k = np.clip(f / 18, 0, 1)[..., None]
         w1 = flow(141, t, 0, -80, 50, 16, 4)[..., None]
-        s = np.clip(dsin((V.X - mid) * .55 + V.Y * .16 - TAU * t * 2 + 5 * w1[..., 0]), 0, 1)[..., None] ** 3
+        s = pw(np.clip(dsin((V.X - mid) * .55 + V.Y * .16 - TAU * t * 2 + 5 * w1[..., 0]), 0, 1), 3)[..., None]
         core = (arr("#1c74d8") * (1 - k) + arr("#7cf4f8") * k) * (.55 + .85 * w1) + arr("#ffffff") * (s * .45 + np.clip(k - .72, 0, 1) * 1.6)
         rgb = np.where(((f > 0) & ok)[..., None], core, rgb)
         rgb = np.where(((np.abs(f) < 1.5) & ok)[..., None], arr("#f0d0ff"), rgb)

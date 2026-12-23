@@ -5,9 +5,9 @@ import random
 
 import numpy as np
 
-from .living_areas_kit import (Area, BARK, BLUE, COL, GOLD, H, IRON, LAMP, RED, STONE, TAU, TILE, V, W, WARM, WOOD, arr,
+from .living_areas_kit import (BARK, BLUE, COL, GOLD, H, IRON, LAMP, RED, STONE, TAU, TILE, V, W, WARM, WOOD, Area, arr,
                                beam, blank, broad, dots, dsin, fern, fir, flame, ground, h2, hazed, leaves, limb, masonry,
-                               mist, mixc, noise, on, peaks, pick, ramp, ridge, sh, shaded, shafts, sin, smooth, sparks)
+                               mist, mixc, noise, on, peaks, pick, pw, ramp, ridge, sh, shaded, shafts, sin, smooth, sparks)
 from .living_areas_wilds import HollowMarsh
 
 EARTH = ramp("3a2a2c 5c4438 80604a a88464 c8a880")
@@ -659,7 +659,7 @@ class OldBarrow(Area):
         u, v = np.abs(X - x) / 19, np.clip((g - Y) / 42, 0, 1)
         d = np.maximum(u, v)  # the passage: slab after slab, the light beyond
         ring = np.floor(d * 6)
-        val = np.clip(1.1 - d, 0, 1) ** 1.5 * (1 - .35 * ((d * 6 - ring) > .72)) * (.9 + .2 * h2(ring, np.floor(np.where(u > v, Y / 7, X / 6)), 4))
+        val = pw(np.clip(1.1 - d, 0, 1), 1.5) * (1 - .35 * ((d * 6 - ring) > .72)) * (.9 + .2 * h2(ring, np.floor(np.where(u > v, Y / 7, X / 6)), 4))
         m = (u <= 1) & (Y >= g - 42) & (Y <= g)
         p.paste(m, arr("#06140f") + (arr("#58e8a0") - arr("#06140f")) * val[..., None], .42, 1)
 
