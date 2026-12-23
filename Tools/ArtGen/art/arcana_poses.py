@@ -22,6 +22,7 @@ from . import arms
 from .arcana import ALCHEMY
 from .barn_poses import COLS, FRAMES, HANDS, STAGES, keys
 from .chore_poses import BURST, IMPACT, RECOVER, bits, lerp, outline, shade
+from .core import ground
 
 CW, PX, TAU = 116, 12, math.tau
 AT, WIDE = -2, 104  # WorkScene.cs SpellAt, SpellWide
@@ -58,7 +59,7 @@ def lay(*fns):
 
 
 def shadow(im, x0, x1):
-    ImageDraw.Draw(im).rectangle((x0, 45, x1, 47), fill=(20, 20, 22, 255))
+    ground(im, (x0 + x1) / 2, (x1 - x0) / 2)
 
 
 def star(d, x, y, r, c):

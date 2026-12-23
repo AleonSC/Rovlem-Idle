@@ -670,10 +670,26 @@ def front(c):
 
 def _side(c, part, dx, dy):
     m = w.mastery()
+    if part and "cape" in w.PIECES:  # behind everything drawn so far; the body and head go over it
+        _piece(c, w.PIECES["cape"], dx, dy, under=True)
+    worn = w.PIECES.get("body" if part else "head")
+    if worn:
+        _piece(c, worn, dx, dy)
+        return
     y0, rows = (m.side if m else SIDE[w.current()])[part]
     for i, row in enumerate(rows):
         for j, ch in enumerate(row):
             _dot(c, 6 + j + dx, y0 + i + dy, ch, m.colour if m else COLOUR)
+
+
+def _piece(c, look, dx, dy, under=False):
+    """One worn piece (worn/at_work.py), its pixels at the 48 px side view's place."""
+    y0, rows = look.art
+    for i, row in enumerate(rows):
+        for j, ch in enumerate(row):
+            x, y = 6 + j + dx, y0 + i + dy
+            if not (under and 0 <= x < c.n and 0 <= y < c.n and c.img.getpixel((x, y))[3]):
+                _dot(c, x, y, ch, look.pal)
 
 
 def side_head(c, dx=0, dy=0):

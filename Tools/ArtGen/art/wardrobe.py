@@ -45,9 +45,15 @@ def robed():
     return m.robed if m else CURRENT[0] in ("robe", "wizard", "gravecloth")
 
 
+# What you wear for a skill, drawn over the default outfit while you work (art/worn/at_work.py sets these): whole outfits
+# by wardrobe id (drawn as a mastery outfit is), single pieces by kind ("head", "body", "legs", "boots", "cape": an
+# at_work.Piece), and the gloves' (hand, rim).
+WORK_OUTFITS, PIECES, WORK_GLOVES = {}, {}, [None]
+
+
 def mastery():
-    """The level 99 outfit being drawn (mastery_art.Mastery), or None."""
-    return mastery_art.of(CURRENT[0])
+    """The level 99 outfit being drawn (mastery_art.Mastery) or a skilling outfit, or None."""
+    return WORK_OUTFITS.get(CURRENT[0]) or mastery_art.of(CURRENT[0])
 
 
 def circuit():
@@ -59,7 +65,6 @@ def sentinel():
 
 
 GOLD, MASK = hexc("#c9a13a"), hexc("#2c2f35")
-CUFF, BOOT = hexc("#e0b040"), hexc("#6b452a")  # the mastery outfits' boots
 
 
 # ---- side view (anim.player_pose geometry: 48 px frame, head at (0.31, 0.46) r 0.10, facing right)
@@ -78,10 +83,9 @@ def _leg(c, x0, y0, x1, y1, col):
     c.poly([(x0 + t, y0), (x1 + t, y0), (x1 + d, y1), (x0 + d, y1)], col)
 
 
-def side_legs(c, legs, b, toes=True):
+def side_legs(c, legs, b):
     """Trousers in boots, or under a robe just the boot toes at the hem; the knight wears greaves, the pirate tall boots.
-    Mid-step (STRIDE) the back leg swings back and the front one forward (_leg). toes False: the front boot keeps to the
-    leg, so nothing pokes out from under worn leg armour."""
+    Mid-step (STRIDE) the back leg swings back and the front one forward (_leg)."""
     o, m = CURRENT[0], mastery()
     if m:
         legs = m.legs
@@ -97,16 +101,20 @@ def side_legs(c, legs, b, toes=True):
     elif o == "pirate":
         boot, boot2 = MASK, shade(MASK, 0.8)
     elif m:
-        boot, boot2 = BOOT, shade(BOOT, 0.72)
+        boot, boot2 = m.boot, shade(m.boot, 0.72)
+    if "legs" in PIECES:
+        near, far = PIECES["legs"].pal["2"], PIECES["legs"].pal["3"]
+    if "boots" in PIECES:
+        boot, boot2 = PIECES["boots"].pal["2"], PIECES["boots"].pal["3"]
     _leg(c, 0.215, 0.77, 0.29, 0.94, near)
     _leg(c, 0.325, 0.77, 0.405, 0.94, far)
     _leg(c, 0.215, 0.87, 0.295, 0.94, boot)
-    _leg(c, 0.325, 0.87, 0.425 if toes else 0.405, 0.94, boot2)
+    _leg(c, 0.325, 0.87, 0.425, 0.94, boot2)
     if circuit():
         _leg(c, 0.375, 0.77, 0.395, 0.87, GLOW)
-    elif m:  # gold cuffs
-        _leg(c, 0.215, 0.86, 0.29, 0.875, CUFF)
-        _leg(c, 0.325, 0.86, 0.40, 0.875, shade(CUFF, 0.66))
+    elif m and m.cuff:
+        _leg(c, 0.215, 0.86, 0.29, 0.875, m.cuff)
+        _leg(c, 0.325, 0.86, 0.40, 0.875, shade(m.cuff, 0.66))
 
 
 def knee(outfit, cloth):

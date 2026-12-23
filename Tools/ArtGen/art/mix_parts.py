@@ -181,7 +181,7 @@ class Probe:
             c.img.alpha_composite(pattern(c.n, tag))
 
     @contextlib.contextmanager
-    def drawing(self, head=None, body=None, legs=None, marks=False, glow=False, outline=False):
+    def drawing(self, head=None, body=None, legs=None, marks=False, glow=False, outline=False, robe=False):
         keep = (outfit_art.side_head, outfit_art.side_body, outfit_art.front, wardrobe.side_legs, wardrobe.knee, wardrobe.bloom, arms.glove,
                 core.OUTLINE, wardrobe.CURRENT[0])
         self.whole = whole = []
@@ -191,18 +191,14 @@ class Probe:
                 self.offsets.append((dx, dy))
             return TAG + self.offsets.index((dx, dy))
 
-        def side_legs(c, colour, b, toes=True):
-            if not toes:  # under worn leg armour: always the plain ones
-                return keep[3](c, colour, b, toes)
-            return self._fill(c, legs, TAG + STRIDES.index(wardrobe.STRIDE[0]))
-
         def bloom(img, edge):
             whole.append((img, img.copy()))
             return keep[5](img, edge)
         outfit_art.side_head = lambda c, dx=0, dy=0: self._fill(c, head, tag(dx, dy))
         outfit_art.side_body = lambda c, dx=0, dy=0: self._fill(c, body, tag(dx, dy))
         outfit_art.front = lambda c: self._fill(c, body, tag(0, 0))
-        wardrobe.side_legs, wardrobe.bloom = side_legs, bloom
+        wardrobe.side_legs = lambda c, colour, b: self._fill(c, legs, TAG + STRIDES.index(wardrobe.STRIDE[0]))
+        wardrobe.bloom = bloom
         if marks:
             arms.glove = lambda skin: (_OWN, _RIM)
             wardrobe.knee = lambda outfit, cloth: (_LEG, _FOOT)
@@ -210,8 +206,8 @@ class Probe:
             arms.glove = lambda skin: ((SKIN, 1.0), (wardrobe.GLOW if glow else SKIN, 1.0))
         if outline:
             core.OUTLINE = MARK
-        # Not the default outfit: player_pose draws that one's legs on purpose, under worn armour.
-        wardrobe.CURRENT[0] = "hooded" if wardrobe.CURRENT[0] == wardrobe.IDS[0] else wardrobe.CURRENT[0]
+        if robe:  # the fight cuts one short over worn legs
+            wardrobe.CURRENT[0] = "robe"
         try:
             yield self
         finally:
@@ -262,6 +258,7 @@ def read(draw, turned=None):
     lit = run(body=plain((0, 0, 0, 255)), head=plain((0, 0, 0, 255)), legs=plain((0, 0, 0, 255)), glow=True)[0]
     light, dark = [run(body=plain(c), head=plain(c), legs=plain(c))[0] for c in ((255, 255, 255, 255), (0, 0, 0, 255))]
     edges = [run(body=dots(k), head=dots(k), legs=dots(k), outline=True)[0] for k in (0, 1)]
+    robes = run(body=coded, robe=True)[0]
     with p.drawing(marks=True):
         codes = {col[:3]: i + 1 for i, col in enumerate(hand_colours() + [_LEG, _FOOT])}
     assert len(codes) == 8
@@ -270,17 +267,17 @@ def read(draw, turned=None):
         clips, maps, texts = [], [], []
         whole = turned(name) if turned else None
         for i, b in enumerate(frames):
-            if whole and i in whole:  # an earlier frame, turned: the map says which of its pixels goes where
+            if whole and i in whole:  # an earlier frame, turned, over what stays put: the map says which of its pixels goes where
                 of, turn = whole[i]
                 m = np.asarray(turn(coded(b.shape[0], 1))).copy()
                 m[m[..., 3] == 0] = (0, 0, 0, 255)
-                clips.append(np.zeros_like(b))
+                clips.append(b)
                 maps.append(m)
                 texts.append("t%d" % of)
                 continue
             b = b.copy()
             m, text = _map(name, i, b, marks[name][i], glow[name][i], lit[name][i], [s[name][i] for s in shown], [s[name][i] for s in first], light[name][i], dark[name][i],
-                           [e[name][i] for e in edges], codes, p.offsets, same[name][i])
+                           [e[name][i] for e in edges], robes[name][i], codes, p.offsets, same[name][i])
             clips.append(b)
             maps.append(m)
             texts.append(text)
@@ -290,7 +287,7 @@ def read(draw, turned=None):
 
 def _halo(before, after):
     """The alpha of the GLOW laid over each pixel to get from one picture to the other (0: none, or it is something else)."""
-    clear, moved = before[..., 3] == 0, (before != after).any(2)
+    clear, moved = before[..., 3] < 255, (before != after).any(2)  # nothing there, or the soft shadow: a halo takes its place
     out = np.where(clear & moved & (after[..., :3] == wardrobe.GLOW[:3]).all(2), after[..., 3], 0)
     out[out == 255] = 0
     for y, x in zip(*np.nonzero(moved & (before[..., 3] == 255) & (after[..., 3] == 255))):
@@ -303,7 +300,7 @@ def _halo(before, after):
     return out
 
 
-def _map(name, i, base, marks, glow, lit, shown, first, light, dark, edges, codes, offsets, same):
+def _map(name, i, base, marks, glow, lit, shown, first, light, dark, edges, robe, codes, offsets, same):
     h, w = base.shape[:2]
     yy, xx = np.mgrid[0:h, 0:w]
     m = np.zeros((h, w, 4), np.uint8)
@@ -329,6 +326,9 @@ def _map(name, i, base, marks, glow, lit, shown, first, light, dark, edges, code
         if rows[y] != last:
             last = rows[y]
             bands.append((y if bands else 0,) + last)
+    cut = (flags & BODY > 0) & (robe != shown[0]).any(2)  # where a robe ends early: from a row on
+    if cut.any():
+        cut = int(yy[cut].min()) - bands[-1][2]
     flags[shade_] |= SHADE
     for s, f in zip(shown, first):
         if f is not None:
@@ -350,8 +350,8 @@ def _map(name, i, base, marks, glow, lit, shown, first, light, dark, edges, code
     flags[_halo(dark, lit) > 0] |= OVER
     m[..., 0] = flags
     spot = lambda q: "-" if q is None else "%d:%d" % offsets[q]
-    text = ",".join(["l" if same is None else "s", "/".join("%d:%d:%d" % q for q in bands) or "-", spot(at[0]), spot(at[1]), "-" if at[2] is None else str(at[2])])
-    return m, text
+    text = ["l" if same is None else "s", "/".join("%d:%d:%d" % q for q in bands) or "-", spot(at[0]), spot(at[1]), "-" if at[2] is None else str(at[2])]
+    return m, ",".join(text + ([str(cut)] if type(cut) is int else []))
 
 
 # ---------------------------------------------------------------- the files
@@ -427,14 +427,13 @@ def side_mix(head, body, legs, hands):
                 return fn(*a, **k)
         return run
 
-    def side_legs(c, colour, b, toes=True):  # player_pose says "plain" by making the default outfit current
-        plain_ = wardrobe.CURRENT[0] == wardrobe.IDS[0]
-        with wearing(wardrobe.IDS[0] if not toes else legs if plain_ or not robed(body) else body):
-            return keep[2](c, colour, b, toes)
+    def side_legs(c, colour, b):  # fight_body shows the trousers a robe hides by making the default outfit current
+        with wearing(body if robed(body) and wardrobe.CURRENT[0] == body else legs):
+            return keep[2](c, colour, b)
     outfit_art.side_head, outfit_art.side_body = of(keep[0], head), of(keep[1], body)
     wardrobe.side_legs, wardrobe.knee = side_legs, of(keep[3], body if robed(body) else legs)
     arms.glove = of(keep[4], hands)
-    wardrobe.CURRENT[0] = body if body != wardrobe.IDS[0] else "hooded"  # player_pose asks whether the body is a robe
+    wardrobe.CURRENT[0] = body  # fight_body asks whether it is a robe
     try:
         yield
     finally:

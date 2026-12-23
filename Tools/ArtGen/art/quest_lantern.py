@@ -62,13 +62,6 @@ def pet_wisp():
     return draw
 
 
-def lamplighter_lantern():
-    def draw(c):
-        c.line([(0.50, 0.02), (0.50, 0.14)], hexc("#3a3a42"), 0.05)
-        _lantern(c, 0.18, 0.10, 0.82, 0.96, hexc("#4a4f5a"), hexc("#9fe870"), glyphs=hexc("#e8fff0"))
-    return draw
-
-
 def ferry_landing():
     """Fishing spot by a wooden jetty with a mooring post."""
     base = fish_spot("#2f7a8a", "#4fb0c8")

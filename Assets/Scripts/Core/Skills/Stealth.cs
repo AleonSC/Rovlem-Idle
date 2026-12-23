@@ -37,10 +37,7 @@ namespace Lemrov
         /// (what you wear while it's on, else its active loadout, which is put on when you start thieving).</summary>
         public static string InThievingGear(GameState s, EquipSlot slot)
         {
-            if (!GearSets.InSet(slot) || s.GearSetWorn == SkillId) return Gear.Worn(s, slot);
-            GearSet set;
-            string id;
-            return s.GearSets.TryGetValue(SkillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
+            return GearSets.Holds(s, SkillId, slot);
         }
 
         /// <summary>True if this stealth item is in your thieving gear (<see cref="InThievingGear"/>).</summary>

@@ -392,7 +392,18 @@
 /* The picked loadout: --panel-3 with a gold edge and gold-bright text (the gear mockup's square seg). */
 .gear-preset-chip { padding: 5px 14px; font-size: 12px; letter-spacing: 1px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
 .gear-preset-chip.selected { background-color: var(--panel-3); border-color: var(--gold); color: var(--gold-bright); }
-.gear-window .loadout-doll { align-self: stretch; margin-bottom: 12px; }
+/* You beside the slots, in one deep well: the area's backdrop at 2x, you at 6x (4x in portrait). */
+.loadout-window.gear-window { width: 690px; }
+.gear-main {
+    flex-direction: row; justify-content: center; margin-bottom: 12px; padding: 14px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.gear-stage { width: 290px; flex-shrink: 1; margin-right: 12px; overflow: hidden; border-width: 1px; border-color: var(--gold-dark); }
+.gear-stage-area { position: absolute; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
+.gear-stage-area.tall { left: 0; width: 288px; height: 512px; }
+.gear-stage-area.wide { display: none; left: 50%; width: 864px; height: 300px; margin-left: -432px; }
+.gear-you { position: absolute; left: 16px; bottom: 14px; transform-origin: left bottom; }
+.gear-window .loadout-doll { flex-shrink: 0; align-self: center; margin-bottom: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .gear-totals { align-items: stretch; margin: 0 0 14px 0; }
 .gear-stat {
     flex-grow: 1; flex-basis: 0; margin-right: 6px; padding: 5px 2px; align-items: center; justify-content: center;
@@ -469,6 +480,11 @@
 
 /* Portrait: the totals wrap, the set note under the loadout control. */
 .portrait .gear-loadout-row { flex-wrap: wrap; }
+.portrait .gear-main { flex-direction: column; align-items: center; padding: 10px; }
+.portrait .gear-stage { width: 100%; height: 196px; margin: 0 0 12px 0; }
+.portrait .gear-stage-area.tall { display: none; }
+.portrait .gear-stage-area.wide { display: flex; }
+.portrait .gear-you { left: 50%; margin-left: -96px; bottom: 8px; scale: 0.6667 0.6667; }
 .portrait .gear-totals { flex-wrap: wrap; }
 .portrait .gear-stat { margin-bottom: 6px; }
 .portrait .gear-set-chip { width: 42px; height: 34px; }

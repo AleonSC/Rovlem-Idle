@@ -48,9 +48,14 @@ pass. Finish the content instead.
       same accuracy/max hit for every style (`ContentDb.ArmourAcc`/`ArmourStr`); only defence differs (plate > leather
       > robes). Any style's level wears armour. A new smithed piece or metal goes in
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
-- [ ] A weapon, helmet, body, legs or shield (not a skilling outfit) needs a fight-scene look: an entry in
-      `FIGHT_LOOKS` in `Tools/ArtGen/art/fight_gear.py` (new tiers in the metal/leather/robe/wood tables get one
-      automatically). The art test checks `Anim/gear_<id>`.
+- [ ] Anything worn on the weapon, head, body, legs, shield, cape or boots slot is drawn on you: its pixels in the matching module of
+      `Tools/ArtGen/art/worn/` (`plate`, `leather`, `robes`, `held`, `extras`, `practice`; a body or legs also a front view in
+      `fronts.py` for the icon), found by `looks.LOOKS`. **Every tier has its own shape**, not only its own colour. Gloves and
+      bodies also give your hands (`looks.GLOVES`: hand and rim colour). Only the skin may use the skin's exact shades
+      (`looks.check()`). The icon comes from the same pixels (`icons.WORN_ICONS`). The `WornGearArt` test checks `Anim/gear_<id>`
+      and `Anim/glove_<id>`.
+- [ ] Gear that only goes in one skill's set (an outfit, gloves, stealth gear) also shows while you work: `at_work.items(skill)` lists
+      it, and `python3 anim.py workgear` draws it into `Art/WorkGear/<id>/`. Same test.
 - [ ] Armour (a helmet, body or legs piece with defence) has an armour tier: the last argument of `Wear(...)`, 1 to 10
       (`ArmourTiers.cs`; `Validate` checks, and that nothing else has one). It's set on the item, not worked out from
       its level, so a drop or a quest reward can give any tier. Guideline: the tier of the plate worn at about its
@@ -86,7 +91,7 @@ pass. Finish the content instead.
       than it sells for. It counts as obtainable (`Completion`), and gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
-      body and legs (`Validate` checks); the shop is its source. Sprite: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`.
+      body and legs (`Validate` checks); the shop is its source. Icon: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`; worn: its hat and tunic in `art/worn/extras.py`.
 - [ ] Skill gloves (`ItemDef.Glove`: skill, `GlovePerk`, `Value`, `Cost`) go in `ContentDb.SkillGloves` (one pair per
       gathering/processing skill, id `gloves_<skill>`), sold in the skill's shop page at level 99 (`Gloves.Level`). Gear in
       the gloves slot with no combat bonus; **every pair has its own perk** (`Validate` checks). A new perk is a new
@@ -276,6 +281,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (`Tools/ArtGen/art/scribe_altar.py`). A new kind of thing written needs a kind in both `ContentDb.ScribeVerb` and `kind()` there (a core test checks).
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
       each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
+      A new water, or a scene of its own, also needs its living light loop: a scene in `WATERS` and a line in `SCENES`
+      (`Tools/ArtGen/art/living_spots.py`; the same test checks).
       For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`).
 - [ ] Tree (Woodcutting): a theme in `THEMES` (`Tools/ArtGen/art/tree_scenes.py`) and a row in `TREES` (`anim.py`):
       its forest in the profile (`Anim/bg_<id>`). A place of its own behind the node list (`TreeBackdrops/<id>`, its loop

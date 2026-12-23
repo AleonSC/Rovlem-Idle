@@ -58,6 +58,8 @@ namespace Lemrov
             public int[] Head, Body;
             /// <summary>The walk's step of the legs; -1 none.</summary>
             public int Legs = -1;
+            /// <summary>A robe ends above this row, over worn leg armour; -1 as drawn.</summary>
+            public int Cut = -1;
         }
 
         public sealed class Clip
@@ -113,7 +115,7 @@ namespace Lemrov
         {
             if (s[0] == 't') return new Frame { TurnOf = Number(s.Substring(1)) };
             var w = s.Split(',');
-            var f = new Frame { Whole = w[0] == "s", Head = Spot(w[3]), Body = Spot(w[2]), Legs = w[4] == "-" ? -1 : Number(w[4]) };
+            var f = new Frame { Whole = w[0] == "s", Head = Spot(w[3]), Body = Spot(w[2]), Legs = w[4] == "-" ? -1 : Number(w[4]), Cut = w.Length > 5 ? Number(w[5]) : -1 };
             if (w[1] == "-") return f;
             var bands = w[1].Split('/');
             f.Bands = new int[bands.Length * 3];
@@ -295,15 +297,17 @@ namespace Lemrov
                     if ((fig.Top(fig.At(x, y)) & 0xFFFFFF) == Glow) fig.Shine(x, y);
         }
 
-        /// <summary>The hurt fighter: each pixel says which one of the frame it was turned from it is.</summary>
+        /// <summary>The hurt fighter: each pixel says which one of the frame it was turned from lies there, over what stays put
+        /// (the soft shadow on the ground).</summary>
         static void Turn(LookSheet art, int[] o, int at, int from, int size)
         {
             int map = art.W * art.H / 2;
             for (int y = 0; y < size; y++)
                 for (int x = 0; x < size; x++)
                 {
-                    int i = at + y * art.W + x, m = art.Px[map + i];
-                    if ((m & 255) != 0) o[i] = o[from + ((m >> 8) & 255) * art.W + ((m >> 16) & 255)];
+                    int i = at + y * art.W + x, m = art.Px[map + i], was = from + ((m >> 8) & 255) * art.W + ((m >> 16) & 255);
+                    bool ground = (m & 255) == 0 || o[was] == art.Px[was] && ((o[was] >> 24) & 255) < 255;
+                    o[i] = ground ? art.Px[i] : Over(o[was], art.Px[i]);
                 }
         }
 
@@ -311,14 +315,14 @@ namespace Lemrov
         {
             var fig = new Figure(size);
             if (f.Head != null) Stamp(fig, fig.Head, mix.Head, LookPieces.SideHead, f.Head[0], f.Head[1]);
-            if (f.Body != null) Stamp(fig, fig.Body, mix.Body, LookPieces.SideBody, f.Body[0], f.Body[1]);
+            if (f.Body != null) Stamp(fig, fig.Body, mix.Body, LookPieces.SideBody, f.Body[0], f.Body[1], mix.Body.Robed ? f.Cut : -1);
             if (f.Legs >= 0) Stamp(fig, fig.Legs, f.Body != null && mix.Body.Robed ? mix.Body : mix.Legs, LookPieces.SideLegs + f.Legs, 0, 0);
             return fig;
         }
 
-        static void Stamp(Figure fig, int[] layer, LookPieces p, int cell, int dx, int dy)
+        static void Stamp(Figure fig, int[] layer, LookPieces p, int cell, int dx, int dy, int cut = -1)
         {
-            for (int y = 0; y < LookPieces.Cell; y++)
+            for (int y = 0; y < (cut < 0 ? LookPieces.Cell : cut + LookPieces.Edge - dy); y++)
                 for (int x = 0; x < LookPieces.Cell; x++)
                     fig.Put(layer, x - LookPieces.Edge + dx, y - LookPieces.Edge + dy, p.SidePx(cell, x, y));
         }

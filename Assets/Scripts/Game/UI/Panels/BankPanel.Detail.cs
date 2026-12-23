@@ -9,7 +9,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The bank's detail card for the selected item, a banner card: the framed icon with a "×count" tag, the category
     /// as a kicker, the name, tags (sell price, bonuses), the description and a ◆ rule, then the rest of its simple card
-    /// (as on hover) and the item's buttons. The placeholder toggle sits at the card's foot.
+    /// (as on hover; where to get it and what it's used for are folds, <see cref="SectionFold"/>) and the item's buttons.
+    /// The placeholder toggle sits at the card's foot.
     /// </summary>
     public sealed partial class BankPanel
     {
@@ -69,11 +70,39 @@ namespace Lemrov.Unity.UI
             detailCard.Add(head);
             // The rest of the simple card (lines, notice, sources, uses), without its own head.
             var rest = Ui.Div("bank-detail-rest");
-            HoverCard.Fill(rest, tip, Ui.Div());
+            HoverCard.Fill(rest, tip, Ui.Div(), own: SectionFold);
             if (rest.childCount > 0) rest[0].RemoveFromHierarchy();
             // The card's own rule would sit right under the head's: keep only one.
             if (rest.childCount > 0 && rest[0].ClassListContains("tooltip-rule")) rest[0].RemoveFromHierarchy();
             if (rest.childCount > 0) detailCard.Add(rest);
+        }
+
+        /// <summary>The titles of the folds open on the selected item's card. Kept while the card is rebuilt; another item starts with all closed.</summary>
+        readonly HashSet<string> openFolds = new HashSet<string>();
+        string foldsFor;
+
+        /// <summary>"Where to get it" and "Used for" on the card: a centred title that opens its centred rows, closed at
+        /// first. Null for the other sections, which show as on the hover card.</summary>
+        VisualElement SectionFold(WikiSection s)
+        {
+            if (s.Title != "Where to get it" && s.Title != "Used for") return null;
+            string title = s.Title;
+            var box = Ui.Div("bank-fold");
+            var head = Ui.Div("bank-fold-head");
+            head.Add(Ui.Text(HoverCard.SectionTitle(s), "bank-fold-title"));
+            head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "loot-caret"));
+            box.Add(head);
+            var list = Ui.Div("bank-fold-list");
+            HoverCard.AddLines(list, s);
+            box.Add(list);
+            box.EnableInClassList("open", openFolds.Contains(title));
+            Ui.OnClick(head, e =>
+            {
+                bool open = !box.ClassListContains("open");
+                if (open) openFolds.Add(title); else openFolds.Remove(title);
+                FoldMotion.Set(box, list, open);
+            });
+            return box;
         }
 
         // The set and loadout the selected gear goes in (reset to the worn one when another item is selected), and
@@ -130,7 +159,7 @@ namespace Lemrov.Unity.UI
                 drop.EnableInClassList("open", setListOpen);
                 drop.Add(Art.Sprite(Art.Load("Ui", setListOpen ? "chevron_up" : "chevron_down"), 0, "", "bank-set-chevron"));
                 HoverCard.Hint(drop, "The gear set it goes in: click to pick another");
-                Ui.OnClick(drop, e => { setListOpen = !setListOpen; detailDirty = true; });
+                Ui.OnClick(drop, e => { setListOpen = !setListOpen; detailDirty = true; UiSound.Fold(setListOpen); });
                 setCol.Add(drop);
                 if (setListOpen)
                 {
@@ -266,6 +295,7 @@ namespace Lemrov.Unity.UI
             detailBody.Clear();
             detailFoot.Clear();
             detailCard = null;
+            if (foldsFor != selectedId) { foldsFor = selectedId; openFolds.Clear(); }
             var item = game.Content.Item(selectedId);
             detail.EnableInClassList("empty", item == null);
             if (wikiBtn != null) Ui.Show(wikiBtn, item != null);

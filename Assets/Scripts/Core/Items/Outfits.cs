@@ -44,10 +44,8 @@ namespace Lemrov
         public static string InUse(GameContent c, GameState s, string skillId, EquipSlot slot)
         {
             var sk = c.Skill(skillId);
-            if (sk == null || (!sk.HasPlots && !sk.HasPens && skillId != Home.SkillId) || s.GearSetWorn == skillId) return Gear.Worn(s, slot);
-            GearSet set;
-            string id;
-            return s.GearSets.TryGetValue(skillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
+            if (sk == null || (!sk.HasPlots && !sk.HasPens && skillId != Home.SkillId)) return Gear.Worn(s, slot);
+            return GearSets.Holds(s, skillId, slot);
         }
 
         /// <summary>Null if the item may go in that gear set, else why not: a skilling outfit, skill gloves or stealth gear only go in

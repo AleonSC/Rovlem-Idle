@@ -1,7 +1,6 @@
 """Style armour: Ranged leather, Magic robes"""
 
 from .core import hexc, shade
-from .inscription import GLYPHS
 
 
 # Leather tiers (ContentDb.LeatherTiers): hide colour, stitching/trim colour
@@ -27,95 +26,6 @@ def hide(col, trim):
         c.line([(0.50, 0.30), (0.50, 0.80)], shade(h, 0.65), 0.025)  # spine
         for x, y in ((0.40, 0.44), (0.58, 0.56), (0.44, 0.64)):
             c.circle(x, y, 0.025, shade(t, 0.9))  # markings
-    return draw
-
-
-def leather_coif(col, trim):
-    h, t = hexc(col), hexc(trim)
-
-    def draw(c):
-        c.ellipse(0.20, 0.16, 0.80, 0.76, h)  # hood
-        c.rect(0.20, 0.46, 0.80, 0.86, h)
-        c.ellipse(0.50, 0.16, 0.80, 0.76, shade(h, 0.8))
-        c.rect(0.50, 0.46, 0.80, 0.86, shade(h, 0.8))
-        c.ellipse(0.32, 0.38, 0.68, 0.80, (28, 22, 18, 255))  # face opening
-        c.ellipse(0.36, 0.42, 0.64, 0.78, hexc("#e0b08a"))
-        c.ellipse(0.50, 0.42, 0.64, 0.78, hexc("#c89470"))
-        c.line([(0.32, 0.30), (0.50, 0.22), (0.68, 0.30)], t, 0.03)  # stitched seam
-        c.ellipse(0.28, 0.22, 0.40, 0.32, shade(h, 1.35))
-    return draw
-
-
-def leather_body(col, trim):
-    h, t = hexc(col), hexc(trim)
-
-    def draw(c):
-        c.poly([(0.14, 0.24), (0.32, 0.16), (0.68, 0.16), (0.86, 0.24), (0.80, 0.48), (0.72, 0.44),
-                (0.70, 0.88), (0.30, 0.88), (0.28, 0.44), (0.20, 0.48)], h)
-        c.poly([(0.50, 0.16), (0.68, 0.16), (0.86, 0.24), (0.80, 0.48), (0.72, 0.44), (0.70, 0.88), (0.50, 0.88)], shade(h, 0.8))
-        c.poly([(0.40, 0.16), (0.50, 0.30), (0.60, 0.16)], (28, 22, 18, 255))  # neck
-        for y in (0.40, 0.52, 0.64, 0.76):
-            c.line([(0.44, y), (0.56, y + 0.03)], t, 0.02)  # laces
-        c.rect(0.30, 0.66, 0.70, 0.72, shade(h, 0.6))  # belt
-        c.rect(0.46, 0.65, 0.54, 0.73, t)
-        c.ellipse(0.32, 0.26, 0.42, 0.36, shade(h, 1.3))
-    return draw
-
-
-def leather_chaps(col, trim):
-    h, t = hexc(col), hexc(trim)
-
-    def draw(c):
-        c.rect(0.24, 0.14, 0.76, 0.26, shade(h, 0.7))  # belt
-        c.rect(0.46, 0.15, 0.54, 0.25, t)
-        c.poly([(0.24, 0.24), (0.48, 0.24), (0.46, 0.90), (0.24, 0.90)], h)
-        c.poly([(0.52, 0.24), (0.76, 0.24), (0.76, 0.90), (0.54, 0.90)], shade(h, 0.8))
-        for x in (0.27, 0.73):
-            c.line([(x, 0.32), (x, 0.84)], t, 0.02)  # side stitching
-        c.ellipse(0.30, 0.34, 0.40, 0.46, shade(h, 1.3))
-    return draw
-
-
-def robe_hat(col, glyph_el):
-    cl, g = hexc(col), hexc(GLYPHS[glyph_el])
-
-    def draw(c):
-        c.ellipse(0.08, 0.70, 0.92, 0.88, shade(cl, 0.7))  # brim
-        c.ellipse(0.08, 0.66, 0.92, 0.82, cl)
-        c.poly([(0.30, 0.74), (0.44, 0.30), (0.64, 0.10), (0.58, 0.34), (0.70, 0.74)], cl)  # cone, tip bent over
-        c.poly([(0.50, 0.74), (0.54, 0.30), (0.64, 0.10), (0.58, 0.34), (0.70, 0.74)], shade(cl, 0.78))
-        c.rect(0.31, 0.62, 0.69, 0.68, g)  # band in the glyph's colour
-        c.circle(0.50, 0.50, 0.05, shade(g, 1.2))
-    return draw
-
-
-def robe_top(col, glyph_el):
-    cl, g = hexc(col), hexc(GLYPHS[glyph_el])
-
-    def draw(c):
-        c.poly([(0.10, 0.30), (0.32, 0.14), (0.68, 0.14), (0.90, 0.30), (0.86, 0.60), (0.74, 0.56),
-                (0.76, 0.90), (0.24, 0.90), (0.26, 0.56), (0.14, 0.60)], cl)
-        c.poly([(0.50, 0.14), (0.68, 0.14), (0.90, 0.30), (0.86, 0.60), (0.74, 0.56), (0.76, 0.90), (0.50, 0.90)], shade(cl, 0.78))
-        c.poly([(0.38, 0.14), (0.50, 0.34), (0.62, 0.14)], (28, 22, 18, 255))  # neck
-        c.line([(0.38, 0.16), (0.50, 0.36), (0.62, 0.16)], g, 0.03)  # collar trim
-        c.line([(0.50, 0.36), (0.50, 0.88)], g, 0.03)
-        c.line([(0.12, 0.58), (0.26, 0.54)], g, 0.03)  # cuffs
-        c.line([(0.74, 0.54), (0.88, 0.58)], g, 0.03)
-        c.circle(0.38, 0.62, 0.045, shade(g, 1.2))  # rune mark
-    return draw
-
-
-def robe_bottom(col, glyph_el):
-    cl, g = hexc(col), hexc(GLYPHS[glyph_el])
-
-    def draw(c):
-        c.rect(0.28, 0.14, 0.72, 0.24, shade(cl, 0.7))  # waist sash
-        c.rect(0.28, 0.17, 0.72, 0.21, g)
-        c.poly([(0.28, 0.22), (0.72, 0.22), (0.84, 0.88), (0.16, 0.88)], cl)  # skirt
-        c.poly([(0.50, 0.22), (0.72, 0.22), (0.84, 0.88), (0.50, 0.88)], shade(cl, 0.78))
-        c.line([(0.18, 0.84), (0.82, 0.84)], g, 0.04)  # hem
-        for x in (0.36, 0.64):
-            c.line([(x, 0.30), (x - 0.03 if x < 0.5 else x + 0.03, 0.80)], shade(cl, 0.62), 0.02)  # folds
     return draw
 
 

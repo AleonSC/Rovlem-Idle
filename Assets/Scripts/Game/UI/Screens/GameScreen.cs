@@ -386,6 +386,7 @@ namespace Lemrov.Unity.UI
         {
             Settings.SetOpen(SidebarKey, open);
             sidebar.EnableInClassList("collapsed", !open);
+            UiSound.Fold(open);
             UpdateNavHints();
         }
 
@@ -413,7 +414,12 @@ namespace Lemrov.Unity.UI
             Art.Set(caret, Art.Load("Ui", "chevron_down"));
             head.Add(caret);
             HoverCard.Hint(head, "Profile menu");
-            Ui.OnClick(head, e => box.EnableInClassList("open", !box.ClassListContains("open")));
+            Ui.OnClick(head, e =>
+            {
+                bool open = !box.ClassListContains("open");
+                box.EnableInClassList("open", open);
+                UiSound.Fold(open);
+            });
             box.Add(head);
 
             var menu = Banner.DimCard("profile-menu");

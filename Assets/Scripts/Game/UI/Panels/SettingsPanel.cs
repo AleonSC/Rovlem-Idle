@@ -307,6 +307,7 @@ namespace Lemrov.Unity.UI
                 if (live != null && !live()) return;
                 set(!get());
                 refreshAll();
+                UiSound.OnPress(get() ? UiSounds.On : UiSounds.Off);
             });
             Follow(() =>
             {

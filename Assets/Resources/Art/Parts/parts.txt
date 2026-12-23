@@ -628,16 +628,16 @@ clip player_pry_strip 48 l,0:5:0,0:0,0:0,0 l,0:6:1/38:6:0,0:0,0:0,0*5 l,0:5:1/38
 clip player_pry_strip_idle 48 l,0:0:0,0:0,0:0,0 l,0:0:1,0:0,0:0,0
 clip player_wheel_strip 48 l,0:5:0,0:0,0:0,0 l,0:6:1/38:6:0,0:0,0:0,0*5 l,0:5:1/38:5:0,0:0,0:0,0 l,0:4:0,0:0,0:0,0*5 l,0:5:0,0:0,0:0,0 l,0:6:1/38:6:0,0:0,0:0,0*5 l,0:5:1/38:5:0,0:0,0:0,0 l,0:4:0,0:0,0:0,0*5 l,0:5:1/38:5:0,0:0,0:0,0*16
 clip player_wheel_strip_idle 48 l,0:0:0,0:0,0:0,0 l,0:0:1,0:0,0:0,0
-clip player_fight_body 48 s,0:0:0,0:0,0:0,0 s,0:0:0,0:1,0:1,0 t0*3
-clip player_fight_body_h 48 s,0:0:0,0:0,-,0 s,0:0:0,0:1,-,0 t0*3
-clip player_fight_body_b 48 s,0:0:0,-,0:2,0 s,0:0:0,-,0:3,0 t0*3
-clip player_fight_body_l 48 s,0:0:0,0:0,0:0,- s,0:0:0,0:1,0:1,- t0*3
-clip player_fight_body_hb 48 s,0:0:0,-,-,0*2 t0*3
-clip player_fight_body_hl 48 s,0:0:0,0:0,-,- s,0:0:0,0:1,-,- t0*3
-clip player_fight_body_bl 48 s,0:0:0,-,0:2,- s,0:0:0,-,0:3,- t0*3
-clip player_fight_body_hbl 48 s,-,-,-,-*2 t0*3
-clip player_fight_melee_arm 48 s,-,-,-,-*9 l,-,-,-,-*3
-clip player_fight_ranged_arm 48 s,-,-,-,-*9 l,-,-,-,-*3
-clip player_fight_magic_arm 48 s,-,-,-,-*9 l,-,-,-,-*3
+clip player_fight_body 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0 t0*3
+clip player_fight_body_h 48 l,0:0:0,0:0,-,0 l,0:0:0,0:1,-,0 t0*3
+clip player_fight_body_b 48 l,0:0:0,-,0:0,0 l,0:0:0,-,0:1,0 t0*3
+clip player_fight_body_l 48 l,0:0:0,0:0,0:0,-,40 l,0:0:0,0:1,0:1,-,40 t0*3
+clip player_fight_body_hb 48 l,0:0:0,-,-,0*2 t0*3
+clip player_fight_body_hl 48 l,0:0:0,0:0,-,-,40 l,0:0:0,0:1,-,-,40 t0*3
+clip player_fight_body_bl 48 l,0:0:0,-,0:0,- l,0:0:0,-,0:1,- t0*3
+clip player_fight_body_hbl 48 l,-,-,-,-*2 t0*3
+clip player_fight_melee_arm 48 l,-,-,-,-*12
+clip player_fight_ranged_arm 48 l,-,-,-,-*12
+clip player_fight_magic_arm 48 l,-,-,-,-*12
 clip player_look_none 48 s,0:0:0,0:0,0:0,0 s,0:0:0,0:1,0:1,0
 clip player_walk 48 s,0:0:0,0:1,0:1,1 s,0:0:0,0:0,0:0,0 s,0:0:0,0:1,0:1,2 s,0:0:0,0:0,0:0,0

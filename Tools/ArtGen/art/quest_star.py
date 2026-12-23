@@ -110,18 +110,3 @@ def hollow_star():
         c.circle(0.42, 0.36, 0.03, hexc("#7ff0e0"))  # eyes in the dark
         c.circle(0.58, 0.36, 0.03, hexc("#7ff0e0"))
     return draw
-
-
-def starward_aegis():
-    """Quest reward: a kite shield of astralite with the Hollow Star's heart burning in its boss."""
-    metal = hexc("#3a3a78")
-
-    def draw(c):
-        c.poly([(0.20, 0.12), (0.80, 0.12), (0.80, 0.50), (0.50, 0.92), (0.20, 0.50)], metal)
-        c.poly([(0.50, 0.12), (0.80, 0.12), (0.80, 0.50), (0.50, 0.92)], shade(metal, 0.8))
-        c.line([(0.20, 0.12), (0.80, 0.12), (0.80, 0.50), (0.50, 0.92), (0.20, 0.50), (0.20, 0.12)], hexc("#8ff0b0"), 0.03)
-        c.circle(0.50, 0.42, 0.12, hexc(GLOW))
-        c.circle(0.50, 0.42, 0.06, hexc(STAR))
-        for x, y in ((0.30, 0.22), (0.70, 0.24), (0.50, 0.72)):
-            c.circle(x, y, 0.02, hexc(STAR))
-    return draw

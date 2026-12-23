@@ -5,7 +5,7 @@ namespace Lemrov.EditorTools
 {
     /// <summary>
     /// Imports everything under Assets/Resources/Art as crisp pixel art: point filter, no compression,
-    /// no mipmaps but for the title, the backgrounds' previews and the Cartography map (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites and outfit parts are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight) and the item icons (BankPanel.Motion). Art/Cursors are imported as cursors (hardware cursor textures), readable too: Unity refuses to show an unreadable one. Bump GetVersion() after
+    /// no mipmaps but for the title, the backgrounds' previews and the Cartography map (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites, their outfits' parts and worn gear are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight) and the item icons (BankPanel.Motion). Art/Cursors are imported as cursors (hardware cursor textures), readable too: Unity refuses to show an unreadable one. Bump GetVersion() after
     /// changing these settings to reimport the art.
     /// </summary>
     public sealed class PixelArtImporter : AssetPostprocessor
@@ -61,8 +61,9 @@ namespace Lemrov.EditorTools
             // The character customizer recolours the player's sprites from their pixels (PlayerLook); day and night
             // recolour the scene backdrops (DayNight).
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
-            ti.isReadable = (assetPath.StartsWith(Folder + "Anim/") && (file.StartsWith("player_") || file.StartsWith("bg_"))) || assetPath == Folder + "Characters/player.png"
-                || assetPath.StartsWith(Folder + "Parts/") // the outfits' parts, which it puts together
+            ti.isReadable = (assetPath.StartsWith(Folder + "Anim/") && (file.StartsWith("player_") || file.StartsWith("bg_") || file.StartsWith("gear_") || file.StartsWith("glove_"))) || assetPath == Folder + "Characters/player.png"
+                || assetPath.StartsWith(Folder + "Parts/") // the outfits' parts, which PlayerLook puts together
+                || assetPath.StartsWith(Folder + "WorkGear/") // what you wear for a skill, laid over its clips (WorkGear.cs)
                 || assetPath.StartsWith(Folder + "Cursors/") // Cursor.SetCursor only takes readable textures
                 || assetPath.StartsWith(Folder + "Items/"); // a dragged bank item's trail is in its colours (BankPanel.Motion)
         }
