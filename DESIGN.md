@@ -500,6 +500,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 
 ## Settings
 Six tabs, each row saying what it does. The title screen's gear opens them too, without what needs an open profile.
+A search box in the header finds settings by any word (name, what they do, their choices or tab) and shows every tab's
+matches together.
 - **General**: full numbers, text size (Small, Normal, Large: about 10% each way, and text, buttons and pictures grow
   together), portrait mode (phones), and asking before "Sell all".
 - **Graphics**: a preset (Low: no scenes; Normal: the usual; Full: living light too) that sets the scene switches under
