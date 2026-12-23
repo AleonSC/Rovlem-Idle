@@ -420,8 +420,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 - **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, goods on wooden shelves, a counter with a till, scales and a sleeping cat). Off: plain pages.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. With Settings → Graphics → Living light on, a guild hall comes alive behind the
-  quest log: a fire crackles under a steaming kettle, a lantern sways on its chain, notices flutter on the quest board,
-  dust drifts in the window's light as clouds pass outside, and a hound sleeps by the hearth. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
+  quest log, redrawn in full detail and as bright as the skills' rooms (45%): a fire crackles under a steaming kettle, a lantern
+  swings and the shadows swing with it, guild banners sway, and notices flutter on the quest board with red thread run between
+  their pins. A stained-glass window looks out on a castle with a dragon circling it, a shelf holds a keepsake from each quest, and
+  a hound sleeps and dreams by the hearth. It is always day there. Upright phones get their own room, lit by a hearth just out of
+  view. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
   tutorial and waits in the log until the Astral Rift and combat 90: beat the Titan at the Threshold, meet the Reaper.
   Dialogue can quote your real combat level and max hit. Dialogue lines (quests and the tutorial) write themselves
   out letter by letter with a soft talking blip (lower for NPCs, higher for you) and a small bubble jiggle; a click

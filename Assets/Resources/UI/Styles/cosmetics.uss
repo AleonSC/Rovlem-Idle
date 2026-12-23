@@ -639,10 +639,10 @@
 /* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */
 .btn.locked { opacity: 0.45; }
 .quest-body { flex-direction: row; flex-grow: 1; min-height: 0; }
-/* Living light (QuestsPanel.Living): the guild hall behind the list and the quest, at the skill pages' strength and place. */
+/* Living light (QuestsPanel.Living): the guild hall behind the list and the quest, placed like a skill's and as bright as their redrawn rooms. */
 .quest-backdrop {
     position: absolute; left: 0; right: 0; top: 0; bottom: 14px;
-    opacity: 0.2; /* as .node-backdrop's */
+    opacity: 0.45; /* as SkillPanel.PlaceOpacity */
     overflow: hidden;
 }
 .quest-list-scroll { width: 280px; flex-grow: 0; flex-shrink: 0; margin-right: 16px; }
