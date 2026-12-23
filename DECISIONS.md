@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The title screen's keep hall (mockups/menu-bricks)
+- Decision: build option B, the keep hall: castle stone, two leaded windows the light comes from and a flagstone floor, for adventurers with no scene of their own.
+- Why: the owner asked for "a better visual for the background brick texture and the rays of light", then picked it ("build the keep hall"); no
+  reason given for B over A. Claude had recommended B, as the light then has somewhere to come from.
+- Rejected: A, the same bricks redrawn with light that falls on them.
+- Details (Claude's choice, told to the owner): the adventurer is about 7% smaller so their pixels line up with the wall's; the hall keeps its own colours
+  whatever the background colour theme (the keep doors, now the same stone, still take it); no gold bar under the feet.
+
 ## 2026-12-23: Questing's living light guild hall redrawn, at 45% (mockups/questing-fancy)
 - Decision: build the redrawn guild hall into the living light setting, wide and upright, at 45% strength (option B).
 - Why: the owner asked for "the same thing but fancier", then picked the brightness ("Build it at 45%"). Claude had recommended
