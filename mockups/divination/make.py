@@ -1,4 +1,4 @@
-"""Placeholder art for the Divination mockup, into art/: wisps, energies, jars, the lantern. python3 make.py [sheet.png]
+"""Placeholder art for the Divination mockup, into art/: wisps, energies, jars, the lantern, omens. python3 make.py [sheet.png]
 Real art goes through Tools/ArtGen."""
 import math, os, sys
 import numpy as np
@@ -102,9 +102,70 @@ for n in RAMP: save(wisp(n), "wisp_" + n); save(wisp(n).crop((4, 4, 40, 40)), "n
 MAIN = {"vital": hx("1c5a34 3a9c4c 7cd45c c8f48c f8ffdc"), "ember": RAMP["magma"], "shade": hx("482478 7c44b8 b078e4 dcb4fc fbf0ff"), "astral": RAMP["rift"]}
 for k, (n, r) in enumerate(MAIN.items()): save(icon(k, r), "energy_" + n); save(jar(r), "jar_" + n)
 save(lantern(hx("1c5c6c 38a4a8 74dcd4 c0f8ec ffffff")), "skill")
+# ---- omens: each has a sign, drawn as a constellation (lines between stars) ----
+def arcpts(cx, cy, rx, ry, a, b, n): return [(cx + rx * math.cos(t), cy + ry * math.sin(t)) for t in np.linspace(a, b, n)]
+RAVEN = [(-1, -.3), (-.68, -.62), (-.36, -.68), (-.1, -.42), (.3, -.12), (1, .52), (.5, .5), (.2, .62), (-.2, .5), (-.48, .1), (-.55, -.22), (-1, -.3)]
+# sign: (filled outline or None, lines, which of their points are stars, the ramp)
+SIGNS = {
+ "plenty": (None, [[(0, 1), (0, -1)], [(-.12, 1), (-.2, .3), (-.72, -.62)], [(.12, 1), (.2, .3), (.72, -.62)], [(-.3, .42), (.3, .42)]] +
+            [[(x, y), (x + s * .24, y - .2)] for x, y in ((0, -.05), (0, -.38), (0, -.7)) for s in (-1, 1)] +
+            [[(c * x, y), (c * (x + a), y - b)] for c in (-1, 1) for x, y in ((.36, -.02), (.53, -.32)) for a, b in ((.3, .02), (-.02, .3))], "vital"),
+ "vein": ([(-.95, -.3), (-.5, -.8), (.5, -.8), (.95, -.3), (0, .95)], [[(-.95, -.3), (-.5, -.8), (.5, -.8), (.95, -.3), (0, .95), (-.95, -.3)], [(-.95, -.3), (.95, -.3)], [(-.5, -.8), (-.35, -.3), (0, .95), (.35, -.3), (.5, -.8)], [(-.35, -.3), (0, -.8), (.35, -.3)]], "ember"),
+ "unseen": (None, [arcpts(0, -.25, 1, .7, math.pi, 0, 9), arcpts(0, -.33, .98, .62, math.pi, 0, 9)] + [[(x, y), (x * 1.3, y + .42)] for x, y in ((-.74, .2), (-.38, .38), (0, .43), (.38, .38), (.74, .2))] + [arcpts(0, -.1, .85, .85, math.pi * 1.22, math.pi * 1.78, 5)], "shade"),
+ "beast": ([(-.3, .02), (.3, .02), (.26, .5), (.1, .98), (-.1, .98), (-.26, .5)], [[(-.3, .02), (.3, .02), (.26, .5), (.1, .98), (-.1, .98), (-.26, .5), (-.3, .02)]] +
+           [l for c in (-1, 1) for l in ([(c * .2, .02), (c * .42, -.36), (c * .95, -.52), (c * .9, -.98)], [(c * .42, -.36), (c * .3, -.92)], [(c * .68, -.44), (c * .62, -.95)], [(c * .3, .1), (c * .66, .0)])], "vital"),
+ "ill": (RAVEN[:-1], [RAVEN, [(-.2, .02), (.2, .3), (.55, .42)], [(-.02, .56), (-.02, .95), (-.24, .95)], [(.2, .6), (.2, .95), (0, .95)]], "ill"),
+ "star": ([(x * .72 + .22, y * .72 - .22) for x, y in star(4, .32, 1.05)], [[(x * .72 + .22, y * .72 - .22) for x, y in star(4, .32, 1.05) + star(4, .32, 1.05)[:1]], [(-.12, .08), (-.92, .72)], [(.04, .28), (-.5, .95)], [(-.28, -.14), (-1, .3)]], "astral")}
+OMEN = dict(MAIN, ill=hx("5a1420 9c2430 e0483c fc9c6c ffe8cc"))
+def sign(n, size=36, r=13):
+    fillp, lines, ramp = SIGNS[n]; ramp = OMEN[ramp]; c = size / 2 - .5; at = lambda p: (int(round(c + p[0] * r)), int(round(c + p[1] * r)))
+    im = Image.new("RGBA", (size, size)); d = ImageDraw.Draw(im)
+    if fillp: d.polygon([at(p) for p in fillp], fill=ramp[1] + (120,))
+    for l in lines: d.line([at(p) for p in l], fill=ramp[2] + (255,))
+    for l in lines:
+        for i, p in enumerate(l):
+            if len(l) < 9 or i % 2 == 0: x, y = at(p); d.point((x, y), fill=ramp[4] + (255,))
+        x, y = at(l[-1])
+        if len(l) > 2 and len(l) < 9: spark(d, x, y, ramp[4], 1)
+    return im
+def omen(n):
+    """The omen as an icon: its sign in a bowl of night, silver-rimmed."""
+    im = Image.new("RGBA", (44, 44)); d = ImageDraw.Draw(im); ramp = OMEN[SIGNS[n][2]]
+    d.ellipse((1, 1, 42, 42), fill=O + (255,)); d.ellipse((2, 2, 41, 41), fill=GOLD[1] + (255,)); d.arc((2, 2, 41, 41), 180, 300, fill=GOLD[3] + (255,)); d.ellipse((4, 4, 39, 39), fill=O + (255,)); d.ellipse((5, 5, 38, 38), fill=(17, 20, 44, 255))
+    for i in range(16):
+        a, q = i * 2.4, 4 + (i * 37 % 12); d.point((int(21.5 + q * math.cos(a)), int(21.5 + q * math.sin(a))), fill=(92, 104, 168, 255))
+    d.arc((6, 6, 37, 37), 20, 160, fill=ramp[1] + (255,)); im.alpha_composite(sign(n, 44, 12)); return im
+def bowl(ramp):
+    """A stone scrying bowl on a foot, its water lit by the energy."""
+    im = Image.new("RGBA", (36, 26)); d = ImageDraw.Draw(im); S = hx("262a3c 3c4260 5c6488 8c94b8")
+    d.rectangle((14, 15, 21, 22), fill=S[1] + (255,), outline=O + (255,)); d.rectangle((9, 21, 26, 25), fill=S[2] + (255,), outline=O + (255,)); d.line((10, 22, 25, 22), fill=S[3] + (255,))
+    d.pieslice((1, -8, 34, 18), 0, 180, fill=S[1] + (255,), outline=O + (255,)); d.arc((3, -7, 32, 16), 30, 150, fill=S[0] + (255,), width=2); d.ellipse((1, 1, 34, 10), fill=GOLD[2] + (255,), outline=O + (255,)); d.ellipse((4, 3, 31, 8), fill=ramp[1] + (255,)); d.ellipse((8, 4, 27, 7), fill=ramp[3] + (255,)); d.line((13, 5, 21, 5), fill=ramp[4] + (255,))
+    for x in (9, 17, 25): d.rectangle((x, 11, x + 1, 12), fill=GOLD[2] + (255,))
+    return im
+def night():
+    """Where omens are read: a hill with standing stones under the stars (432x50, the part of a backdrop the scene shows)."""
+    rng = np.random.RandomState(7); W, H = 432, 50; sky = hx("0c0f28 141a3e 20265a 34326e 524684"); px = np.zeros((H, W, 3), np.uint8)
+    B4 = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16
+    for y in range(H):
+        for x in range(W): v = min(3.99, y / 40 * 4); i = int(v); px[y, x] = sky[min(4, i + (v - i > B4[y % 4, x % 4]))]
+    im = Image.fromarray(px).convert("RGBA"); d = ImageDraw.Draw(im)
+    for _ in range(230): x, y = rng.randint(W), int(rng.rand() ** 1.5 * 38); d.point((x, y), fill=[(110, 118, 190, 255), (170, 178, 230, 255), (240, 244, 255, 255)][rng.randint(3)])
+    for x in (30, 118, 196, 262, 330, 402): spark(d, x, 4 + x % 13, (226, 232, 255), 1)
+    d.point([(x, y) for x in range(350, 372) for y in range(1, 23) if (x - 361) ** 2 + (y - 12) ** 2 < 84 and (x - 356) ** 2 + (y - 10) ** 2 > 78], fill=(240, 236, 210, 255))
+    ridge = lambda x, a, b, c: int(a + b * math.sin(x / 41 + c) + b * .6 * math.sin(x / 17 + c * 2))
+    for x in range(W): d.line((x, ridge(x, 33, 3, 1), x, H), fill=(28, 30, 66, 255)); d.point((x, ridge(x, 33, 3, 1)), fill=(62, 62, 116, 255))
+    for x, h, w in ((12, 20, 8), (34, 25, 9), (150, 22, 8), (172, 27, 10), (236, 24, 9), (290, 21, 8), (312, 28, 10), (384, 23, 9), (410, 19, 8)):
+        d.polygon([(x, 44), (x + 1, 44 - h + 2), (x + 3, 44 - h), (x + w - 2, 45 - h), (x + w, 44)], fill=(48, 50, 84, 255), outline=(16, 18, 36, 255)); d.line((x + 2, 42, x + 3, 46 - h), fill=(96, 100, 150, 255)); d.point([(x + w // 2 + 1, 44 - h // 2), (x + w // 2 + 1, 46 - h // 2), (x + w // 2, 45 - h // 2)], fill=(116, 220, 212, 255))
+    for x in range(W):
+        y = ridge(x, 42, 1, 3); d.line((x, y, x, H), fill=(20, 34, 40, 255)); d.point((x, y), fill=(58, 96, 88, 255))
+        if x * 7 % 5 == 0: d.point((x, y - 1), fill=(44, 76, 72, 255)); d.point((x, y + 3 + x % 4), fill=(34, 56, 56, 255))
+    return im
+for n in SIGNS: save(sign(n), "sign_" + n); save(omen(n), "omen_" + n); save(bowl(OMEN[SIGNS[n][2]]), "bowl_" + n)
+save(night(), "night")
+
 if len(sys.argv) > 1:
-    ns = ["wisp_" + n for k in range(4) for n in RAMP if KIND[n] == k] + ["energy_" + n for n in MAIN] + ["jar_" + n for n in MAIN] + ["skill"]
-    o = Image.new("RGBA", (12 * 140, 2 * 140), (28, 34, 40, 255))
+    ns = ["wisp_" + n for k in range(4) for n in RAMP if KIND[n] == k] + ["energy_" + n for n in MAIN] + ["jar_" + n for n in MAIN] + ["skill"] + [p + n for p in ("omen_", "sign_") for n in SIGNS] + ["bowl_plenty", "bowl_ill"]
+    o = Image.new("RGBA", (12 * 140, 4 * 140), (28, 34, 40, 255))
     for i, n in enumerate(ns):
         a = Image.open(os.path.join(OUT, n + ".png")).convert("RGBA"); a = a.resize((a.width * 3, a.height * 3), 0); o.alpha_composite(a, (i % 12 * 140 + 4, i // 12 * 140 + 4))
     o.save(sys.argv[1])

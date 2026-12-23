@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Divination charges omens (mockups/divination)
+- Decision: Divination also uses energies to charge omens. Mockup only; its look, omens and numbers are not approved yet.
+- Why: "i think divination should also use energies to charge "omens"". Reasoning not given; settles the 2026-12-15 question of omens in a skill
+  of their own.
+- Rejected: none.
+- Details (Claude's choice, not yet approved): an omen is a one-time event, not a timed boost (potions, totems, wells and blessings already
+  are); six omens, three waiting at once, a Hold button, read on a hill at night.
+
 ## 2026-12-23: Energies, not residue, and a Divination skill to gather them (mockups/divination)
 - Decision: enchanting uses several types of energy, which some enemies drop, instead of one residue from Sorcery. Then: mock up a
   Divination skill that gathers the energy. Mockup only; its look, name and numbers are not approved yet.

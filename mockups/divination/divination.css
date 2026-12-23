@@ -52,3 +52,73 @@
 .portrait .follow-row { width: 100%; }
 .portrait .work-scene > .hunt-caption { left: auto; right: 8px; top: 6px; }
 .portrait .surge-tag { margin-left: 5px; padding: 1px 5px; letter-spacing: 0; }
+/* ---- Omens ---- */
+.omen-head-signs { margin-left: 14px; }
+.omen-head-sign { width: 28px; height: 28px; margin-right: 6px; background-size: 100% 100%; }
+.app .node-group.open > .omen-grid { display: flex; flex-direction: column; }
+.omen-waits { flex-direction: row; margin: 0 5px 10px 5px; }
+.omen-wait { flex: 1 1 0; height: 54px; align-items: center; margin-right: 10px; padding: 0 10px 0 7px; border: 1px solid var(--gold-dark); background-color: var(--panel-3); }
+.omen-wait:last-child { margin-right: 0; }
+.omen-wait.held { border-color: var(--border-light); background-color: var(--panel-2); }
+.omen-wait.empty { border-color: var(--border); background-color: var(--bg-deep); }
+.omen-wait-icon { width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; background-size: 100% 100%; }
+.omen-wait.held .omen-wait-icon { opacity: .55; }
+.omen-wait-ring { width: 36px; height: 36px; margin: 0 12px 0 2px; flex-shrink: 0; border-radius: 18px; border: 2px dashed var(--border-light); }
+.omen-wait-words { flex-grow: 1; }
+.omen-wait-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.omen-wait-state { font-size: 10px; font-weight: 700; letter-spacing: .8px; color: var(--good); margin-top: 2px; }
+.omen-wait.held .omen-wait-state { color: var(--text-dim); }
+.omen-wait-none { font-size: 13px; color: var(--text-dim); }
+.app .omen-hold { margin: 0; flex-shrink: 0; }
+.omen-cards { flex-direction: row; flex-wrap: wrap; }
+.app .omen-card { flex-direction: row; height: 132px; margin: 0 5px 10px 5px; padding: 0; }
+.omen-art { width: 112px; flex-shrink: 0; margin: 5px 0 5px 5px; border-right: 3px solid; overflow: hidden; align-items: center; justify-content: flex-end; }
+.omen-sky { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-size: auto 100%; background-position: 25% 0; }
+.omen-sprite { width: 88px; height: 88px; margin-bottom: 3px; background-size: 100% 100%; }
+.app .omen-art .node-corner { left: 4px; top: 4px; }
+.app .omen-art .level-badge { font-size: 10px; padding: 2px 8px; }
+.omen-body { flex: 1 1 0; padding: 10px 14px 10px 11px; }
+.omen-title-row { height: 22px; justify-content: space-between; align-items: center; }
+.omen-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.app .omen-queue { margin: 0; height: 22px; min-height: 0; padding: 0 9px; }
+.app .node-card .omen-status { position: relative; left: 0; right: 0; top: 0; bottom: 0; }
+.omen-does { font-size: 12px; color: var(--text); height: 31px; margin-top: 4px; white-space: normal; }
+.omen-cost { align-items: center; margin-top: 3px; }
+.omen-need { align-items: center; margin-right: 8px; }
+.omen-need-icon { width: 20px; height: 20px; margin-right: 3px; background-size: 100% 100%; }
+.omen-need-n { font-size: 12px; font-weight: 700; color: var(--gold-bright); }
+.omen-gap { flex-grow: 1; }
+.omen-xp { margin-left: 8px; }
+.app .omen-bar { height: 20px; margin: 5px 0 0 0; border: 1px solid var(--gold-dark); border-radius: 0; background-color: var(--bg-deep); }
+.app .omen-bar > .bar-fill { background-color: rgb(74, 62, 122); border-radius: 0; }
+.app .omen-bar.done > .bar-fill { background-color: rgb(110, 88, 45); }
+.omen-bar-row { position: absolute; left: 8px; right: 8px; top: 0; bottom: 0; align-items: center; justify-content: space-between; }
+.omen-bar-text, .omen-bar-left { font-size: 10px; font-weight: 700; letter-spacing: .6px; color: var(--text); }
+.omen-bar-left { color: var(--text-dim); letter-spacing: 0; }
+/* coming true */
+.omen-true { flex-direction: row; padding: 24px; }
+.omen-true-col { width: 648px; }
+.omen-true-col:first-child { margin-right: 26px; }
+.omen-true-col > .kicker { margin-bottom: 14px; }
+.omen-fight-card { padding: 5px; }
+.omen-fight { height: 292px; overflow: hidden; }
+.omen-foe { position: absolute; left: 14px; top: 12px; width: 300px; padding: 9px 11px; border: 1px solid var(--gold-dark); background-color: var(--panel); }
+.omen-foe-row { align-items: center; margin-bottom: 7px; }
+.omen-foe-name { font-size: 16px; font-weight: 700; color: var(--text); margin-left: 10px; }
+.app .omen-foe-tag { color: #fc9c6c; border-color: #9c2430; }
+.app .omen-foe-bar { height: 16px; margin: 0; }
+.omen-foe-hp { position: absolute; left: 0; right: 0; top: 0; text-align: center; font-size: 11px; font-weight: 700; }
+.omen-toasts { margin-top: 6px; }
+.app .omen-toast { flex: 1 1 0; }
+.omen-toast:first-child { margin-right: 10px; }
+.omen-toast-name { font-size: 16px; font-weight: 700; color: var(--text); }
+.omen-toast-sub { font-size: 13px; color: var(--good); margin-top: 2px; }
+.app .omen-true .away-modal { max-height: none; width: 100%; }
+.app .away-highlight.tone-omen { background-color: rgb(30, 28, 54); border-color: rgb(118, 104, 190); flex-basis: 45%; }
+.tone-omen .away-highlight-kind { color: rgb(186, 174, 246); }
+.app .away-highlight.omen-ready { background-color: var(--panel-2); border-color: var(--border-light); }
+.app .omen-collect { width: 220px; }
+/* phone */
+.portrait .omen-waits { flex-direction: column; margin: 0 0 4px 0; }
+.portrait .omen-wait { flex: 0 0 50px; margin: 0 0 6px 0; }
+.app.portrait .omen-card { width: 100%; margin: 0 0 8px 0; }
