@@ -607,6 +607,61 @@ static partial class Tests
         foreach (var a in content.AchievementList) Check(a.Target > 0 && a.Value(g.State) >= 0, a.Id + " evaluates");
     }
 
+    static void AchievementsBoard()
+    {
+        // Every achievement hangs in exactly one place, on its category's tab.
+        var seen = new Dictionary<string, int>();
+        Action<AchievementDef, string> on = (a, tab) =>
+        {
+            int n;
+            seen.TryGetValue(a.Id, out n);
+            seen[a.Id] = n + 1;
+            Check(a.Category == tab, a.Id + " is on the " + tab + " tab");
+        };
+        foreach (var tab in AchievementBoard.Categories)
+        {
+            var p = AchievementBoard.Page(content, tab);
+            foreach (var l in p.Ladders) { foreach (var a in l.Steps) on(a, tab); foreach (var a in l.Counts) on(a, tab); }
+            foreach (var a in p.Trophies) { on(a, tab); Check(content.Monster(a.MonsterId) != null, a.Id + ": a monster to mount"); }
+            foreach (var a in p.Feats) on(a, tab);
+        }
+        foreach (var a in content.AchievementList) Check(seen.ContainsKey(a.Id) && seen[a.Id] == 1, a.Id + " hangs once on the achievements page");
+        Check(AchievementBoard.Page(content, "Skills").Ladders.Count == content.SkillList.Count + 1, "a banner per skill, and total level");
+        Check(AchievementBoard.Page(content, "Combat").Trophies.Count == content.MonsterList.Count, "a trophy per monster");
+
+        // The rolled-up end hangs behind the step being worked on: the first one not unlocked, however far along it is.
+        var g = NewGame();
+        g.Now = () => T0;
+        var mining = content.Achievement("lvl_mining_10").Ladder;
+        Check(mining.Steps.Count == 5 && mining.Counts.Count == 3 && mining.Next(g.State) == 0 && mining.NextCount(g.State) == 0, "a new skill's banner is rolled up to its first step");
+        foreach (var at in new[] { new[] { 9, 0 }, new[] { 10, 1 }, new[] { 11, 1 }, new[] { 24, 1 }, new[] { 25, 2 }, new[] { 38, 2 }, new[] { 49, 2 }, new[] { 98, 4 }, new[] { 99, 5 } })
+        {
+            g.State.Skill("mining").Xp = XpTable.XpForLevel(at[0]);
+            g.CheckAchievements();
+            int next = mining.Next(g.State);
+            Check(next == at[1], "level " + at[0] + " works on step " + at[1] + ", not " + next);
+            for (int i = 0; i < mining.Steps.Count; i++)
+                Check(g.State.Achievements.ContainsKey(mining.Steps[i].Id) == i < next, "level " + at[0] + ": the banner shows what's unlocked, step " + i);
+        }
+        foreach (var l in content.AchievementLadders) Check(l.Next(NewGame().State) == 0, l.Id + ": starts rolled up");
+
+        // Next up: closest first, never an unlocked one.
+        var h = NewGame();
+        h.State.Skill("sailing").Xp = XpTable.XpForLevel(24);
+        h.State.Stats.Add(Stat.SkillActions("sailing"), 931);
+        h.CheckAchievements();
+        var up = AchievementBoard.NextUp(content, h.State, a => a.Value(h.State), 4);
+        Check(up.Count == 4 && up[0].Id == "lvl_sailing_25" && up[1].Id == "act_sailing_1000", "closest first: " + string.Join(",", up.ConvertAll(a => a.Id).ToArray()));
+        Check(up.TrueForAll(a => !h.State.Achievements.ContainsKey(a.Id)), "only unfinished ones");
+        Check(AchievementBoard.Left(up[0], 24) == "1 level" && AchievementBoard.Left(up[1], 931) == "69 actions", "what's left: " + AchievementBoard.Left(up[1], 931));
+        Check(AchievementBoard.Amount(up[0], 24) == "24 / 25" && AchievementBoard.Amount(content.Achievement("items_50"), 31.7) == "31% / 50%", "how far along");
+        Check(AchievementBoard.Left(content.Achievement("items_50"), 31.7) == "19%" && AchievementBoard.Left(content.Achievement("deaths_1"), 0) == "", "percent, and a yes or no");
+
+        // Rows as even as they can be.
+        Check(AchievementBoard.PerRow(24, 12) == 12 && AchievementBoard.PerRow(24, 16) == 12 && AchievementBoard.PerRow(24, 10) == 8 && AchievementBoard.PerRow(24, 5) == 5
+            && AchievementBoard.PerRow(2, 12) == 2 && AchievementBoard.PerRow(0, 12) == 1 && AchievementBoard.PerRow(3, 0) == 1, "banners per row");
+    }
+
     /// <summary>Idle the current quest node until its step is done (or give up after the time it should take x3).</summary>
     static void IdleQuestNode(Game g, QuestDef q)
     {

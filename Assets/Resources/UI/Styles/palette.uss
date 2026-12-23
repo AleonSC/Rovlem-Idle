@@ -57,6 +57,8 @@
     --scrim-light: rgba(0, 0, 0, 0.45);
     --scrim-panel: rgba(18, 16, 14, 0.7);
     --door-wall-tint: #6f625c;
+    --hall-wall-tint: #4a423f; /* the achievements page's wall: calm behind the banners */
+    --trophy-dim: #a89f95; /* a monster still being hunted, on its shield */
     --hero-glow: rgba(217, 173, 85, 0.18);
     --queue-fill: rgba(217, 173, 85, 0.18); /* the sidebar Queue button's progress fill */
     --home-hover: #fff2c8; /* Home: a piece under the pointer */
