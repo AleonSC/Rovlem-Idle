@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- On upright phones the xp line at the top of skill pages, Combat and Quests has its space back after "XP": it ran together as "XP26,151 to LV 69"
 - The Daily tasks page is a real notice board now, without Living light too: tasks pinned to framed cork as parchments, a ribbon to claim, a DONE stamp after, and the bonus on a plank with wax seals
 - Entering the game is smoother behind the keep doors: they slam and settle first, then ease into your colours instead of switching at once, and your portrait and the Welcome back card fade in gently. On a slow load the card used to skip its fade and pop up
 - New skill: Hunter. Set traps for 13 beasts in five lands, from Wood Pigeons (1) to the White Stag (99). Each catch is slower than other gathering but gives something good: hides for leather, horn, fur, fangs or musk. It has tools, hired trappers, a foreman, three ranks (Trapper, Tracker, Huntmaster), a pet to find (Tuft the Lynx), its own outfit, gloves and level 99 look
