@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Food in Cooking's scene is in proportion to the cook
+- Decision: food being cooked is drawn small (about two thirds of the old size, shrimp half) and never leaves the bar.
+- Why: "make it so the cooking food isnt so big in the animation bar. the shrimp is massive and cuts off".
+
 ## 2026-12-23: Rare babies at 15%
 - Decision: a plain pair's baby is a rare 15% of the time, up from 3%.
 - Why: the owner took Claude's suggestion ("Raise rares to 15%"). With babies taking 4 to 12 hours, 3% meant about 5 to 17 days for

@@ -577,6 +577,7 @@ class Cavern(Scene):
         k = min(1, max(0, (t - .10) * 8)) * min(1, max(0, (.86 - t) * 8))
         up = int(k * 13 + .5)
         p.ell(x - 13, y - 3, x + 13, y + 3, "#1e151e")
+        under = [(im, im.crop((0, y, im.width, im.height))) for im in (p.img, p.em, p.ca)]
         if up > 1:
             s = -1 if .32 < t < .56 else 1
             o = y - up
@@ -585,6 +586,8 @@ class Cavern(Scene):
             p.poly([(x + s, o + 3), (x + s * 5, o + 4), (x + s * 9, o + 6), (x + s * 5, o + 8), (x + s, o + 8)], "#c0a4c8")
             p.rect(min(x + s * 9, x + s * 11), o + 5, max(x + s * 9, x + s * 11), o + 7, "#ff7088", .5)
             p.rect(x + s * 3 - (s < 0), o + 2, x + s * 3 + (s > 0), o + 3, "#0c0810"); p.dot(x + s * 3, o + 2, "#fff4f8", .5)
+            for im, was in under:                                   # what's still underground doesn't show over the track
+                im.paste(was, (0, y))
         for q, w, h in ((-9, 10, 5), (9, 10, 5), (-3, 11, 4), (4, 11, 4)):
             p.ell(x + q - w / 2, y - h + 1, x + q + w / 2, y + 2, "#3a2a2c"); p.ell(x + q - w / 2, y - h, x + q + w / 2 - 1, y, "#8c6a58"); p.line([(x + q - 2, y - h), (x + q + 2, y - h)], "#c8a484")
         if up > 9:

@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Cooking: the food in the animation bar is in proportion to the cook. It was as wide as three heads, so a shrimp tossed in the pan was cut off at the top of the bar. Every dish, joint and cup is about two thirds of that size (shrimp half), crisply redrawn, and stays in view when tossed or served
+- Mining with living light on: the mole by the track no longer shows through the ground and the rails while it is down in its hole
 - Husbandry: breeding takes hours now. A pair has a baby every 4 to 12 hours instead of a chance every 10 minutes: 12 hours if neglected, about 5 if happy, 4 if happy with every need maxed at each harvest. The breeding pen shows the time to the next baby and a bar filling towards it. Taking a parent out starts the wait over
 - Husbandry: rare babies are likelier, now that babies take hours: 15% from a plain pair, was 3% (25% with one rare parent and always with two, as before)
 - Workers never cost you XP. Your own actions now give their full XP and workers' give none, so clicking is worth as much with a crew as alone, and a Thieving worker who gets knocked out no longer cuts your XP (it was up to 20% less with four workers)
