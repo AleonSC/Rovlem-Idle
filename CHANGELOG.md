@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Entering the game is smoother behind the keep doors: they slam and settle first, then ease into your colours instead of switching at once, and your portrait and the Welcome back card fade in gently. On a slow load the card used to skip its fade and pop up
 - New skill: Hunter. Set traps for 13 beasts in five lands, from Wood Pigeons (1) to the White Stag (99). Each catch is slower than other gathering but gives something good: hides for leather, horn, fur, fangs or musk. It has tools, hired trappers, a foreman, three ranks (Trapper, Tracker, Huntmaster), a pet to find (Tuft the Lynx), its own outfit, gloves and level 99 look
 - Hunter bait: each beast likes one thing you already make or gather. Tick the box on its card (off until you do) and your catches take 20% less time while you have some; one bait lasts 5 catches. The slot at the top right of the scene is the same switch
 - New bows and staves made of horn, worn at 30, 50 and 70. Some of their attacks use no arrow or glyphs (10%, 15%, 20%)
