@@ -350,7 +350,10 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
   Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
-  town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
+  town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Behind them
+  stands the picked area itself, as bright as Woodcutting's places (45%) and moving with Settings → Graphics → Living light on: recruits spar in
+  the Training Yard, an egg hatches at Wyvern Crags, a frost giant walks behind Frostreach's peaks (phones held upright see
+  each place in a tall scene of its own). Monster
   cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,

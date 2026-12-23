@@ -315,7 +315,7 @@ class P(Pen):
     def stamp(self, im, x, y, lit=1.0, em=0.0):
         """im's top-left at (x, y); em: how much of its own light it has."""
         m = im.getchannel("A").point(lambda v: 255 if v > 90 else 0)
-        x, y = int(x), int(y)
+        x, y = int(x) - V.x0, int(y) - V.y0
         self.img.paste(im.convert("RGB"), (x, y), m)
         self.em.paste(int(em * 255), (x, y, x + im.width, y + im.height), m)
         self.ca.paste(int(max(lit, .004) * 255), (x, y, x + im.width, y + im.height), m)
@@ -370,6 +370,19 @@ def shafts(rgb, col, amount, t, xs, slant=.45, floor=132):
     return rgb
 
 
+class Shifted:
+    """ImageDraw for a view that doesn't start at (0, 0): the scene's own coordinates."""
+
+    def __init__(self, img):
+        self.d = ImageDraw.Draw(img)
+
+    def __getattr__(self, name):
+        def draw(at, *a, **kw):
+            flat = [v for q in at for v in q] if isinstance(at[0], (tuple, list)) else at
+            return getattr(self.d, name)([v - (V.y0 if i % 2 else V.x0) for i, v in enumerate(flat)], *a, **kw)
+        return draw
+
+
 class Scene:
     """build(p): what stands still; dyn(p, t): what moves; sky, lights, air (over the lit scene), post (sparks)."""
     amb = (.7, .7, .7)
@@ -415,22 +428,23 @@ class Scene:
         if self.shore is not None and wet.any():
             dep = np.clip(V.Y - self.shore, 0, 99)
             wob = np.floor((1 + dep * .07) * lc.dsin(V.Y * 1.3 - TAU * t * 2 + 2 * lc.dsin(V.X * .05 + TAU * t)) + .5).astype(int)
-            up = np.clip(2 * self.shore - V.Y.astype(int) - 1 - (dep * .15).astype(int), 0, V.h - 1).astype(int)
+            up = np.clip(2 * self.shore - V.Y.astype(int) - 1 - (dep * .15).astype(int) - V.y0, 0, V.h - 1).astype(int)
             col, k = self.water
             k = np.clip(k + dep / 160, 0, .9)[..., None]
-            ref = rgb[up, np.clip(V.X.astype(int) + wob, 0, V.w - 1)]
+            ref = rgb[up, np.clip(V.X.astype(int) + wob - V.x0, 0, V.w - 1)]
             ref = ref * (1 - k) + arr(col) * k * np.clip(fL, .3, 1.5)
             gl = (lc.dsin(V.X * .16 + V.Y * 1.9 + TAU * t) + lc.dsin(V.X * .07 - V.Y * 2.3 - TAU * t * 2) > 1.72)[..., None]
             ref = ref + gl * 46.0
             rgb = np.where(wet[..., None], self.ripple(ref, t), rgb)
         rgb = self.air(rgb, fL, t)
         out = Image.fromarray((np.clip(np.floor(np.clip(rgb, 0, 255) / 255 * LEVELS + V.dither + .5), 0, LEVELS) * 255 / LEVELS).astype(np.uint8))
-        self.post(ImageDraw.Draw(out), t)
+        self.post(Shifted(out) if V.x0 or V.y0 else ImageDraw.Draw(out), t)
         return out
 
 
 def feather(img):
-    e = np.clip(np.minimum(np.minimum(V.X, V.Y), np.minimum(V.w - 1 - V.X, V.h - 1 - V.Y)) / FEATHER, 0, 1)
+    x, y = V.X - V.x0, V.Y - V.y0
+    e = np.clip(np.minimum(np.minimum(x, y), np.minimum(V.w - 1 - x, V.h - 1 - y)) / FEATHER, 0, 1)
     img = img.convert("RGBA")
     img.putalpha(Image.fromarray(((e * e * (3 - 2 * e)) * 255).astype(np.uint8)))
     return img
