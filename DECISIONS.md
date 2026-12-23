@@ -12,10 +12,23 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-23: Outfits in four parts (mockup only)
-- Decision: mock up mix and match with four parts: head, body, legs with boots, hands (`mockups/outfit-parts`). Building it is not decided yet.
-- Why: the owner asked for parts "so players can mix and match", and took the suggestion of four: feet are too few pixels to be worth a part.
-- Rejected: feet as a fifth part.
+## 2026-12-23: Mix and match outfits, in four parts (mockups/outfit-parts)
+- Decision: build the mockup: an outfit is a head, a body, legs with boots and hands, each picked on its own.
+- Why: the owner asked for parts "so players can mix and match", then "Build mix and match".
+- Rejected: feet as a fifth part (too few pixels to notice).
+- Details (Claude's choice): owning an outfit gives all its parts, prices and level 99 unlocks unchanged; a robe covers the legs, so it gives
+  none; a mastery outfit's golden tool is offered while any part of it is worn; colours stay shared (one tunic colour for every cloth part).
+
+## 2026-12-23: Settings centred, with a search box
+- Decision: the settings tabs and cards sit centred under the "Settings" header, and the page gets a search bar.
+- Why: not given ("can you center the settings box and tabs under the "Settings" header. and add a search bar").
+- Details (Claude's choice): the box sits right of the header, as the Shop's does. It searches every tab at once and shows
+  the matches together, so you don't need to know which tab a setting is on.
+
+## 2026-12-23: No node name on the animation bars
+- Decision: the chip at the top right of a skill's animation bar that named the node you're using is gone, in every skill.
+- Why: not given ("remove the chip that says what node youre using on the top right of the animation bars").
+- Details (Claude's choice): Farming's and Husbandry's chips stay: they show the time to the next harvest or baby, not a node.
 
 ## 2026-12-23: Statistics as a record book
 - Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
