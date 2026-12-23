@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Achievements leads the Collection section
+- Decision: Achievements is the first entry under Collection in the sidebar, above Pets and Completion log.
+- Why: not given.
+
 ## 2026-12-23: No black bar under the feet at work
 - Decision: remove the black bar under the characters' feet in the work scenes too, as fights already had.
 - Why: not given ("Remove the black bar").
