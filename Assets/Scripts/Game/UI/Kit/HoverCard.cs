@@ -184,6 +184,9 @@ namespace Lemrov.Unity.UI
             if (held != null && held.HasPointerCapture(ev.pointerId)) held.ReleasePointer(ev.pointerId);
         }
 
+        /// <summary>The loaded content's wiki, behind every card (null before the first profile loads).</summary>
+        public static Wiki Pages { get { return wiki; } }
+
         /// <summary>The loaded game (null on the profile picker: no cards then).</summary>
         public static void Bind(Game g)
         {
@@ -449,8 +452,8 @@ namespace Lemrov.Unity.UI
         /// Lay out a card: icon, name with its tags (price, bank count, proficiency...) and the category in gold caps, summary,
         /// the top stat boxes and rows, the notice (requirement / found / owned), a progress bar, a ◆ rule, then each list
         /// section titled with its count. Used by the hover card, which passes <paramref name="scroll"/> so long lists
-        /// glide through a few-row window, and by panels that show the same card in place (the bank's detail card,
-        /// the collection log), where long lists stop at a "+N more" row.
+        /// glide through a few-row window, and by panels that show the same card in place (the bank's detail
+        /// card), where long lists stop at a "+N more" row.
         /// </summary>
         public static void Fill(VisualElement into, WikiPage tip, VisualElement icon, bool danger = false, System.Collections.Generic.List<ScrollList> scroll = null)
         {

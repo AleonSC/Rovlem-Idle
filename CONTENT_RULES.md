@@ -37,6 +37,8 @@ pass. Finish the content instead.
 - [ ] A Cooking meal (the "Meals" group) sells for about 3x its ingredients' sell values, at least 2.5x
       (`CookingMealsProfit` test; `LEMROV_MEAL_PRICES=1 Tools/CoreTests/run.sh` prints each).
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
+- [ ] **A chapter in the completion log:** food, gear, materials and the like sort themselves (`LogChapters.Of`); one it can't place
+      (mostly `Misc` items) gets a row in `LogChapters.Placed` (`ContentWiredIn` test checks).
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
       (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it

@@ -791,8 +791,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
-  has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
-  saved.
+  has been found. Shown as one overall % plus a count per chapter (`LogChapters`: ten, sorted by what an item is; the odd ones
+  are named in `LogChapters.Placed`). It is calculated from the stats, so nothing extra is saved. Where to get an entry, easiest
+  first, and its numbers: `Wiki.LogWays`, `Wiki.LogFacts`.
 - **Stats graphs** (`Core/Stats/History.cs`, a card in the Statistics panel → `StatsGraphs`): a sample every 10 min of game time
   (offline included), the last 7 days kept (saved as only the skills whose XP moved since the sample before, ~55 KB with a
   full week; `SaveSerializer.AddIfChanged`), plus the offline stretches (`History.Offline`, shaded on
@@ -892,10 +893,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - `Banner.Parchment`: a pinned sheet of paper for what is written down (the quests; `slip` = a list row, `slip worn` = darker,
     locked), `.parchment` in `banner.uss`, art in `Tools/ArtGen/art/parchment.py`. Text, wells, rules, sections, tags and buttons
     inside turn to ink by themselves, in fixed colours (`--book-*`, `--note-*`): give new text there an ink colour, never `--text` or `--gold`.
-  - The wiki is a book of its own (`WikiPanel`, `Styles/wiki.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from the
-    `--book-*` colours, its own small inked buttons (`wiki-btn`), the WIKI plank over
-    the cover instead of `Banner.Head`. Its list turns pages (Back, Next, mouse wheel); the entry scrolls.
-  - `Banner.Head`: every panel's head except skill pages, the wiki and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
+  - The wiki and the completion log are open books (`Kit/Book.cs`, `Styles/book.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from
+    the `--book-*` colours, their own small inked buttons (`Book.InkBtn`), ruled headings (`Book.Heading`), bookmark tabs, and a plank
+    over the cover instead of `Banner.Head`. The left page turns (`PageTurner`: Back, Next, mouse wheel), the right one scrolls; phones
+    held upright show one page at a time. The wiki (`WikiPanel`, `wiki.uss`) is red leather, the log (`CompletionPanel`, `album.uss`) green.
+  - `Banner.Head`: every panel's head except the wiki, the completion log, and skill pages and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
     coins), a gold ◆ rule to the TITLE on a wooden plank in the middle, the rule again and a right slot (a
     `Banner.Tag`, buttons); a square bar and the subtitle centred under it.
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
@@ -958,13 +960,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`); ranks are a popup from the header's Ranks icon. The
   top bar's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
-  over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
+  over the bottom of the grid, and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
   cards open on a long press and stay after the finger lifts (that release is dropped, so reading a hint never acts); the next
   tap anywhere only closes the card, and holding the card opens its wiki page (`HoverCard`). Phones play in landscape; Settings → General → "Portrait mode"
   lets them also turn upright with the phone (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
 - Collection screens (`PetsPanel`, `CompletionPanel`, `StatisticsPanel`): Pets (found pets with details, missing ones as silhouettes showing training
-  time so far), Completion log (tile grids, detail card with where to find each entry), Statistics ("Hall of records":
+  time so far), Completion log (an album: a tab per chapter, finds mounted and missing ones a faint shape, the picked entry with its numbers and
+  where to get it on the right page, the contents behind the ribbon), Statistics ("Hall of records":
   a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
   achievements), a Graphs fold (`StatsGraphs`), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
   Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).

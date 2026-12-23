@@ -14,7 +14,9 @@
 @import url("Styles/modal.uss");
 @import url("Styles/tutorial.uss");
 @import url("Styles/portrait.uss");
+@import url("Styles/book.uss");
 @import url("Styles/wiki.uss");
+@import url("Styles/album.uss");
 @import url("Styles/tones.uss");
 @import url("Styles/cosmetics.uss");
 @import url("Styles/theme-colors.uss");

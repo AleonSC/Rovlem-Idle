@@ -1128,6 +1128,9 @@ static partial class Tests
             Check(tip != null && (tip.Sections.Count > 0 || tip.Chips.Count > 0 || tip.Notice != null), "hover card for " + d.Key + " " + d.Value.Key);
         }
 
+        // Completion log: every item sorts into a chapter by what it is, or is named in LogChapters.Placed.
+        foreach (var it in content.ItemList) Check(LogChapters.Find(content, it) != null, it.Id + " needs its completion-log chapter (LogChapters.Placed)");
+
         // Completion log counts everything.
         var c = Completion.Of(content, g.State);
         Check(c.Items.Total == content.ItemList.Count && c.Pets.Total == content.PetList.Count && c.Monsters.Total == content.MonsterList.Count, "completion log totals");

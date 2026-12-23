@@ -1,0 +1,127 @@
+/* The completion log (CompletionPanel.cs): the open book of book.uss in green leather, kept as a collector's album. Found
+   things are mounted cards (paper corners), missing ones a dashed outline and a faint shape; art in Tools/ArtGen book.py at
+   2x, 9-sliced so the tiles can share the page's width. CompletionPanel.TileW / TileH count on the tile's size and gaps. */
+.completion-panel .book-left { background-image: resource("Art/Ui/album_left"); }
+.completion-panel .book-right { background-image: resource("Art/Ui/album_right"); }
+.completion-panel > .book-title { width: 300px; margin-left: -98px; }
+
+/* A cloth per chapter, with its count under the name. */
+.completion-panel .book-tab { height: 48px; }
+.album-tab-col { flex-shrink: 0; }
+.album-tab-count { -unity-font-style: normal; font-size: 11px; }
+.album-tab-materials { background-color: var(--book-tab-item); }
+.album-tab-food { background-color: var(--book-tab-skill); }
+.album-tab-weapons { background-color: var(--book-tab-monster); }
+.album-tab-armour { background-color: var(--book-tab-upgrade); }
+.album-tab-skilling { background-color: var(--book-tab-quest); }
+.album-tab-magic { background-color: var(--book-tab-pet); }
+.album-tab-home { background-color: var(--book-tab-node); }
+.album-tab-curios { background-color: var(--book-tab-topic); }
+.album-tab-pets { background-color: var(--book-tab-teal); }
+.album-tab-monsters { background-color: var(--book-tab-wine); }
+.book-tab.selected > .album-tab-col > .book-tab-text { color: var(--book-red); }
+
+/* The ribbon with the total, over the book's top edge: click for the contents. */
+.album-ribbon {
+    position: absolute; right: 48px; top: 16px; width: 57px; height: 87px; align-items: center; padding: 20px 3px 0 0;
+    background-image: resource("Art/Ui/album_ribbon");
+    -unity-slice-left: 3; -unity-slice-right: 4; -unity-slice-top: 5; -unity-slice-bottom: 9; -unity-slice-scale: 3px;
+}
+.album-ribbon:hover { top: 19px; }
+.album-ribbon-pct { font-size: 18px; -unity-font-style: bold; color: var(--parchment-light); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.45); }
+.album-ribbon-note { font-size: 10px; color: var(--parchment-light); }
+
+/* The left page: heading, bar, places. */
+.completion-panel .book-left > .book-heading { margin: 0 0 7px 0; min-height: 22px; }
+.completion-panel .album-filter { height: 22px; padding: 0 8px; margin-left: 10px; }
+.album-filter > .book-btn-text { font-size: 11px; -unity-font-style: normal; }
+.album-filter.selected { background-color: var(--book-red); border-color: var(--book-red); }
+.album-filter.selected > .book-btn-text { color: var(--parchment-light); }
+.bar.album-bar { height: 8px; border-radius: 0; border-color: var(--book-line); background-color: var(--note-well); flex-shrink: 0; }
+.album-bar > .bar-fill { border-radius: 0; background-color: var(--note-bar); }
+.album-bar.complete > .bar-fill { background-color: var(--note-bar-ready); }
+.album-grid { flex-grow: 1; flex-basis: 0; overflow: hidden; margin: 7px -6px 0 -8px; padding: 3px 0 0 8px; } /* room for the picked tile's mark, and the last tile's gap */
+.album-row { flex-direction: row; flex-shrink: 0; }
+.album-tile {
+    flex-grow: 1; flex-basis: 60px; height: 68px; margin: 0 6px 6px 0; padding: 0 3px 2px 0; align-items: center; justify-content: center;
+}
+.album-tile.missing {
+    background-image: resource("Art/Ui/album_empty");
+    -unity-slice-left: 3; -unity-slice-right: 4; -unity-slice-top: 3; -unity-slice-bottom: 4; -unity-slice-scale: 2px; -unity-slice-type: tiled;
+}
+.album-tile.found {
+    background-image: resource("Art/Ui/album_mount");
+    -unity-slice-left: 8; -unity-slice-right: 9; -unity-slice-top: 8; -unity-slice-bottom: 9; -unity-slice-scale: 2px;
+}
+.album-tile.blank { visibility: hidden; }
+.album-sprite { width: 48px; height: 48px; }
+.album-tile.missing > .album-sprite, .album-card.missing > .album-card-sprite { -unity-background-image-tint-color: var(--book-ghost); }
+.album-pick { display: none; position: absolute; left: -3px; top: -3px; right: -1px; bottom: -1px; border-width: 2px; border-color: var(--book-line); }
+.album-pick-diamond { display: none; position: absolute; left: -6px; top: 28px; width: 9px; height: 9px; rotate: 45deg; background-color: var(--book-red); }
+.album-tile:hover > .album-pick, .album-tile.picked > .album-pick { display: flex; }
+.album-tile.picked > .album-pick { border-color: var(--book-red); }
+.album-tile.picked > .album-pick > .album-pick-diamond { display: flex; }
+
+/* The right page: the entry on a big card with its stamp, name, facts, ways to get it. */
+.album-page { padding-bottom: 8px; }
+.album-card {
+    align-self: center; width: 172px; height: 160px; padding: 0 4px 4px 0; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.album-card.missing {
+    background-image: resource("Art/Ui/album_empty");
+    -unity-slice-left: 3; -unity-slice-right: 4; -unity-slice-top: 3; -unity-slice-bottom: 4; -unity-slice-scale: 2px; -unity-slice-type: tiled;
+}
+.album-card.found {
+    background-image: resource("Art/Ui/album_mount_big");
+    -unity-slice-left: 11; -unity-slice-right: 12; -unity-slice-top: 11; -unity-slice-bottom: 12; -unity-slice-scale: 2px;
+}
+.album-card-sprite { width: 128px; height: 128px; }
+.album-stamp {
+    position: absolute; right: -34px; bottom: 10px; padding: 2px 8px; border-width: 2px; border-color: var(--book-ink-soft); rotate: -8deg;
+    font-size: 13px; -unity-font-style: bold; letter-spacing: 2px; color: var(--book-ink-soft); background-color: var(--book-stamp);
+}
+.album-card.found > .album-stamp { border-color: var(--wax); color: var(--wax); }
+.album-name { margin-top: 10px; font-size: 26px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-center; white-space: normal; }
+.album-contents-title { margin-top: 0; }
+.album-page > .book-flavour { margin-top: 8px; }
+.album-facts { flex-direction: row; margin-top: 12px; border-top-width: 1px; border-bottom-width: 1px; border-color: var(--book-line); }
+.album-fact { flex-grow: 1; flex-basis: 0; align-items: center; padding: 6px 2px; border-left-width: 1px; border-color: var(--book-line); }
+.album-fact.first { border-left-width: 0; }
+.album-way-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.album-way > .book-line-name { width: auto; flex-shrink: 1; }
+.album-way > .book-line-note { flex-basis: auto; flex-shrink: 0; margin-left: 10px; font-size: 12px; color: var(--book-ink-soft); }
+.album-way.plain:hover { border-color: var(--book-line); }
+.album-way.plain > .book-line-name { margin-left: 0; color: var(--book-ink); }
+.album-way > .book-chevron { -unity-background-image-tint-color: var(--book-red); }
+.album-more { margin-top: 4px; font-size: 12px; color: var(--book-ink-soft); -unity-text-align: middle-center; }
+.album-drops { flex-direction: row; flex-wrap: wrap; }
+.album-drop { width: 32px; height: 32px; margin: 0 6px 4px 0; }
+.album-drop:hover { border-color: var(--book-red); }
+.album-wiki { align-self: center; margin-top: 12px; padding: 0 22px; }
+.album-chapter { flex-direction: row; align-items: center; height: 42px; flex-shrink: 0; padding: 0 6px; border-bottom-width: 1px; border-color: var(--book-rule); }
+.album-chapter:hover { background-color: var(--book-light); }
+.album-chapter-name { margin-left: 10px; font-size: 14px; -unity-font-style: bold; color: var(--book-ink); }
+.album-chapter-count { margin-right: 10px; font-size: 12px; -unity-font-style: bold; color: var(--book-ink-soft); }
+.album-chapter > .book-chevron { -unity-background-image-tint-color: var(--book-red); }
+
+/* Upright phones: ten narrow tabs, smaller tiles, the ribbon short beside the plank. */
+.portrait .completion-panel .book-leaf { background-image: resource("Art/Ui/album_page"); padding-left: 26px; padding-right: 34px; }
+.portrait .completion-panel > .book-title { width: 216px; margin-left: -108px; }
+.portrait .completion-panel .book-title > .wood-plank-text { font-size: 15px; }
+.portrait .completion-panel .book-tabs { left: 10px; right: 4px; }
+.portrait .completion-panel .book-tab-icon { width: 20px; height: 20px; flex-shrink: 0; }
+.portrait .completion-panel .book-tab { width: 29px; height: 38px; margin-right: 2px; }
+.portrait .completion-panel .book-tab.selected { width: auto; height: 48px; padding: 0 7px; flex-shrink: 0; }
+.portrait .album-tab-col { display: none; }
+.portrait .book-tab.selected > .album-tab-col { display: flex; margin-left: 5px; }
+.portrait .album-tab-col > .book-tab-text { display: flex; }
+.portrait .album-ribbon { right: 4px; top: 0; width: 48px; height: 44px; padding-top: 10px; }
+.portrait .album-ribbon-pct { font-size: 14px; }
+.portrait .album-ribbon-note { display: none; }
+.portrait .completion-panel .album-filter { height: 30px; }
+.portrait .book-left > .book-heading > .album-count { display: none; } /* it is on the picked tab, right above */
+.portrait .album-grid { margin-right: -5px; }
+.portrait .album-tile { flex-basis: 49px; height: 54px; margin: 0 5px 4px 0; padding: 0 2px 2px 0; }
+.portrait .album-pick-diamond { top: 21px; }
+.portrait .album-fact > .book-fact-label { letter-spacing: 0; }
+.portrait .album-fact > .book-fact-value { font-size: 16px; }
