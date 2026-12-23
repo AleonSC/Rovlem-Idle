@@ -173,12 +173,12 @@ def art():
 
 def main():
     os.makedirs(os.path.join(D, "wav"), exist_ok=True)
-    sfx = os.path.join(ROOT, "Assets", "Resources", "Audio", "Sfx")
+    old = lambda name: os.path.join(D, "wav", "t_" + name + ".wav")  # the game's clips before this mockup was built
     snd, levels = {}, {}
-    ref = loud(read(os.path.join(sfx, "click.wav")) * 0.5)
+    ref = loud(read(old("click")) * 0.5)
     for name, vol in TODAY:
-        x = read(os.path.join(sfx, name + ".wav"))
-        snd["t_" + name], levels["t_" + name] = b64(os.path.join(sfx, name + ".wav")), vol
+        x = read(old(name))
+        snd["t_" + name], levels["t_" + name] = b64(old(name)), vol
         print("%-10s %4d ms  %6.1f dB" % ("t_" + name, len(x) / SR * 1000, loud(x * vol) - ref))
     for i, s in enumerate(SETS):
         for j, (role, db) in enumerate(ROLES):

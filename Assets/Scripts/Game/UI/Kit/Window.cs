@@ -59,7 +59,7 @@ namespace Lemrov.Unity.UI
             IsOpen = false;
             Root.RemoveFromClassList("ui-open");
             Root.AddToClassList("ui-closing");
-            AudioManager.Sfx("close", 0.4f);
+            UiSound.Play(UiSounds.Close);
             UiRoot.After(Popup.AnimSeconds, () => { if (!IsOpen) Ui.Show(Root, false); });
         }
     }

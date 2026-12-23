@@ -52,6 +52,7 @@ namespace Lemrov.Unity.UI
             {
                 bool fold = !rewardsHead.ClassListContains("folded");
                 rewardsHead.EnableInClassList("folded", fold);
+                UiSound.Fold(!fold);
                 Ui.Show(tiles, !fold);
                 Ui.Show(rewardsNote, !fold);
             });
@@ -137,7 +138,7 @@ namespace Lemrov.Unity.UI
             layer.Add(card);
             offer.AddToClassList("behind");
             host.Add(layer);
-            AudioManager.Sfx("open", 0.5f);
+            UiSound.Play(UiSounds.Open);
             UiRoot.After(0.02f, () => { layer.AddToClassList("in"); card.AddToClassList("in"); });
             UiRoot.After(0.2f, () => typing[0].Play());
         }
