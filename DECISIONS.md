@@ -20,6 +20,15 @@ Entry format:
   stall on phones is about a third lower to make room for him, and short phones leave him out. Built: he moves without Living light too, as
   part of the stall (Reduce motion holds him still).
 
+## 2026-12-23: Quest steps get the strip over the list too (mockups/quest-strip)
+- Decision: build all five mocked-up strips: the five steps with a place of their own show it, and their own thing to work, in the animated
+  strip at the top as well.
+- Why: not given ("Mock up the top strip", then "Build all five strips").
+- Rejected: nothing.
+- Details (Claude's choice, in the mockup): four are always at night, as on their pages; the feather trail follows the hour. Each tells a small
+  story over five goes. In the build: coins from the reeds fly to you without filling the basket, and when you stop, the strip goes back to
+  the last ordinary node.
+
 ## 2026-12-23: Quest steps get places of their own (mockups/quest-backdrops)
 - Decision: build all five mocked-up backgrounds: Wade the Hollow Reeds, Slip past the Lightkeepers, Follow the Feathers, Stake out the
   Coop and Dig up Fallen Starstone each show their own place behind the skill page while you work them.

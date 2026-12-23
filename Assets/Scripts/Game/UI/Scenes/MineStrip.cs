@@ -11,27 +11,33 @@ namespace Lemrov.Unity.UI
     /// (<see cref="BackdropFx"/> "minestrip": lanterns, side tunnels, drips, dust, the ore cart) and the glints on this
     /// rock's ore ("minestrip_&lt;rock&gt;"). Underground: no day and night. Scene px are the miners' own (2x), 960x72,
     /// centred. Display only, on UI time.
+    /// A quest step's rock can lie in the open instead (<see cref="Open"/>; quest_strip.py): its own still and loops, and none of the mine's.
     /// </summary>
     public sealed class MineStrip
     {
         const int SceneW = 960, SceneH = 72, LampY = 22, LampPx = 156; // mine_strip.py W, H, LAMP_Y + 5, 2 * LAMP_R
         const float BreathSeconds = 4f, FlickerMean = 0.16f;
 
-        /// <summary>Lantern light on the crew and their rocks.</summary>
-        public static readonly Color Tint = new Color(246 / 255f, 228 / 255f, 210 / 255f, 1f);
+        /// <summary>The light on the crew and their rocks: the mine's lanterns, or the place's own.</summary>
+        public Color Tint { get { return open ? Open[rock] : Lanterns; } }
+        static readonly Color Lanterns = new Color(246 / 255f, 228 / 255f, 210 / 255f, 1f);
+        /// <summary>Rocks that don't lie in the mine, and the light where they do.</summary>
+        static readonly Dictionary<string, Color> Open = new Dictionary<string, Color> { { "quest_mine_starstone", new Color(222 / 255f, 210 / 255f, 250 / 255f, 1f) } };
 
         /// <summary>At most this many rows show, from the floor up (the title screen's view is taller than the wall; its roof is
-        /// "minestrip"'s own "roof" line).</summary>
+        /// "minestrip"'s own "roof" line, or the open rock's).</summary>
         public int Rows;
         /// <summary>px to a scene px, as last drawn (0 before the first <see cref="Tick"/>).</summary>
         public float Scale { get; private set; }
-        readonly VisualElement outer, host, still, glow;
+        readonly VisualElement outer, host, still, glow, under, works; // under: the lamps' light; works: what moves in the mine
         readonly VisualElement[] lamps;
         readonly BackdropFx moving;
         readonly Dictionary<string, KeyValuePair<VisualElement, BackdropFx>> glints = new Dictionary<string, KeyValuePair<VisualElement, BackdropFx>>();
         KeyValuePair<VisualElement, BackdropFx> shown;
         string rock;
-        bool shines;
+        bool shines, open;
+        /// <summary>The rock shown lies under the open sky.</summary>
+        public bool Outdoors { get { return open; } }
         float time;
 
         /// <summary>Null when the strip's art is missing.</summary>
@@ -53,8 +59,9 @@ namespace Lemrov.Unity.UI
             Rows = rows;
             still = Add("backdrop-fx");
             glow = Add("backdrop-fx");
-            var under = Add("living-look");
-            moving = BackdropFx.For(Add("living-look"), "minestrip", rows > SceneH);
+            under = Add("living-look");
+            works = Add("living-look");
+            moving = BackdropFx.For(works, "minestrip", rows > SceneH);
             lamps = new VisualElement[moving != null ? moving.Lamps.Count : 0];
             for (int i = 0; i < lamps.Length; i++)
             {
@@ -80,6 +87,9 @@ namespace Lemrov.Unity.UI
             var tex = Art.Load("MineStrip", rockId);
             if (tex == null) return;
             rock = rockId;
+            open = Open.ContainsKey(rockId);
+            Ui.Show(under, !open);
+            Ui.Show(works, !open);
             still.style.backgroundImage = new StyleBackground(tex);
             var bright = Art.Load("MineStrip", rockId + "_glow");
             shines = bright != null;
@@ -88,7 +98,7 @@ namespace Lemrov.Unity.UI
             if (!glints.TryGetValue(rockId, out shown))
             {
                 var e = Add("living-look");
-                glints[rockId] = shown = new KeyValuePair<VisualElement, BackdropFx>(e, BackdropFx.For(e, "minestrip_" + rockId));
+                glints[rockId] = shown = new KeyValuePair<VisualElement, BackdropFx>(e, BackdropFx.For(e, "minestrip_" + rockId, open && Rows > SceneH));
             }
             Ui.Show(shown.Key, true);
         }
@@ -108,6 +118,8 @@ namespace Lemrov.Unity.UI
             Place(still, ox, oy, SceneW * s, SceneH * s);
             Place(glow, ox, oy, SceneW * s, SceneH * s);
             SceneKit.Opacity(glow, shines ? 0.5f - 0.5f * Mathf.Cos(time / BreathSeconds * 2f * Mathf.PI) : 0f);
+            if (shown.Value != null) shown.Value.Tick(dt);
+            if (open) return;
             for (int i = 0; i < lamps.Length; i++)
             {
                 // Each lantern flickers on its own beat, in step with nothing else.
@@ -116,7 +128,6 @@ namespace Lemrov.Unity.UI
                 Place(lamps[i], ox + (moving.Lamps[i] - LampPx / 2) * s, oy + (LampY - LampPx / 2) * s, LampPx * s, LampPx * s);
             }
             if (moving != null) moving.Tick(dt);
-            if (shown.Value != null) shown.Value.Tick(dt);
         }
 
         static void Place(VisualElement e, float x, float y, float w, float h)

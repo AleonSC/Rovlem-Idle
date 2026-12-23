@@ -330,6 +330,18 @@ clip player_forage_duskite 48 s,0:0:0,0:4,0:4,0*7
 clip player_forage_idle_duskite 48 s,0:0:0,0:4,0:4,0 s,0:0:0,0:5,0:5,0
 clip player_forage_starsteel 48 s,0:0:0,0:4,0:4,0*7
 clip player_forage_idle_starsteel 48 s,0:0:0,0:4,0:4,0 s,0:0:0,0:5,0:5,0
+clip player_quest_wade_reeds_strip 48 l,0:0:4,0:4,0:4,0*7
+clip player_quest_wade_reeds_strip_idle 48 l,0:0:4,0:4,0:4,0 l,0:0:4,0:5,0:5,0
+clip player_quest_wade_reeds_strip_bronze 48 l,0:0:4,0:4,0:4,0*7
+clip player_quest_wade_reeds_strip_idle_bronze 48 l,0:0:4,0:4,0:4,0 l,0:0:4,0:5,0:5,0
+clip player_quest_wade_reeds_strip_iron 48 l,0:0:4,0:4,0:4,0*7
+clip player_quest_wade_reeds_strip_idle_iron 48 l,0:0:4,0:4,0:4,0 l,0:0:4,0:5,0:5,0
+clip player_quest_wade_reeds_strip_steel 48 l,0:0:4,0:4,0:4,0*7
+clip player_quest_wade_reeds_strip_idle_steel 48 l,0:0:4,0:4,0:4,0 l,0:0:4,0:5,0:5,0
+clip player_quest_wade_reeds_strip_duskite 48 l,0:0:4,0:4,0:4,0*7
+clip player_quest_wade_reeds_strip_idle_duskite 48 l,0:0:4,0:4,0:4,0 l,0:0:4,0:5,0:5,0
+clip player_quest_wade_reeds_strip_starsteel 48 l,0:0:4,0:4,0:4,0*7
+clip player_quest_wade_reeds_strip_idle_starsteel 48 l,0:0:4,0:4,0:4,0 l,0:0:4,0:5,0:5,0
 clip player_harvest 48 s,0:0:0,0:0,0:0,0*7
 clip player_harvest_idle 48 s,0:0:0,0:0,0:0,0 s,0:0:0,0:1,0:1,0
 clip player_harvest_bronze 48 s,0:0:0,0:0,0:0,0*7
