@@ -1,0 +1,248 @@
+/* New rules only; everything else is the game's own USS. A: the stall (.tp-), B: the ledger (.tl-). */
+.page-scene { image-rendering: pixelated; }
+.field-input { height: 30px; font-size: 15px; font-weight: 700; text-align: center; align-content: center; background-color: var(--bg-deep); border: 1px solid var(--gold); }
+.tp-gap { flex-grow: 1; }
+
+/* The signs */
+.tp-signs { height: 84px; margin-bottom: 0; flex-shrink: 0; z-index: 2; }
+.tp-panel > .banner-head { margin-bottom: 14px; }
+.tp-beam { position: absolute; left: 0; top: 0; }
+.tp-sign-row { flex-direction: row; justify-content: space-between; padding-top: 6px; }
+.tp-sign-col { align-items: center; flex-shrink: 0; }
+.tp-chains { flex-direction: row; justify-content: space-between; width: 60%; }
+.tp-sign { align-items: center; justify-content: center; }
+.tp-sign-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.tp-sign-name { font-size: 11px; font-weight: 700; color: var(--parchment-light); text-shadow: 0 1px 0 rgba(0,0,0,.9); white-space: nowrap; }
+.tp-sign-col:not(.on) .tp-sign-icon { opacity: .85; }
+.tp-sign.on .tp-sign-name { color: var(--gold-pale); }
+.gold-tag.small.tp-sign-tag { margin-top: -7px; font-size: 9px; padding: 0 5px; }
+
+/* The stall */
+.tp-body { flex-direction: row; align-items: flex-start; }
+.tp-stall { flex-shrink: 0; }
+.tp-wall, .tp-post, .tp-counter, .tp-awning, .tp-lantern, .tp-merchant, .tp-nameplate, .tp-shadow { position: absolute; }
+.tp-shadow { left: -18px; right: -18px; bottom: -14px; height: 28px; background: radial-gradient(closest-side, rgba(0,0,0,.75), rgba(0,0,0,0)); }
+.tp-awning { filter: drop-shadow(0 6px 0 rgba(0,0,0,.28)); }
+.tp-nameplate { left: 0; right: 0; top: 16px; align-items: center; }
+.wood-plank.tp-name { height: 44px; min-width: 280px; background-image: url("/Assets/Resources/Art/Ui/plank_wood_mid.png"); }
+.tp-name > .wood-plank-text { font-size: 19px; letter-spacing: 2.5px; }
+.tp-lantern { align-items: center; }
+.tp-glow { position: absolute; left: -100px; right: -100px; top: -80px; height: 230px; background: radial-gradient(closest-side, rgba(255,196,92,.5), rgba(255,170,60,.16) 55%, rgba(255,170,60,0)); }
+.tp-merchant { right: 27px; }
+.tp-inside { position: absolute; left: 15px; top: 0; overflow: hidden; z-index: 0; }
+.tp-head-row { flex-direction: row; align-items: center; padding: 0 16px; height: 26px; flex-shrink: 0; justify-content: center; }
+.tp-head-row.second { margin-top: 8px; }
+.tp-title { font-size: 14px; font-weight: 700; letter-spacing: 2.5px; color: var(--gold-bright); text-shadow: 0 2px 0 rgba(0,0,0,1); white-space: nowrap; }
+.tp-note { margin-left: 12px; font-size: 12px; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0,0,0,1); white-space: nowrap; }
+.tp-note.good { color: var(--good-bright); font-weight: 700; }
+.app .btn.btn-danger.btn-small.tp-all { border-radius: 0; margin: 0; height: 26px; position: absolute; right: 16px; }
+.tp-shelf-row { flex-shrink: 0; }
+.tp-crates { z-index: 1; flex-direction: row; justify-content: space-evenly; padding: 0 14px; }
+.tp-crates.up { padding: 0 6px; justify-content: flex-start; }
+.tp-crate { align-items: center; justify-content: flex-end; flex-shrink: 0; }
+.tp-heap { position: absolute; left: 0; right: 0; top: 0; bottom: 24px; align-items: center; }
+.tp-heap-item { position: absolute; top: 0; }
+.tp-heap-item.back { filter: brightness(.62); }
+.tp-heap-item.back.l { margin-right: 50px; top: 3px; }
+.tp-heap-item.back.r { margin-left: 50px; top: 5px; }
+.big > .tp-heap > .back.l { margin-right: 84px; }
+.big > .tp-heap > .back.r { margin-left: 84px; }
+.tp-crate-front { align-items: center; justify-content: center; }
+.tp-crate-name { font-size: 12px; font-weight: 700; color: #fff3d6; text-shadow: 0 1px 0 rgba(30,14,4,1), 0 0 3px rgba(30,14,4,.9); white-space: nowrap; }
+.tp-crate-left { font-size: 11px; color: #f1ddb4; text-shadow: 0 1px 0 rgba(30,14,4,1), 0 0 3px rgba(30,14,4,.9); white-space: nowrap; }
+.tp-price { position: absolute; right: 4px; bottom: 38px; align-items: flex-end; justify-content: center; padding: 0 8px 0 18px; rotate: 4deg; }
+.tp-price-text { font-size: 14px; font-weight: 700; color: var(--book-ink); white-space: nowrap; }
+.tp-crate:not(.big) > .tp-price { right: auto; bottom: -21px; padding: 0; align-items: center; rotate: none; }
+.tp-crate:not(.big) > .tp-price > .tp-price-text { font-size: 12px; }
+.tp-crate:not(.big) .tp-crate-name { font-size: 11px; }
+.tp-crate.on > .tp-crate-front { outline: 2px solid var(--gold-bright); }
+.tp-out { margin-top: 40px; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; color: var(--text-dim); }
+.tp-mine-list { flex-grow: 1; overflow: hidden; }
+.tp-mines { flex-direction: row; padding: 4px 14px 0 14px; }
+.sell-tile.tp-mine { height: 102px; padding-top: 8px; margin: 0 8px 0 0; }
+.tp-mine > .sell-tile-well { width: 54px; height: 54px; }
+.tp-mine > .sell-tile-name { margin-top: 4px; font-size: 11px; }
+.tp-none { margin: 20px 16px; font-size: 13px; color: var(--parchment-light); }
+
+/* The counter: your rank with this stall */
+.tp-counter { justify-content: center; padding: 15px 24px 0 24px; }
+.banner-card.tp-rank { flex-direction: row; align-items: center; width: 400px; padding: 8px 14px 8px 10px; }
+.banner-frame.tp-rank-icon { width: 36px; height: 36px; margin-right: 10px; border-width: 1px; }
+.tp-rank-icon > .banner-frame-sprite { width: 32px; height: 32px; }
+.tp-rank-col { flex-grow: 1; }
+.tp-rank-name { font-size: 13px; font-weight: 700; color: var(--gold-bright); }
+.tp-rank-lv, .tp-rank-next { font-size: 11px; color: var(--text-dim); }
+.tp-rank-lv { margin-left: 6px; }
+.tp-rank-pay { font-size: 13px; font-weight: 700; color: var(--text-dim); }
+.tp-rank-pay.good { color: var(--good-bright); }
+.bar.tp-rank-bar { height: 6px; margin: 4px 0 3px 0; border-radius: 0; }
+
+/* The deal */
+.banner-card.sell-card.tp-deal { width: 330px; margin-left: 14px; align-self: stretch; }
+.tp-deal .sell-card-body { position: relative; }
+.app .tp-lots.seg { align-self: stretch; margin-top: 0; }
+.app .btn.tp-custom { align-self: stretch; margin: 6px 0 0 0; height: 28px; border-radius: 0; }
+.tp-lots > .btn.buy-card-lot { font-size: 12px; padding: 7px 0; }
+.ribbon.tp-buy { width: 100%; height: 48px; }
+.ribbon.tp-buy > .btn { font-size: 17px; letter-spacing: 2px; padding: 0 6px; white-space: nowrap; }
+.tp-sum { align-self: stretch; margin-bottom: 14px; }
+.tp-sum-row { padding: 5px 2px; border-top: 1px solid var(--border-light); }
+.tp-sum-key { font-size: 13px; color: var(--text-dim); }
+.tp-sum-num { font-size: 14px; font-weight: 700; }
+.tp-deal .sell-portrait { width: 136px; height: 136px; }
+.tp-deal .sell-portrait > .banner-frame-sprite { width: 128px; height: 128px; }
+
+/* Upright */
+.portrait .tp-signs { height: 82px; overflow: hidden; margin-right: -10px; }
+.portrait .tp-sign-row { justify-content: flex-start; }
+.portrait .tp-sign-col { margin-right: 6px; }
+.portrait .tp-body { flex-direction: column; }
+.portrait .tp-panel > .banner-head, .portrait .banner-head { margin-bottom: 8px; }
+.portrait .wood-plank.tp-name { height: 36px; min-width: 200px; }
+.portrait .tp-name > .wood-plank-text { font-size: 16px; }
+.portrait .tp-head-row { padding: 0 8px; }
+.portrait .tp-mines { padding: 4px 6px 0 6px; }
+.portrait .tp-price { right: 2px; bottom: 32px; }
+.portrait .tp-counter { padding: 10px 14px 0 14px; }
+.portrait .banner-card.tp-rank { width: 100%; padding: 5px 10px; }
+.portrait .tp-rank-next { display: none; }
+.portrait .banner-card.sell-card.tp-deal { width: 100%; margin: 10px 0 0 0; }
+.portrait .tp-deal .tp-lots { width: 100%; margin-top: 8px; }
+.portrait .tp-deal .tp-custom { display: none; }
+.portrait .ribbon.tp-buy { height: 44px; }
+
+/* B: the ledger */
+.tl-book { margin-top: 22px; }
+.tl-tabs.book-tabs { top: 44px; bottom: 30px; }
+.tl-tab.book-tab { height: 42px; margin-bottom: 6px; padding-left: 5px; }
+.tl-tab .book-tab-icon { width: 22px; height: 22px; margin-right: 4px; }
+.tl-tab .book-tab-text { font-size: 11px; white-space: nowrap; }
+.tl-tab.selected .book-tab-text { color: var(--book-red); }
+.tl-tab-plus { font-size: 10px; font-weight: 700; color: var(--gold-bright); }
+.tl-tab.selected .tl-tab-plus { color: var(--book-good); }
+.tl-leaf-head { flex-direction: row; align-items: center; flex-shrink: 0; }
+.tl-skill { width: 48px; height: 48px; margin-right: 12px; }
+.tl-leaf-col { flex-grow: 1; }
+.tl-title { font-size: 22px; font-weight: 700; color: var(--book-ink); }
+.tl-sub { font-size: 13px; color: var(--book-ink-soft); }
+.tl-row { flex-direction: row; align-items: center; height: 58px; flex-shrink: 0; border-bottom: 1px solid var(--book-line); }
+.tl-row.out { opacity: .55; }
+.tl-icon { width: 40px; height: 40px; flex-shrink: 0; margin-right: 10px; }
+.tl-main { flex-grow: 1; }
+.tl-name { font-size: 15px; font-weight: 700; color: var(--book-ink); white-space: nowrap; }
+.tl-small { font-size: 12px; color: var(--book-ink-soft); white-space: nowrap; }
+.tl-stock { margin-top: 2px; }
+.bar.tl-bar { width: 90px; height: 7px; margin: 0 8px 0 0; border-radius: 0; border-color: var(--book-ink-soft); background-color: var(--book-sunk); }
+.tl-bar > .bar-fill, .tl-pays-bar > .bar-fill { background-color: var(--book-bar); border-radius: 0; }
+.tl-each { width: 74px; flex-shrink: 0; align-items: flex-end; margin-right: 16px; }
+.tl-num { font-size: 15px; font-weight: 700; color: var(--book-ink); white-space: nowrap; }
+.tl-num.good, .tl-pays-num { color: var(--book-good); }
+.ribbon.small.tl-buy { width: 136px; }
+.app .btn.btn-danger.tl-sell { width: 136px; margin: 0; height: 32px; padding: 0; border-radius: 0; font-size: 12px; background-color: var(--book-red); border-color: var(--book-red); color: var(--parchment-light); flex-shrink: 0; }
+.tl-foot { margin-top: 12px; font-size: 12px; font-style: italic; color: var(--book-ink-soft); }
+.tl-pays { height: 48px; flex-shrink: 0; justify-content: center; }
+.tl-pays-num { font-size: 20px; font-weight: 700; margin: 0 7px; }
+.bar.tl-pays-bar { height: 9px; margin: 5px 0 0 0; border-radius: 0; border-color: var(--book-ink-soft); background-color: var(--book-sunk); }
+.tl-total { flex-direction: row; align-items: center; justify-content: space-between; margin-top: 14px; flex-shrink: 0; }
+.portrait .tl-each { width: 58px; margin-right: 10px; }
+.portrait .ribbon.small.tl-buy, .portrait.app .btn.btn-danger.tl-sell { width: 112px; }
+.portrait .tl-leaf-head .book-chip { display: none; }
+.portrait .tl-tab .tl-tab-plus { display: none; }
+.portrait .tl-tabs.book-tabs { top: 44px; }
+.slim .tl-each { width: 56px; margin-right: 8px; }
+.slim .ribbon.small.tl-buy, .app .slim .btn.btn-danger.tl-sell { width: 104px; }
+.slim .tl-bar { display: none; }
+.slim .tl-leaf-head .book-chip { display: none; }
+.slim .tl-icon { width: 32px; height: 32px; margin-right: 7px; }
+.slim .tl-name { font-size: 13px; }
+.slim .book-heading-line, .slim .book-count { display: none; }
+.slim .book-heading { justify-content: space-between; }
+.slim .tl-seg > .book-seg-btn { padding: 0 6px; }
+.slim .ribbon.small.tl-buy > .btn { font-size: 11px; letter-spacing: 0; }
+.tl-buy > .btn { white-space: nowrap; }
+.tl-back { margin-bottom: 4px; }
+.portrait .tl-panel .book-count { display: none; }
+.portrait .tl-tab.book-tab { width: 28px; margin-right: 3px; padding: 0; }
+.portrait .tl-tab.book-tab.selected { width: 34px; }
+.portrait .tl-tab .book-tab-icon { margin: 0; }
+.portrait .tl-tab-col { display: none; }
+.portrait .ribbon.small.tl-buy > .btn { font-size: 11px; letter-spacing: 0; }
+.portrait .tp-head-row { height: 36px; }
+.portrait .tp-head-row.second { justify-content: flex-start; margin-top: 4px; }
+.portrait .tp-title { font-size: 13px; letter-spacing: 1.5px; }
+.portrait.app .btn.btn-danger.btn-small.tp-all { height: 32px; min-height: 32px; right: 8px; padding: 0 10px; }
+.tl-pays-num { white-space: nowrap; flex-shrink: 0; }
+.tp-crate:not(.big) .tp-out { margin-top: 12px; }
+
+/* The deal without the blur: on a wooden board, or on an order slip in the ledger's ink */
+.tp-deal.wood, .tp-deal.paper { border-width: 0; background-color: transparent; padding: 22px 26px; }
+.tp-deal.wood > .banner-card-frame, .tp-deal.paper > .banner-card-frame { display: none; }
+.tp-deal.wood .tp-sum-row { border-color: rgba(200,144,88,.35); }
+.tp-deal.wood .tp-sum-key, .tp-deal.wood .sell-stat-label { color: #cbb089; }
+.tp-deal.paper { padding: 30px 24px 22px 24px; }
+.tp-deal.paper .kicker-text, .tp-deal.paper .banner-section-title { color: var(--book-red); }
+.tp-deal.paper .kicker-line, .tp-deal.paper .banner-section-line { background-image: none; background-color: var(--book-line); }
+.tp-deal.paper .sell-portrait { background-color: transparent; border-width: 0; }
+.tp-deal.paper .banner-frame-sprite { filter: drop-shadow(0 4px 0 rgba(70,40,15,.3)); }
+.tp-deal.paper .sell-card-name { color: var(--book-ink); }
+.tp-deal.paper .sell-stats, .tp-deal.paper .sell-stat { background-color: transparent; border-color: var(--book-line); }
+.tp-deal.paper .sell-stat-label, .tp-deal.paper .tp-sum-key { color: var(--book-ink-soft); }
+.tp-deal.paper .sell-stat-value, .tp-deal.paper .tp-sum-num { color: var(--book-ink); }
+.tp-deal.paper .sell-stat-value.good-text { color: var(--book-good); }
+.tp-deal.paper .tp-sum-row { border-color: var(--book-line); }
+.app .tp-deal.paper .seg, .app .tp-deal.paper .btn.tp-custom, .app .tp-deal.paper .btn.sell-quick-btn, .app .tp-deal.paper .btn.sell-step { background-color: transparent; border-color: var(--book-ink-soft); }
+.app .tp-deal.paper .seg > .btn { background-color: transparent; border-color: var(--book-line); }
+.app .tp-deal.paper .btn:not(.btn-primary):not(.btn-danger) > .btn-text { color: var(--book-ink-soft); }
+.app .tp-deal.paper .seg > .btn.selected { background-color: var(--book-ink); }
+.app .tp-deal.paper .seg > .btn.selected > .btn-text { color: var(--parchment-light); }
+.tp-deal.paper .field-input { background-color: #f3e6c4; border-color: var(--book-ink-soft); color: var(--book-ink); }
+.app .tp-deal.paper .btn.btn-danger.sell-go { background-color: var(--book-red); border-color: var(--book-red); color: var(--parchment-light); }
+.tp-deal.paper .sell-slider-fill, .tp-deal.paper .sell-slider-knob { background-color: var(--book-bar); }
+.tp-deal.paper .btn-icon-img { --tint: var(--book-ink-soft); }
+.app .tp-deal.wood .btn.sell-quick-btn, .app .tp-deal.wood .btn.tp-custom, .app .tp-deal.wood .btn.sell-step { background-color: var(--bg-deep); }
+.portrait .banner-card.tp-deal.wood, .portrait .banner-card.tp-deal.paper { padding: 13px 18px; }
+
+/* The deal as the Shop's Skills card, and your goods as the Shop rework's Sell tab (the owner's picks) */
+.banner-card.shop-card.tp-shop-deal { margin-left: 14px; padding: 18px 20px 16px 20px; flex-shrink: 0; }
+.tp-shop-deal .shop-card-kicker { margin-top: 0; }
+.tp-shop-deal .shop-card-name { font-size: 20px; }
+.tp-shop-deal .shop-tier-strip { align-self: stretch; }
+.tp-shop-deal .shop-tier-well { width: 50px; height: 50px; }
+.tp-lot-icon { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto; }
+.tp-shop-deal .shop-tier-pip.locked .tp-lot-icon { opacity: .35; }
+.app .tp-shop-deal .btn.tp-custom { margin-top: 10px; height: 26px; }
+.tp-pair { flex-direction: row; align-self: stretch; margin-top: 12px; background-color: var(--bg-deep); border: 1px solid var(--gold-dark); }
+.tp-pair-cell { flex-grow: 1; flex-basis: 0; align-items: center; padding: 6px 0 7px 0; }
+.tp-pair-cell.after { border-left: 1px solid var(--gold-dark); }
+.tp-pair-num { margin-top: 1px; font-size: 16px; font-weight: 700; color: var(--text); }
+.tp-pair-cell.after > .tp-pair-num { color: var(--gold-bright); }
+.tp-shop-deal .shop-card-spacer { min-height: 18px; }
+.tp-shop-deal .ribbon.tp-buy, .app .tp-shop-deal .btn.btn-danger.sell-go { height: 46px; flex-shrink: 0; }
+.app .tp-shop-deal .btn.btn-danger.sell-go { margin: 0; }
+.tp-mines.items { z-index: 1; padding: 12px 10px 0 10px; }
+.tp-shelf-row.tags { margin-bottom: 48px; }
+.tp-item { align-items: center; flex-shrink: 0; }
+.tp-item-art { align-items: center; margin-bottom: -3px; }
+.tp-item-icon { filter: drop-shadow(5px 2px 0 rgba(0,0,0,.4)); }
+.tp-item-glow { position: absolute; left: 50%; bottom: -34px; width: 150px; height: 150px; margin-left: -75px; background: radial-gradient(closest-side, rgba(255,214,120,.6), rgba(255,190,90,.2) 55%, rgba(255,190,90,0)); }
+.tp-item.on .tp-item-icon { filter: drop-shadow(0 0 5px rgba(255,220,140,.75)); }
+.tp-item-count { position: absolute; left: 6px; top: -7px; font-size: 12px; font-weight: 700; color: #fff3d8; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.tp-tag { position: absolute; left: 3px; right: 3px; top: 100%; margin-top: 7px; height: 53px; padding-top: 11px; align-items: center; justify-content: center; }
+.tp-tag-paper { position: absolute; left: 0; right: 0; top: 8px; bottom: 0; border-style: solid; border-width: 15px 27px; border-image: url("art/tag.png") 5 9 fill / 15px 27px stretch; }
+.tp-item.on .tp-tag-paper { border-image-source: url("art/tag_on.png"); }
+.tp-tag-pin { position: absolute; left: 50%; top: -3px; width: 15px; height: 15px; margin-left: -8px; background-image: url("art/pin.png"); background-size: 100% 100%; }
+.tp-tag-name { font-size: 11px; font-weight: 700; letter-spacing: -.2px; color: #3a2614; white-space: nowrap; }
+.tp-tag-worth { align-items: center; margin-top: 1px; }
+.tp-tag-num { margin-left: 3px; font-size: 12px; font-weight: 700; color: #6b3f10; white-space: nowrap; }
+.portrait .banner-card.shop-card.tp-shop-deal { margin: 10px 0 0 0; padding: 12px 14px; }
+.portrait .tp-shop-deal .shop-card-name { font-size: 16px; margin: 0; }
+.portrait .tp-shop-deal .tp-deal-line { align-self: stretch; align-items: center; }
+.portrait .tp-shop-deal .shop-tile-mats { margin: 0; align-self: center; }
+.portrait .tp-shop-deal .shop-tier-strip { margin: 8px 0 10px 0; }
+.portrait .tp-shop-deal .shop-tier-label { margin-top: 3px; }
+.portrait .tp-shop-deal .shop-tier-well { width: 44px; height: 44px; }
+.portrait .tp-mines.items { padding: 12px 6px 0 6px; }
+.portrait .tp-tag { left: 1px; right: 1px; }
+.portrait .tp-tag-name { font-size: 10px; letter-spacing: -.2px; }
+.tp-shop-deal.narrow .shop-tier-well { width: 44px; height: 44px; }
+.tp-mine-list { margin-top: -26px; padding-top: 26px; }
