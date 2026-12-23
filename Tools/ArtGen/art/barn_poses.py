@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 from . import arms
 from .barn_strip import OAK, bale
 from .chore_poses import BURST, IMPACT, RECOVER, bits, lerp, outline, shade
+from .core import ground
 
 STAGES, CAST = 5, 14
 HANDS = RECOVER + 1
@@ -55,7 +56,7 @@ def keys(f, ks):
 
 
 def shadow(im, x0, x1):
-    ImageDraw.Draw(im).rectangle((x0, 45, x1, 47), fill=(20, 24, 14, 255))
+    ground(im, (x0 + x1) / 2, (x1 - x0) / 2)
 
 
 # ---------------------------------------------------------------- the workers

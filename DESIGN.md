@@ -345,7 +345,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   style (Melee, Archery, Sorcery), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
   Archery, a sword or plate on Melee, a staff or robes on Sorcery). The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
-  your equipped weapon, helmet, body, legs and shield, your outfit hidden under them; with a sword you stand on guard,
+  your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; with a sword you stand on guard,
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
@@ -519,6 +519,9 @@ matches together.
 
 ## Looks
 Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
+- **Worn gear shows on you**: all of it but jewellery and pocket items in fights and in the Gear window, where you stand in the area you
+  fight in. While you work a skill, its outfit, gloves and stealth gear (not the knife or lantern) show over the Adventurer look; any other outfit
+  you picked in Appearance is shown instead.
 - **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
 - **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
 - **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
