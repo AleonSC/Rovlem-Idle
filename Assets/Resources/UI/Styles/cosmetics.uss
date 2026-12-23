@@ -158,8 +158,8 @@
 .cosmetic-tile .bg-swatch { width: 108px; height: 44px; border-radius: 0; }
 .cosmetic-tile .cursor-swatch { width: 40px; height: 40px; }
 
-/* Character page (AppearancePanel.CharacterEditor): the hero (a 256 px portrait = the art at 8x, the name on a plank,
-   Random and Reset) left, the sections right: colour rows two across, outfit tiles (art at 3x), weapon icons (2x). */
+/* Character page (AppearancePanel.CharacterEditor): the hero (a 256 px portrait = the art at 8x, the name on a plank, a
+   box per part worn, Random and Reset) left, the sections right: colour rows two across, outfit tiles, weapon icons (2x). */
 .char-editor { flex-direction: row; align-items: flex-start; }
 .char-hero { width: 280px; margin-right: 28px; flex-shrink: 0; align-items: center; }
 .char-portrait { width: 268px; height: 268px; background-color: var(--bg-deep); }
@@ -178,38 +178,59 @@
 }
 .char-swatch:hover { border-color: var(--border-light); }
 .char-swatch.picked { border-width: 2px; border-color: var(--gold-bright); }
-/* Outfits: a tile per shape, the portrait wearing it. */
-.char-outfits { flex-direction: row; flex-wrap: wrap; }
-.char-outfit {
-    padding: 4px; margin: 0 8px 8px 0; align-items: center;
+/* What each part is, two by two: the part alone (30x20 art at 2x; boots and gloves at 3x, past the box's empty edge),
+   PART, the outfit's name. Click = that part's tab. */
+.char-slots { flex-direction: row; flex-wrap: wrap; justify-content: space-between; width: 268px; margin-top: 16px; }
+.char-slot {
+    width: 130px; margin-bottom: 8px; padding: 7px 4px; align-items: center;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
-.char-outfit-art { width: 96px; height: 96px; }
-.char-outfit:hover { border-color: var(--border-light); }
-.char-outfit.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.char-slot-art { width: 60px; height: 40px; margin-bottom: 4px; flex-shrink: 0; }
+.char-slot-art.small-part { width: 90px; height: 60px; margin-top: -10px; margin-bottom: -6px; }
+.char-slot-text { align-items: center; }
+.char-slot-title { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); padding: 0; }
+.char-slot-name { font-size: 12px; padding: 0; margin-top: 1px; white-space: nowrap; }
+.char-slot:hover { border-color: var(--border-light); }
+.char-slot.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.char-slot.picked .char-slot-name { color: var(--gold-bright); }
+.char-slot.off > .char-slot-art { opacity: 0.35; }
+.char-slot.off .char-slot-name { color: var(--text-dim); }
+/* Outfits, eight across: the full set (the portrait wearing it, 2x) or one part of it (3x), then the name, or the price,
+   or the level so far and a bar. */
 .char-outfit-seg { margin-left: 10px; }
 .char-outfit-seg > .seg-btn { height: 26px; padding: 0 14px; font-size: 12px; }
-/* Mastery outfits (level 99), eight across: the art at 2x, the skill's icon, the name (or the level and a bar until then). */
-.char-mastery-tile { width: 11.6%; margin: 0 0.8% 8px 0; height: 104px; padding: 5px 0 0 0; }
-.char-mastery-tile > .char-outfit-art { width: 64px; height: 64px; }
-.char-mastery-tile.locked > .char-outfit-art { -unity-background-image-tint-color: var(--mastery-locked); }
-.banner-well.char-mastery-skill { position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-color: var(--border); }
-.char-mastery-skill > .banner-well-sprite { width: 16px; height: 16px; }
-.char-mastery-text { padding: 0; margin-top: 6px; font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); white-space: nowrap; }
-.char-mastery-tile.locked > .char-mastery-text { color: var(--text-dim); }
-.bar.char-mastery-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-width: 0; border-radius: 0; }
-.char-mastery-bar > .bar-fill { border-radius: 0; }
-.char-hero-outfit { margin-top: 12px; color: var(--gold-bright); }
+.char-view-tabs { flex-direction: row; justify-content: space-between; margin-bottom: 10px; }
+.char-view-tab {
+    width: 19.5%; height: 34px; margin: 0; padding: 0; border-radius: 0;
+    font-size: 13px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.char-outfits { flex-direction: row; flex-wrap: wrap; }
+.char-tile {
+    width: 11.6%; height: 98px; margin: 0 0.8% 8px 0; padding: 4px 0 0 0; align-items: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.char-tile:hover { border-color: var(--border-light); }
+.char-tile.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.char-tile-art { width: 64px; height: 64px; flex-shrink: 0; }
+.char-tile-art.part { width: 90px; height: 60px; margin: 2px 0; }
+.char-tile.locked > .char-tile-art { -unity-background-image-tint-color: var(--mastery-locked); }
+.char-tile-text { padding: 0; margin-top: 5px; font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); white-space: nowrap; }
+.char-tile.locked > .char-tile-text { color: var(--text-dim); }
+.char-tile.locked:hover > .char-tile-text { color: var(--gold-bright); }
+.banner-well.char-tile-skill { position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-color: var(--border); }
+.char-tile-skill > .banner-well-sprite { width: 16px; height: 16px; }
+.bar.char-tile-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-width: 0; border-radius: 0; }
+.char-tile-bar > .bar-fill { border-radius: 0; }
 /* Look weapon: a .seg toggle of icons (Art/Ui/look_weapon_*) on one line. */
 .char-weapon { flex-grow: 1; flex-basis: 0; padding: 4px 2px; align-items: center; justify-content: center; }
 .char-weapon-art { width: 64px; height: 64px; }
 /* Not bought yet: dimmed art under its price (a click opens it in the shop). */
-.look-locked > .char-outfit-art, .look-locked > .char-weapon-art { opacity: 0.35; }
+.look-locked > .char-weapon-art { opacity: 0.35; }
 .char-price {
     position: absolute; left: 0; right: 0; bottom: 3px; -unity-text-align: middle-center;
     font-size: 11px; -unity-font-style: bold; color: var(--gold); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
 }
-.char-outfit.look-locked:hover > .char-price, .char-weapon.look-locked:hover > .char-price { color: var(--gold-bright); }
+.char-weapon.look-locked:hover > .char-price { color: var(--gold-bright); }
 
 /* Level 99 pop-up (MasteryUnlock.cs): the new outfit's portrait at 8x. */
 .popup.mastery-popup { width: 460px; max-width: 96%; }
@@ -267,10 +288,15 @@
 .portrait .char-color-row { width: 100%; }
 .portrait .char-swatch { width: 30px; height: 30px; margin: 0 7px 7px 0; }
 .portrait .char-row { margin-bottom: 12px; }
-.portrait .char-outfit { margin: 0 2% 8px 0; width: 23%; padding: 0; }
-.portrait .char-outfit-art { width: 64px; height: 64px; }
-.portrait .char-outfit-seg > .seg-btn { height: 32px; }
-.portrait .char-outfit.char-mastery-tile { height: 100px; padding: 5px 0 0 0; }
+.portrait .char-slots { width: 100%; margin-top: 12px; }
+.portrait .char-slot { width: 49%; flex-direction: row; justify-content: flex-start; padding: 4px 6px; }
+.portrait .char-slot-art { margin: 0 6px 0 0; }
+.portrait .char-slot-art.small-part { width: 60px; height: 40px; margin: 0 6px 0 0; }
+.portrait .char-slot-text { align-items: flex-start; flex-shrink: 1; min-width: 0; }
+.portrait .char-outfit-seg > .seg-btn { height: 32px; padding: 0 10px; }
+.portrait .char-view-tab { height: 36px; font-size: 12px; }
+.portrait .char-tile { width: 23%; margin: 0 2% 8px 0; }
+.portrait .char-tile-art.part { width: 60px; height: 40px; margin: 12px 0; }
 .portrait .char-weapon { padding: 6px 2px; }
 .portrait .char-weapon-art { width: 32px; height: 32px; }
 .portrait .char-buttons .btn { padding: 8px 18px; font-size: 14px; }
@@ -572,10 +598,6 @@
 .daily-columns .daily-seal { width: 28px; height: 28px; }
 .daily-columns .daily-bonus-text, .daily-columns .daily-bonus-pay { font-size: 14px; }
 
-/* Shop tool bar costs */
-.upgrade-mats { margin-top: 6px; flex-wrap: wrap; }
-.upgrade-mat { align-items: center; margin-right: 10px; }
-.upgrade-mat-icon { width: 24px; height: 24px; margin-right: 4px; }
 .daily-missing { margin-top: 2px; }
 
 /* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */

@@ -75,31 +75,6 @@ def henhouse():
     return draw
 
 
-def grubb():
-    """Quest boss: a knee-high goblin with a sack of stolen hens over his shoulder."""
-    skin, cloth, sack = hexc("#7aae48"), hexc("#6a4a2a"), hexc("#c8a878")
-
-    def draw(c):
-        c.ellipse(0.24, 0.88, 0.76, 0.96, (0, 0, 0, 70))
-        c.ellipse(0.50, 0.24, 0.96, 0.74, sack)  # sack behind
-        c.ellipse(0.62, 0.30, 0.90, 0.62, shade(sack, 1.12))
-        c.line([(0.66, 0.24), (0.58, 0.18)], hexc("#efe8da"), 0.04)  # feather poking out
-        c.rect(0.36, 0.82, 0.44, 0.92, shade(skin, 0.7))
-        c.rect(0.52, 0.82, 0.60, 0.92, shade(skin, 0.7))
-        c.poly([(0.28, 0.86), (0.34, 0.60), (0.62, 0.60), (0.68, 0.86)], cloth)
-        c.poly([(0.20, 0.38), (0.06, 0.28), (0.24, 0.48)], skin)  # ears
-        c.poly([(0.70, 0.38), (0.84, 0.28), (0.66, 0.48)], skin)
-        c.circle(0.46, 0.46, 0.20, skin)  # head
-        c.circle(0.39, 0.44, 0.05, hexc("#f2d23c"))
-        c.circle(0.54, 0.44, 0.05, hexc("#f2d23c"))
-        c.circle(0.40, 0.45, 0.022, (20, 14, 10, 255))
-        c.circle(0.53, 0.45, 0.022, (20, 14, 10, 255))
-        c.line([(0.38, 0.56), (0.54, 0.56)], shade(skin, 0.45), 0.02)
-        c.poly([(0.44, 0.56), (0.46, 0.60), (0.48, 0.56)], hexc("#f0ead8"))  # the lucky tooth
-        c.line([(0.62, 0.66), (0.70, 0.40)], skin, 0.05)  # arm holding the sack
-    return draw
-
-
 def grubbs_tooth():
     """Grubb's Lucky Tooth: one tooth on a leather cord."""
     cord, tooth = hexc("#7a5130"), hexc("#f0ead8")

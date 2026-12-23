@@ -116,7 +116,7 @@ def dots(p, x, y, rows, pal, flip=False, lit=1.0):
         for i, ch in enumerate(row[::-1] if flip else row):
             if ch in pal:
                 col, em = pal[ch] if isinstance(pal[ch], tuple) and len(pal[ch]) == 2 else (pal[ch], 0)
-                if 0 <= x + i < V.w:
+                if 0 <= x + i - V.x0 < V.w:
                     p.dot(x + i, y + j, col, em, lit)
 
 

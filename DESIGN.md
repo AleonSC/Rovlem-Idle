@@ -16,12 +16,12 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
   own skill's rate: enough to get by, slower than training it.
 
-## Skills (23)
+## Skills (24)
 | Kind | Skills |
 |---|---|
 | Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
 | Processing (9) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction, Arcana |
-| Combat (4) | Melee, Archery, Sorcery, Hitpoints |
+| Combat (5) | Melee, Archery, Sorcery, Hitpoints, Slayer |
 | Other (1) | Questing (quests only) |
 
 Levels go to 99. Every skill drops a pet. Each gathering and processing skill also has a skilling outfit (+5% XP)
@@ -350,14 +350,21 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
   your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; with a sword you stand on guard,
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
+  the enemy is drawn to its size, from a chicken or a goblin about as tall as you to giants and titans twice your height, with its own wind-up, blow,
+  flinch and death; the drake's fire and the Hollow Star's beam reach you from where they stand; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
-  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
-  town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
+  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the
+  Areas and Dungeons tabs, centred, with your Slayer task at the right; the route from town in one sideways row (a locked area
+  shows its kills, "14 / 20 kills", and a small bar once you've started) and the picked area's name with its flavour under it,
+  each on a solid bar whose centred header folds it away, then the area's monsters. Behind them
+  stands the picked area itself, as bright as Woodcutting's places (45%) and moving with Settings → Graphics → Living light on: recruits spar in
+  the Training Yard, an egg hatches at Wyvern Crags, a frost giant walks behind Frostreach's peaks (phones held upright see
+  each place in a tall scene of its own). Monster
   cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
-  then, as on a skill node, the Loot box across the card and a full-width Fight (Retreat while fighting). No time-per-kill estimate.
+  then the Loot box across the card, and Fight (Retreat while fighting) with "+ Queue" beside it. No time-per-kill estimate.
 - **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs, on a slightly
   see-through card. The Abilities tab fits one screen: the rotation strip, then the **ability chain**, one sideways row
   (‹ › to slide it) of every unlock in proficiency order, the style's abilities and the rotation slots that open at 20,
@@ -396,7 +403,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   leather/adept 3 (20), steel/bogleather/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/scaleleather/sage 6
   (50), starsteel/wyvern hide/arcane 7 (60), starforged/frostfur/archmage 8 (70), aurorite/drakehide/void 9 (80),
   astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
-  (tier 1) on, each monster suggests a tier (a label only); none suggests 4, 6 or 8 yet. Your tier is the
+  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Troll Cave's, none suggests 6 or 8 yet. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
   level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
@@ -412,6 +419,29 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   backdrop come alive, each area with its own light, which also falls on you and your foe: torches and a brazier in the
   yard, a low sun past the turning windmill, shafts through the pines, grave light, cloud shadows, storm light, swinging
   lanterns, drifting wisps, the aurora, lava and the rift.
+- **Slayer**: a combat skill trained by hunting what a wanted poster asks for. Its page is a wooden board of posters: the
+  big one is your task, up to three more hang beside it. HUNT starts it (WATCH and RETREAT while you're at it).
+  - A task takes about an hour: a number of kills of one monster from the areas you've opened (the five toughest up to 5
+    levels above you), or from Slayer 20 a number of runs of a dungeon you've found. The first poster comes by itself
+    once the Town Outskirts are open. Every kill the poster wants gives Slayer XP (0.2 per HP, whatever style you use), on top of combat XP.
+  - About half the posters say why the target is wanted: a line of its own (five each, four jokes and a serious one) or now
+    and then one that fits anyone. Only words. The line stays with its poster.
+  - A finished task pays Slayer bounty points (10, a dungeon's 15) and the poster marked NEXT takes its place: the one you picked, else
+    the first that isn't Deadly. A hunt started from the Slayer page goes straight on to it, offline too. Swap takes a poster
+    now instead; the old one goes back on the board with its count kept.
+  - Bounty points buy: fresh posters (5), tearing one down so it's never posted again (40, up to 3; putting it back up is
+    free), Slayer's Charm (150; a pocket item, +10% damage to what your poster wants) and the Bounty Hunter outfit (400, a look). No XP or drop
+    boosts: the Reaper sells those.
+  - Levels: dungeon posters at 20, each dungeon's boss at a level of its own (Old Mossback 35), the Dread Hunter mastery outfit at 99.
+    Pet: Snare the Bloodhound. A monster your poster wants wears a red WANTED tag on the Combat page.
+- **Dungeons**: places Cartography finds on the map; exploring one opens it (at once if you already had). They're the
+  Dungeons tab of the Combat page, beside Areas (the tabs show once Cartography does). A run is 10 fights, the boss, then
+  a chest, and runs repeat until you leave, offline too. Knocked out or gone: the run ends without the chest. Below the
+  boss's Slayer level a run ends after the 10 fights with a smaller chest. Over the fight, a gem per fight, the boss and the
+  chest show how far you are. Their monsters live nowhere else; no Slayer level is needed to go in. One so far, more to come:
+  - **Troll Cave** (Cartography 36, armour tier 4): Cave Hounds (combat 38, weak to Archery), Troll Diggers (42, Sorcery) and
+    Old Mossback (46, Melee, Slayer 35). About 9 minutes a run at its level. Chest: 600-1,200 coins, 3-6 duskite ore, 2-4 bog
+    hide, and 1 in 60 Mossback's Tusk, the hardest-hitting amulet worn at 40. The small one: 250-500 coins, 1-3 ore, 1-2 hide.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 - **The Reaper's Hall** (after the quest Beyond the Tear): every kill gives souls, one per armour tier of the monster
@@ -420,8 +450,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   fighting), Borrowed Time 250 (a killing blow leaves you at 1 HP; hold up to 3), Soul Ward 800 (the next death takes
   nothing), his Keep bought back for souls (the coin toll / 40). Relics, once each: Reaper's Scythe 20,000 (melee, 95),
   Gravecloth outfit 6,000, Grave Edges card frame 3,000, Lantern Shade pet 30,000 (+3% XP to every combat style).
-  Souls sell for 40 coins each. With Settings → Graphics → Living light on, his hall shows behind the page: the
-  Reaper before the glowing tear, souls streaming from it into his jars, scales and hourglass, and the gear he took behind bars.
+  Souls sell for 40 coins each. The page is his shop, laid out like the Shop but sinister: a cabinet of black wood and bone with boons and
+  protection, relics, and the gear he took behind bars. Prices hang on toe tags (teal edge = you can pay, grey = not yet, tick = yours). The
+  thing you pick lies on his counter, over a card with its price and what you'd have left. With Settings → Graphics → Living light on, the
+  whole page is his room: a torn awning, a window on the tear, souls drifting into jars, and the Reaper with his raven; off, a still
+  picture of the counter hangs over the card.
 
 ## Goals and collection
 - **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet
@@ -430,7 +463,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once. The page is a hall of banners: one per skill, unrolled down to the step being worked on (the rolled-up rest is right behind that step) and gold-fringed when all are done; monsters are trophies on shields (dark until the first kill, gold-edged at 100); one-off ones are small feats below. Picking one shows its steps, rewards and dates, beside the closest unfinished ones ("Next up").
 - **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Finished ones you didn't claim pay by themselves at midnight. Rewards don't depend on playing every day (no login streak). With Settings → Graphics → Living light on, the page shows the adventurers' guild hall, short of the sides and faded at the top and bottom like a skill's backdrop: the tasks are parchments pinned to its notice board (a ribbon when ready to claim, a DONE stamp after; the bonus on a plank with a wax seal per task claimed), between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger. Off, the page is plain.
-- **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, goods on wooden shelves, a counter with a till, scales and a sleeping cat). Off: plain pages.
+- **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, a window on the street, a lantern, and a shopkeeper with his sleeping cat behind the counter; what you pick lies on the counter in front of him). Off: plain pages; the Shop keeps its wooden cabinet.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. The quest log is a list of parchment notices on pins (darker while locked, stamped DONE when finished); the
   picked one slides out and its quest is written in ink on a big sheet beside it (over the list on upright phones): requirements and
@@ -524,25 +557,27 @@ matches together.
 ## Looks
 Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
 - **Worn gear shows on you**: all of it but jewellery and pocket items in fights and in the Gear window, where you stand in the area you
-  fight in. While you work a skill, its outfit, gloves and stealth gear (not the knife or lantern) show over the Adventurer look; any other outfit
-  you picked in Appearance is shown instead.
+  fight in. While you work a skill, its outfit, gloves and stealth gear (not the knife or lantern) show over the Adventurer look; if you
+  picked another outfit in Appearance, or any part of one, you see that instead.
 - **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
+- **Mix and match**: an outfit is four parts, head, body, legs (with boots) and hands, and each can come from a different outfit. Owning an
+  outfit gives you all its parts; Full set puts on all four. A robe covers the legs, so the 9 robes give a head, body and hands only.
+  Colours are shared: one tunic colour for every cloth part, and so on.
 - **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
 - **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
   Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
   tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
-  (Hitpoints) nothing. What an outfit holds is free with it; you can show another weapon you own instead. A pop-up tells you when you earn one.
+  (Hitpoints) nothing. What an outfit holds is free while you wear any part of it; you can show another weapon you own instead. A pop-up tells you when you earn one.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
-The shop has four tabs: Supplies (a header per skill, folded until you open it), Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
-Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. On a wide screen a skill's page is three shelves of tiles, Upgrades, Crew and Gear, and the tile you pick shows in full on a card at the right with its Buy button; upright phones have a folding list. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
+The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
+Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. All four look alike: a wooden cabinet whose goods stand on shelves with a price tag each, and a card with the picked one in full and its Buy or Sell button. Tags have a gold edge when you can buy that upgrade or gear now, are grey with a lock and the level needed when you can't yet, and have a green tick when it's yours. The buttons over the shelves pick a skill (Skills, Supplies), a kind of cosmetic, or how to sort what you sell. An upgrade's card shows your speed now and with it. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
-Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
-price (coin) at its left and how many you have (chest) at its right, ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
+Shop supplies are bought by the amount: the price (coin) and how many you have (chest), ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
 Custom bar that turns into a box to type any amount, and Buy at the bottom ("Buy - 150g") for the picked amount.
 
 ## Trading Post
@@ -556,6 +591,13 @@ belongs to the skill whose lowest-level node makes it):
   don't count as gathered.
 - **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
   a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
+
+Every stall is a hanging sign, tagged +25% or +50% once it pays you more; the one you pick is a market stall with an awning in the skill's
+colour. What's for sale stands in crates with a paper price tag, fuller or emptier as the stock runs down. Your own items stand on the
+shelf under them, each with how many you have and a hanging tag with its name and what the stall pays for all of it. Your rank in the
+skill and what it earns you are on the counter. Pick anything to see its card at the right (under the stall on upright phones): five
+amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
+**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first.
 
 With Settings → Graphics → Living light on, the market shows behind the page and follows the time of day: two
 striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.

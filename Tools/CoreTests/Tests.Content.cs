@@ -137,6 +137,36 @@ static partial class Tests
     static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow", "cook_tea", "scribe_glyph", "scribe_staff", "scribe_sheet", "incense", "build_mould", "build_glass", "build_paint" };
 
     /// <summary>A PNG's width, from its header.</summary>
+    /// <summary>The Reaper's Hall: his room (living_crypt.py) is the size, and has its counter where, ReaperHallPanel lays the page out;
+    /// the still counters are cut to match, and hall.uss's furniture (hall_pieces.py) is there.</summary>
+    static void ReaperShopArt(string art)
+    {
+        string panel = File.ReadAllText("Assets/Scripts/Game/UI/Panels/ReaperHallPanel.Counter.cs"), room = File.ReadAllText("Tools/ArtGen/art/living_crypt.py");
+        var at = System.Text.RegularExpressions.Regex.Match(room, @"^CARD, LIP, TALL_LIP, STILL = \((\d+), (\d+)\), (\d+), (\d+),", System.Text.RegularExpressions.RegexOptions.Multiline);
+        Check(at.Success, "living_crypt.py says where the card stands");
+        int left = int.Parse(at.Groups[1].Value), right = int.Parse(at.Groups[2].Value), lip = int.Parse(at.Groups[3].Value), tallLip = int.Parse(at.Groups[4].Value);
+        Check(panel.Contains("CardL = " + left + "f, CardR = " + right + "f, Lip = " + lip + "f,"), "ReaperHallPanel knows the wide counter");
+        Check(panel.Contains("TallLip = " + tallLip + "f,"), "ReaperHallPanel knows the tall counter");
+        foreach (var side in new[] { "", "_portrait" })
+        {
+            string spec = art + "BackdropFx/reaperhall_living" + side + ".txt";
+            Check(File.Exists(spec), "the Reaper's Hall page has its room (living_crypt.py)" + side);
+            if (!File.Exists(spec)) continue;
+            var size = System.Text.RegularExpressions.Regex.Match(File.ReadAllText(spec), @"^scene (\d+) (\d+)", System.Text.RegularExpressions.RegexOptions.Multiline);
+            Check(panel.Contains((side == "" ? "SceneW = " : "TallW = ") + size.Groups[1].Value + "f, " + (side == "" ? "SceneH = " : "TallH = ") + size.Groups[2].Value + "f,"), "ReaperHallPanel knows the room's size" + side);
+        }
+        Check(PngWidth(art + "Ui/hall_counter.png") == right - left && PngHeight(art + "Ui/hall_counter.png") == lip, "the still counter is what's over the card");
+        Check(PngWidth(art + "Ui/hall_counter_tall.png") == 160 && PngHeight(art + "Ui/hall_counter_tall.png") == tallLip, "and the tall one");
+        // The room covers the page's margins: .content's padding, the room's reach (skills.uss, portrait.uss) and the panel's numbers agree.
+        string skills = File.ReadAllText("Assets/Resources/UI/Styles/skills.uss"), upright = File.ReadAllText("Assets/Resources/UI/Styles/portrait.uss");
+        Check(skills.Contains(".content { flex-grow: 1; padding: 20px 24px 0 24px; }") && skills.Contains(".page-scene.room { left: -24px; right: -24px; bottom: 0; }")
+            && panel.Contains("MarginX = 24f, MarginTop = 20f,"), "the Reaper's room covers the page's margins");
+        Check(upright.Contains(".portrait .content { padding: 12px 10px 0 10px; }") && skills.Contains(".portrait .page-scene.room { left: -10px; right: -10px; }")
+            && panel.Contains("TallMarginX = 10f, TallMarginTop = 12f;"), "and upright");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(File.ReadAllText("Assets/Resources/UI/Styles/hall.uss"), @"resource\(""Art/Ui/([^""]+)""\)"))
+            Check(File.Exists(art + "Ui/" + m.Groups[1].Value + ".png"), "hall.uss: art " + m.Groups[1].Value);
+    }
+
     static int PngWidth(string path)
     {
         var b = File.ReadAllBytes(path);
@@ -194,6 +224,34 @@ static partial class Tests
             if (!owned) missing.Add("WorkGear for " + clip);
         }
         Check(missing.Count == 0, missing.Count + " missing: " + string.Join(", ", missing.GetRange(0, Math.Min(8, missing.Count)).ToArray()));
+    }
+
+    /// <summary>Every monster's and quest boss's fight clips (Beast.cs; Tools/ArtGen art/beasts): the four strips, and their line in
+    /// Anim/monsters.txt, whose sizes are the strips' own.</summary>
+    static void MonsterClips(string art, List<string> missing)
+    {
+        string[] names = { "idle", "attack", "hit", "death" };
+        int[] frames = { 8, 7, 3, 7 }; // CombatScene picks attack frames by number
+        var lines = new Dictionary<string, string[]>();
+        foreach (var line in File.ReadAllLines(art + "Anim/monsters.txt"))
+            if (!line.StartsWith("#")) lines[line.Split(' ')[0]] = line.Split(' ');
+        var ids = new List<string>();
+        foreach (var m in content.MonsterList) ids.Add(m.Id);
+        foreach (var m in content.QuestBossList) ids.Add(m.Id);
+        foreach (var id in ids)
+        {
+            string[] p;
+            if (!lines.TryGetValue(id, out p) || p.Length != 22) { missing.Add("Anim/monsters.txt: " + id); continue; }
+            for (int i = 0; i < 4; i++)
+            {
+                string png = art + "Anim/" + id + "_" + names[i] + ".png";
+                if (!File.Exists(png)) { missing.Add("Anim/" + id + "_" + names[i]); continue; }
+                int w = int.Parse(p[4 + i * 5]), h = int.Parse(p[5 + i * 5]), n = int.Parse(p[6 + i * 5]);
+                Check(n == frames[i] && PngWidth(png) == w * n && PngHeight(png) == h, id + "_" + names[i] + ": monsters.txt says " + n + " frames of " + w + "x" + h);
+            }
+            // The scene is 144 px high at 2x, the feet on its row 138: standing, no monster's head is cut off.
+            Check(int.Parse(p[3]) >= -69, id + " stands higher than the fight scene");
+        }
     }
 
     static void ContentArt()
@@ -270,20 +328,20 @@ static partial class Tests
             if (!File.Exists(art + "Anim/player_fight_body" + cov + ".png")) missing.Add("Anim/player_fight_body" + cov);
         foreach (var style in CombatStyle.Skills)
             if (!File.Exists(art + "Anim/player_fight_" + style + "_arm.png")) missing.Add("Anim/player_fight_" + style + "_arm");
-        foreach (var m in content.MonsterList)
-            foreach (var clip in new[] { "idle", "attack", "hit", "death" })
-                if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
-        // Every combat area has a fight-scene backdrop (CombatScene.cs, anim.py AREA_BACKGROUNDS).
-        foreach (var a in content.AreaList)
-            if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
+        MonsterClips(art, missing);
+        // Every combat area and dungeon has a fight-scene backdrop (CombatScene.cs, anim.py AREA_BACKGROUNDS).
+        var places = content.AreaList.ConvertAll(a => a.Id);
+        places.AddRange(content.DungeonList.ConvertAll(d => d.Id));
+        foreach (var a in places)
+            if (!File.Exists(art + "Anim/bg_area_" + a + ".png")) missing.Add("Anim/bg_area_" + a);
         // ...its living light (living_combat_scenes.py): the fight's loop (CombatLight) with the light on both fighters in
         // every frame, and the scene behind the Combat page (CombatBackdrop), wide and tall, a loop and a still each.
-        foreach (var a in content.AreaList)
+        foreach (var a in places)
         {
-            foreach (var need in new[] { "BackdropFx/combat_bar_" + a.Id + ".txt", "BackdropFx/combat_living_" + a.Id + ".txt",
-                "BackdropFx/combat_living_" + a.Id + "_portrait.txt", "CombatBackdrops/" + a.Id + ".png", "CombatBackdrops/" + a.Id + "_tall.png" })
+            foreach (var need in new[] { "BackdropFx/combat_bar_" + a + ".txt", "BackdropFx/combat_living_" + a + ".txt",
+                "BackdropFx/combat_living_" + a + "_portrait.txt", "CombatBackdrops/" + a + ".png", "CombatBackdrops/" + a + "_tall.png" })
                 if (!File.Exists(art + need)) missing.Add(need);
-            string bar = art + "BackdropFx/combat_bar_" + a.Id + ".txt";
+            string bar = art + "BackdropFx/combat_bar_" + a + ".txt";
             if (!File.Exists(bar)) continue;
             int frames = 0, lights = 0;
             foreach (var line in File.ReadAllLines(bar))
@@ -292,7 +350,7 @@ static partial class Tests
                 if (p[0] == "loop") frames = int.Parse(p[5]);
                 if (p[0] == "light") lights++;
             }
-            Check(frames > 0 && lights == frames, "combat_bar_" + a.Id + ": " + lights + " lights for " + frames + " frames");
+            Check(frames > 0 && lights == frames, "combat_bar_" + a + ": " + lights + " lights for " + frames + " frames");
         }
         foreach (var p in content.PetList) if (!File.Exists(art + "Pets/" + p.Id + ".png")) missing.Add("Pets/" + p.Id);
         foreach (var d in Decor.All) if (!File.Exists(art + "Home/decor_" + d.Id + ".png")) missing.Add("Home/decor_" + d.Id);
@@ -304,8 +362,6 @@ static partial class Tests
         foreach (var m in content.QuestBossList)
         {
             if (!File.Exists(art + "Monsters/" + m.Id + ".png")) missing.Add("Monsters/" + m.Id);
-            foreach (var clip in new[] { "idle", "attack", "hit", "death" })
-                if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
         }
         // First Day's scenes (ArtGen first_day.py, TutorialScene): the offer's and each step's loop and still, its picture on
         // the trail, and Hale's poses.
@@ -322,6 +378,8 @@ static partial class Tests
         }
         foreach (var f in new[] { "hale_ledger", "hale_point", "hale_take", "hale_wave", "sun", "moon" })
             if (!File.Exists(art + "FirstDay/" + f + ".png")) missing.Add("FirstDay/" + f);
+        // The one-time tips' drawings (ArtGen tips.py, TipPopup).
+        foreach (var t in Tips.All) if (!File.Exists(art + "Tips/" + t.Id + ".png")) missing.Add("Tips/" + t.Id);
         // Skill tree talents share one icon per effect.
         foreach (var t in content.TalentList)
             if (!File.Exists(art + "Talents/" + Talents.IconId(t.Effect) + ".png") && !missing.Contains("Talents/" + Talents.IconId(t.Effect))) missing.Add("Talents/" + Talents.IconId(t.Effect));
@@ -381,8 +439,12 @@ static partial class Tests
                     if (!File.Exists(art + "BackdropFx/questing_living_portrait.txt")) missing.Add("BackdropFx/questing_living_portrait.txt");
                     continue;
                 }
-                bool hall = id == "reaperhall"; // the Reaper's Hall page (living_hall.py, PageScene): no still; a tall loop and blurs, as any
-                Check(hall || File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
+                if (id == "reaperhall") // the Reaper's Hall page (living_crypt.py, PageScene): no still or blurs, a tall loop
+                {
+                    if (!File.Exists(art + "BackdropFx/reaperhall_living_portrait.txt")) missing.Add("BackdropFx/reaperhall_living_portrait.txt");
+                    continue;
+                }
+                Check(File.Exists(art + "Backdrops/" + id + ".png"), "living backdrop without a still one: " + id);
                 foreach (var need in new[] { "BackdropFx/" + id + "_living_portrait.txt", "LivingBackdrops/" + id + "_blur.png", "LivingBackdrops/" + id + "_tall_blur.png" })
                     if (!File.Exists(art + need)) missing.Add(need);
                 // Herblore's brewing loop (living_herblore.py) comes tall too.
@@ -399,11 +461,10 @@ static partial class Tests
                 if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places, Crafting's workshop and Smithing's forge, checked below
                 if (id == "citygate") continue; // the launch screen's gate, checked below
                 bool page = id == "daily" || id == "bank" || id == "shop"; // whole pages (living_daily.py, living_rooms.py): solid cards, no still scene, so no blurs
-                if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still; the cards' blurs per look
+                if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still, and no frosted cards, so no blurs
                 {
                     foreach (var look in new[] { "night", "dawn", "day", "dusk" })
-                        foreach (var need in new[] { "BackdropFx/trading_living_" + look + ".txt", "BackdropFx/trading_living_" + look + "_portrait.txt",
-                            "LivingBackdrops/trading_" + look + "_blur.png", "LivingBackdrops/trading_" + look + "_tall_blur.png" })
+                        foreach (var need in new[] { "BackdropFx/trading_living_" + look + ".txt", "BackdropFx/trading_living_" + look + "_portrait.txt" })
                             if (!File.Exists(art + need)) missing.Add(need);
                     continue;
                 }
@@ -591,7 +652,7 @@ static partial class Tests
             foreach (var need in new[] { "MineStrip/" + n.Id + ".png", "BackdropFx/minestrip_" + n.Id + ".txt" })
                 if (!File.Exists(art + need)) missing.Add(need);
         Check(File.Exists(art + "BackdropFx/daily_living_day.txt"), "the Daily tasks page has its guild hall (living_daily.py)");
-        Check(File.Exists(art + "BackdropFx/reaperhall_living.txt"), "the Reaper's Hall page has its hall (living_hall.py)");
+        ReaperShopArt(art);
         Check(File.Exists(art + "BackdropFx/trading_living_day.txt"), "the Trading Post page has its market (living_market.py)");
         // The Bank's vault and the Shop's store (living_rooms.py), drawn at the sizes RoomBackdrop.cs places the pages by.
         string rooms = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/RoomBackdrop.cs");
@@ -604,6 +665,17 @@ static partial class Tests
                 Check(size.Success && rooms.Contains("MakeSide(\"" + side + "\", " + size.Groups[1].Value + "f, " + size.Groups[2].Value + "f,"),
                     page + side + ": RoomBackdrop knows its scene's size");
             }
+        // The store's counter (living_store.py) is where the shop puts the picked thing and its card.
+        string store = File.ReadAllText("Tools/ArtGen/art/living_store.py"), shop = File.ReadAllText("Assets/Scripts/Game/UI/Panels/ShopPanel.Cabinet.cs");
+        var lines = System.Text.RegularExpressions.Regex.Matches(store, @"self\.counter, self\.cx0, self\.cx1 = (\d+), (-?\d+),");
+        Check(lines.Count == 2, "living_store.py: the tall counter's line, then the wide one's");
+        if (lines.Count == 2)
+        {
+            Check(shop.Contains("TallCounterY = " + lines[0].Groups[1].Value + "f,"), "ShopPanel knows the tall store's counter");
+            Check(shop.Contains("CounterX = " + lines[1].Groups[2].Value + "f, CounterY = " + lines[1].Groups[1].Value + "f,"), "ShopPanel knows the wide store's counter");
+        }
+        foreach (var need in new[] { "back", "base", "crown", "frame", "pin", "post", "shelf", "tag", "tag_can", "tag_off", "tag_on" })
+            if (!File.Exists(art + "Ui/shop_" + need + ".png")) missing.Add("Ui/shop_" + need);
         // Sailing's backdrop (living_sailing.py, voyage.py): each voyage has a vessel and a scene of its own in
         // SailingBackdrop.Voyages, and those and the harbour are drawn at every look: still, looping, tall and blurred.
         var looks = new[] { "night", "dawn", "day", "dusk" };
@@ -877,7 +949,11 @@ static partial class Tests
         // The banner kit's planks and ribbons (ArtGen signs()).
         foreach (var id in new[] { "plank_wood", "plank_wood_mid", "plank_wood_small", "ribbon_roll", "ribbon_roll_small", "ribbon_face", "ribbon_face_small", "ribbon_face_off", "ribbon_face_off_small",
             // The achievements page's banners and trophies (ArtGen achievement_hall.py).
-            "banner_rod", "banner_cloth", "banner_cloth_trim", "banner_roll", "banner_roll_caps", "banner_tail", "banner_tail_hem", "banner_ghost", "trophy_shield", "trophy_shield_done" })
+            "banner_rod", "banner_cloth", "banner_cloth_trim", "banner_roll", "banner_roll_caps", "banner_tail", "banner_tail_hem", "banner_ghost", "trophy_shield", "trophy_shield_done",
+            // The Trading Post's market stall (ArtGen stall.py).
+            "stall_awning", "stall_awning_dye", "stall_wall", "stall_shelf", "stall_post", "stall_counter", "stall_counter_front", "stall_pennant", "stall_pennant_dye",
+            "stall_crate", "stall_crate_on", "stall_crate_small", "stall_crate_small_on", "stall_price", "stall_price_small", "stall_sign", "stall_sign_on", "stall_beam",
+            "stall_chain", "stall_lantern", "stall_glow", "stall_tag", "stall_tag_on", "stall_pin" })
             if (!File.Exists(art + "Ui/" + id + ".png")) missing.Add("Ui/" + id);
         // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
@@ -931,22 +1007,35 @@ static partial class Tests
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }
 
-    /// <summary>Lemrov.uss with each @import replaced by the file it names, in order (what Unity applies).</summary>
-    static string ReadUss(string path = "Assets/Resources/UI/Lemrov.uss")
+    /// <summary>The names in Styles/order.txt (UiStyles.cs): every style file, in the order the game puts them on.</summary>
+    static List<string> StyleOrder()
+    {
+        var names = new List<string>();
+        foreach (var line in File.ReadAllLines("Assets/Resources/UI/Styles/order.txt"))
+            if (line.Trim().Length > 0 && line[0] != '#') names.Add(line.Trim());
+        return names;
+    }
+
+    /// <summary>Every style file, joined in the order the game puts them on.</summary>
+    static string ReadUss()
     {
         var sb = new System.Text.StringBuilder();
-        foreach (var line in File.ReadAllLines(path))
-        {
-            var m = System.Text.RegularExpressions.Regex.Match(line, @"^@import url\(""([^""]+)""\);");
-            if (m.Success)
-            {
-                var part = Path.Combine(Path.GetDirectoryName(path), m.Groups[1].Value);
-                Check(File.Exists(part), "USS import missing: " + part);
-                if (File.Exists(part)) sb.AppendLine(ReadUss(part));
-            }
-            else sb.AppendLine(line);
-        }
+        foreach (var name in StyleOrder()) sb.AppendLine(File.ReadAllText("Assets/Resources/UI/Styles/" + name + ".uss"));
         return sb.ToString();
+    }
+
+    /// <summary>Each style file is in order.txt once, and none imports another: Unity can drop such a link for good, and the file's
+    /// screens then show as plain text (UiStyles.cs).</summary>
+    static void UssOrder()
+    {
+        var order = StyleOrder();
+        Check(new HashSet<string>(order).Count == order.Count, "a style file is in order.txt twice");
+        foreach (var name in order) Check(File.Exists("Assets/Resources/UI/Styles/" + name + ".uss"), "order.txt names a missing file: " + name);
+        foreach (var f in Directory.GetFiles("Assets/Resources/UI", "*.uss", SearchOption.AllDirectories))
+        {
+            Check(order.Contains(Path.GetFileNameWithoutExtension(f)), f + " is not in Styles/order.txt, so the game never uses it");
+            Check(!File.ReadAllText(f).Contains("@import"), f + " uses @import: name the file in Styles/order.txt");
+        }
     }
 
     /// <summary>Unity warns about a pseudo-class it doesn't know and ignores it (so the rule isn't limited to that child).</summary>
@@ -1223,7 +1312,7 @@ static partial class Tests
         {
             var mg = NewGame();
             string why;
-            Check(mg.StartCombat(m.Id, out why), "fight " + m.Id + ": " + why);
+            Check(StartFight(mg, m, out why), "fight " + m.Id + ": " + why);
             mg.Tick(5);
         }
 
@@ -1251,6 +1340,7 @@ static partial class Tests
             foreach (var st in x.Steps) foreach (var ch in st.Choices) ids.Add("choice " + x.Id + "/" + ch.Id);
         }
         foreach (var x in c.AreaList) ids.Add("area " + x.Id);
+        foreach (var x in c.DungeonList) ids.Add("dungeon " + x.Id);
         foreach (var x in c.PetList) ids.Add("pet " + x.Id);
         foreach (var x in c.UpgradeList) ids.Add("upgrade " + x.Id);
         foreach (var x in c.AchievementList) ids.Add("achievement " + x.Id);

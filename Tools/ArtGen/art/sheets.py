@@ -10,6 +10,7 @@ from .backdrops import backdrops
 from .backgrounds import backgrounds
 from .cursors import cursors
 from .construction import rooms
+from . import tips
 
 
 def sample_sheet():
@@ -58,6 +59,7 @@ def build(style_name):
     rooms()  # the house's room backdrops (Art/Home)
     import anim  # work-scene animation strips use these sprites
     anim.build()
+    tips.build()  # the one-time tips' ink drawings (Art/Tips), from the sprites above
 
 
 # "LEMROV." wordmark (title design 2, "engraved serif"): 13 px tall caps with thick stems, thin hairlines and
@@ -347,6 +349,10 @@ def ui_assets():
     book.save(os.path.join(d, "icon_about.png"))
     from .signs import signs  # the banner kit's planks and ribbons
     signs(d)
+    from .stall import stall  # the Trading Post's market stall
+    stall(d)
+    from .hall_pieces import hall_pieces  # the Reaper's Hall: his cabinet, cage and counter
+    hall_pieces(d)
     from .achievement_hall import achievement_hall  # the achievements page's banners and trophy shields
     achievement_hall(d)
     node_scene(d)
@@ -356,8 +362,10 @@ def ui_assets():
     notices(d)
     from .parchment import parchment  # the banner kit's parchment: the quests
     parchment(d)
-    from .living_rooms import chain  # the Shop's tab chains
-    chain(d)
+    from .slayer import bounty_board  # Slayer's page
+    bounty_board(d)
+    from . import store_pieces  # the Shop's cabinet, price tags and tab chains
+    store_pieces.build(d)
     from .book import book  # the open books: the wiki, the completion log, Statistics
     book(d)
 

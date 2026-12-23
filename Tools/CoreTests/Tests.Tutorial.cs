@@ -200,7 +200,7 @@ static partial class Tests
         Check(t.Done && t.Skipped && !Tutorial.DialogDue(content, g.State) && Tutorial.Current(content, g.State) == null, "skipped: over, no dialog");
         Check(g.State.Bank.Count(ItemIds.Coins) == coins, "no rewards for skipping");
         foreach (var sk in content.SkillList)
-            Check(Tutorial.Reached(content, g.State, sk.Id), sk.Id + " shows after skipping");
+            Check(Tutorial.Reached(content, g.State, sk.Id) == (sk.Id != SkillIds.Slayer), sk.Id + " shows after skipping (Slayer once there is something to hunt)");
         Check(Tutorial.Reached(content, g.State, Tutorial.Shop) && Tutorial.Reached(content, g.State, Tutorial.Combat), "Shop and Combat show");
         Check(Tutorial.Reached(content, g.State, SkillIds.Questing), "Quests show before one can be started");
         g.DevGive("log_normal", 50);
@@ -295,6 +295,8 @@ static partial class Tests
         Check(back.Tutorial.TipsSeen.Contains(Tips.Death) && !back.Tutorial.TipsSeen.Contains(Tips.Pets), "seen tips are saved");
         foreach (var t in Tips.All)
             Check(!string.IsNullOrEmpty(t.Title) && !string.IsNullOrEmpty(t.Body) && (t.WikiKind == null) == (t.WikiId == null), t.Id + ": tip needs a title and text");
+        foreach (var t in Tips.All) // the key words, in red ink: at least one pair of tags, each closed
+            Check(System.Text.RegularExpressions.Regex.IsMatch(t.Body, "^([^<>]*<b>[^<>]+</b>)+[^<>]*$"), t.Id + ": tip needs its key words in <b></b>");
 
         var chop = TutorialGame();
         chop.TutorialContinue();

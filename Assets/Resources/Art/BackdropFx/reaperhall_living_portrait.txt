@@ -1,4 +1,3 @@
 # Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/reaperhall_living_portrait.
-scene 160 284
-fadetop 18
+scene 160 287
 loop living_reaperhall_tall 0 0 12 48 12

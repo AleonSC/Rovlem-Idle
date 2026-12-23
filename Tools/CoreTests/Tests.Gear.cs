@@ -590,6 +590,7 @@ static partial class Tests
         MonsterDef last = null;
         foreach (var m in content.MonsterList)
         {
+            if (content.DungeonOf(m.Id) != null) continue; // a dungeon's are met one after another, with a boss far above them
             if (last != null) Check(m.Hitpoints > last.Hitpoints && m.AttackLevel >= last.AttackLevel, m.Id + " is tougher than " + last.Id);
             last = m;
         }

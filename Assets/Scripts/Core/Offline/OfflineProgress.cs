@@ -21,6 +21,8 @@ namespace Lemrov
         /// <summary>skillId -> (levelBefore, levelAfter) for skills that levelled.</summary>
         public readonly Dictionary<string, int[]> Levels = new Dictionary<string, int[]>();
         public int Kills;
+        /// <summary>Slayer posters finished and the points they paid; dungeon runs cleared (a chest each).</summary>
+        public int SlayerTasks, SlayerPoints, DungeonRuns;
         public readonly List<PetDef> Pets = new List<PetDef>();
         /// <summary>petId -> seconds into the absence it was found (to the minute: the end of its chunk).</summary>
         public readonly Dictionary<string, double> PetFoundAfterSeconds = new Dictionary<string, double>();
@@ -157,6 +159,10 @@ namespace Lemrov
             game.ActionCompleted += onDone;
             Action<DailyTask> onDaily = t => report.DailyTasks.Add(t);
             game.DailyTaskDone += onDaily;
+            Action<SlayerTask, int> onSlayer = (t, points) => { report.SlayerTasks++; report.SlayerPoints += points; };
+            game.SlayerTaskDone += onSlayer;
+            Action<DungeonRun> onRun = run => report.DungeonRuns++;
+            game.DungeonCleared += onRun;
             Action<long> onDailyRolled = paid => report.DailyCoins += paid;
             game.DailyRolled += onDailyRolled;
             Action<ReaperVisit> onReaper = v => { if (v == ReaperVisit.Awaits) report.ReaperAwaits = true; else report.ReaperMarks++; };
@@ -199,6 +205,8 @@ namespace Lemrov
                 game.AchievementUnlocked -= onAch;
                 game.ActionCompleted -= onDone;
                 game.DailyTaskDone -= onDaily;
+                game.SlayerTaskDone -= onSlayer;
+                game.DungeonCleared -= onRun;
                 game.DailyRolled -= onDailyRolled;
                 game.ReaperCame -= onReaper;
                 game.ActionChanged -= onStop;

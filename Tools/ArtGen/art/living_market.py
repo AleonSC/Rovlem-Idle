@@ -8,11 +8,11 @@ and their shadows; pecking hens and butterflies by day, fireflies and moths at n
 import math
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 from . import barn_poses
 from . import market_goods as G
-from .living_pages import BLUR, N, TAU, Scene, arr, c, decay, item, mix, mul, sin, sines, spec
+from .living_pages import N, TAU, Scene, arr, c, decay, item, mix, mul, sin, sines, spec
 
 LAMP = np.array((1.0, 0.70, 0.36))
 LOOK_NAMES = ("night", "dawn", "day", "dusk")  # DayLight.Night .. Dusk
@@ -568,9 +568,8 @@ def frames(look, tall=False):
 
 
 def specs(draw):
-    """As living_hall.specs, per look."""
+    """Yields (spec name, its BackdropFx spec, frames)."""
     for look in LOOK_NAMES:
         for tall in (False, True):
             f = draw(frames, look, tall)
-            yield ("trading_living_%s%s" % (look, "_portrait" if tall else ""), spec("living_trading_" + look, f),
-                   "trading_%s%s_blur" % (look, "_tall" if tall else ""), f[0].filter(ImageFilter.GaussianBlur(BLUR)), f)
+            yield ("trading_living_%s%s" % (look, "_portrait" if tall else ""), spec("living_trading_" + look, f), f)

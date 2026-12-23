@@ -16,6 +16,9 @@ Usage:
   python3 Tools/ArtGen/artgen.py backdrops         # only the skill backdrops behind node lists (also part of build)
   python3 Tools/ArtGen/artgen.py underwater        # only Fishing's underwater backdrops (also part of build)
   python3 Tools/ArtGen/artgen.py cursors           # only the Cursor cosmetic sprites (also part of build)
+  python3 Tools/ArtGen/artgen.py tips              # only the one-time tips' drawings (also part of build, which draws what they're made from)
+  python3 Tools/ArtGen/artgen.py stall             # only the Trading Post's market stall (also part of build)
+  python3 Tools/ArtGen/artgen.py hall              # only the Reaper's Hall furniture (also part of build)
   python3 Tools/ArtGen/anim.py preview             # chop_preview.gif + chop_frames.png
 """
 import sys
@@ -39,6 +42,9 @@ from art.backdrops import backdrops
 from art.backgrounds import backgrounds
 from art.underwater import underwater
 from art.cursors import cursors
+from art import tips
+from art.stall import stall
+from art.hall_pieces import hall_pieces
 from art.sheets import build, sample_sheet
 
 
@@ -54,6 +60,12 @@ if __name__ == "__main__":
         underwater()
     elif cmd == "cursors":
         cursors()
+    elif cmd == "tips":
+        tips.build()
+    elif cmd == "stall":
+        stall()
+    elif cmd == "hall":
+        hall_pieces()
     elif cmd == "build":
         build(sys.argv[2] if len(sys.argv) > 2 else "pixel")
     else:

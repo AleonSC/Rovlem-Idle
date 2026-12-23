@@ -479,7 +479,8 @@ namespace Lemrov.Save
             else if (a != null && a.Kind == ActionSave.KindCombat)
             {
                 var m = content.Monster(a.MonsterId);
-                if (m != null) activity = "Combat: " + m.Name;
+                var dungeon = content.Dungeon(a.DungeonId);
+                if (m != null) activity = "Combat: " + (dungeon != null ? dungeon.Name : m.Name);
             }
             return new ProfileSummary
             {

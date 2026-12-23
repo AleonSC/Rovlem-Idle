@@ -159,6 +159,13 @@ namespace Lemrov.Unity.UI
             else toasts.Show("You found the " + node.Name + "! " + sub, "toast-accent", null, Art.Node(node), 8f);
         }
 
+        /// <summary>A dungeon's place explored on the map: it opens under Combat.</summary>
+        void OnDungeonFound(ActionCompletedInfo info)
+        {
+            var d = info.PoiExplored && info.Poi != null && !game.IsSimulating ? game.Content.DungeonAt(info.Poi.Id) : null;
+            if (d != null) toasts.Show("New dungeon: the " + d.Name + " is open under Combat, Dungeons", "toast-accent", null, Art.Skill("dungeon"), 8f);
+        }
+
         /// <summary>Sailing charted water that reaches land across the sea: the fog lifts off it (Cartography.Landfall).</summary>
         void OnLandfall(ActionCompletedInfo info)
         {
@@ -272,6 +279,14 @@ namespace Lemrov.Unity.UI
             if (Settings.DailyToasts) toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
             var daily = NavSpot(DailyKey);
             if (daily != null) Ui.Pulse(daily, "pulse", 0.3f);
+        }
+
+        /// <summary>A poster finished: what it paid and what's next (the hunt goes on by itself if it began on the Slayer page).</summary>
+        void OnSlayerTaskDone(SlayerTask t, int points)
+        {
+            if (game.IsSimulating) return; // the welcome-back window counts them
+            var next = game.State.Slayer.Current;
+            toasts.Show("Slayer task done: +" + points + " " + Slayer.PointsName + (next != null ? ". Next: " + Slayer.Describe(game.Content, next) : ""), "toast-level", null, Art.Skill(SkillIds.Slayer), 6f);
         }
 
         void OnQuestStepDone(QuestDef q, QuestStep step)

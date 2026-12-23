@@ -236,6 +236,7 @@ def icon_home():
 
 # Every monster's ribbon (ContentDb.Ribbons: ribbon_<monster id>, in content.MonsterList order): rosette, ring, tails.
 RIBBONS = {
+    "cave_hound": ("#6f6257", "#ffb13d"), "troll_digger": ("#8b8a6a", "#b9bec6"), "old_mossback": ("#4a7a2e", "#c2483f"),
     "straw_dummy": ("#d8b860", "#f4e2a0"), "wooden_dummy": ("#a8784a", "#e0c090"), "armoured_dummy": ("#8a96a8", "#dde4ec"),
     "chicken": ("#e8e4dc", "#e06a4a"), "goblin": ("#5a9a3a", "#c8e07a"), "bandit": ("#3a3a48", "#c2384a"),
     "skeleton": ("#d8d4c4", "#6a6a74"), "troll": ("#6a7a4a", "#b8a070"), "wyvern": ("#3a7a6a", "#e8a040"),

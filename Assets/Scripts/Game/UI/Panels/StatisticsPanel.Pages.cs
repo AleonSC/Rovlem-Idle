@@ -233,6 +233,9 @@ namespace Lemrov.Unity.UI
             return foe == null ? "" : foe.Id;
         }
 
+        /// <summary>The room for the monster's picture beside you, px (statistics.uss .stats-fight's min-height, less the caption).</summary>
+        const int FoeTall = 150;
+
         /// <summary>You and the monster you fought most, where it lives, then what you did to them all.</summary>
         void Fighting(VisualElement p)
         {
@@ -242,11 +245,13 @@ namespace Lemrov.Unity.UI
             var foe = RecordBook.MostFought(c, st);
             builtFoe = FoeId();
             var area = foe != null ? c.AreaOf(foe.Id) : null;
+            var dungeon = foe != null ? c.DungeonOf(foe.Id) : null;
             VisualElement view;
-            p.Add(Book.Picture(Art.Load("CombatBackdrops", area != null ? area.Id : TrainingYard), out view, "stats-fight"));
+            p.Add(Book.Picture(Art.Load("CombatBackdrops", area != null ? area.Id : dungeon != null ? dungeon.Id : TrainingYard), out view, "stats-fight"));
             var pair = Ui.Div("stats-fighters");
             pair.Add(Art.Sprite(Art.Character("player"), 0, st.ProfileName, "stats-fighter"));
-            if (foe != null) pair.Add(Art.Sprite(Art.Monster(foe.Id), 0, foe.Name, "stats-fighter", "foe"));
+            var stands = foe != null ? Beast.Standing(foe.Id, FoeTall, "stats-foe") : null;
+            if (stands != null) pair.Add(stands);
             view.Add(pair);
             var caption = Ui.Div("stats-caption");
             caption.Add(Ui.Text(foe != null ? "Most fought: " + foe.Name : "No fights yet", "stats-caption-text"));
@@ -278,6 +283,8 @@ namespace Lemrov.Unity.UI
             Row(p, "Double loot kills", Stat.DoubleLoot);
             Row(p, "Scouting reports used", Stat.ReportsUsed);
             Row(p, "Skill points spent", Stat.TalentRanks);
+            Row(p, "Dungeon runs cleared", Stat.DungeonRunsTotal);
+            Row(p, "Slayer tasks done", Stat.SlayerTasks);
         }
 
         void Surviving(VisualElement p)

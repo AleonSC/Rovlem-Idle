@@ -775,9 +775,9 @@ static partial class Tests
         h.State.Stats.Add(Stat.SkillActions("sailing"), 931);
         h.CheckAchievements();
         var up = AchievementBoard.NextUp(content, h.State, a => a.Value(h.State), 4);
-        Check(up.Count == 4 && up[0].Id == "lvl_sailing_25" && up[1].Id == "act_sailing_1000", "closest first: " + string.Join(",", up.ConvertAll(a => a.Id).ToArray()));
+        Check(up.Count == 4 && up[0].Id == "lvl_sailing_25" && up[1].Id == "total_50" && up[2].Id == "act_sailing_1000", "closest first: " + string.Join(",", up.ConvertAll(a => a.Id).ToArray()));
         Check(up.TrueForAll(a => !h.State.Achievements.ContainsKey(a.Id)), "only unfinished ones");
-        Check(AchievementBoard.Left(up[0], 24) == "1 level" && AchievementBoard.Left(up[1], 931) == "69 actions", "what's left: " + AchievementBoard.Left(up[1], 931));
+        Check(AchievementBoard.Left(up[0], 24) == "1 level" && AchievementBoard.Left(up[2], 931) == "69 actions", "what's left: " + AchievementBoard.Left(up[2], 931));
         Check(AchievementBoard.Amount(up[0], 24) == "24 / 25" && AchievementBoard.Amount(content.Achievement("items_50"), 31.7) == "31% / 50%", "how far along");
         Check(AchievementBoard.Left(content.Achievement("items_50"), 31.7) == "19%" && AchievementBoard.Left(content.Achievement("deaths_1"), 0) == "", "percent, and a yes or no");
 

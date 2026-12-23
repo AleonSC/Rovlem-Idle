@@ -27,7 +27,7 @@ def frames(body):
     out = []
     for i in range(FRAMES):
         f = Image.new("RGBA", body.size, (0, 0, 0, 0))
-        f.paste(body, (SWAY[i], 0), body)
+        f.alpha_composite(body.crop((max(0, -SWAY[i]), 0) + body.size), (max(0, SWAY[i]), 0))
         d = ImageDraw.Draw(f)
         # Back stars first (upper half of the orbit), so the front ones sit on top.
         spots = []

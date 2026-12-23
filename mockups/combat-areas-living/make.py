@@ -92,10 +92,10 @@ def render(k):
 def behind(k):
     """The scene behind the Combat page in this area, as the game's art draws it: (still, wide strip, tall strip)."""
     sys.path.insert(0, os.path.join(ROOT, "Tools", "ArtGen"))
-    from art import living_combat as art
+    from art import living_areas as art
     out = []
     for tall in (False, True):
-        frames = art.page(AREAS[k][0], tall)
+        frames = art.frames(AREAS[k][0], tall)
         w, h = frames[0].size
         strip = Image.new("RGBA", (w, h * N // 2))               # every other frame: the preview stays under 16 MB
         for i, f in enumerate(frames[::2]):

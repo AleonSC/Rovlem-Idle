@@ -116,7 +116,7 @@
 .portrait .node-card.unlock-bounce { scale: 1.06 1.06; }
 .portrait .route-stop { width: 76px; }
 .portrait .route-link { width: 6px; }
-.portrait .route-scroll { height: 122px; }
+.portrait .route-scroll { height: 118px; }
 .portrait .route-name { white-space: normal; }
 .portrait .bank-split { flex-direction: column; }
 /* Portrait item detail: a sheet over the bottom of the grid (the grid is padded to scroll clear of it). */
@@ -149,6 +149,7 @@
 .portrait .bank-editor-delete { margin-left: 0; }
 .portrait .combat-loadout-bar { flex-wrap: wrap; padding-bottom: 0; }
 .portrait .combat-bar-btn { flex-basis: 40%; margin-bottom: 6px; }
+.portrait .combat-bar-btn.gear { flex-basis: 40%; }
 .portrait .combat-bar-btn.second { margin-right: 0; } /* Ui.MarkEnds: two per row */
 .portrait .combat-bar-chips { display: none; }
 .portrait .combat-rotation-body .rotation-box { flex-wrap: wrap; }
@@ -193,7 +194,7 @@
 .portrait .switch.on .switch-knob { translate: 24px 0; }
 .portrait .set-tab { padding: 7px 9px; margin-right: 3px; font-size: 12px; }
 /* Sort and file chips: phone-sized touch targets (the sideways strips grow to hold them). */
-.portrait .bank-sort-scroll, .portrait .sell-sort-scroll { height: 40px; }
+.portrait .bank-sort-scroll { height: 40px; }
 .portrait .bank-sort .chip, .portrait .bank-file-row .chip { min-height: 34px; padding-top: 7px; padding-bottom: 7px; }
 /* Exchange: the info column takes the free width instead of wrapping into a 150 px column. */
 .portrait .exchange-info { width: auto; flex-grow: 1; flex-shrink: 1; }
@@ -204,7 +205,6 @@
 .portrait .foreman-bar .foreman-col { min-height: 36px; }
 .portrait .foreman-bar.open { padding-bottom: 8px; }
 .portrait .node-fold { width: 36px; height: 36px; }
-.portrait .monster-head > .queue-add { right: auto; } /* in the monster header it sits in the row, not the corner */
 .portrait .loot-head { padding-top: 9px; padding-bottom: 9px; }
 .portrait .proficiency-bar { height: 30px; }
 /* Scene caption: stays inside the scene. */
@@ -265,7 +265,7 @@
 .portrait .totem-chip { margin-right: 4px; }
 .totem-chip.waiting { opacity: 0.55; }
 
-/* The shop's rules (both layouts) live in exchange.uss. */
+/* The shop's rules (both layouts) live in shop.uss. */
 /* Foreman: under a gathering skill's work scene once hired (ForemanBar): status, node picker, send home. */
 .foreman-bar { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 8px; padding: 8px 12px; }
 .foreman-bar.active { border-color: var(--gold); }

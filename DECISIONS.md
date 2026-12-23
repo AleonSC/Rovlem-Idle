@@ -22,6 +22,92 @@ Entry format:
   page or log names one before it's found; they don't count toward a skill's 100% proficiency, only add to it; saves that had already
   opened one keep it.
 
+## 2026-12-23: The Reaper's Hall becomes a sinister shop (mockups/reaper-shop)
+- Decision: his Hall is laid out like the Shop and the Trading Post, but looks more sinister. Built as the mockup shows ("Build the Reaper's shop").
+- Why: "make it similar to the shop and trading post but make it more of a sinister looking shop".
+- Rejected: today's page with solid cards (A), and tiles with a card beside them (B), both in mockups/reaper-solid.
+- Details (Claude's choice, in the mockup): the Reaper as shopkeeper with a raven, a torn black and blood-red awning, black wood with bones and
+  teeth, toe tags for prices, his Keep as a barred shelf. In the build: with living light off, a still picture of his counter hangs over the
+  card; a full Keep goes on to more barred shelves.
+
+## 2026-12-23: The Shop is a store: cabinet, counter and shopkeeper (mockups/shop-rework)
+- Decision: build the mockup as shown, shopkeeper included: one layout for all four tabs, goods on a cabinet's shelves with price tags, the
+  picked thing on the counter with its card under it, and the store behind it redrawn.
+- Why: "can you mockup a rework for the shops background and UI?", then "Build the shop".
+- Replaces: Supplies starting folded (2026-12-22): everything stands on two shelves now, with a button per skill. The Skills tab's tiles
+  and the phone's folding lists (2026-12-22) are shelves too.
+- Details (Claude's choice): without living light the cabinet and card stay, on the plain page, and the card shows the picture. On upright
+  phones the counter sits between the shelves and a shorter card, a short phone drops the counter, and the search box opens from a
+  magnifier. "Sell all unlocked" no longer repeats the coins, which stand beside it.
+
+## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
+- Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of
+  boxes, two numbers, the ribbon). Your items stand on the shelf with hanging paper tags, as in the Shop rework's Sell tab; what's for sale stays
+  in crates. Built the same day ("Build it"), with a new Sell all button and without the line under the title.
+- Why: "the blurry boxes are starting to not fit the ui design well in many areas but theyre necessary for the node design"; then, with a
+  picture of the Skills card, "make it look like this and make "your items" look like items"; then, with a picture of the Shop rework, "mockup the
+  sell icons to look like this (the buy is fine since its a trading post they should be in crates)".
+- Rejected: option B, the trader's ledger (an open book); the deal card as frosted glass, a wooden board or a paper slip; your items as the
+  bank's tiles.
+- Details (Claude's choice): the strip's boxes are the amounts, as growing piles; a tag shows what the stall pays for all you have of it.
+
+## 2026-12-23: Tip boxes as pinned notes (mockups/tip-boxes)
+- Decision: build look B: each "New to you" tip is a pinned parchment note with a brown ink drawing of the moment. The line under
+  GOT IT ("Each tip shows once. Turn tips off in Settings, Help.") goes.
+- Why: not given ("build b, remove the text under the "got it" button though").
+- Rejected: A, a wooden plank over a colour scene; C, three pictures in a row; D, a small card in the corner.
+- Details (Claude's choice): the words are unchanged, with the key ones in red ink; the notifications question keeps its old look.
+
+## 2026-12-23: Combat headers and route on solid bars, tabs centred (mockups/combat-headers)
+- Decision: build option A: the route from town and the area's name on solid bars, as the group headers on skill pages, with the
+  Areas / Dungeons tabs centred.
+- Why: "the headers are hard to see in combat and the area selection as well"; "make the "area/dungeon" buttons centered and clean up the
+  ui in minor ways".
+- Rejected: option B, titles on wooden planks and a dark plate under each area.
+- Details (Claude's choice, in the mockup): "kills" after a locked area's count with a small bar once it's started; the flavour line (and
+  why it's locked) under the area's name; "+ Queue" beside Fight; the Slayer task at the right of the tabs, shortened with "..." when
+  there's no room (4:3 screens); Gear a little wider so its three chips fit on one line.
+
+## 2026-12-23: Slayer, and dungeons found with Cartography (mockups/slayer)
+- Decision: build both together: Slayer as a board of wanted posters, and the Troll Cave as the first dungeon, on a Dungeons tab of the
+  Combat page.
+- Why: not given ("Build both"). Earlier: "i want to add the "slayer" skill, but im not sure how to go aboutit", "what if we added
+  dungeons that can be found in the cartography skill".
+- Rejected: Slayer tasks first, the dungeon later.
+- Details (Claude's choice, told to the owner): a Swap button on each poster, torn posters go back up free, a smaller chest below Slayer
+  35, a WANTED tag on monster cards, dungeon steps in the queue. Lakeheart Cave and Whitepeak Summit, in the mockup's list, aren't
+  built or shown yet. All numbers are first guesses from the kill rates. The cave's three monsters are drawn in the new enemy style, with moves of their own.
+
+## 2026-12-23: Slayer bounty points, and why they're wanted
+- Decision: Slayer's points are called "Slayer bounty points", and a Slayer task has a chance of a random line saying why its target is
+  wanted, "most funny, some serious".
+- Why: not given.
+- Details (Claude's choice): half the posters have one; five lines per monster and dungeon (four funny, one serious) and eight that
+  fit any monster. The full name shows on the page's total and in messages; prices and headings on the Slayer page say "bounty points".
+
+## 2026-12-23: All 19 enemies redrawn, bigger, with real moves (mockups/enemies-redraw)
+- Decision: build all 19 as mocked up, and draw the player smaller in fights to make room.
+- Why: "can you upgrade the combat enemies visuals"; on size: "if the player needs to "shrink" to make room for bigger enemies, thats fine";
+  then "Build all 19".
+- Details (Claude's choice, in the mockup): fighters are drawn at 2x in place of 3x, the size of the living backdrop's pixels; the
+  icons are head-and-shoulders portraits; the drake and the Hollow Star strike from a distance.
+
+## 2026-12-23: The areas behind the Combat page redrawn, at 45% (mockups/combat-areas-fancy)
+- Decision: build the eleven redrawn areas, at 45% strength like the other redrawn pages (option B). The same places as before.
+- Why: the owner asked for "the same thing but fancier and upgraded", then picked the brightness ("Build at 45%"). Claude had
+  recommended 45%.
+- Rejected: showing them at 20% (option A); a drake circling over Drake's Spire: "i want the dragon to stand on the volcano like
+  the original, not fly back and forth"; redrawing the strip you fight in, at the top of the page, to match ("Leave the strip").
+- Details (Claude's choice): the people, beasts and buildings added to each area, as listed with the mockup, and the upright
+  scenes for phones, drawn with the build.
+
+## 2026-12-23: Mix and match outfits, in four parts (mockups/outfit-parts)
+- Decision: build the mockup: an outfit is a head, a body, legs with boots and hands, each picked on its own.
+- Why: the owner asked for parts "so players can mix and match", then "Build mix and match".
+- Rejected: feet as a fifth part (too few pixels to notice).
+- Details (Claude's choice): owning an outfit gives all its parts, prices and level 99 unlocks unchanged; a robe covers the legs, so it gives
+  none; a mastery outfit's golden tool is offered while any part of it is worn; colours stay shared (one tunic colour for every cloth part).
+
 ## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
 - Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's
   skills beside it.

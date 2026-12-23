@@ -88,7 +88,9 @@ pass. Finish the content instead.
       description. Its work scene needs a place in `PLACES` and `SPELLS` (`art/arcana_strip.py`), and in `art/arcana_poses.py` a row in
       `SPELLS` and the job's five stages in `TARGET` (an alchemy recipe: a row in `ALCHEMY` (`art/arcana.py`), `SPELLS` and `COUNT`). `Validate()` and the `ArcanaContent` test check.
 - [ ] A shop supply (`ItemDef.ShopPrice` > 0) names the skill whose shop page sells it (`ShopSkill`) and costs more
-      than it sells for. It counts as obtainable (`Completion`), and gloves with `GlovePerk.Spare` can give it back.
+      than it sells for. Its shop card says what it is for: `Supplies.Describe` covers food, animals, arrows, glyphs, compost
+      and recipe ingredients; anything else needs a line there (`Validate` checks). It counts as obtainable (`Completion`), and
+      gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
       body and legs (`Validate` checks); the shop is its source. Icon: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`; worn: its hat and tunic in `art/worn/extras.py`.
@@ -164,7 +166,8 @@ pass. Finish the content instead.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
 - [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
 - [ ] A mastery outfit (the level 99 look): a `Mastery(...)` line in `CharacterLooks.Outfits`, its pixels in `OUTFITS`
-      (and its tool in `TOOLS`) in `Tools/ArtGen/art/mastery_art.py`, same order, gold trim as the 99 mark.
+      (and its tool in `TOOLS`) in `Tools/ArtGen/art/mastery_art.py`, same order, gold trim as the 99 mark, and
+      its neck and hem rows in `CUTS` in `art/mix_parts.py` (its parts are worn alone too).
       `Validate()` checks every skill has one, a core test its sprites. Combat skills and Questing need one too.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
@@ -378,9 +381,15 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Ribbon: automatic (`Ribbons(c)` in `ContentDb.Construction.cs` gives every monster `ribbon_<id>`), but it needs a
       sprite (`Items/ribbon_<id>`, drawn in its colours by artgen) and a description is made for it. `ValidateHome` checks.
-- [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
+- [ ] Sprite and fight clips: a draw function and its `Creature(...)` in `Tools/ArtGen/art/beasts/` (poses at rest, winding up, striking
+      and hurt; no taller than 69 px standing, `scale` shrinks it), and `"<id>": ("Monsters", beast("<id>"))` in `subjects.py`. The build makes the
+      portrait `Monsters/<id>`, the clips `Anim/<id>_idle/attack/hit/death` and its line in `Anim/monsters.txt` (the art test checks).
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
-- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
+- [ ] `TaskKills`: the kills its Slayer task asks for, about an hour in plate of its level (`Tools/Balance` prints kills an
+      hour), a round number. Not for dummies or a dungeon's monsters (`Validate` checks).
+- [ ] Its reasons to be wanted (`SlayerReasons`): five lines of at most 72 letters, four funny and the last serious. New ones go at
+      a list's end, as posters are saved with their line's place (`Validate` checks there are 3 or more, and their length).
+- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters) or in one dungeon, never both (`Validate` checks), in the same order as the monster list. A new
       area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` kills of any monsters in the
       previous area (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
       are saved).
@@ -389,9 +398,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (`Tools/ArtGen/art/worldareas.py`; a core test checks the tile and the trail).
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).
-- [ ] ...and its living light: a `Scene` class and its `AREAS` line in `Tools/ArtGen/art/living_combat_scenes.py` (one clear
-      light, everything wraps sideways and in 4 s). It draws the fight's loop and the scene behind the Combat page, wide
-      and tall (`CENTRE` / `TALL_CENTRE` put its landmark in the middle). The art test checks.
+- [ ] ...and its living light, both in `Tools/ArtGen/art/` and looping in 4 s: the fight's strip, a `Scene` class and its `AREAS`
+      line in `living_combat_scenes.py` (one clear light, wraps sideways), and the place behind the Combat page, an `Area`
+      class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
       doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
@@ -401,6 +410,21 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
+
+## Dungeon
+- [ ] `c.AddDungeon(...)` in `ContentDb.DungeonsContent` (`ContentDb.Monsters.cs`), easiest first: an id no monster has, `Name`, `Flavour`,
+      `ArmourTier` and `PoiId`, a point of interest on the world map with no other job (exploring it opens the dungeon).
+- [ ] Its monsters are its own: added like any monster (above; toughness order, drops, sprite, ribbon), with no area and no
+      `TaskKills`. 10 `Fights` in order (mix them), then `BossId` with `BossSlayerLevel` (35 in the first; plan 55 and 75 next).
+      Vary the weaknesses so no one style has it easiest.
+- [ ] Both chests: `Chest` (after the boss: coins, a signature material, one rare piece of gear at about 1 in 60 runs) and a clearly
+      smaller `SmallChest` without the rare. Another skill's material is `Drop.AsCargo` and stays under 75% of its home rate over
+      a whole run, fights and chest together (the `CombatSideRates` test checks). The Tusk's rule: the rare hits harder than
+      shop or crafted gear of its level but isn't truer, so nobody has to have it.
+- [ ] `TaskRuns`: the runs a Slayer task asks for, about an hour. And its reasons to be wanted, as a monster's (`SlayerReasons`).
+- [ ] Art by its id, as a new area's: `area_<id>` in `anim.py`, the fight's strip (a `Scene` in
+      `living_combat_scenes.py`) and the place behind the page, wide and tall (an `Area` in `living_areas_dungeons.py`). Its middle is
+      also its picture on Slayer posters, so put the landmark there. `Validate()` and the art test check.
 
 ## Spell
 - [ ] `ContentDb.MagicSpells`: id (lower_snake_case), name, `Level` (in order), `MaxHit > 0`, `Accuracy`, and at
@@ -468,8 +492,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GameScreen.Tutorial.cs`; a new skill shows after the tutorial on its own.
 - [ ] **Shipped steps: never reorder or remove** (saves store the step index); add new ones before the farewell only
       with a save migration (bump `TutorialOrder` in `SaveSerializer.Tutorial.cs` and remap older indices there).
-- [ ] A new tip: a `TipDef` in `Tips.All`, its trigger in `Tips.Triggered` and its icon in `TipPopup.Icon`. The
-      `TutorialTips` test checks each has a title and text.
+- [ ] A new tip: a `TipDef` in `Tips.All` (its key words in `<b></b>`), its trigger in `Tips.Triggered` and its ink drawing: a row in
+      `SCENES` (`Tools/ArtGen/art/tips.py`; `artgen.py tips`). Words on the drawing are optional: `CAPTIONS` there, `TipPopup.Mark` and a
+      `.tip-mark-<id>` rule. The `TutorialTips` test checks the text, `ContentWiredIn` the drawing.
 
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
@@ -530,9 +555,13 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
     or right third is the one to show upright.
   - Outfit, Weapon: no USS class. The cosmetic's id is `outfit_` / `weapon_` + the id in `CharacterLooks` (`Validate`
     checks both ways; not mastery outfits and their tools, which level 99 unlocks); the art rules are in README "Outfits" and "Look weapon".
+    An outfit is worn part by part too: give its cut (`CUTS` in `art/mix_parts.py`) and, in `CharacterLooks.Outfits`, the colours each part shows
+    (a core test compares them with the art), then run `Tools/ArtGen/mixcheck.py`.
   - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `art/cursors.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
+- [ ] A look sold for something other than coins (`HallOnly` for souls, `SlayerOnly` for Slayer bounty points) costs 0 and needs an offer on
+      that page (`Validate` checks).
 - [ ] A frame that moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
       it with `.fx-<id> { color; border-left-color; border-right-color }` in `Styles/cosmetics.uss`. A new kind of motion is a
       new `FxKind` and a case in `FxDraw.Paint`.

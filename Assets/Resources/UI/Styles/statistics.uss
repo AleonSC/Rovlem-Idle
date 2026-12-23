@@ -91,9 +91,9 @@
 
 /* Combat: you and the monster you fought most. */
 .stats-fight, .portrait .stats-fight { flex-grow: 1; height: auto; min-height: 178px; max-height: 260px; }
-.stats-fighters { flex-direction: row; justify-content: center; margin-bottom: 20px; }
-.stats-fighter { width: 128px; height: 128px; margin: 0 11px; }
-.stats-fighter.foe { scale: -1 1; }
+.stats-fighters { flex-direction: row; align-items: flex-end; justify-content: center; margin-bottom: 20px; }
+.stats-fighter { width: 128px; height: 128px; margin: 0 11px; flex-shrink: 0; }
+.stats-foe { margin: 0 11px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; } /* sized by Beast.Standing */
 .stats-caption {
     position: absolute; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-between; padding: 5px 9px;
     background-color: var(--book-caption);
@@ -216,3 +216,4 @@
 .portrait .stats-low .stats-you .book-picture-sprite { width: 128px; height: 128px; margin-bottom: 14px; }
 .portrait .stats-low .stats-fight { min-height: 136px; }
 .portrait .stats-low .stats-fighter { width: 96px; height: 96px; }
+.portrait .stats-low .stats-foe { scale: 0.75 0.75; transform-origin: 50% 100%; } /* as much smaller as you */

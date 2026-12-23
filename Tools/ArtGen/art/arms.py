@@ -45,6 +45,7 @@ def glove(skin):
         "knight": ((hat, 0.85), (hat, 0.55)),
         "robe": (own, (CORD, 1.0)),
         "wizard": (own, (CORD, 1.0)),
+        "bounty_hunter": ((LEATHER, 1.0), (LEATHER, 0.6)),
         "gravecloth": ((BONE, 1.0), (BONE, 1.0)),
         "circuit": ((plate, 0.8), glow),
         "sentinel": ((plate, 1.0), glow),

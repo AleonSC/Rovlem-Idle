@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Builds the UI Toolkit document at runtime (no scene or asset setup needed), switches between
     /// the profile screen and the game screen, and flips the layout to portrait on tall screens.
-    /// Styles: Resources/UI/Lemrov.uss (imports Styles/*.uss). Theme: Resources/UI/LemrovTheme.tss.
+    /// Styles: Resources/UI/Styles/*.uss (<see cref="UiStyles"/>). Theme: Resources/UI/LemrovTheme.tss.
     /// </summary>
     public sealed class UiRoot : MonoBehaviour
     {
@@ -89,9 +89,7 @@ namespace Lemrov.Unity.UI
             var root = doc.rootVisualElement;
             docRoot = root;
             root.AddToClassList("ui-root"); // shows behind the safe-area insets (camera cutout, rounded corners)
-            var sheet = Resources.Load<StyleSheet>("UI/Lemrov");
-            if (sheet != null) root.styleSheets.Add(sheet);
-            else Debug.LogError("[UI] Resources/UI/Lemrov.uss not found");
+            UiStyles.AddTo(root);
 
             app = Ui.Div("app");
             root.Add(app);
@@ -99,7 +97,7 @@ namespace Lemrov.Unity.UI
             fx = new CosmeticFx(app);
             HoverCard.Install(app); // inside .app so the colour theme reaches it
             cursor = new CursorSkin(root, app);
-            magnifier = new Magnifier(panelSettings, transform, sheet);
+            magnifier = new Magnifier(panelSettings, transform);
             Application.lowMemory += LowMemory;
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.

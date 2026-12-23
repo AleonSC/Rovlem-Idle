@@ -50,7 +50,7 @@ namespace Lemrov.Unity.UI
         public static VisualElement DimCard(params string[] classes) { return DimCard(Ui.Div(classes)); }
 
         /// <summary>A sheet of parchment under a pin (<paramref name="pin"/>: 0 red, 1 blue, 2 brass), for what is written on
-        /// paper: the quests. Text, wells, rules, sections and buttons inside turn to ink by themselves (".parchment",
+        /// paper: the quests, the one-time tips. Text, wells, rules, sections and buttons inside turn to ink by themselves (".parchment",
         /// banner.uss). Class "slip": a list row's narrow one, "slip worn" darker (locked).</summary>
         public static VisualElement Parchment(int pin, params string[] classes)
         {
@@ -72,7 +72,7 @@ namespace Lemrov.Unity.UI
             return g;
         }
 
-        /// <summary>A gold tag between two ◆ gems: "◆ NEW TO YOU ◆". <paramref name="text"/> is its label.</summary>
+        /// <summary>A gold tag between two ◆ gems: "◆ WHILE YOU'RE AWAY ◆". <paramref name="text"/> is its label.</summary>
         public static VisualElement GemTag(string caps, out Label text, params string[] classes)
         {
             var tag = Ui.Div(classes);
@@ -201,9 +201,17 @@ namespace Lemrov.Unity.UI
         /// <summary>Section title whose dim note changes (the current pick): set <paramref name="note"/> with Ui.SetText.</summary>
         public static VisualElement Section(string text, out Label note, params string[] classes)
         {
+            Label _;
+            return Section(text, out _, out note, classes);
+        }
+
+        /// <summary>The same with a title that changes too (set it in capitals).</summary>
+        public static VisualElement Section(string text, out Label title, out Label note, params string[] classes)
+        {
             var s = Ui.Div(classes);
             s.AddToClassList("banner-section");
-            s.Add(Ui.Text(text.ToUpperInvariant(), "banner-section-title"));
+            title = Ui.Text(text.ToUpperInvariant(), "banner-section-title");
+            s.Add(title);
             note = Ui.Text("", "banner-section-note");
             s.Add(note);
             s.Add(Ui.Div("banner-section-line"));

@@ -28,8 +28,8 @@ update it in the same commit.
   Build cards, portraits, names, tags, the main action, kickers, rules and section titles with `Kit/Banner.cs`
   (square corners, gold edges, wooden planks, gold ribbons, ◆ diamonds), not one-off styles. When you touch a screen
   that still has the old rounded look, move it to the kit. Mock a new look up and show the owner screenshots first.
-- UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Styles/*.uss` (imported in order by
-  `Lemrov.uss`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
+- UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Styles/*.uss` (a new file goes in
+  `Styles/order.txt`; never `@import`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
   not C#. Portrait rules go under `.portrait`.
   Scrolling lists use `Carousel`, not `ScrollView` (no scrollbars).
   Close/cancel buttons use `Ui.CloseBtn`; other icon-only buttons `Ui.IconBtn` (art from `Art/Ui`), icon + text

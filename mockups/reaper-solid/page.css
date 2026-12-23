@@ -1,0 +1,134 @@
+/* New rules only; everything else is the game's own USS. A: .rh-solid, B: .rh-b. */
+.btn.disabled { opacity: .5; } /* Unity's own for a disabled button */
+.ribbon.off > .btn { color: var(--text-dim); } /* controls.uss, .btn-secondary:disabled */
+.hall-panel .banner-head-col > .dim { text-shadow: 0 1px 3px rgba(0,0,0,1); }
+
+/* A: the Shop's solid fill on the Reaper's card too (his columns have it already), small ribbons to buy. */
+.rh-solid .hall-keeper, .rh-b .rh-keeper {
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--panel-2);
+}
+/* ...and no taller than what is on it: solid, the empty half would be a blank box. */
+.app:not(.portrait) .rh-solid .hall-keeper { align-self: flex-start; }
+.app:not(.portrait) .rh-solid .hall-fill { flex-grow: 0; min-height: 16px; }
+.rh-solid .hall-keeper > .banner-rule { margin-bottom: 12px; }
+.app .rh-solid .hall-sells > .btn, .app .rh-b .hall-sells > .btn { border-radius: 0; margin-left: 0; }
+.portrait .rh-solid .banner-head-col, .portrait .rh-b .banner-head-col { margin-top: 8px; }
+.ribbon.small.rh-buy { width: 84px; height: 32px; margin: 5px 5px 0 5px; }
+.portrait .ribbon.small.rh-buy { width: 92px; height: 38px; }
+.portrait .ribbon.small.rh-buy > .btn { font-size: 13px; }
+.app:not(.portrait) .rh-solid.slim .hall-keeper { width: 214px; }
+.ribbon.small.rh-buy > .btn { letter-spacing: 1px; }
+
+/* B: shelves */
+.rh-main { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.rh-main .rh-two { align-items: stretch; margin-bottom: 14px; }
+.rh-main .shop-col { margin-bottom: 14px; }
+.rh-two > .shop-col { margin-bottom: 0; }
+.rh-two > .boons { flex-grow: 3; flex-basis: 0; margin-right: 14px; }
+.rh-two > .prot { flex-grow: 2; flex-basis: 0; }
+.rh-main .shop-col-head { height: 34px; margin-bottom: 8px; }
+.rh-note { margin-left: 10px; }
+.rh-row { flex-wrap: wrap; }
+.shop-line.rh-tile { width: auto; flex-grow: 1; flex-basis: 0; min-width: 100px; max-width: 49%; min-height: 164px; padding: 10px 4px; }
+.rh-tile > .shop-line-icon { width: 64px; height: 64px; margin-bottom: 6px; }
+.rh-tile > .shop-line-name { font-size: 13px; }
+.shop-line.rh-tile.got { border-color: var(--border); }
+.shop-line.rh-tile.got.selected { border-color: var(--gold-bright); }
+.shop-line-status.rh-got { color: var(--good-bright); font-weight: 700; }
+.rh-line { margin-top: 3px; flex-wrap: wrap; justify-content: center; }
+.rh-have { margin-left: 8px; font-size: 11px; color: var(--gold-bright); }
+.rh-far { width: 70%; height: 5px; margin-top: 7px; }
+.rh-far > .bar-fill { background-color: var(--neon-cyan); }
+.rh-none { flex-grow: 1; flex-basis: 0; align-items: center; justify-content: center; padding: 0 10px; }
+.rh-none > .lb { text-align: center; }
+
+/* B: the Reaper's strip under the shelves */
+.rh-keeper { flex-direction: row; align-items: center; padding: 16px 18px; }
+.rh-reaper { width: 104px; height: 104px; margin-right: 18px; }
+.rh-reaper > .banner-frame-sprite { width: 96px; height: 96px; }
+.rh-says { flex-grow: 1; flex-basis: 0; }
+.rh-keeper .hall-quote { text-align: left; font-size: 15px; margin-bottom: 8px; }
+.rh-kills { flex-wrap: wrap; }
+.rh-kill { margin: 0 16px 4px 0; }
+.rh-mon { width: 36px; height: 36px; margin-right: 8px; }
+.rh-kill-name { font-size: 12px; font-weight: 700; margin-right: 6px; }
+.rh-each { margin-top: 2px; }
+.rh-trade { flex-shrink: 0; align-items: center; margin-left: 14px; padding-left: 18px; border-left: 1px solid var(--gold-dark); }
+.rh-trade .hall-sells > .btn:last-child { margin-right: 0; }
+
+/* B: the picked one's card */
+.rh-deal .shop-card-text { font-size: 13px; }
+.rh-pair { flex-direction: row; align-self: stretch; margin-top: 12px; background-color: var(--bg-deep); border: 1px solid var(--gold-dark); }
+.rh-pair-cell { flex-grow: 1; flex-basis: 0; align-items: center; padding: 7px 0; border-left: 1px solid var(--gold-dark); }
+.rh-pair-cell.first { border-left-width: 0; }
+.rh-pair-num { font-size: 17px; font-weight: 700; color: var(--neon-cyan); }
+.short > .rh-pair-num { color: var(--danger-light); }
+.rh-has { margin-top: 12px; }
+.rh-has.bar-row { align-self: stretch; align-items: center; }
+.rh-has-well { width: 52px; height: 52px; margin-right: 12px; }
+.rh-has-well > .banner-well-sprite { width: 48px; height: 48px; }
+.rh-has-name { font-size: 14px; font-weight: 700; }
+.rh-has-state { font-size: 13px; color: var(--gold-bright); }
+.rh-has-state.rh-alone { margin-top: 12px; }
+.rh-bar { align-self: stretch; height: 10px; margin-bottom: 7px; border-radius: 0; border-color: var(--gold-dark); }
+.rh-bar > .bar-fill { border-radius: 0; background-color: var(--neon-cyan); }
+
+/* B on 4:3: smaller art, a narrower card */
+.slim .shop-line.rh-tile { min-height: 124px; min-width: 90px; padding: 6px 2px; }
+.slim .rh-tile > .shop-line-icon { width: 48px; height: 48px; margin-bottom: 4px; }
+.slim .rh-tile > .shop-line-name { font-size: 12px; }
+.slim .shop-card.rh-deal { width: 284px; padding: 14px 16px; }
+.slim .rh-line { flex-direction: column; margin-top: 1px; }
+.slim .rh-have { margin-left: 0; }
+.slim .rh-reaper { width: 76px; height: 76px; margin-right: 14px; }
+.slim .rh-reaper > .banner-frame-sprite { width: 64px; height: 64px; }
+.slim .rh-mon { display: none; }
+/* B with Large text: the page is low */
+.app:not(.portrait) .tight .shop-line.rh-tile { min-height: 132px; padding: 6px 4px; }
+.app:not(.portrait) .tight .rh-tile > .shop-line-icon { width: 48px; height: 48px; margin-bottom: 4px; }
+.app:not(.portrait) .tight .rh-keeper { padding: 10px 16px; }
+.tight .rh-reaper { width: 84px; height: 84px; }
+.tight .rh-reaper > .banner-frame-sprite { width: 72px; height: 72px; }
+
+/* B on phones: shelves, the Reaper's strip, the picked one's card at the bottom */
+.portrait .rh-b .shop-pick-row { flex-direction: column; }
+.portrait .rh-main .shop-col { margin-bottom: 8px; }
+.portrait .rh-main .shop-col-head { height: 26px; margin-bottom: 6px; }
+.portrait .rh-row { padding-left: 6px; }
+.portrait .shop-line.rh-tile { min-height: 88px; min-width: 88px; margin: 0 6px 6px 0; padding: 4px 1px; }
+.portrait .rh-tile > .shop-line-icon { width: 40px; height: 40px; margin-bottom: 2px; }
+.portrait .rh-tile > .shop-line-name { font-size: 12px; }
+.portrait .rh-have { margin-left: 5px; }
+.portrait .rh-line { margin-top: 1px; }
+.portrait .rh-far { margin-top: 4px; height: 4px; }
+.portrait .rh-keeper { padding: 9px 12px; flex-shrink: 0; }
+.portrait .rh-reaper { display: none; }
+.portrait .rh-keeper .hall-quote { font-size: 13px; margin-bottom: 4px; }
+.portrait .rh-kill { margin: 0 10px 0 0; }
+.portrait .rh-kill-name { font-weight: 400; margin-right: 4px; }
+.portrait .rh-trade { margin-left: 8px; padding-left: 12px; }
+.portrait .rh-trade .hall-sells { margin-top: 4px; }
+.portrait .rh-trade .hall-sells > .btn { margin-right: 6px; }
+.portrait .shop-card.rh-deal { width: auto; margin: 8px 0 8px 0; padding: 12px; flex-shrink: 0; }
+.portrait .rh-deal-row { align-self: stretch; }
+.rh-deal-pic { width: 60px; height: 60px; margin-right: 12px; }
+.rh-deal-pic > .banner-frame-sprite { width: 48px; height: 48px; }
+.rh-deal-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.portrait .rh-deal .shop-card-name { font-size: 16px; text-align: left; margin-top: 0; }
+.portrait .rh-deal .shop-card-text { font-size: 12px; text-align: left; margin-top: 2px; }
+.portrait .rh-deal .rh-has-state { font-size: 12px; }
+.portrait .rh-deal .shop-card-buy { width: 100%; height: 42px; margin-top: 8px; }
+.portrait .rh-deal .shop-card-done { margin: 12px 0 5px 0; }
+.big > .hall-price-icon { width: 20px; height: 20px; }
+.big > .hall-price-num { font-size: 16px; }
+.hall-price.big { margin-left: 10px; flex-shrink: 0; }
+/* ...and with Large text */
+.portrait .tight.rh-b .hall-quote { display: none; }
+.portrait .tight .rh-keeper { padding: 7px 12px; }
+.portrait .tight .shop-card.rh-deal { padding: 9px 12px; }
+.portrait .tight .shop-line.rh-tile { min-height: 78px; }
+.portrait .tight .rh-tile > .shop-line-icon { width: 32px; height: 32px; }
+.portrait .tight .rh-tile > .shop-line-name { font-size: 11px; }
+.portrait .tight .rh-have { font-size: 10px; }
+.portrait .tight.rh-b .banner-head { margin-bottom: 8px; }
+.portrait .tight.rh-b .banner-head-col { margin-top: 5px; }
