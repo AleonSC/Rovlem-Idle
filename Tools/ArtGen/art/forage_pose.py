@@ -30,16 +30,10 @@ def _rim(c, k):
 
 def knee(c, who, cloth, b):
     """The kneeling worker's front leg (farm chores kneel too, chore_poses.py). b: the bob, as a part of the frame."""
-    k, lg = KNEEL / 48, hexc("#4a3423")
-    if who == "player" and wardrobe.circuit():
-        lg = wardrobe.SUIT
-    elif who == "player" and wardrobe.mastery():
-        lg = wardrobe.mastery().skirt()
-    elif who == "player" and wardrobe.robed():
-        lg = cloth
+    k, (lg, foot) = KNEEL / 48, wardrobe.knee(who == "player", cloth)
     c.line([(0.37, 0.83 + k + b), (0.49, 0.80 + k)], lg, 0.08)  # the front knee up, shin down to the foot
     c.line([(0.49, 0.80 + k), (0.49, 0.94)], lg, 0.075)
-    c.rect(0.46, 0.92, 0.56, 0.96, shade(lg, 0.6))
+    c.rect(0.46, 0.92, 0.56, 0.96, foot)
 
 
 def pose(player_pose, i, bob=0, who="player", metal=None, idle=False, steel=None, look=None):

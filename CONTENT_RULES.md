@@ -162,7 +162,8 @@ pass. Finish the content instead.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
 - [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
 - [ ] A mastery outfit (the level 99 look): a `Mastery(...)` line in `CharacterLooks.Outfits`, its pixels in `OUTFITS`
-      (and its tool in `TOOLS`) in `Tools/ArtGen/art/mastery_art.py`, same order, gold trim as the 99 mark.
+      (and its tool in `TOOLS`) in `Tools/ArtGen/art/mastery_art.py`, same order, gold trim as the 99 mark, and
+      its neck and hem rows in `CUTS` in `art/mix_parts.py` (its parts are worn alone too).
       `Validate()` checks every skill has one, a core test its sprites. Combat skills and Questing need one too.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
@@ -528,6 +529,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
     or right third is the one to show upright.
   - Outfit, Weapon: no USS class. The cosmetic's id is `outfit_` / `weapon_` + the id in `CharacterLooks` (`Validate`
     checks both ways; not mastery outfits and their tools, which level 99 unlocks); the art rules are in README "Outfits" and "Look weapon".
+    An outfit is worn part by part too: give its cut (`CUTS` in `art/mix_parts.py`) and, in `CharacterLooks.Outfits`, the colours each part shows
+    (a core test compares them with the art), then run `Tools/ArtGen/mixcheck.py`.
   - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `art/cursors.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
