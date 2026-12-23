@@ -635,6 +635,7 @@ item log_yew
 item logging_camp
 item mackerel
 item masquerade_mask
+item midas_philter
 item midnight_cloak
 item milk
 item mine_cart
@@ -642,6 +643,8 @@ item mint
 item mint_mending
 item mint_seed
 item mint_tea
+item mirror_philter
+item mist_philter
 item molten_glass
 item moon_rabbit
 item moonleaf
@@ -854,6 +857,7 @@ item staff_titanhorn
 item staff_willow
 item staff_yew
 item staircase
+item star_philter
 item starbloom
 item starbloom_elixir
 item starbloom_tonic
@@ -884,6 +888,7 @@ item steel_platelegs
 item steel_shield
 item steel_sword
 item stone_hearth
+item storm_philter
 item studded_body
 item studded_chaps
 item studded_coif
@@ -946,6 +951,7 @@ item unstrung_crude_bow
 item vegetable_soup
 item vial
 item void_hat
+item void_philter
 item void_robe_bottom
 item void_robe_top
 item wall_shelf
@@ -1308,6 +1314,12 @@ node craft_wyvernhide_coif
 node crew_ferry
 node crew_fishing_boat
 node crew_merchant_ship
+node distill_midas_philter
+node distill_mirror_philter
+node distill_mist_philter
+node distill_star_philter
+node distill_storm_philter
+node distill_void_philter
 node dock_coil_rope
 node dock_load_ship
 node dock_scrub_deck

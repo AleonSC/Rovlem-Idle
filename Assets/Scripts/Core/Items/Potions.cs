@@ -26,9 +26,23 @@ namespace Lemrov
         Extra,
         /// <summary>Skilling: + Value chance a recipe keeps its materials.</summary>
         Keep,
+
+        // Arcana's philters bend a rule instead of adding a boost.
+        /// <summary>Combat (Storm): Value of the killing blow's leftover damage strikes the next monster (CombatAction.Spill).</summary>
+        Carry,
+        /// <summary>Combat (Mist): Value fewer enemy attacks hit you (CombatFormulas.MonsterHitChance).</summary>
+        Phase,
+        /// <summary>Combat (Void): monsters fall once Value or less of their HP is left (CombatAction.Fell).</summary>
+        Fell,
+        /// <summary>Skilling (Mirror): a Value share of what's done is your reflection's, for nothing (SkillAction.Reflect).</summary>
+        Mirror,
+        /// <summary>Skilling (Midas): what you gather also pays Value of its price in coins (SkillAction.PayMidas).</summary>
+        Midas,
+        /// <summary>Skilling (Star): pets, wish orbs and rare drops ×(1 + Value) as likely while you work.</summary>
+        Star,
     }
 
-    /// <summary>A Herblore potion (<see cref="ItemDef.Potion"/>): one is drunk from the bank onto the belt and lasts
+    /// <summary>A Herblore potion or Arcana philter (<see cref="ItemDef.Potion"/>): one is drunk from the bank onto the belt and lasts
     /// <see cref="Doses"/> attacks (combat) or actions (skilling).</summary>
     public sealed class PotionDef
     {
@@ -36,6 +50,8 @@ namespace Lemrov
         public PotionEffect Effect;
         public double Value;
         public int Doses;
+        /// <summary>Made with Arcana from a finished potion (ContentDb.PhilterRows).</summary>
+        public bool Philter { get { return Potions.IsPhilter(Effect); } }
     }
 
     /// <summary>One belt slot (saved): the potion picked, the doses left on the open one (0 = none open), and whether a
@@ -58,7 +74,25 @@ namespace Lemrov
 
         public static bool IsCombat(PotionEffect e)
         {
-            return e == PotionEffect.Accuracy || e == PotionEffect.MaxHit || e == PotionEffect.Defence || e == PotionEffect.Regen || e == PotionEffect.AllCombat;
+            return e == PotionEffect.Accuracy || e == PotionEffect.MaxHit || e == PotionEffect.Defence || e == PotionEffect.Regen || e == PotionEffect.AllCombat
+                || e == PotionEffect.Carry || e == PotionEffect.Phase || e == PotionEffect.Fell;
+        }
+
+        /// <summary>The effects only Arcana's philters have.</summary>
+        public static bool IsPhilter(PotionEffect e) { return e >= PotionEffect.Carry; }
+
+        /// <summary>The HP a monster falls at with a Void Philter open; 0 without one.</summary>
+        public static int FellAt(GameContent c, GameState s, MonsterDef m) { return (int)System.Math.Floor(m.Hitpoints * Bonus(c, s, PotionEffect.Fell) + 1e-9); }
+
+        /// <summary>"Every Nth": 1 in this many for a share (Mist's attacks, Mirror's actions).</summary>
+        public static int OneIn(double share) { return share > 0 ? System.Math.Max(1, (int)System.Math.Round(1 / share)) : 0; }
+
+        /// <summary>True if the skilling dose you're about to use earns your reflection's action (Mirror): with 1 in 12, you do 11
+        /// and it does the 12th. Counted from the doses gone from the open bottle, so nothing more is saved.</summary>
+        public static bool ReflectionDue(GameContent c, GameState s)
+        {
+            var d = Active(c, s, PotionKind.Skilling);
+            return d != null && d.Effect == PotionEffect.Mirror && (d.Doses - Slot(s, PotionKind.Skilling).Doses + 1) % (OneIn(d.Value) - 1) == 0;
         }
 
         public static PotionSlot Slot(GameState s, PotionKind kind)
@@ -114,12 +148,18 @@ namespace Lemrov
                 case PotionEffect.Speed: return pct + " skilling speed";
                 case PotionEffect.Extra: return pct + " extra resource chance";
                 case PotionEffect.Keep: return pct + " chance to keep materials";
+                case PotionEffect.Carry: return "Leftover damage from a kill strikes the next monster";
+                case PotionEffect.Phase: return "1 in " + OneIn(p.Value) + " enemy attacks passes through you";
+                case PotionEffect.Fell: return "Monsters fall at " + Util.Format.Percent(p.Value) + " HP";
+                case PotionEffect.Mirror: return "Your reflection does every " + OneIn(p.Value) + "th action free";
+                case PotionEffect.Midas: return "What you gather also pays " + Util.Format.Percent(p.Value) + " of its price in coins";
+                case PotionEffect.Star: return "Pets, wish orbs and rare drops are " + Util.Format.Percent(p.Value) + " likelier";
             }
             return p.Effect.ToString();
         }
 
-        /// <summary>"+4% max hit for 300 attacks".</summary>
-        public static string Describe(PotionDef p) { return Effect(p) + " for " + p.Doses + " " + Unit(p.Kind); }
+        /// <summary>"+4% max hit for 300 attacks"; a philter's sentence takes a comma: "Monsters fall at 10% HP, for 400 attacks".</summary>
+        public static string Describe(PotionDef p) { return Effect(p) + (p.Philter ? ", for " : " for ") + p.Doses + " " + Unit(p.Kind); }
 
         /// <summary>Load fix-up: a slot whose potion is gone from the game, or of the wrong kind, is dropped. An empty slot
         /// (no potion, only its Auto-drink choice) stays, with no doses.</summary>

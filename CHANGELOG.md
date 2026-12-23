@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Arcana: six philters, a new kind of potion (levels 57 to 92). Each is made from a finished Herblore potion and some glyphs, and goes on the same potion belt. It loses the potion's boost and bends a rule instead. Storm: leftover damage from a kill strikes the next monster. Mist: 1 in 8 enemy attacks passes through you. Mirror: your reflection does every 12th action free. Midas: what you gather also pays 20% of its price in coins. Void: monsters fall at 10% HP. Star: pets, wish orbs and rare drops are 25% likelier
+- Potion belt: once you have a philter, the Choose window shows potions and philters in a row each
 - Entering the game is smoother behind the keep doors: they slam and settle first, then ease into your colours instead of switching at once, and your portrait and the Welcome back card fade in gently. On a slow load the card used to skip its fade and pop up
 - New skill: Hunter. Set traps for 13 beasts in five lands, from Wood Pigeons (1) to the White Stag (99). Each catch is slower than other gathering but gives something good: hides for leather, horn, fur, fangs or musk. It has tools, hired trappers, a foreman, three ranks (Trapper, Tracker, Huntmaster), a pet to find (Tuft the Lynx), its own outfit, gloves and level 99 look
 - Hunter bait: each beast likes one thing you already make or gather. Tick the box on its card (off until you do) and your catches take 20% less time while you have some; one bait lasts 5 catches. The slot at the top right of the scene is the same switch

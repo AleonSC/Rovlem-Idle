@@ -96,7 +96,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 - **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from cloth and glyphs
   (Crafting, Sorcery).
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
-- **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
+- **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt. **Philters** (Arcana): a finished potion and glyphs → one that bends a rule instead.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
 - **Arcana**: glyphs (Inscription) → wells that other skills drink from, and alchemy that turns cheap materials into rarer ones. With Settings → Graphics → Living light on, the backdrop is a vaulted hall at the top of a tower, always at night, as bright as Woodcutting's places (45%): a great window with a rose in its head looks out on the moon, an aurora and floating isles, over a turning rune circle whose pillar of light has a golden orrery and the five wells' glyph stones round it. A library on galleries stands to the left, a stillroom with a telescope to the right, and the marble floor mirrors it all. Books fly about, a quill writes by itself, the scrying basin shows a turning world, a great crystal pulses, violet fire dances in a brazier, an owl looks about and a cat flicks its tail. Each well is cast at its own living place, close up like Farming's chores (water gardens, a fire mountain, an elder grove, a windy cape, an observatory above the clouds), and alchemy in an open laboratory; every fifth cast finishes a job: the bed is in flower, the fire roars, the tree bears fruit, the sail is full, the orb is clear, the crate is full.
 
@@ -335,7 +335,7 @@ the rest) stay landscape-only.
   room for free (or the room's own put back). Looks only.
 
 ### Arcana (utility magic)
-Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
+Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
 - **Wells**: each cast adds to a big store for another skill (shown as a small well button on that skill's scene).
   The skill drinks from it while it works, offline too.
   | Spell | Lv | Glyphs | Per cast | Cap | Effect while it holds |
@@ -348,6 +348,17 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   A full store stops the cast.
 - **Alchemy**: pick a recipe and idle it: Copper → Tin (20), Sand → Glass (22), Logs → Coal (25), Bones → Compost (28),
   Iron → Silver (40), Silver → Gold (55). Each costs more than it gives in coins: it trades coins for time.
+- **Philters**: a finished Herblore potion and glyphs → a philter for the same two belt slots (a potion or a philter, never
+  both). It loses the potion's boost and bends a rule instead. Time and XP as a potion of its level; sells for a quarter more
+  than what goes in. Hired workers use no doses.
+  | Philter | Lv | Slot | Made from | What it does | Doses |
+  |---|---|---|---|---|---|
+  | Storm | 57 | combat | Lavender Focus + 4 Storm | what a killing blow has left over strikes the next monster | 300 |
+  | Mist | 64 | combat | Barkskin Tonic + 4 Steam | 1 in 8 enemy attacks passes through you | 300 |
+  | Mirror | 70 | skilling | Thyme Haste + 5 Smoke | after every 11 actions your reflection does a 12th: no time, materials or dose (XP and loot, no pet roll) | 200 |
+  | Midas | 77 | skilling | Moonleaf Fortune + 5 Magma | what you and your workers gather also pays 20% of its price in coins | 200 |
+  | Void | 84 | combat | Glowcap Fury + 4 Void | monsters fall at 10% HP (a kill gives the same XP) | 400 |
+  | Star | 92 | skilling | Starfruit Swiftness + 4 Soul | pets, wish orbs and drops under 5% are 25% likelier while you work | 300 |
 - Pet: Glimmer the Moon Moth. Outfit: Arcanist. Gloves: Arcanist's Gloves (each cast fills 25% more). Workplace: Arcane
   Lectern (Crafting 22).
 

@@ -182,7 +182,7 @@ namespace Lemrov
         public static double MonsterHitChance(GameContent c, GameState s, MonsterDef m, CombatLoadout lo)
         {
             double eva = Rating(CombatStyle.Level(s), lo.Gear.Defence) * (1 + Talent(c, s, lo.Style, TalentEffect.Evasion) + Stances.EvasionOf(lo.Stance)) * (1 + Potions.Bonus(c, s, PotionEffect.Defence));
-            return HitChance(Rating(m.AttackLevel), eva);
+            return HitChance(Rating(m.AttackLevel), eva) * (1 - Potions.Bonus(c, s, PotionEffect.Phase)); // Mist: some pass right through
         }
 
         /// <summary>Seconds between your attacks: the style's speed, cut by its skill tree and its shop training
@@ -298,9 +298,11 @@ namespace Lemrov
                 * (1 + Abilities.DamageBonus(c, s, lo.Style, AttackSeconds(c, s, lo))) // the rotation's extra damage
                 * (1 + lo.Bleed); // barbed arrows, gear
             if (perSwing <= 0) return double.PositiveInfinity;
-            double hp = Math.Max(1, m.Hitpoints - lo.Ambush * AverageHit(c, s, lo, m)); // the first hit does more
+            double hp = Math.Max(1, m.Hitpoints - Potions.FellAt(c, s, m) - lo.Ambush * AverageHit(c, s, lo, m)); // Void: the last of it falls away; the first hit does more
+            double swings = hp / perSwing;
+            if (Potions.Bonus(c, s, PotionEffect.Carry) <= 0) swings = Math.Ceiling(swings); // Storm: no blow goes to waste, so no rounding up
             // Cautious: you attack once per monster attack, so its speed is yours (AttackSecondsVs).
-            return Math.Ceiling(hp / perSwing) * AttackSecondsVs(c, s, m, lo) + RespawnSeconds(c, s);
+            return swings * AttackSecondsVs(c, s, m, lo) + RespawnSeconds(c, s);
         }
 
         /// <summary>Average damage this monster deals you per kill at your current stats (its hits while it's alive).</summary>
@@ -344,7 +346,7 @@ namespace Lemrov
         public const double HitpointsXpPerDamage = 0.2;
 
         /// <summary>Total XP (style + hitpoints) for one kill, before pets, totems and talents. Damage is capped at
-        /// the monster's remaining HP, so every kill deals exactly its Hitpoints.</summary>
+        /// the monster's remaining HP (what a Void Philter fells counts as dealt), so every kill deals exactly its Hitpoints.</summary>
         public static double XpPerKill(MonsterDef m) { return m.Hitpoints * (StyleXpPerDamage + HitpointsXpPerDamage); }
     }
 
@@ -387,6 +389,9 @@ namespace Lemrov
         int hasteShots, wardHits;
         bool hastedSwing; // the swing now running is a quicker one (for the swing bar)
         bool undyingUsed; // Undying saved you from this monster already
+        // Storm Philter: between two monsters, the killing blow's leftover damage, which strikes the next; with one up, what it did
+        // to that one (so your own first hit on it still counts as the first).
+        int spill;
         double eatTimer; // seconds until you can take another bite (GameRules.EatSeconds); not saved
 
         /// <summary>Seconds until you can eat again in this fight (0 = now).</summary>
@@ -424,12 +429,13 @@ namespace Lemrov
         public AbilityDef NextAbility { get { return PickAbility(CombatStyle.Of(Game.Content, Game.State)); } }
 
         public CombatAction(Game game, MonsterDef monster, double playerTimer, double monsterHp,
-            double monsterTimer = -1, double respawnTimer = 0, DungeonDef dungeon = null, int fight = 0, bool slayer = false) : base(game)
+            double monsterTimer = -1, double respawnTimer = 0, DungeonDef dungeon = null, int fight = 0, bool slayer = false, int spill = 0) : base(game)
         {
             Monster = monster;
             Dungeon = dungeon;
             Fight = dungeon != null ? fight : 0;
             ForSlayer = slayer;
+            this.spill = Math.Max(0, spill);
             this.playerTimer = Math.Max(0, playerTimer);
             double monsterSwing = CombatFormulas.MonsterAttackSeconds(game.Content, game.State, monster);
             this.monsterTimer = monsterTimer >= 0 ? Math.Min(monsterTimer, monsterSwing) : monsterSwing;
@@ -468,6 +474,7 @@ namespace Lemrov
         bool timingValid;
         int timingVersion;
         double tickAttackSeconds, tickMonsterSeconds, tickRespawnSeconds, tickRegen;
+        int tickFellAt;
         bool tickCounter;
 
         void Timing()
@@ -482,6 +489,7 @@ namespace Lemrov
             tickMonsterSeconds = CombatFormulas.MonsterAttackSeconds(Monster, stance, GearEffects.Of(c, s, GearEffect.Chill));
             tickRespawnSeconds = CombatFormulas.RespawnSeconds(c, s);
             tickRegen = PlayerHealth.RegenPerSecond(c, s);
+            tickFellAt = Potions.FellAt(c, s, Monster);
             timingVersion = Game.StatVersion;
             timingValid = true;
         }
@@ -490,6 +498,8 @@ namespace Lemrov
         double TickMonsterSeconds { get { Timing(); return tickMonsterSeconds; } }
         double TickRespawnSeconds { get { Timing(); return tickRespawnSeconds; } }
         bool TickCountering { get { Timing(); return tickCounter; } }
+        /// <summary>The HP this monster falls at (Void Philter), or 0.</summary>
+        int TickFellAt { get { Timing(); return tickFellAt; } }
 
         /// <summary>Swings due within this many seconds land together.</summary>
         const double SameMoment = 1e-6;
@@ -614,20 +624,48 @@ namespace Lemrov
             barbs -= barb;
             bleedCarry += barb;
             int dmg = (int)Math.Min(MonsterHp, Math.Floor(bleedCarry));
-            if (dmg <= 0) return;
-            bleedCarry -= dmg;
+            if (dmg <= 0 && MonsterHp > TickFellAt) return;
             string style = CombatStyle.Of(Game.Content, Game.State);
+            if (dmg > 0)
+            {
+                bleedCarry -= dmg;
+                MonsterHp -= dmg;
+                Dealt(style, dmg);
+                Game.RaiseHit(new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = true, Damage = dmg, Bleed = true });
+            }
+            Fell(style);
+            if (MonsterHp <= 0) Killed(style);
+        }
+
+        /// <summary>Void Philter: a monster this low has the rest of its HP fall away. It counts as damage dealt, so a kill is worth
+        /// the same XP.</summary>
+        void Fell(string style)
+        {
+            if (MonsterHp <= 0 || MonsterHp > TickFellAt) return;
+            int rest = (int)Math.Ceiling(MonsterHp);
+            MonsterHp = 0;
+            Dealt(style, rest);
+            Game.RaiseHit(new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = true, Damage = rest, Fell = true });
+        }
+
+        /// <summary>Storm Philter: the last kill's leftover damage strikes the monster that just came. What even that one's HP doesn't
+        /// take goes on to the one after.</summary>
+        void Spill()
+        {
+            string style = CombatStyle.Of(Game.Content, Game.State);
+            int dmg = (int)Math.Min(MonsterHp, spill), left = spill - dmg;
+            spill = dmg;
             MonsterHp -= dmg;
             Dealt(style, dmg);
-            Game.RaiseHit(new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = true, Damage = dmg, Bleed = true });
-            if (MonsterHp <= 0) Killed(style);
+            Game.RaiseHit(new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Hit = true, Damage = dmg, Spill = true });
+            if (MonsterHp <= 0) Killed(style, left);
         }
 
         /// <summary>Seconds until the bleeding alone kills the enemy, or infinity if it stops first.</summary>
         double BledOutIn()
         {
             if (bleedLeft <= 0 && barbs <= 0) return double.PositiveInfinity;
-            double need = MonsterHp - bleedCarry;
+            double need = MonsterHp - TickFellAt - bleedCarry;
             double a = Math.Max(0, bleedLeft), wound = bleedPerSecond * (markLeft > 0 ? 1 + markPower : 1);
             double b = barbs > 0 ? barbs / barbPerSecond : 0;
             double both = Math.Min(a, b), done = both * (wound + barbPerSecond);
@@ -662,6 +700,7 @@ namespace Lemrov
             MonsterHp = Monster.Hitpoints;
             monsterTimer = TickMonsterSeconds;
             undyingUsed = false;
+            if (spill > 0) Spill();
         }
 
         /// <summary>Uses the attack's ammo (hit or miss): the spell's glyphs or an arrow, <paramref name="times"/> over
@@ -713,6 +752,7 @@ namespace Lemrov
             // The ammo's bonus is in chance; the max hit below still sees it, so it is used up after the damage roll.
             var spell = lo.Spell;
             var arrow = lo.Arrow;
+            int left = 0; // Storm: the killing blow's damage past the monster's last HP
             for (int n = 0; n < swings && MonsterHp > 0; n++)
             {
                 var hit = new CombatHitInfo { ByPlayer = true, MonsterId = Monster.Id, StyleId = style, Counter = counter, Hit = Game.Rng.NextDouble() < chance,
@@ -724,11 +764,12 @@ namespace Lemrov
                     hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
                     int max = CombatFormulas.PlayerMaxHit(c, st, lo, Monster);
                     int rolled = hit.Crit ? CombatFormulas.CritHit(c, st, lo, Monster) : Game.Rng.Range(1, max);
-                    double first = MonsterHp >= Monster.Hitpoints ? 1 + lo.Ambush : 1; // unhurt: your first hit on it
+                    double first = MonsterHp >= Monster.Hitpoints - spill ? 1 + lo.Ambush : 1; // unhurt (by you): your first hit on it
                     if (power * boost * marked * first != 1) rolled = Math.Max(1, (int)Math.Round(rolled * power * boost * marked * first));
                     hit.Damage = (int)Math.Min(MonsterHp, rolled);
                     MonsterHp -= hit.Damage;
                     Dealt(style, hit.Damage);
+                    if (MonsterHp <= 0) left = (int)Math.Floor((rolled - hit.Damage) * Potions.Bonus(c, st, PotionEffect.Carry) + 1e-9);
                     if (lo.Bleed > 0)
                     {
                         barbs += hit.Damage * lo.Bleed;
@@ -752,6 +793,7 @@ namespace Lemrov
                 }
                 st.Stats.Add(hit.Hit ? Stat.Hits : Stat.Misses, 1);
                 Game.RaiseHit(hit);
+                if (hit.Hit) Fell(style);
             }
             if (ab != null && kind == AbilityKind.BattleCry) { cryLeft = ab.Duration; cryPower = ab.Power; }
             if (ab != null && kind == AbilityKind.Mark)
@@ -772,12 +814,14 @@ namespace Lemrov
             st.Stats.Add(Stat.SkillSeconds(SkillIds.Hitpoints), swing);
             Game.RollFinds(style, SkillIds.Hitpoints, swing);
             Game.SlayerSwing(Monster, Dungeon, swing);
-            if (MonsterHp <= 0) Killed(style);
+            if (MonsterHp <= 0) Killed(style, left);
         }
 
         /// <summary>The enemy died: loot (doubled by the Loot talent, a blessing or gear), a scouting report, the kill, the respawn wait.</summary>
-        void Killed(string style)
+        /// <param name="left">Storm Philter: the damage that goes on to the next monster.</param>
+        void Killed(string style, int left = 0)
         {
+            spill = left;
             var st = Game.State;
             var c = Game.Content;
             bleedLeft = 0;
@@ -894,6 +938,7 @@ namespace Lemrov
                 DungeonId = Dungeon != null ? Dungeon.Id : null,
                 Fight = Fight,
                 Slayer = ForSlayer,
+                Spill = spill,
             };
         }
     }

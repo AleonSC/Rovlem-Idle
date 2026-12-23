@@ -14,7 +14,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Game.cs` | Runtime for one profile: current action, XP, loot, events for visuals. A partial class: `Game.Queue.cs`, `Game.Bank.cs` (selling, tabs, slots), `Game.Gear.cs` (food, tea, equipment incl. totems in pockets), `Game.GearSets.cs` (per-skill gear loadouts), `Game.Shop.cs` (upgrades, cosmetics), `Game.Potions.cs` (potion belt, shop supplies). |
 | `Core/GameState.cs` | Everything saved for one profile. |
 | `Core/GameRules.cs` | Tuning numbers (offline cap, click power, combat timings). |
-| `Core/Items/` | Item definitions and the `Bank`. `Potions.cs`: Herblore's potion belt (effects, doses). |
+| `Core/Items/` | Item definitions and the `Bank`. `Potions.cs`: the potion belt (Herblore's potions and Arcana's philters: effects, doses). |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), proficiency bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
 | `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Archery, Sorcery (the weapon picks). `Stances`: Melee and Archery attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `Slayer`: the board of posters, points. `Dungeons`: runs of fights, a boss and a chest. `ArmourTiers`: the armour tier each monster suggests (a label: gear stats decide the fight). |
@@ -669,13 +669,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the bank when one runs out (or as soon as one is back, `RefillPotion`); the choice is per slot and holds while the slot is empty. Sell all keeps belt potions (`Game.OnBelt`).
   Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
   Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
-  More tile in portrait; each slot's Choose opens an icon picker of that kind's potions), the effect line on brew cards, the shop's Supplies tab.
+  More tile in portrait; each slot's Choose opens an icon picker of that kind's potions, philters in a row of their own), the effect line on brew cards, the shop's Supplies tab.
 - **Arcana** (processing, `ContentDb.Arcana.cs`, `Core/Skills/Wells.cs`, `Core/Game.Wells.cs`, UI `Widgets/WellSlot.cs`,
   art `art/arcana.py`): utility magic paid in glyphs. **Wells** (`NodeDef.Well`: store id, the skill it serves, what it
   helps, bonus, per cast, cap): a cast fills `State.Wells[store]` (`FillWell`, stops when full); speed wells add to
   `ComputeActionSeconds` and lose 1 per action (`DrinkWells`); plot wells water growing plots in `TickPlots`
   (`WaterPlots`, 1 per plot a minute) and add to harvests (`WellHarvestBonus`). Saved as "wells" (additive). Each served
-  skill's scene shows a `WellSlot` button with the store. **Alchemy**: plain recipes (group Alchemy). Gloves:
+  skill's scene shows a `WellSlot` button with the store. **Alchemy**: plain recipes (group Alchemy).
+  **Philters** (`PhilterRows`, recipes `distill_<id>`, 57-92): a finished Herblore potion + glyphs, an `ItemDef.Potion` whose effect (`Carry` on in
+  `PotionEffect`) bends a rule: Storm (`CombatAction.Spill`, saved with the action as "spill"), Mist (`MonsterHitChance`), Void (`Potions.FellAt`,
+  `CombatAction.Fell`), Mirror (`Potions.ReflectionDue`, counted from the open bottle's doses; `SkillAction.Reflect`, `ActionCompletedInfo.Mirrored`),
+  Midas (`SkillAction.PayMidas`) and Star (`SkillAction.Star`: longer `RollFinds`, `Gloves.Likelier` for drops under 5%). Gloves:
   `GlovePerk.Wellspring`. Workplace: Arcane Lectern.
 - **Husbandry** (gathering, `ContentDb.Husbandry`, `Core/Game.Pens.cs`, UI `Widgets/PenField.cs`): three **pens**
   (small / medium / large; one per rank: Stablehand, Herder at 40, Rancher at 60), each with **4 slots**
@@ -1296,9 +1300,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     hold (`player_<chore>_strip`, 64 px frames so a tool has room to swing) and `<chore>_job`, a job of five goes on one sheet (`WorkScene.JobFrame`: 40 frames a go,
     the first 24 with the hands, the rest by the clock with the go done), 90 x 48 px from 8 units into the worker's frame. `_burst` is a click's puff. The title screen
     shows the same (`MenuScene.job`); `_idle`, `_hit` and `player_tend` are the fallback.
-    Arcana: strip mode, a place per well and a laboratory the alchemy recipes share (`art/arcana_strip.py`, "farmstrip_<spell>"). `art/arcana_poses.py`: one casting motion
+    Arcana: strip mode, a place per well and a laboratory the alchemy recipes and philters share (`art/arcana_strip.py`, "farmstrip_<spell>"). `art/arcana_poses.py`: one casting motion
     for every spell (`player_cast_strip`, 48 px, the wand's tip in the tool's metal) and `<spell>_job`, a job of five casts in the barn chores' frames, 104 x 48 px from 2 units
-    left of the worker's frame (`WorkScene.JobAt`, `JobWide`), the glyph and the light it gives drawn in. The hour's tint only half reaches it (`TargetTint`). A well makes no
+    left of the worker's frame (`WorkScene.JobAt`, `JobWide`), the glyph and the light it gives drawn in. The hour's tint only half reaches it (`TargetTint`). A philter's (`distil`): the potion on the plinth, its glyphs circling. A well makes no
     item, so a worker's plate shows its glyph. `_idle`, `_hit` and `player_cast` are the fallback.
     Herblore: strip mode too, six places shared by the potions (`art/brew_strip.py` `BREWED`). `art/brew_poses.py`: `player_brew_strip` (one
     motion for all, 64 px frames), and per potion `_work` (cauldron and herbs), `_glow` and `_simmer` (brew, fire and what rises: never tinted by the

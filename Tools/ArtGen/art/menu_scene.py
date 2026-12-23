@@ -20,7 +20,7 @@ from .core import ART
 TAU = math.tau
 X0, W, UP = 280, 400, 48  # the part of a strip the widest screens show, and the rows added over it
 LOOKS = ("night", "dawn", "day", "dusk")
-ROOMS = ("fletchery", "kitchen", "library", "smithy", "workshop", "transmute_")  # a ceiling lost in the dark, with beams
+ROOMS = ("fletchery", "kitchen", "library", "smithy", "workshop", "transmute_", "distill_")  # a ceiling lost in the dark, with beams
 CROWNS = ("cast_quicken_roots", "spot_sturgeon_falls")  # what sticks out is leaves: round, not pointed
 COVERED = .5  # of the top row: more than this is a roof, less is things that stick out
 

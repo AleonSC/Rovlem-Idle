@@ -1061,7 +1061,7 @@
 .node-needs.open .loot-caret { rotate: 90deg; }
 .node-need { align-items: center; justify-content: center; }
 .node-need > .icon-small { margin-right: 4px; flex-shrink: 0; }
-.node-need-count { font-size: 12px; -unity-font-style: bold; color: var(--text); margin-right: 4px; }
+.node-need-count { font-size: 12px; -unity-font-style: bold; color: var(--text); margin-right: 4px; white-space: nowrap; flex-shrink: 0; }
 .node-need-name { font-size: 12px; flex-shrink: 1; white-space: normal; }
 .node-need-have { font-size: 11px; color: var(--good); margin-left: 4px; }
 .node-need-have.short { color: var(--danger-bright); }
@@ -1563,6 +1563,8 @@
 
 /* Herblore node cards (SkillPanel NodeCard): the potion's effect under the title. */
 .node-potion { font-size: 11px; margin-top: 2px; white-space: normal; }
+/* What a potion or philter does can take two lines: centred, and the same height on every card. */
+.node-card .node-potion { -unity-text-align: middle-center; min-height: 28px; }
 .node-potion.potion-combat { color: var(--danger); }
 .node-potion.potion-skilling { color: var(--good); }
 .node-potion.node-incense { color: var(--gold-bright); }

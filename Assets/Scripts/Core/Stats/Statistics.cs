@@ -195,7 +195,7 @@ namespace Lemrov
         /// <summary>Devotion: Devotion actions done with incense lit (key kept from when it counted pyre burns).</summary>
         public const string IncenseActions = "devotion.incenseBurns";
         public const string TotemsUsed = "totems.used";
-        /// <summary>Herblore potions drunk from the bank onto the belt (Game.Potions.cs).</summary>
+        /// <summary>Potions and philters drunk from the bank onto the belt (Game.Potions.cs).</summary>
         public const string PotionsDrunk = "potions.drunk";
         /// <summary>Potion doses used: attacks and actions a potion helped.</summary>
         public const string PotionDoses = "potions.doses";

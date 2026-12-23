@@ -166,6 +166,7 @@ namespace Lemrov.Unity
         {
             if (Quiet) return;
             if (info.Failed) { Play("caught"); return; }
+            if (info.Mirrored) { Play("double", 0.35f); return; } // on top of your own action's sound
             // A pen harvest completes every animal at once: one sound for the lot.
             if (info.Pen >= 0) { if (Time.frameCount == penFrame) return; penFrame = Time.frameCount; }
             var skill = game.Content.Skill(info.SkillId);
@@ -182,6 +183,7 @@ namespace Lemrov.Unity
         void OnHit(CombatHitInfo h)
         {
             if (Quiet) return;
+            if (h.Fell) return; // part of the blow that brought it down
             if (h.Hit && h.Crit) { Play("crit", 0.8f, 0.05f); return; }
             Play(h.Hit ? "hit" : "miss", h.ByPlayer ? 0.7f : 0.5f, 0.1f);
         }

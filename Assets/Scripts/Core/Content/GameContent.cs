@@ -476,6 +476,14 @@ namespace Lemrov
                     need(it.Potion.Value > 0 && it.Potion.Doses > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Totem == null
                         && Potions.IsCombat(it.Potion.Effect) == (it.Potion.Kind == PotionKind.Combat),
                         it.Id + ": potions need a Value and Doses > 0, an effect of their kind, and are Misc items (not food, gear or totems)");
+                if (it.Potion != null && it.Potion.Philter)
+                {
+                    var made = Node(Wells.SkillId, "distill_" + it.Id);
+                    var from = made != null && made.Inputs.Count > 0 ? Item(made.Inputs[0].ItemId) : null;
+                    need(it.Potion.Value <= 1 && from != null && from.Potion != null && !from.Potion.Philter && from.Potion.Kind == it.Potion.Kind && from.Potion.Doses == it.Potion.Doses,
+                        it.Id + ": a philter is made in Arcana (distill_<id>) from a finished potion of its kind first, and lasts as long; its Value is a share, at most 1");
+                    if (it.Potion.Effect == PotionEffect.Mirror) need(Potions.OneIn(it.Potion.Value) >= 2, it.Id + ": a reflection does at most every 2nd action");
+                }
                 if (it.ShopPrice > 0)
                     need(it.ShopSkill != null && Skill(it.ShopSkill) != null && it.ShopPrice > it.SellValue,
                         it.Id + ": a shop supply needs a ShopSkill (the shop page selling it) and a price above its sell value");

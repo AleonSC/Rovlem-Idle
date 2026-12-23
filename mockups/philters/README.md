@@ -1,6 +1,7 @@
-# Philters: magical potions made with Arcana (design and mockup, not in the game)
+# Philters: magical potions made with Arcana (design and mockup; built)
 
-Two sources of potions, each with its own job. The owner asked for this mockup on 2026-12-23; nothing here is approved yet.
+Two sources of potions, each with its own job. The owner asked for this mockup on 2026-12-23 and approved it the
+same day ("Build all six philters"): all six are in the game (DESIGN.md has them as built).
 
 - **Herblore: potions.** Steady boosts, as today. No change.
 - **Arcana: philters.** They bend a rule instead of adding a boost. Each is **a finished Herblore potion + glyphs**, so Arcana gives Herblore's
@@ -55,11 +56,7 @@ Time, XP and price follow Herblore's own curve for the level, so neither skill t
 - **"Survive a killing blow"**: the Reaper's Borrowed Time and the Undying talent already do it.
 - **More potion makers**: teas, incense, totems and wells are already timed boosts.
 
-## For the owner to decide
-- Is it fine that a philter speeds up pets and wish orbs (Star)?
-- Is it fine that a philter pays coins (Midas)?
+Star speeding up pets and wish orbs, and Midas paying coins, were asked about here and approved with the rest.
 
-To check when built: Star lifts rare drops too, so run the side-income rules (CONTENT_RULES "Side sources") with it on.
-
-HTML laid out with the game's own styles, not a game capture; the save is made up. `philters.css` is what it adds. The art is a placeholder:
-`python3 make.py` draws `art/`, `node shot.js` makes the pictures and lists any text cut off on wide, 4:3 and phone screens.
+HTML laid out with the game's own styles, not a game capture; the save is made up. `philters.css` is what it adds. The art in the game
+(`Tools/ArtGen/art/philters.py`) is drawn from this one: `python3 make.py` draws `art/`, `node shot.js` makes the pictures and lists any text cut off on wide, 4:3 and phone screens.

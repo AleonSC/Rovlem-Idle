@@ -281,19 +281,23 @@ namespace Lemrov
             return animal.ActionSeconds > 0 ? base_ * ActionSeconds(animal) / animal.ActionSeconds : base_;
         }
 
-        /// <summary>One tending action's effect (SkillAction): feed uses a crop, the need rises (maxed at 100), XP.</summary>
+        /// <summary>One tending action's effect (SkillAction): feed uses a crop, the need rises (maxed at 100), XP. Your
+        /// reflection's (<see cref="ActionCompletedInfo.Mirrored"/>) uses no crop, totem charge or dose.</summary>
         internal void TendOnce(int slot, CareKind care, ActionCompletedInfo info)
         {
             var node = PenAnimal(slot);
-            if (care == CareKind.Feed) State.Bank.TryRemove(node.Feed, 1);
+            if (care == CareKind.Feed && !info.Mirrored) State.Bank.TryRemove(node.Feed, 1);
             var p = State.Pens[slot];
             int k = (int)CareNeed(care);
             p.Needs[k] = Math.Min(100, p.Needs[k] + GameRules.TendAmount);
             if (p.Needs[k] >= 100 - 1e-9) { p.Needs[k] = 100; p.Maxed[k] = true; }
             info.Xp = node.Xp * GameRules.TendXpShare;
-            AddXp(node.SkillId, info.Xp);
-            SpendTotem(TotemKind.Skilling); // tending is an action like any other: it uses what boosts it
-            SpendPotion(PotionKind.Skilling);
+            AddXp(node.SkillId, info.Xp, info.Mirrored ? XpCharges.None : XpCharges.Both);
+            if (!info.Mirrored)
+            {
+                SpendTotem(TotemKind.Skilling); // tending is an action like any other: it uses what boosts it
+                SpendPotion(PotionKind.Skilling);
+            }
             AddProficiencyXp(node.SkillId, node.Id, node.ProficiencyXpPerAction * GameRules.TendXpShare);
             State.Stats.Add(Stat.AnimalCare, 1);
         }

@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Arcana makes philters, magical potions (mockups/philters)
+- Decision: "Build all six philters", as the mockup shows them: Storm, Mist, Mirror, Midas, Void and Star, each made with Arcana from a finished
+  Herblore potion and glyphs. That includes the two asked about: Star makes pets, wish orbs and rare drops 25% likelier, Midas pays coins.
+- Why: potions should come from more than one source: "herblore could produce more grounded potions and alchemy in arcana can produce magical ones".
+- Details (Claude's choice, not yet approved): Midas pays for what your hired workers gather too (as a Fortune potion's extra does), not for plots, pens
+  or foremen. Mirror's free action comes after every 11th of yours; it gives XP and loot but no totem bonus and no pet roll. Storm's leftover never
+  crits, bleeds or heals.
+
 ## 2026-12-23: Hunter part 2: rare finds, capes, boots and gloves (mockups/hunter)
 - Decision: "Build Hunter part 2". The six rare drops and the nine pieces, with the design's numbers.
 - Why: not given beyond the go-ahead.
