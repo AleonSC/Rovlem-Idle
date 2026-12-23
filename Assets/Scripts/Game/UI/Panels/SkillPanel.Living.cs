@@ -25,12 +25,13 @@ namespace Lemrov.Unity.UI
         LivingLooks livingLooks, livingTallLooks;
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house and Crafting's workshop
-        /// as bright as they are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
+        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house, Crafting's workshop
+        /// and Herblore's cellar (brewing or not) as bright as they are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
         float LivingStrength { get { return farm != null ? FarmOpacity : LivingTallStrength; } }
         /// <summary>The same upright (portrait), where Farming's shows as the others do.</summary>
         float LivingTallStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
-        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "crafting" || skill.Id == Home.SkillId; } }
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "crafting" || skill.Id == "herblore"
+            || skill.Id == Home.SkillId; } }
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
