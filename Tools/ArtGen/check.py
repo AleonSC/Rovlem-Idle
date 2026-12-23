@@ -60,7 +60,7 @@ def main():
     bad = []
     for line in git("status", "--porcelain", "--", ART).decode().splitlines():
         state, path = line[:2], line[3:].strip('"')
-        text = path.endswith("parts.txt")
+        text = path.endswith(("parts.txt", "Anim/monsters.txt"))
         if not path.endswith(".png") and not text:
             continue
         if "?" in state:

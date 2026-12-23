@@ -196,6 +196,34 @@ static partial class Tests
         Check(missing.Count == 0, missing.Count + " missing: " + string.Join(", ", missing.GetRange(0, Math.Min(8, missing.Count)).ToArray()));
     }
 
+    /// <summary>Every monster's and quest boss's fight clips (Beast.cs; Tools/ArtGen art/beasts): the four strips, and their line in
+    /// Anim/monsters.txt, whose sizes are the strips' own.</summary>
+    static void MonsterClips(string art, List<string> missing)
+    {
+        string[] names = { "idle", "attack", "hit", "death" };
+        int[] frames = { 8, 7, 3, 7 }; // CombatScene picks attack frames by number
+        var lines = new Dictionary<string, string[]>();
+        foreach (var line in File.ReadAllLines(art + "Anim/monsters.txt"))
+            if (!line.StartsWith("#")) lines[line.Split(' ')[0]] = line.Split(' ');
+        var ids = new List<string>();
+        foreach (var m in content.MonsterList) ids.Add(m.Id);
+        foreach (var m in content.QuestBossList) ids.Add(m.Id);
+        foreach (var id in ids)
+        {
+            string[] p;
+            if (!lines.TryGetValue(id, out p) || p.Length != 22) { missing.Add("Anim/monsters.txt: " + id); continue; }
+            for (int i = 0; i < 4; i++)
+            {
+                string png = art + "Anim/" + id + "_" + names[i] + ".png";
+                if (!File.Exists(png)) { missing.Add("Anim/" + id + "_" + names[i]); continue; }
+                int w = int.Parse(p[4 + i * 5]), h = int.Parse(p[5 + i * 5]), n = int.Parse(p[6 + i * 5]);
+                Check(n == frames[i] && PngWidth(png) == w * n && PngHeight(png) == h, id + "_" + names[i] + ": monsters.txt says " + n + " frames of " + w + "x" + h);
+            }
+            // The scene is 144 px high at 2x, the feet on its row 138: standing, no monster's head is cut off.
+            Check(int.Parse(p[3]) >= -69, id + " stands higher than the fight scene");
+        }
+    }
+
     static void ContentArt()
     {
         // Sprites come from Tools/ArtGen/artgen.py build. Recipes reuse their output item's sprite.
@@ -270,9 +298,7 @@ static partial class Tests
             if (!File.Exists(art + "Anim/player_fight_body" + cov + ".png")) missing.Add("Anim/player_fight_body" + cov);
         foreach (var style in CombatStyle.Skills)
             if (!File.Exists(art + "Anim/player_fight_" + style + "_arm.png")) missing.Add("Anim/player_fight_" + style + "_arm");
-        foreach (var m in content.MonsterList)
-            foreach (var clip in new[] { "idle", "attack", "hit", "death" })
-                if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
+        MonsterClips(art, missing);
         // Every combat area has a fight-scene backdrop (CombatScene.cs, anim.py AREA_BACKGROUNDS).
         foreach (var a in content.AreaList)
             if (!File.Exists(art + "Anim/bg_area_" + a.Id + ".png")) missing.Add("Anim/bg_area_" + a.Id);
@@ -304,8 +330,6 @@ static partial class Tests
         foreach (var m in content.QuestBossList)
         {
             if (!File.Exists(art + "Monsters/" + m.Id + ".png")) missing.Add("Monsters/" + m.Id);
-            foreach (var clip in new[] { "idle", "attack", "hit", "death" })
-                if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
         }
         // First Day's scenes (ArtGen first_day.py, TutorialScene): the offer's and each step's loop and still, its picture on
         // the trail, and Hale's poses.

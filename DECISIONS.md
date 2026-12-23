@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: All 19 enemies redrawn, bigger, with real moves (mockups/enemies-redraw)
+- Decision: build all 19 as mocked up, and draw the player smaller in fights to make room.
+- Why: "can you upgrade the combat enemies visuals"; on size: "if the player needs to "shrink" to make room for bigger enemies, thats fine";
+  then "Build all 19".
+- Details (Claude's choice, in the mockup): fighters are drawn at 2x in place of 3x, the size of the living backdrop's pixels; the
+  icons are head-and-shoulders portraits; the drake and the Hollow Star strike from a distance.
+
 ## 2026-12-23: The areas behind the Combat page redrawn, at 45% (mockups/combat-areas-fancy)
 - Decision: build the eleven redrawn areas, at 45% strength like the other redrawn pages (option B). The same places as before.
 - Why: the owner asked for "the same thing but fancier and upgraded", then picked the brightness ("Build at 45%"). Claude had
