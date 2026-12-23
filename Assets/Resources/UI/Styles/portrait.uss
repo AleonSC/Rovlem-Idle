@@ -664,8 +664,10 @@
 /* Skill header: the name never breaks mid-word; the rank tag and boost pill wrap under it. */
 .portrait .skill-header-main .header-col { min-width: 0; }
 .portrait .skill-header-main .header-col > .dim { white-space: normal; }
-.portrait .skill-xp-sep { display: none; } /* the "to Lv" part wraps to its own line */
-.portrait .skill-xp-to { margin-left: 0; }
+/* The xp line: no "·"; the gap after "XP" is on the word, so a wrapped "26,151 to LV 69" still starts flush left. 5 px, not
+   more: at Large text a high level's line reaches the fold button. */
+.portrait .skill-xp-sep { display: none; }
+.portrait .skill-xp-word { margin-right: 5px; }
 
 /* Devotion: a smaller patron portrait. */
 .portrait .devotion-patron-art, .portrait .devotion-patron-sprite { width: 72px; height: 72px; }
