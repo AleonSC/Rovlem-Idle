@@ -21,6 +21,24 @@ Entry format:
 - Details (Claude's choice): as bright as the plants' and jobs' places (45%); a still with Living light off; no upright versions for phones,
   as with the plants and jobs.
 
+## 2026-12-23: The Reaper's Hall becomes a sinister shop (mockups/reaper-shop)
+- Decision: his Hall is laid out like the Shop and the Trading Post, but looks more sinister. Built as the mockup shows ("Build the Reaper's shop").
+- Why: "make it similar to the shop and trading post but make it more of a sinister looking shop".
+- Rejected: today's page with solid cards (A), and tiles with a card beside them (B), both in mockups/reaper-solid.
+- Details (Claude's choice, in the mockup): the Reaper as shopkeeper with a raven, a torn black and blood-red awning, black wood with bones and
+  teeth, toe tags for prices, his Keep as a barred shelf. In the build: with living light off, a still picture of his counter hangs over the
+  card; a full Keep goes on to more barred shelves.
+
+## 2026-12-23: The Shop is a store: cabinet, counter and shopkeeper (mockups/shop-rework)
+- Decision: build the mockup as shown, shopkeeper included: one layout for all four tabs, goods on a cabinet's shelves with price tags, the
+  picked thing on the counter with its card under it, and the store behind it redrawn.
+- Why: "can you mockup a rework for the shops background and UI?", then "Build the shop".
+- Replaces: Supplies starting folded (2026-12-22): everything stands on two shelves now, with a button per skill. The Skills tab's tiles
+  and the phone's folding lists (2026-12-22) are shelves too.
+- Details (Claude's choice): without living light the cabinet and card stay, on the plain page, and the card shows the picture. On upright
+  phones the counter sits between the shelves and a shorter card, a short phone drops the counter, and the search box opens from a
+  magnifier. "Sell all unlocked" no longer repeats the coins, which stand beside it.
+
 ## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
 - Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of
   boxes, two numbers, the ribbon). Your items stand on the shelf with hanging paper tags, as in the Shop rework's Sell tab; what's for sale stays

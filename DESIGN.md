@@ -447,8 +447,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   fighting), Borrowed Time 250 (a killing blow leaves you at 1 HP; hold up to 3), Soul Ward 800 (the next death takes
   nothing), his Keep bought back for souls (the coin toll / 40). Relics, once each: Reaper's Scythe 20,000 (melee, 95),
   Gravecloth outfit 6,000, Grave Edges card frame 3,000, Lantern Shade pet 30,000 (+3% XP to every combat style).
-  Souls sell for 40 coins each. With Settings → Graphics → Living light on, his hall shows behind the page: the
-  Reaper before the glowing tear, souls streaming from it into his jars, scales and hourglass, and the gear he took behind bars.
+  Souls sell for 40 coins each. The page is his shop, laid out like the Shop but sinister: a cabinet of black wood and bone with boons and
+  protection, relics, and the gear he took behind bars. Prices hang on toe tags (teal edge = you can pay, grey = not yet, tick = yours). The
+  thing you pick lies on his counter, over a card with its price and what you'd have left. With Settings → Graphics → Living light on, the
+  whole page is his room: a torn awning, a window on the tear, souls drifting into jars, and the Reaper with his raven; off, a still
+  picture of the counter hangs over the card.
 
 ## Goals and collection
 - **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet
@@ -457,7 +460,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once. The page is a hall of banners: one per skill, unrolled down to the step being worked on (the rolled-up rest is right behind that step) and gold-fringed when all are done; monsters are trophies on shields (dark until the first kill, gold-edged at 100); one-off ones are small feats below. Picking one shows its steps, rewards and dates, beside the closest unfinished ones ("Next up").
 - **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Finished ones you didn't claim pay by themselves at midnight. Rewards don't depend on playing every day (no login streak). With Settings → Graphics → Living light on, the page shows the adventurers' guild hall, short of the sides and faded at the top and bottom like a skill's backdrop: the tasks are parchments pinned to its notice board (a ribbon when ready to claim, a DONE stamp after; the bonus on a plank with a wax seal per task claimed), between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger. Off, the page is plain.
-- **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, goods on wooden shelves, a counter with a till, scales and a sleeping cat). Off: plain pages.
+- **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, a window on the street, a lantern, and a shopkeeper with his sleeping cat behind the counter; what you pick lies on the counter in front of him). Off: plain pages; the Shop keeps its wooden cabinet.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Five steps worked on a skill page show a place of their own behind the list instead of the skill's room, as
   bright as the plants' (45%): the Hollow Reeds at night with green lanterns bobbing towards a drowned lighthouse, the lighthouse's
@@ -571,12 +574,11 @@ Your character's outfit, weapon and colours change nothing but how you look (App
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
-The shop has four tabs: Supplies (a header per skill, folded until you open it), Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
-Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. On a wide screen a skill's page is three shelves of tiles, Upgrades, Crew and Gear, and the tile you pick shows in full on a card at the right with its Buy button; upright phones have a folding list. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
+The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
+Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. All four look alike: a wooden cabinet whose goods stand on shelves with a price tag each, and a card with the picked one in full and its Buy or Sell button. Tags have a gold edge when you can buy that upgrade or gear now, are grey with a lock and the level needed when you can't yet, and have a green tick when it's yours. The buttons over the shelves pick a skill (Skills, Supplies), a kind of cosmetic, or how to sort what you sell. An upgrade's card shows your speed now and with it. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
-Shop supplies are bought from a card each: the name on a wooden plank, the picture with the
-price (coin) at its left and how many you have (chest) at its right, ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
+Shop supplies are bought by the amount: the price (coin) and how many you have (chest), ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
 Custom bar that turns into a box to type any amount, and Buy at the bottom ("Buy - 150g") for the picked amount.
 
 ## Trading Post

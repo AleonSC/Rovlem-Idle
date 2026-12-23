@@ -26,9 +26,11 @@ tones
 cosmetics
 theme-colors
 exchange
+shop
 achievements
 queue
 reaper
+hall
 slayer
 trading
 home

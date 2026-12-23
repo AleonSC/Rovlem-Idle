@@ -351,6 +351,8 @@ def ui_assets():
     signs(d)
     from .stall import stall  # the Trading Post's market stall
     stall(d)
+    from .hall_pieces import hall_pieces  # the Reaper's Hall: his cabinet, cage and counter
+    hall_pieces(d)
     from .achievement_hall import achievement_hall  # the achievements page's banners and trophy shields
     achievement_hall(d)
     node_scene(d)
@@ -362,8 +364,8 @@ def ui_assets():
     parchment(d)
     from .slayer import bounty_board  # Slayer's page
     bounty_board(d)
-    from .living_rooms import chain  # the Shop's tab chains
-    chain(d)
+    from . import store_pieces  # the Shop's cabinet, price tags and tab chains
+    store_pieces.build(d)
     from .book import book  # the open books: the wiki, the completion log, Statistics
     book(d)
 
