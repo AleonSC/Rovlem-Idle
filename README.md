@@ -331,7 +331,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
-    keep what they reached. Combat shows the route as one sideways row: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows a tale of the tape
+    keep what they reached. Combat shows the route as one sideways row: click a stop to see its monsters. The route and the area's name sit on
+    solid cards (`Banner.DimCard` holding a `CombatPanel.FoldHeader`): never put words straight on the area's scene. Dev panel: "Open all areas". Each monster card shows a tale of the tape
   (you and it: hit chance, damage, speed) and XP per kill; its wiki page shows the time per kill too.
 - **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in

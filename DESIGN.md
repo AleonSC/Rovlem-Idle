@@ -351,15 +351,17 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   flinch and death; the drake's fire and the Hollow Star's beam reach you from where they stand; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
-  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
-  town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Behind them
+  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the
+  Areas and Dungeons tabs, centred, with your Slayer task at the right; the route from town in one sideways row (a locked area
+  shows its kills, "14 / 20 kills", and a small bar once you've started) and the picked area's name with its flavour under it,
+  each on a solid bar whose centred header folds it away, then the area's monsters. Behind them
   stands the picked area itself, as bright as Woodcutting's places (45%) and moving with Settings → Graphics → Living light on: recruits spar in
   the Training Yard, an egg hatches at Wyvern Crags, a frost giant walks behind Frostreach's peaks (phones held upright see
   each place in a tall scene of its own). Monster
   cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
-  then, as on a skill node, the Loot box across the card and a full-width Fight (Retreat while fighting). No time-per-kill estimate.
+  then the Loot box across the card, and Fight (Retreat while fighting) with "+ Queue" beside it. No time-per-kill estimate.
 - **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs, on a slightly
   see-through card. The Abilities tab fits one screen: the rotation strip, then the **ability chain**, one sideways row
   (‹ › to slide it) of every unlock in proficiency order, the style's abilities and the rotation slots that open at 20,

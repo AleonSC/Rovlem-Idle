@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Combat: the route from town and the area's name sit on solid dark bars, so they read on any background and in any colours. Locked areas say "14 / 20 kills", with a small bar once you've started, and an area's description is right under its name
+- Combat: the Areas and Dungeons tabs are centred, with your Slayer task at the right. "+ Queue" is beside Fight on the monster cards, and the Rotation, Style, Food and Gear labels are a little bigger and brighter
 - Fixed the Slayer page showing as plain stretched rows after an update, with no board or posters. Unity could lose a new style file that arrived while the editor was open; the game now loads each style file itself, so this can't happen to a new page again
 - New skill: Slayer. Its page is a board of wanted posters: the big one is your task (say, 80 Trolls), three more hang beside it to pick your next from. Every kill the poster wants gives Slayer XP on top of combat XP, whatever style you use, and hunts go on to the next poster by themselves, offline too
 - About half the wanted posters say why their target is wanted: mostly silly ("Ate a bridge. Still charges the toll."), now and then a real reason
