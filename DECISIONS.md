@@ -12,6 +12,22 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The bank card's lists are centred and start folded
+- Decision: in the bank only, an item's "Where to get it" and "Used for" are centred, fold up, and start closed.
+- Why: not given.
+- Details (Claude's choice): every item you pick starts closed, so nothing is remembered between items. Hover cards stay as they were.
+
+## 2026-12-23: Settings centred, with a search box
+- Decision: the settings tabs and cards sit centred under the "Settings" header, and the page gets a search bar.
+- Why: not given ("can you center the settings box and tabs under the "Settings" header. and add a search bar").
+- Details (Claude's choice): the box sits right of the header, as the Shop's does. It searches every tab at once and shows
+  the matches together, so you don't need to know which tab a setting is on.
+
+## 2026-12-23: No node name on the animation bars
+- Decision: the chip at the top right of a skill's animation bar that named the node you're using is gone, in every skill.
+- Why: not given ("remove the chip that says what node youre using on the top right of the animation bars").
+- Details (Claude's choice): Farming's and Husbandry's chips stay: they show the time to the next harvest or baby, not a node.
+
 ## 2026-12-23: Statistics as a record book
 - Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
 - Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik
