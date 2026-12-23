@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Tip boxes as pinned notes (mockups/tip-boxes)
+- Decision: build look B: each "New to you" tip is a pinned parchment note with a brown ink drawing of the moment. The line under
+  GOT IT ("Each tip shows once. Turn tips off in Settings, Help.") goes.
+- Why: not given ("build b, remove the text under the "got it" button though").
+- Rejected: A, a wooden plank over a colour scene; C, three pictures in a row; D, a small card in the corner.
+- Details (Claude's choice): the words are unchanged, with the key ones in red ink; the notifications question keeps its old look.
+
 ## 2026-12-23: Combat headers and route on solid bars, tabs centred (mockups/combat-headers)
 - Decision: build option A: the route from town and the area's name on solid bars, as the group headers on skill pages, with the
   Areas / Dungeons tabs centred.

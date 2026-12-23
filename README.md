@@ -855,7 +855,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   box) through holes in a veil painted in code, with Hale's callout beside them. Settings → Help → UI tour replays it.
 - **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time you start a skill action (click to speed it up), or
   proficiency (a node at 5), a pet, a wish orb, a knockout or a startable quest turns up; the proficiency and knockout
-  tips have a "Read more" wiki link. Each shows once (saved with the tutorial); none during the tutorial but the
+  tips have a "Read more" wiki link. Each is a pinned sheet of parchment (`mockups/tip-boxes`, look B) with an ink drawing of the
+  moment (`Art/Tips/<id>`, ArtGen `tips.py`) and the key words, `<b>` in its text, in red ink. Each shows once (saved with the tutorial); none during the tutorial but the
   knockout and click-speed tips; never during offline catch-up. Settings → Help → Tips turns them off.
 
 ### App
@@ -956,7 +957,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
     list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
     `.seg` toggle (Settings). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
-    gems ("◆ NEW TO YOU ◆" on tips).
+    gems ("◆ WHILE YOU'RE AWAY ◆" on the notifications question).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
     turns the rolls brown while it can't be done.

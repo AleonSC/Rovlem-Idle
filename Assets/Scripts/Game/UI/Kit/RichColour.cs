@@ -7,12 +7,12 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Rich text that colours part of a label (<c>&lt;color=…&gt;</c>) with a palette colour instead of a hex written in C#,
     /// so it follows palette.uss and the Colour-scheme cosmetic. The label gets a tone class ("rich-gold",
-    /// "rich-bad") whose USS sets <c>--rich-colour</c>; the text is a template with {c} where the hex goes, filled in
+    /// "rich-bad", "rich-red-ink") whose USS sets <c>--rich-colour</c>; the text is a template with {c} where the hex goes, filled in
     /// when the style resolves (and again when the scheme changes). Change-only, like Ui.SetText.
     /// </summary>
     public static class RichColour
     {
-        public const string Gold = "rich-gold", Bad = "rich-bad";
+        public const string Gold = "rich-gold", Bad = "rich-bad", RedInk = "rich-red-ink";
 
         static readonly CustomStyleProperty<Color> Prop = new CustomStyleProperty<Color>("--rich-colour");
 
