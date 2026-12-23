@@ -191,6 +191,7 @@ namespace Lemrov.Unity.UI
                 bool open = head.ClassListContains("folded");
                 apply(open);
                 Settings.SetOpen(key, open);
+                UiSound.Fold(open);
             });
             HoverCard.Hint(head, "Fold or unfold");
             apply(Settings.IsOpen(key, true));

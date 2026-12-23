@@ -30,6 +30,7 @@ namespace Lemrov.Unity.UI
                 bool open = !box.ClassListContains("open");
                 Set(box, body, open);
                 Settings.SetOpen(key, open);
+                UiSound.Fold(open);
             });
         }
 
@@ -45,6 +46,7 @@ namespace Lemrov.Unity.UI
                     System.Action change = () => box.EnableInClassList("open", open);
                     Morph(box, change);
                     Settings.SetOpen(key, open);
+                    UiSound.Fold(open);
                 });
         }
 

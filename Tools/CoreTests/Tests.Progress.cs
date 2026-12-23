@@ -1031,6 +1031,38 @@ static partial class Tests
         Check(string.Join(",", MusicTracks.For(g)) == "combat,gameplay", "combat track, then gameplay");
     }
 
+    static void MenuSounds()
+    {
+        foreach (var s in UiSounds.All)
+        {
+            Check(SfxExists(s), "Sfx/" + s + " (soundgen.py)");
+            Check(UiSounds.Volume(s) > 0 && UiSounds.Volume(s) <= 1, s + " has a volume");
+        }
+        var p = new PressSound();
+        Check(!p.Active && p.End() == null, "no press, no sound");
+        p.Begin(UiSounds.Click);
+        Check(p.Active && p.End() == UiSounds.Click && !p.Active, "a plain button clicks");
+        p.Begin(null);
+        Check(p.End() == null, "a press on nothing is silent");
+        p.Begin(null);
+        Check(!p.Offer(UiSounds.Unfold), "it waits for the rest of the press");
+        Check(p.End() == UiSounds.Unfold, "a header isn't a button, but its fold sounds");
+        p.Begin(UiSounds.Click);
+        p.Offer(UiSounds.Close);
+        p.Offer(UiSounds.Open);
+        p.Offer(UiSounds.Close);
+        Check(p.End() == UiSounds.Open, "a window that takes another's place: only the opening");
+        p.Begin(UiSounds.Tab);
+        p.Offer(UiSounds.Close);
+        Check(p.Offer(UiSounds.Nav), "a menu that closes on the page it opens: the page, at once");
+        Check(!p.Offer(UiSounds.Nav) && !p.Offer(UiSounds.Open) && p.End() == null, "and nothing after it");
+        p.Begin(UiSounds.Click);
+        p.Offer(UiSounds.On);
+        Check(p.End() == UiSounds.On, "a switch replaces the click");
+        p.Begin(UiSounds.Tab);
+        Check(p.End() == UiSounds.Tab, "nothing is left over from the press before");
+    }
+
     static void CompletionMissedChoice()
     {
         var g = NewGame();

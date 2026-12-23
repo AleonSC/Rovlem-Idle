@@ -159,7 +159,7 @@ namespace Lemrov.Unity.UI
                 drop.EnableInClassList("open", setListOpen);
                 drop.Add(Art.Sprite(Art.Load("Ui", setListOpen ? "chevron_up" : "chevron_down"), 0, "", "bank-set-chevron"));
                 HoverCard.Hint(drop, "The gear set it goes in: click to pick another");
-                Ui.OnClick(drop, e => { setListOpen = !setListOpen; detailDirty = true; });
+                Ui.OnClick(drop, e => { setListOpen = !setListOpen; detailDirty = true; UiSound.Fold(setListOpen); });
                 setCol.Add(drop);
                 if (setListOpen)
                 {
