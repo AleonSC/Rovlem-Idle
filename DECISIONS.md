@@ -17,9 +17,9 @@ Entry format:
 - Why: the owner asked for "the same thing but fancier and upgraded", then picked the brightness ("Build at 45%"). Claude had
   recommended 45%.
 - Rejected: showing them at 20% (option A); a drake circling over Drake's Spire: "i want the dragon to stand on the volcano like
-  the original, not fly back and forth".
+  the original, not fly back and forth"; redrawing the strip you fight in, at the top of the page, to match ("Leave the strip").
 - Details (Claude's choice): the people, beasts and buildings added to each area, as listed with the mockup, and the upright
-  scenes for phones, drawn with the build. The strip you fight in, at the top of the page, stays as it was.
+  scenes for phones, drawn with the build.
 
 ## 2026-12-23: Mix and match outfits, in four parts (mockups/outfit-parts)
 - Decision: build the mockup: an outfit is a head, a body, legs with boots and hands, each picked on its own.
