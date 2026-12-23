@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter part 3: three armour sets (mockups/hunter)
+- Decision: "Build Hunter part 3". Bearhide, Wolfpelt and Staghorn, with the design's materials, stats and bonuses.
+- Why: not given beyond the go-ahead; they had said Hunter's gear can sit at the same tier as other gear and "just" have "cool effects".
+- Details (Claude's choice, not yet approved): the bonus counts only while you fight with the set's own style, as its accuracy and max hit do. It adds to
+  gear that does the same (Crocskin Boots, Ramhorn Gloves, a horn staff). Crafting levels 66 to 68, a group of their own called Hunting Sets, a piece
+  sells for 1.2 times its materials. "Equip best" picks a set's piece over one with the same stats, but better stats still come first.
+
 ## 2026-12-23: The daily board is always a board (mockups/daily-board)
 - Decision: with Living light off, the Daily tasks page is a framed cork notice board with the tasks pinned to it, as mocked up ("Build the
   board"). Built the same day. It replaces three plain cards.
@@ -37,6 +44,7 @@ Entry format:
   materials. Frostpaw Boots do nothing in the Cautious stance, which waits for the monster's swing (slower monsters would only slow you down).
   "Better in the bank" only marks a piece that does more of the same thing, never a different effect. Daily tasks skip recipes that take 40 or
   more of one material.
+
 ## 2026-12-23: Softer keep doors after the slam
 - Decision: once the doors are shut, the change to the adventurer's colours and the Welcome back card should both come in gently.
 - Why: "the animation after the doors close when selecting a profile is a little stiff. first off the UI color switch is really fast. and

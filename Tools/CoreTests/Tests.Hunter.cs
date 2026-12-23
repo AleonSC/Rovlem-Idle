@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.IO;
 using Lemrov;
 using Lemrov.Save;
@@ -571,6 +572,144 @@ static partial class Tests
             }
     }
 
+    /// <summary>The sets: their style, a weapon of it, and the armour worn at the same level (head, body, legs).</summary>
+    static readonly string[][] HunterSetsLike = {
+        new[] { "bearhide", SkillIds.Melee, "iron_sword", "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs" },
+        new[] { "wolfpelt", SkillIds.Ranged, "bow_maple", "wyvernhide_coif", "wyvernhide_body", "wyvernhide_chaps" },
+        new[] { "staghorn", SkillIds.Magic, "staff_maple", "arcane_hat", "arcane_robe_top", "arcane_robe_bottom" } };
+
+    static ArmourSet SetOf(string id) { return content.ArmourSetList.Find(x => x.Id == id); }
+
+    /// <summary>A fighter at 99 in this armour (three ids; null: none).</summary>
+    static Game ArmourGame(string[] armour, string weapon, string monster = null, IRng rng = null)
+    {
+        var g = PieceGame(null, null, rng, weapon);
+        string why;
+        if (armour != null) foreach (var p in armour) { g.State.Bank.Add(p, 1); Check(g.Equip(p, out why), "wear " + p + ": " + why); }
+        g.State.Bank.Add("arrow_iron", 1000000);
+        foreach (var sp in content.SpellList) foreach (var i in sp.Glyphs) if (g.State.Bank.Count(i.ItemId) < 1000000) g.State.Bank.Add(i.ItemId, 1000000);
+        if (monster != null) Check(g.StartCombat(monster, out why), "fight: " + why);
+        return g;
+    }
+
+    static void HunterArmourSets()
+    {
+        Check(content.ArmourSetList.Count == HunterSetsLike.Length, "three sets");
+        var rares = new HashSet<string>();
+        foreach (var row in HunterSetsLike)
+        {
+            var set = SetOf(row[0]);
+            double hours = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                var it = content.Item(set.Pieces[i]);
+                var e = it.Equip;
+                var like = content.Item(row[3 + i]).Equip;
+                Check(e.Slot == like.Slot && e.Level == 60 && e.ArmourTier == 7 && e.SkillId == row[1] && e.Effect == GearEffect.None, it.Id + ": worn at 60, tier 7, " + row[1]);
+                Check(e.Accuracy == like.Accuracy && e.Strength == like.Strength && e.Defence == like.Defence, it.Id + " has " + row[3 + i] + "'s stats: " + Gear.Describe(e));
+                // Head, legs and body: one, two and three shares, and only the body waits on a rare find.
+                var r = content.Node("crafting", "craft_" + it.Id);
+                Check(r != null && r.LevelRequired > 60 && r.LevelRequired <= 70, it.Id + " is made at " + r.LevelRequired);
+                int share = i == 0 ? 1 : i == 1 ? 3 : 2;
+                foreach (var need in r.Inputs)
+                {
+                    if (need.Count == 1) { Check(i == 1 && rares.Add(need.ItemId) && content.SkillList.Exists(k => k.Nodes.Exists(n => n.RareFind == need.ItemId)), it.Id + " takes a rare find: " + need.ItemId); continue; }
+                    Check(need.Count == share * content.Node("crafting", "craft_" + set.Pieces[0]).Inputs.Find(x => x.ItemId == need.ItemId).Count, it.Id + ": " + share + " shares of " + need.ItemId);
+                    double best = 0;
+                    foreach (var b in content.Skill(Bait.SkillId).Nodes)
+                        foreach (var d in b.Outputs) if (d.ItemId == need.ItemId) best = Math.Max(best, d.Chance * (d.Min + d.Max) / 2 * 3600 / b.ActionSeconds);
+                    hours += need.Count / best;
+                }
+                Check((i == 1) == (r.Inputs.Exists(x => x.Count == 1)), it.Id + ": only the body needs one");
+                // It says what the set does wherever gear is described.
+                Check(Gear.Describe(content, e).Contains(set.Describe()), it.Id + "'s hover: " + Gear.Describe(content, e));
+                var page = Lines(new Wiki(content), WikiKind.Item, it.Id, NewGame());
+                Check(page.Contains(set.Describe()) && page.Contains("0 of 3 worn"), it.Id + "'s wiki page: " + page);
+            }
+            if (Environment.GetEnvironmentVariable("LEMROV_SETS") != null) foreach (var p in set.Pieces) Console.WriteLine(p + " value " + content.Item(p).SellValue + " xp " + content.Node("crafting", "craft_" + p).Xp + " " + hours.ToString("0.00") + "h " + Gear.ItemLine(content, content.Item(p)));
+            Check(hours > 1.5 && hours < 4, row[0] + ": " + hours.ToString("0.0") + "h of hunting, one material at a time");
+            // Equip best: a set's piece over one with the same stats, never over a better one; and only for its own style.
+            var g = PieceGame(null, null, null, row[2]);
+            for (int i = 0; i < 3; i++) { g.State.Bank.Add(row[3 + i], 1); g.State.Bank.Add(set.Pieces[i], 1); }
+            Check(g.EquipBest() == 3 && set.Worn(g.State) == 3, row[0] + ": equip best puts the set on");
+            Check(g.EquipBest() == 0, "and leaves it on");
+            Check(!Gear.Beats(content.Item(row[3]).Equip, content.Item(set.Pieces[0]).Equip, row[1]) && Gear.Beats(content.Item("astralite_helmet").Equip, content.Item(set.Pieces[0]).Equip, SkillIds.Melee), "stats come first");
+        }
+        Check(string.Join(",", rares.OrderBy(x => x).ToArray()) == "crowned_antler,dire_pelt,great_claw", "the three rare finds: " + string.Join(",", rares.ToArray()));
+    }
+
+    static void ArmourSetsInFights()
+    {
+        foreach (var row in HunterSetsLike)
+        {
+            var set = SetOf(row[0]);
+            var like = new[] { row[3], row[4], row[5] };
+            // Two of the three do nothing; the third brings the bonus; another style's weapon turns it off.
+            var g = ArmourGame(like, row[2]);
+            for (int i = 0; i < 3; i++)
+            {
+                Check(ArmourSet.Full(content, g.State) == null && GearEffects.Of(content, g.State, set.Effect) == 0, row[0] + ": nothing for " + i);
+                g.State.Bank.Add(set.Pieces[i], 1);
+                Check(g.Equip(set.Pieces[i]), "wear " + set.Pieces[i]);
+                Check(set.Worn(g.State) == i + 1 && set.Describe(g.State).EndsWith("(" + (i + 1) + " of 3 worn)"), set.Describe(g.State));
+            }
+            Check(ArmourSet.Full(content, g.State) == set && GearEffects.Of(content, g.State, set.Effect) == set.EffectValue, row[0] + ": all three");
+            foreach (GearEffect e in Enum.GetValues(typeof(GearEffect))) if (e != GearEffect.None && e != set.Effect) Check(GearEffects.Of(content, g.State, e) == 0, row[0] + ": no " + e);
+            foreach (var other in HunterSetsLike)
+            {
+                if (other == row) continue;
+                var off = ArmourGame(set.Pieces, row[2]);
+                off.State.Equipment[EquipSlot.Weapon] = other[2];
+                Check(GearEffects.Of(content, off.State, set.Effect) == 0, row[0] + " with " + other[2] + ": no bonus");
+            }
+        }
+        Func<string, Game> full = id => { var row = Array.Find(HunterSetsLike, r => r[0] == id); return ArmourGame(SetOf(id).Pieces, row[2]); };
+        Func<string, Game> plain = id => { var row = Array.Find(HunterSetsLike, r => r[0] == id); return ArmourGame(new[] { row[3], row[4], row[5] }, row[2]); };
+        var foe = content.Monster("stone_golem");
+
+        // Bearhide: 8% less, adding to Crocskin's 4%, in the forecast too.
+        var bear = full("bearhide");
+        Check(Math.Abs(PlayerHealth.DamageTaken(content, bear.State) - 0.92) < 1e-9, "8% less");
+        Check(CombatFormulas.DamageTakenPerKill(content, bear.State, foe) < CombatFormulas.DamageTakenPerKill(content, plain("bearhide").State, foe), "the forecast knows");
+        bear.State.Bank.Add("crocskin_boots", 1);
+        bear.Equip("crocskin_boots");
+        Check(Math.Abs(PlayerHealth.DamageTaken(content, bear.State) - 0.88) < 1e-9, "12% with the boots");
+
+        // Wolfpelt: 3 points more critical chance.
+        Check(Math.Abs(CombatFormulas.CritChance(content, full("wolfpelt").State) - CombatFormulas.CritChance(content, plain("wolfpelt").State) - 0.03) < 1e-9, "3% crits");
+
+        // Staghorn: 15% of casts are free, 35% with a yew horn staff's 20%.
+        Check(Math.Abs(CombatLoadout.Of(content, full("staghorn").State).FreeAmmo - 0.15) < 1e-9 && CombatLoadout.Of(content, plain("staghorn").State).FreeAmmo == 0, "15% free");
+        var horned = content.ItemList.Find(x => x.Equip != null && x.Equip.FreeAmmo > 0 && x.Equip.SkillId == SkillIds.Magic);
+        var both = ArmourGame(SetOf("staghorn").Pieces, horned.Id);
+        Check(Math.Abs(CombatLoadout.Of(content, both.State).FreeAmmo - 0.15 - horned.Equip.FreeAmmo) < 1e-9, "on top of a " + horned.Name);
+        var cast = ArmourGame(SetOf("staghorn").Pieces, "staff_maple", foe.Id);
+        int casts = 0;
+        cast.CombatHit += h => { if (h.ByPlayer && !h.Bleed) casts++; };
+        for (int i = 0; i < 12000; i++) { cast.State.PlayerHp = 900; cast.Tick(0.1); }
+        double free = cast.State.Stats.Get(Stat.AmmoSaved);
+        Check(casts > 300 && Math.Abs(free / casts - 0.15) < 0.04, "about 15% of casts: " + free + " of " + casts);
+    }
+
+    static void ArmourSetsAway()
+    {
+        foreach (var row in HunterSetsLike)
+            foreach (var foe in new[] { "chicken", "troll" })
+            {
+                Func<bool, string> run = big =>
+                {
+                    var g = ArmourGame(SetOf(row[0]).Pieces, row[2], foe, new SystemRng(11));
+                    g.State.Bank.Add("salmon", 100000);
+                    g.State.FoodItemId = "salmon";
+                    if (big) g.Tick(607.3); else for (int i = 0; i < 6073; i++) g.Tick(0.1);
+                    var st = g.State.Stats;
+                    return st.Get(Stat.Kills(foe)) + " kills, " + st.Get(Stat.DamageDealt) + " dealt, " + st.Get(Stat.DamageTaken) + " taken, " + st.Get(Stat.AmmoSaved) + " free, " + Items(g) + " items";
+                };
+                string one = run(true), many = run(false);
+                Check(one == many, row[0] + " on a " + foe + ": away " + one + "; watched " + many);
+            }
+    }
+
     static long Items(Game g) { long n = 0; foreach (var i in g.State.Bank.Items) n += i.Count; return n; }
 
     static void DailiesSkipBigJobs()
@@ -579,6 +718,7 @@ static partial class Tests
         var big = new HashSet<string>();
         foreach (var s in content.SkillList) foreach (var n in s.Nodes) foreach (var i in n.Inputs) if (i.Count >= GameRules.DailyMaxInput) big.Add(n.Outputs[0].ItemId);
         foreach (var p in HunterPieces) Check(big.Contains(p), p + " is a big job");
+        foreach (var set in content.ArmourSetList) foreach (var p in set.Pieces) Check(big.Contains(p), p + " is a big job");
         int makes = 0;
         for (int lvl = 1; lvl <= 99; lvl++)
         {

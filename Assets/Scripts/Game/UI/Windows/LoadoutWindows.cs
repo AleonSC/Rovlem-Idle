@@ -287,7 +287,7 @@ namespace Lemrov.Unity.UI
                 var item = it;
                 string why = item.Totem != null ? game.CanPocketTotem(item.Id, slot)
                     : held ? game.CanSetLoadoutItem(key, item.Id, slot) : game.CanEquip(item.Id, slot);
-                string line = item.Totem != null ? Totems.Describe(item.Totem) + " each" : Gear.ItemLine(c, item);
+                string line = item.Totem != null ? Totems.Describe(item.Totem) + " each" : Gear.ItemLine(c, item, held ? null : st);
                 VisualElement col;
                 var row = ItemRow(item, best != null && best.Id == item.Id ? "BEST" : "IN BANK", counts[item.Id], line, out col);
                 if (why != null) { col.Add(Ui.Text(why, "small", "slot-picker-why")); row.AddToClassList("locked"); }
@@ -376,7 +376,7 @@ namespace Lemrov.Unity.UI
             var stack = Totems.Stack(st, slot);
             long have = item.Totem != null ? (stack != null ? stack.Count : 1) : 0;
             string desc;
-            if (item.Totem == null) desc = Gear.ItemLine(game.Content, item);
+            if (item.Totem == null) desc = Gear.ItemLine(game.Content, item, st);
             else
             {
                 desc = Totems.Describe(item.Totem) + " each";

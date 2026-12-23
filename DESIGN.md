@@ -94,7 +94,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 - **Archery**: logs + feathers (+ bars from bronze up, or a Hunter's fang) → arrows (Fletching); Crafting carves bows from logs or horn, Fletching strings them.
 - **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves from logs or horn, Inscription finishes them.
 - **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from cloth and glyphs
-  (Crafting, Sorcery).
+  (Crafting, Sorcery). One set a style at 60 comes from a Hunter's fur, fangs and horn instead.
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
@@ -125,10 +125,10 @@ the rest) stay landscape-only.
     how many you hold and a bar of catches left. When you run out, you hunt on at the normal speed. Sell all keeps a ticked beast's bait.
   - **What it makes**: horn → bows and staves worn at 30, 50 and 70 (see Combat); fangs → barbed arrows; fur → cloth (two fur make three, where two cotton make
     one; picked on Cloth's card); musk does for sage, thyme or lavender in potions and incense, one for one. Lots of one catch, and
-    on the best a rare find, make nine capes, boots and gloves (see Combat).
+    on the best a rare find, make nine capes, boots and gloves and three sets of armour (see Combat).
   - **Rare finds**: six beasts can give one, a gold line on the card. At base speed about one every 3 hours: Crowned Antler (Musk Deer, 1 in 540 catches),
     Dire Pelt (Dire Wolf, 450), Great Claw (Great Bear, 432), Ghost Pelt (Snow Leopard, 348); every 4 hours Sabre Tooth (Sabrecat, 554); every 5 hours
-    Moonlit Antler (White Stag, 643). The first three have no use yet: they are for three armour sets still to come.
+    Moonlit Antler (White Stag, 643). Each goes into one piece: the first three into the bodies of the three armour sets.
   - Ranks: Trapper, Tracker (40 + a Hunting Blind, Crafting 17), Huntmaster (60 + the fee: hired trappers and a foreman). Pet: Tuft the Lynx.
     Gloves: Trapper's Gloves (what a beast only sometimes gives comes 25% more often). Solenne's blessing (more items) covers Hunter.
   - The scene, close up like the others: you kneel behind a bush with the trap's rope while the beast creeps up to the bait; the jaws snap, it's gone in
@@ -444,10 +444,21 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Archery and Sorcery abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
+- **Armour sets** (Crafting's Hunting Sets, from a Hunter's catch): three sets worn at 60, one a style, with the same stats as Starsteel, Wyvern Hide and
+  Arcane. Wear all three pieces and fight with that style, and the set does something more. Two to three hours of hunting a set; only the body needs a rare find.
+
+  | Set | Style | Head (66) | Legs (67) | Body (68) | All three |
+  |---|---|---|---|---|---|
+  | Bearhide | Melee | 300 Fur, 15 Fang | 600 Fur, 30 Fang | 900 Fur, 45 Fang, 1 Great Claw | 8% less damage taken |
+  | Wolfpelt | Archery | 75 Fang, 100 Fur | 150 Fang, 200 Fur | 225 Fang, 300 Fur, 1 Dire Pelt | +3% critical chance |
+  | Staghorn | Sorcery | 100 Horn, 20 Musk, 50 Fur | 200 Horn, 40 Musk, 100 Fur | 300 Horn, 60 Musk, 150 Fur, 1 Crowned Antler | 15% of casts use no glyphs |
+
+  The number by each piece is its Crafting level. The bonus adds to gear that does the same: 12% less damage with Crocskin Boots, 35% free casts with the best
+  horn staff.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
   item: copper, leather and apprentice robes are tier 1 (worn at 1), then bronze/studded/initiate 2 (10), iron/hard
   leather/adept 3 (20), steel/bogleather/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/scaleleather/sage 6
-  (50), starsteel/wyvern hide/arcane 7 (60), starforged/frostfur/archmage 8 (70), aurorite/drakehide/void 9 (80),
+  (50), starsteel/wyvern hide/arcane and Hunter's three sets 7 (60), starforged/frostfur/archmage 8 (70), aurorite/drakehide/void 9 (80),
   astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
   (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Troll Cave's, none suggests 6 or 8 yet. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
