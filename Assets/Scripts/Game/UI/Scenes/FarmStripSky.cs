@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The backdrop of Farming's plot strip (<see cref="FarmScene"/>; Tools/ArtGen art/farm_strip.py) and of its chores
-    /// and of Woodcutting, Fishing, Foraging, Thieving, Crafting, Smithing, Fletching, Construction, Sailing and Devotion (<see cref="WorkScene"/>, each at its own place, Crafting's and Fletching's all in one workshop, Smithing's in one forge, Construction's in one yard, a land per stage of the house, Devotion's a shrine per god: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py, fletch_strip.py, forge_strip.py, build_strip.py, sail_strip.py, shrine_strip.py,
+    /// and of Woodcutting, Fishing, Foraging, Thieving, Crafting, Smithing, Fletching, Construction, Sailing and Devotion (<see cref="WorkScene"/>, each at its own place, Crafting's and Fletching's all in one workshop, Smithing's in one forge, Construction's in one yard, a land per stage of the house, Devotion's a shrine per god: art/farm_chores.py, wood_strip.py, fish_strip.py, forage_strip.py, thief_strip.py, craft_strip.py, fletch_strip.py, forge_strip.py, build_strip.py, sail_strip.py, shrine_strip.py; quest steps with a place of their own: quest_strip.py,
     /// <see cref="ShowLand"/>): the sky at the two
     /// looks the hour falls between, stars, the sun and moon on their arcs, clouds drifting across for ever, and the
     /// lit land over them (<see cref="LivingLooks"/> "farmstrip": sails, wheat and chimney smoke moving). It follows
@@ -66,6 +66,13 @@ namespace Lemrov.Unity.UI
         /// <summary>Inscription's library, whatever is written in it (scribe_strip.py LOOKS).</summary>
         public const string Library = "farmstrip_library";
         static readonly Color[] LibraryTints = { Rgb(208, 200, 222), Rgb(246, 228, 226), Color.white, Rgb(238, 208, 198) };
+
+        /// <summary>Quest steps at a place where it is always night (quest_strip.py): their land has a sky of its own over this one, and this is
+        /// the light on who stands there at any hour.</summary>
+        static readonly Dictionary<string, Color> Nights = new Dictionary<string, Color>
+        {
+            { "farmstrip_quest_wade_reeds", Rgb(196, 228, 214) }, { "farmstrip_quest_slip_past", Rgb(190, 220, 206) }, { "farmstrip_quest_stake_out", Rgb(206, 208, 236) },
+        };
 
         /// <summary>Per look, how far a fire lights up what's round it (<see cref="FireGlow"/>).</summary>
         static readonly float[] Fires = { 1f, 0.5f, 0.3f, 0.7f };
@@ -214,6 +221,8 @@ namespace Lemrov.Unity.UI
             Tint = Color.Lerp(tints[a], tints[b], t);
             FireGlow = Mathf.Lerp(Fires[a], Fires[b], t);
             Dark = Mathf.Lerp(DayLight.Stars[a], DayLight.Stars[b], t) > 0.5f;
+            Color night;
+            if (landId != null && Nights.TryGetValue(landId, out night)) { Tint = night; FireGlow = 1f; Dark = true; }
 
             // The arcs span what the strip shows, so a phone sees them too.
             float shownW = Mathf.Min(SceneW, host.resolvedStyle.width / s), left = ox + (SceneW - shownW) / 2f * s;

@@ -621,12 +621,16 @@ def _tap(job, k):
     return im
 
 
+def loot_clips(job):
+    """What flies off the job, and its cover and sack (a quest step borrows them: quest_work.py)."""
+    return {"find": [cut(_find(job, k), BURST) for k in range(FIND)], "burst": [cut(_tap(job, k), BURST) for k in range(5)],
+            "creel": [_sack(job, n) for n in range(6)]}
+
+
 def job_clips(job, spr):
     """The job's clips in strip mode. spr: its own 48 px sprite (anim.py npc_clips)."""
     low = Image.new("RGBA", (48, 48))
     low.paste(spr, (0, 1))
     calm = [spr, low if verb(job) == VERBS[0] else spr]
-    return {"work": [target(job, spr, f) for f in range(FRAMES)], "rest": [target(job, s, "rest") for s in calm],
-            "caught": [target(job, spr, "caught", up if verb(job) in VERBS[:2] else 0) for up in (3, 4, 3, 1, 0, 0, 0, 0, 0)],
-            "find": [cut(_find(job, k), BURST) for k in range(FIND)], "burst": [cut(_tap(job, k), BURST) for k in range(5)],
-            "creel": [_sack(job, n) for n in range(6)]}
+    return dict({"work": [target(job, spr, f) for f in range(FRAMES)], "rest": [target(job, s, "rest") for s in calm],
+                 "caught": [target(job, spr, "caught", up if verb(job) in VERBS[:2] else 0) for up in (3, 4, 3, 1, 0, 0, 0, 0, 0)]}, **loot_clips(job))

@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arcana_poses, arms, barn_poses, beasts, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, beasts, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, quest_work, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.worn import at_work, looks
 from artgen import hexc, shade, render, STYLES, OUTLINE
 
@@ -908,6 +908,8 @@ def bow_clips(node_id):
 
 def target_clips(skill, node_id):
     """Every clip for one node of a skill's work scene."""
+    if node_id in quest_work.NODES:  # a quest step at a place of its own
+        return quest_work.clips(node_id, item_small)
     if skill == "woodcutting":
         return dict(tree_clips(node_id), **wood_strip.clips(node_id))  # small (the fallback), and tall for the work scene and the title screen
     if skill == "mining":
@@ -995,7 +997,7 @@ CRAFT_SHOW = {}
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
 SCENE_NODES = {
     "woodcutting": list(TREES),
-    "mining": list(ROCKS),
+    "mining": list(ROCKS) + quest_work.of("mining"),
     "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_pike", "spot_sea_bass",
                 "spot_catfish", "spot_mirror_deeps", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
@@ -1009,7 +1011,7 @@ SCENE_NODES = {
     "crafting": CRAFT_NODES,
     "inscription": ["inscribe_parchment"] + ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS + ["astral"]],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS + ["astral"]] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
-    "foraging": list(PLANTS),
+    "foraging": list(PLANTS) + quest_work.of("foraging"),
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "husbandry": list(artgen.BARN_CHORES) + list(artgen.ANIMALS) + list(artgen.RARE_ANIMALS),
     "sailing": list(artgen.DOCK_CHORES) + list(VOYAGES),
@@ -1021,7 +1023,7 @@ SCENE_NODES = {
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
                  "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
                  "breakin_jeweller", "breakin_barracks", "breakin_estate", "heist_bank_vault", "heist_wizard_tower", "heist_royal_treasury",
-                 "breakin_smugglers_stash", "heist_dragons_hoard"],
+                 "breakin_smugglers_stash", "heist_dragons_hoard"] + quest_work.of("thieving"),
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
@@ -1272,7 +1274,7 @@ def steer_clips(who="player", metal=None):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "smithing": forge_bench.VERBS, "construction": build_bench.VERBS, "cooking": cook_station.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS), "sailing": list(sail_poses.VERBS)}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "smithing": forge_bench.VERBS, "construction": build_bench.VERBS, "cooking": cook_station.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS), "sailing": list(sail_poses.VERBS), "foraging": [quest_work.WADE]}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1392,6 +1394,8 @@ def player_clips(who="player", metal=None, verb="chop"):
             verb: [render48(forage_pose.pose(player_pose, i, 0, who, metal, steel=steel, look=look)) for i in range(7)],
             verb + "_idle": [render48(forage_pose.pose(player_pose, 0, bob, who, metal, idle=True, steel=steel, look=look)) for bob in (0, 1)],
         }
+    if verb == quest_work.WADE:  # the same forager, in over the knees
+        return {verb + name[len("forage"):]: [quest_work.wading(f) for f in frames] for name, frames in player_clips(who, metal, "forage").items()}
     if verb == "smelt":  # long tongs holding the crucible (art/forge.py)
         look, steel = LOOKS[who], hexc(AXE_METALS[metal])
         pose = lambda i, bob=0, idle=False: render48(forge.smelt_pose(player_pose, i, bob, who, metal, idle, hexc(look["skin"]), steel))
@@ -1586,7 +1590,7 @@ def _turned(name):
 def build_parts():
     """The player's outfits as parts the game mixes, into Art/Parts (art/mix_parts.py). Also `anim.py parts`."""
     import shutil
-    clash = outfit_art.check(dict(look_weapons.PAL, **dict(craft_bench.FIXED, **dict(cook_station.FIXED, **dict(forge_bench.FIXED, **build_bench.FIXED)))))
+    clash = outfit_art.check(dict(look_weapons.PAL, **dict(craft_bench.FIXED, **dict(cook_station.FIXED, **dict(forge_bench.FIXED, **dict(build_bench.FIXED, **quest_work.FIXED))))))
     assert not clash, "fixed colours the customizer would recolour: %s" % clash
     if os.path.isdir(PARTS):
         shutil.rmtree(PARTS)

@@ -474,7 +474,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   bright as the plants' (45%): the Hollow Reeds at night with green lanterns bobbing towards a drowned lighthouse, the lighthouse's
   flooded stair with its lamp-headed Lightkeepers, the feather trail to the old mill, Odda's coop seen from the straw as Grubb creeps
   out with his sack, and the Spire's slopes where glowing starstone leans towards the rift. They move with Living light on and stand
-  still with it off; phones held upright keep the skill's tall picture. The quest log is a list of parchment notices on pins (darker while locked, stamped DONE when finished); the
+  still with it off; phones held upright keep the skill's tall picture. The animated strip over the list goes there too, always moving: you
+  wade waist deep cutting reeds off a green lantern (every fifth go it floats away and the reeds close again), pick a Lightkeeper's bag from
+  behind a crate and freeze when its lamp swings round, gather feathers off a burrow until eyes open in it, lift coins off Grubb from the
+  straw, and break up glowing starstone whose light flies home to the rift before the next piece falls. The feather trail follows the time of
+  day; the other four are always at night. The quest log is a list of parchment notices on pins (darker while locked, stamped DONE when finished); the
   picked one slides out and its quest is written in ink on a big sheet beside it (over the list on upright phones): requirements and
   rewards side by side, then the journal and the current step. With Settings → Graphics → Living light on, a guild hall comes alive behind the
   quest log, redrawn in full detail and as bright as the skills' rooms (45%): a fire crackles under a steaming kettle, a lantern

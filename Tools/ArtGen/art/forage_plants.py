@@ -289,16 +289,21 @@ def _basket(n, item):
     return im
 
 
+def toss_clips(pid, small):
+    """What flies off it, and the basket (a quest step's too: quest_work.py). small: as clips()."""
+    return {"burst": [_toss(pid, k) for k in range(10)],
+            "find": [_toss(pid, k, small(None, 13)) for k in range(10)],
+            "weed": [_toss(pid, k, small("weeds", 13), True) for k in range(13)],
+            "creel": [_basket(n, small(None, 11)) for n in range(PICKS + 1)]}
+
+
 def clips(pid, small):
     """The plant's clips in strip mode. small(item, px): an item as a sprite that size (item None: what the plant gives)."""
     grow = [[max(0.0, min(1.0, (f * 1.2 - i * 1.4) / 8)) for i in range(PICKS)] for f in range(1, 12)]
     out = {"tall": [_frame(pid, n) for n in range(PICKS)],
            "fell": [_frame(pid, PICKS, k) for k in (4, -3, 2, -2, 1, 0)], "stump": [_frame(pid, PICKS)],
-           "grow": [_frame(pid, 0, grown=g) for g in grow],
-           "burst": [_toss(pid, k) for k in range(10)],
-           "find": [_toss(pid, k, small(None, 13)) for k in range(10)],
-           "weed": [_toss(pid, k, small("weeds", 13), True) for k in range(13)],
-           "creel": [_basket(n, small(None, 11)) for n in range(PICKS + 1)]}
+           "grow": [_frame(pid, 0, grown=g) for g in grow]}
+    out.update(toss_clips(pid, small))
     for n in range(PICKS):
         out["sway%d" % n] = [_frame(pid, n, 0, q / 8) for q in range(8)]
         out["shake%d" % n] = [_frame(pid, n, k) for k in (4, -3, 2, -2, 1)]
