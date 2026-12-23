@@ -5,6 +5,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 ## 2026-12-23
 
 - Farming with living light on: the farm behind the list is redrawn as detailed as Sailing's and Woodcutting's places, and shows brighter (45%; it was 28% on PC, 20% on phones held upright). Same farm and same four times of day: a stone windmill on its hill, wheat, the scarecrow and his pumpkins, a red barn with a hayloft and a rooster vane, the silo and a timbered farmhouse. New around them: patchwork fields, cows on the hill, apple, birch and autumn trees, hay bales, hens and sunflowers. A crow sits by the scarecrow by day, an owl at night. The glass behind the cards now follows the time of day too
+- Foraging with living light on: the forager's tent behind the plant list is redrawn as detailed as Woodcutting's forest and Sailing's harbour, on PC and phones held upright. Everything stands where it did, now with stitched canvas lashed to log beams, curtains the sun shines through, real pines and a path outside, woven baskets, labelled jars, a patterned rug and sunbeams across worn boards, plus a potted ivy, a patch on the canvas and birds in the sky. Same brightness as before, and each plant's own place is unchanged
 
 ## 2026-12-22
 
