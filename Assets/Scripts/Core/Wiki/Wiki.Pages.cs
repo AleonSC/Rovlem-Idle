@@ -68,6 +68,12 @@ namespace Lemrov
                 var e = it.Equip;
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
                 o.Add("Bonuses", Gear.Describe(e));
+                if (e.Set != null)
+                {
+                    bool full = ArmourSet.Full(c, st) == e.Set;
+                    o.Add("Set bonus", e.Set.Describe(st) + ", while you fight with " + c.Skill(e.SkillId).Name, null, full ? ToneGood : 0);
+                    foreach (var p in e.Set.Pieces) if (p != it.Id) o.Add("Set piece", c.Item(p).Name + (Gear.Worn(st, c.Item(p).Equip.Slot) == p ? "  ·  you're wearing it" : ""), Find(WikiKind.Item, p));
+                }
                 if (e.ArmourTier > 0)
                     o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, against the tier a monster suggests (yours: "
                         + ArmourTiers.Of(c, st) + ")");

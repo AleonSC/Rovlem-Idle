@@ -45,6 +45,10 @@ pass. Finish the content instead.
       (`Tools/ArtGen/art/craft_bench.py`), its icon in `art/hunter_gear.py`, and how it looks on you in `CAPE`/`BOOTS` (`art/worn/extras.py`) or
       `GLOVES` (`art/worn/looks.py`). A new effect needs its words in `GearEffects.Describe`, its place in `CombatFormulas` (so the forecasts count it) and a
       line in the `GearEffectsInFights` test.
+- [ ] A set of armour (`ArmourSet`, `GameContent.ArmourSetList`): a helmet, body and legs of one style, level and tier, `EquipStats.Set` on each, and one
+      `GearEffect` for wearing all three, within `GearEffects.Cap` (`Validate()` checks). Its stats are those of the armour worn at that level: the bonus is the extra.
+      A Hunter's set is a row in `HunterSets` (`ContentDb.Hunter.cs`), its ids in `HUNTING_SETS` (`art/craft_bench.py`), and its worn rows, front views and cuffs in
+      `art/worn/hunting.py` (the icons come from them). A line in the `ArmourSetsInFights` test.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
       (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
       needs accuracy or strength. Jewellery passes `null`. Armour needs defence and passes the style it is made

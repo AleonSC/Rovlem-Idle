@@ -42,7 +42,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 ### Core rules
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Pottery & Glass, Rank Items).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Hunting Sets, Pottery & Glass, Rank Items).
   Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
@@ -368,6 +368,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     first hit on a monster at full HP), `Shelter` (less damage taken, with Hardy under `MaxDamageCut`), `Crit`, `Chill` (monsters attack slower; nothing in
     Cautious, where you wait for their swing), `Bleed` (as barbed arrows, added to them) and `Leech` (heals you). `GearEffects.Of` sums what you wear;
     `CombatLoadout` carries it into the fight. The forecasts (time per kill, damage taken) count all but Leech, as they leave out the lifesteal talent.
+  - **Armour sets** (`Core/Combat/ArmourSets.cs`, `EquipStats.Set`, `GameContent.ArmourSetList`): a helmet, body and legs that do one gear effect together, on top of
+    their stats. The bonus counts while you wear all three and fight with their style (`ArmourSet.Full`; `GearEffects.Of` adds it). Hunter's three (`HunterSets`, worn at
+    60, the stats of Starsteel, Wyvern Hide and Arcane): Bearhide `Shelter` 8%, Wolfpelt `Crit` 3%, Staghorn `Thrift` 15% (casts that use no glyphs, added to a horn
+    staff's). Hovers and the wiki say the bonus and how many of the three you wear. Of two pieces with the same stats, "Equip best" takes the one from a set.
+    (Not `GearSets`, the loadouts you save.)
   - **Armour soaks damage**: gear defence D cuts a monster's hits by D / (D + 2 × its combat level)
     (`CombatFormulas.DamageReduction`, `GameRules.ArmourSoakPerLevel`), so a set blocks less against stronger monsters.
     A hit rolls from `MonsterMinHit` (a share of the max: `GameRules.MinHitShareLow` 10% at level 1 to
@@ -784,7 +789,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Horn makes bows and staves (`HornWeapons`, worn at 30, 50, 70), fangs barbed arrows, fur cloth (a `NodeDef.Materials` option), and musk stands in
   for sage, thyme or lavender (`MuskFor`). Six beasts have a **rare find** (`NodeDef.RareFind`, the last of their `Outputs`: one about every 3 to 5 hours
   at base speed; keen gloves help), a gold line on the card (`LootTable`). `HunterGear` makes a catch into nine capes, boots and gloves with an effect each
-  (Gear effects, below). The three armour sets are designed but not built (`mockups/hunter/README.md`).
+  (Gear effects, above), and `HunterSets` three sets of armour (Armour sets, above); only a set's body takes a rare find.
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
@@ -839,7 +844,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A recipe that takes `GameRules.DailyMaxInput` (40) or more of one material is never a "Make" task. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
   (2× that) for all three; there is no login streak. What is finished but unclaimed at midnight is paid then (`Dailies.PayFinished`, from `Roll`; the coins
-  come with `Game.DailyRolled` and `OfflineReport.DailyCoins`). The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.
+  come with `Game.DailyRolled` and `OfflineReport.DailyCoins`). The time until new tasks is under the page's title. The page is a cork notice board (character-facing): the tasks are parchments pinned to it, the bonus a plank under them (`cosmetics.uss` "Daily tasks", art `Tools/ArtGen/art/notices.py`).
+  The board is drawn in pieces round whatever hangs on it (`DailyPanel.PlaceBoard`: tiled cork, a sliced frame), the papers side by side when they fit, else stacked; `mockups/daily-board/shot.js` draws the page as built. With living light backdrops (and skill backdrops) on, `DailyPanel` instead plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the papers hang on its board (`.daily-living`; `DailyPanel.PlaceNotes` keeps them inside the cork). The icon shows a badge with how many are ready.
   The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`, the store in `living_store.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page; the Bank pads the page's foot so the scene's gold stays in view, the Shop asks where the counter is (`RoomBackdrop.At`). The shop's cabinet and price tags are UI art (`store_pieces.py`: `Ui/shop_*`), so they show without the room too. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
   Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
@@ -1021,6 +1027,20 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     anything placed from an element's size must cope with having none yet, and may be placed on the next `Refresh`.
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
+- Player-facing and character-facing UI: every box is one or the other. Ask "could my character see or touch this?"
+  - **No: player-facing.** Only the person playing sees it. The look is Combat's "Route from town" box: a solid
+    `Banner.DimCard` (`--panel`, a thin `--gold-dark` edge, the inner line), "── ◆ TITLE ◆ ──" centred in small gold caps
+    (`CombatPanel.FoldHeader`; move it to the kit when a second screen needs it), `Banner.Well` for icons, plain text and thin
+    bars. No wood, paper, cloth or props, and nothing see-through (skill pages' node cards keep their frosted art).
+    Examples: the sidebar and top bar, the route, the queue, Settings, Appearance, hover cards, toasts, the Gains tray, popups of numbers and unlocks.
+  - **Yes: character-facing.** It is a thing in the world, so it is drawn as that thing (wood, parchment, shelves, tags), in the
+    place it stands when the page has one. It has to look like the thing with Living light off too (off is the default).
+    Examples: the daily task board, quest notices, the Shop's cabinet, the Trading Post's stall, the Reaper's counter, the
+    Slayer board, the achievements' banners, the house in Home.
+  - Sort by box, not by page: on the Slayer page the board of posters is character-facing, the points and tally cards beside
+    it player-facing.
+  - Looks the owner approved before this rule stay until a new mockup is approved: the wooden title planks and ribbons on
+    player-facing pages, the parchment tips, the open books (wiki, completion log, Statistics).
 - Palette: modern medieval fantasy. Dark stone panels, parchment text, gold accents. The palette lives
   only in USS (variables in `Styles/palette.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
