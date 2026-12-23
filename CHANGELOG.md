@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Entering the game is smoother behind the keep doors: they slam and settle first, then ease into your colours instead of switching at once, and your portrait and the Welcome back card fade in gently. On a slow load the card used to skip its fade and pop up
 - Cartography: five more hidden places to find by charting the map, one tile each, some of them past Homeland: two in Thieving and one each in Foraging, Woodcutting and Mining. Each has a twist of its own and its own drawn scenes, and one gives a new food. If you had already charted one of their tiles, the place is simply yours
 - Cartography: six places to work in other skills are now hidden surprises, one map tile each. You no longer chart a number of tiles to open them: chart the right tile and "HIDDEN PLACE FOUND!" shows it, or the welcome-back report does if you were away. Until then nothing lists or names them (skill pages, wiki, completion log). The one hint: their tile takes 25% more surveys. Places you had already opened stay open
 - Skill proficiency: hidden places aren't needed for a skill's 100%; working one adds to it. Woodcutting, Mining, Fishing and Foraging can show a slightly higher percent than before

@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Softer keep doors after the slam
+- Decision: once the doors are shut, the change to the adventurer's colours and the Welcome back card should both come in gently.
+- Why: "the animation after the doors close when selecting a profile is a little stiff. first off the UI color switch is really fast. and
+  the "welcome back" pops up very suddenly".
+- Details (Claude's choice): the colours ease over 0.8 s, the card fades in over 0.6 s as they finish; the portrait fades and settles instead of
+  popping from nothing; the doors stay shut about a second longer.
+
 ## 2026-12-23: Five new hidden places (mockups/hidden-nodes)
 - Decision: build ideas 1, 3, 4, 5 and 10: Wild Hive, Smuggler's Stash, Driftwood Cove, Crystal Geode, The Dragon's Hoard.
 - Why: not given.
