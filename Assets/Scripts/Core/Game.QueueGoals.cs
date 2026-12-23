@@ -139,6 +139,7 @@ namespace Lemrov
             var b = Boosts(n.SkillId);
             double swing = ActionSeconds(n) * (Crewed(n) ? b.WorkerPower / b.MemberPower(i) : 1);
             if (i == 0 && Baited(n)) swing /= OwnPace(true); // Hunter: your own bait
+            if (n.Settles) swing /= 1 + GameRules.SettleMax; // a step is long enough to settle in
             if (n.Theft == null) return swing;
             double stun = n.Theft.StunSeconds;
             var tea = Content.Item(State.TeaItemId);
@@ -170,7 +171,7 @@ namespace Lemrov
             }
             var n = QueueNode(e);
             if (n == null) return -1;
-            if (n.Theft == null) return CrewSeconds(n);
+            if (n.Theft == null) return CrewSeconds(n) / (n.Settles ? 1 + GameRules.SettleMax : 1);
             // A caught thief is stunned alone, so each member keeps their own pace and the paces add up.
             double rate = 0;
             for (int i = 0, crew = Crewed(n) ? Boosts(n.SkillId).Crew : 1; i < crew; i++) rate += 1 / MemberActionSeconds(n, i);

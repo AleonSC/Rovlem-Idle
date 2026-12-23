@@ -30,7 +30,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A living place: the rows shown, and how far up them the adventurer stands; upright, the tall ones.</summary>
         const int Rows = 108, TallRows = 116, Feet = 15, TallFeet = 17, GrassRows = 22, ShadowH = 5; // menu_scene.py GRASS_H
         /// <summary>Lands with bare stone, planks, sand or water in front, where no grass would grow ("farmstrip_" and this).</summary>
-        static readonly string[] Bare = { "breakin_", "chest_", "npc_", "heist_", "dock_", "crew_", "sail_", "cast_kindle_forge", "cast_scrying", "shrine_aurel", "shrine_varkhul", "spot_moonray", "yard", "quest_wade_reeds", "quest_slip_past", "quest_stake_out" };
+        static readonly string[] Bare = { "breakin_", "chest_", "npc_", "heist_", "dock_", "crew_", "sail_", "cast_kindle_forge", "cast_scrying", "shrine_aurel", "shrine_varkhul", "spot_moonray", "tree_driftwood_cove", "yard", "quest_wade_reeds", "quest_slip_past", "quest_stake_out" };
 
         /// <summary>A backdrop: a still picture, a strip's living place or the keep's hall (each made the first time one shows).</summary>
         sealed class Layer

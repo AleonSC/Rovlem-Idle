@@ -282,8 +282,19 @@ namespace Lemrov
         /// <summary>Surveys to chart a tile of a terrain whose node needs this level: 20 at 1, ~80 at 25, ~190 at 40,
         /// ~610 at 60, ~2600 at 85. XP per survey is unchanged; only the map (and the land it opens) takes longer.</summary>
         public static int SurveysAt(int level) { return (int)System.Math.Round(BaseSurveys * System.Math.Pow(SurveyGrowth, level - 1)); }
-        /// <summary>Surveys to chart this tile (or explore the point of interest on it): its terrain node's count.</summary>
+        /// <summary>A tile with a hidden node on it (<see cref="NodeDef.HiddenTile"/>) takes this many times the surveys: the
+        /// only sign, before it's charted, that something is there.</summary>
+        public const double HiddenSurveys = 1.25;
+        /// <summary>Surveys to chart this tile (or explore the point of interest on it): its terrain node's count, more on
+        /// a tile with a hidden node (<see cref="HiddenSurveys"/>).</summary>
         public static int SurveysToChart(GameContent c, int tile)
+        {
+            int n = PlainSurveys(c, tile);
+            return c.HiddenAt(tile) != null ? (int)System.Math.Ceiling(n * HiddenSurveys) : n;
+        }
+
+        /// <summary>Surveys to chart a tile with nothing hidden on it.</summary>
+        static int PlainSurveys(GameContent c, int tile)
         {
             var node = WorldMap.InRange(tile) ? NodeFor(c, WorldMap.At(tile)) : null;
             if (node == null) return BaseSurveys;
@@ -323,7 +334,9 @@ namespace Lemrov
         {
             if (WorldMap.InRange(tile) && WorldMap.IsSea(tile)) return SurveysToChart(c, tile); // Sailing's: no spyglass
             var t = HeldTools.Worn(c, s, SkillId);
-            return Cut(SurveysToChart(c, tile), t != null ? t.SurveyCut : 0);
+            var hidden = c.HiddenAt(tile);
+            int n = hidden != null && s.HiddenKept.Contains(hidden.Id) ? PlainSurveys(c, tile) : SurveysToChart(c, tile); // had it already: nothing left to find
+            return Cut(n, t != null ? t.SurveyCut : 0);
         }
 
         static int Cut(int n, double cut) { return System.Math.Max(1, (int)System.Math.Round(n * (1 - System.Math.Min(0.9, cut)))); }
@@ -340,6 +353,21 @@ namespace Lemrov
         {
             int n;
             return s.MapSurveys.TryGetValue(tile, out n) ? n : 0;
+        }
+
+        /// <summary>False for a hidden node (<see cref="NodeDef.HiddenTile"/>) not found yet: nothing may show or name it (skill
+        /// page, wiki, completion log, proficiency, foreman). True for every other node.</summary>
+        public static bool Known(GameState s, NodeDef node)
+        {
+            return !node.Hidden || s.MapCharted.Contains(node.HiddenTile) || s.HiddenKept.Contains(node.Id);
+        }
+
+        /// <summary>How many hidden nodes the player knows (<see cref="Known"/>): lists of nodes rebuild when it moves.</summary>
+        public static int KnownHidden(GameContent c, GameState s)
+        {
+            int n = 0;
+            foreach (var h in c.HiddenNodes) if (Known(s, h)) n++;
+            return n;
         }
 
         /// <summary>The survey node that charts this terrain (Sailing's for the sea), or null (town).</summary>
@@ -387,20 +415,7 @@ namespace Lemrov
         internal static bool CheckLock(GameContent c, GameState s, NodeDef node, bool explain, out string reason)
         {
             reason = null;
-            if (node.RequiresCharted != '\0')
-            {
-                int have = ChartedCount(s, node.RequiresCharted);
-                if (have < node.RequiresChartedTiles)
-                {
-                    if (explain)
-                    {
-                        var land = NodeFor(c, node.RequiresCharted);
-                        reason = "Chart " + node.RequiresChartedTiles + " tiles of " + (land != null ? land.Name : "its land") + " first ("
-                            + have + "/" + node.RequiresChartedTiles + ")";
-                    }
-                    return false;
-                }
-            }
+            if (!Known(s, node)) { if (explain) reason = "Not found yet"; return false; } // says nothing about where or how
             if (node.Edge != EdgeSite.None && !WorldEdge.Reached(s, node.Edge))
             {
                 if (explain) reason = WorldEdge.Lock(s, node.Edge);

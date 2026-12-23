@@ -1137,9 +1137,158 @@ class Elderwood(Scene):
                 d.point((x, y), fill=c(("#a0f8ff", "#f0c0ff")[i % 2]))
 
 
+# ================================================================== 12
+class DriftwoodCove(Scene):
+    """A bay at the world's edge, bright noon: turquoise water running up white sand, a wreck's bow, palms, and the tide's
+    logs heaped along the shore, every wood there is."""
+    amb = (.86, .86, .92)
+    shore = 78
+    water = ("#0c8ca8", .40)
+    bloom = .6
+    PALM, TRUNK = "143c34 1f5c3c 3c8440 78b048 c8dc68", "3c2820 6c4a34 9c7450 cca478"
+    WOODS = (("3c2418 6c442a 94663c c08c58", "#e4bc84"), ("8c8478 b8b0a0 dcd6c8 f8f4e8", "#f4e4c0"), ("3c1814 6c2c20 94442c c06c48", "#eca070"),
+             ("40402c 6c6a44 94905c c0ba80", "#dcd094"), ("482410 844418 b86c28 e49c4c", "#f8cc88"), ("342820 584434 7c6448 a88c64", "#d4ac78"))
+
+    def build(self, p):
+        r = self.rng
+        ground(p, peaks(121, 78, ((70, 56, 60), (106, 66, 50), (150, 72, 40)), 3), "#5c9cb0", "#8cc0c0", 121, lit=.05, haze=("#b8e4ec", .55))
+        ground(p, peaks(122, 78, ((330, 66, 50), (372, 58, 60)), 3), "#5494ac", "#84bcbc", 122, lit=.05, haze=("#b8e4ec", .45))
+        p.rect(0, 79, W, H, WATER)
+        x = np.arange(lc.W)
+        self.bank = bank = 124 - 21 * (1 - smooth(20, 170, x)) - 19 * smooth(250, 420, x) + 1.6 * lc.dsin(x * .05) + .8 * lc.dsin(x * .13 + 1)
+        ground(p, bank, "#ecc888", "#fff6d4", 123, "#fffbe8", tex=(50, 4))
+        lower = lambda X, Y: Y > bank[int(min(max(X, 0), 575))] + 5
+        for _ in range(260):  # ripples and shells in the sand
+            a, b = r.randint(0, W), r.randint(106, 149)
+            if lower(a, b):
+                p.line([(a, b), (a + r.randint(1, 5), b)], r.choice(("#dcb478", "#fffbe8", "#e4c088")))
+        for _ in range(26):
+            a, b = r.randint(0, W), r.randint(110, 148)
+            if lower(a, b):
+                p.dot(a, b, r.choice(("#ff9c8c", "#ffffff", "#f8c0d0"))); p.dot(a + 1, b, "#e8d0b8")
+        bare = np.asarray(p.img).copy()
+        self.wreck(p, 268, 120)
+        for i, (a, b, ln, w, k, tilt) in enumerate(((150, 127, 62, 8, 5, -2), (54, 118, 50, 7, 3, 2), (28, 131, 74, 11, 0, -3), (96, 137, 82, 12, 1, 4), (70, 124, 56, 9, 4, -2),
+                                                    (196, 142, 88, 13, 2, -4), (300, 146, 84, 12, 0, 3), (340, 134, 60, 10, 1, -3), (330, 126, 46, 8, 4, 2))):
+            self.log(p, a, b, ln, w, k, tilt, i)
+        self.snag(p, 232, 134)
+        for a, b, s in ((12, 146, 9), (388, 143, 10), (420, 148, 11), (138, 148, 8)):  # sea oats
+            for q in range(9):
+                e = (q - 4) / 4
+                p.line([(a + e * 3, b), (a + e * s * .6, b - s * (1.3 - abs(e) * .5)), (a + e * s, b - s * (1.3 - abs(e) * .3))], ("#6c8c48", "#a0b060", "#d8cc84")[q % 3])
+        self.dry = ~(np.asarray(p.img) != bare).any(-1)  # the waves run round what stands on the beach
+        self.palms = [(palm(96, self.PALM, self.TRUNK, 3, .10), 82, 116, .3), (palm(116, self.PALM, self.TRUNK, 1, .22), 18, 138, 0), (palm(92, self.PALM, self.TRUNK, 4, -.08), 366, 118, .55),
+                      (palm(118, self.PALM, self.TRUNK, 2, -.20), 420, 136, .15)]
+
+    def log(self, p, x, y, ln, w, k, tilt, seed):
+        """A log lying on the sand, its cut end towards you: rings, a stub of a bough, the sand it has pushed up."""
+        r, (bark, cut) = random.Random(seed), self.WOODS[k]
+        im = Image.new("RGBA", (ln + 24, w * 3 + abs(tilt) + 8))
+        d, y0 = ImageDraw.Draw(im), im.height - w / 2 - 3 - abs(tilt) / 2
+        limb(d, 6, y0 + tilt / 2, ln + 6, y0 - tilt / 2, w, w * .82, ramp(bark), r, -1)
+        a = ln * r.uniform(.45, .7)
+        limb(d, a, y0 - w * .3, a + w * .9, y0 - w * 1.5, w * .4, 1.5, ramp(bark), r)
+        d.ellipse((6 - w * .36, y0 + tilt / 2 - w * .5, 6 + w * .36, y0 + tilt / 2 + w * .5), fill=c(cut) + (255,), outline=ramp(bark)[0] + (255,))
+        if w > 7:
+            d.ellipse((6 - w * .17, y0 + tilt / 2 - w * .25, 6 + w * .17, y0 + tilt / 2 + w * .25), outline=tuple(int(v * .74) for v in c(cut)) + (255,))
+        p.ell(x - 4, y - 3, x + ln + 6, y + 3, "#d0a468")
+        p.stamp(im, x - 6, y - im.height + 3)
+        for i in range(ln):  # drifted sand along its foot
+            if r.random() < .6:
+                p.dot(x + i, y + r.randint(-1, 1), r.choice(("#fff6d4", "#ecc888")))
+
+    def snag(self, p, x, y):
+        """A whole tree the sea has stripped, stuck where it stood when the water went out."""
+        im = Image.new("RGBA", (90, 78))
+        d, r, bk = ImageDraw.Draw(im), random.Random(4), ramp("6c6054 a0927c ccbea4 f4ead4")
+        limb(d, 40, 76, 46, 8, 11, 4, bk, r, 3)
+        for a, b, e, f, w in ((45, 44, 72, 20, 5), (43, 34, 16, 18, 4), (70, 22, 84, 24, 2), (64, 27, 66, 6, 2.5), (22, 21, 8, 24, 2), (28, 24, 26, 6, 2), (46, 16, 56, 2, 2)):
+            limb(d, a, b, e, f, w, 1, bk, r)
+        roots(d, 40, 76, 11, bk, r, 5, 1.5)
+        p.ell(x - 16, y - 3, x + 22, y + 3, "#d0a468")
+        p.stamp(im, x - 40, y - 76)
+
+    def wreck(self, p, x, y):
+        """A ship's bow, planks sprung, her ribs bare behind it."""
+        for i in range(8):  # ribs
+            hh, a = 30 - abs(i - 2) * 2.4, x + 34 + i * 9
+            for s, col in ((1, "#4c342c"), (0, "#8c6448")):
+                p.line([(a + s, y), (a + 3 + s, y - hh * .5), (a + 9 + s, y - hh)], col, w=2)
+        p.line([(x + 20, y - 3), (x + 106, y + 1)], "#6c4838", w=2)
+        for j in range(9):  # her side, plank by plank
+            yy, a, b = y - j * 4, x - 6 - j * 2.2, x + 44 - (j * 7) % 13 - j
+            for i in range(int(a), int(b)):
+                v = (i * 5 + j * 11) % 17
+                p.rect(i, yy - 3, i, yy, "#8c5c40" if v else "#5c3c30"); p.dot(i, yy - 3, "#c8906c" if j > 2 else "#a87454"); p.dot(i, yy, "#4c302a")
+        p.line([(x - 4, y + 1), (x - 28, y - 40)], "#5c3c30", w=3); p.line([(x - 5, y), (x - 29, y - 40)], "#c8906c")
+        p.line([(x - 28, y - 39), (x - 50, y - 50)], "#5c3c30", w=2); p.line([(x - 28, y - 40), (x - 50, y - 51)], "#b88460")
+        for a, b in ((x + 4, y - 22), (x + 16, y - 11)):  # holes stove in her
+            p.ell(a, b, a + 9, b + 6, "#241820"); p.line([(a + 2, b + 1), (a + 6, b + 5)], "#6c4838")
+        p.line([(x + 30, y - 6), (x + 44, y - 66)], "#5c3c30", w=3); p.line([(x + 29, y - 6), (x + 43, y - 66)], "#c8906c")
+        p.line([(x + 24, y - 54), (x + 62, y - 46)], "#8c6448", w=2)
+
+    def sail(self, p, x, y, t):
+        for i in range(34):  # a rag of sail on the broken yard
+            k = i / 33
+            ln = 26 - 16 * abs(k - .4) - (i * 7) % 6
+            s = 2.4 * sin(t - k * .5)
+            for j in range(int(ln)):
+                q = j / ln
+                p.dot(x + 26 + i + s * q, y - 53 + k * 7 + j, "#f4ead8" if (sin(t - k * .7 - q * .3) > -.2) else "#d0c0b0")
+
+    def sky(self, t):
+        rgb = disc(self.grad("#2478c4", "#4ca8e0", "#98d8ec", "#e4f4e8", bottom=78), 318, 18, 9, "#ffffff", "#fff0b8", .75, 9)
+        return clouds(rgb, t, 125, "#a8cce4", "#ffffff", .40, 16, y1=70, cells=5, cy=8, amount=.85)
+
+    def dyn(self, p, t):
+        for n, (off, amp) in enumerate(((0, 3.4), (-11, 1.6), (-24, 1.0))):  # the wave running up the sand, and the next ones
+            run = off + amp * sin(t + n * .33)
+            top = self.bank[:W] + run + 1.2 * lc.dsin(np.arange(W) * .09 + n * 2) + .8 * lc.dsin(np.arange(W) * .23 + TAU * t)
+            if n == 0:  # wet sand it has left, then the sheet of water
+                low = self.bank[:W] + 4.6
+                p.paste((V.Y >= self.bank[:W] - 4) & (V.Y < low) & (V.Y >= top) & self.dry, arr("#dcb47c") * np.ones((H, W, 1)), 0, 1)
+                p.paste((V.Y >= self.bank[:W] - 6) & (V.Y < top) & self.dry, arr("#7cd0d0") * np.ones((H, W, 1)), 0, 1)
+            broken = lc.dsin(np.arange(W) * .031 + n * 1.7) + .5 * lc.dsin(np.arange(W) * .17 + n) > (-9, -.1, .3)[n]
+            p.paste((V.Y >= top - (2.2, 1, 1)[n]) & (V.Y < top + (.8, .3, 0)[n]) & broken & self.dry, arr("#ffffff") * np.ones((H, W, 1)), .25, 1)
+        self.sail(p, 268, 120, t)
+        for i, (tr, x, y, ph) in enumerate(self.palms):
+            p.ell(x - 26, y - 3, x + 30, y + 3, "#d0a468")
+            p.tree((swayed(tr[0], 4.6 if tr[0].height > 125 else 3.2, t, ph), tr[1]), x, y)
+        x = 176 + 16 * sin(t)  # a crab
+        p.rect(x, 147, x + 7, 149, "#e05a3c"); p.line([(x + 1, 146), (x + 6, 146)], "#ff9c74")
+        for q in (-2, 9):
+            p.rect(x + q, 145 - (sin(t * 6) > 0), x + q + 1, 146 - (sin(t * 6) > 0), "#ff7c54")
+        self.gull(p, 106, 126, t, 1); self.gull(p, 362, 124, t + .4, -1)
+
+    def gull(self, p, x, y, t, e):
+        look = e if sin(t) > -.5 else -e
+        p.line([(x - 1, y), (x - 1, y - 3)], "#e88c40"); p.line([(x + 2, y), (x + 2, y - 3)], "#e88c40")
+        p.poly([(x - e * 9, y - 6), (x - e * 3, y - 9), (x + e * 5, y - 9), (x + e * 5, y - 4), (x - e * 3, y - 3)], "#ffffff")
+        p.poly([(x - e * 10, y - 6), (x - e * 3, y - 9), (x + e * 2, y - 8), (x - e * 4, y - 5)], "#94a8bc"); p.line([(x - e * 11, y - 6), (x - e * 8, y - 6)], "#2c3440")
+        p.ell(x + e * 5 - 2, y - 13, x + e * 5 + 2, y - 8, "#ffffff"); p.dot(x + e * 5 + look, y - 11, "#1c2028"); p.line([(x + e * 5 + 3 * look, y - 10), (x + e * 5 + 4 * look, y - 10)], "#ffb430")
+
+    def lights(self, t):
+        return [(318, 60, 300, 150, (1.0, .92, .70), .40, .02)]
+
+    def ripple(self, rgb, t):
+        """The shallows turn pale over the sand; light nets on them."""
+        k = np.clip(1 - (self.bank[:W] - YY) / 26, 0, 1) * np.clip((YY - 80) / 8, 0, 1)
+        rgb = rgb * (1 - .55 * k[..., None]) + arr("#8ce8dc") * (.55 * k)[..., None]
+        net = (lc.dsin(XX * .11 + YY * .9 + TAU * t) + lc.dsin(XX * .07 - YY * 1.3 - TAU * t) > 1.55) * np.clip((YY - 80) / 20, .2, 1)
+        g = np.clip(1 - np.abs(XX - 318 - 5 * lc.dsin(YY * .7 + TAU * t)) / (10 + np.clip(YY - 78, 0, 99) * .7), 0, 1) * (lc.dsin(YY * 2.0 - TAU * t * 2) > .1)
+        return rgb + arr("#e8fff4") * (net * .30)[..., None] + arr("#fff8d8") * (g * .55)[..., None]
+
+    def air(self, rgb, L, t):
+        return rays(rgb, 318, 18, "#fff4c8", .12, t, .5, 20, 220)
+
+    def post(self, d, t):
+        birds(d, t, 5, 150, 22, (250, 252, 255), span=190)
+
+
 SCENES = {"tree_normal": ("Normal Tree", Normal), "tree_birch": ("Birch", Birch), "tree_oak": ("Oak", Oak), "tree_royal_oak": ("Royal Oak", RoyalOak),
           "tree_willow": ("Willow", Willow), "tree_silverbark": ("Silverbark", Silverbark), "tree_maple": ("Maple", Maple), "tree_yew": ("Yew", Yew),
-          "tree_old_growth_yew": ("Old-Growth Yew", OldGrowth), "tree_ironwood": ("Ironwood", Ironwood), "tree_elderwood": ("Elderwood", Elderwood)}
+          "tree_old_growth_yew": ("Old-Growth Yew", OldGrowth), "tree_ironwood": ("Ironwood", Ironwood), "tree_elderwood": ("Elderwood", Elderwood),
+          "tree_driftwood_cove": ("Driftwood Cove", DriftwoodCove)}
 
 STILL = 18  # the frame shown with living light off
 

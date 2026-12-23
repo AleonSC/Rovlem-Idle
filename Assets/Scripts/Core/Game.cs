@@ -52,6 +52,8 @@ namespace Lemrov
         public bool Repaired;
         /// <summary>Cartography: that survey charted the tile.</summary>
         public bool Charted;
+        /// <summary>Cartography: the hidden node charting that tile turned up (NodeDef.HiddenTile), else null.</summary>
+        public NodeDef FoundNode;
         /// <summary>Sailing: charting this sea tile reached land across the water (a landfall): that land tile, else NoTile.</summary>
         public int Landfall = Cartography.NoTile;
         /// <summary>The edge of the world (WorldEdge): what the player said on trying the wall or the firmament (else
@@ -439,6 +441,7 @@ namespace Lemrov
                 var skill = Content.Skill(a.SkillId);
                 var sa = new SkillAction(this, skill, skill.Node(a.NodeId), a.Timer);
                 sa.RestoreCrew(a.CrewTimers);
+                sa.RestoreStay(a.Stayed);
                 current = sa;
             }
             else

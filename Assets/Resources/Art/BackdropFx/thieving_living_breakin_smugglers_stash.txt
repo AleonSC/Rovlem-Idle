@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/thieving_living_breakin_smugglers_stash.
+loop living_thieving_cove 0 0 12 48 4

@@ -7,9 +7,10 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The drawer about the picked tile, in the banner look (open only while a tile is picked; its close box unpicks):
     /// a status tag and the tile, the node's framed portrait with its LV tag, the place's name and land, its text and why
-    /// it's locked, an ActionTimer and the surveys count, a point of interest's reward tags, what charting this land opens
-    /// in other skills, and the main action as a big gold ribbon at the bottom (Survey here / Survey faster / Explore /
-    /// Patrol). Also the map's legend and the two progress chips (all land, points of interest) for the skill header.
+    /// it's locked, an ActionTimer and the surveys count, a point of interest's reward tags, the hidden node
+    /// found here once its tile is charted (never before: Cartography.Known), and the main action as a big gold ribbon at
+    /// the bottom (Survey here / Survey faster / Explore / Patrol). Also the map's legend and the two progress chips (all
+    /// land, points of interest) for the skill header.
     /// </summary>
     public sealed partial class MapScene
     {
@@ -221,7 +222,7 @@ namespace Lemrov.Unity.UI
                     : s == TileState.Charted ? "CHARTED" : (sea ? "SOUNDINGS " : "SURVEYS ") + done + " / " + of);
                 countBar.Set(full ? 1 : (double)done / of);
             }
-            string gives = n != null && poi == null ? Gives(n) : null;
+            string gives = n != null && poi == null ? Gives(n, t) : null;
             Ui.SetText(infoGivesText, gives ?? "");
             Ui.Show(infoGives, gives != null);
 
@@ -259,23 +260,17 @@ namespace Lemrov.Unity.UI
             Ui.Show(infoHint, hint != null);
         }
 
-        /// <summary>This land's tiles charted, and what charting them opens in other skills (NodeDef.RequiresCharted):
-        /// "Grassland: 12 / 71 tiles charted. Chart 5 to open the Copper Hills Seam in Mining."</summary>
-        string Gives(NodeDef n)
+        /// <summary>This land's tiles charted, and the hidden node this tile turned up (NodeDef.HiddenTile), once it has:
+        /// "Copper Hills: 3 / 12 tiles charted. You found the Copper Hills Seam here (Mining level 15)."</summary>
+        string Gives(NodeDef n, int tile)
         {
             char terrain = n.Survey.Terrain;
             if (terrain == Cartography.SeaTerrain)
                 return "Sea charted: " + Cartography.SeaChartedTotal(game.State) + ". Reach land across the water and it's a landfall: Cartography can survey it.";
             int c = Cartography.ChartedCount(game.State, terrain), all = WorldMap.TilesOf(terrain).Count;
             var text = n.Name + ": " + c + " / " + all + " tiles charted.";
-            foreach (var sk in game.Content.SkillList)
-                foreach (var o in sk.Nodes)
-                {
-                    if (o.RequiresCharted != terrain) continue;
-                    text += c >= o.RequiresChartedTiles
-                        ? " Opened the " + o.Name + " in " + sk.Name + "."
-                        : " Chart " + o.RequiresChartedTiles + " to open the " + o.Name + " in " + sk.Name + ".";
-                }
+            var found = Cartography.Charted(game.State, tile) ? game.Content.HiddenAt(tile) : null;
+            if (found != null) text += " You found the " + found.Name + " here (" + game.Content.Skill(found.SkillId).Name + " level " + found.LevelRequired + ").";
             return text;
         }
 

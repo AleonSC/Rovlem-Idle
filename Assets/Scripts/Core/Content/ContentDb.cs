@@ -235,19 +235,19 @@ namespace Lemrov
         /// lowest one; 0 if no gathering node makes it for sure.</summary>
         static double GatherSecondsPerItem(GameContent c, string itemId, int level)
         {
-            // Charted-land nodes are a bonus for exploring, so they only count for an item nothing else gathers (mint).
+            // Hidden nodes are a bonus for exploring, so they only count for an item nothing else gathers (mint).
             double main = GatherSecondsPerItem(c, itemId, level, false);
             return main > 0 ? main : GatherSecondsPerItem(c, itemId, level, true);
         }
 
-        static double GatherSecondsPerItem(GameContent c, string itemId, int level, bool charted)
+        static double GatherSecondsPerItem(GameContent c, string itemId, int level, bool hidden)
         {
             double open = 0, lowest = 0;
             int lowestLevel = int.MaxValue;
             foreach (var skillId in GatherYieldSkills)
                 foreach (var n in c.Skill(skillId).Nodes)
                 {
-                    if (n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.Outputs.Count == 0 || (!charted && n.RequiresCharted != default(char))) continue;
+                    if (n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.Outputs.Count == 0 || (!hidden && n.Hidden)) continue;
                     var d = n.Outputs[0];
                     if (d.ItemId != itemId || d.OneOf != null || d.Chance < 1) continue;
                     double per = n.ActionSeconds / ((d.Min + d.Max) / 2.0);

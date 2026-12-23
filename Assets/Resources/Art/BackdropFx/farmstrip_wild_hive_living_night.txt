@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_wild_hive_living_night.
+scene 960 72
+loop farmstrip_wild_hive_night 0 0 6 1 1
+loop farmstrip_wild_hive_night_gust 0 5 2 8 2
+loop farmstrip_wild_hive_night_0 0 16 6 24 2
+loop farmstrip_wild_hive_night_motes 0 10 6 24 6
+loop farmstrip_wild_hive_night_motes 320 10 6 24 6
+loop farmstrip_wild_hive_night_motes 640 10 6 24 6

@@ -246,6 +246,45 @@ def fir(h, leaf, bark, seed=1, wide=.23, tw=.05, low=.12):
     return im, x
 
 
+@lru_cache(None)
+def palm(h, leaf, bark, seed=1, lean=.16):
+    """A palm bent by the sea wind: a ringed trunk, a burst of drooping fronds, a few nuts under it."""
+    rng, (im, d) = random.Random("palm%s%s" % (h, seed)), _new(h * 1.3, h * 1.16)
+    x, y, lf, bk = im.width // 2, im.height - 1, ramp(leaf), ramp(bark)
+    n, tx, ty = int(h * .80), x + lean * h, y - h * .80
+    for i in range(n + 1):
+        k = i / n
+        xx, w = x + lean * h * k ** 1.7, max(2, h * (.075 - .040 * k) + (h * .05 * max(0, .08 - k) / .08))
+        m = int(round(w))
+        for j in range(m):
+            v = (.95 - .95 * (j + .5) / m) * (len(bk) - 1) - (1.1 if i % 5 == 0 else -.5 if i % 5 == 1 else 0)
+            d.point((xx - m / 2 + j, y - i), fill=bk[max(0, min(len(bk) - 1, int(v + .5)))] + (255,))
+    top = len(lf) - 1
+    for q, a in enumerate((-.96, .98, -.46, .50, -.74, .78, -1.04, 1.0, -.24, .30, -.62, .66)):  # back to front; a: how far out it reaches
+        L, s = h * rng.uniform(.37, .43), 1 if a > 0 else -1
+        up, drop = h * (.34 - .22 * abs(a)) * rng.uniform(.9, 1.1), h * (.16 + .20 * abs(a)) * rng.uniform(.85, 1.15)
+        at = lambda k: (tx + a * L * math.sin(k * 1.4) + s * h * .03 * k, ty - up * math.sin(k * 2.2) + drop * k * k)
+        m = int(L * 1.5)
+        for i in range(1, m + 1):
+            k = i / m
+            (x0, y0), (x1, y1) = at(k - 1 / m), at(k)
+            e = math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2) or 1
+            ux, uy, ln = (x1 - x0) / e, (y1 - y0) / e, h * .105 * math.sin(min(1, k * .95 + .10) * math.pi) ** .5
+            for w in (-1, 1):  # leaflets swept back off both sides of the rib, hanging a little
+                if (i + (w > 0)) % 2:
+                    continue
+                ex, ey = x1 + (ux * .62 - uy * .74 * w) * ln, y1 + (uy * .62 + ux * .74 * w + .30) * ln
+                under = (ey > y1) == (uy > -.5)
+                v = (.24 if under else .52) + .025 * q - .13 * a - .08 * k + rng.uniform(-.07, .07)
+                d.line((x1, y1, ex, ey), fill=lf[max(0, min(top, int(v * (top + 1))))] + (255,))
+            d.line((x0, y0, x1, y1), fill=lf[max(1, min(top, 2 + (q > 5)))] + (255,))
+    for a, b in ((-3, 2), (2, 1), (-1, 4)):
+        s = max(1.4, h * .020)
+        d.ellipse((tx + a * h / 100 - s, ty + b - s, tx + a * h / 100 + s, ty + b + s), fill=bk[1] + (255,))
+        d.point((tx + a * h / 100 - 1, ty + b - 1), fill=bk[-1] + (255,))
+    return im, x
+
+
 def bole(d, x, y, w, up, feet, bark, rng):
     """The foot of a great tree, over the trunk it carries on from (same streaks, lit from the left): it swells into the
     roots instead of standing on them. (x, y): the middle of the ground line; w: the trunk's width there; up: where the

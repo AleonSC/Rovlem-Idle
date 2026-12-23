@@ -1,11 +1,12 @@
 """Thieving's jobs in "living light" (Settings → Living light backdrops; mockups/thieving-places-fancy): a scene for each
 job's place, which fades in while you work the job ("thieving_living_<job id>", SkillPanel.LivingSpots; Thieving has no still
 job scenes, so with the setting off the jobs keep the still alley), as strong as the living alley they fade in over
-(living_alley.py; SkillPanel.PlaceOpacity). The 25 jobs share 10 places (JOBS). All at night, as 4 s loops, wide only.
-The places are drawn in living_thieving_streets.py and living_thieving_halls.py, with living_thieving_kit.py.
+(living_alley.py; SkillPanel.PlaceOpacity). The jobs share 12 places (JOBS). All at night, as 4 s loops, wide only.
+The places are drawn in living_thieving_streets.py, living_thieving_halls.py and (the hidden ones) living_thieving_caves.py, with
+living_thieving_kit.py.
 """
 
-from . import living_thieving_halls as halls, living_thieving_streets as streets
+from . import living_thieving_caves as caves, living_thieving_halls as halls, living_thieving_streets as streets
 from .living_combat import V
 from .living_trees_kit import FPS, H, N, W, feather
 
@@ -17,10 +18,12 @@ JOBS = {
     "bank": ["npc_banker", "heist_bank_vault"], "barracks": ["npc_knight", "breakin_barracks", "chest_footlocker"],
     "tower": ["npc_archmage", "heist_wizard_tower"],
     "palace": ["npc_treasurer", "chest_royal_strongbox", "heist_royal_treasury"],
+    "cove": ["breakin_smugglers_stash"], "lair": ["heist_dragons_hoard"],
 }
 PLACES = {"farmstead": streets.Farmstead, "docks": streets.Docks, "guardhouse": streets.Guardhouse, "market": streets.Market,
           "warehouses": streets.Warehouses, "estate": halls.Estate, "bank": halls.Bank, "barracks": halls.Barracks,
-          "tower": halls.Tower, "palace": halls.Palace}
+          "tower": halls.Tower, "palace": halls.Palace,
+          "cove": caves.SeaCave, "lair": caves.DragonLair}
 SCENES = {job: place for place, jobs in JOBS.items() for job in jobs}   # job id -> its place
 
 _cache = {}

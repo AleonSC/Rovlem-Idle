@@ -12,13 +12,13 @@ import random
 from PIL import Image, ImageDraw
 
 from .chore_poses import outline, shade
-from .forage_strip import PLANTS, TAU, ball, nest, shroom
+from .forage_strip import PLANTS, TAU, ball, bees, comb, nest, shroom
 
 TALL, BASE, PX = 96, 94, 43    # the frame, the ground in it, the plant's middle
 TOSS = -24                     # where the toss's frame starts, in the forager's
 PICKS = 5
 UNIT = (-11, -5, 1, 7, 13)     # its parts, the nearest picked first
-GLOW = {"glowcap_hollow": (80, 236, 230), "starbloom_glade": (255, 236, 170), "sunfruit_bush": (255, 190, 70)}
+GLOW = {"glowcap_hollow": (80, 236, 230), "starbloom_glade": (255, 236, 170), "sunfruit_bush": (255, 190, 70), "wild_hive": (255, 190, 70)}
 
 
 def soil(d, c=(104, 70, 46), wd=19):
@@ -179,6 +179,30 @@ def plant(pid, grown, k, t):
             d.arc((PX - 5, BASE - 23, PX + 3, BASE - 15), 20, 170, fill=(204, 192, 180))
         for i, g in enumerate(grown):
             feather(d, PX + (-13, -7, 1, 8, 14)[i], BASE - (5, 9, 4, 8, 4)[i], g, i, (255, 252, 246), (206, 128, 74))
+    elif pid == "wild_hive":  # a hollow stump, five tongues of comb hanging in it
+        s, bark = sw(30), ((58, 38, 28), (98, 68, 46), (138, 100, 66), (178, 136, 90))
+        for y in range(38):
+            z, q = round(s * y / 38 * .5), 18 + max(0, 5 - y) * .9 - y * .06
+            for x in range(int(PX - q), int(PX + q) + 1):
+                if y > 33 and math.sin(x * 1.3) * 2.4 + 35 < y:
+                    continue
+                u = (x - PX + q) / (2 * q)
+                v = 3.2 - 3.1 * u + .8 * math.sin(x * 1.9 + math.sin(y * .2 + x) * 1.2)
+                d.point((x + z, BASE - y), fill=bark[max(0, min(3, int(v)))])
+        z = round(s * .3)
+        d.ellipse((PX - 14 + z, BASE - 33, PX + 13 + z, BASE - 3), fill=(98, 68, 46))
+        d.ellipse((PX - 13 + z, BASE - 32, PX + 12 + z, BASE - 4), fill=(34, 18, 12))
+        for i, g in enumerate(grown):
+            x, y, w, h = ((-8, 25, 6, 13), (-4, 28, 6, 17), (1, 30, 7, 21), (5, 28, 6, 17), (9, 25, 5, 12))[i]
+            if g > .1:
+                comb(d, PX + x + z, BASE - y, w, max(2, h * g))
+                if g > .9 and i % 2 == 0:  # honey running off it
+                    d.line((PX + x + z, BASE - y + h - 1, PX + x + z, BASE - y + h + 1 + round(1 + math.sin(TAU * t + i))), fill=(255, 206, 84))
+            else:
+                d.line((PX + x + z - 1, BASE - y, PX + x + z + 1, BASE - y), fill=(150, 82, 22))
+        ball(d, PX - 17, BASE - 4, 5, 4, leaf, 4)
+        ball(d, PX + 18, BASE - 3, 4, 3, leaf, 7)
+        bees(d, PX, BASE - 24, t if not k else t + k * .06, 9, 25, 17, 5)
     else:  # cliffside: a spur of rock with five nests on its ledges
         for y in range(34):
             q = 18 - (33 - y) * .28 + (y // 7 % 2) * 2

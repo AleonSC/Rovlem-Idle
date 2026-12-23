@@ -282,11 +282,13 @@ namespace Lemrov
         /// <summary>Normal node that opens only once this quest is done (a quest reward). Null for most nodes.</summary>
         public string RequiresQuest { get; set; }
         /// <summary>
-        /// Charted land (Cartography): the node opens once <see cref="RequiresChartedTiles"/> tiles of this terrain
-        /// (<see cref="WorldMap"/> code) are charted. '\0' for most nodes. Rule in <see cref="Cartography.CheckLock"/>.
+        /// A hidden node (Cartography): found by charting this one map tile, and shown nowhere before that
+        /// (<see cref="Cartography.Known"/>). <see cref="Cartography.NoTile"/> for most nodes.
         /// </summary>
-        public char RequiresCharted { get; set; }
-        public int RequiresChartedTiles { get; set; }
+        public int HiddenTile { get; set; } = Cartography.NoTile;
+        public bool Hidden { get { return HiddenTile != Cartography.NoTile; } }
+        /// <summary>Gets quicker the longer you stay (<see cref="Settling"/>): the Wild Hive.</summary>
+        public bool Settles { get; set; }
         /// <summary>
         /// A supply this node uses up when the bank holds one (Sailing's sea charts): one per action, and the outputs
         /// roll once more, except <see cref="Drop.Cargo"/> (other skills' materials). Null for most nodes. The action
@@ -481,11 +483,12 @@ namespace Lemrov
         /// <summary>Nodes that count toward a skill's overall proficiency (shack repairs are done once, so they don't).</summary>
         public static bool CountsForSkill(NodeDef node) { return node.Repair == 0; }
 
-        /// <summary>Nodes of a skill that count toward its overall proficiency.</summary>
+        /// <summary>Nodes of a skill that make up its 100%. A hidden node (<see cref="NodeDef.Hidden"/>) isn't one: its share
+        /// is a bonus on top, so 100% never waits for a find and a find never lowers the percent.</summary>
         public static int CountingNodes(SkillDef def)
         {
             int n = 0;
-            foreach (var x in def.Nodes) if (CountsForSkill(x)) n++;
+            foreach (var x in def.Nodes) if (CountsForSkill(x) && !x.Hidden) n++;
             return n;
         }
 
@@ -511,14 +514,14 @@ namespace Lemrov
         /// <summary>A skill's overall proficiency in percent, rounded down: the proficiency XP earned on its nodes, each
         /// counting up to its share, over <see cref="GameRules.SkillProficiencyHours"/> of work spread over every node (the
         /// same time in every skill, however many nodes it has). 0 when fresh, 100 once every node has its share. Separate
-        /// from the skill's own level and from each node's proficiency level.</summary>
+        /// from the skill's own level and from each node's proficiency level. Hidden nodes add their share too, up to 100.</summary>
         public static int SkillPercent(SkillDef def, SkillState st)
         {
             int n = CountingNodes(def);
             if (n == 0) return 0;
             double filled = 0;
             foreach (var node in def.Nodes) if (CountsForSkill(node)) filled += Filled(st, node, n);
-            return (int)Math.Floor(filled * 100 / n + 1e-9);
+            return Math.Min(100, (int)Math.Floor(filled * 100 / n + 1e-9));
         }
 
         /// <summary>Unlocks from a skill's overall proficiency (<see cref="SkillPercent"/>), lowest first (two can share a
@@ -603,7 +606,7 @@ namespace Lemrov
             var steps = new List<ProficiencyStep>();
             var first = new List<string>();
             if (!processing) first.Add("+" + Format.Percent(GameRules.ExtraPerProficiency) + " extra resource chance per level");
-            if (theft) first.Add("+1 stealth on this mark per level");
+            if (theft && !node.Theft.Unguarded) first.Add("+1 stealth on this mark per level");
             if (node.Forage != null)
                 first.Add(Format.Percent(node.Forage.JunkChance) + " junk chance, shrinking every level until proficiency " + GameRules.ForageCleanProficiency);
             if (node.Burns)
