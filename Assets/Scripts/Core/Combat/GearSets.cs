@@ -65,6 +65,16 @@ namespace Lemrov
 
         public static string PresetName(int index) { return "Loadout " + (index + 1); }
 
+        /// <summary>What a set has in a slot, worn or not: what you wear while it's on, else its active loadout (put on when
+        /// you start its skill). Pockets are shared, so always what's in them. Null when empty.</summary>
+        public static string Holds(GameState s, string key, EquipSlot slot)
+        {
+            if (!InSet(slot) || s.GearSetWorn == key) return Gear.Worn(s, slot);
+            GearSet set;
+            string id;
+            return key != null && s.GearSets.TryGetValue(key, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
+        }
+
         /// <summary>The worn gear's loadout slots (no pockets), as a new dictionary.</summary>
         public static Dictionary<EquipSlot, string> WornLoadout(GameState s)
         {

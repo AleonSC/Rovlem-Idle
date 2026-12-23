@@ -236,7 +236,7 @@ namespace Lemrov.Unity.UI
                 row.Add(Ui.Text(entry.Subtitle, "wiki-result-sub"));
                 row.userData = entry;
                 row.EnableInClassList("selected", entry == current);
-                Ui.OnClick(row, ev => Show(entry, true));
+                Ui.OnClick(row, ev => { UiSound.OnPress(UiSounds.Tab); Show(entry, true); });
                 results.Add(row);
             }
         }
@@ -252,6 +252,7 @@ namespace Lemrov.Unity.UI
             if (history.Count == 0) return;
             var e = history[history.Count - 1];
             history.RemoveAt(history.Count - 1);
+            UiSound.OnPress(UiSounds.Page);
             GoTo(e);
         }
 
@@ -259,6 +260,7 @@ namespace Lemrov.Unity.UI
         void ClosePage()
         {
             history.Clear();
+            UiSound.OnPress(UiSounds.Page);
             GoTo(null);
         }
 
@@ -331,7 +333,7 @@ namespace Lemrov.Unity.UI
                     tiles = null;
                     var row = Ui.Div("book-line", "wiki-link");
                     row.Add(Icon(l.Link, Art.Px1));
-                    Ui.OnClick(row, ev => Show(line.Link, true));
+                    Ui.OnClick(row, ev => { UiSound.OnPress(UiSounds.Page); Show(line.Link, true); });
                     row.Add(Ui.Text(l.Label, "book-line-name"));
                     var v = Ui.Text("", "book-line-note");
                     SetValue(v, l);
@@ -395,7 +397,7 @@ namespace Lemrov.Unity.UI
                 var link = ch.Link;
                 chip.AddToClassList("wiki-chip-link");
                 chip.Add(Book.Chevron());
-                Ui.OnClick(chip, ev => Show(link, true));
+                Ui.OnClick(chip, ev => { UiSound.OnPress(UiSounds.Page); Show(link, true); });
             }
             return chip;
         }

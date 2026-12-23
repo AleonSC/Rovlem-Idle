@@ -195,6 +195,7 @@ namespace Lemrov.Unity.UI
             int to = First + pages * perPage;
             if (to < 0 || to >= total) return;
             First = to;
+            UiSound.Play(UiSounds.Page); // the wheel turns pages too
             turned();
         }
     }

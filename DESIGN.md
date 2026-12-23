@@ -345,7 +345,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   style (Melee, Archery, Sorcery), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
   Archery, a sword or plate on Melee, a staff or robes on Sorcery). The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
-  your equipped weapon, helmet, body, legs and shield, your outfit hidden under them; with a sword you stand on guard,
+  your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; with a sword you stand on guard,
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
@@ -500,13 +500,17 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 
 ## Settings
 Six tabs, each row saying what it does. The title screen's gear opens them too, without what needs an open profile.
+A search box in the header finds settings by any word (name, what they do, their choices or tab) and shows every tab's
+matches together.
 - **General**: full numbers, text size (Small, Normal, Large: about 10% each way, and text, buttons and pictures grow
   together), portrait mode (phones), and asking before "Sell all".
 - **Graphics**: a preset (Low: no scenes; Normal: the usual; Full: living light too) that sets the scene switches under
   it: backdrops, living light, day and night, particles. Battery saver (phones) runs at 30 frames a second instead of
   60. Reduce motion turns off shake, slides and living light, whatever their own switches say, and holds the pictures
   behind pages still (backgrounds you bought too).
-- **Sound**: mute, master, music, effects.
+- **Sound**: mute, master, music, effects. The menus sound like parchment: a sheet flicked over for a page, a scroll
+  for a window, a crinkle for a fold, two dull pats for a skill you haven't learned, and a tiny bell under the mouse.
+  One press makes one sound; ordinary buttons (Buy, Sell) click.
 - **Alerts**: which messages show while you play (level-ups, proficiency, daily tasks, new areas, queue steps, items,
   xp), for every profile; and this profile's phone notifications.
 - **Saves**: save to a file (iPhones and iPads: the share sheet; Android: its own "save to" screen) or copy a code,
@@ -515,6 +519,9 @@ Six tabs, each row saying what it does. The title screen's gear opens them too, 
 
 ## Looks
 Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
+- **Worn gear shows on you**: all of it but jewellery and pocket items in fights and in the Gear window, where you stand in the area you
+  fight in. While you work a skill, its outfit, gloves and stealth gear (not the knife or lantern) show over the Adventurer look; any other outfit
+  you picked in Appearance is shown instead.
 - **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
 - **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
 - **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein

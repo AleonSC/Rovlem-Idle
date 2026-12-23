@@ -16,6 +16,8 @@ SKIN_DARK = shade(hexc(SKIN), 0.8)
 
 
 class Mastery(object):
+    boot, cuff = hexc("#6b452a"), hexc("#e0b040")
+
     def __init__(self, palette, hand, rim, legs, robed, holds, front, side_head, side_body):
         self.colour = {k: hexc(v) for k, v in palette.items()}
         self.colour.update(a=hexc(SKIN), b=SKIN_DARK)

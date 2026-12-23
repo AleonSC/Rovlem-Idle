@@ -7,6 +7,17 @@ using Lemrov.Util;
 
 static partial class Tests
 {
+    static void WordSearchFindsWordStarts()
+    {
+        const string text = "Sound audio Volume  Music \"Sell all\" pop-ups";
+        Check(WordSearch.Matches(text, "") && WordSearch.Matches(text, null) && WordSearch.Matches(text, "  "), "no query matches everything");
+        Check(WordSearch.Matches(text, "mus vol") && WordSearch.Matches(text, "SOUND"), "any order, any case, words half typed");
+        Check(WordSearch.Matches(text, "sell all") && WordSearch.Matches(text, "ups") && WordSearch.Matches(text, "pop-up"), "quotes and dashes start a word");
+        Check(!WordSearch.Matches(text, "music level"), "every word has to be there");
+        Check(!WordSearch.Matches("Small", "all") && WordSearch.Matches("Small all", "all"), "the middle of a word doesn't count, a later word does");
+        Check(!WordSearch.Matches(null, "a") && !WordSearch.Matches("", "a") && !WordSearch.Matches("ba", "a"), "nothing to find it in");
+    }
+
     static void PlayerTextStripsTags()
     {
         Check(Format.PlayerText("<size=200>Bob</size>") == "size=200Bob/size", "tags lose their brackets");

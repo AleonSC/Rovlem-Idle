@@ -24,6 +24,7 @@ static partial class Tests
         Run("Bank: first-seen order survives emptied stacks", BankOrderWithHoles);
         Run("Json round trip", JsonRoundTrip);
         Run("Player-typed names lose rich-text tags", PlayerTextStripsTags);
+        Run("Settings search matches the starts of words", WordSearchFindsWordStarts);
         Run("Text size picks the UI canvas", TextSizeCanvas);
         Run("Content validates", ContentValidates);
         Run("Woodcutting gathers into bank", Woodcutting);
@@ -111,6 +112,7 @@ static partial class Tests
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);
         Run("All content has art", ContentArt);
+        Run("Worn gear is drawn on you, in fights and at work", WornGearArt);
         Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("USS: only pseudo-classes Unity knows", UssPseudoClasses);
         Run("Statistics count actions, items, combat", StatsCounting);
@@ -235,6 +237,7 @@ static partial class Tests
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);
         Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);
+        Run("Gear sets: what a set holds, worn or not", GearSetsHold);
         Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
         Run("Gear sets: three loadouts per combat style, weapons kept to their style, old Combat set split", LoadoutsPerStyle);
         Run("Skilling outfits: shop, three slots as one item, XP, gear sets", SkillingOutfits);
@@ -291,6 +294,7 @@ static partial class Tests
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
+        Run("Menu sounds: every clip is there, one per press", MenuSounds);
         Run("Quests: requirements, steps in order, quest nodes and boss only on their step, XP, rewards", QuestFlow);
         Run("Quests: offline node steps, save round trip, choices change rewards and lines", QuestOfflineSaveChoice);
         Run("Quests: The Hen Thief is done by a brand-new player in minutes", HenThiefNewPlayer);

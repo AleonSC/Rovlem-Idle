@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw
 from . import arms
 from .barn_poses import blank, keys, lay
 from .chore_poses import BURST, IMPACT, RECOVER, bits, lerp, shade
-from .core import hexc
+from .core import ground, hexc
 from .devotion import FLAME, GODS, GREEN_FLAME, INCENSE, PYRE_WOODS
 
 VERBS = ("pyre", "incense")
@@ -52,7 +52,7 @@ def mix(a, b, k):
 
 
 def shadow(im, x0, x1):
-    ImageDraw.Draw(im).rectangle((x0, 45, x1, 47), fill=(20, 24, 14, 255))
+    ground(im, (x0 + x1) / 2, (x1 - x0) / 2)
 
 
 # ---------------------------------------------------------------- the workers
