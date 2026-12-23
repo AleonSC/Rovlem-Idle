@@ -12,6 +12,24 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Thieving's ten job places redrawn, at 45% (mockups/thieving-places-fancy)
+- Decision: build the ten redrawn job places into the living light setting, at 45% strength like the alley (the cards' own
+  frosted glass stays at 20%). The same ten places as before, wide only.
+- Why: the owner asked for the mockup after the alley was built ("Mock up job places"), then picked the brightness ("Build
+  them at 45%"). Claude had recommended 45%: at 20% the background went nearly dark whenever a job started.
+- Rejected: showing them at 20% (option A).
+- Details (Claude's choice): the people, animals and buildings added to each place, as listed with the mockup. With the
+  setting off, jobs still keep the still alley.
+
+## 2026-12-23: Thieving's living light alley redrawn, at 45% (mockups/thieving-fancy)
+- Decision: build the redrawn alley into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%). Same scene as before.
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting" and "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the clock tower, the lookout with a rope, the WANTED bills, the ivy and the loot sacks are new,
+  pointed out in the mockup. The still alley (setting off) is unchanged.
+
 ## 2026-12-23: Foraging's 13 plant scenes in detail, at 45% (mockups/forage-scenes-detailed)
 - Decision: build the 13 redrawn plant scenes as shown, at 45% strength (option B: the cards' own frosted glass stays at 20%).
 - Why: the owner asked for "the 13 plant scenes in the same detail" as the tent, then picked the brightness ("Build at 45%").
