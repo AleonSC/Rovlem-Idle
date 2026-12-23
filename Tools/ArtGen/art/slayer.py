@@ -1,4 +1,4 @@
-"""Slayer and the Troll Cave: the skill's icon and pet, the cave's monsters, what they and the points shop give, the
+"""Slayer and the Troll Cave: the skill's icon and pet, what the cave's monsters (beasts/cave.py) and the points shop give, the
 shop's icons (Art/Ui) and the bounty board (Art/Ui/bounty_board; the posters on it are notices.py's papers and pins). Looks approved in mockups/slayer."""
 import os
 
@@ -9,92 +9,6 @@ from .core import hexc, shade
 
 SHADOW, EYE = (0, 0, 0, 70), (20, 14, 10, 255)
 BONE, BONE_DK, RED, GOLD = "#e6dcc0", "#b3a582", "#c2483f", "#d9ad55"
-
-
-def cave_hound():
-    fur, dark, belly = hexc("#76685c"), hexc("#4a4039"), hexc("#9a8a74")
-
-    def draw(c):
-        c.ellipse(.08, .86, .94, .96, SHADOW)
-        c.line([(.80, .50), (.93, .36), (.96, .20)], dark, .07)  # tail
-        for x in (.36, .74):  # far legs
-            c.rect(x, .66, x + .08, .90, dark)
-        c.ellipse(.28, .38, .88, .74, fur)
-        c.ellipse(.36, .58, .78, .75, belly)
-        for x, y in ((.40, .40), (.50, .37), (.60, .37), (.70, .39)):  # hackles
-            c.poly([(x - .05, y + .04), (x + .01, y - .08), (x + .05, y + .04)], dark)
-        for x in (.28, .66):
-            c.rect(x, .64, x + .10, .90, fur)
-            c.rect(x - .04, .86, x + .10, .92, shade(fur, 1.2))
-        c.ellipse(.10, .26, .46, .60, fur)  # head
-        c.poly([(.18, .30), (.16, .10), (.30, .26)], dark)
-        c.poly([(.32, .28), (.40, .10), (.44, .32)], fur)
-        c.rect(.32, .52, .46, .58, hexc("#6b2f28"))  # an iron-studded collar
-        c.rect(.36, .53, .39, .57, hexc("#c8ccd2"))
-        c.poly([(.02, .44), (.22, .38), (.24, .58), (.04, .56)], belly)  # snout
-        c.rect(.01, .43, .08, .49, hexc("#1c1512"))
-        c.rect(.06, .56, .22, .60, hexc("#7a2a2a"))
-        for x in (.08, .15):
-            c.poly([(x, .55), (x + .05, .55), (x + .025, .62)], hexc("#f3ead2"))
-        c.rect(.21, .36, .28, .42, hexc("#ffb13d"))
-    return draw
-
-
-def troll_digger():
-    skin, dk, cloth = hexc("#8b8a6a"), hexc("#6d6c52"), hexc("#5a4630")
-
-    def draw(c):
-        c.ellipse(.14, .88, .88, .97, SHADOW)
-        c.line([(.10, .92), (.30, .16)], hexc("#7a5130"), .06)  # pick
-        c.poly([(.02, .30), (.18, .12), (.36, .06), (.54, .14), (.36, .18), (.20, .22)], hexc("#b9bec6"))
-        c.poly([(.02, .30), (.18, .12), (.24, .16)], hexc("#e2e6ea"))
-        c.rect(.36, .76, .47, .92, dk)
-        c.rect(.58, .76, .69, .92, dk)
-        c.ellipse(.26, .38, .84, .84, skin)
-        c.ellipse(.54, .40, .84, .84, dk)
-        c.rect(.32, .64, .78, .78, cloth)
-        c.rect(.32, .62, .78, .66, hexc("#c79a4a"))
-        c.line([(.34, .48), (.22, .56), (.20, .50)], skin, .09)
-        c.line([(.78, .50), (.86, .70)], dk, .09)
-        c.ellipse(.38, .16, .74, .50, skin)
-        c.ellipse(.36, .08, .76, .32, hexc("#8a6a34"))  # miner's cap, its candle lit
-        c.rect(.32, .24, .80, .29, hexc("#6d5128"))
-        c.circle(.56, .18, .06, hexc("#fff0b0"))
-        c.rect(.44, .33, .49, .38, hexc("#ffd84a"))
-        c.rect(.60, .33, .65, .38, hexc("#ffd84a"))
-        c.ellipse(.49, .36, .61, .44, shade(skin, 1.15))
-        c.poly([(.46, .47), (.50, .40), (.53, .47)], hexc("#f3ead2"))
-    return draw
-
-
-def old_mossback():
-    skin, dk, moss, ml = hexc("#5f6f5c"), hexc("#445244"), hexc("#5c8a34"), hexc("#8dbb4a")
-
-    def draw(c):
-        c.ellipse(.02, .88, .98, .98, SHADOW)
-        c.rect(.22, .74, .38, .94, dk)
-        c.rect(.60, .74, .76, .94, dk)
-        c.ellipse(.08, .20, .92, .88, skin)
-        c.ellipse(.52, .24, .92, .88, dk)
-        c.ellipse(.06, .12, .94, .46, moss)  # the hill on his back
-        for x, y, r in ((.18, .20, .07), (.40, .13, .08), (.62, .15, .07), (.80, .24, .06)):
-            c.circle(x, y, r, ml)
-        c.line([(.30, .14), (.28, .03)], hexc("#c9b28a"), .05)  # mushrooms
-        c.ellipse(.19, -.02, .38, .07, hexc(RED))
-        c.line([(.68, .14), (.70, .05)], hexc("#c9b28a"), .04)
-        c.ellipse(.62, .01, .79, .08, hexc("#d9824a"))
-        c.line([(.12, .46), (.03, .78)], skin, .13)
-        c.line([(.88, .46), (.97, .78)], dk, .13)
-        c.ellipse(.26, .32, .74, .68, shade(skin, 1.12))
-        c.rect(.32, .43, .42, .48, hexc("#ffd84a"))
-        c.rect(.58, .43, .68, .48, hexc("#ffd84a"))
-        c.ellipse(.42, .46, .58, .57, skin)
-        c.rect(.34, .59, .66, .63, hexc("#2a1c18"))
-        c.poly([(.35, .62), (.38, .54), (.41, .62)], hexc("#f3ead2"))
-        c.poly([(.59, .62), (.62, .54), (.65, .62)], hexc("#f3ead2"))
-        c.rect(.20, .74, .80, .82, hexc("#4a3423"))
-        c.circle(.50, .78, .05, hexc(GOLD))
-    return draw
 
 
 def icon_slayer():
@@ -245,9 +159,6 @@ def chest(full):
 
 
 SUBJECTS = {
-    "cave_hound": ("Monsters", cave_hound()),
-    "troll_digger": ("Monsters", troll_digger()),
-    "old_mossback": ("Monsters", old_mossback()),
     "slayer": ("Skills", icon_slayer()),
     "dungeon": ("Skills", dungeon_mouth()),
     "pet_slayer": ("Pets", pet_bloodhound()),

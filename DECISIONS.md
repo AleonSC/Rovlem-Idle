@@ -20,7 +20,7 @@ Entry format:
 - Rejected: Slayer tasks first, the dungeon later.
 - Details (Claude's choice, told to the owner): a Swap button on each poster, torn posters go back up free, a smaller chest below Slayer
   35, a WANTED tag on monster cards, dungeon steps in the queue. Lakeheart Cave and Whitepeak Summit, in the mockup's list, aren't
-  built or shown yet. All numbers are first guesses from the kill rates.
+  built or shown yet. All numbers are first guesses from the kill rates. The cave's three monsters are drawn in the new enemy style, with moves of their own.
 
 ## 2026-12-23: Slayer bounty points, and why they're wanted
 - Decision: Slayer's points are called "Slayer bounty points", and a Slayer task has a chance of a random line saying why its target is
@@ -28,6 +28,13 @@ Entry format:
 - Why: not given.
 - Details (Claude's choice): half the posters have one; five lines per monster and dungeon (four funny, one serious) and eight that
   fit any monster. The full name shows on the page's total and in messages; prices and headings on the Slayer page say "bounty points".
+
+## 2026-12-23: All 19 enemies redrawn, bigger, with real moves (mockups/enemies-redraw)
+- Decision: build all 19 as mocked up, and draw the player smaller in fights to make room.
+- Why: "can you upgrade the combat enemies visuals"; on size: "if the player needs to "shrink" to make room for bigger enemies, thats fine";
+  then "Build all 19".
+- Details (Claude's choice, in the mockup): fighters are drawn at 2x in place of 3x, the size of the living backdrop's pixels; the
+  icons are head-and-shoulders portraits; the drake and the Hollow Star strike from a distance.
 
 ## 2026-12-23: The areas behind the Combat page redrawn, at 45% (mockups/combat-areas-fancy)
 - Decision: build the eleven redrawn areas, at 45% strength like the other redrawn pages (option B). The same places as before.

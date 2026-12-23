@@ -377,7 +377,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Ribbon: automatic (`Ribbons(c)` in `ContentDb.Construction.cs` gives every monster `ribbon_<id>`), but it needs a
       sprite (`Items/ribbon_<id>`, drawn in its colours by artgen) and a description is made for it. `ValidateHome` checks.
-- [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
+- [ ] Sprite and fight clips: a draw function and its `Creature(...)` in `Tools/ArtGen/art/beasts/` (poses at rest, winding up, striking
+      and hurt; no taller than 69 px standing, `scale` shrinks it), and `"<id>": ("Monsters", beast("<id>"))` in `subjects.py`. The build makes the
+      portrait `Monsters/<id>`, the clips `Anim/<id>_idle/attack/hit/death` and its line in `Anim/monsters.txt` (the art test checks).
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
 - [ ] `TaskKills`: the kills its Slayer task asks for, about an hour in plate of its level (`Tools/Balance` prints kills an
       hour), a round number. Not for dummies or a dungeon's monsters (`Validate` checks).

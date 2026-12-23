@@ -81,6 +81,8 @@ STYLES = {
 
 
 def render(draw_fn, style):
+    if hasattr(draw_fn, "picture"):  # drawn elsewhere, outline and all (the monsters' portraits, art/beasts)
+        return draw_fn.picture()
     n = style.size * style.ss
     cv = Canvas(n)
     draw_fn(cv)

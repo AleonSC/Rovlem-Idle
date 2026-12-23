@@ -1324,7 +1324,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
   backdrop (`Anim/bg_area_<area>`, anim.py `AREA_BACKGROUNDS`) with you on the left and the monster on the right,
-  both 48px clips at 3x; with Living light backdrops on, `CombatLight.cs` plays the area's 576x72 loop at 2x in its place
+  both at 2x, so big monsters have room; with Living light backdrops on, `CombatLight.cs` plays the area's 576x72 loop at 2x in its place
   (`BackdropFx/combat_bar_<area>`) and tints both fighters by the light where they stand (the spec's `light` lines). Behind
   the page's list, `CombatBackdrop.cs` shows the area picked on the route, cross-fading (`BackdropFx/combat_living_<area>`,
   `_portrait`, `living_areas.py`, at 45%; setting off: the stills in `Art/CombatBackdrops`, which the Gear window, the wiki and Statistics show too). The enemy's nameplate (top right) carries its HP and swing bars and state tags; yours
@@ -1344,8 +1344,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     it. Jewellery, ammo and pocket items aren't drawn. The art is a module per kind in `art/worn/` (pixel rows on a 48 px frame),
     and the item icons are made from the same rows (`worn/icons.py`, with front views of bodies and legs in `worn/fronts.py`).
     `python3 Tools/ArtGen/anim.py fights` builds only these strips (4 s; then `anim.py parts`, 25 s, if your own body or hands changed); `anim.py gear` writes a sheet of sample kits.
-  - Monster clips: `<id>_idle/attack/hit/death`, made from the monster's own sprite, so a new monster gets them on
-    the next art build (the art test checks).
+  - Monsters (`Beast`, Scenes/; `Tools/ArtGen/art/beasts/`): each is a drawing posed by its joints (solid parts lit per pixel, `clay.py`), so
+    its clips are real moves: `<id>_idle` (8 frames), `_attack` (7), `_hit` (3), `_death` (7). Each clip is cut to its own size;
+    `Anim/monsters.txt` says where it sits from the point between the feet. Big ones stand clear of the nameplate, and a blow that reaches
+    further (the drake's fire, the Hollow Star's beam) is struck from further off (`CombatScene.MonsterX`, `itsReach`). The icon `Monsters/<id>`
+    is a portrait of the same drawing; `Beast.Standing` gives its whole body (Statistics). `python3 Tools/ArtGen/anim.py combat` writes a
+    sheet of them all.
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
   the short wiki page (`Wiki.Tip`). One-line hints ("Coins: click to open the shop", why a Buy button is off) use
   the same card through `HoverCard.Hint`; Unity's own `tooltip` only shows in the editor, so it isn't used.

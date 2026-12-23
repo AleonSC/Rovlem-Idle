@@ -6,19 +6,23 @@
 .combat-light-tile { flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; }
 /* The page's list over the picked area's scene (CombatBackdrop.cs; ".node-backdrop" and ".themed" in skills.uss). */
 .combat-list-area { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0; }
-/* 48px clips at 3x, feet on the backdrop's ground like the work scene. */
+/* Fighters at 2x, their feet on the scene's row 138: you in a 48px frame (feet on its row 46), the monster by the point between its
+   feet (Beast.cs), in the middle of a box as high as the scene for its splats. */
 .combat-fighter { position: absolute; left: 0; bottom: 0; width: 144px; height: 144px; }
+.combat-fighter-you { bottom: 2px; width: 96px; height: 96px; }
+.beast { position: absolute; left: 72px; top: 138px; width: 0; height: 0; }
+.beast-sprite { position: absolute; }
 .combat-sprite { -unity-background-scale-mode: stretch-to-fill; }
 /* You are drawn in stacked layers (body, worn gear, weapon arm): each fills the fighter's box. */
 .combat-layer { position: absolute; left: 0; top: 0; }
 .combat-fighter > .splats { top: 24px; }
 .combat-monster.pulse { scale: 0.95 0.95; }
 .combat-shot {
-    position: absolute; left: 0; top: 84px; width: 30px; height: 4px; border-radius: 2px;
-    background-color: var(--arrow-shaft); border-right-width: 6px; border-color: var(--arrow-head);
+    position: absolute; left: 0; top: 101px; width: 22px; height: 4px; border-radius: 2px; /* from your bow hand (CombatScene ArrowHeight) */
+    background-color: var(--arrow-shaft); border-right-width: 5px; border-color: var(--arrow-head);
 }
 .combat-shot-magic {
-    top: 52px; width: 18px; height: 18px; border-radius: 9px; border-right-width: 0;
+    top: 80px; width: 16px; height: 16px; border-radius: 8px; border-right-width: 0;
     background-color: var(--steel-light); border-width: 3px; border-color: var(--steel);
 }
 /* Banner frame round the scene (CombatPanel): gold edge, inner line, the scene 5 px in. */
@@ -475,6 +479,7 @@
 .portrait .dungeon-foe-name { margin-top: 0; }
 .portrait .dungeon-foe-chips { justify-content: flex-start; margin: 7px 0 0 -3px; }
 .portrait .dungeon-chest-col { width: auto; margin: 8px 0 0 0; }
-.portrait .dungeon-track { padding: 4px 8px 3px 8px; }
+/* Over you, not the middle: a boss fills the other half up to the top. */
+.portrait .dungeon-track { left: 4px; top: 4px; translate: 0 0; padding: 4px 6px 3px 6px; }
 .portrait .dungeon-track-gem.banner-gem { width: 7px; height: 7px; margin: 0 3px; }
 .portrait .dungeon-track-link { width: 6px; }

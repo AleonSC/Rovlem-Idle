@@ -14,7 +14,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
   bglight_<skill>_<nn> (1)                     a scene every half hour of the day (Inscription's and Cooking's windows: 00..47, BAR_LIGHT), WindowLight.cs
   player_look_none (2), player_walk (4)    the Home's hero standing and walking (empty-handed, facing right)
-  player_fight_body/_<style>_arm, gear_<item>, glove_<item>, <monster>_idle/attack/hit/death   combat clips (build_fights, build_combat)
+  player_fight_body/_<style>_arm, gear_<item>, glove_<item>, <monster>_idle/attack/hit/death   combat clips (build_fights, art/beasts)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and strip mode's bigger clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arcana_poses, arms, barn_poses, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, beasts, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.worn import at_work, looks
 from artgen import hexc, shade, render, STYLES, OUTLINE
 
@@ -1525,111 +1525,6 @@ def fighter_layers():
     return clips
 
 
-# ---- monsters: frames made from the monster's own sprite (artgen.SUBJECTS), so every monster gets them.
-
-MON_POS = (8, 14)  # the 32px sprite in the 48px frame: feet on the same line as the player's
-
-
-def monster_ids():
-    return [k for k, (folder, _) in artgen.SUBJECTS.items() if folder == "Monsters"]
-
-
-def monster_sprite(mid):
-    return render(artgen.SUBJECTS[mid][1], STYLES["pixel"])
-
-
-def pose_frame(spr, dx=0, dy=0, angle=0.0, sx=1.0, sy=1.0, pivot=(24, 45)):
-    """The sprite in a 48px frame: scaled about its feet, then turned about `pivot` (degrees, + = lean left)."""
-    f = frame()
-    w, h = spr.size
-    if sx != 1.0 or sy != 1.0:
-        nw, nh = max(1, round(w * sx)), max(1, round(h * sy))
-        spr2 = spr.resize((nw, nh), Image.NEAREST)
-        f.alpha_composite(spr2, (MON_POS[0] + (w - nw) // 2 + dx, MON_POS[1] + (h - nh) + dy))
-    else:
-        f.alpha_composite(spr, (MON_POS[0] + dx, MON_POS[1] + dy))
-    if angle:
-        f = f.rotate(angle, resample=Image.NEAREST, center=(pivot[0] + dx, pivot[1]))
-    return f
-
-
-def whiten(f, amount=1.0):
-    px = f.load()
-    for y in range(f.height):
-        for x in range(f.width):
-            r, g, b, a = px[x, y]
-            if a:
-                px[x, y] = (int(r + (255 - r) * amount), int(g + (255 - g) * amount), int(b + (255 - b) * amount), a)
-    return f
-
-
-def dissolve(f, p, seed, darken=1.0):
-    rnd = random.Random(seed)
-    px = f.load()
-    for y in range(f.height):
-        for x in range(f.width):
-            r, g, b, a = px[x, y]
-            if a:
-                if rnd.random() < p:
-                    px[x, y] = (0, 0, 0, 0)
-                else:
-                    px[x, y] = (int(r * darken), int(g * darken), int(b * darken), a)
-    return f
-
-
-def puff(f, t, cx=24, cy=40, seed=3):
-    """Grey smoke rising from where the monster fell."""
-    d = ImageDraw.Draw(f)
-    rnd = random.Random(seed)
-    for k in range(7):
-        x = cx + rnd.uniform(-12, 12)
-        y = cy - t * rnd.uniform(2, 4)
-        r = 2 + t * 0.8
-        alpha = max(0, 200 - t * 40)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(170, 165, 160, int(alpha)))
-
-
-def swipe(f, strength=1.0):
-    """A claw/strike arc in front of the monster (it attacks to the left)."""
-    d = ImageDraw.Draw(f)
-    for k, off in enumerate((0, 3, 6)):
-        d.arc([-4 + off, 14, 22 + off, 44], 120, 240, fill=(255, 240, 200, int(230 * strength) - k * 50), width=1)
-
-
-def monster_clips(mid):
-    spr = monster_sprite(mid)
-    idle = [pose_frame(spr), pose_frame(spr, sy=0.96, sx=1.02)]
-    attack = [
-        pose_frame(spr),
-        pose_frame(spr, angle=-5, dx=1),
-        pose_frame(spr, angle=-9, dx=2, sx=1.04, sy=0.96),
-        pose_frame(spr, angle=-13, dx=3, sx=1.07, sy=0.93),  # coiled
-        pose_frame(spr, angle=10, dx=-3, sx=0.94, sy=1.05),  # lunge
-        pose_frame(spr, angle=14, dx=-4, sx=0.94, sy=1.05),  # impact
-        pose_frame(spr, angle=4, dx=-1),
-    ]
-    swipe(attack[5])
-    swipe(attack[4], 0.5)
-    hit = [
-        whiten(pose_frame(spr, dx=2)),
-        pose_frame(spr, angle=-8, dx=3, sx=1.08, sy=0.92),
-        pose_frame(spr, angle=-3, dx=1),
-    ]
-    burst(hit[1], 14, 26, 2, [hexc("#fff2b8"), hexc("#ffffff")], n=6, speed=2.5, seed=sum(map(ord, mid)) % 97)
-    pv = (16, 45)
-    death = [
-        whiten(pose_frame(spr, dx=2), 0.8),
-        pose_frame(spr, angle=-18, dx=3, pivot=pv),
-        dissolve(pose_frame(spr, angle=-42, dx=4, pivot=pv), 0.12, 1, 0.85),
-        dissolve(pose_frame(spr, angle=-64, dx=4, pivot=pv), 0.35, 2, 0.7),
-        dissolve(pose_frame(spr, angle=-75, dx=4, pivot=pv), 0.65, 3, 0.55),
-        frame(),
-    ]
-    for i, t in ((3, 1), (4, 2), (5, 3)):
-        puff(death[i], t, seed=4 + i)
-    return {"idle": idle, "attack": attack, "hit": hit, "death": death}
-
-
 def player_draws():
     """Every group of clips that shows the player, each a function giving {name: frames}: the work verbs per tool metal,
     the fights and the hurt, the look."""
@@ -1758,13 +1653,8 @@ def _work_gear(skill):
     return n
 
 
-def build_combat():
-    n = 0
-    for mid in monster_ids():
-        for name, frames in monster_clips(mid).items():
-            strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (mid, name)))
-            n += 1
-    return n
+def monster_ids():
+    return [k for k, (folder, _) in artgen.SUBJECTS.items() if folder == "Monsters"]
 
 
 FIGHT_ORDER = ("cape", None, "legs", "boots", "outfit", "body", "head", "shield", "weapon")  # back to front (Fighter.cs); None: your own body
@@ -1800,21 +1690,6 @@ PREVIEW_KITS = [
     ("staff_maple", "adept_hat", "adept_robe_top", "adept_robe_bottom"),
     ("staff_astral", "astral_hat", "astral_robe_top", "astral_robe_bottom"),
 ]
-
-
-def combat_preview(out_name="combat_preview.png", scale=3):
-    """The player in sample kits (attack, idle, hurt frames; one row each), then each monster's idle/attack/hit/death."""
-    rows = [(",".join(k) or "bare", fight_kit(k)) for k in PREVIEW_KITS]
-    for mid in monster_ids():
-        c = monster_clips(mid)
-        rows.append((mid, c["idle"][:1] + c["attack"] + c["hit"] + c["death"]))
-    width = max(len(fr) for _, fr in rows) * F
-    sheet = Image.new("RGBA", (width * scale, len(rows) * (F * scale + 4)), (40, 36, 44, 255))
-    for i, (_, fr) in enumerate(rows):
-        sheet.alpha_composite(strip(fr).resize((len(fr) * F * scale, F * scale), Image.NEAREST), (0, i * (F * scale + 4)))
-    path = os.path.join(artgen.OUT, out_name)
-    sheet.save(path)
-    print(path)
 
 
 def gear_preview(out_name="fight_gear_preview.png", scale=4, outfit=None):
@@ -2732,7 +2607,7 @@ def build():
     for name, frames in foreman_clips().items():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1
-    n += build_combat()
+    n += beasts.build(monster_ids(), ANIM)
     for name, frames in look_clips().items():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1
@@ -2892,16 +2767,23 @@ def areas_preview(out_name="areas_preview.png", scale=3):
              "troll_hills": "troll", "wyvern_crags": "wyvern", "deep_quarry": "stone_golem", "hollow_marsh": "wraith",
              "frostreach": "frost_giant", "drakes_spire": "elder_drake",
              "astral_rift": "rift_stalker", "troll_cave": "cave_hound"}
-    player = Image.open(os.path.join(artgen.ART, "Characters", "player.png")).convert("RGBA")
+    you = Image.open(os.path.join(artgen.ART, "Characters", "player.png")).convert("RGBA")
+    stands = {}
+    for line in open(os.path.join(ANIM, "monsters.txt")):  # id, half width, then the idle clip's left, top, width, height
+        p = line.split()
+        if p[0] in first.values():
+            stands[p[0]] = [int(v) for v in p[2:6]]
     rows = []
     for area, fn in AREA_BACKGROUNDS.items():
-        bg = fn()
-        img = Image.new("RGBA", (256, 48))
+        bg = fn().resize((128 * scale, 48 * scale), Image.NEAREST)
+        img = Image.new("RGBA", (256 * scale, 48 * scale))
         img.alpha_composite(bg, (0, 0))
-        img.alpha_composite(bg, (128, 0))
-        img.alpha_composite(player, (36, 10))
-        img.alpha_composite(Image.open(os.path.join(artgen.ART, "Monsters", first[area] + ".png")).convert("RGBA"), (188, 10))
-        rows.append(img.resize((256 * scale, 48 * scale), Image.NEAREST))
+        img.alpha_composite(bg, (128 * scale, 0))
+        img.alpha_composite(you.resize((64, 64), Image.NEAREST), (120, 138 - 62))  # fighters at 2x, their feet on row 138
+        left, top, w, h = stands[first[area]]
+        foe = Image.open(os.path.join(ANIM, first[area] + "_idle.png")).convert("RGBA").crop((0, 0, w, h)).resize((w * 2, h * 2), Image.NEAREST)
+        img.alpha_composite(foe, (img.width - 250 + left * 2, 138 + top * 2))
+        rows.append(img)
     sheet = Image.new("RGBA", (rows[0].width, sum(r.height + 6 for r in rows)), (18, 16, 14, 255))
     y = 0
     for r in rows:
@@ -2916,7 +2798,8 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "combat":
-        combat_preview()
+        gear_preview()
+        beasts.sheet(monster_ids(), os.path.join(artgen.OUT, "monsters_preview.png"))
     elif len(sys.argv) > 1 and sys.argv[1] == "fights":
         print("built %d fight strips" % build_fights())
     elif len(sys.argv) > 1 and sys.argv[1] == "workgear":
