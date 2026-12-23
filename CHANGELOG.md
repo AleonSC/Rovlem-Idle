@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-23
+
+- Foraging with living light on: the forager's tent behind the plant list is redrawn as detailed as Woodcutting's forest and Sailing's harbour, on PC and phones held upright. Everything stands where it did, now with stitched canvas lashed to log beams, curtains the sun shines through, real pines and a path outside, woven baskets, labelled jars, a patterned rug and sunbeams across worn boards, plus a potted ivy, a patch on the canvas and birds in the sky. Same brightness as before, and each plant's own place is unchanged
+
 ## 2026-12-22
 
 - Crafting with living light on: the workshop behind the recipes is redrawn as detailed as Sailing's and Woodcutting's places, and shows more than twice as bright (45%, was 20%), on PC and phones held upright. It is the same room, now with every tool, pot and plank drawn out, and the lantern, candles and window light their shapes and throw shadows that swing with the lantern. The spinning wheel turns with its treadle, herbs sway, dust hangs in the window's beams, and outside there is a windmill, a cottage and fields through dawn, day, dusk and night. New in it: wall timbers, dyed yarn, an apron, a coil of rope, a trunk, drawers in the bench and a cushion where the cat naps. The cat shows brighter to match
