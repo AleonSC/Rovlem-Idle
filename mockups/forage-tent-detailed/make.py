@@ -1,5 +1,6 @@
-"""Mockup: the forager's tent (Foraging's living light backdrop) brought up to the detail of Woodcutting's and Sailing's
-places, everything where it is today. Writes the loops, the stills the page uses, and the comparisons.
+"""The forager's tent (Foraging's living light backdrop) brought up to the detail of Woodcutting's and Sailing's places,
+everything where it was. Built: the scene lives in Tools/ArtGen/art/living_tent.py. Writes the loops, the stills the page
+uses, and the comparisons.
 Run: python3 make.py (15 s), node shot.js, python3 make.py grid."""
 
 import os
@@ -10,11 +11,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-import tent  # noqa: E402
-from kit import BG, N  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
 from art import living_forest, living_tent  # noqa: E402
 
+BG, N = (18, 16, 14), living_tent.N
 STILL = 6
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 GOLD, DARK = (243, 205, 117), (13, 11, 9)
@@ -47,7 +47,7 @@ def gif(fr, name, k):
 
 
 def one(tall):
-    fr = tent.frames(tall)
+    fr = living_tent.frames(tall)
     name = "tent-tall" if tall else "tent"
     fr[STILL].save(path(name + ".png"))
     gif([flat(f) for f in fr], name + ".gif", 2 if tall else 3)
@@ -69,14 +69,11 @@ def rows(ims, name, k=3):
 
 
 def main():
-    if not os.path.exists(path("today.png")):  # kept from before it is built
-        living_tent.frames()[STILL].save(path("today.png"))
-        living_tent.frames(True)[STILL].save(path("today-tall.png"))
     with Pool(3) as p:
         wood = p.apply_async(forest)
         w, t = p.map(one, (False, True))
         wood = wood.get()
-    ow, ot = (Image.open(path(n)) for n in ("today.png", "today-tall.png"))
+    ow, ot = (Image.open(path(n)) for n in ("today.png", "today-tall.png"))  # kept from before it was built
     rows([("TODAY", flat(ow)), ("NEW", flat(w))], "0-today-vs-new.png")
     sail = Image.open(path("../sailing-backdrop/1-every-place.png")).convert("RGB").crop((10, 24, 874, 324)).resize((432, 150), 0)
     rows([("WOODCUTTING", flat(wood)), ("SAILING", sail), ("FORAGING, NEW", flat(w))], "1-beside-the-others.png")

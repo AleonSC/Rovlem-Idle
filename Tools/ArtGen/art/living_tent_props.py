@@ -1,13 +1,13 @@
-"""What stands and hangs in the forager's tent (tent.py), one sprite (S) each, shaded in ramps and lit from the right;
-tent.py mirrors those right of the door, so every prop is lit from the sunset."""
+"""What stands and hangs in the forager's tent (living_tent.py), one sprite (S) each, shaded in ramps and lit from the right;
+living_tent.py mirrors those right of the door, so every prop is lit from the sunset."""
 
 import math
 import random
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
-from kit import c, ramp
+from .living_trees_kit import c, ramp
 
 WICKER = ramp("3a2218 5e3a20 88582c b07e40 d4a85e f0d492")
 WOOD = ramp("24140f 40241a 623a26 865636 ac7848 d2a26c")
@@ -572,7 +572,3 @@ def robin(turn=0, dip=0):
         o.im.paste((30, 20, 22, 255), (x, y), s.im.getchannel("A"))
     o.stamp(s, 1, 1)
     return o
-
-
-def soft(im, r):
-    return im.filter(ImageFilter.GaussianBlur(r))

@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-23
+
+- Foraging with living light on: the forager's tent behind the plant list is redrawn as detailed as Woodcutting's forest and Sailing's harbour, on PC and phones held upright. Everything stands where it did, now with stitched canvas lashed to log beams, curtains the sun shines through, real pines and a path outside, woven baskets, labelled jars, a patterned rug and sunbeams across worn boards, plus a potted ivy, a patch on the canvas and birds in the sky. Same brightness as before, and each plant's own place is unchanged
+
 ## 2026-12-22
 
 - Construction with living light on: the house going up behind the recipes is redrawn as detailed as Sailing's and Woodcutting's places, and shows more than twice as bright (45%, was 20%), on PC and phones held upright. Same eight builds at the same levels, now stone by stone and tile by tile in a lake valley with snowy peaks, a village and a windmill. Builders hammer and saw while a treadwheel crane lifts the beams, stone and tiles; later come a garden, an apple tree, hens and a sleeping cat. The time of day moves on with each build, from a misty dawn at the ruin to a starry dusk at the manor. The cards stay as easy to read
