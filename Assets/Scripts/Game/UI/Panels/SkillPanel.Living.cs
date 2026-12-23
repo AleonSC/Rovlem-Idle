@@ -88,7 +88,7 @@ namespace Lemrov.Unity.UI
             if (livingFx != null) brewEl = LoopBox(layer, skill.Id + "_living_brew", 0f, out brewFx);
             BuildLivingSpots(); // Fishing's spots and Woodcutting's trees as loops too (SkillPanel.LivingSpots)
             // Over both scene layers, under the list; Fishing's goes under them, so the spot's fish swim over it.
-            // A skill without node scenes (Mining, Fletching, Arcana, Farming, Husbandry, Cooking, Crafting): just over the still backdrop, which hides while the loop shows.
+            // A skill without node scenes (Fletching, Arcana, Farming, Husbandry, Cooking, Crafting): just over the still backdrop, which hides while the loop shows.
             int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
                 : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
             nodeArea.Insert(at, livingLayer);
@@ -165,7 +165,7 @@ namespace Lemrov.Unity.UI
                     sceneNode = null;
                     FadeTo(backdropTex, blurTex);
                 }
-                if (sceneLayers == null) // no node scenes: the still and its own fx (Mining's cart, the farm, the barn's) hide
+                if (sceneLayers == null) // no node scenes: the still and its own fx (the farm, the barn's) hide (Mining's cart: StillFxOn)
                 {
                     // Off: clear the inline value (not Visible), so the portrait rule that hides the wide still behind
                     // the tall one (skills.uss, .has-tall-backdrop) still applies.

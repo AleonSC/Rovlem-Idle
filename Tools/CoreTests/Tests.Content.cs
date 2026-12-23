@@ -1026,6 +1026,29 @@ static partial class Tests
 
     /// <summary>Each style file is in order.txt once, and none imports another: Unity can drop such a link for good, and the file's
     /// screens then show as plain text (UiStyles.cs).</summary>
+    /// <summary>Quest steps with a place of their own behind the node list (ArtGen living_quests.py, SkillPanel.NodeScene): each still
+    /// names a quest-only node and comes with its blur, its loop and the loop's blur; the ones the owner approved are there.</summary>
+    static void QuestPlaces()
+    {
+        const string art = "Assets/Resources/Art/";
+        var content = ContentDb.CreateDefault();
+        var steps = new Dictionary<string, NodeDef>();
+        foreach (var sk in content.SkillList) foreach (var n in sk.QuestNodes) steps[n.Id] = n;
+        var places = new HashSet<string>();
+        foreach (var f in Directory.GetFiles(art + "QuestBackdrops", "*.png")) places.Add(Path.GetFileNameWithoutExtension(f));
+        foreach (var id in new[] { "quest_wade_reeds", "quest_slip_past", "quest_follow_feathers", "quest_stake_out", "quest_mine_starstone" })
+            Check(places.Contains(id), id + " has a place of its own");
+        foreach (var id in places)
+        {
+            NodeDef n;
+            Check(steps.TryGetValue(id, out n), "a quest place for a real quest step: " + id);
+            if (n == null) continue;
+            Check(n.QuestId != null, id + " belongs to a quest (SkillPanel.SceneFolder asks that)");
+            foreach (var need in new[] { "QuestBackdropBlur/" + id + ".png", "BackdropFx/" + n.SkillId + "_living_" + id + ".txt", "BackdropFx/living_" + id + ".png", "LivingBackdrops/" + n.SkillId + "_" + id + "_blur.png" })
+                Check(File.Exists(art + need), "quest place art: " + need);
+        }
+    }
+
     static void UssOrder()
     {
         var order = StyleOrder();
