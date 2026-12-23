@@ -215,9 +215,11 @@
 .title-corner > .btn { height: 34px; margin: 0 0 0 8px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel); }
 .title-corner > .btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
 .title-corner > .btn.title-settings { width: 40px; }
-.title-corner > .btn.title-log { padding: 0 16px 0 32px; letter-spacing: 1.5px; justify-content: center; }
-.title-log-label { margin: 0; padding: 0; white-space: nowrap; }
+/* .app: over ".app .btn.btn-small" (cosmetics.uss), whose padding would put the word under the diamond. */
+.app .title-corner > .btn.title-log { align-items: center; justify-content: center; padding: 0 16px 0 32px; letter-spacing: 1.5px; }
 .title-log:hover { color: var(--gold-bright); }
+/* The word is a child label (a button with children is sized by them); it inherits the button's colour, size and spacing. */
+.title-log-label { white-space: nowrap; }
 .title-log-gem { position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin: -4px 0 0 0; }
 .title-settings .btn-icon-img, .title-settings:hover .btn-icon-img { width: 20px; height: 20px; -unity-background-image-tint-color: rgb(255, 255, 255); }
 .popup.changelog-popup { width: 720px; max-width: 96%; max-height: 86%; }

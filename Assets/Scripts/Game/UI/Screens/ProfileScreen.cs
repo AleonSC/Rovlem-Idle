@@ -114,11 +114,11 @@ namespace Lemrov.Unity.UI
             corner.pickingMode = PickingMode.Ignore;
             corner.Add(Ui.IconBtn(Art.Skill("settings"), () => SettingsPopup.Open(Root, runner, OnImported), "Settings", "title-settings"));
             var log = Ui.Btn("", () => ChangelogPopup.Open(Root), "btn-small", "title-log");
-            // The name as a child label: a Button with children is sized by them, so its own text would overflow.
+            log.Add(Banner.Gem("title-log-gem"));
+            // The word as a child label: a Button with children is sized by them, so its own text would overflow.
             var logLabel = Ui.Text("Changelog", "title-log-label");
             logLabel.pickingMode = PickingMode.Ignore;
             log.Add(logLabel);
-            log.Add(Banner.Gem("title-log-gem"));
             corner.Add(log);
             Root.Add(corner);
         }
