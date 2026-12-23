@@ -4,11 +4,11 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A living light backdrop that follows the time of day (Farming, Husbandry, Cooking, Crafting; Tools/ArtGen living_looks.py, living_pantry.py, living_crafting.py): the
+    /// A living light backdrop that follows the time of day (Farming, Husbandry, Cooking, Crafting; Tools/ArtGen living_looks.py, living_barn.py, living_pantry.py, living_crafting.py): the
     /// scene redrawn and lit at each look, a whole-scene loop per look (BackdropFx "&lt;skill&gt;_living_&lt;look&gt;"),
     /// and the two the hour falls between cross-faded (DayLight.Blend; day and night off: the day look). All play on
     /// one clock so their animals line up. A look's loop loads only when the hour first needs it. Extras over them
-    /// ("&lt;skill&gt;_living_extra": Husbandry's cat and swallow) play on top. SkillPanel.Living owns the host layer.
+    /// ("&lt;skill&gt;_living_extra": Husbandry's swallow) play on top. SkillPanel.Living owns the host layer.
     /// Portrait has its own upright set ("&lt;skill&gt;_living_&lt;look&gt;_portrait", living_tall.py; no extras).
     /// The Daily tasks page plays its guild hall through it too (DailyPanel, living_daily.py), the Bank and the Shop their
     /// rooms (RoomBackdrop, living_rooms.py) and the Trading Post its market (PageScene, living_market.py).
@@ -63,7 +63,18 @@ namespace Lemrov.Unity.UI
 
         /// <summary>How much of the scene shows. Set it here, not as the host's opacity: UI Toolkit fades each layer on its
         /// own, so two looks at once would show stronger than one.</summary>
-        public float Strength = 1f;
+        public float Strength
+        {
+            get { return strength; }
+            set
+            {
+                if (value == strength) return;
+                strength = value;
+                shownT = -1f; // Tick restyles the looks
+                if (extraEl != null) extraEl.style.opacity = value;
+            }
+        }
+        float strength = 1f;
 
         /// <summary>The opacities of the look the hour is in and the next one over it, t of the way from one to the other,
         /// so the two together always cover what is behind them by <paramref name="strength"/>.</summary>

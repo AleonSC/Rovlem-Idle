@@ -1,11 +1,12 @@
-"""The barn's animals for scene.py: each a small sprite shaded by its form (rounded bodies lit from the door's side, in
+"""The barn's animals for living_barn.py: each a small sprite shaded by its form (rounded bodies lit from the door's side, in
 five or six tones), posed by t in [0, 1), one 4 s loop. Every function returns (image, x of its middle, y of its feet)."""
 import math
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-from art.living_trees_kit import ramp, rimmed
+from .living_combat import dsin
+from .living_trees_kit import ramp, rimmed
 
 TAU = math.tau
 WHITE, BLACK = ramp("6c6470 9c94a0 c8c0c0 e8e2d8 fcfaf0"), ramp("0e0a12 18121c 262028 3a323e 5a5060")
@@ -16,6 +17,11 @@ FACE, HOOF, HORN = ramp("1c161c 2e262e 463c44 665a62 887c84"), ramp("16100e 2a20
 GINGER, RUST = ramp("6c3014 984818 c86c28 ec9844 fcc478"), ramp("4c1c10 74301a a04c24 cc7438 eca05c")
 RED, BEAK = ramp("7c1414 b82420 e8443a ff7c64"), ramp("a86818 e8a430 ffd060")
 MUD = ramp("5c3c24 74502f 8c6640")
+
+
+def power(x, p):
+    """x to a power from 2 to 3, near enough, with only + and * (numpy's own differs by CPU)."""
+    return x * x * (3 - p + (p - 2) * x)
 
 
 class Form:
@@ -48,7 +54,7 @@ class Form:
             a, b = math.cos(rot), math.sin(rot)
             dx, dy = dx * a + dy * b, dy * a - dx * b
         nx, ny = dx / rx, dy / ry
-        q = np.abs(nx) ** pw + np.abs(ny) ** pw
+        q = power(np.abs(nx), pw) + power(np.abs(ny), pw)
         m = q <= 1
         nz = np.sqrt(np.clip(1 - q, 0, 1))
         v = .47 + .50 * (self.l[0] * nx + self.l[1] * ny + self.l[2] * nz) + k
@@ -101,7 +107,7 @@ def blot(*bs):
     def f(x, y):
         m = np.zeros(x.shape, bool)
         for i, (a, b, rx, ry) in enumerate(bs):
-            w = 1 + .20 * np.sin(x * 1.1 + i * 2 + y * .5) + .14 * np.sin(y * 1.7 - x * .4 + i)
+            w = 1 + .20 * dsin(x * 1.1 + i * 2 + y * .5) + .14 * dsin(y * 1.7 - x * .4 + i)
             m |= ((x - a) / rx) ** 2 + ((y - b) / ry) ** 2 < w
         return m
     return f
@@ -160,7 +166,7 @@ def pig(t, ph=0.0, side=1, rim=None, k=.5):
     for a in range(9):  # the tail, a curl
         q = a / 8
         f.dot(x + 29.5 + 4 * q + 1.2 * math.sin(q * 6), F - 14 - 2.4 * math.sin(q * 5 + w), PINK[2 if a % 2 else 1])
-    pat = [(lambda a, b: (b > 4.2 + 1.2 * np.sin(a * .9) + .8 * np.sin(a * 2.1)), MUD), (blot((8, -3, 3, 2.4), (-3, 2, 2, 1.7)), PINK[:4])]
+    pat = [(lambda a, b: (b > 4.2 + 1.2 * dsin(a * .9) + .8 * dsin(a * 2.1)), MUD), (blot((8, -3, 3, 2.4), (-3, 2, 2, 1.7)), PINK[:4])]
     f.ball(x + 15, F - 11.5, 15.5, 9 + .3 * wave(t, 2), PINK, 0, 2.4, .2, pat)
     f.ball(x + 25, F - 10, 6, 7, PINK, .05, 2.1, 0)
     for lx in (x + 4, x + 26):
@@ -265,27 +271,3 @@ def hen(t, ph=0.0, col="red", sit=False, flip=False, side=-1, rim=None, k=.5, wa
     f.limb(hx + s * 2, hy + 2.6, hx + s * 2, hy + 3.8, 1.9, 1.7, RED, 0, 0)
     f.dot(hx + s * 1, hy - .2, (14, 8, 10))
     return f.image(rim, side, k, flip), (29 - x) if flip else x, F
-
-
-def cat(t, side=-1, rim=None, k=.5):
-    """The ginger barn cat, dozing on the loft: it breathes, an ear twitches, the tail's tip lifts."""
-    f, F = Form(36, 20, .55 * side), 17
-    b = .5 * wave(t, 2)
-    tip = 2.4 * max(0.0, wave(t, 2, .1))
-    f.limb(27, F - 2, 32, F - 1, 3, 2.6, GINGER, -.05); f.limb(32, F - 1, 33.4, F - 3 - tip, 2.6, 2, GINGER, .05, 0)
-    f.dot(33, F - 4 - tip, GINGER[4])
-    f.ball(20, F - 4.6 - b * .5, 9.5, 5 + b * .5, GINGER, .02, 2.2)
-    f.ball(25.6, F - 4, 4.6, 4.4, GINGER, .06)
-    for q in (13.5, 16.5, 19.5, 22.5):  # tabby stripes
-        f.line([(q, F - 8.6 - b), (q + 1.4, F - 4.4)], GINGER[1])
-    f.line([(25, F - 7), (27, F - 4)], GINGER[1])
-    f.limb(14, F - .6, 6, F - .4, 3, 2.8, GINGER, .06); f.dot(5, F - 1, WHITE[4]); f.dot(5, F, WHITE[3])
-    hx, hy = 10, F - 6 - b * .3
-    tw = 1 if (t * 3) % 1 > .9 else 0
-    f.poly([(hx - 4, hy - 2), (hx - 3.6 + tw, hy - 6.6), (hx, hy - 3.4)], GINGER, .55); f.poly([(hx + .6, hy - 3.4), (hx + 3.6, hy - 6.6), (hx + 4, hy - 1.6)], GINGER, .55)
-    f.dot(hx - 3, hy - 4, PINK[2]); f.dot(hx + 3, hy - 4, PINK[2])
-    f.ball(hx, hy, 4.8, 4, GINGER, .1)
-    f.ball(hx - 1, hy + 2, 2.6, 1.8, WHITE, .12, 2, 0); f.dot(hx - 1, hy + .8, PINK[1])
-    f.line([(hx - 3.6, hy), (hx - 2, hy)], GINGER[0]); f.line([(hx + 1, hy), (hx + 2.6, hy)], GINGER[0])
-    f.dot(hx - 1, hy - 3, GINGER[1]); f.dot(hx + 1, hy - 3, GINGER[1])
-    return f.image(rim, side, k), 18, F

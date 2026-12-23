@@ -2,6 +2,11 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-23
+
+- Husbandry with living light on: the barn behind the pens is redrawn as detailed as Sailing's and Woodcutting's places, and shows more than twice as bright (45%, was 20%), on PC and phones held upright. Same barn with everything in its place, now with grained boards, straw you can count, shaded animals and a proper yard outside the door, lit by the windows, the doorway and swinging lanterns at dawn, day, dusk and night. The cat is redrawn and solid (the barn no longer shows through it), and stretches, leaps, eats and washes on its way round. The cards stay as easy to read
+- Farming, Husbandry, Cooking, Crafting and Inscription with living light on: the scene no longer brightens while one time of day fades into the next, then jumps back
+
 ## 2026-12-22
 
 - Construction with living light on: the house going up behind the recipes is redrawn as detailed as Sailing's and Woodcutting's places, and shows more than twice as bright (45%, was 20%), on PC and phones held upright. Same eight builds at the same levels, now stone by stone and tile by tile in a lake valley with snowy peaks, a village and a windmill. Builders hammer and saw while a treadwheel crane lifts the beams, stone and tiles; later come a garden, an apple tree, hens and a sleeping cat. The time of day moves on with each build, from a misty dawn at the ruin to a starry dusk at the manor. The cards stay as easy to read

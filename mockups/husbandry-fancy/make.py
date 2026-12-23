@@ -1,5 +1,5 @@
-"""Mockup: Husbandry's barn in living light, redrawn at the detail of the trees' places, Sailing's and Construction's.
-Writes the loops, the stills the page uses, and today against new. Run: python3 mockups/husbandry-fancy/make.py, then
+"""Mockup (built): Husbandry's barn in living light, redrawn at the detail of the trees' places, Sailing's and Construction's.
+Writes the loops, the still the page uses, and the old one (kept in today-*.png) against the new. Run: python3 mockups/husbandry-fancy/make.py, then
 node shot.js, then python3 make.py grid."""
 
 import os
@@ -10,9 +10,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "..", "..", "Tools", "ArtGen"), HERE]
-import scene  # noqa: E402
-from art import barn, living_looks, living_tall  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_barn as scene, living_barn_cat as tabby  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
 STILL = 6
@@ -40,25 +39,24 @@ def save(q, name):
     q[0].save(os.path.join(HERE, name), save_all=True, append_images=q[1:], duration=[80, 80, 90] * (len(q) // 3), loop=0, disposal=1)
 
 
-def today(look, tall):
-    """Today's frame, with its dozing cat (a walker over the loop in game) on the loft."""
-    if tall:
-        return living_tall.Husbandry().frame(look, STILL)
-    im = living_looks._barn_frame(look, STILL, living_looks._barn_outside(look))
-    cat = np.asarray(barn.cat_frames()[0]).astype(np.float64)
-    tint = np.array([int(barn.fx()["daytint"][living_looks.LOOK_NAMES.index(look)][i:i + 2], 16) / 255 for i in (1, 3, 5)])
-    cat[..., :3] *= tint
-    im.alpha_composite(Image.fromarray(cat.astype(np.uint8), "RGBA"), (372 - barn.CAT_AX, 62 - barn.CAT_AY))
-    return im
+def lit(cat, look):
+    """The cat facing the door, in the hour's light, as BarnCat draws it."""
+    a = np.asarray(tabby._outlined(cat).transpose(Image.FLIP_LEFT_RIGHT)).astype(np.float64)
+    h = tabby.LIGHT[("night", "dawn", "day", "dusk").index(look)]
+    a[..., :3] *= [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
 
 
 def one(a):
     look, tall = a
     fr = scene.frames(look, tall)
     end = "-tall" if tall else ""
-    was = today(look, tall)
+    was = Image.open(os.path.join(HERE, "today-%s%s.png" % (look, end))).convert("RGBA")
+    if not tall:  # the cat walks over the loop in game: here it dozes
+        for i, f in enumerate(fr):
+            f.alpha_composite(lit(tabby.doze(i / scene.N), look), (381 - tabby.AX, 62 - tabby.AY))
     if look == "day":
-        was.save(os.path.join(HERE, "today-day%s.png" % end)); fr[STILL].save(os.path.join(HERE, "day%s.png" % end))
+        fr[STILL].save(os.path.join(HERE, "day%s.png" % end))
     rgb = [flat(f) for f in fr]
     if not tall or look in ("day", "night"):
         pal = palette(rgb)

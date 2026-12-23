@@ -25,10 +25,14 @@ namespace Lemrov.Unity.UI
         LivingLooks livingLooks, livingTallLooks;
         const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness, and Foraging's tent and Construction's house as bright as they
-        /// are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
+        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house and Husbandry's barn as
+        /// bright as they are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
         float LivingStrength { get { return farm != null ? FarmOpacity : LivingBright ? PlaceOpacity : BackdropOpacity; } }
-        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == Home.SkillId; } }
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "husbandry" || skill.Id == Home.SkillId; } }
+        /// <summary>The same for the upright loop (the farm's shows as the others').</summary>
+        float LivingTallStrength { get { return LivingBright ? LivingStrength : BackdropOpacity; } }
+        /// <summary>Husbandry: the cat on its round over the living barn (null otherwise).</summary>
+        BarnCat barnCat;
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
@@ -74,6 +78,7 @@ namespace Lemrov.Unity.UI
             livingFx = BackdropFx.For(layer, LivingKey);
             if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry, Cooking: one per look
             if (!HasLiving) return;
+            if (livingLooks != null) livingLooks.Strength = LivingStrength; // not the layer's opacity: two looks at once would show stronger
             livingLayer = layer;
             var be = Ui.Div("living-look");
             be.pickingMode = PickingMode.Ignore;
@@ -85,6 +90,11 @@ namespace Lemrov.Unity.UI
             int at = sceneLayers == null ? nodeArea.IndexOf(backdrop) + 1
                 : swimmers != null ? nodeArea.IndexOf(sceneLayers[0]) : nodeArea.IndexOf(sceneLayers[1]) + 1;
             nodeArea.Insert(at, livingLayer);
+            if (skill.Id == "husbandry")
+            {
+                barnCat = new BarnCat();
+                nodeArea.Insert(at + 1, barnCat.Layer);
+            }
             stillTex = backdropTex;
             stillBlurTex = blurTex;
             livingBlurTex = Art.Load("LivingBackdrops", LivingBlurKey + "_blur");
@@ -95,6 +105,7 @@ namespace Lemrov.Unity.UI
                 host.pickingMode = PickingMode.Ignore;
                 livingTallFx = BackdropFx.For(host, LivingKey + "_portrait");
                 if (livingTallFx == null && livingLooks != null) livingTallLooks = LivingLooks.For(host, skill.Id, "_portrait"); // upright, per look
+                if (livingTallLooks != null) livingTallLooks.Strength = LivingTallStrength;
                 if (livingTallFx != null || livingTallLooks != null)
                 {
                     livingTallHost = host;
@@ -153,7 +164,7 @@ namespace Lemrov.Unity.UI
                 if (livingTallHost != null)
                 {
                     tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
-                    if (LivingBright) tallBackdrop.style.opacity = on == 1 ? LivingStrength : BackdropOpacity;
+                    tallBackdrop.style.opacity = on == 0 ? BackdropOpacity : livingTallLooks != null ? 1f : LivingTallStrength; // looks: LivingLooks.Strength
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
@@ -164,6 +175,7 @@ namespace Lemrov.Unity.UI
             }
             bool shown = on == 1 && backdropShown == 1;
             Ui.Show(livingLayer, shown);
+            if (barnCat != null) Ui.Show(barnCat.Layer, shown);
             if (livingTallHost != null) Ui.Show(livingTallHost, shown);
             if (!shown) return;
             float dt = UnityEngine.Time.unscaledDeltaTime;
@@ -171,7 +183,7 @@ namespace Lemrov.Unity.UI
             float step = opening > 0 ? 1f : Math.Min(dt, 0.1f) / SceneFadeSeconds;
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
-            float a = LivingStrength * k;
+            float a = livingLooks != null ? k : LivingStrength * k;
             if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try
@@ -179,6 +191,7 @@ namespace Lemrov.Unity.UI
                 // Only the shown one of wide and tall animates (the spot loops are wide only).
                 if (k > 0f && livingFx != null && WideShown) livingFx.Tick(dt);
                 if (livingLooks != null && WideShown) livingLooks.Tick(dt);
+                if (barnCat != null && WideShown) barnCat.Tick(dt);
                 if (livingTallFx != null && TallShown) livingTallFx.Tick(dt);
                 if (livingTallLooks != null && TallShown) livingTallLooks.Tick(dt);
                 if (brewFx != null && brewVis > 0f && WideShown) brewFx.Tick(dt);
@@ -303,7 +316,7 @@ namespace Lemrov.Unity.UI
             {
                 livingTallHost.RemoveFromHierarchy();
                 tallBackdrop.style.backgroundImage = new StyleBackground(stillTallTex);
-                if (LivingBright) tallBackdrop.style.opacity = BackdropOpacity;
+                tallBackdrop.style.opacity = BackdropOpacity;
                 tallBlurTex = stillTallBlurTex;
                 foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
             }

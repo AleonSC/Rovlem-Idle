@@ -1,5 +1,8 @@
 # Husbandry: the barn (mockup)
 
+**Built** on 2026-12-23 at 45% (option B): `Tools/ArtGen/art/living_barn.py`, `living_barn_animals.py` and `living_barn_cat.py`,
+shown by `SkillPanel.Living`, its cat by `BarnCat`. "Today" in the pictures is from before it (`today-*.png`).
+
 Husbandry's living light backdrop, redrawn at the detail of Sailing's and Woodcutting's places. The same barn with
 everything in its place: hay lofts, bowl and ladder, door on the yard, shelf of jars, lanterns, tools, cows at the rack,
 pigs, sheep, hens on the roost, rails. Same sizes (432x150, upright 144x256), same 4 s loops, one per time of day.
@@ -11,8 +14,7 @@ pigs, sheep, hens on the roost, rails. Same sizes (432x150, upright 144x256), sa
 - Moving: cows chew and swish, a pig roots at the trough while a piglet trots, sheep graze, hens peck and wander, the cat
   breathes, lanterns swing and flicker, moths, flies, dust in the window light, clouds and trees outside.
 - New in the upright one: door leaves, a window, the rope, the cat and a hen on the floor.
-- The cat only dozes here. In game it also walks to its bowl: its other poses and the swallow need redrawing to match when
-  this is built, and its path moves a few pixels.
+- `cat-round.gif`: the cat's round from when it wakes, added when it was built (stretch, leap, eat, wash). It only dozes in the others.
 
 The page is HTML laid out after the game's styles, not a game capture; its pen strip is `mockups/pen-strip`'s.
-Run: `python3 make.py` (25 s), `node shot.js`, `python3 make.py grid`. `scene.py` is the barn, `animals.py` its animals.
+Run: `python3 make.py` (25 s), `node shot.js`, `python3 make.py grid`.

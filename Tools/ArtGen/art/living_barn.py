@@ -1,26 +1,30 @@
-"""Husbandry's barn in living light, redrawn at the detail of the trees' places, Sailing's and Construction's house. The same
-barn as today (Tools/ArtGen/art/barn.py), every thing in its place: rafters, a loft of bales and the cat's bowl with its
-ladder, a loft of crocks, two high windows, two lanterns, the big door open on the yard under its shelf of jars, tools, the
-cows at their rack, pigs by the trough, sheep, hens on the roost by the nest boxes, the rails along the front.
+"""Husbandry's barn in living light (approved as mockups/husbandry-fancy), at the detail of the trees' places, Sailing's and
+Construction's house. barn.py's barn, every thing in its place: rafters, a loft of bales and the cat's bowl with its ladder, a
+loft of crocks, two high windows, two lanterns, the big door open on the yard under its shelf of jars, tools, the cows at their
+rack, pigs by the trough, sheep, hens on the roost by the nest boxes, the rails along the front.
 
-Drawn unlit with the trees' kit (living_trees_kit.py), then lit per pixel by what really lights it at each look: the
-doorway, the shafts from the windows, the lanterns from dusk to dawn. Wide (432x150) and tall (144x256), a 4 s loop per look.
-Only + - * / sqrt floor on numpy, so the art check would match on any CPU."""
+Drawn unlit with the trees' kit (living_trees_kit.py), then lit per pixel by what lights it at each look (DAY): the doorway, the
+shafts from the windows, the lanterns from dusk to dawn. Wide (432x150) and tall (144x256), a 4 s loop per look: backdrops.py
+writes "husbandry_living_<look>" (living_looks.py) and "..._portrait" (living_tall.py), and SkillPanel shows them at 45%, as the
+trees' places. The animals are living_barn_animals.py's. The wide barn's cat walks over the loop (living_barn_cat.py, BarnCat.cs),
+and so does a swallow (extra()); the upright one has the cat dozing in it. Only + - * / sqrt floor on numpy, so the art check
+matches on any CPU."""
 import math
 import random
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-import animals
-from art import living_combat as lc
-from art.living_combat import V, arr, fbm, noise, sin, smooth
-from art.living_combat_scenes import clouds, disc
-from art.living_construction_house import masonry, pick, sh
-from art.living_trees import LEAF, OAKB, lantern_glow
-from art.living_trees_kit import FPS, LEVELS, N, P, TAU, broad, feather, fir, grass, ground, hazed, mixc, ramp, ridge, swayed  # noqa: F401
+from . import barn
+from . import living_barn_animals as animals
+from . import living_barn_cat as tabby
+from . import living_combat as lc
+from .living_combat import V, arr, fbm, noise, ridge, sin, smooth
+from .living_combat_scenes import clouds, disc
+from .living_construction_house import pick, sh
+from .living_trees import LEAF, OAKB, lantern_glow
+from .living_trees_kit import LEVELS, N, P, TAU, broad, feather, fir, grass, ground, hazed, mixc, ramp, rimmed, swayed
 
-LOOKS = ("night", "dawn", "day", "dusk")
 HOLE = (1, 2, 3)  # painted where the yard and the sky show
 BOARD, TIMBER = ramp("2c1b13 442b1d 5c3d29 745135 8e6846 aa8460"), ramp("2a1810 47291a 6b4127 8d5c36 b27f4c d4a468")
 RED, IRON = ramp("431812 6a251a 8f3726 b24d33 d06e47 ea9a68"), ramp("1c1a20 33313a 53515c 7c7c88 b0b2bc e4e6ea")
@@ -52,7 +56,7 @@ class Wide:
     loft = ((0, 121, 56), (329, 432, 62))    # x0, x1, floor's height
     bales = ((4, 56), (25, 56), (46, 56), (14, 43), (35, 43), (394, 62), (415, 62))
     ladder, posts = (125, 136, 52), ((99, 60), (333, 66))
-    bowl, crocks, cat = (90, 56), (332, 62), (381, 62)
+    bowl, crocks, cat = (90, 56), (332, 62), None
     rack, trough, mud = (14, 84, 92), (139, 116, 33), (166, 133, 30, 5)
     nests, roost = (338, 80, 3), (330, 404, 112)
     walls = (101, 137, 191, 239, 323)
@@ -180,7 +184,7 @@ class Barn:
 
     # ================================================================ what stands still
     def build(self, p):
-        A, r, (w, h) = self.at, self.r, self.at.size
+        A, (w, _) = self.at, self.at.size
         self.wall(p)
         self.roof(p)
         for i, (wx, wy) in enumerate(A.windows):
@@ -542,7 +546,7 @@ class Barn:
 
     def _shade(self):
         """How much of the room's light reaches each place: less under the roof and in the far corners."""
-        A, (w, h) = self.at, self.at.size
+        A, (w, _) = self.at, self.at.size
         k = .52 + .48 * smooth(0, A.beam[1] + 10, V.Y)
         return k * (1 - .20 * smooth(.55, 1.05, np.abs(V.X - self.side) / (w / 2)))
 
@@ -659,7 +663,9 @@ class Barn:
         for (x, y, reach, ph, col) in A.roam:
             if y < A.foot:
                 self.wander(p, t, x, y, reach, ph, col, k)
-        self.cat_at(p, t, k)
+        if A.cat:
+            im = rimmed(tabby.doze(t).transpose(Image.FLIP_LEFT_RIGHT), D["rim"], side(A.cat[0]), -1, D["rk"])
+            self.stamp(p, (im, tabby.AX, tabby.AY), *A.cat, False)
         p.stamp(self.front, 0, 0)
         for (x, y, reach, ph, col) in A.roam:
             if y >= A.foot:
@@ -675,10 +681,6 @@ class Barn:
         q = max(0.0, (u - .42) / .58)
         go = (leg + q * q * (3 - 2 * q)) / 4
         self.stamp(p, animals.hen(t, ph, col, False, leg in (0, 3), -1 if x > self.side else 1, walk=u > .42, **k), x + reach * math.sin(TAU * go), y)
-
-    def cat_at(self, p, t, k):
-        x, y = self.at.cat
-        self.stamp(p, animals.cat(t, 1 if x < self.side else -1, **k), x, y - 1, False)
 
     def lantern(self, p, x, y, t, i):
         """Hung on a chain from the beam, swinging a little: a caged glass, its flame lit from dusk to dawn."""
@@ -740,7 +742,7 @@ class Barn:
         return np.where(L > 1, 1 + (L - 1) * .62, L)  # the brightest places keep their colours
 
     def frame(self, t):
-        A, D = self.at, self.D
+        D = self.D
         p = self.p.copy()
         self.dyn(p, t)
         a, em = np.asarray(p.img).astype(np.float64), np.asarray(p.em).astype(np.float64)[..., None] / 255
@@ -790,12 +792,36 @@ class Barn:
                 d.point((x, y), fill=(255, 240, 200)); d.point((x - 1, y - z), fill=(214, 180, 130)); d.point((x + 1, y - z), fill=(214, 180, 130))
 
 
-def frames(look, tall=False, only=None):
-    """The loop's N frames (or just the ones asked for), edges feathered."""
+def frames(look, tall=False):
+    """The loop's N frames, edges feathered."""
     at = Tall if tall else Wide
     V.use(1, at.size[0], at.size[1], 0, 0)
     try:
         s = Barn(at, look)
-        return [feather(s.frame(i / N)) for i in (only if only is not None else range(N))]
+        return [feather(s.frame(i / N)) for i in range(N)]
     finally:
         V.use()
+
+
+# ================================================================ the swallow, a walker over the wide loop
+def swallow_frames():
+    """Darting right: wings up, out, down and out, a forked tail streaming (backdrop_fx.py brightens walkers, so it's drawn dark)."""
+    out = []
+    for lift in (-5, -2, 3, -2):
+        im = Image.new("RGBA", (20, 20), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        x, y = 11, 10
+        d.line([(x - 4, y), (x - 9, y - 1)], fill="#141a30"); d.line([(x - 4, y), (x - 8, y + 1)], fill="#141a30")  # its fork
+        d.polygon([(x, y), (x - 2, y), (x - 5, y + lift * .8)], fill="#10142a")  # the far wing
+        d.line([(x - 4, y), (x + 3, y)], fill="#1c2848"); d.line([(x - 3, y - 1), (x + 2, y - 1)], fill="#2c3c68")
+        d.line([(x - 3, y + 1), (x + 1, y + 1)], fill="#a08c74")  # a pale belly, a rust throat
+        d.point((x + 2, y + 1), fill="#8c3c20"); d.point((x + 3, y), fill="#8c3c20"); d.point((x + 4, y), fill="#181418")
+        d.polygon([(x + 1, y - 1), (x - 2, y - 1), (x - 6, y + lift)], fill="#1c2848"); d.line([(x + 1, y - 1), (x - 6, y + lift)], fill="#3c5084")
+        out.append(im)
+    return out
+
+
+def extra():
+    """BackdropFx's extras over the wide looks: the swallow on barn.py's path, in the hour's light."""
+    steps = [(u, a, b, f and (0, 4, 14), 0) for u, a, b, f in barn.SWALLOW_PATH]
+    return {"walkers": [("barn_swallow_living", swallow_frames(), barn.SWALLOW_SECONDS, (11, 10), steps)], "daytint": tabby.LIGHT}
