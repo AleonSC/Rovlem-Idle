@@ -1,16 +1,15 @@
 # Hunter: design, and the page mocked up (waiting for the owner)
 
-The owner took the design below as the base for the page on 2026-12-23. Nothing is in the game yet.
+The owner took the design below as the base for the page on 2026-12-23, then changed how its gear is made: a lot of certain
+materials and maybe a rare drop, no trophies. Trails, alphas, trophies and bait went with that (their only real job was the trophies).
+Nothing is in the game yet.
 
-- `1-page.png`: the Hunter page. You hide behind a bush with the rope while the beast comes to the trap. Under it is the **trail**: 12
-  paw prints of 10 minutes each up to the alpha, the bait slot on the left, the Trophies button on the right.
+- `1-page.png`: the Hunter page. You hide behind a bush with the rope while the beast comes to the trap.
 - `2-every-beast.png`: all 13 beasts with their loot open (level 99, so nothing is locked).
-- `3-alpha.png`: an alpha is caught. The card stays until you close it.
-- `4-trophies.png`: the Trophies button's window: pick the bait, see every trail, each trophy and what it makes.
-- `5-places.png`: the five hunting grounds.
-- `6-phone.png`: the page on a phone.
+- `3-places.png`: the five hunting grounds.
+- `4-phone.png`: the page on a phone.
 
-New on a beast's card: the trail bar, the trophies you hold, and an Alpha line in the loot. The rest is a skill page as it is today.
+It is a skill page as it is today; only the gold rare-drop line in the loot is new.
 
 HTML laid out with the game's own styles, not a game capture. `hunter.css` is what the page adds to them. All Hunter art here is a
 placeholder (`python3 make.py` draws `art/`), the picture behind the cards is borrowed from Combat and Foraging, and the save is made up.
@@ -43,13 +42,19 @@ coins per hour sit inside the range of the other gathering skills.
 Hides come at 4x the rate of the monster that drops them. Monsters keep theirs. Troll, wyvern, drake and rift hides stay
 combat-only.
 
-## Trails and alphas
+## Rare drops
 
-- Hunting a beast fills its trail. **Two hours** on the same beast brings its **alpha**: 20 catches' worth of loot and that
-  beast's **trophy**, guaranteed.
-- It fills by time, so faster tools don't speed it up (the same fairness rule as pets). Each beast keeps its own trail
-  when you switch, and it fills offline too. Pigeons have none.
-- **Bait** (optional, one lasts 10 minutes): Burnt Food fills the trail 20% faster, a Truffle 50% faster.
+Six beasts can drop one, each used in one piece of gear. Rolled on every catch, like Thieving's stealth gear: faster tools find them
+sooner, and hours are at base speed.
+
+| Beast | Drop | Chance | About one every |
+|---|---|---:|---:|
+| Musk Deer | Crowned Antler | 1 in 540 | 3h |
+| Dire Wolf | Dire Pelt | 1 in 450 | 3h |
+| Great Bear | Great Claw | 1 in 432 | 3h |
+| Snow Leopard | Ghost Pelt | 1 in 348 | 3h |
+| Sabrecat | Sabre Tooth | 1 in 554 | 4h |
+| White Stag | Moonlit Antler | 1 in 643 | 5h |
 
 ## New materials
 
@@ -63,47 +68,47 @@ combat-only.
 ## Gear
 
 **Horn bows and staves** fill the missing tiers (there is no bow or staff at 30, 50 or 70 today). Same stats as the metal
-gear of that level, and some shots use no arrow or glyphs. Made like the wooden ones, from 6 Horn.
+gear of that level, and some shots use no arrow or glyphs.
 
-| Wear | Bow (accuracy/max hit) | Staff | Extra bars | Free shots |
-|---:|---|---|---|---:|
-| 30 | 34 / 10 | 20 / 17 | none | 10% |
-| 50 | 48 / 14 | 28 / 24 | 3 Titanium | 15% |
-| 70 | 62 / 19 | 38 / 31 | 3 Starforged | 20% |
+| Wear | Bow (accuracy/max hit) | Staff | Made from | Hunting | Free shots |
+|---:|---|---|---|---:|---:|
+| 30 | 34 / 10 | 20 / 17 | 60 Horn | 0.3h | 10% |
+| 50 | 48 / 14 | 28 / 24 | 150 Horn, 3 Titanium Bars | 0.7h | 15% |
+| 70 | 62 / 19 | 38 / 31 | 300 Horn, 3 Starforged Bars | 1.1h | 20% |
 
 **Barbed arrows** (60, 75, 90): 1 Fang, 1 log, 2 feathers make 10. Max hit is 20% under the metal arrow of that level, but
 hits bleed for 4% more damage, so they come out about even. No starsteel.
 
-**Capes, boots and gloves** (none exist for combat today). No stats, one effect each, any style. Each takes that beast's
-trophy plus some of its hide, horn, fur or fang.
+**Capes, boots and gloves** (none exist for combat today). No stats, one effect each, any style. Hunting is the hours to catch the
+materials at base speed; a rare drop usually turns up on the way or a bit after.
 
-| Wear | Piece | Trophy from | Effect |
-|---:|---|---|---|
-| 10 | Harefoot Boots | Hare | Next monster comes 1s sooner (about 4% more kills early, 2% late) |
-| 20 | Foxtail Cape | Fox | 3% chance of double loot |
-| 20 | Boar-Tusk Gloves | Boar | First hit on each monster does +50% (about 7% more kills early, 3% late) |
-| 40 | Crocskin Boots | Crocodile | 4% less damage taken |
-| 40 | Ramhorn Gloves (+2 Titanium Bars) | Ram | +2% critical chance |
-| 60 | Golden Fleece Mantle (+1 Golden Fleece) | Beaver | 8% chance of double loot |
-| 70 | Frostpaw Boots (+2 Starforged Bars) | Snow Leopard | Monsters attack 6% slower |
-| 80 | Sabreclaw Gloves (+2 Starforged Bars) | Sabrecat | Hits bleed for 5% more damage |
-| 90 | White Stag Cloak | White Stag | Heals 2% of the damage you deal |
+| Wear | Piece | Made from | Hunting | Effect |
+|---:|---|---|---:|---|
+| 10 | Harefoot Boots | 120 Leather Hide | 0.5h | Next monster comes 1s sooner (about 4% more kills early, 2% late) |
+| 20 | Foxtail Cape | 150 Tanned Hide, 60 Leather Hide | 1h | 3% chance of double loot |
+| 20 | Boar-Tusk Gloves | 200 Thick Hide, 50 Tanned Hide | 1.1h | First hit on each monster does +50% (about 7% more kills early, 3% late) |
+| 40 | Crocskin Boots | 200 Bog Hide, 15 Fang | 1.2h | 4% less damage taken |
+| 40 | Ramhorn Gloves | 250 Horn, 100 Thick Hide, 10 Titanium Bars | 1.6h | +2% critical chance |
+| 60 | Golden Fleece Mantle | 1,000 Fur, **1 Golden Fleece** (Husbandry) | 2.6h (1.4h on bears) | 8% chance of double loot |
+| 70 | Frostpaw Boots | 200 Frost Pelt, 300 Fur, 10 Starforged Bars, **1 Ghost Pelt** | 2.1h | Monsters attack 6% slower |
+| 80 | Sabreclaw Gloves | 800 Fang, 300 Fur, 10 Starforged Bars, **1 Sabre Tooth** | 2.2h | Hits bleed for 5% more damage |
+| 90 | White Stag Cloak | 1,500 Horn, 400 Fur, 250 Musk, **1 Moonlit Antler** | 2.5h | Heals 2% of the damage you deal |
 
-**Armour sets** (wear 60). Same stats as Starsteel, Wyvern Hide and Arcane. Each piece takes one trophy and some fur; the
-bonus needs all three.
+**Armour sets** (wear 60). Same stats as Starsteel, Wyvern Hide and Arcane; the bonus needs all three pieces. Only the body takes the
+rare drop, so the other two never wait on luck. About 2.5 hours of materials a set.
 
-| Set | Style | Trophy from | Bonus |
-|---|---|---|---|
-| Bearhide | Melee | Great Bear | 8% less damage taken |
-| Wolfpelt | Archery | Dire Wolf | +3% critical chance |
-| Staghorn | Sorcery | Musk Deer | 15% of casts use no glyphs |
+| Set | Style | Head | Legs | Body | Bonus |
+|---|---|---|---|---|---|
+| Bearhide | Melee | 300 Fur, 15 Fang | 600 Fur, 30 Fang | 900 Fur, 45 Fang, **1 Great Claw** | 8% less damage taken |
+| Wolfpelt | Archery | 75 Fang, 100 Fur | 150 Fang, 200 Fur | 225 Fang, 300 Fur, **1 Dire Pelt** | +3% critical chance |
+| Staghorn | Sorcery | 100 Horn, 20 Musk, 50 Fur | 200 Horn, 40 Musk, 100 Fur | 300 Horn, 60 Musk, 150 Fur, **1 Crowned Antler** | 15% of casts use no glyphs |
 
 ## Shop, ranks and the rest
 
 - **Tools**: Bronze to Starsteel Trap, the usual five upgrades at the usual bars and coins. Encyclopedia, crew (trappers),
   foreman and drills as every gathering skill.
 - **Ranks**: Trapper, Tracker (40, with a Hunting Blind: Crafting 17, oak logs and thread), Huntmaster (60).
-- **Level 99 gloves**: trails fill 25% faster. **Outfit**: Trapper. **Level 99 look**: Beastmaster.
+- **Level 99 gloves**: rare drops come 25% more often. **Outfit**: Trapper. **Level 99 look**: Beastmaster.
 - **Pet**: Tuft the Lynx, "Tracks anything. Mostly dinner."
 - Amethyst jewellery and Solenne's blessing cover Hunter too.
 
@@ -115,19 +120,21 @@ bonus needs all three.
 | Starsteel: top arrows burn about 160-180 bars an hour of Archery | None with barbed arrows; Bearhide also saves the 9 bars of a Starsteel set |
 | Herbs: 11-30 an hour from the whole field | 63 Musk an hour on top |
 | Cloth: 500 an hour from the cotton bush | About 1,080 an hour from Great Bear fur |
-| Titanium and Starforged Bars, Golden Fleece, Truffles, Burnt Food: hardly used | Each gets a new use |
+| Titanium and Starforged Bars, Golden Fleece: hardly used | Each gets a new use |
 
 ## Build order
 
 1. The skill: beasts, materials, shop, ranks, pet, horn weapons, barbed arrows.
-2. Trails, alphas, bait, and the nine capes, boots and gloves.
+2. The rare drops and the nine capes, boots and gloves.
 3. The three sets.
 
-New rules the game needs: gear effects, trails, bait, a way to pick which arrow you fire (it always takes the best one now).
+New rules the game needs: gear effects, a way to pick which arrow you fire (it always takes the best one now).
 Leather keeps its 4s a hide, and barbed arrows take as long to fletch as metal ones.
 
 ## Changed since the audit
 
+- Gear takes a lot of certain materials and, on the best pieces, one rare drop (owner). It took trophies before.
+- Trails, alphas, trophies and bait dropped with them (Claude's choice), so Truffles and Burnt Food get no new use.
 - Blowpipe and Viper Gloves dropped: the horn bow fills level 30, and Sabreclaw Gloves carry the damage over time.
 - The sets moved from 50 to 60, to match the level you catch those beasts.
 - Fangs make their own arrows instead of replacing the bar in starsteel ones, which would have made cheap copies sell high.

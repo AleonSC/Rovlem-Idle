@@ -12,12 +12,20 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter gear is made from lots of materials, not trophies (mockups/hunter)
+- Decision: Hunter's gear takes a significant amount of certain materials, and maybe a rare drop from specific animals. No trophies.
+- Why: "i dont want gear to be made with trophies, i wanted it to be made with a significant amount of materials of certain types, and
+  maybe a rare drop from specific animals". The trails that led to trophies weren't clear either ("i dont get the trail stuff").
+- Rejected: a guaranteed trophy from two hours on one beast (the alpha) as the way to make each piece.
+- Details (Claude's choice, not yet approved): trails, alphas, trophies and bait are gone altogether. Pieces cost about half an hour of
+  hunting (wear 10) to 2.5 hours (wear 60 and up). Six beasts from level 55 have a rare drop, about one every 3-5 hours, each used in
+  one piece; sets need it for the body only.
+
 ## 2026-12-23: Hunter's design is the base for its page (mockups/hunter)
 - Decision: go on from the written design (13 beasts, trails and alphas, trophies, new materials and gear) to a mockup of the page.
   The page's look isn't approved yet and nothing is built.
 - Why: not given ("Mock up Hunter page").
-- Details (Claude's choice): the trail is a strip of 12 paw prints under the scene, with the bait slot and a Trophies button; trophies
-  hang on the Achievements page's shields; beasts are grouped by place.
+- Details (Claude's choice): beasts are grouped by place. The first pictures had trails and trophies; see the entry above.
 
 ## 2026-12-23: Hunter (planned skill): no rate rule on feathers or hides, normal tool upgrades
 - Decision: three rules for the Hunter skill being planned (nothing built yet). Monsters keep their hide drops when Hunter gives hides

@@ -1,4 +1,4 @@
-"""Placeholder art for the mockup, into art/: beasts, alphas, trophies, materials, the skill's icon and trap, places. python3 make.py [sheet.png]"""
+"""Placeholder art for the mockup, into art/: beasts, materials, rare drops, the skill's icon and trap, places. python3 make.py [sheet.png]"""
 import math
 import os
 import sys
@@ -19,7 +19,6 @@ GOLD = ramp("#4f2f16", "#8a5a20", "#c98f30", "#ecc256", "#fff0a8")
 ROPE = ramp("#3c2a1a", "#6c4e30", "#a07c4c", "#ccaa74", "#ecd4a4")
 FACE = {"pigeon": (-6, 18), "hare": (-8, 21), "fox": (-15, 22), "boar": (-16, 15), "ram": (-12, 25), "croc": (-24, 9), "beaver": (-6, 17), "deer": (-12, 32),
         "wolf": (-18, 25), "bear": (-20, 25), "leopard": (-14, 21), "sabre": (-19, 25), "stag": (-14, 42)}
-BIG = {"stag": .92, "croc": 1.1, "deer": 1.2}
 
 
 def icon(draw, seed=3, rim="#ffe8b0"):
@@ -37,8 +36,7 @@ def horn(c):
     c.ball(-9.6, 5.4, 4.8, 2.6, ramp("#3a2a26", "#6c5044", "#94745c", "#bc9c7c", "#dcc4a0"), deg=-20)
 
 
-def fur(c):
-    f = ramp("#2a1812", "#5a3a28", "#8c6040", "#b88858", "#e0b888")
+def fur(c, f=ramp("#2a1812", "#5a3a28", "#8c6040", "#b88858", "#e0b888")):
     c.plate([(-12, 24), (-8, 28), (-4, 25), (0, 29), (4, 25), (8, 28), (12, 24), (10, 17), (13, 12), (9, 8), (8, 3), (3, 6), (0, 2), (-3, 6), (-8, 3), (-9, 8), (-13, 12), (-10, 17)], f, bevel=2.6, tex=.46, cell=2)
     for x, y in ((-6, 21), (0, 23), (6, 20), (-7, 13), (1, 15), (7, 12), (-2, 8), (4, 9)):
         c.carve([(x - 1, y + 2), (x, y), (x + 1.6, y + 1.6)], 1)
@@ -100,15 +98,28 @@ def bush():
     return im
 
 
-def plaque(head):
-    """A trophy: the head on a small shield."""
-    s = Image.open(os.path.join(HERE, "../../Assets/Resources/Art/Ui/trophy_shield_done.png")).convert("RGBA").resize((30, 32), Image.BOX)
-    a = s.getchannel("A").point(lambda v: 255 if v > 110 else 0)
-    s.putalpha(a)
-    o = Image.new("RGBA", (32, 32))
-    o.alpha_composite(s, (1, 0))
-    o.alpha_composite(head, ((32 - head.width) // 2, 30 - head.height - 3))
-    return o
+def antler(c, col=ramp("#3a261a", "#6a4a32", "#98724e", "#c4a07a", "#e8d0ac"), glow=None):
+    """One shed antler."""
+    c.curve([(-7, 3, 2.6), (-9, 12, 2.4), (-4, 21, 2), (5, 28, .7)], col, tex=.12, cell=2)
+    for p, q in (((-9, 9), (-1, 12)), ((-8, 15), (4, 17)), ((-5, 20), (9, 22)), ((-8, 17), (-13, 24)), ((-4, 22), (-6, 29))):
+        c.limb([p + (1.5,), q + (.6,)], col, edge=0)
+    c.ball(-7, 3, 3.6, 2, col)
+    if glow:
+        for x, y in ((10, 27), (-12, 29), (11, 12), (2, 6)):
+            c.spark(x, y, glow, .9)
+
+
+def claw(c):
+    """One great bear claw, a tuft of fur at its root."""
+    c.curve([(-7, 24, 6), (2, 23, 5.4), (9, 15, 3.6), (9, 5, .7)], ramp("#14110f", "#2e2824", "#544a42", "#8a7c6c", "#d8c8ac"))
+    c.plate([(-13, 29), (-9, 27), (-5, 31), (-3, 26), (-1, 22), (-4, 16), (-8, 13), (-9, 17), (-13, 16), (-12, 21), (-15, 23)], ramp("#2a1812", "#5a3a28", "#8c6040", "#b88858", "#e0b888"), bevel=2, tex=.4, cell=2)
+
+
+def sabre_tooth(c):
+    c.curve([(-6, 27, 5), (-7, 18, 4.6), (-3, 9, 3.2), (6, 2, .6)], BONE)
+    c.limb([(-11, 27, 2.8), (0, 28, 2.8)], GOLD)
+    c.carve([(-8, 22), (-7, 14), (-3, 8)], 1)
+    c.spark(6, 21, "#fff0a8", 1)
 
 
 def head(bid, s, n=32):
@@ -122,44 +133,20 @@ def head(bid, s, n=32):
     return im
 
 
-def dark(im, c=(18, 15, 14)):
-    a = Image.new("RGBA", im.size, c + (0,))
-    a.putalpha(im.getchannel("A").point(lambda v: 255 if v > 200 else 0))
-    return a
-
-
-def print_(on):
-    """One paw print on the trail, 13 px."""
-    col, o = ((243, 205, 117), (138, 106, 44)) if on else ((74, 64, 54), (46, 39, 33))
-    im = Image.new("RGBA", (13, 13))
-    d = ImageDraw.Draw(im)
-    d.ellipse((3, 6, 9, 11), fill=col)
-    d.line((4, 11, 8, 11), fill=o)
-    for x, y in ((1, 4), (4, 1), (7, 1), (10, 4)):
-        d.rectangle((x, y, x + 1, y + 2), fill=col)
-        d.point((x, y + 2), fill=o)
-    return im
-
-
 def main():
     for bid in b.BEASTS:
         one = b.beast(bid)
         save(one, "beast_" + bid)
         save(b.beast(bid, scale=min(1.2, 31 / (one.height - 5), 52 / one.width)), "node_" + bid)  # the card's: 3x in a 112 px well
-        if bid == "pigeon":
-            continue
-        big = b.beast(bid, True)
-        save(big, "alpha_" + bid)
-        h = head(bid, BIG.get(bid, 1.3))
-        save(h, "head_" + bid)
-        save(dark(h), "shade_" + bid)
-        save(plaque(head(bid, BIG.get(bid, 1.3) * .62, 24)), "trophy_" + bid)
-    for n, f in (("horn", horn), ("fur", fur), ("fang", fang), ("musk", musk), ("skill", skill), ("trap", trap)):
+    for n, f in (("horn", horn), ("fur", fur), ("fang", fang), ("musk", musk), ("skill", skill), ("trap", trap), ("claw", claw), ("antler", antler),
+                 ("sabre_tooth", sabre_tooth)):
         save(icon(f), n)
     save(icon(lambda c: trap(c, open_=False)), "trap_shut")
     save(bush(), "bush")
-    save(print_(True), "print_on")
-    save(print_(False), "print_off")
+    save(head("bear", 1.3), "head_bear")
+    save(icon(lambda c: fur(c, ramp("#14161e", "#2e3444", "#535c72", "#828ca4", "#c0c8d8"))), "dire_pelt")
+    save(icon(lambda c: fur(c, ramp("#5a7088", "#90a8c0", "#c0d4e4", "#e4f0f8", "#ffffff")), rim="#c8f0ff"), "ghost_pelt")
+    save(icon(lambda c: antler(c, ramp("#7c6430", "#c09c50", "#ecd890", "#fff4c8", "#ffffff"), "#fff4c0"), rim="#ffffff"), "moon_antler")
     for p in places.NEW:
         s = places.scene(p)
         save(s.crop((places.CX - 240, 0, places.CX + 240, 72)).convert("RGB"), p.replace("hunt", "place"))
@@ -167,7 +154,7 @@ def main():
 
 main()
 if len(sys.argv) > 1:
-    names = [n for n in sorted(os.listdir(OUT)) if not n.startswith(("place", "beast", "alpha"))]
+    names = [n for n in sorted(os.listdir(OUT)) if not n.startswith(("place", "beast"))]
     o = Image.new("RGBA", (12 * 104, (len(names) + 11) // 12 * 104), (54, 48, 43, 255))
     for k, n in enumerate(names):
         i = Image.open(os.path.join(OUT, n)).convert("RGBA")

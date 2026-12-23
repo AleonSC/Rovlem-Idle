@@ -1,41 +1,6 @@
 /* Only what the Hunter page adds to the game's own styles (written as the USS would be). */
-.trail-card { flex-direction: row; align-items: center; padding: 9px 14px; margin-bottom: 14px; flex-shrink: 0; }
-.trail-bait { flex-direction: row; align-items: center; flex-shrink: 0; padding-right: 14px; border-right: 1px solid var(--border-light); }
-.app .btn.slot-btn.trail-slot { background-color: #453a2c; position: relative; top: auto; right: auto; width: 44px; height: 44px; }
-.trail-slot > .slot-btn-icon { width: 32px; height: 32px; }
-.trail-bait-col { margin-left: 14px; }
-.trail-kicker { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: var(--text-dim); white-space: nowrap; }
-.trail-bait-name { font-size: 13px; font-weight: 700; color: var(--text); margin-top: 1px; white-space: nowrap; }
-.trail-bait-info { font-size: 11px; color: var(--good); margin-top: 1px; white-space: nowrap; }
-.trail-main { flex-grow: 1; padding: 0 16px; }
-.trail-line { flex-direction: row; align-items: center; }
-.trail-title { font-size: 13px; font-weight: 700; letter-spacing: 1.5px; color: var(--gold); white-space: nowrap; }
-.trail-time { font-size: 13px; font-weight: 700; color: var(--text); margin-left: 12px; white-space: nowrap; }
-.trail-left { font-size: 13px; color: var(--text-dim); margin-left: auto; white-space: nowrap; }
-.trail-left b { color: var(--gold-bright); }
-.trail-path { flex-direction: row; align-items: center; justify-content: space-between; height: 30px; margin-top: 3px; padding: 0 4px; }
-.trail-print { width: 20px; height: 20px; background-size: 100% 100%; rotate: 90deg; translate: 0 -4px; }
-.trail-print.low { translate: 0 5px; }
-.trail-print.now { filter: drop-shadow(0 0 4px rgba(243, 205, 117, 0.9)); }
-.trail-alpha { width: 56px; height: 56px; flex-shrink: 0; border: 1px solid var(--gold-dark); background-color: #54432e; align-items: center; justify-content: center; }
-.trail-alpha.here { border-color: var(--gold-bright); background-color: #3a2413; }
-.trail-alpha-art { width: 48px; height: 48px; background-size: 100% 100%; }
-.trail-alpha-q { position: absolute; right: -5px; top: -7px; width: 16px; height: 16px; font-size: 11px; font-weight: 700; text-align: center; line-height: 14px; color: var(--gold-bright); background-color: var(--bg-deep); border: 1px solid var(--gold); }
-.trail-trophies { flex-shrink: 0; margin-left: 16px; padding-left: 14px; border-left: 1px solid var(--border-light); }
-.app .btn.trail-trophy-btn { flex-direction: row; align-items: center; height: 44px; padding: 0 12px 0 8px; margin: 0; border-radius: 0; border: 1px solid var(--gold-dark); background: var(--panel-2); }
-.trail-trophy-icon { width: 32px; height: 32px; background-size: 100% 100%; margin-right: 8px; }
-.trail-trophy-text { font-size: 12px; font-weight: 700; letter-spacing: 1px; color: var(--gold-bright); }
-.trail-trophy-num { font-size: 12px; color: var(--text); }
-/* the bar on each card, as Thieving's stealth bar */
-.trail-bar > .bar-fill { background-color: #3f6b52; }
-.trail-bar .stealth-odds { color: #9fd3b2; }
-.trail-paw { width: 13px; height: 13px; background-size: 100% 100%; margin-right: 5px; }
-.trail-bar.none .stealth-kicker { color: var(--text-faint); }
-.node-trophy { position: absolute; left: 8px; bottom: 6px; flex-direction: row; align-items: center; }
-.node-trophy-art { width: 32px; height: 32px; background-size: 100% 100%; }
-.node-trophy-n { position: absolute; right: -4px; bottom: -4px; padding: 0 3px; font-size: 10px; font-weight: 700; color: var(--gold-bright); background-color: var(--bg-deep); border: 1px solid var(--gold); }
-.loot-row.trophy-row { border-top: 1px solid var(--border); }
-.loot-row.trophy-row .loot-name { color: var(--gold); font-weight: 700; }
+.loot-row.rare-row { border-top: 1px solid var(--border); }
+.loot-row.rare-row .loot-name { color: var(--gold); font-weight: 700; }
 /* A beast is wider than an item's sprite: it stands right of the level tag and "+ Queue" (portrait has room). */
 .app .node-card .node-sprite { left: 30px; }
 .app.portrait .node-card .node-sprite { left: 0; }
@@ -48,46 +13,6 @@
 .hunt-plate-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(110, 88, 45); }
 .work-scene > .hunt-caption { right: 12px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--gold-bright); flex-direction: row; align-items: center; }
 .hunt-caption .banner-gem { margin-right: 8px; }
-/* the alpha */
-.hunt-dark { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: radial-gradient(ellipse 340px 170px at var(--at, 60%) 70%, rgba(255, 170, 70, 0.16), rgba(12, 6, 10, 0.62)); }
-.alpha-card { flex-direction: row; align-items: center; padding: 12px 18px; margin-bottom: 14px; flex-shrink: 0; border-color: var(--gold-bright); background-color: #2a1c12; }
-.alpha-shield { width: 128px; height: 136px; margin: -4px 18px -4px 0; background-image: url("/Assets/Resources/Art/Ui/trophy_shield_done.png"); background-size: 128px 136px; align-items: center; flex-shrink: 0; }
-.alpha-head { width: 96px; height: 96px; margin-top: 14px; background-size: 100% 100%; }
-.app .btn.alpha-close { align-self: flex-start; align-items: center; width: 32px; height: 32px; min-width: 0; padding: 0; margin: 0; border-radius: 0; border: 1px solid var(--gold-dark); background: var(--panel-2); }
-.app .alpha-close .btn-icon-img, .app .window-plank-head .btn.window-close .btn-icon-img { width: 14px; height: 14px; }
-.app .btn.window-close { align-items: center; }
-.alpha-col { flex-grow: 1; }
-.alpha-title { font-size: 22px; font-weight: 700; letter-spacing: 3px; color: var(--gold-bright); margin-top: 3px; }
-.alpha-note { font-size: 13px; color: var(--text-dim); margin-top: 2px; }
-.alpha-loot { flex-direction: row; flex-wrap: wrap; margin-top: 10px; }
-.alpha-tile { flex-direction: row; align-items: center; padding: 5px 12px 5px 6px; margin: 0 8px 0 0; border: 1px solid var(--gold-dark); background-color: var(--bg-deep); }
-.alpha-tile.trophy { border-color: var(--gold-bright); }
-.alpha-tile-art { width: 32px; height: 32px; background-size: 100% 100%; margin-right: 8px; }
-.alpha-tile-n { font-size: 15px; font-weight: 700; color: var(--good); }
-.alpha-tile-name { font-size: 11px; color: var(--text-dim); }
-/* the trophy window */
-.popup.trophy-popup { width: 1010px; max-width: 96%; }
-.trophy-wall { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 12px; padding: 12px 6px 8px 6px; border: 1px solid var(--gold-dark); background: linear-gradient(rgba(12, 8, 6, 0.35), rgba(12, 8, 6, 0.6)), repeating-linear-gradient(0deg, #3a2417 0 34px, #22140d 34px 36px, #422a1b 36px 70px, #22140d 70px 72px); }
-.trophy-wall > .achievement-trophy { width: 158px; height: 192px; }
-.trophy-gives { font-size: 11px; color: #d8c8a8; margin-top: 3px; text-align: center; white-space: nowrap; }
-.trophy-count { position: absolute; right: 12px; top: 6px; padding: 1px 6px; font-size: 12px; font-weight: 700; color: var(--gold-bright); background-color: var(--bg-deep); border: 1px solid var(--gold); }
-.trophy-wall .wood-plank.small.achievement-trophy-plank { min-width: 146px; }
-.bait-row { flex-direction: row; justify-content: center; margin-top: 12px; }
-.bait-chip { flex-direction: row; align-items: center; padding: 6px 14px 6px 8px; margin: 0 5px; border: 1px solid var(--border); background-color: var(--panel-2); }
-.bait-chip.picked { border-color: var(--gold-bright); background-color: var(--panel-3); }
-.bait-chip-art { background-color: #453a2c; width: 32px; height: 32px; background-size: 100% 100%; margin-right: 10px; }
-.bait-chip-name { font-size: 13px; font-weight: 700; color: var(--text); }
-.bait-chip-info { font-size: 11px; color: var(--text-dim); }
-.bait-chip.picked .bait-chip-info { color: var(--good); }
 /* phone */
 .portrait .work-scene > .hunt-caption { right: auto; }
-.portrait .trail-card { flex-wrap: wrap; padding: 8px 10px; margin-bottom: 10px; }
-.portrait .trail-main { order: -1; flex-basis: 100%; padding: 0; margin-bottom: 8px; }
-.portrait .trail-path { justify-content: space-between; padding: 0; }
-.portrait .trail-alpha { width: 48px; height: 48px; }
-.portrait .trail-alpha-art { width: 40px; height: 40px; }
-.portrait .trail-bait { border-right-width: 0; }
-.portrait .trail-trophies { margin-left: auto; border-left-width: 0; padding-left: 0; }
-.portrait .alpha-card { flex-wrap: wrap; justify-content: center; padding: 10px; }
-.app.portrait .node-trophy { left: auto; right: 10px; bottom: 36px; }
 .portrait .skill-xp-to { margin-left: 6px; }
