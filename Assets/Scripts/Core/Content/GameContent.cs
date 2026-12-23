@@ -716,6 +716,8 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(a.Name) && !string.IsNullOrEmpty(a.Flavour), a.Id + ": area needs a name and flavour text");
                 need(a.MonsterIds.Count > 0, a.Id + ": area has no monsters");
                 need(i == 0 || a.Leagues > AreaList[i - 1].Leagues, a.Id + ": areas go further from town (Leagues) in order");
+                need(WorldMap.InRange(a.MapTile) && WorldMap.Chartable(a.MapTile) && PoiAt(a.MapTile) == null, a.Id + ": area needs a land tile of its own on the world map (MapTile)");
+                for (int j = 0; j < i; j++) need(AreaList[j].MapTile != a.MapTile, a.Id + ": shares its map tile with " + AreaList[j].Id);
                 foreach (var id in a.MonsterIds)
                 {
                     need(Monster(id) != null, a.Id + ": unknown monster " + id);

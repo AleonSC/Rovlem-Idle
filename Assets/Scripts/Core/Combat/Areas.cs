@@ -13,6 +13,9 @@ namespace Lemrov
         public string Name { get; set; }
         /// <summary>Distance from town, shown on the route map. No rules depend on it.</summary>
         public int Leagues { get; set; }
+        /// <summary>Its tile on Cartography's <see cref="WorldMap"/>, where the map shows its landmark. Looks only: no rules
+        /// depend on it.</summary>
+        public int MapTile { get; set; }
         public string Flavour { get; set; }
         /// <summary>Area whose monsters (any of them) must be killed to open this one (null for the first area).</summary>
         public AreaDef UnlockArea { get; set; }
