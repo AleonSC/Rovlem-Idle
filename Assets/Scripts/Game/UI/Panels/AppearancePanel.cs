@@ -46,8 +46,9 @@ namespace Lemrov.Unity.UI
         sealed class PartSlot { public OutfitPart Part; public VisualElement Root, Art; public Label Name; public Outfit Shown; }
         readonly List<PartSlot> partSlots = new List<PartSlot>();
         /// <summary>An outfit's tile: the whole outfit or the open tab's part of it, over its name (or its price, or the level so
-        /// far and a bar). Def: an everyday one's cosmetic; Bar: a mastery one's.</summary>
-        sealed class OutfitTile { public Outfit Outfit; public CosmeticDef Def; public VisualElement Root, Art; public Label Text; public Bar Bar; }
+        /// far and a bar). Def: an everyday one's cosmetic; Skill (its icon, on the whole outfit only: it would cover a wide hat) and
+        /// Bar: a mastery one's.</summary>
+        sealed class OutfitTile { public Outfit Outfit; public CosmeticDef Def; public VisualElement Root, Art, Skill; public Label Text; public Bar Bar; }
         readonly List<OutfitTile> outfitTiles = new List<OutfitTile>();
         /// <summary>The tabs over the tiles, each with what it picks: null = the full set.</summary>
         readonly List<KeyValuePair<OutfitPart?, Button>> viewTabs = new List<KeyValuePair<OutfitPart?, Button>>();
@@ -285,7 +286,8 @@ namespace Lemrov.Unity.UI
             {
                 string skill = game.Content.Skill(o.SkillId).Name;
                 var t = AddOutfit(o, masteryTiles);
-                t.Root.Add(Banner.Well(Art.Sprite(Art.Skill(o.SkillId), 0, skill), "char-tile-skill"));
+                t.Skill = Banner.Well(Art.Sprite(Art.Skill(o.SkillId), 0, skill), "char-tile-skill");
+                t.Root.Add(t.Skill);
                 t.Bar = new Bar("char-tile-bar");
                 t.Bar.SetColor(Theme.Skill(o.SkillId));
                 t.Root.Add(t.Bar);
@@ -326,6 +328,7 @@ namespace Lemrov.Unity.UI
                 Ui.Show(t.Root, has);
                 if (!has) continue;
                 ShowPart(t.Art, part, t.Outfit);
+                if (t.Skill != null) Ui.Show(t.Skill, part == null);
             }
             Ui.SetText(outfitTitle, part == null ? "OUTFIT" : CharacterLooks.PartName(part.Value).ToUpperInvariant());
             check.Reset();
