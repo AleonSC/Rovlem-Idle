@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The Shop is a store: cabinet, counter and shopkeeper (mockups/shop-rework)
+- Decision: build the mockup as shown, shopkeeper included: one layout for all four tabs, goods on a cabinet's shelves with price tags, the
+  picked thing on the counter with its card under it, and the store behind it redrawn.
+- Why: "can you mockup a rework for the shops background and UI?", then "Build the shop".
+- Replaces: Supplies starting folded (2026-12-22): everything stands on two shelves now, with a button per skill. The Skills tab's tiles
+  and the phone's folding lists (2026-12-22) are shelves too.
+- Details (Claude's choice): without living light the cabinet and card stay, on the plain page, and the card shows the picture. On upright
+  phones the counter sits between the shelves and a shorter card, a short phone drops the counter, and the search box opens from a
+  magnifier. "Sell all unlocked" no longer repeats the coins, which stand beside it.
+
 ## 2026-12-23: Combat headers and route on solid bars, tabs centred (mockups/combat-headers)
 - Decision: build option A: the route from town and the area's name on solid bars, as the group headers on skill pages, with the
   Areas / Dungeons tabs centred.

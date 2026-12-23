@@ -630,6 +630,17 @@ static partial class Tests
                 Check(size.Success && rooms.Contains("MakeSide(\"" + side + "\", " + size.Groups[1].Value + "f, " + size.Groups[2].Value + "f,"),
                     page + side + ": RoomBackdrop knows its scene's size");
             }
+        // The store's counter (living_store.py) is where the shop puts the picked thing and its card.
+        string store = File.ReadAllText("Tools/ArtGen/art/living_store.py"), shop = File.ReadAllText("Assets/Scripts/Game/UI/Panels/ShopPanel.Cabinet.cs");
+        var lines = System.Text.RegularExpressions.Regex.Matches(store, @"self\.counter, self\.cx0, self\.cx1 = (\d+), (-?\d+),");
+        Check(lines.Count == 2, "living_store.py: the tall counter's line, then the wide one's");
+        if (lines.Count == 2)
+        {
+            Check(shop.Contains("TallCounterY = " + lines[0].Groups[1].Value + "f,"), "ShopPanel knows the tall store's counter");
+            Check(shop.Contains("CounterX = " + lines[1].Groups[2].Value + "f, CounterY = " + lines[1].Groups[1].Value + "f,"), "ShopPanel knows the wide store's counter");
+        }
+        foreach (var need in new[] { "back", "base", "crown", "frame", "pin", "post", "shelf", "tag", "tag_can", "tag_off", "tag_on" })
+            if (!File.Exists(art + "Ui/shop_" + need + ".png")) missing.Add("Ui/shop_" + need);
         // Sailing's backdrop (living_sailing.py, voyage.py): each voyage has a vessel and a scene of its own in
         // SailingBackdrop.Voyages, and those and the harbour are drawn at every look: still, looping, tall and blurred.
         var looks = new[] { "night", "dawn", "day", "dusk" };

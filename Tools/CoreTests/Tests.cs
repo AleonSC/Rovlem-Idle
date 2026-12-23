@@ -140,6 +140,7 @@ static partial class Tests
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
         Run("Shop: five tools stack to +50%, five workers", ShopToolsAndWorkersMax);
+        Run("Shop: what each card says, and what buying it gives", ShopCards);
         Run("Shop: workers add items, not XP", WorkersGiveNoXp);
         Run("Shop: thrift and surplus for processing skills", ShopProcessingUpgrades);
         Run("Shop: endless late-game upgrades (treatise, crew drills, abundance)", EndlessUpgrades);

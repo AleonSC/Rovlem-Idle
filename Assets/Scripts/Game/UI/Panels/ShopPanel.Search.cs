@@ -5,12 +5,15 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The shop's search box (top right of the header; under it in portrait): one box for all four tabs. It narrows the
-    // tab on show to what matches by name (a skill's or a cosmetic kind's name shows all of its goods), dims the tabs
-    // with no match, and when this tab has none says which tabs do. Cleared each time the shop opens.
+    // The shop's search box (top right of the header; upright, a magnifier there opens it under the header): one box for all tabs. The shelves hold
+    // only what matches by name (a skill's or a cosmetic kind's name shows all of its goods), the tabs with no match dim,
+    // and when this tab has none a note says which tabs do. Cleared each time the shop opens.
     public sealed partial class ShopPanel : Panel
     {
         VisualElement searchBox, searchRight, searchUnder;
+        /// <summary>Upright: the magnifier in the header that shows and hides the box.</summary>
+        Button searchToggle;
+        bool searchOpen;
         TextField search;
         Label searchNote;
         /// <summary>What the box holds, trimmed and without '&lt;' '&gt;' (it is shown in the note). "" = no search.</summary>
@@ -33,10 +36,27 @@ namespace Lemrov.Unity.UI
             searchBox.Add(glass);
             searchNote = Ui.Text("", "dim", "shop-search-note");
             Ui.Show(searchNote, false);
+            searchToggle = Ui.IconBtn(Art.Skill("magnifier"), ToggleSearch, "Search the shop", "shop-search-toggle");
+            right.Add(searchToggle);
             PlaceSearch();
         }
 
-        void PlaceSearch() { (portrait ? searchUnder : searchRight).Add(searchBox); }
+        void PlaceSearch()
+        {
+            (portrait ? searchUnder : searchRight).Add(searchBox);
+            Ui.Show(searchToggle, portrait);
+            Ui.Show(searchBox, !portrait || searchOpen);
+            searchToggle.EnableInClassList("selected", searchOpen);
+        }
+
+        /// <summary>Opens the box ready to type in, or closes and empties it.</summary>
+        void ToggleSearch()
+        {
+            searchOpen = !searchOpen;
+            PlaceSearch();
+            if (searchOpen) search.Focus();
+            else ClearSearch();
+        }
 
         void ClearSearch()
         {
@@ -50,15 +70,9 @@ namespace Lemrov.Unity.UI
             string q = Format.PlayerText(search.value ?? "").Trim();
             if (q == query) return;
             query = q;
-            sellDirty = true;
-            bool on = q.Length > 0;
-            // Folded sections open while searching, so a match is never hidden in one (USS).
-            suppliesView.EnableInClassList("searching", on);
-            upgradesView.EnableInClassList("searching", on);
-            cosmeticsView.EnableInClassList("searching", on);
-            FilterSupplies();
-            FilterCosmetics();
-            FilterSkills();
+            FilterChips();
+            shelfScroll.ScrollToStart();
+            Restock();
             newCheck.Reset(); // the tabs and the note this frame
         }
 
@@ -72,37 +86,37 @@ namespace Lemrov.Unity.UI
         /// <summary><see cref="Hit"/> for something the Skills tab sells for a skill.</summary>
         bool HitFor(string sid, string name) { return Hit(name, game.Content.Skill(sid).Name); }
 
-        /// <summary>Whether a supply's card matches (its name or its skill's).</summary>
+        /// <summary>Whether a supply matches (its name or its skill's).</summary>
         bool SupplyHit(ItemDef it) { return HitFor(it.ShopSkill, it.Name); }
 
-        void FilterSupplies()
+        /// <summary>Hides the chips with no match, and picks the first with one when the picked one has none. A search starts from
+        /// all supplies, whichever chip was picked.</summary>
+        void FilterChips()
         {
-            var shown = new HashSet<string>();
-            foreach (var sup in supplies)
-            {
-                bool hit = SupplyHit(sup.Item);
-                Ui.Show(sup.Card.Root, hit);
-                if (hit) shown.Add(sup.Item.ShopSkill);
-            }
-            foreach (var kv in supplySections) Ui.Show(kv.Value.Root, shown.Contains(kv.Key));
+            string skill = FirstHit<string>(skillChips, skillId, SkillHit);
+            if (skill != skillId) SelectSkill(skill);
+            var s = FirstHit<CosmeticSlot>(slotChips, slot, x => OnSale(x).Exists(CosmeticHit));
+            if (s != slot) SelectSlot(s);
+            FirstHit<string>(supplyChips, "", x => x.Length == 0 || supplyItems.Exists(it => it.ShopSkill == x && SupplyHit(it)));
+            if (query.Length > 0 && supplyFilter != null) FilterSupplies(null);
         }
 
-        /// <summary>Hides the chips of skills with no match, and picks the first match when the picked skill has none.
-        /// The boxes themselves are filtered as they're built (<see cref="BuildUpgrades"/>).</summary>
-        void FilterSkills()
+        /// <summary>Shows only the chips whose value matches. Returns the picked value if it does, else the first that does (the
+        /// picked one again when none do).</summary>
+        static T FirstHit<T>(VisualElement chips, T on, Func<T, bool> hit)
         {
-            string first = null;
-            bool pickedHit = false;
-            foreach (var c in skillChips.Children())
+            bool found = false, keep = false;
+            T first = on;
+            foreach (var c in chips.Children())
             {
-                var sid = (string)c.userData;
-                bool hit = SkillHit(sid);
-                Ui.Show(c, hit);
-                if (!hit) continue;
-                if (first == null) first = sid;
-                if (sid == skillId) pickedHit = true;
+                var value = (T)c.userData;
+                bool shown = hit(value);
+                Ui.Show(c, shown);
+                if (!shown) continue;
+                if (!found) { found = true; first = value; }
+                if (Equals(value, on)) keep = true;
             }
-            if (!pickedHit && first != null) SelectSkill(first);
+            return keep ? on : first;
         }
 
         /// <summary>Whether the Skills tab sells anything for the skill that matches.</summary>
@@ -125,14 +139,11 @@ namespace Lemrov.Unity.UI
             switch (v)
             {
                 case ShopView.Supplies:
-                    foreach (var sup in supplies) if (SupplyHit(sup.Item)) return true;
-                    return false;
+                    return supplyItems.Exists(SupplyHit);
                 case ShopView.Upgrades:
-                    foreach (var sid in shopSkills) if (SkillHit(sid)) return true;
-                    return false;
+                    return shopSkills.Exists(SkillHit);
                 case ShopView.Cosmetics:
-                    foreach (var o in cosmeticOffers) if (CosmeticHit(o.Def)) return true;
-                    return false;
+                    return slots.Exists(s => OnSale(s).Exists(CosmeticHit));
                 default:
                     foreach (var stack in game.State.Bank.Items)
                     {
@@ -160,11 +171,6 @@ namespace Lemrov.Unity.UI
             if (here) return;
             Ui.SetText(searchNote, "Nothing in " + TabName(view) + " matches \"" + query + "\"."
                 + (found.Count > 0 ? " Found in " + string.Join(", ", found.ToArray()) + "." : ""));
-        }
-
-        static string TabName(ShopView v)
-        {
-            return v == ShopView.Upgrades ? "Skills" : v == ShopView.Sell ? "Sell items" : v.ToString();
         }
     }
 }

@@ -1,4 +1,6 @@
-# Shop rework (mockup, not in the game)
+# Shop rework (picked and built, 2026-12-23)
+
+Built as shown: `built-*.png` are the page as built, from the game's own styles and art (Unity itself wasn't run). The rest is the mockup.
 
 The store is the page: goods stand on a wooden cabinet's shelves with price tags, and the thing you picked sits on the
 counter in front of the shopkeeper, with its card and Buy button under it.
@@ -25,8 +27,11 @@ counter in front of the shopkeeper, with its card and Buy button under it.
 - A drawn mockup, not a game capture. Names and prices are the game's; owned amounts, levels and bank contents are made up,
   and three background names are shortened.
 - Longer lists (a full bank, cosmetic frames, the phone) scroll inside the cabinet.
-- Not drawn: the plain page for when Living light is off or a bought background is worn. It would keep the cabinet and card
-  without the room.
+- `built-7-plain` is the page when Living light is off or a bought background is worn.
 
 **Redo**: `python3 make.py`, `node shot.js` (`node shot.js check` looks for cut-off text in every skill), `python3 make.py room`,
 `python3 make.py compare`.
+
+**Built page**: `node built-shot.js [name]` draws it (`built.js` copies what `ShopPanel.*.cs` makes: keep the two in step; `built-data.js` is
+dumped from the game's content). `node built-shot.js check` lays out every skill, tab and cosmetic on eight screen sizes and lists what
+doesn't fit; rows of chips scroll on narrow screens, and the 14 frames take a third shelf.

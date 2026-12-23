@@ -40,7 +40,7 @@
 
 /* ---------------- The Reaper's Hall (ReaperHallPanel.cs, mockups/reaper-store): his souls store ---------------- */
 /* Head: the soul counter left of the plank. Body: the Reaper's card at the left, then two columns (Boons over
-   Protection; Relics) in the shop's column look. Souls and their prices in his soul-cyan. */
+   Protection; Relics) in boxed columns. Souls and their prices in his soul-cyan. */
 .hall-panel { flex-grow: 1; }
 .hall-souls { flex-direction: row; align-items: center; padding: 6px 12px; }
 .hall-souls-icon { width: 22px; height: 22px; margin-right: 6px; }
@@ -59,7 +59,18 @@
 .hall-cols { flex-direction: row; align-items: flex-start; }
 .hall-stack { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 300px; flex-direction: column; margin-right: 12px; }
 .hall-stack.last { margin-right: 0; }
-.hall-col { margin: 0 0 12px 0; } /* the shop's .shop-col box and head */
+/* A column's box and head. */
+.hall-col {
+    flex-direction: column; flex-shrink: 0; margin: 0 0 12px 0; padding: 5px;
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--panel-2);
+}
+.hall-col-head {
+    flex-direction: row; align-items: center; height: 40px; flex-shrink: 0; padding: 0 10px;
+    background-color: var(--panel-2); border-bottom-width: 1px; border-color: var(--gold-dark);
+}
+.hall-col-diamond { width: 6px; height: 6px; margin-right: 10px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
+.hall-col-title { font-size: 13px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); white-space: nowrap; }
 .hall-col-note { padding: 6px 10px; white-space: normal; flex-shrink: 0; }
 .hall-rows { flex-direction: column; flex-shrink: 0; padding: 0 10px 8px 10px; }
 .hall-row { flex-direction: row; flex-shrink: 0; align-items: center; padding: 8px 0; border-top-width: 1px; border-color: var(--border); }

@@ -358,8 +358,8 @@ def ui_assets():
     parchment(d)
     from .slayer import bounty_board  # Slayer's page
     bounty_board(d)
-    from .living_rooms import chain  # the Shop's tab chains
-    chain(d)
+    from . import store_pieces  # the Shop's cabinet, price tags and tab chains
+    store_pieces.build(d)
     from .book import book  # the open books: the wiki, the completion log, Statistics
     book(d)
 
