@@ -235,7 +235,7 @@ def hale(arm, bob=0, talk=False, blink=False):
     up = .025 if talk else 0  # the hand moves as he talks
 
     def draw(c):
-        c.ellipse(0.08, 0.90, 0.54, 0.98, (0, 0, 0, 70))
+        c.stand(14.9, 11.5)
         for x0, y0, x1, col in ((.205, .77, .29, "#4e4a52"), (.325, .77, .41, "#3c3840"), (.205, .87, .295, "#33241a"), (.325, .87, .435, "#281b13")):
             c.rect(x0, y0, x1, 0.94, hexc(col))
         # the coat, a little broader than a worker's, its skirt to the knee

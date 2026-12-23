@@ -42,6 +42,7 @@ namespace Lemrov.Unity.UI
                 e.StopPropagation(); // a click on the header shouldn't start/stop the card's action
                 bool isOpen = !box.ClassListContains("open");
                 Settings.SetOpen(foldKey, isOpen);
+                UiSound.Fold(isOpen);
                 FoldMotion.Set(box, list, isOpen); // slides (the owner's fold animation)
             });
             list.RegisterCallback<ClickEvent>(e => e.StopPropagation());

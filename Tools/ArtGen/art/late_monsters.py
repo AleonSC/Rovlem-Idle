@@ -1,8 +1,6 @@
 """Fish, late monsters and their gear"""
 
 from .core import hexc, shade
-from .basics import _sword
-from .gear import gear_platebody
 
 
 def fish(body, belly, fin, cooked=False, spots=None, stripes=None):
@@ -47,49 +45,6 @@ def fish_spot(water, fishc, foam="#bfe2f0"):
         c.ellipse(0.38, 0.26, 0.66, 0.42, fishc)  # leaping fish
         c.poly([(0.64, 0.34), (0.76, 0.24), (0.74, 0.44)], shade(fishc, 0.8))
         c.circle(0.43, 0.32, 0.018, (20, 14, 10, 255))
-    return draw
-
-
-def golem_helm():
-    stone, glow = hexc("#7d776e"), hexc("#f2a33c")
-
-    def draw(c):
-        c.rect(0.18, 0.18, 0.82, 0.84, stone)
-        c.rect(0.50, 0.18, 0.82, 0.84, shade(stone, 0.8))
-        c.rect(0.18, 0.18, 0.82, 0.28, shade(stone, 1.2))
-        c.rect(0.28, 0.46, 0.44, 0.56, glow)  # glowing eyes
-        c.rect(0.56, 0.46, 0.72, 0.56, glow)
-        c.line([(0.30, 0.30), (0.40, 0.40), (0.36, 0.70)], shade(stone, 0.55), 0.025)  # cracks
-        c.line([(0.70, 0.66), (0.62, 0.78)], shade(stone, 0.55), 0.025)
-    return draw
-
-
-def wraith_blade():
-    def draw(c):
-        _sword(c, (0.20, 0.82), (0.86, 0.14), blade="#8fd6c2", guard="#3a3046", grip="#2a2230")
-        for x, y in ((0.60, 0.30), (0.70, 0.22), (0.50, 0.42)):
-            c.circle(x + 0.06, y + 0.04, 0.025, hexc("#c8fff0", 180))  # wisps
-    return draw
-
-
-def frostplate():
-    base = gear_platebody("#a9d8f0")
-
-    def draw(c):
-        base(c)
-        for x, y in ((0.20, 0.22), (0.80, 0.22), (0.50, 0.60)):  # ice crystals
-            c.poly([(x, y - 0.08), (x + 0.04, y), (x, y + 0.08), (x - 0.04, y)], hexc("#eafaff"))
-    return draw
-
-
-def drakefang():
-    def draw(c):
-        c.line([(0.18, 0.84), (0.34, 0.66)], hexc("#5a2a22"), 0.07)  # grip
-        c.circle(0.18, 0.84, 0.05, hexc("#c9a13a"))
-        c.line([(0.26, 0.60), (0.42, 0.76)], hexc("#c9a13a"), 0.06)  # guard
-        c.poly([(0.32, 0.64), (0.40, 0.70), (0.88, 0.12), (0.70, 0.22)], hexc("#efe6d2"))  # curved fang blade
-        c.poly([(0.40, 0.70), (0.88, 0.12), (0.62, 0.42)], hexc("#c9bca4"))
-        c.line([(0.40, 0.62), (0.74, 0.24)], hexc("#d23b30"), 0.02)  # blood groove
     return draw
 
 

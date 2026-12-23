@@ -135,6 +135,7 @@ namespace Lemrov.Unity.UI
             int to = page + by * PerView;
             if (to < 0 || to >= pages) return;
             page = to;
+            UiSound.Play(UiSounds.Page); // the wheel turns pages too
             dirty = true;
             refreshCheck.Reset();
         }

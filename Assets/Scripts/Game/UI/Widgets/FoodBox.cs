@@ -120,6 +120,7 @@ namespace Lemrov.Unity.UI
             if (plate) { OpenPopup(); return; }
             bool open = !picker.ClassListContains("open");
             picker.EnableInClassList("open", open);
+            UiSound.Fold(open);
             change.EnableInClassList("open", open);
             stamp = 0;
             Refresh();

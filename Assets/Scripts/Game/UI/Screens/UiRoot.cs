@@ -105,20 +105,16 @@ namespace Lemrov.Unity.UI
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
             keys.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.F1) ToggleDev(); }, TrickleDown.TrickleDown);
-            // Every button clicks, and a mouse moving onto one ticks softly (one listener each for the whole UI).
-            root.RegisterCallback<ClickEvent>(e =>
-            {
-                if (Clickables.Control(e.target as VisualElement) != null && AudioManager.Instance != null)
-                    AudioManager.Instance.Play("click", 0.5f, 0.05f);
-            }, TrickleDown.TrickleDown);
+            // Every press makes one sound (UiSound), and a mouse moving onto a button rings softly (one listener each
+            // for the whole UI).
+            root.RegisterCallback<ClickEvent>(e => UiSound.Press(e.target as VisualElement), TrickleDown.TrickleDown);
             root.RegisterCallback<PointerOverEvent>(e =>
             {
                 if (e.pointerType != UnityEngine.UIElements.PointerType.mouse) return; // a tap already clicks
                 var over = Clickables.Hoverable(e.target as VisualElement);
                 if (over == hovered) return; // moving between a button's children
                 hovered = over;
-                if (over != null && over.enabledInHierarchy && AudioManager.Instance != null)
-                    AudioManager.Instance.Play("hover", 0.35f, 0.04f);
+                if (over != null && over.enabledInHierarchy) UiSound.Hover();
             }, TrickleDown.TrickleDown);
 
             transitions = new Transitions(Runner);
@@ -177,6 +173,9 @@ namespace Lemrov.Unity.UI
             LoopSheets.ReleaseIdle();
             if (magnifier != null) magnifier.LowMemory();
         }
+
+        /// <summary>After the frame's clicks: their sound.</summary>
+        void LateUpdate() { UiSound.Flush(); }
 
         void Update()
         {

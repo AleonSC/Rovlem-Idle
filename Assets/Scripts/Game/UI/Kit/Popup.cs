@@ -31,7 +31,7 @@ namespace Lemrov.Unity.UI
             layer.AddToClassList("ui-anim");
             layer.RemoveFromClassList("ui-closing");
             UiRoot.After(0.02f, () => { if (!layer.ClassListContains("ui-closing")) layer.AddToClassList("ui-open"); });
-            AudioManager.Sfx("open", 0.5f);
+            UiSound.Play(UiSounds.Open);
         }
 
         /// <summary>Close a popup layer: it shrinks and fades, then leaves the tree. Safe to call twice.</summary>
@@ -41,7 +41,7 @@ namespace Lemrov.Unity.UI
             layer.AddToClassList("ui-closing");
             layer.RemoveFromClassList("ui-open");
             layer.pickingMode = PickingMode.Ignore;
-            AudioManager.Sfx("close", 0.4f);
+            UiSound.Play(UiSounds.Close);
             UiRoot.After(AnimSeconds, () => layer.RemoveFromHierarchy());
         }
 

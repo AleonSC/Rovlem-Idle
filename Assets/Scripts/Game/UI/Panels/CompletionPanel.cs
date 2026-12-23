@@ -61,7 +61,7 @@ namespace Lemrov.Unity.UI
 
             var right = Ui.Div("book-leaf", "book-right");
             var nav = Ui.Div("book-nav");
-            nav.Add(Book.InkBtn("chevron_left", "Back to the list", null, () => Pick(null, false), "book-to-list"));
+            nav.Add(Book.InkBtn("chevron_left", "Back to the list", null, () => { UiSound.OnPress(UiSounds.Page); Pick(null, false); }, "book-to-list"));
             right.Add(nav);
             pageScroll = new Carousel("panel-scroll", "book-scroll");
             page = Ui.Div("album-page");
@@ -79,7 +79,7 @@ namespace Lemrov.Unity.UI
             ribbon.Add(total);
             ribbon.Add(Ui.Text("of all", "album-ribbon-note"));
             HoverCard.Hint(ribbon, "Contents");
-            Ui.OnClick(ribbon, e => Pick(null, true));
+            Ui.OnClick(ribbon, e => { UiSound.OnPress(UiSounds.Page); Pick(null, true); });
             Root.Add(ribbon);
         }
 
@@ -242,7 +242,7 @@ namespace Lemrov.Unity.UI
             mark.Add(Ui.Div("album-pick-diamond"));
             tile.Add(mark);
             if (has) HoverCard.Attach(tile, e.Kind, e.Id); // no spoilers for the rest
-            Ui.OnClick(tile, ev => Pick(e, true));
+            Ui.OnClick(tile, ev => { UiSound.OnPress(UiSounds.Tab); Pick(e, true); });
             tiles[e] = tile;
             return tile;
         }
