@@ -32,8 +32,9 @@ function crateB(g,w,on,big){const n=g.left<=0?0:g.left/g.stock>.6?3:g.left/g.sto
  return st(el(`tp-crate ${big?'big':''} ${on?'on':''} ${n?'':'out'}`,el('tp-heap',n>2&&pic('Items/'+g.id,'tp-heap-item back l',px),n>1&&pic('Items/'+g.id,'tp-heap-item back r',px),n>0&&pic('Items/'+g.id,'tp-heap-item',px),!n&&tx('SOLD OUT','tp-out')),
   art('tp-crate-front',cw,H,crate(cw,H,on),tx(g.name,'tp-crate-name'),big&&tx(n?`${fmt(g.left)} left`:'back at the next restock','tp-crate-left')),art('tp-price',pw,big?11:8,price(pw,big?11:8),tx(fmt(g.buy)+'g','tp-price-text'))),{width:w+'px',height:(big?96+H*K-24:64+H*K-20)+'px'})}
 const mine=(g,S,on)=>el('sell-tile tp-mine '+(on?'selected':''),el('banner-well sell-tile-well',pic('Items/'+g.id,'',48)),tx(short(g.have),'sell-tile-count'),tx(g.name,'sell-tile-name'),tx(short(g.have*g.sell*(1+S.rate))+'g','sell-tile-worth'));
-/** One of your goods as the bank draws an item (item-tile bank-tile), what they pay for one on the shelf's edge below it. */
-const item=(g,S,on)=>{const t=each(g.sell*(1+S.rate))+'g',w=7+t.length*3;return el('tp-item',el('item-tile bank-tile '+(on?'selected':''),el('bank-tile-glow'),pic('Items/'+g.id,'item-icon',64),tx(short(g.have),'item-count')),art('tp-price',w,8,price(w,8),tx(t,'tp-price-text')))};
+/** One of your goods as the Shop rework's Sell tab shows it (../shop-rework): standing on the shelf, how many you have over it, its name
+    and what they pay for all of it on a paper tag hung from the board. */
+const item=(g,S,on,px)=>el('tp-item '+(on?'on':''),el('tp-item-art',on&&el('tp-item-glow'),pic('Items/'+g.id,'tp-item-icon',px)),tx(short(g.have),'tp-item-count'),el('tp-tag',el('tp-tag-paper'),el('tp-tag-pin'),tx(g.name,'tp-tag-name'),el('row tp-tag-worth',pic('Items/coins','',14),tx(short(g.have*g.sell*(1+S.rate)),'tp-tag-num'))));
 const stat=(k,v,c,i)=>el('sell-stat '+(i?'':'first'),tx(k,'sell-stat-label'),tx(v,'sell-stat-value '+c));
 /** The deal at the right: buying keeps the buy card's amounts, selling the Shop's sell card. */
 function deal(s,S,up){const g=S.goods.find(x=>x.id==s.pick),sell=s.sell,n=sell?g.have:s.n||50,v=sell?g.have*g.sell*(1+S.rate):n*g.buy,can=sell||g.left>=n;
@@ -61,8 +62,8 @@ async function stallA(host,w,h,up,s){const S=stallOf(s.id),n=next(S),P=w-(up?20:
  const Wp=Math.floor((P-side)/K),W=Wp*K,signH=up?82:84,top=up?12+44+24+signH:20+66+signH,foot=up?0:26,H=Math.floor((h-top-foot-(up?s.deal=='shop'?198:(s.sell?196:164)+(s.deal?8:0):0))/K)*K,Hp=H/K,cH=up?20:25,aw=30;
  const inner=W-2*5*K-(up?12:28),many=S.on.length>6,big=!many&&!up,per=up?(S.on.length>3?4:3):many?Math.floor(inner/100):S.on.length,cw=Math.min(big?200:up?140:124,Math.floor(inner/per)),rows=[];
  for(let i=0;i<S.on.length;i+=per)rows.push(el('tp-shelf-row',el('tp-crates '+(up?'up':''),S.on.slice(i,i+per).map(g=>crateB(g,cw,g.id==s.pick&&!s.sell,big))),art('tp-board',Wp-10,6,shelf(Wp-10))));
- const all=S.held.reduce((a,g)=>a+g.have*g.sell*(1+S.rate),0),items=s.deal=='shop',tw=items?up?Math.floor(inner/5)-8:82:up?Math.floor(inner/4)-6:104,mp=up?items?5:4:Math.max(1,Math.floor((inner-(w<1100?0:120))/(tw+(items?14:8)))),mineRows=[];
- for(let i=0;i<S.held.length;i+=mp)mineRows.push(el('tp-shelf-row',el('tp-mines '+(items?'items':''),S.held.slice(i,i+mp).map(g=>st((items?item:mine)(g,S,g.id==s.pick&&s.sell),{width:tw+'px'}))),art('tp-board',Wp-10,6,shelf(Wp-10))));
+ const all=S.held.reduce((a,g)=>a+g.have*g.sell*(1+S.rate),0),items=s.deal=='shop',tw=items?up?Math.floor(inner/5):102:up?Math.floor(inner/4)-6:104,mp=up?items?5:4:Math.max(1,Math.floor((inner-(w<1100?0:120))/(tw+(items?0:8)))),mineRows=[];
+ for(let i=0;i<S.held.length;i+=mp)mineRows.push(el('tp-shelf-row '+(items?'tags':''),el('tp-mines '+(items?'items':''),S.held.slice(i,i+mp).map(g=>st((items?item:mine)(g,S,g.id==s.pick&&s.sell,up?56:64),{width:tw+'px'}))),art('tp-board',Wp-10,6,shelf(Wp-10))));
  const inside=st(el('tp-inside',el('tp-head-row',tx('FOR SALE','tp-title'),!up&&tx('new goods every 4 hours, same price for everyone','tp-note')),rows,
    el('tp-head-row second',tx(items?'YOUR ITEMS':'YOUR GOODS','tp-title'),tx(S.rate?`they pay ${S.rate*100}% over the shop`:'they pay the shop\'s price','tp-note '+(S.rate?'good':'')),S.held.length>1&&btn(up?'Sell all':`Sell all · ${short(all)}g`,'btn-danger btn-small tp-all')),
    el('tp-mine-list',mineRows.length?mineRows:tx(`Nothing here yet: this stall buys what ${S.n} makes.`,'tp-none'))),{width:W-10*K+'px',height:H-cH*K+'px',paddingTop:aw*K+(up?0:6)+'px'});

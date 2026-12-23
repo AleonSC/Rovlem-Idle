@@ -12,13 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your goods as items (mockups/trading-post-rework)
+## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
 - Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of
-  boxes, two numbers, the ribbon), and "Your items" look like the bank's items. Drawn as asked; building it is not decided yet.
+  boxes, two numbers, the ribbon). Your items stand on the shelf with hanging paper tags, as in the Shop rework's Sell tab; what's for sale stays
+  in crates. Drawn as asked; building it is not decided yet.
 - Why: "the blurry boxes are starting to not fit the ui design well in many areas but theyre necessary for the node design"; then, with a
-  picture of the Skills card, "make it look like this and make "your items" look like items".
-- Rejected: the deal card as frosted glass, a wooden board or a paper slip.
-- Details (Claude's choice): the strip's boxes are the amounts, as growing piles; a paper tag under each item says what the stall pays for one.
+  picture of the Skills card, "make it look like this and make "your items" look like items"; then, with a picture of the Shop rework, "mockup the
+  sell icons to look like this (the buy is fine since its a trading post they should be in crates)".
+- Rejected: the deal card as frosted glass, a wooden board or a paper slip; your items as the bank's tiles.
+- Details (Claude's choice): the strip's boxes are the amounts, as growing piles; a tag shows what the stall pays for all you have of it.
 
 ## 2026-12-23: Tip boxes as pinned notes (mockups/tip-boxes)
 - Decision: build look B: each "New to you" tip is a pinned parchment note with a brown ink drawing of the moment. The line under

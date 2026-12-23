@@ -202,7 +202,7 @@
 .app .tp-deal.wood .btn.sell-quick-btn, .app .tp-deal.wood .btn.tp-custom, .app .tp-deal.wood .btn.sell-step { background-color: var(--bg-deep); }
 .portrait .banner-card.tp-deal.wood, .portrait .banner-card.tp-deal.paper { padding: 13px 18px; }
 
-/* The deal as the Shop's Skills card, and your goods as the bank's items (the owner's picks) */
+/* The deal as the Shop's Skills card, and your goods as the Shop rework's Sell tab (the owner's picks) */
 .banner-card.shop-card.tp-shop-deal { margin-left: 14px; padding: 18px 20px 16px 20px; flex-shrink: 0; }
 .tp-shop-deal .shop-card-kicker { margin-top: 0; }
 .tp-shop-deal .shop-card-name { font-size: 20px; }
@@ -219,11 +219,21 @@
 .tp-shop-deal .shop-card-spacer { min-height: 18px; }
 .tp-shop-deal .ribbon.tp-buy, .app .tp-shop-deal .btn.btn-danger.sell-go { height: 46px; flex-shrink: 0; }
 .app .tp-shop-deal .btn.btn-danger.sell-go { margin: 0; }
-.tp-mines.items { z-index: 1; padding-top: 8px; padding-left: 18px; }
-.tp-item { align-items: center; margin-right: 14px; flex-shrink: 0; }
-.tp-item > .item-tile.bank-tile { width: 82px; height: 82px; margin: 0; }
-.tp-item > .tp-price { position: absolute; right: auto; bottom: -21px; padding: 0; align-items: center; rotate: none; }
-.tp-item > .tp-price > .tp-price-text { font-size: 12px; }
+.tp-mines.items { z-index: 1; padding: 12px 10px 0 10px; }
+.tp-shelf-row.tags { margin-bottom: 48px; }
+.tp-item { align-items: center; flex-shrink: 0; }
+.tp-item-art { align-items: center; margin-bottom: -3px; }
+.tp-item-icon { filter: drop-shadow(5px 2px 0 rgba(0,0,0,.4)); }
+.tp-item-glow { position: absolute; left: 50%; bottom: -34px; width: 150px; height: 150px; margin-left: -75px; background: radial-gradient(closest-side, rgba(255,214,120,.6), rgba(255,190,90,.2) 55%, rgba(255,190,90,0)); }
+.tp-item.on .tp-item-icon { filter: drop-shadow(0 0 5px rgba(255,220,140,.75)); }
+.tp-item-count { position: absolute; left: 6px; top: -7px; font-size: 12px; font-weight: 700; color: #fff3d8; text-shadow: 0 1px 0 #000, 1px 0 0 #000, -1px 0 0 #000, 0 -1px 0 #000; }
+.tp-tag { position: absolute; left: 3px; right: 3px; top: 100%; margin-top: 7px; height: 53px; padding-top: 11px; align-items: center; justify-content: center; }
+.tp-tag-paper { position: absolute; left: 0; right: 0; top: 8px; bottom: 0; border-style: solid; border-width: 15px 27px; border-image: url("art/tag.png") 5 9 fill / 15px 27px stretch; }
+.tp-item.on .tp-tag-paper { border-image-source: url("art/tag_on.png"); }
+.tp-tag-pin { position: absolute; left: 50%; top: -3px; width: 15px; height: 15px; margin-left: -8px; background-image: url("art/pin.png"); background-size: 100% 100%; }
+.tp-tag-name { font-size: 11px; font-weight: 700; letter-spacing: -.2px; color: #3a2614; white-space: nowrap; }
+.tp-tag-worth { align-items: center; margin-top: 1px; }
+.tp-tag-num { margin-left: 3px; font-size: 12px; font-weight: 700; color: #6b3f10; white-space: nowrap; }
 .portrait .banner-card.shop-card.tp-shop-deal { margin: 10px 0 0 0; padding: 12px 14px; }
 .portrait .tp-shop-deal .shop-card-name { font-size: 16px; margin: 0; }
 .portrait .tp-shop-deal .tp-deal-line { align-self: stretch; align-items: center; }
@@ -231,7 +241,8 @@
 .portrait .tp-shop-deal .shop-tier-strip { margin: 8px 0 10px 0; }
 .portrait .tp-shop-deal .shop-tier-label { margin-top: 3px; }
 .portrait .tp-shop-deal .shop-tier-well { width: 44px; height: 44px; }
-.portrait .tp-mines.items { padding: 8px 8px 0 8px; }
-.portrait .tp-item { margin-right: 8px; }
-.portrait .tp-item > .item-tile.bank-tile { width: 74px; height: 74px; }
+.portrait .tp-mines.items { padding: 12px 6px 0 6px; }
+.portrait .tp-tag { left: 1px; right: 1px; }
+.portrait .tp-tag-name { font-size: 10px; letter-spacing: -.2px; }
 .tp-shop-deal.narrow .shop-tier-well { width: 44px; height: 44px; }
+.tp-mine-list { margin-top: -26px; padding-top: 26px; }

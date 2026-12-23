@@ -24,7 +24,10 @@ The owner then sent the Shop's Skills card: "make it look like this and make "yo
 - **The deal card** is that card: solid, kicker, name, ◆ rules, a strip of five boxes, a line with an icon, two numbers, the ribbon. The strip is the
   amounts (×1 to ×500; selling 10, 100, Half, Keep 1, All) as growing piles; an amount you can't buy is dim. Custom stays, but phones have
   no room for it. The Shop's Sell slider is left out.
-- **Your items** are the bank's item tiles, with what the stall pays for one on a paper tag under each. Names show on hover and in the card.
+- **Your items** stand on the shelf as in the Shop rework's Sell tab (`claude/practical-gauss-xcchxe`, `mockups/shop-rework`; its tag art is copied to
+  `art/`), after the owner sent a picture of it: "mockup the sell icons to look like this (the buy is fine since its a trading post they should be in
+  crates)". No box; how many you have over it; its name and what they pay for all of it on a paper tag hung from the board. The picked one glows.
+  Of the 151 goods' names, three (Forest Mushroom, Hearty Fish Stew, Elderwood Plank) are too long for a phone's tag and would be shortened.
 
 Both add one thing the game doesn't have: **Sell all**, for everything the stall buys. Both drop the line under the title.
 
