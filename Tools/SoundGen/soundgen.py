@@ -4,7 +4,9 @@
     python3 Tools/SoundGen/soundgen.py            # writes Assets/Resources/Audio/{Sfx,Music}/*.wav
     python3 Tools/SoundGen/soundgen.py --list     # names only
 
-Everything is synthesised with numpy from a fixed seed, so a rebuild gives identical files.
+Everything is synthesised with numpy from fixed seeds, so a rebuild gives identical files. Each recipe makes its own
+generator (`r = np.random.default_rng(<a new seed>)`), never a shared one: then adding, removing or skipping a sound
+(one with the owner's own mp3 is skipped) can't change another.
 Effects are short mono 22.05 kHz clips; music tracks are seamless loops (notes that run past the
 end wrap round to the start). Never hand-edit the WAVs: change the recipe here and rebuild.
 """
@@ -17,7 +19,6 @@ import numpy as np
 SR = 22050
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "Assets", "Resources", "Audio")
-rng = np.random.default_rng(7)
 
 
 # ---------------- building blocks ----------------
@@ -38,8 +39,16 @@ def sine(f, sec, phase=0.0):
     return np.sin(2 * np.pi * f * t(sec) + phase)
 
 
-def noise(sec):
-    return rng.uniform(-1, 1, int(SR * sec))
+def first_rng(start):
+    """The first sounds shared one generator (seed 7), each going on where the one before it stopped. They keep those
+    places, `start` draws in, so they still sound the same. New sounds: a seed of their own instead."""
+    r = np.random.default_rng(7)
+    r.bit_generator.advance(start)
+    return r
+
+
+def noise(r, sec):
+    return r.uniform(-1, 1, int(SR * sec))
 
 
 def lowpass(x, cutoff):
@@ -107,47 +116,52 @@ def fade_out(x, sec=0.02):
 # ---------------- effects ----------------
 
 def chop():
+    r = first_rng(0)
     thud = sine(110, 0.18) * env(int(SR * 0.18), 0.002, 0.05)
-    crack = lowpass(noise(0.18), 2500) * env(int(SR * 0.18), 0.001, 0.035)
+    crack = lowpass(noise(r, 0.18), 2500) * env(int(SR * 0.18), 0.001, 0.035)
     wood = bell(330, 0.18, 0.06, ((1, 1), (1.5, 0.5), (2.3, 0.3)))
     return mix(thud * 0.9, crack * 1.4, wood * 0.35)
 
 
 def fish():
+    r = first_rng(5071)
     sec = 0.6
     n = int(SR * sec)
-    splash = lowpass(noise(sec), 1800) * env(n, 0.01, 0.12)
+    splash = lowpass(noise(r, sec), 1800) * env(n, 0.01, 0.12)
     bubbles = np.zeros(n)
     for k in range(5):
-        f = rng.uniform(500, 900)
-        start = 0.08 + k * 0.07 + rng.uniform(0, 0.02)
+        f = r.uniform(500, 900)
+        start = 0.08 + k * 0.07 + r.uniform(0, 0.02)
         b = np.sin(2 * np.pi * np.cumsum(np.linspace(f, f * 1.6, int(SR * 0.05))) / SR) * env(int(SR * 0.05), 0.003, 0.02)
         bubbles += at(b, start, sec)
     return mix(splash, bubbles * 0.4)
 
 
 def smith():
+    r = first_rng(18311)
     clang = bell(880, 0.9, 0.35, ((1, 1), (2.05, 0.6), (3.2, 0.4), (4.7, 0.25), (6.8, 0.12)))
-    hit = highpass(noise(0.04), 2000) * env(int(SR * 0.04), 0.0005, 0.008)
+    hit = highpass(noise(r, 0.04), 2000) * env(int(SR * 0.04), 0.0005, 0.008)
     return mix(clang * 0.55, hit)
 
 
 def cook():
+    r = first_rng(19193)
     sec = 0.7
     n = int(SR * sec)
-    hiss = highpass(noise(sec), 3000)
+    hiss = highpass(noise(r, sec), 3000)
     crackle = np.zeros(n)
     for _ in range(14):
-        i = rng.integers(0, n - 200)
-        crackle[i:i + 60] += rng.uniform(-1, 1, 60) * np.linspace(1, 0, 60)
+        i = r.integers(0, n - 200)
+        crackle[i:i + 60] += r.uniform(-1, 1, 60) * np.linspace(1, 0, 60)
     shape = np.minimum(1, np.arange(n) / (SR * 0.06)) * np.minimum(1, (n - np.arange(n)) / (SR * 0.25))
     return (hiss * 0.35 + crackle * 0.6) * shape
 
 
 def pickpocket():
+    r = first_rng(35474)
     sec = 0.28
     n = int(SR * sec)
-    swish = lowpass(highpass(noise(sec), 800), 4000)
+    swish = lowpass(highpass(noise(r, sec), 800), 4000)
     shape = np.sin(np.pi * np.arange(n) / n) ** 2
     jingle = at(bell(2093, 0.15, 0.06), 0.16, sec) * 0.25
     return swish * shape + jingle
@@ -190,30 +204,34 @@ def pet():
 
 
 def click():
-    return bell(1800, 0.05, 0.008, ((1, 1),)) * 0.6 + highpass(noise(0.05), 3000) * env(int(SR * 0.05), 0.0005, 0.003) * 0.4
+    r = first_rng(41648)
+    return bell(1800, 0.05, 0.008, ((1, 1),)) * 0.6 + highpass(noise(r, 0.05), 3000) * env(int(SR * 0.05), 0.0005, 0.003) * 0.4
 
 
 def hit():
+    r = first_rng(42750)
     sec = 0.2
     n = int(SR * sec)
     f = np.linspace(160, 60, n)
     body = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.001, 0.06)
-    snap = lowpass(noise(sec), 3000) * env(n, 0.0005, 0.02)
+    snap = lowpass(noise(r, sec), 3000) * env(n, 0.0005, 0.02)
     return mix(body, snap * 0.8)
 
 
 def miss():
+    r = first_rng(47160)
     sec = 0.25
     n = int(SR * sec)
-    w = lowpass(highpass(noise(sec), 600), 2500)
+    w = lowpass(highpass(noise(r, sec), 600), 2500)
     return w * np.sin(np.pi * np.arange(n) / n) ** 3 * 0.8
 
 
 def eat():
+    r = first_rng(52672)
     sec = 0.4
     out = np.zeros(int(SR * sec))
     for i in range(3):
-        c = lowpass(noise(0.06), 2200) * env(int(SR * 0.06), 0.002, 0.015)
+        c = lowpass(noise(r, 0.06), 2200) * env(int(SR * 0.06), 0.002, 0.015)
         out += at(c, 0.02 + i * 0.11, sec)
     return out
 
@@ -696,7 +714,6 @@ SFX = {
     "click": click, "hit": hit, "miss": miss, "eat": eat, "achievement": achievement,
     "gem": gem, "carve": carve, "fletch": fletch, "inscribe": inscribe, "forage": forage, "sail": sail, "harvest": harvest, "survey": survey,
     "shutter_close": shutter_close, "shutter_open": shutter_open, "drink": drink,
-    # Appended last so the shared rng the sounds above draw from is untouched by them.
     "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
     "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend, "build": hammer, "talk": talk,

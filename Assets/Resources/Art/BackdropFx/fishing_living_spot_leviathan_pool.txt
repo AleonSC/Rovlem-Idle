@@ -1,2 +1,2 @@
 # Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/fishing_living_spot_leviathan_pool.
-loop living_fishing_deep 0 0 12 48 4
+loop living_fishing_pool 0 0 12 48 4

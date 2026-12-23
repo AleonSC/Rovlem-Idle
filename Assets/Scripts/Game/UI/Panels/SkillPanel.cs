@@ -140,13 +140,16 @@ namespace Lemrov.Unity.UI
         int sceneOn;
         float sceneFade = 1f; // 0..1 through the cross-fade; 1 = settled
         const float SceneFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
-        /// <summary>A tree's or plant's own place, and the place of a Thieving job (living light only), show brighter (the owner's picks,
-        /// as Sailing's 45%). A tree's or plant's takes only half the hour's tint, as it has a light of its own (a moon, a sunset); a job's
-        /// is always at night and takes none. Their cards' blurs stay at BackdropOpacity, so they read as well.</summary>
+        /// <summary>A tree's or plant's own place, and (living light only) the place of a Thieving job and Fishing's waters, show brighter
+        /// (the owner's picks, as Sailing's 45%). A tree's or plant's takes only half the hour's tint, as it has a light of its own (a moon,
+        /// a sunset); a water takes all of it (<see cref="PlaceTintShare"/>); a job's is always at night and takes none. Their cards' blurs
+        /// stay at BackdropOpacity, so they read as well.</summary>
         const float PlaceOpacity = 0.45f, PlaceTint = 0.5f;
-        /// <summary>Per scene layer: it shows such a place (or Foraging's living tent, <see cref="BasePlace"/>).</summary>
+        /// <summary>Per scene layer: it shows such a place (or Foraging's living tent or Fishing's living open water, <see cref="BasePlace"/>).</summary>
         readonly bool[] scenePlace = new bool[2];
-        bool BrightPlaces { get { return ArtScenes(skill.Id) != null || skill.Id == "thieving"; } }
+        bool BrightPlaces { get { return ArtScenes(skill.Id) != null || skill.Id == "thieving" || (skill.Id == "fishing" && livingShown == 1); } }
+        /// <summary>How much of the hour's tint a bright place takes: all of it under water, where the only light is the sky's.</summary>
+        float PlaceTintShare { get { return skill.Id == "fishing" ? 1f : PlaceTint; } }
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef sceneNode;
         /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
@@ -994,7 +997,7 @@ namespace Lemrov.Unity.UI
             if (bubbles != null) bubbles.SetLight(tint);
             for (int i = 0; i < sceneLayers.Length; i++)
             {
-                var g = scenePlace[i] ? new UnityEngine.Color(glow.r, glow.g, glow.b, glow.a * PlaceTint) : glow;
+                var g = scenePlace[i] ? new UnityEngine.Color(glow.r, glow.g, glow.b, glow.a * PlaceTintShare) : glow;
                 sceneLayers[i].style.unityBackgroundImageTintColor = LayerTint(i, tint);
                 waterLights[i].style.unityBackgroundImageTintColor = g;
                 Ui.Show(waterLights[i], glow.a > 0);
@@ -1010,7 +1013,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The hour's tint as scene layer i takes it.</summary>
         UnityEngine.Color LayerTint(int i, UnityEngine.Color tint)
         {
-            return scenePlace[i] ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTint) : tint;
+            return scenePlace[i] ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTintShare) : tint;
         }
 
         static UnityEngine.Color Step(UnityEngine.Color c)

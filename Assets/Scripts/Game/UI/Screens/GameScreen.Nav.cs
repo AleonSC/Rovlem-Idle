@@ -162,9 +162,9 @@ namespace Lemrov.Unity.UI
             AddNav(combat, CombatKey, null, "Combat");
             foreach (var g in NavSections) Section(g, g == "Combat" ? combat : null);
             var coll = AddSection("Collection", "nav.collection");
+            AddNav(coll, AchievementsKey, null, "Achievements");
             AddNav(coll, PetsKey, null, "Pets");
             AddNav(coll, CompletionKey, null, "Completion log");
-            AddNav(coll, AchievementsKey, null, "Achievements");
             AddNav(coll, StatsKey, null, "Statistics");
             AddNav(coll, WikiKey, null, "Wiki");
             // While the tutorial runs: what's hidden comes later (RefreshReach).
