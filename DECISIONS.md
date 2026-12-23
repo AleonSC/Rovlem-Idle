@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Player-facing and character-facing UI
+- Decision: every piece of UI is one of two kinds. "Player-facing UI", which only the person playing the game sees, looks like Combat's
+  "Route from town" box. "Character-facing UI" is what the player's character would see and could interact with, such as the daily task board.
+- Why: "this is UI that only the player, as in the person playing the game, would see"; "character-facing UI is UI that would be seen by the
+  character the player is using. for example the daily task board would be something the character can interact with".
+- Details (Claude's choice): character-facing UI is drawn as the object it is, with Living light off too; it's decided per box, not per page; the
+  examples in README "UI style". Nothing is restyled yet: looks approved earlier stay until a new mockup is approved.
+- Open: whether player-facing pages lose their wooden title planks and ribbons, and which kind the parchment tips, the wiki, completion
+  log and Statistics books, and the Bank are.
+
 ## 2026-12-23: Trading Post: the merchant stands where the other shops' keepers do (mockups/trading-post-clerk)
 - Decision: keep the page mostly as built, but move the clerk to the Shop's and the Reaper's shop's spot: top right behind a counter, over the
   card; on phones, between the stall and the card. Built the same day ("Build it").

@@ -989,6 +989,20 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     anything placed from an element's size must cope with having none yet, and may be placed on the next `Refresh`.
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
+- Player-facing and character-facing UI: every box is one or the other. Ask "could my character see or touch this?"
+  - **No: player-facing.** Only the person playing sees it. The look is Combat's "Route from town" box: a solid
+    `Banner.DimCard` (`--panel`, a thin `--gold-dark` edge, the inner line), "── ◆ TITLE ◆ ──" centred in small gold caps
+    (`CombatPanel.FoldHeader`; move it to the kit when a second screen needs it), `Banner.Well` for icons, plain text and thin
+    bars. No wood, paper, cloth or props, and nothing see-through (skill pages' node cards keep their frosted art).
+    Examples: the sidebar and top bar, the route, the queue, Settings, Appearance, hover cards, toasts, the Gains tray, popups of numbers and unlocks.
+  - **Yes: character-facing.** It is a thing in the world, so it is drawn as that thing (wood, parchment, shelves, tags), in the
+    place it stands when the page has one. It has to look like the thing with Living light off too (off is the default).
+    Examples: the daily task board, quest notices, the Shop's cabinet, the Trading Post's stall, the Reaper's counter, the
+    Slayer board, the achievements' banners, the house in Home.
+  - Sort by box, not by page: on the Slayer page the board of posters is character-facing, the points and tally cards beside
+    it player-facing.
+  - Looks the owner approved before this rule stay until a new mockup is approved: the wooden title planks and ribbons on
+    player-facing pages, the parchment tips, the open books (wiki, completion log, Statistics).
 - Palette: modern medieval fantasy. Dark stone panels, parchment text, gold accents. The palette lives
   only in USS (variables in `Styles/palette.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content
