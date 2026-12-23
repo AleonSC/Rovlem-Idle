@@ -32,6 +32,8 @@ function crateB(g,w,on,big){const n=g.left<=0?0:g.left/g.stock>.6?3:g.left/g.sto
  return st(el(`tp-crate ${big?'big':''} ${on?'on':''} ${n?'':'out'}`,el('tp-heap',n>2&&pic('Items/'+g.id,'tp-heap-item back l',px),n>1&&pic('Items/'+g.id,'tp-heap-item back r',px),n>0&&pic('Items/'+g.id,'tp-heap-item',px),!n&&tx('SOLD OUT','tp-out')),
   art('tp-crate-front',cw,H,crate(cw,H,on),tx(g.name,'tp-crate-name'),big&&tx(n?`${fmt(g.left)} left`:'back at the next restock','tp-crate-left')),art('tp-price',pw,big?11:8,price(pw,big?11:8),tx(fmt(g.buy)+'g','tp-price-text'))),{width:w+'px',height:(big?96+H*K-24:64+H*K-20)+'px'})}
 const mine=(g,S,on)=>el('sell-tile tp-mine '+(on?'selected':''),el('banner-well sell-tile-well',pic('Items/'+g.id,'',48)),tx(short(g.have),'sell-tile-count'),tx(g.name,'sell-tile-name'),tx(short(g.have*g.sell*(1+S.rate))+'g','sell-tile-worth'));
+/** One of your goods as the bank draws an item (item-tile bank-tile), what they pay for one on the shelf's edge below it. */
+const item=(g,S,on)=>{const t=each(g.sell*(1+S.rate))+'g',w=7+t.length*3;return el('tp-item',el('item-tile bank-tile '+(on?'selected':''),el('bank-tile-glow'),pic('Items/'+g.id,'item-icon',64),tx(short(g.have),'item-count')),art('tp-price',w,8,price(w,8),tx(t,'tp-price-text')))};
 const stat=(k,v,c,i)=>el('sell-stat '+(i?'':'first'),tx(k,'sell-stat-label'),tx(v,'sell-stat-value '+c));
 /** The deal at the right: buying keeps the buy card's amounts, selling the Shop's sell card. */
 function deal(s,S,up){const g=S.goods.find(x=>x.id==s.pick),sell=s.sell,n=sell?g.have:s.n||50,v=sell?g.have*g.sell*(1+S.rate):n*g.buy,can=sell||g.left>=n;
@@ -42,20 +44,33 @@ function deal(s,S,up){const g=S.goods.find(x=>x.id==s.pick),sell=s.sell,n=sell?g
   el('sell-card-foot',!up&&el('tp-sum',after.map(([k,x],i)=>el('row tp-sum-row',tx(k,'tp-sum-key'),el('tp-gap'),tx(x,'tp-sum-num '+(i?'':'gold-text'))))),sell?btn(`SELL ${fmt(n)} &nbsp;·&nbsp; ${fmt(v)}g`,'btn-danger sell-go'):ribbon(up?`BUY ${n} - ${fmt(v)}g`:`BUY - ${fmt(v)}g`,'tp-buy',can))))}
 /** The deal on a solid board or slip instead of frosted glass. */
 const solid=(e,s,w,h)=>s.deal?st(e,{backgroundImage:`url(${(s.deal=='wood'?board:slip)(Math.round(w/K),Math.round(h/K))})`,backgroundSize:'100% 100%'}):e;
+/** The deal in the look of the Shop's Skills card: kicker, name, rule, a strip of amounts (its tiers), rule, the price against your
+    coins (its materials), now and after (its speeds), the ribbon. */
+const HEAP=[[[0,0]],[[-6,-4],[6,4]],[[0,-7],[-8,5],[8,5]],[[-8,-7],[8,-7],[-8,6],[8,6]],[[-9,-8],[9,-8],[0,0],[-9,8],[9,8]]];
+function dealShop(s,S,up,narrow){const g=S.goods.find(x=>x.id==s.pick),sell=s.sell,rate=1+S.rate,n=sell?g.have:s.n||50;
+ const lots=sell?[['10',10],['100',100],['Half',g.have>>1],['Keep 1',g.have-1],['All',g.have]]:[1,10,50,100,500].map(x=>['×'+x,x]),can=x=>sell?x<=g.have:x<=g.left&&x*g.buy<=YOU.coins,v=sell?n*g.sell*rate:n*g.buy;
+ const pip=([t,x],i)=>el('shop-tier-pip '+(x==n?'next':can(x)?'':'locked'),el('shop-well shop-tier-well',HEAP[i].map(([X,Y])=>st(pic('Items/'+g.id,'tp-lot-icon',[36,28,26,24,22][i]),{translate:`${X}px ${Y}px`}))),tx(t,'shop-tier-label'));
+ const line=(icon,a,b)=>el('shop-tile-mats',el('row upgrade-mat shop-tile-mat-row',pic(icon,'shop-mat-icon'),tx(a,'shop-tile-mat good-text'),tx(b,'shop-tile-mat-name')));
+ const pay=sell?line('Items/coins',each(g.sell*rate)+'g','each, the shop pays '+each(g.sell)+'g'):line('Items/coins',`${fmt(YOU.coins)} / ${fmt(v)}`,'coins');
+ const cell=(k,x,c)=>el('tp-pair-cell '+c,tx(k,'sell-stat-label'),tx(x,'tp-pair-num'));
+ const go=sell?btn(`SELL ${fmt(n)} &nbsp;·&nbsp; ${fmt(v)}g`,'btn-danger sell-go'):ribbon(`BUY - ${fmt(v)}g`,'tp-buy',can(n)),strip=el('shop-tier-strip',lots.map(pip)),r=()=>rule('shop-card-rule');
+ if(up)return card('shop-card tp-shop-deal',el('shop-card-body',el('row tp-deal-line',tx(g.name,'shop-card-name'),el('tp-gap'),pay),strip,go));
+ return card('shop-card tp-shop-deal '+(narrow?'narrow':''),el('shop-card-body',kicker(sell?'SELLING':'BUYING','shop-card-kicker'),tx(g.name,'shop-card-name'),tx(sell?(S.rate?`They pay ${S.rate*100}% more than the shop`:'They pay the shop\'s price'):`${fmt(g.buy)}g each, ${fmt(g.left)} left until the next stock`,'shop-card-text'),
+  r(),strip,btn('Custom','btn-ghost btn-small tp-custom'),r(),pay,el('tp-pair',sell?[cell('SHOP PAYS',fmt(n*g.sell)+'g','first'),cell('THEY PAY',fmt(v)+'g','after')]:[cell('YOU HAVE',fmt(g.have),'first'),cell('AFTER',fmt(g.have+n),'after')]),el('shop-card-spacer'),go))}
 async function stallA(host,w,h,up,s){const S=stallOf(s.id),n=next(S),P=w-(up?20:48),dealW=w<1100?290:330,side=up?0:dealW+14;
- const Wp=Math.floor((P-side)/K),W=Wp*K,signH=up?82:84,top=up?12+44+24+signH:20+66+signH,foot=up?0:26,H=Math.floor((h-top-foot-(up?(s.sell?196:164)+(s.deal?8:0):0))/K)*K,Hp=H/K,cH=up?20:25,aw=30;
+ const Wp=Math.floor((P-side)/K),W=Wp*K,signH=up?82:84,top=up?12+44+24+signH:20+66+signH,foot=up?0:26,H=Math.floor((h-top-foot-(up?s.deal=='shop'?198:(s.sell?196:164)+(s.deal?8:0):0))/K)*K,Hp=H/K,cH=up?20:25,aw=30;
  const inner=W-2*5*K-(up?12:28),many=S.on.length>6,big=!many&&!up,per=up?(S.on.length>3?4:3):many?Math.floor(inner/100):S.on.length,cw=Math.min(big?200:up?140:124,Math.floor(inner/per)),rows=[];
  for(let i=0;i<S.on.length;i+=per)rows.push(el('tp-shelf-row',el('tp-crates '+(up?'up':''),S.on.slice(i,i+per).map(g=>crateB(g,cw,g.id==s.pick&&!s.sell,big))),art('tp-board',Wp-10,6,shelf(Wp-10))));
- const all=S.held.reduce((a,g)=>a+g.have*g.sell*(1+S.rate),0),tw=up?Math.floor(inner/4)-6:104,mp=up?4:Math.max(1,Math.floor((inner-(w<1100?0:120))/(tw+8))),mineRows=[];
- for(let i=0;i<S.held.length;i+=mp)mineRows.push(el('tp-shelf-row',el('tp-mines',S.held.slice(i,i+mp).map(g=>st(mine(g,S,g.id==s.pick&&s.sell),{width:tw+'px'}))),art('tp-board',Wp-10,6,shelf(Wp-10))));
+ const all=S.held.reduce((a,g)=>a+g.have*g.sell*(1+S.rate),0),items=s.deal=='shop',tw=items?up?Math.floor(inner/5)-8:82:up?Math.floor(inner/4)-6:104,mp=up?items?5:4:Math.max(1,Math.floor((inner-(w<1100?0:120))/(tw+(items?14:8)))),mineRows=[];
+ for(let i=0;i<S.held.length;i+=mp)mineRows.push(el('tp-shelf-row',el('tp-mines '+(items?'items':''),S.held.slice(i,i+mp).map(g=>st((items?item:mine)(g,S,g.id==s.pick&&s.sell),{width:tw+'px'}))),art('tp-board',Wp-10,6,shelf(Wp-10))));
  const inside=st(el('tp-inside',el('tp-head-row',tx('FOR SALE','tp-title'),!up&&tx('new goods every 4 hours, same price for everyone','tp-note')),rows,
-   el('tp-head-row second',tx('YOUR GOODS','tp-title'),tx(S.rate?`they pay ${S.rate*100}% over the shop`:'they pay the shop\'s price','tp-note '+(S.rate?'good':'')),S.held.length>1&&btn(up?'Sell all':`Sell all · ${short(all)}g`,'btn-danger btn-small tp-all')),
+   el('tp-head-row second',tx(items?'YOUR ITEMS':'YOUR GOODS','tp-title'),tx(S.rate?`they pay ${S.rate*100}% over the shop`:'they pay the shop\'s price','tp-note '+(S.rate?'good':'')),S.held.length>1&&btn(up?'Sell all':`Sell all · ${short(all)}g`,'btn-danger btn-small tp-all')),
    el('tp-mine-list',mineRows.length?mineRows:tx(`Nothing here yet: this stall buys what ${S.n} makes.`,'tp-none'))),{width:W-10*K+'px',height:H-cH*K+'px',paddingTop:aw*K+(up?0:6)+'px'});
  const cloth=up||w<1100?0:Math.round(Wp*.62),front=art('tp-counter',Wp+4,cH,counter(Wp+4,cH,S.col,cloth),card('muted tp-rank',frame('Skills/'+s.id,'tp-rank-icon'),el('tp-rank-col',el('row tp-rank-line',tx(S.ranks[S.rank],'tp-rank-name'),tx('Lv '+S.lv,'tp-rank-lv'),el('tp-gap'),tx(S.rate?`pays you +${S.rate*100}%`:'pays shop price','tp-rank-pay '+(S.rate?'good':''))),n?bar(n.p,'tp-rank-bar',S.col):rule('tp-rank-rule'),tx(n?`+${n.plus}% as ${n.name} (level ${n.at})`:'The best price there is','tp-rank-next'))));
  const stall=st(el('tp-stall',el('tp-shadow'),st(art('tp-wall',Wp-6,Hp-6,wall(Wp-6,Hp-6)),{left:3*K+'px',top:6*K+'px'}),inside,st(art('tp-post',5,Hp-8,post(Hp-8)),{left:0,top:8*K+'px'}),st(art('tp-post',5,Hp-8,post(Hp-8)),{right:0,top:8*K+'px'}),
    [22,Wp-34].map((x,i)=>!up&&st(el('tp-lantern',st(el('tp-glow'),{opacity:s.look=='night'?1:.55}),art('',9,16,lantern())),{left:x*K+'px',top:(aw-3)*K+'px'})),!up&&w>=1100&&st(pic('Nodes/npc_merchant','tp-merchant',128),{bottom:(cH-7)*K+'px'}),
    st(front,{bottom:0,left:-2*K+'px'}),st(art('tp-awning',Wp+8,30,awning(Wp+8,S.col)),{left:-4*K+'px',top:0}),el('tp-nameplate',plank((up?S.n:S.n+' stall').toUpperCase(),'tp-name'))),{width:W+'px',height:H+'px'});
- return app(host,w,h,up,s,el('panel trade-panel tp-panel page-living',backdrop(await scene(s.look||'day',up)),headB('Skills/trading','TRADING POST',!up&&coins(),!up&&clock(),up&&tx('New stock in 2h 14m','dim small trade-restock-line')),signs(s,P,up),el('tp-body',stall,solid(up?deal(s,S,up):st(deal(s,S,up),{width:dealW+'px'}),s,up?W:dealW,up?(s.sell?186:154):H))))}
+ return app(host,w,h,up,s,el('panel trade-panel tp-panel page-living',backdrop(await scene(s.look||'day',up)),headB('Skills/trading','TRADING POST',!up&&coins(),!up&&clock(),up&&tx('New stock in 2h 14m','dim small trade-restock-line')),signs(s,P,up),el('tp-body',stall,items?st(dealShop(s,S,up,w<1100&&!up),{width:up?W+'px':dealW+'px'}):solid(up?deal(s,S,up):st(deal(s,S,up),{width:dealW+'px'}),s,up?W:dealW,up?(s.sell?186:154):H))))}
 
 // ---------------- B: the trader's ledger ----------------
 const inkSeg=(names,on)=>el('book-seg tl-seg',names.map((n,i)=>tx(n,`book-seg-btn ${i?'':'first'} ${i==on?'selected':''}`)));

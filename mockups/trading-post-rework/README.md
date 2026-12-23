@@ -1,6 +1,6 @@
 # Trading Post rework (mockup)
 
-The owner asked for a visual rework of the Trading Post (2026-12-23). Not picked yet.
+The owner asked for a visual rework of the Trading Post (2026-12-23). **Latest: `7`, `8`, `9`**, option A with the deal card and items the owner asked for. Not built yet.
 
 Today (`0-today.png`): a list of stalls at the left, tall buy cards, and the Sell list under them. The Cooking stall offers 18 goods,
 which pushes the Sell list far below the fold.
@@ -17,11 +17,18 @@ node cards need them. The game has them in three places: the skill pages, the Re
 one; B has none. So A again with a solid deal card:
 
 - **A on wood** (`5`): a dark board framed in the stall's posts. Blends in with the stall.
-- **A on paper** (`6`; recommended): an order slip in the price tags' paper and the ledger's ink. Stands out from the stall.
+- **A on paper** (`6`): an order slip in the price tags' paper and the ledger's ink. Stands out from the stall.
+
+The owner then sent the Shop's Skills card: "make it look like this and make "your items" look like items". So (`7` buying, `8` selling, `9` phones):
+
+- **The deal card** is that card: solid, kicker, name, ◆ rules, a strip of five boxes, a line with an icon, two numbers, the ribbon. The strip is the
+  amounts (×1 to ×500; selling 10, 100, Half, Keep 1, All) as growing piles; an amount you can't buy is dim. Custom stays, but phones have
+  no room for it. The Shop's Sell slider is left out.
+- **Your items** are the bank's item tiles, with what the stall pays for one on a paper tag under each. Names show on hover and in the card.
 
 Both add one thing the game doesn't have: **Sell all**, for everything the stall buys. Both drop the line under the title.
 
-`node shot.js` draws the pictures and lists anything cut off, for three stalls (and both solid cards) in seven screen sizes (16:9, 16:10, 4:3, 21:9, Large text, phone,
+`node shot.js` draws the pictures and lists anything cut off, for three stalls (and every deal card) in seven screen sizes (16:9, 16:10, 4:3, 21:9, Large text, phone,
 phone with Large text): nothing. `OUT=dir node shot.js` also draws Cooking, Mining, 4:3, ultrawide, and selling and phones with each card.
 
 HTML at the game's own canvas size with its own styles and art, not a game capture. Levels, bank and stock left are made up; `data.js` (goods, prices, ranks,
