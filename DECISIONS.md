@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Combat areas on the Cartography map are looks only (mockups/combat-areas-map)
+- Decision: the Cartography map shows the base combat areas in the order you reach them, as scenery. It doesn't open areas or start fights.
+- Why: the owner: "i wanted the cartography map to only visually match the combat area progression for base combat". The two didn't line up before (Hollow Marsh was next to town on the map, five areas weren't on it).
+- Rejected: pins on the map with each area's monsters and a Fight button (Claude's suggestion).
+- Still open: the mockup's look, and whether a dotted trail joins the areas.
+
 ## 2026-12-23: Rare babies at 15%
 - Decision: a plain pair's baby is a rare 15% of the time, up from 3%.
 - Why: the owner took Claude's suggestion ("Raise rares to 15%"). With babies taking 4 to 12 hours, 3% meant about 5 to 17 days for
