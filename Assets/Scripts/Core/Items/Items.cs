@@ -129,6 +129,12 @@ namespace Lemrov
             return d;
         }
 
+        /// <summary>It can give this item: its own, or one of an unlabelled pool's (a labelled one, "Random fish", stands for itself).</summary>
+        public bool Gives(string itemId)
+        {
+            return ItemId == itemId || OneOf != null && Label == null && System.Array.IndexOf(OneOf, itemId) >= 0;
+        }
+
         /// <summary>What a loot list shows: this drop, or for an unlabelled OneOf, each item at its own share.</summary>
         public static List<Drop> Listed(IList<Drop> drops)
         {

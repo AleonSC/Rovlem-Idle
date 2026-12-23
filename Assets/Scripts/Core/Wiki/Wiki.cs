@@ -23,7 +23,7 @@ namespace Lemrov
             foreach (var it in c.ItemList)
             {
                 var kw = it.Category + " item " + (it.Heal > 0 ? "food heal " : "") + (it.Stature > 0 ? "tea stature thieving " : "");
-                foreach (var src in Completion.Sources(c, it.Id)) kw += " " + src;
+                foreach (var src in Completion.Sources(c, it.Id, n => !n.Hidden)) kw += " " + src;
                 foreach (var s in c.SkillList)
                     foreach (var n in s.Nodes)
                         foreach (var i in n.Inputs)
@@ -121,9 +121,10 @@ namespace Lemrov
         /// <summary>
         /// Best matches first. Every word of the query must match the name or keywords (a trailing "s"
         /// is dropped if that helps, and names forgive one or two typos). Empty query: everything.
-        /// <paramref name="kind"/>: only entries of that kind (the wiki's filter chips).
+        /// <paramref name="kind"/>: only entries of that kind (the wiki's filter chips). <paramref name="seen"/>: leave out
+        /// hidden nodes this player hasn't found (<see cref="Shown"/>).
         /// </summary>
-        public List<WikiEntry> Search(string query, int max = 50, WikiKind? kind = null)
+        public List<WikiEntry> Search(string query, int max = 50, WikiKind? kind = null, GameState seen = null)
         {
             var words = (query ?? "").ToLowerInvariant().Split(new[] { ' ', ',', '-' }, StringSplitOptions.RemoveEmptyEntries);
             var scored = new List<KeyValuePair<int, WikiEntry>>();
@@ -131,6 +132,7 @@ namespace Lemrov
             {
                 var e = Entries[i];
                 if (kind.HasValue && e.Kind != kind.Value) continue;
+                if (seen != null && !Shown(e, seen)) continue;
                 int total = 0;
                 bool all = true;
                 foreach (var w in words)
@@ -151,12 +153,19 @@ namespace Lemrov
             return result;
         }
 
-        /// <summary>How many entries there are of one kind (the filter chips' counts).</summary>
-        public int Count(WikiKind kind)
+        /// <summary>How many entries there are of one kind, or of all (the filter chips' counts); with <paramref name="seen"/>,
+        /// only those this player may see (<see cref="Shown"/>).</summary>
+        public int Count(WikiKind? kind, GameState seen = null)
         {
             int n = 0;
-            foreach (var e in Entries) if (e.Kind == kind) n++;
+            foreach (var e in Entries) if ((!kind.HasValue || e.Kind == kind.Value) && (seen == null || Shown(e, seen))) n++;
             return n;
+        }
+
+        /// <summary>False for a hidden node this player hasn't found yet (<see cref="Cartography.Known"/>): the wiki doesn't list it.</summary>
+        public bool Shown(WikiEntry e, GameState s)
+        {
+            return e.Kind != WikiKind.Node || c.HiddenNodes.Find(n => n.Id == e.Id && !Cartography.Known(s, n)) == null;
         }
 
         static int KindBonus(WikiKind k) { return k == WikiKind.Topic ? 4 : k == WikiKind.Item ? 3 : k == WikiKind.Skill ? 2 : k == WikiKind.Node ? 1 : 0; }

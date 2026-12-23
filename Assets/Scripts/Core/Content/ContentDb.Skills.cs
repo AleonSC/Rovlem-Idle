@@ -14,6 +14,7 @@ namespace Lemrov
             MiningSkill(c);
             FishingSkill(c);
             ForagingSkill(c);
+            HunterSkill(c);
             ThievingSkill(c);
 
             // ---- Sailing: a career in three ranks (Ranks.cs). Crew other people's ships for a wage, then sail a skiff
@@ -671,6 +672,9 @@ namespace Lemrov
                 if (isBow) Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, astralXp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;
             }
 
+            // Hunter's horn bows and staves, worn at 30, 50 and 70.
+            HornWeapons(c, crafting, fletching);
+
             // Every piece of jewellery: one bar (or a gold ring) + one gem, 4s. Amulets: the gem of the metal's tier,, worn in the Amulet slot (combat level of the metal's gear).
             var amulets = new[] {
                 new { M = "bronze", N = "Bronze", Lvl = 20, Gem = "amethyst", Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
@@ -734,7 +738,9 @@ namespace Lemrov
 
         /// <summary>
         /// Fletching: Archery ammo (<see cref="Arrows"/>), a bow fires one per shot. Wooden arrows are plain logs and
-        /// feathers at Fletching 1; the rest tip a tier's logs with a bar (the last two use starsteel on the two best woods). Bonuses track the spell of the same level: Archery's lower damage and quicker shots give each
+        /// feathers at Fletching 1; the rest tip a tier's logs with a bar (the last two use starsteel on the two best woods). At 60, 75
+        /// and 90 a Hunter's fang does for the bar: barbed arrows hit about 20% softer but bleed (ArrowDef.Bleed). They sit before
+        /// the metal arrow of their level in the list, so a bow picks the metal one by itself (Arrows.Best). Bonuses track the spell of the same level: Archery's lower damage and quicker shots give each
         /// point the same damage per second as a spell's.
         /// </summary>
         static void ArrowRecipes(GameContent c, SkillDef fletching)
@@ -746,15 +752,18 @@ namespace Lemrov
                 new { Id = "iron", N = "Iron", Bar = "bar_iron", Log = "log_oak", Lvl = 10, Craft = 12, Max = 7, Acc = 7, Xp = 14.0, Out = 10 },
                 new { Id = "steel", N = "Steel", Bar = "bar_steel", Log = "log_willow", Lvl = 20, Craft = 30, Max = 10, Acc = 9, Xp = 24.0, Out = 10 },
                 new { Id = "duskite", N = "Duskite", Bar = "bar_duskite", Log = "log_maple", Lvl = 40, Craft = 45, Max = 17, Acc = 14, Xp = 40.0, Out = 10 },
+                new { Id = "barbed_yew", N = "Barbed Yew", Bar = "fang", Log = "log_yew", Lvl = 60, Craft = 60, Max = 22, Acc = 20, Xp = 60.0, Out = 10 },
                 new { Id = "starsteel", N = "Starsteel", Bar = "bar_starsteel", Log = "log_yew", Lvl = 60, Craft = 60, Max = 28, Acc = 20, Xp = 60.0, Out = 10 },
+                new { Id = "barbed_ironwood", N = "Barbed Ironwood", Bar = "fang", Log = "log_ironwood", Lvl = 75, Craft = 75, Max = 32, Acc = 26, Xp = 80.0, Out = 10 },
                 new { Id = "ironwood", N = "Ironwood", Bar = "bar_starsteel", Log = "log_ironwood", Lvl = 75, Craft = 75, Max = 40, Acc = 26, Xp = 80.0, Out = 10 },
+                new { Id = "barbed_elderwood", N = "Barbed Elderwood", Bar = "fang", Log = "log_elderwood", Lvl = 90, Craft = 90, Max = 43, Acc = 30, Xp = 105.0, Out = 10 },
                 new { Id = "elderwood", N = "Elderwood", Bar = "bar_starsteel", Log = "log_elderwood", Lvl = 90, Craft = 90, Max = 54, Acc = 30, Xp = 105.0, Out = 10 } })
             {
                 int feathers = t.Bar == "" ? 1 : 2;
                 // Never worth less than what went in (rounding once made bronze arrows lose coins).
                 int inputs = c.Item(t.Log).SellValue + feathers * c.Item("feather").SellValue + (t.Bar == "" ? 0 : c.Item(t.Bar).SellValue);
                 var it = Item(c, "arrow_" + t.Id, t.N + " Arrow", ItemCategory.Misc, Math.Max((int)Math.Round(inputs * 1.2 / t.Out), (int)Math.Ceiling((double)inputs / t.Out)));
-                it.Arrow = new ArrowDef { Level = t.Lvl, MaxHit = t.Max, Accuracy = t.Acc };
+                it.Arrow = new ArrowDef { Level = t.Lvl, MaxHit = t.Max, Accuracy = t.Acc, Bleed = t.Bar == "fang" ? 0.04 : 0 };
                 c.ArrowList.Add(it);
                 var r = Recipe(fletching, "fletch_" + it.Id, it.Name, t.Craft, t.Bar == "" ? 2.0 : 2.5, t.Xp, it.Id, new ItemStack(t.Log, 1), new ItemStack("feather", feathers));
                 if (t.Bar != "") r.Inputs.Insert(0, new ItemStack(t.Bar, 1));
@@ -824,6 +833,10 @@ namespace Lemrov
             // Sorcery robes: cloth woven from Foraging's cotton (1 hat, 2 bottom, 3 top) + 3 glyphs per cloth, a
             // stronger glyph each tier. The least defence of the three armour kinds.
             Recipe(crafting, "craft_cloth", "Cloth", 10, 2.5, 8, "cloth", new ItemStack("cotton", 2)).Group = "Robes";
+            // Hunter's fur felts into cloth too, three from every two (Game.SetMaterial picks it).
+            var weave = crafting.Node("craft_cloth");
+            weave.Materials.Add(new MaterialOption("cotton", 1));
+            weave.Materials.Add(new MaterialOption("fur", 3));
             int cloth = c.Item("cloth").SellValue;
             var robePieces = new[] {
                 new { Id = "hat", N = "Hat", Slot = EquipSlot.Head, Cloth = 1, Def = 2, P = 0 },
@@ -893,7 +906,10 @@ namespace Lemrov
                 new { W = "yew", Lvl = 62, Glyph = "magma", N = 10, Xp = 68.0 },
                 new { W = "ironwood", Lvl = 78, Glyph = "void", N = 8, Xp = 90.0 },
                 new { W = "elderwood", Lvl = 92, Glyph = "soul", N = 8, Xp = 120.0 },
-                new { W = "astral", Lvl = 97, Glyph = "soul", N = 12, Xp = 150.0 } })
+                new { W = "astral", Lvl = 97, Glyph = "soul", N = 12, Xp = 150.0 },
+                new { W = "horn", Lvl = 36, Glyph = "dust", N = 8, Xp = 40.0 },
+                new { W = "titanhorn", Lvl = 54, Glyph = "steam", N = 10, Xp = 58.0 },
+                new { W = "starhorn", Lvl = 70, Glyph = "magma", N = 14, Xp = 78.0 } })
             {
                 var it = c.Item("staff_" + s.W);
                 var blank = c.Item("blank_" + it.Id);
@@ -931,6 +947,7 @@ namespace Lemrov
                 new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
             Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
                 new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Rank Items";
+            HuntingBlind(c, crafting);
             Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 0, 0, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
             Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 25, 0, 0, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
             Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 27, 0, 0, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";

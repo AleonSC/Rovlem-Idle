@@ -108,6 +108,7 @@ namespace Lemrov
             Item(c, "flax", "Flax", ItemCategory.Resource, 2);
             Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);
             Item(c, "wild_berries", "Wild Berries", ItemCategory.Food, 5).Heal = 38;
+            Item(c, "honeycomb", "Honeycomb", ItemCategory.Food, 9).Heal = 62;
             Item(c, "mushroom", "Forest Mushroom", ItemCategory.Food, 15).Heal = 98;
             Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 150;
             Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 230;
@@ -129,6 +130,8 @@ namespace Lemrov
             Item(c, "thread", "Thread", ItemCategory.Resource, 3);
             // Hides: dropped by monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
             foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
+
+            HunterMaterials(c);
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
@@ -193,7 +196,7 @@ namespace Lemrov
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver
         /// and a gold band (speed) and pendant (XP) per gem; Silver/Gold are the Crafting levels.</summary>
         public static readonly JewelGem[] JewelGems = {
-            new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching", Devotion.SkillId } },
+            new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching", Bait.SkillId, Devotion.SkillId } },
             new JewelGem { Gem = "sapphire", Silver = 35, Gold = 60, Skills = new[] { "fishing", "cooking", "sailing", "cartography" } },
             new JewelGem { Gem = "emerald", Silver = 50, Gold = 70, Skills = new[] { "foraging", "farming", "herblore", "husbandry" } },
             new JewelGem { Gem = "ruby", Silver = 65, Gold = 80, Skills = new[] { "mining", "smithing", Home.SkillId } },

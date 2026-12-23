@@ -52,6 +52,8 @@ namespace Lemrov
         public bool Repaired;
         /// <summary>Cartography: that survey charted the tile.</summary>
         public bool Charted;
+        /// <summary>Cartography: the hidden node charting that tile turned up (NodeDef.HiddenTile), else null.</summary>
+        public NodeDef FoundNode;
         /// <summary>Sailing: charting this sea tile reached land across the water (a landfall): that land tile, else NoTile.</summary>
         public int Landfall = Cartography.NoTile;
         /// <summary>The edge of the world (WorldEdge): what the player said on trying the wall or the firmament (else
@@ -157,6 +159,7 @@ namespace Lemrov
             if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             Totems.Normalize(content, state);
             Potions.Normalize(content, state);
+            Bait.Normalize(content, state);
             Incense.Normalize(content, state);
             if (state.RiteGod != null && content.God(state.RiteGod) == null) { state.RiteGod = null; state.RiteSeconds = 0; }
             RestoreAction();
@@ -213,6 +216,7 @@ namespace Lemrov
             if (reason != null) return false;
             if (!fromQueue) State.QueueActive = null; // doing something by hand pauses the queue
             var skill = Content.Skill(skillId);
+            SetOutBait(skill.Node(nodeId)); // Hunter: a ticked bait goes in the trap first
             SetAction(new SkillAction(this, skill, skill.Node(nodeId), 0));
             return true;
         }
@@ -437,6 +441,7 @@ namespace Lemrov
                 var skill = Content.Skill(a.SkillId);
                 var sa = new SkillAction(this, skill, skill.Node(a.NodeId), a.Timer);
                 sa.RestoreCrew(a.CrewTimers);
+                sa.RestoreStay(a.Stayed);
                 current = sa;
             }
             else

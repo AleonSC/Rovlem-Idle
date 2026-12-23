@@ -10,14 +10,15 @@ The silverbarks' trunks stay under their leaves (the owner's rule).
 A new Foraging node needs a scene in SCENES (CONTENT_RULES.md)."""
 
 from .living_forage_deep import CliffsideNests, GlowcapHollow, MarshHerbBeds, MushroomRing, SilverbarkThicket, StarbloomGlade
-from .living_forage_fields import BerryBush, CottonBush, FlaxField, FlaxPatch, Henhouse, NestingHedge, SunfruitBush
+from .living_forage_fields import BerryBush, CottonBush, FlaxField, FlaxPatch, Henhouse, NestingHedge, SunfruitBush, WildHive
 from .living_trees_kit import FPS, H, N, V, W, feather  # noqa: F401
 
 SCENES = {"flax_patch": ("Flax Patch", FlaxPatch), "berry_bush": ("Berry Bush", BerryBush), "cotton_bush": ("Cotton Bush", CottonBush),
           "nesting_hedge": ("Nesting Hedge", NestingHedge), "henhouse": ("Henhouse", Henhouse), "mushroom_ring": ("Mushroom Ring", MushroomRing),
           "flax_field": ("Flax Field", FlaxField), "sunfruit_bush": ("Sunfruit Bush", SunfruitBush), "cliffside_nests": ("Cliffside Nests", CliffsideNests),
           "glowcap_hollow": ("Glowcap Hollow", GlowcapHollow), "marsh_herb_beds": ("Marsh Herb Beds", MarshHerbBeds),
-          "silverbark_thicket": ("Silverbark Thicket", SilverbarkThicket), "starbloom_glade": ("Starbloom Glade", StarbloomGlade)}
+          "silverbark_thicket": ("Silverbark Thicket", SilverbarkThicket), "starbloom_glade": ("Starbloom Glade", StarbloomGlade),
+          "wild_hive": ("Wild Hive", WildHive)}
 
 STILL = 6  # the frame shown with living light off
 

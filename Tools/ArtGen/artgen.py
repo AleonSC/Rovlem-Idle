@@ -35,7 +35,7 @@ from art.devotion import INCENSE, PYRE_WOODS  # noqa: F401 (used by anim.py)
 from art.herblore import POTIONS  # noqa: F401 (used by anim.py)
 from art.construction import BUILD_IDS, REPAIRS  # noqa: F401 (used by anim.py)
 from art.inscription import GLYPHS  # noqa: F401 (used by anim.py)
-from art.ranged_magic import ARROWS  # noqa: F401 (used by anim.py)
+from art.ranged_magic import ARROWS, HORNS as _HORNS  # noqa: F401 (used by anim.py)
 from art.style_armour import LEATHER, ROBES  # noqa: F401 (used by anim.py)
 from art.subjects import SUBJECTS  # noqa: F401 (used by anim.py)
 from art.backdrops import backdrops
@@ -46,6 +46,8 @@ from art import tips
 from art.stall import stall
 from art.hall_pieces import hall_pieces
 from art.sheets import build, sample_sheet
+
+HORNS = list(_HORNS)  # used by anim.py
 
 
 if __name__ == "__main__":

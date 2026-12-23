@@ -91,6 +91,8 @@ namespace Lemrov
         public static string SkillFails(string skillId) { return Key("skill.fails.", skillId); }
         /// <summary>Foraging: picks that turned up junk.</summary>
         public static string SkillJunk(string skillId) { return Key("skill.junk.", skillId); }
+        /// <summary>Hunter: baits set out, and your catches that came quicker for one (Bait.cs).</summary>
+        public const string BaitUsed = "hunter.baitUsed", BaitedCatches = "hunter.baitedCatches";
         /// <summary>Cartography: map tiles charted.</summary>
         public const string TilesCharted = "cartography.tilesCharted";
         /// <summary>Cartography: points of interest explored.</summary>
@@ -123,6 +125,8 @@ namespace Lemrov
         public const string Misses = "combat.misses";
         public const string SpellsCast = "combat.spellsCast";
         public const string ArrowsFired = "combat.arrowsFired";
+        /// <summary>Shots and casts a horn weapon took no arrow or glyphs for (EquipStats.FreeAmmo).</summary>
+        public const string AmmoSaved = "combat.ammoSaved";
         public const string Deaths = "combat.deaths";
         /// <summary>The Reaper (Reaper.cs): visits, items he took, Marks left, tolls paid (and their coins), XP the Mark cost.</summary>
         public const string ReaperVisits = "reaper.visits";

@@ -1,0 +1,32 @@
+/* Ideas for more hidden nodes: a sheet of node cards, and the map with every spot marked */
+.shot{width:1260px;padding:26px 26px 24px;background:var(--bg)}
+.lead{display:flex;align-items:baseline;gap:14px;margin-bottom:16px}
+.lead b{font-size:21px;letter-spacing:2px;color:var(--gb)}.lead span{font-size:14px;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.nc{display:flex;flex-direction:column;border-color:var(--gd)}
+.nc.pick{border-color:var(--gb);box-shadow:0 0 16px rgba(243,205,117,.28)}
+.nc .art{position:relative;height:118px;margin:5px 5px 0;background:rgba(13,11,9,.75);display:flex;align-items:center;justify-content:center;border-bottom:3px solid var(--c)}
+.nc .art>img{width:96px;height:96px}
+.nc .art .n{position:absolute;left:8px;top:6px;font-size:24px;font-weight:800;color:var(--gb)}
+.nc .art .size{position:absolute;right:7px;top:8px;font-size:10px;padding:1px 6px;border-color:var(--gd);color:var(--dim)}
+.nc .art .size.s{border-color:var(--good);color:#a6d480}
+.nc .in{padding:9px 13px 14px;display:flex;flex-direction:column;gap:7px;flex:1}
+.nc h2{font-size:16px;text-align:center}
+.nc .sk{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;color:var(--gold);margin-top:-3px}
+.nc .sk img{width:16px;height:16px}
+.nc .timer{height:22px;justify-content:center;gap:12px;font-size:11px}
+.nc .loot{display:flex;align-items:center;justify-content:center;gap:4px;min-height:28px;background:var(--p2);border:1px solid var(--border);padding:3px 6px;font-size:11px}
+.nc .loot img{width:20px;height:20px}
+.nc p{font-size:12.5px;line-height:1.42;text-align:center;flex:1}
+.nc .at{font-size:11px;text-align:center;color:var(--dim);border-top:1px solid var(--border);padding-top:7px}
+.key{display:flex;justify-content:center;gap:28px;margin-top:16px;font-size:12.5px;color:var(--dim)}
+.key .size{font-size:10px;padding:1px 6px;margin-right:7px}.key .s{border-color:var(--good);color:#a6d480}.key .m{border-color:var(--gd);color:var(--dim)}
+.key i{display:inline-block;width:12px;height:12px;border:2px solid var(--gb);box-shadow:0 0 8px rgba(243,205,117,.6);margin-right:7px;vertical-align:-2px}
+.mapw{position:relative;width:1208px;height:906px;border:1px solid var(--gold);background:url(../../Assets/Resources/Art/Ui/world_map.png) 0 0/100% 100%}
+.pin{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;background:rgba(13,11,9,.92);border:2px solid var(--gb);display:flex;align-items:center;justify-content:center;z-index:2}
+.pin img{width:36px;height:36px}
+.pin b{position:absolute;left:-9px;top:-11px;min-width:20px;height:20px;padding:0 4px;background:var(--gold);color:#1c1408;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pin span{position:absolute;top:48px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(13,11,9,.9);border:1px solid var(--gd);padding:2px 8px;font-size:12px;font-weight:700;color:var(--gb)}
+.pin.up span{top:auto;bottom:48px}
+.old{position:absolute;width:13px;height:13px;margin:-6px 0 0 -6px;transform:rotate(45deg);background:#5fc0dc;border:2px solid #0d0b09;z-index:1}
+.key .old{position:static;display:inline-block;margin:0 9px 0 0;width:11px;height:11px;vertical-align:-1px;border-width:1px}

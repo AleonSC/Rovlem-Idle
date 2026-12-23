@@ -17,7 +17,7 @@ from . import arms
 from .core import hexc, shade
 from .craft_strip import INK, TAU, box, c3, mul
 from .crafting import TOTEM_WOOD
-from .ranged_magic import ARROWS
+from .ranged_magic import ARROWS, FANG, HORNS
 
 HANDS, TURNS, WIDE = 26, 24, 64
 RACK, HOP, HOP_AT, HOPS = 40, 64, 30, 7
@@ -25,7 +25,7 @@ ST = 22  # where the target's 48 px frame stands in the lane
 VERBS = ["fletch_bow", "fletch_arrow"]
 TIERED = ("fletch_arrow",)
 ASTRAL = (36, 42, 92)
-BOWS = dict({"bow_" + w: c3(c) for w, c in TOTEM_WOOD.items()}, crude_bow=(164, 124, 66), bow_astral=ASTRAL)
+BOWS = dict({"bow_" + w: c3(c) for w, c in dict(TOTEM_WOOD, **HORNS).items()}, crude_bow=(164, 124, 66), bow_astral=ASTRAL)
 
 
 def recipe(node_id):
@@ -100,6 +100,9 @@ def arrow(d, x, y, a, tier, parts=3, smooth=1.0, L=34, vane_w=4):
             k = 1 if ink else 0
             q = [at(L - 2 - k, -3 - k), at(L + 6 + k * 2, 0), at(L - 2 - k, 3 + k)]
             d.polygon(q, fill=INK if ink else hc)
+            if head == FANG:  # its barbs
+                for side in (-1, 1):
+                    d.polygon([at(L + 2, side), at(L - 6 - k, side * (5 + k)), at(L - 1, side)], fill=INK if ink else hc if side < 0 else mul(hc, .8))
             if not ink:
                 d.line([at(L - 1, -2), at(L + 5, 0)], fill=tuple(min(255, int(q * 1.3 + 30)) for q in hc))
     layer(True)

@@ -49,9 +49,12 @@ TREES = {
     "tree_ironwood": T("34485c 4c667c 70909f a8c4d0", "343840 565e6a 808a98", "66806c", "iron", flower="d8dce4 a8aeb8", soil=(.72, .78, .86), wood=(196, 206, 216)),
     "tree_elderwood": T("50307c 7448a8 9c70cc d0a8f0", "30243c 50405c 786080", "5c5488", "elder", mist=.3, fly=(228, 200, 255),
                                                            flower="e0c8ff c890f0", soil=(.72, .62, 1.0), wood=(226, 200, 240)),
+    "tree_driftwood_cove": T("7a6448 a08866 ccb890 f0e4c8", "76685a a8987e d8ccb0", "dec48c", "drift", flower="fff4e4 f4b0a0", soil=(1.42, 1.72, 1.8),
+                             wood=(240, 206, 150)),
 }
 
-KINDS = dict(TREES)  # what tree(), floor() and _leaves() draw: these, and Foraging's woods (forage_strip.py)
+KINDS = dict(TREES)  # what tree(), floor() and _leaves() draw: these, Foraging's woods (forage_strip.py) and Hunter's places (hunt_strip.py)
+MORE = {}  # another skill's places in this kit (hunt_strip.py): id -> (place(d, t, r), behind(far): what stands behind the far woods, or None)
 
 # ---------------------------------------------------------------- a tree at any size
 
@@ -87,7 +90,7 @@ def tree(tid, h, seed, tw, wide=1):
                 q = (j + .5) / w
                 put(round(x - w / 2) + j, y, t["bark"][2 if q < .3 and w > 2 else 1 if q < .68 else 0])
 
-    top = {"conifer": .8, "iron": .85, "birch": .86, "elder": .55}.get(shape, .62) if wide == 1 else .55
+    top = {"conifer": .8, "iron": .85, "birch": .86, "elder": .55, "drift": .93}.get(shape, .62) if wide == 1 else .55
     if shape == "elder":
         limb(half, base, half - tw * .5, base - h * .3, tw, tw * .8)
         limb(half - tw * .5, base - h * .3, half + 1, base - h * .56, tw * .8, tw * .6)
@@ -154,6 +157,16 @@ def tree(tid, h, seed, tw, wide=1):
                     v = .95 - .85 * u - .25 * (x - half) / w + r.uniform(-.06, .06)
                     put(x, yy_, leaf[max(0, min(3, int(v * 4)))])
         limb(half, base - h * .9, half, base - h, 1, 1)
+    elif shape == "drift":  # stripped by the sea: a broken top, bare boughs, the grain showing
+        for x, y, x1, y1, w in ((0, .46, -.30, .72, .5), (0, .60, .30, .84, .45), (-.19, .625, -.34, .60, .22), (.20, .76, .19, 1.0, .25), (0, .84, -.15, .99, .34)):
+            limb(half + x * h, base - h * y, half + x1 * h, base - h * y1, tw * w, 1)
+        put(half - 1, base - h * .95, t["bark"][2])
+        put(half + 1, base - h * .97, t["bark"][1])
+        for i in range(int(h * .8)):  # long pale streaks
+            if (i // 5) % 3:
+                put(half - tw * .2 + round(math.sin(i * .2)), base - 3 - i, t["bark"][2])
+            if (i // 4) % 4 == 1:
+                put(half + tw * .18, base - 3 - i, t["bark"][0])
     else:
         for x, y, q in CLUMPS[shape]:
             blob(half + x * h + r.uniform(-.02, .02) * h, base - y * h, max(1.5, q * h), .72 if shape == "elder" else .86)
@@ -221,13 +234,100 @@ def pond(d, x0, x1, t, c1=(76, 142, 170), c2=(130, 190, 206), pads=True):
         d.point((x + 2, y - 1), fill=(248, 190, 214))
 
 
+def palm(d, x, b, h, t, lean=6, k=1.0):
+    """A palm on the shore, its foot at y b, its crown stirring."""
+    top = b - h
+    for i in range(h + 1):
+        u = i / h
+        X = x + lean * u * u
+        c = shade((150, 112, 74), k * (.8 if i % 4 == 0 else 1.05))
+        w = 3 if u < .25 else 2
+        d.line((X, b - i, X + w - 1, b - i), fill=c)
+        d.point((X + w - 1, b - i), fill=shade((98, 70, 50), k))
+    X, s = x + lean, math.sin(TAU * t + x * .02)
+    for j, (dx, up, dn, c) in enumerate(((-15, 2, 10, (44, 98, 62)), (15, 2, 10, (38, 84, 56)), (-17, 6, 3, (74, 138, 66)), (17, 6, 3, (58, 116, 60)),
+                                         (-10, 9, -3, (108, 170, 76)), (10, 9, -3, (84, 146, 66)))):
+        n = abs(dx)
+        for i in range(n + 1):  # a frond: up out of the crown, then drooping, leaflets hanging under it
+            u = i / n
+            px, py = X + (dx * u), top - up * math.sin(u * 2.2) + dn * u * u + round(s * u * 1.2)
+            d.point((px, py), fill=shade(c, k * 1.2))
+            d.line((px, py + 1, px, py + 1 + (3 if i % 2 else 1) * math.sin(min(1, u * 1.6) * 2.4)), fill=shade(c, k * (.95 if i % 2 else .8)))
+    for q in (-1, 2):
+        d.rectangle((X + q, top + 1, X + q + 1, top + 2), fill=shade((112, 74, 48), k))
+
+
+def drift(d, x, b, w, c, cut, bow=0):
+    """A log on the sand, its sawn end to the left."""
+    for i in range(w + 1):
+        y = b - 5 + round(bow * math.sin(i / w * math.pi))
+        d.line((x + i, y, x + i, y + 5), fill=shade(c, .72))
+        d.line((x + i, y, x + i, y + 2), fill=shade(c, 1.0 if (i * 7) % 11 else .84))
+        d.point((x + i, y), fill=shade(c, 1.28))
+    d.line((x + w * .6, b - 5 + bow, x + w * .6 + 4, b - 9 + bow), fill=shade(c, .9))
+    d.ellipse((x - 2, b - 5, x + 2, b), fill=cut)
+    d.point((x, b - 3), fill=shade(cut, .66))
+
+
+DRIFT = (((146, 98, 58), (232, 192, 130)), ((222, 214, 196), (246, 234, 206)), ((132, 62, 44), (232, 154, 104)), ((128, 122, 78), (220, 210, 150)))
+
+
+def cove(d, t):
+    """The sea to the horizon, a wreck's ribs, palms, and logs of every kind the tide brought."""
+    a, b, c = (150, 206, 214), (44, 142, 168), (28, 108, 146)
+    for y in range(31, 52):
+        k = (y - 31) / 16
+        d.line((0, y, W, y), fill=tuple(int(p + (q - p) * min(1, k * 2)) if k < .5 else int(q + (z - q) * min(1, k * 2 - 1)) for p, q, z in zip(a, b, c)))
+    for x in spread(CX - 250, CX + 170):  # islands far out
+        for i in range(70):
+            hh = 7 * math.sin(i / 70 * math.pi) * (.7 + .3 * math.sin(i * .23))
+            d.line((x + i, 31 - hh, x + i, 31), fill=(122, 164, 168) if i < 40 else (106, 150, 160))
+    r = random.Random(9)
+    for _ in range(110):  # light on the swell
+        x, y, ph = r.randrange(W), r.randint(32, 44), r.random()
+        q = math.sin(((t + ph) % 1) * math.pi)
+        if q > .4:
+            d.line((x, y, x + int(q * (2 + (y - 31) * .35)), y), fill=(206, 240, 240))
+    run = 2.2 * math.sin(TAU * t)
+    for x in range(W):  # the last wave, up the sand and back
+        y = 47 + run + 1.4 * math.sin(x / 23) + .8 * math.sin(x / 9 + 1)
+        d.line((x, y, x, 53), fill=(196, 168, 118))
+        d.line((x, y - 1 - (x * 7 % 5 == 0), x, y), fill=(246, 252, 250))
+        if (x * 13) % 7 == 0:
+            d.point((x, y - 4), fill=(170, 222, 224))
+    for x in spread(CX + 60, CX - 260):  # what is left of a ship
+        for i in range(7):
+            hh = 12 + 9 * math.sin((i + 1) / 8 * math.pi)
+            X = x + i * 9
+            for j in range(int(hh)):
+                q = X + 5 * (j / hh) ** 2
+                d.line((q, 51 - j, q + 1, 51 - j), fill=(112, 82, 60) if j % 5 else (150, 114, 82))
+                d.point((q + 2, 51 - j), fill=(66, 46, 40))
+        d.line((x - 4, 50, x + 64, 47), fill=(112, 82, 60))
+        d.line((x - 4, 51, x + 64, 48), fill=(70, 50, 42))
+    for x, hh, lean in ((CX - 312, 38, 8), (CX - 176, 41, -9), (CX - 158, 33, 6), (CX + 34, 36, 8), (CX + 152, 41, -8), (CX + 288, 37, 9), (CX - 452, 40, 8), (CX + 440, 36, -8)):
+        palm(d, x, 51, hh, t, lean)
+    for i, x in enumerate(spread(CX - 222, CX - 128, CX - 26, CX + 100, CX + 176, CX + 250)):
+        for z in (range(2) if i % 2 else (0,)):
+            drift(d, x + z * 9, 53 - z * 5, 32 - z * 10 - i % 3 * 3, *DRIFT[(i * 3 + z) % 4], bow=1)
+    for i, x in enumerate(spread(CX - 70, CX + 214)):  # a crab going sideways
+        X = x + round(10 * math.sin(TAU * t + i))
+        d.rectangle((X, 50, X + 5, 52), fill=(226, 92, 58))
+        d.line((X + 1, 49, X + 4, 49), fill=(250, 140, 96))
+        for q in (-1, 6):
+            d.point((X + q, 49 if (t * 6 + q) % 1 < .5 else 48), fill=(226, 92, 58))
+            d.point((X + q, 53), fill=(150, 54, 44))
+
+
 def spread(*xs):
     return [x + s for s in (-600, 0, 600) for x in xs if -80 < x + s < W + 10]
 
 
 def place(tid, d, t, r):
     """The tree's own place, on the forest floor behind the workers."""
-    if tid == "tree_normal":
+    if tid in MORE:
+        MORE[tid][0](d, t, r)
+    elif tid == "tree_normal":
         for x in spread(CX + 96):
             cabin(d, x)
             for i in range(4):  # its chimney smoking
@@ -353,6 +453,8 @@ def place(tid, d, t, r):
             rock(d, x + 34, 52, 24, 12, (98, 108, 120), r)
             d.line((x + 14, 40, x + 20, 44), fill=(206, 134, 84))  # rust in the seams
             d.line((x + 20, 44, x + 21, 47), fill=(206, 134, 84))
+    elif tid == "tree_driftwood_cove":
+        cove(d, t)
     else:  # elderwood
         for x in spread(CX - 230, CX - 30, CX + 130, CX + 270):  # rune stones, breathing light
             g = .5 + .5 * math.sin(t * TAU + x)
@@ -368,10 +470,15 @@ NO_TREE = {  # how close to CX the big trees may not stand: the place shows ther
     "tree_yew": [(172, 236), (-200, -136)], "tree_willow": [(50, 210), (-270, -110)], "tree_silverbark": [(-66, -20), (214, 262)]}
 
 
+OPEN = ("tree_driftwood_cove",)  # no woods behind: its own place is all there is
+
+
 @lru_cache(None)
 def layers(tid):
     """(far woods, near trees), unlit; the near ones sway."""
-    t = TREES[tid]
+    t = KINDS[tid]
+    if tid in OPEN:
+        return Image.new("RGBA", (W, H)), Image.new("RGBA", (W, H))
     r = random.Random(tid)
     far = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(far)
@@ -387,6 +494,8 @@ def layers(tid):
         a = np.asarray(lay).astype(float)
         a[..., :3] += (np.array(ridge) * 1.12 - a[..., :3]) * k
         far.alpha_composite(Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA"))
+    if tid in MORE and MORE[tid][1]:
+        far = MORE[tid][1](far)
     near = Image.new("RGBA", (W, H))
     x = 14
     while x < W - 40:
@@ -434,7 +543,7 @@ BEAM = {"day": .22, "dawn": .3, "dusk": .24, "night": .13}
 
 def _lit(tid, look, slow, t):
     """The forest under the sky (RGBA, the sky see-through) at step slow of the gust and time t of its place."""
-    th = TREES[tid]
+    th = KINDS[tid]
     _, amb, (sx, sc, strength), lamps = fs.LOOKS[look]
     g = slow / SLOW
     far, near = layers(tid)
@@ -526,10 +635,10 @@ def fx(ids):
             y0, y1 = int(ys[0]), int(ys[-1]) + 1
             loops = [(name, 0, 0, FPS, [pic(still)]), (name + "_gust", 0, y0, 2, [pic(g[y0:y1].copy()) for g in gust])]
             loops += [("%s_%d" % (name, i), b[0], b[1], FPS, p) for i, (b, p) in enumerate(zip(boxes, parts))]
-            if TREES[tid]["fly"]:
-                frames = motes(tid, look, TREES[tid]["fly"])
+            if KINDS[tid]["fly"]:
+                frames = motes(tid, look, KINDS[tid]["fly"])
                 loops += [(name + "_motes", x, 10, FPS, frames) for x in range(0, W, MOTE_W)]
-            if TREES[tid]["fall"]:
+            if KINDS[tid]["fall"]:
                 frames = _leaves(tid, look)
                 loops += [(name + "_leaves", x, 4, 12, frames) for x in range(0, W, LEAF_W)]
             out["farmstrip_%s_living_%s" % (tid, look)] = {"scene_w": W, "scene_h": H, "loops": loops}

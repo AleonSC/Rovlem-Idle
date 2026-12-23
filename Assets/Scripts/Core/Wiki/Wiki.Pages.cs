@@ -157,6 +157,8 @@ namespace Lemrov
                     if (n.Seed == it.Id)
                         uses.Add(s.Name + ": " + n.Name, "planted in a plot, 1 per crop  ·  Lv " + n.LevelRequired, Find(WikiKind.Node, n.Id));
                 }
+            foreach (var beast in Bait.Beasts(c, it.Id))
+                uses.Add("Hunter: bait for " + beast.Name, BaitText() + "  ·  Lv " + beast.LevelRequired, Find(WikiKind.Node, beast.Id), st.BaitOn.Contains(beast.Id) ? ToneGood : 0);
             var bin = Composting.For(it.Id);
             if (bin != null) uses.Add("Compost bin", bin.Count + " make 1 compost  ·  the strip under Farming's field", Find(WikiKind.Item, Composting.ItemId));
             if (it.Id == Composting.ItemId)
@@ -190,7 +192,7 @@ namespace Lemrov
                         foreach (var i in step.Node.Inputs)
                             if (i.ItemId == it.Id) uses.Add("Quest: " + q.Name, "needs " + i.Count + " per action at " + step.Node.Name + "  ·  " + step.Count + " actions", ql, qTone);
                 }
-            if (it.Arrow != null) uses.Add("Archery: ammo", "a bow fires the best arrow you have, one per shot  ·  Archery Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
+            if (it.Arrow != null) uses.Add("Archery: ammo", "a bow fires the arrow you picked, or the best you have, one per shot  ·  Archery Lv " + it.Arrow.Level, Find(WikiKind.Skill, SkillIds.Ranged),
                 st.Level(SkillIds.Ranged) >= it.Arrow.Level ? 0 : ToneBad);
             if (it.Potion != null) uses.Add(Potions.KindName(it.Potion.Kind) + " potion", "put it on the potion belt (top bar): " + Potions.Describe(it.Potion));
             if (it.Dedication != null) uses.Add("Altar", "dedicate it to your patron in Devotion (level " + Devotion.AltarLevel + "): +" + Format.Whole(it.Dedication.Favor)
@@ -226,6 +228,7 @@ namespace Lemrov
             var c = g.Content;
             var st = g.State;
             var from = new WikiSection("Where to get it");
+            bool unfound = false; // a hidden node gives it, and this player hasn't found that node
             if (it.Outfit != null) from.Add("Shop: " + c.Skill(it.Outfit.SkillId).Name, Format.Compact(it.Outfit.Cost) + "g", Find(WikiKind.Skill, it.Outfit.SkillId));
             if (it.Glove != null) from.Add("Shop: " + c.Skill(it.Glove.SkillId).Name, Format.Compact(it.Glove.Cost) + "g at level " + Gloves.Level, Find(WikiKind.Skill, it.Glove.SkillId));
             if (it.HeldTool != null) from.Add("Shop: " + c.Skill(it.HeldTool.SkillId).Name, Format.Compact(it.HeldTool.Cost) + "g and " + it.HeldTool.Bars + " bars at level " + it.Equip.Level, Find(WikiKind.Skill, it.HeldTool.SkillId));
@@ -234,6 +237,11 @@ namespace Lemrov
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
                 {
+                    if (!Cartography.Known(st, n)) // hidden, not found yet
+                    {
+                        if (n.Outputs.Exists(d => d.Gives(it.Id))) unfound = true;
+                        continue;
+                    }
                     if (n.SiftsSeeds) { SiftSource(from, s, n, it, g); continue; }
                     if (burnt && n.Burns) continue; // one row above, not one per dish
                     // Your chances: foraging with the junk at your proficiency (ForageDef.Loot), dishes after burning.
@@ -281,6 +289,8 @@ namespace Lemrov
                 foreach (var cr in Composting.Recipes)
                     from.Add("Compost bin: " + cr.Count + " × " + ItemName(cr.ItemId), "makes 1 at once, no XP  ·  the strip under Farming's field", Find(WikiKind.Item, cr.ItemId));
             if (it.Id == ItemIds.Coins) from.Add("Selling items", "Shop → Sell, or from the bank");
+            // Only a hidden place gives it (honeycomb): say how to look for it, not where it is.
+            if (from.Lines.Count == 0 && unfound) from.Add("A hidden place", "chart the map to find it", Find(WikiKind.Skill, Cartography.SkillId));
             if (from.Lines.Count > 0) p.Sections.Add(from);
         }
 
@@ -449,7 +459,7 @@ namespace Lemrov
                 if (s.Id == SkillIds.Ranged && c.ArrowList.Count > 0)
                 {
                     var firing = Arrows.Firing(c, st);
-                    var ars = p.NewSection("Arrows (made in Fletching; a bow fires the best you have, no arrows, no Archery; a starter bow needs none)");
+                    var ars = p.NewSection("Arrows (made in Fletching; a bow fires the one you picked, or the best you have, no arrows, no Archery; a starter bow needs none)");
                     foreach (var a in c.ArrowList)
                         ars.Add(a.Name + (a == firing ? "  (firing)" : ""), "Lv " + a.Arrow.Level + "  ·  " + Arrows.Describe(a.Arrow) + "  ·  " + Format.Whole(st.Bank.Count(a.Id)) + " in the bank",
                             Find(WikiKind.Item, a.Id), ss.Level >= a.Arrow.Level ? (a == firing ? ToneGood : 0) : ToneBad);
@@ -516,6 +526,7 @@ namespace Lemrov
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
                 foreach (var n in s.Nodes)
                 {
+                    if (!Cartography.Known(st, n)) continue;
                     bool ok = Ranks.NodeOpen(c, st, n);
                     var rank = Ranks.Needed(c, n);
                     ns.Add(n.Name, "Lv " + n.LevelRequired + (rank != null ? " " + rank.Name : "") + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
@@ -531,6 +542,9 @@ namespace Lemrov
                 }
             }
         }
+
+        /// <summary>What bait does: "your catches take 20% less time, one lasts 5".</summary>
+        static string BaitText() { return "your catches take " + Format.Percent(GameRules.BaitCut) + " less time, one lasts " + GameRules.BaitCatches + " catches"; }
 
         void NodePage(WikiPage p, NodeDef n, Game g)
         {
@@ -570,7 +584,11 @@ namespace Lemrov
                 o.Add("In your pens", kept.ToString());
                 o.Add("Eats", ItemName(n.Feed), Find(WikiKind.Item, n.Feed));
             }
-            else AddCurrent(o, "Current action time", Format.Seconds(g.ActionSeconds(n)), Format.Seconds(n.ActionSeconds));
+            else AddCurrent(o, "Current action time", Format.Seconds(g.CrewSeconds(n)), Format.Seconds(n.ActionSeconds));
+            if (n.Bait != null)
+                o.Add("Bait", ItemName(n.Bait) + ": " + BaitText() + "  ·  " + (g.BaitOn(n) ? "on" : "off: tick it on the beast's card") + (g.BaitLeft(n) > 0 ? ", " + g.BaitLeft(n) + " catches left on this one" : ""),
+                    Find(WikiKind.Item, n.Bait), g.Baited(n) ? ToneGood : 0);
+            if (n.Settles) o.Add("Settling in", Settling.Describe() + ". Leave and it starts over; a foreman gets none of it");
             var needRank = Ranks.Needed(c, n);
             if (needRank != null)
             {
@@ -581,7 +599,14 @@ namespace Lemrov
             if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Format.Percent(g.KeepChance(n)), Format.Percent(Proficiency.PreserveChance(1)));
             if (n.Butchers != null) AddCurrent(o, "Current double meat chance", Format.Percent(Butchery.DoubleChance(st, n)), Format.Percent(Butchery.StartChance));
             o.Add("Times done", Format.Whole(st.Stats.Get(Stat.NodeActions(n.Id))));
-            if (n.Theft != null)
+            if (n.Theft != null && n.Theft.Unguarded)
+            {
+                p.Summary = "A " + TheftDef.Noun(n.Theft.Kind) + " for " + s.Name + ". Nobody guards it, so you're never caught: every try gives loot and XP.";
+                var t = p.NewSection("Thieving");
+                t.Add("Current success chance", "100%, whatever your stealth", null, ToneGood);
+                t.Add("Guards", "none: you're never caught", null, ToneGood);
+            }
+            else if (n.Theft != null)
             {
                 p.Summary = "A " + TheftDef.Noun(n.Theft.Kind) + " for " + s.Name + ". Success gives loot and XP; getting caught gives a quarter of the XP but costs Stature and stuns you. At 0 Stature you're knocked out for " + Format.Seconds(PlayerHealth.KnockoutSeconds(c, st)) + "; tea restores it."
                     + (n.Inputs.Count > 0 ? " Each attempt uses up a " + g.Content.ItemName(n.Inputs[0].ItemId) + ", caught or not (unless you keep it)." : "");

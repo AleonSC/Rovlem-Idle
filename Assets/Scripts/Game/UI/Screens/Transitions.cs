@@ -12,9 +12,13 @@ namespace Lemrov.Unity.UI
     /// <item>Launch splash: the city gate at the hour (<see cref="CityGate"/>), the "LEMROV." wordmark dropping in letter by letter over it, a
     /// notched loading bar, then a fade to the profile screen.</item>
     /// <item>Keep doors: on Continue / Begin the two halves of a stone wall close (grinding, then a thud and a small
-    /// shake; an iron-banded seam where they meet), the profile loads behind them, a seal and "Welcome back" show
-    /// (with the offline report, if there is one), then the doors open on the game (latch clank, grind).</item>
+    /// shake; an iron-banded seam where they meet), the profile loads behind them, the stone eases into the adventurer's
+    /// colours, a seal and "Welcome back" show (with the offline report, if there is one), then the doors open on the
+    /// game (latch clank, grind).</item>
     /// </list>
+    /// The load freezes the game for a moment, so it runs once the slam has played out and nothing moves, and the
+    /// doors' clock takes at most <see cref="MaxStep"/> per frame: timed by the wall clock, the freeze ate the card's
+    /// fade and it blinked in.
     /// Touches on the doors: grit puffs out of the seam on the slam (Settings.SceneParticles), a glint crosses the seal,
     /// and as the doors part the screen behind them (<see cref="Behind"/>) settles from a little too large and dim.
     /// Purely visual: the profile still loads through <see cref="GameRunner.LoadProfile"/>. Motion is set per frame
@@ -35,20 +39,25 @@ namespace Lemrov.Unity.UI
         float splashT = -1, splashSpeed = 1, splashLast;
 
         // Doors
-        enum Doors { Idle, Closing, Shut, Opening }
+        enum Doors { Idle, Closing, Slam, Shut, Opening }
         const float DoorSeconds = 0.5f;
         const float ShakeSeconds = 0.22f, ShakePixels = 6f;
+        const float SlamSeconds = 0.45f; // the shake and the dust, then the load
+        const float MaxStep = 0.05f; // the most one frame moves the doors' clock
         readonly VisualElement doorLeft, doorRight, seal, info;
         readonly Label sealLevel;
         readonly AwayReport report;
         Doors doors = Doors.Idle;
-        float phaseStart;
+        float phaseT; // seconds into the phase
         string enterName;
         bool enterNew, hasReport;
         Func<bool> load;
         bool reportPlayed, introPlayed;
-        // The welcome card waits for the slam to settle, then rises and fades in (it used to blink in with the slam).
-        const float InfoDelay = 0.35f, InfoSeconds = 0.5f, InfoRise = 16f, InfoFromScale = 0.95f;
+        // After the load: the doors' colours ease over (transitions.uss), the seal settles on, then the welcome card
+        // rises and fades in, its header piece by piece, and the report reveals (or, without one, the doors open).
+        const float SealDelay = 0.35f, SealSeconds = 0.4f, SealFromScale = 0.85f;
+        const float InfoDelay = 0.5f, InfoSeconds = 0.6f, InfoRise = 24f, InfoFromScale = 0.96f;
+        const float IntroDelay = InfoDelay + 0.2f, RevealDelay = InfoDelay + 0.95f, GreetSeconds = InfoDelay + 1.5f;
 
         // Seam dust: (dx, dy) px each grit flies, its start height (0..1) and size.
         static readonly float[,] Dust =
@@ -225,41 +234,47 @@ namespace Lemrov.Unity.UI
             SetDoors(0);
         }
 
-        void SetPhase(Doors p) { doors = p; phaseStart = Time.unscaledTime; Busy = p != Doors.Idle; }
+        void SetPhase(Doors p) { doors = p; phaseT = 0; Busy = p != Doors.Idle; }
 
         /// <summary>The keep doors are moving or shut (popups wait until they're open: they'd sit above the doors).</summary>
         public static bool Busy { get; private set; }
 
-        void TickDoors(float t)
+        void TickDoors(float dt)
         {
+            phaseT += dt;
+            float t = phaseT;
             switch (doors)
             {
                 case Doors.Closing:
                     SetDoors(EaseInOut(Clamp01(t / DoorSeconds)));
-                    if (t >= DoorSeconds) Shut();
+                    if (t >= DoorSeconds) SetPhase(Doors.Slam);
                     break;
-                case Doors.Shut:
-                    // The slam: both halves jolt sideways and settle.
+                case Doors.Slam:
+                    // Both halves jolt sideways and settle.
                     TickDust(t);
-                    float g = Mathf.Clamp01((t - 0.35f) / 0.6f);
-                    Motion.Move(sealGlint, -40f + 180f * Motion.EaseInOut(g), 0);
                     float shake = t < ShakeSeconds && !Settings.ReduceMotion ? Mathf.Sin(t * 70f) * ShakePixels * (1f - t / ShakeSeconds) : 0f;
                     doorLeft.style.translate = new Translate(shake, 0);
                     doorRight.style.translate = new Translate(shake, 0);
-                    float pop = Clamp01(t / 0.25f);
-                    seal.style.scale = new Scale(Vector2.one * BackOut(pop));
-                    float ik = Motion.EaseOut(Clamp01((t - InfoDelay) / InfoSeconds));
-                    info.style.opacity = ik;
-                    info.style.translate = new Translate(0, InfoRise * (1f - ik));
-                    info.style.scale = new Scale(Vector2.one * (InfoFromScale + (1f - InfoFromScale) * ik));
-                    if (!introPlayed && t >= InfoDelay) { introPlayed = true; report.Intro(); }
-                    float barK = Clamp01((t - InfoDelay - 0.15f) / (hasReport ? 0.8f : 0.5f));
-                    if (barK >= 1f)
+                    if (t >= SlamSeconds) Shut();
+                    break;
+                case Doors.Shut:
+                    TickDust(SlamSeconds + t); // the last of it
+                    float sk = Clamp01((t - SealDelay) / SealSeconds);
+                    seal.style.opacity = EaseInOut(sk);
+                    seal.style.scale = new Scale(Vector2.one * Mathf.Lerp(SealFromScale, 1f, Motion.EaseOut(sk)));
+                    Motion.Move(sealGlint, -40f + 180f * EaseInOut(Clamp01((t - SealDelay - SealSeconds) / 0.6f)), 0);
+                    // The fade is even (an ease-out one is half done in a blink); the rise lands gently.
+                    float ik = Clamp01((t - InfoDelay) / InfoSeconds), rise = Motion.EaseOut(ik);
+                    info.style.opacity = EaseInOut(ik);
+                    info.style.translate = new Translate(0, InfoRise * (1f - rise));
+                    info.style.scale = new Scale(Vector2.one * Mathf.Lerp(InfoFromScale, 1f, rise));
+                    if (!introPlayed && t >= IntroDelay) { introPlayed = true; report.Intro(); }
+                    if (t >= RevealDelay)
                     {
                         // The report reveals row by row (AwayReport.Play), then Collect pops in; no report: open on our own.
                         if (!reportPlayed) { reportPlayed = true; report.Play(); }
-                        report.Tick(Time.unscaledDeltaTime);
-                        if (!hasReport && t >= InfoDelay + 1.0f) Open();
+                        report.Tick(dt);
+                        if (!hasReport && t >= GreetSeconds) Open();
                     }
                     break;
                 case Doors.Opening:
@@ -289,7 +304,7 @@ namespace Lemrov.Unity.UI
         {
             bool ok = load != null && load();
             load = null;
-            if (!ok) { SetPhase(Doors.Opening); Sound("shutter_open"); return; }
+            if (!ok) { TickDust(DustSeconds); SetPhase(Doors.Opening); Sound("shutter_open"); return; }
 
             // The doors show the offline report in place of the "Welcome back" modal.
             var r = runner.PendingOfflineReport;
@@ -308,8 +323,8 @@ namespace Lemrov.Unity.UI
             var game = runner.Game;
             Ui.SetText(sealLevel, game != null ? "LV " + game.State.TotalLevel(game.Content) : "");
             Ui.Show(sealLevel, game != null);
-            seal.style.opacity = 1;
-            seal.style.scale = new Scale(Vector2.zero);
+            seal.style.opacity = 0;
+            seal.style.scale = new Scale(Vector2.one * SealFromScale);
             Motion.Move(sealGlint, -40f, 0);
             dim.style.opacity = 1;
             Ui.Show(dim, true);
@@ -320,7 +335,8 @@ namespace Lemrov.Unity.UI
             Ui.Show(info, true);
             // Collect keeps its room while the report reveals (no jump), then pops in by itself (AwayReport).
             report.ShowCollect(hasReport);
-            introPlayed = false; // the header intro starts as the card appears (TickDoors)
+            introPlayed = false; // the header comes in as the card appears (TickDoors)
+            report.HideHeader();
             SetPhase(Doors.Shut);
         }
 
@@ -367,12 +383,13 @@ namespace Lemrov.Unity.UI
                 splashLast = now;
                 TickSplash(splashT);
             }
-            if (doors != Doors.Idle) TickDoors(now - phaseStart);
-            TickSettle(Math.Min(now - settleLast, 0.1f));
-            settleLast = now;
+            float dt = Math.Min(now - lastTick, MaxStep);
+            lastTick = now;
+            if (doors != Doors.Idle) TickDoors(dt);
+            TickSettle(dt);
         }
 
-        float settleLast;
+        float lastTick;
 
         /// <summary>The slam: grit puffs out of the seam and falls away.</summary>
         void TickDust(float t)

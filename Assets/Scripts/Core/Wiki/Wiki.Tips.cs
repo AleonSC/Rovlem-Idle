@@ -140,7 +140,7 @@ namespace Lemrov
             var s = c.Skill(n.SkillId);
             tip.Subtitle = (s != null ? s.Name : n.SkillId) + " · " + (n.Theft != null ? TheftDef.Noun(n.Theft.Kind) : n.Plot ? "plot" : n.Animal ? "animal" : n.Inputs.Count > 0 ? "recipe" : "gathering");
             tip.Chips.Add(new WikiChip(WikiIcons.Proficiency, st.Skill(n.SkillId).ProficiencyLevel(n.Id).ToString()));
-            top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : n.Animal ? Format.Duration(GameRules.PenHarvestSeconds) : Format.Seconds(game.ActionSeconds(n)), n.Plot ? "to grow" : n.Animal ? "per harvest" : "per action", ToneGood));
+            top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : n.Animal ? Format.Duration(GameRules.PenHarvestSeconds) : Format.Seconds(game.CrewSeconds(n)), n.Plot ? "to grow" : n.Animal ? "per harvest" : "per action", ToneGood));
             top.Stats.Add(new WikiStat("+" + Format.Whole(game.XpPerAction(n)), n.Animal ? "xp at full happiness" : "xp", ToneGood)); // your share: workers add items, not XP
             top.Stats.Add(new WikiStat("+" + Format.Compact(n.ProficiencyXpPerAction * game.XpShare(n)), "proficiency xp", ToneGood));
             var rank = Ranks.Needed(c, n);
@@ -152,7 +152,9 @@ namespace Lemrov
         void NodeOdds(WikiSection keep, NodeDef n, Game game)
         {
             var st = game.State;
-            if (n.Theft != null)
+            if (n.Settles) keep.Stats.Add(new WikiStat("+" + Format.Percent(GameRules.SettleMax), "speed if you stay", ToneGood));
+            if (n.Theft != null && n.Theft.Unguarded) keep.Stats.Add(new WikiStat("Never", "caught", ToneGood));
+            else if (n.Theft != null)
             {
                 keep.Stats.Add(new WikiStat(Format.Percent(game.TheftChanceWorn(n)), "success", ToneGood));
                 keep.Stats.Add(new WikiStat(game.StealthOn(n).ToString(), "stealth (perception " + n.Theft.Perception + ")"));

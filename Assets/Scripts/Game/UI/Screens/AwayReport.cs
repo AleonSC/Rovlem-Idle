@@ -111,15 +111,23 @@ namespace Lemrov.Unity.UI
         public const float IntroSeconds = 0.6f;
         const float IntroFirst = 0.05f, IntroGap = 0.1f;
 
+        /// <summary>Hide the header's pieces ahead of <see cref="Intro"/>. The doors do it while the card is still out of
+        /// sight: the pieces fade out, which would show in a card that is already fading in.</summary>
+        public void HideHeader()
+        {
+            introRun++; // steps of an earlier intro still to come must not bring them back
+            Root.AddToClassList("away-intro");
+            foreach (var el in introSteps) el.RemoveFromClassList("intro-in");
+        }
+
         /// <summary>Bring the header in piece by piece (call after <see cref="Build"/>, once the panel is showing).</summary>
         public void Intro()
         {
-            int run = ++introRun;
-            Root.AddToClassList("away-intro");
+            HideHeader();
+            int run = introRun;
             for (int i = 0; i < introSteps.Length; i++)
             {
                 var el = introSteps[i];
-                el.RemoveFromClassList("intro-in");
                 UiRoot.After(IntroFirst + IntroGap * i, () => { if (run == introRun) el.AddToClassList("intro-in"); });
             }
         }
@@ -361,6 +369,14 @@ namespace Lemrov.Unity.UI
                 double after;
                 string when = r.PetFoundAfterSeconds.TryGetValue(p.Id, out after) ? "Found after " + Format.Duration(Math.Max(60, after)) : null;
                 var h = Highlight("tone-pet", icon, "NEW PET", p.Name, when);
+                AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
+                sec.Add(h);
+            }
+            foreach (var n in r.NodesFound)
+            {
+                var icon = Art.Sprite(Art.Node(n), 0, n.Name, "away-icon");
+                if (live) HoverCard.Attach(icon, WikiKind.Node, n.Id);
+                var h = Highlight("tone-gold", icon, "HIDDEN PLACE FOUND", n.Name, c.Skill(n.SkillId).Name + " level " + n.LevelRequired);
                 AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
                 sec.Add(h);
             }

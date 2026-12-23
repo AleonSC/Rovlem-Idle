@@ -1,4 +1,4 @@
-"""Foraging's plants of the open country: flax, berries, cotton, a nesting hedge, the henhouse, sunfruit. A field, lane
+"""Foraging's plants of the open country: flax, berries, cotton, a nesting hedge, the henhouse, sunfruit, the wild hive. A field, lane
 or farmyard by daylight, on the trees' kit. living_forage.py lists them."""
 
 from .living_forage_kit import *  # noqa: F401,F403
@@ -670,3 +670,176 @@ class SunfruitBush(Scene):
         fireflies(d, t, 44, (16, 60, 416, 144), "#fff0a0", 11, (240, 170, 84))
         butterflies(d, t, ((112, 106), (322, 110)), ("#fff0b0", "#ffb878"), 12)
         birds(d, t, 5, 150, 30, (92, 44, 84))
+
+
+# ================================================================== 14
+class WildHive(Scene):
+    """Two ancient oaks above a bend in the river, hollow and humming: slabs of comb glowing in their sides, honey running
+    down the bark, bees going out over the wildflowers in the last hour of sun."""
+    amb = (.78, .72, .62)
+    bloom = .9
+    shore = 97
+    water = ("#4c8ca0", .34)
+    BARK, WAX = "2c1c18 4c3024 6c4830 906440 b88858 e0b47c", "783c0c b0661c e09428 f8c048 ffe888"
+
+    def build(self, p):
+        r = self.rng
+        ground(p, ridge(141, 82, (7, 9), (26, 2)), "#8c8c84", "#c8b890", 141, lit=.05, haze=("#ffe0a0", .6))
+        ground(p, ridge(142, 91, (7, 5), (40, 1)), "#7c8c4c", "#c0b860", 142, lit=.1, tex=(26, 5), haze=("#ffe098", .45))
+        mk = round_("3c4c20 5c7028 88983c b8bc50 e8dc74")
+        woods(p, r, mk, 96, (22, 32), 12, "#f0cc88", .48)
+        p.rect(0, 97, W, 114, WATER)
+        x = np.arange(lc.W)
+        self.bank = bank = 111 + 4.5 * lc.dsin(x * .016 + 2.2) + 1.4 * lc.dsin(x * .06)
+        ground(p, bank, "#4c6424", "#a8b444", 143, "#f0e078", tex=(70, 5))
+        for a in range(4, W, 5):  # sedge along the water
+            if r.random() < .5:
+                b = bank[a] + 2
+                for q in range(3):
+                    p.line([(a + q, b), (a + q * 2 - 1, b - r.randint(4, 9))], r.choice(("#5c7c30", "#94a848", "#d0c868")))
+        self.halls = []
+        for x0, base, w, h, seed, side in ((330, 142, 74, 154, 5, -1), (70, 134, 54, 144, 2, 1)):
+            im, x1, hall = self.oak(w, h, seed, side)
+            p.ell(x0 - w * .9, base - 4, x0 + w * 1.05, base + 5, "#3c4c1c")
+            y0 = base - im.height + 8
+            p.stamp(im, x0 - x1, y0)
+            self.halls.append((x0 - x1 + hall[0], y0 + hall[1], hall[2], hall[3], seed))
+        for hx, hy, a, b, seed in self.halls:
+            self.combs(p, hx, hy, a, b, seed)
+        grass(p, r, 640, 114, 150, ("#446020", "#6c8428", "#a4ac40", "#dcd060"), (2, 7), keep=lambda a, b: b < bank[min(max(a, 0), 431)] + 3 or any(abs(a - x0) < w * .5 and b < y + 1 for x0, y, w in ((330, 142, 74), (70, 134, 54))))
+        for _ in range(230):  # the meadow in flower, thick and near
+            a, b = r.randint(0, W), r.randint(118, 149)
+            if b < bank[min(a, 431)] + 6 or any(abs(a - x0) < w * .55 and b < y + 2 for x0, y, w in ((330, 142, 74), (70, 134, 54))):
+                continue
+            s, k = r.randint(4, 10), r.randrange(5)
+            col, hi = (("#f4b030", "#ffe078"), ("#e078b0", "#ffc0dc"), ("#f4ecd8", "#ffffff"), ("#9c7ce0", "#d4c0ff"), ("#e0543c", "#ff9c78"))[k]
+            p.line([(a, b), (a + r.choice((-1, 0, 1)), b - s)], r.choice(("#5c7c2c", "#8c9c3c")))
+            if k == 3:  # a spike of lavender blue
+                for q in range(4):
+                    p.rect(a - (q % 2), b - s - q, a + 1 - (q % 2), b - s - q, col if q < 2 else hi)
+            else:
+                p.line([(a - 2, b - s), (a + 2, b - s)], col); p.line([(a - 1, b - s - 1), (a + 1, b - s - 1)], hi); p.line([(a - 1, b - s + 1), (a + 1, b - s + 1)], col)
+                p.dot(a, b - s, "#7c4c1c" if k in (0, 2) else "#fff0a0")
+        self.bushes = [(bush("may", 54, 30, 3, "3c5420 5c7830 8ca040 bcc058 ece488"), 206, 124, .2), (bush("plain", 40, 22, 4, "3c5420 5c7830 8ca040 bcc058 ece488"), 156, 119, .6)]
+        basket(p, 256, 145, 28, 13, self.slabs)
+        self.smoker(p, 226, 146)
+        cl = "b87c70 dc9c7c f8c48c ffe0a8 fff8d8"
+        self.sky_ = [(cumulus(141, 92, 17, cl), 120, 10), (cumulus(142, 58, 12, cl), 226, 30), (cumulus(143, 46, 9, cl), 170, 48)]
+
+    def oak(self, w, h, seed, side):
+        """A trunk as wide as a hut, open on one side. Returns (sprite, its middle, the hollow: middle x, y, half sizes)."""
+        r, bark = random.Random("hive%d" % seed), ramp(self.BARK)
+        im, d = _new(w * 3.4, h + 8)
+        x, y, lf = im.width // 2, h, ramp("2c4018 4c6424 7c8c34 b0b04c ecdc74")
+        for a, b, e, f, q in ((0, .62, -1.25, .92, .30), (0, .70, 1.2, .98, .28), (0, .55, side * 1.05, .66, .20)):  # great boughs
+            limb(d, x + a * w, y - b * h, x + e * w, y - f * h, w * q, w * q * .4, bark, r, side * 4)
+        for i in range(int(h * .66), h + 1):
+            k = (i - h * .66) / (h * .34)
+            hw = w * (.40 + .10 * k)
+            for j in range(int(x - hw), int(x + hw) + 1):
+                u = (j - x + hw) / (2 * hw)
+                g = (u - .5) * w
+                s = math.sin(g * 2.4 + 1.1 * math.sin(i * .13)) + .6 * math.sin(i * .5 + g * 1.9)
+                v = (.95 - u * .95) * 5 + (.9 if s > 1.05 else -1.0 if s < -.7 else 0)  # as bole() lights it
+                d.point((j, y - i), fill=bark[max(0, min(5, int(v + .5)))] + (255,))
+        bole(d, x, y, w * .8, h * .68, ((-w * .95, 5, w * .16), (w * .95, 4, w * .15), (-w * .55, 7, w * .20), (w * .6, 7, w * .18), (0, 8, w * .2)), bark, r)
+        lumps = [(x + a * w, y - b * h, e * w, f * h) for a, b, e, f in ((-1.25, .94, .5, .10), (1.2, .98, .5, .10), (-.6, 1.0, .5, .09), (.5, 1.02, .55, .09), (side * 1.1, .68, .30, .055))]
+        leaves(d, lumps, lf, r, (2.0, 3.4), 1.1)
+        cx, cy, a, b = x - side * -w * .02, y - h * .41, w * .30, h * .175
+        for j in range(int(cy - b - 5), int(cy + b + 6)):  # the hollow: a thick healed lip, then the dark
+            for i in range(int(cx - a - 5), int(cx + a + 6)):
+                g = lc.datan2(j - cy, i - cx) if hasattr(lc, "datan2") else math.atan2(j - cy, i - cx)
+                q = math.sqrt(((i - cx) / a) ** 2 + ((j - cy) / b) ** 2) + .05 * math.sin(3 * g + seed) + .03 * math.sin(7 * g)
+                if q < .96:
+                    d.point((i, j), fill=c("#28140c") + (255,))
+                elif q < 1.24:
+                    v = 3.2 - 2.0 * ((i - cx) / a * .7 + (j - cy) / b * .7) * (1 if q > 1.1 else -1) + .5 * math.sin(g * 19)
+                    d.point((i, j), fill=bark[max(0, min(5, int(v)))] + (255,))
+        return im, x, (cx, cy, a, b)
+
+    def combs(self, p, x, y, a, b, seed):
+        """Slabs hanging side by side in the hollow, lit from inside."""
+        r, wax = random.Random(seed), [("#%02x%02x%02x" % q) for q in ramp(self.WAX)]
+        for q, ln, w in ((-.62, .9, .32), (.64, .85, .32), (-.30, 1.35, .36), (.34, 1.25, .36), (.02, 1.6, .40)):
+            top, cx, hw = y - b * .92 * math.sqrt(1 - q * q * .8), x + q * a, w * a * .62
+            n = int(ln * b)
+            for j in range(n):
+                k = j / n
+                e = hw * (min(1, .72 + k) if k < .5 else math.sqrt(max(0, 1 - ((k - .5) / .52) ** 2)))
+                for i in range(int(cx - e), int(cx + e) + 1):
+                    cell = (i + (j // 3 % 2) * 2) % 4 != 0 and j % 3 != 0
+                    v = 2.6 - 1.3 * (i - cx) / max(1, hw) - .8 * k + (.8 if cell else -1.2) + (.7 if (i * 7 + j // 3 * 5) % 11 == 0 and cell else 0)
+                    p.dot(i, top + j, wax[max(0, min(4, int(v)))], .34 if cell else .16)
+        for q in (-.35, .05, .5):  # what runs out over the lip and down the bark
+            cx, ln = x + q * a, r.randint(8, 20)
+            for j in range(ln):
+                p.rect(cx - (j < 4), y + b * .86 + j, cx + 1, y + b * .86 + j, "#f0a024" if j % 5 else "#ffe088", .3)
+            p.ell(cx - 1, y + b * .86 + ln - 1, cx + 2, y + b * .86 + ln + 2, "#f8b838", .4); p.dot(cx, y + b * .86 + ln, "#fff4c0", .6)
+
+    def slabs(self, p, x, y):
+        wax = [("#%02x%02x%02x" % q) for q in ramp(self.WAX)]
+        for a, w, h in ((-9, 10, 8), (3, 12, 10), (-2, 9, 5)):
+            for j in range(h):
+                for i in range(w - (j < 2) * 2):
+                    cell = (i + (j // 2 % 2)) % 3 and j % 2
+                    p.dot(x + a + i + (j < 2), y - h + 3 + j, wax[4 if cell and i < w * .4 else 3 if cell else 2 if i < w * .7 else 1], .12)
+
+    def smoker(self, p, x, y):
+        """A clay pot of smouldering moss, to keep them drowsy."""
+        p.ell(x - 7, y - 1, x + 9, y + 3, "#3c4c1c")
+        for j in range(9):
+            hw = (3, 4, 5, 6, 6, 6, 6, 5, 4)[j]
+            p.line([(x - hw, y - 8 + j), (x + hw, y - 8 + j)], "#a05c3c"); p.line([(x - hw, y - 8 + j), (x - hw + 2, y - 8 + j)], "#dc9468"); p.line([(x + hw - 2, y - 8 + j), (x + hw, y - 8 + j)], "#643424")
+        p.line([(x - 4, y - 9), (x + 4, y - 9)], "#e8a478"); p.line([(x - 2, y - 9), (x + 2, y - 9)], "#ff8c3c", .7)
+
+    def sky(self, t):
+        rgb = sun(self.grad("#5c80b8", "#98a4b8", "#e8bc88", "#ffd88c", "#ffecb4", bottom=94), 206, 66, 13, "#fffbe0", "#ffdc80", .85, 9)
+        return cloudy(rgb, t, self.sky_)
+
+    def dyn(self, p, t):
+        for i, (sp, x, y, ph) in enumerate(self.bushes):
+            shrub(p, sp, x, y, t, 1.6, ph, "#4c5c1c", ("#fff0a0", 1, -1, .5))
+        for hx, hy, a, b, seed in self.halls:  # bees crawling on the comb
+            r = random.Random(seed + 9)
+            for _ in range(int(a * .9)):
+                q, w = r.random(), r.uniform(-.75, .75)
+                x, y = hx + a * w + 2 * sin(t + q), hy - b * .5 + b * r.random() * .9 + 1.5 * sin(t * 2 + q)
+                p.dot(x, y, "#3c2010"); p.dot(x + 1, y, "#ffd850", .4); p.dot(x + 2, y, "#3c2010")
+
+    def lights(self, t):
+        out = [(206, 66, 250, 130, (1.0, .84, .52), .62, .03)]
+        for i, (x, y, a, b, _) in enumerate(self.halls):
+            g = 1 + .12 * sin(t * 2 + i * .4)
+            out += [(x, y, a * 2.6, b * 2.2, (1.0, .68, .22), .85 * g, .16), (x, y + b * 2.2, a * 2.4, b * 1.0, (1.0, .72, .3), .45 * g, .03)]
+        return out
+
+    def ripple(self, rgb, t):
+        g = np.clip(1 - np.abs(XX - 206 - 5 * lc.dsin(YY * .9 + TAU * t)) / (8 + np.clip(YY - 97, 0, 99) * 1.3), 0, 1) * (lc.dsin(YY * 2.2 - TAU * t * 2) > -.2)
+        return rgb + arr("#ffe89c") * (g * .6)[..., None]
+
+    def air(self, rgb, L, t):
+        rgb = smoke(rgb, t, 226, 136, "#e8dcc8", 40, 16, .5, 7, 1.6, 7)
+        rgb = mist(rgb, L, t, 141, "#ffe0a0", 100, 6, .28, 30)
+        return gust(rays(rgb, 206, 66, "#ffd47c", .24, t, .8, 24, 260), t, 114, "#ffe08c", .14)
+
+    def post(self, d, t):
+        r = random.Random(4)
+        for i in range(74):  # bees: some round a hollow, some out over the flowers and home again
+            hx, hy, a, b, _ = self.halls[i % 2]
+            q, k, w = r.random(), r.uniform(.5, 1.3), r.choice((1, 2, -1, -2))
+            if i % 3:
+                x, y = hx + a * 1.9 * k * sin(t * w + q), hy + b * 1.3 * k * sin(t * w * 2 + q * 3)
+            else:
+                e = .5 - .5 * sin(t + q + .25)
+                fx, fy = r.randint(130, 290), r.randint(112, 136)
+                x, y = hx + (fx - hx) * e, hy + (fy - hy) * e - 26 * e * (1 - e) * 4 * r.random()
+            x, y = x + 2.5 * sin(t * 6 + q), y + 1.8 * sin(t * 8 + q * 2)
+            big = i % 4 == 0
+            d.point((x, y), fill=(255, 212, 66)); d.point((x + 1, y), fill=(48, 28, 18))
+            if big:
+                d.point((x + 2, y), fill=(255, 196, 50)); d.point((x + 3, y), fill=(48, 28, 18))
+            if (int(t * 48) + i) % 2:
+                d.point((x + big, y - 1), fill=(255, 255, 255)); d.point((x + 1 + big, y - 2), fill=(232, 240, 250))
+        fireflies(d, t, 30, (16, 60, 416, 144), "#fff0a0", 14, (236, 180, 96))
+        butterflies(d, t, ((176, 118), (270, 122), (132, 128)), ("#ffffff", "#ffc060", "#c8b0ff"), 7)
+        birds(d, t, 4, 150, 30, (112, 78, 84))

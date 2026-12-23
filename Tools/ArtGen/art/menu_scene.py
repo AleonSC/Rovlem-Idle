@@ -141,7 +141,7 @@ def top_of(place, im):
         rgb = _room(im)
     elif place == "crew_ferry":
         rgb = _awning(im)
-    elif place.startswith("sail_") or place in ("starbloom_glade", "brew_starbloom_elixir"):
+    elif place.startswith("sail_") or place in ("starbloom_glade", "brew_starbloom_elixir", "quest_wade_reeds", "quest_stake_out"):
         rgb = _sky(im)
     else:
         return _canopy(im), True
@@ -172,6 +172,12 @@ def mine_top(rock):
     """The same for the mine: every rock's wall has the same roof."""
     out = _room(np.asarray(rock.convert("RGBA")).astype(np.float64)[4:, X0:X0 + W])
     return ("roof", "top_mine", X0, -UP, [Image.fromarray(np.dstack([out, np.full((UP, W), 255.0)]).astype(np.uint8), "RGBA")])
+
+
+def open_top(rock, still):
+    """...but a quest step's rock lies under its own sky (quest_strip.py)."""
+    out = _sky(np.asarray(still.convert("RGBA")).astype(np.float64)[:, X0:X0 + W])
+    return ("roof", "top_" + rock, X0, -UP, [Image.fromarray(np.dstack([out, np.full((UP, W), 255.0)]).astype(np.uint8), "RGBA")])
 
 
 # ------------------------------------------------------------------------------------------------ in front

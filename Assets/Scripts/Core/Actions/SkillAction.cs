@@ -42,6 +42,15 @@ namespace Lemrov
             foreach (var t in crew) { timers.Add(t); knocked.Add(WasKnockedOut(t)); }
         }
 
+        /// <summary>Seconds of this unbroken stretch at a node that settles (<see cref="Settling"/>); 0 at any other.</summary>
+        public double Stayed { get; private set; }
+
+        /// <summary>Extra speed from staying (0.10 = 10% faster).</summary>
+        public double SettleBonus { get { return Node.Settles ? Settling.Bonus(Stayed) : 0; } }
+
+        /// <summary>Restores how long you had stayed from a save.</summary>
+        internal void RestoreStay(double stayed) { if (Node.Settles) Stayed = System.Math.Max(0, stayed); }
+
         /// <summary>A save taken mid-knockout: a stun longer than the node's own can only be one.</summary>
         bool WasKnockedOut(double t) { return Node.Theft != null && -t > Node.Theft.StunSeconds; }
 
@@ -52,10 +61,11 @@ namespace Lemrov
 
         int ProficiencyLevel { get { return Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id); } }
 
-        /// <summary>Seconds per action of the whole crew together after proficiency and shop boosts (workers, tools, encyclopedia).</summary>
+        /// <summary>Seconds per action of the whole crew together after proficiency and shop boosts (workers, tools, encyclopedia),
+        /// the bait in your trap and what staying put has earned.</summary>
         public double Duration
         {
-            get { return PenSlot >= 0 ? Game.TendSeconds(Node) : Game.ActionSeconds(Node); }
+            get { return PenSlot >= 0 ? Game.TendSeconds(Node) : Game.CrewSeconds(Node, Game.BaitSet(Node)) / (1 + SettleBonus); }
         }
 
         /// <summary>Hired and temp workers work this node (not quest nodes, plots or tending).</summary>
@@ -74,7 +84,8 @@ namespace Lemrov
         double MemberSeconds(SkillBoosts b, int i)
         {
             if (!Crewed) return Duration;
-            return Duration * b.WorkerPower / b.MemberPower(i);
+            double plain = Game.ActionSeconds(Node) / (1 + SettleBonus) * b.WorkerPower / b.MemberPower(i);
+            return i == 0 && Game.BaitSet(Node) ? plain * (1 - GameRules.BaitCut) : plain; // Hunter: bait is yours alone
         }
 
         /// <summary>Members working now: you, then each hired worker and a temp worker.</summary>
@@ -128,6 +139,23 @@ namespace Lemrov
         static double PerkValue(GloveDef gloves, GlovePerk perk) { return gloves != null && gloves.Perk == perk ? gloves.Value : 0; }
 
         public override double Tick(double dt)
+        {
+            if (!Node.Settles) return TickCrew(dt);
+            // It gets faster at each full minute, so run up to that moment first: one big offline tick then gives the
+            // same result as many small live ones.
+            double rest = dt;
+            while (rest > 0 && Game.CurrentAction == this)
+            {
+                double step = System.Math.Min(rest, Settling.SecondsToNext(Stayed));
+                double unused = TickCrew(step);
+                Stayed += step - unused;
+                rest -= step - unused;
+                if (unused > 0) break; // it ended part-way
+            }
+            return rest;
+        }
+
+        double TickCrew(double dt)
         {
             // Overtime and a temp worker change the speed when they run out, so run up to that moment first: one big
             // offline tick then gives the same result as many small live ones.
@@ -242,6 +270,8 @@ namespace Lemrov
                 info.Extra = Game.RollExtra(Node, Game.Rng);
                 IList<Drop> outputs = Node.SiftsSeeds ? Sifting.Loot(Game) : (IList<Drop>)Node.Outputs;
                 double cooked = PerkValue(gloves, GlovePerk.Cooked);
+                double keen = PerkValue(gloves, GlovePerk.Keen);
+                if (keen > 0) outputs = Gloves.Likelier(outputs, keen);
                 if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
                 // Thieving: stealth above the mark's perception makes its stealth item likelier.
                 if (Node.Theft != null) outputs = Stealth.BoostItems(Game.Content, outputs, Stealth.ItemFactor(Node, Game.StealthOn(Node)));
@@ -281,6 +311,7 @@ namespace Lemrov
             double seconds = PetSeconds();
             if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, seconds); // Devotion: favor and the relic roll
             if (devotion) Game.SpendIncense(); // a Devotion action uses a charge of the lit stick
+            if (yours && Game.BaitSet(Node)) Game.SpendBait(Node);
             RollFinds(seconds); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
 
@@ -289,6 +320,7 @@ namespace Lemrov
             else if (Game.WellFullReason(Node) != null) Game.StopAction(Game.WellFullReason(Node));
             else if (info.Charted || info.PoiExplored)
                 Game.MapMoveOn(Node, info.Charted); // Cartography: the tile queue, else auto explore (off: stop)
+            if (yours && Game.CurrentAction == this) Game.SetOutBait(Node); // Hunter: the next catch's bait
         }
 
         /// <summary>The pet (and on quest work the Questing pet) and wish orb rolls for the real time this action took.</summary>
@@ -316,7 +348,7 @@ namespace Lemrov
         /// <summary>Dev tool: get caught now with no Stature left, so it's a knockout. False if this isn't thieving.</summary>
         internal bool DevKnockOut()
         {
-            if (Node.Theft == null) return false;
+            if (Node.Theft == null || Node.Theft.Unguarded) return false;
             timers[0] = 0; // any stun in progress ends: the knockout's stun starts from now
             Game.State.PlayerStature = 0; // a tea can't save you at 0, and any hit keeps it there
             Caught(new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp }, 0);
@@ -375,7 +407,8 @@ namespace Lemrov
             {
                 info.KnockedOut = true;
                 knocked[member] = true;
-                timers[member] -= PlayerHealth.KnockoutSeconds(Game.Content, st) - Node.Theft.StunSeconds;
+                // Never shorter than the job's own stun (the Dragon's Hoard's is a minute, and talents shorten a knockout).
+                timers[member] -= System.Math.Max(0, PlayerHealth.KnockoutSeconds(Game.Content, st) - Node.Theft.StunSeconds);
                 if (member == 0)
                 {
                     PlayerStature.Refill(st);
@@ -419,7 +452,7 @@ namespace Lemrov
         public override ActionSave Capture()
         {
             return new ActionSave { Kind = ActionSave.KindSkill, SkillId = Skill.Id, NodeId = Node.Id, Timer = timers[0], PenSlot = PenSlot, Care = (int)Care,
-                CrewTimers = timers.Count > 1 ? timers.GetRange(1, timers.Count - 1) : null };
+                CrewTimers = timers.Count > 1 ? timers.GetRange(1, timers.Count - 1) : null, Stayed = Stayed };
         }
     }
 }

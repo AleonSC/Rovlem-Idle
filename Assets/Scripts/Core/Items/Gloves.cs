@@ -13,6 +13,8 @@ namespace Lemrov
         Cooked,
         /// <summary>Foraging: picks never turn up junk.</summary>
         NoJunk,
+        /// <summary>Hunter: what a beast only gives now and then comes 1 + Value times as often.</summary>
+        Keen,
         /// <summary>Thieving: the chance of getting caught is cut by Value (0.5 = half as often).</summary>
         Slippery,
         /// <summary>Sailing: actions are Value faster (0.15 = 15% more per hour).</summary>
@@ -126,6 +128,20 @@ namespace Lemrov
             return list;
         }
 
+        /// <summary>A node's outputs with every chance drop 1 + <paramref name="more"/> times as likely (Keen perk).</summary>
+        public static List<Drop> Likelier(IList<Drop> drops, double more)
+        {
+            var list = new List<Drop>(drops);
+            for (int i = 0; i < list.Count; i++)
+            {
+                if (list[i].Chance >= 1) continue;
+                var d = list[i];
+                d.Chance = System.Math.Min(1, d.Chance * (1 + more));
+                list[i] = d;
+            }
+            return list;
+        }
+
         /// <summary>The perk in words: "5% chance of a bird nest with each log".</summary>
         public static string Describe(GloveDef g)
         {
@@ -136,6 +152,7 @@ namespace Lemrov
                 case GlovePerk.Gem: return p + " chance of a sapphire with each action";
                 case GlovePerk.Cooked: return p + " chance your catch comes out already cooked";
                 case GlovePerk.NoJunk: return "Picks never turn up junk";
+                case GlovePerk.Keen: return "Anything a beast only sometimes gives comes " + p + " more often";
                 case GlovePerk.Slippery: return "Caught " + p + " less often, so fewer stuns";
                 case GlovePerk.Swift: return "Actions " + p + " faster";
                 case GlovePerk.Keep: return "+" + p + " chance to keep your materials";

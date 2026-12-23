@@ -71,6 +71,8 @@ pass. Finish the content instead.
       A staff is two recipes too: Crafting carves `blank_<staff>` (sprite: `blank_staff(col)`), and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
+- [ ] A bow or staff that sometimes uses no ammo has `EquipStats.FreeAmmo` (at most 50%; `Validate()` checks): keep its stats level with the
+      others worn at its level. Horn ones are rows in `ContentDb.HornWeapons` and `HORNS` (`art/ranged_magic.py`).
 - [ ] A tier 0 weapon (`EquipStats.NoAmmo`: never uses arrows or glyphs, gets no ammo bonus) is a `Unique` level 1
       weapon, a monster drop, never crafted (`Validate()` and the `TierZeroWeapons` test check). `GameContent.IsMaterial`
       keeps it from Sell all.
@@ -120,8 +122,13 @@ pass. Finish the content instead.
       `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `art/outfits.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
-- [ ] A node behind charted land (`NodeDef.RequiresCharted` + `RequiresChartedTiles`) goes in
-      `ContentDb.CartographyLinks`, in another skill than Cartography, at no more tiles than its terrain has (`Validate`).
+- [ ] A hidden node (`NodeDef.HiddenTile`, set in `ContentDb.CartographyLinks` with `Hide`, or `HideAt` past Homeland) is in another skill than
+      Cartography, on a land tile of its own with no point of interest (`Validate`). Nothing may name it before it's found: its
+      item texts, how-tos, quests and CHANGELOG.md (the game shows it) don't mention it, and a new screen that lists nodes skips what `Cartography.Known` says
+      isn't known (`CartographyHidden` test checks the wiki and the log).
+- [ ] A node that gets faster while you stay (`NodeDef.Settles`) is a plain gathering node with no inputs. A theft nobody guards
+      (`TheftDef.Unguarded`) has no perception, hits or stun, drops no stealth gear, and pays well under a guarded one of its
+      level. `Validate` checks all but the pay.
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
 - [ ] A Farming crop another skill also makes (mint: Foraging) stays under 75% of that skill's rate with all of its tier's
@@ -131,12 +138,14 @@ pass. Finish the content instead.
 - [ ] A gathering node's drop of another skill's material (Woodcutting's bird nests, a sapphire on a fishing spot) stays
       under 75% of that skill's rate at the node's level, and at 50-75% if it is the node's main output (Foraging's
       silverbark). The `GatheringSideRates` test checks.
-- [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, feathers, gems, bird nests...) comes in
+- [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, gems, bird nests...) comes in
       at 50-75% of the per-hour rate of that skill's best node open at the same level (every node of the skill that
       drops it counts: Mining's Starsteel Rock for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
       cargo is `Drop.AsCargo` (a sea chart doesn't roll it again). Thieving pays the value a change takes away (or
       adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it, and gems only keep the
-      under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). The
+      under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). **No side-rate rule at all, from
+      any skill or monster, on bones, feathers (no one true source) and hides (monsters keep theirs, whatever skill gives
+      them too): owner's call, `NoSideRule` in the tests.** The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
@@ -292,6 +301,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       work scene, a row in `TREES` and a place of its own in `place()` (`Tools/ArtGen/art/wood_strip.py`).
       Its bar's sky bands and moon also go in `DayLight.Trees` (`DayLight.cs`) so day and night work on it: the art
       build fails if the two differ, and a core test checks the art.
+- [ ] Beast (Hunter): a `Beast(...)` row in `ContentDb.Hunter.cs`: its land (`Group`), one `Bait` (an item something gives, best a food or crop with few
+      uses; `Validate()` checks) and loot. Aim for Foraging's XP per hour at its level; a hide comes at about 4x its monster's rate.
+      Art: a row in `BEASTS` in both `Tools/ArtGen/art/wild_beasts.py` (the beast) and `art/hunt_poses.py` (what lands in the pack). A new land needs a row in
+      `PLACES` and `SHOWS` (`art/hunt_strip.py`) and in `LANDS` (`art/hunt_backdrops.py`). A core test checks the art.
+      It has no inputs, junk or scene verb. Show its time with `Game.CrewSeconds`, which counts the bait.
 - [ ] Rock (Mining): its ore in the wall in `WALLS` or `ORE` (`Tools/ArtGen/art/mine_walls.py`). That draws its wall
       (`Anim/bg_<id>`) and its mine behind the work scene (`MineStrip/<id>`, `mine_strip.py`; if it shines, also a row in
       `GLOW` there). A core test checks the art.
@@ -400,10 +414,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       line in `living_combat_scenes.py` (one clear light, wraps sideways), and the place behind the Combat page, an `Area`
       class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
-- [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
+- [ ] Another skill's material in its drops (ore, logs, fish, gems, bark; not bones, feathers or hides) is `Drop.AsCargo` (a scouting report
       doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
       are its signature materials at 50-75% (aim ~62%), the rest small extras. Gems never count as signature
-      materials (a monster whose only one was a gem may have none). The Training Yard's dummies need no signature
+      materials (a monster whose only one was a gem may have none), and a monster that drops feathers needs none. The Training Yard's dummies need no signature
       material (their low-level swings are slow; owner's call). Coins carry the value a change moves.
       The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
@@ -432,10 +446,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Arrow
 - [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Archery, in order),
-      `MaxHit > 0`, `Accuracy`, and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
+      `MaxHit > 0`, `Accuracy`, a barbed one's `Bleed` (at most 25%), and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
       Arrows are the exception: shop-only, added first by `ContentDb.TrainingArrow`, sprite in `art/training.py`. Keep bonuses near
       the spell of the same level so Archery and Sorcery stay level (`Tools/Balance` Styles table). Archery can't attack
-      without arrows, so keep one at level 1 (`Validate()` checks).
+      without arrows, so keep one at level 1 (`Validate()` checks). A barbed arrow comes before the metal one of its level in the list, so a bow
+      fires the metal one until the player picks another.
 - [ ] An arrow is a `Misc` item with `ItemDef.Arrow`, in `GameContent.ArrowList` (`Validate()` checks); never gear,
       food or a totem. Its selling price mustn't beat its inputs (the `BowArrows` test checks).
 - [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/art/ranged_magic.py` (`Items/arrow_<id>`; `SCENE_NODES["fletching"]`
@@ -451,6 +466,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A node step that happens somewhere of its own (not at your bench): a place in `SCENES` (`Tools/ArtGen/art/living_quests.py`),
       shown behind the node list while you work it (`QuestBackdrops/<id>`, its loop and blurs; a core test checks). Without one
       the skill's own scene stays.
+- [ ] ...and that place over the list as well: a row in `STEPS` (`Tools/ArtGen/art/quest_strip.py`) and what you work there in `NODES` and `MAKE`
+      (`quest_work.py`), in its skill's clips. If it's always night there: `FarmStripSky.Nights` (Mining: `MineStrip.Open`), `WorkScene.Nights` and
+      `MenuScene.Bare`. The core test's `QuestStrip` checks the clips.
 - [ ] Boss steps use `c.AddQuestBoss(monster, areaId)`: sprite `Monsters/<id>` plus its `Anim` clips. Not in `MonsterList`.
 - [ ] A node gated by `RequiresQuest` must be that quest's `Reward.NodeId`.
 - [ ] Every step has an objective and journal text; choices have ids, labels and a reward. Each quest gets a

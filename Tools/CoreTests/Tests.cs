@@ -187,7 +187,11 @@ static partial class Tests
         Run("Cartography: the tile queue", CartographyQueue);
         Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
         Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
-        Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
+        Run("Cartography: hidden nodes turn up on one tile each", CartographyHidden);
+        Run("Cartography: the Wild Hive gets faster as you stay", WildHiveSettles);
+        Run("Cartography: the other hidden places' twists", HiddenTwists);
+        Run("Save: v28 nodes opened by charting land stay open", MigrateV28Hidden);
+        Run("Cartography: survey costs; maps feed Sailing and Combat", CartographyLinks);
         Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);
         Run("World map: Sailing charts the sea; landfalls", WorldMapSea);
         Run("World map: the ice wall and the firmament at the edge", WorldMapEdge);
@@ -395,6 +399,15 @@ static partial class Tests
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
         Run("Husbandry: the breeding pen: a pair of one kind has a baby every 4 to 12 hours (free), now and then a rare", PensBreeding);
         Run("Husbandry: tending spends no overtime, pen time counts once, no Train daily, pen harvests get no totem bonus", PensFairShare);
+        Run("Hunter: every beast has a bait and a land, new beasts every 20 levels or less, up to 99", HunterBeasts);
+        Run("Hunter: bait is off until ticked, makes your catches 20% quicker, one lasts 5", BaitSpeed);
+        Run("Hunter: out of bait, the box stays ticked and picks up again", BaitRunsOut);
+        Run("Hunter: bait gives the same offline as online, and is saved", BaitOfflineAndSaved);
+        Run("Hunter: trappers don't use bait, and pets don't come quicker for it", BaitIsYours);
+        Run("Hunter: musk does for a herb, fur for cotton; keen gloves; bait kept by Sell all", HunterMaterialsAndGloves);
+        Run("Hunter: horn weapons save arrows and glyphs", HornWeaponsSaveAmmo);
+        Run("Hunter: barbed arrows bleed; pick which arrow you fire", BarbedArrows);
+        Run("Hunter: every beast has its land, trap scene and backdrop", HunterArt);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");

@@ -54,10 +54,13 @@ from . import fish_strip
 from . import first_day
 from . import thief_strip
 from . import forage_strip
+from . import hunt_backdrops
+from . import hunt_strip
 from . import barn_strip
 from . import arcana_strip
 from . import brew_strip
 from . import scribe_strip
+from . import quest_strip
 from . import pen_strip
 from . import shrine_strip
 from . import wood_strip
@@ -312,8 +315,9 @@ def backdrops():
     fd, fdb = os.path.join(ART, "ForageBackdrops"), os.path.join(ART, "ForageBackdropBlur")
     os.makedirs(fd, exist_ok=True)
     os.makedirs(fdb, exist_ok=True)
+    plants, areas = {}, {}
     for node in living_forage.SCENES:
-        frames = draw(living_forage.frames, node)
+        plants[node] = frames = draw(living_forage.frames, node)
         style_fx["foraging_living_" + node] = {"loops": [("living_forage_" + node, 0, 0, living_forage.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "foraging_" + node + "_blur.png"))
         still = frames[living_forage.STILL]
@@ -333,6 +337,7 @@ def backdrops():
     cd = os.path.join(ART, "CombatBackdrops")
     os.makedirs(cd, exist_ok=True)
     for (area, (bar, tints)), (_, wide, tall) in zip(living_combat.build(), living_areas.build()):
+        areas[area] = wide, tall
         style_fx["combat_bar_" + area] = {"loops": [("living_combat_bar_" + area, 0, 0, living_combat.FPS, bar)],
                                           "scene_w": bar[0].width, "scene_h": bar[0].height, "lights": tints}
         style_fx["combat_living_" + area] = {"loops": [("living_combat_" + area, 0, 0, living_areas.FPS, wide)]}
@@ -342,6 +347,7 @@ def backdrops():
         wide[living_areas.STILL].save(os.path.join(cd, area + ".png"))
         tall[living_areas.STILL].save(os.path.join(cd, area + "_tall.png"))
         imgs.append(("combat " + area, wide[living_areas.STILL]))
+    hunt_backdrops.add(style_fx, areas, plants, BLUR)
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.build(BLUR, seas)
     img.save(os.path.join(d, "sailing.png"))
@@ -356,16 +362,18 @@ def backdrops():
     farm_strip.build()
     style_fx.update(mine_strip.fx())  # Mining's work scene (MineStrip.cs): what moves in it; its stills go in Art/MineStrip
     # and each chore's place along it (WorkScene.cs), Woodcutting's (a forest per tree), Fishing's (a water per spot),
-    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Crafting's, Fletching's, Smithing's, Cooking's and Inscription's (a workshop each, one forge, one kitchen, one library, a job per look), Herblore's (six places its potions share), Construction's (one yard, a place per stage of the house), Sailing's (a sea, deck or quay per job), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs) and Arcana's (a place per well, a laboratory for alchemy)
+    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Hunter's (a place per land), Crafting's, Fletching's, Smithing's, Cooking's and Inscription's (a workshop each, one forge, one kitchen, one library, a job per look), Herblore's (six places its potions share), Construction's (one yard, a place per stage of the house), Sailing's (a sea, deck or quay per job), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs), Arcana's (a place per well, a laboratory for alchemy) and the quest steps' that have one of their own
     for made in jobs.run([(pen_strip.fx,)] + [(m.fx, (one,)) for m, ids in (
             (farm_chores, farm_chores.PLACES), (wood_strip, wood_strip.TREES), (fish_strip, fish_strip.SPOTS),
-            (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES),
-            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (build_strip, build_strip.PLACES), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES)) for one in ids]):
+            (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES), (hunt_strip, hunt_strip.PLACES),
+            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (build_strip, build_strip.PLACES), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES), (quest_strip, quest_strip.STEPS)) for one in ids]):
         style_fx.update(made)
     menu_scene.build()  # The title screen (MenuScene.cs): what goes over each place (its view is taller), and what's in front
     jobs.run([(menu_hall.build, size) for size in menu_hall.SIZES])  # and the keep's hall, for who is resting or fighting (KeepHall.cs)
     menu_scene.tops(style_fx)
     style_fx["minestrip"]["tops"] = [menu_scene.mine_top(Image.open(os.path.join(ART, "MineStrip", "rock_copper.png")))]
+    for step in quest_strip.MINED:  # rock dug under the open sky
+        style_fx["minestrip_" + step]["tops"] = [menu_scene.open_top(step, Image.open(os.path.join(ART, "MineStrip", step + ".png")))]
     style_fx.update(menu_scene.fx())
     for made in jobs.run(city_gate.calls()):  # the launch screen's city gate (CityGate.cs)
         style_fx.update(made)

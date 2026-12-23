@@ -25,6 +25,10 @@ namespace Lemrov
                 "Gather what grows wild: fibres, feathers, herbs and fruit. A little of everything, feeding half the crafts in the land.",
                 "Unfamiliar plants fight back at first; a practised hand learns to pick them clean.")
                 .Feed("crafting", "flax, cotton").Feed("fletching", "feathers").Feed("cooking", "herbs").Feed("inscription", "silverbark").Feed("herblore", "weeds, berries, fungi").Feed("devotion", "herbs for incense");
+            About(c, Bait.SkillId,
+                "Set traps in the meadow, the woods, the marsh and the high snows, and wait for the beasts to come. They give hides, horn, fur and fangs, and now and then a little musk.",
+                "Every beast has one food it can't resist. A patient hunter finds out which.")
+                .Feed("crafting", "hides, horn, fur").Feed("fletching", "fangs, feathers").Feed("herblore", "musk").Feed("devotion", "musk").Feed("cooking", "raw meat");
             About(c, "thieving",
                 "Live by quick hands and quiet feet: pick pockets, crack chests, break into homes and, in time, plan heists. The surest road to coin, but every mark watches back.",
                 "Getting caught costs you your standing; a good cup of tea helps you carry on.")
@@ -34,7 +38,7 @@ namespace Lemrov
                 "The longer the voyage, the richer the hold.")
                 .Feed("farming", "herb seeds");
             About(c, "cartography",
-                "Explore the world map and chart it, tile by tile. Each charted tile opens the land around it, and with it new places to work.",
+                "Explore the world map and chart it, tile by tile. Each charted tile opens the land around it.",
                 "Every terrain asks for its own survey; the far edges of the map hold the strangest country.");
             About(c, "farming",
                 "Work the land: start on other people's farms, then tend beds, herb planters and orchards of your own. Crops grow by themselves while you do anything else.",

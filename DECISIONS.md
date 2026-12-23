@@ -22,6 +22,75 @@ Entry format:
 - Open: whether player-facing pages lose their wooden title planks and ribbons, and which kind the parchment tips, the wiki, completion
   log and Statistics books, and the Bank are.
 
+## 2026-12-23: Softer keep doors after the slam
+- Decision: once the doors are shut, the change to the adventurer's colours and the Welcome back card should both come in gently.
+- Why: "the animation after the doors close when selecting a profile is a little stiff. first off the UI color switch is really fast. and
+  the "welcome back" pops up very suddenly".
+- Details (Claude's choice): the colours ease over 0.8 s, the card fades in over 0.6 s as they finish; the portrait fades and settles instead of
+  popping from nothing; the doors stay shut about a second longer.
+
+## 2026-12-23: Hunter goes in the game, part 1 first (mockups/hunter)
+- Decision: "Build Hunter part 1". The design and the page's look are approved; part 1 is the skill itself: beasts, bait, materials, shop, ranks,
+  pet, horn weapons and barbed arrows.
+- Why: not given beyond the go-ahead.
+- Later, on the owner's word: part 2 (the rare drops, capes, boots and gloves), part 3 (the three sets).
+- Details (Claude's choice, not yet approved): the horn weapons are the Horn, Titanhorn and Starhorn Bow and Staff (Crafting 42 to 76). Trapper's Gloves
+  make a beast's chance drops 25% more likely, as the rare drops they were meant for come in part 2. The page has no rare-drop line until then. On a phone only
+  you show in the scene, as a trap and its beast fill it; the tag counts the crew. The places behind the cards are
+  borrowed from Combat and Foraging, as in the mockup.
+
+## 2026-12-23: Hunter keeps bait: the right one makes catches quicker (mockups/hunter)
+- Decision: Hunter has a bait system. You need a specific bait for quicker catch times. A check box next to the bait turns it off, and
+  it is off by default.
+- Why: "i do like the idea of a bait system. you need a specific bait for quicker catch times"; "add a check box next to the bait to disable it, and
+  keep it disabled by default".
+- Details (Claude's choice, not yet approved): one bait per beast, all items the game already has (Raw Salmon for the Great Bear, Willow
+  Logs for the River Beaver). 20% less time a catch; one bait lasts 5 catches; each beast remembers its own
+  box. A slot top right of the scene is the same switch for the beast being hunted.
+
+## 2026-12-23: Hunter gear is made from lots of materials, not trophies (mockups/hunter)
+- Decision: Hunter's gear takes a significant amount of certain materials, and maybe a rare drop from specific animals. No trophies.
+- Why: "i dont want gear to be made with trophies, i wanted it to be made with a significant amount of materials of certain types, and
+  maybe a rare drop from specific animals". The trails that led to trophies weren't clear either ("i dont get the trail stuff").
+- Rejected: a guaranteed trophy from two hours on one beast (the alpha) as the way to make each piece.
+- Details (Claude's choice, not yet approved): trails, alphas and trophies are gone altogether (bait came back: the entry above). Pieces cost about half an hour of
+  hunting (wear 10) to 2.5 hours (wear 60 and up). Six beasts from level 55 have a rare drop, about one every 3-5 hours, each used in
+  one piece; sets need it for the body only.
+
+## 2026-12-23: Hunter's design is the base for its page (mockups/hunter)
+- Decision: go on from the written design (13 beasts, trails and alphas, trophies, new materials and gear) to a mockup of the page.
+  The page's look isn't approved yet and nothing is built.
+- Why: not given ("Mock up Hunter page").
+- Details (Claude's choice): beasts are grouped by place. The first pictures had trails and trophies; see the entry above.
+
+## 2026-12-23: Hunter (planned skill): no rate rule on feathers or hides, normal tool upgrades
+- Decision: three rules for the Hunter skill being planned (nothing built yet). Monsters keep their hide drops when Hunter gives hides
+  too, with no side-rate rule on hides. Feathers have no side-rate rule from any skill or monster. Hunter gets the five shop tool
+  upgrades like every other skill. Its gear may sit at the same tier as other gear and differ by its effects.
+- Why: "monsters can have hides, feathers dont have a true "source" so theres no rule for it. hunter shouldnt skip the upgrades";
+  "im completely okay with having gear as certain tiers as others and just having cool effects".
+- Rejected: Claude's suggestion that Hunter skip the tool upgrades to save starsteel bars.
+- Details (Claude's choice): no drop rate changes; the tests stop holding feathers and hides (`NoSideRule`), and a monster that drops
+  feathers needs no other signature material.
+
+## 2026-12-23: Five new hidden places (mockups/hidden-nodes)
+- Decision: build ideas 1, 3, 4, 5 and 10: Wild Hive, Smuggler's Stash, Driftwood Cove, Crystal Geode, The Dragon's Hoard.
+- Why: not given.
+- Rejected: for now, 2 Cold Forge, 6 Wild Herd, 7 Forgotten Garden, 8 Ghost Ship, 9 Ice Hole.
+- Details (Claude's choice): which tile each is on (README "Hidden nodes"); the numbers; honeycomb sells for 9 and heals 62; the cove also
+  gives basic bark, as every log tree does; the Hoard's rare find is 2-4 starsteel bars; the stash pays about half a guarded strongbox and
+  stealth adds nothing; a foreman's crew gets none of the hive's extra speed.
+
+## 2026-12-23: Charted-land nodes become hidden surprises, one tile each
+- Decision: the six nodes Cartography opens in other skills are each found by charting one exact tile, which takes 25% longer. That is
+  the only sign that the tile is special.
+- Why: "make it so theyre specific hidden surprises that a single tile exploration gives. make those ones take 25% longer as the only
+  'indicator' that theyre 'special'".
+- Rejected: the old rule (chart 2 to 12 tiles of a land), which the locked card spelled out.
+- Details (Claude's choice): which tile each is on (README "Hidden nodes"); longer means 25% more surveys, not slower ones; no list, wiki
+  page or log names one before it's found; they don't count toward a skill's 100% proficiency, only add to it; saves that had already
+  opened one keep it.
+
 ## 2026-12-23: Trading Post: the merchant stands where the other shops' keepers do (mockups/trading-post-clerk)
 - Decision: keep the page mostly as built, but move the clerk to the Shop's and the Reaper's shop's spot: top right behind a counter, over the
   card; on phones, between the stall and the card. Built the same day ("Build it").
@@ -29,6 +98,15 @@ Entry format:
 - Details (Claude's choice, in the mockup): the signs hang over the stall only, so on narrower screens just the picked one is named; the
   stall on phones is about a third lower to make room for him, and short phones leave him out. Built: he moves without Living light too, as
   part of the stall (Reduce motion holds him still).
+
+## 2026-12-23: Quest steps get the strip over the list too (mockups/quest-strip)
+- Decision: build all five mocked-up strips: the five steps with a place of their own show it, and their own thing to work, in the animated
+  strip at the top as well.
+- Why: not given ("Mock up the top strip", then "Build all five strips").
+- Rejected: nothing.
+- Details (Claude's choice, in the mockup): four are always at night, as on their pages; the feather trail follows the hour. Each tells a small
+  story over five goes. In the build: coins from the reeds fly to you without filling the basket, and when you stop, the strip goes back to
+  the last ordinary node.
 
 ## 2026-12-23: Quest steps get places of their own (mockups/quest-backdrops)
 - Decision: build all five mocked-up backgrounds: Wade the Hollow Reeds, Slip past the Lightkeepers, Follow the Feathers, Stake out the

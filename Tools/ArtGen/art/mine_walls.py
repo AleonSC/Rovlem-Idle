@@ -9,6 +9,7 @@ stone (anim.py writes them as bg_<rockId>, WorkScene shows a node's own backdrop
   clay    - soft wet banks of grey and reddish clay in wavy beds, scooped by the pick, damp and dripping
   sand    - pale sandy strata crumbling out of the rock, trickles running down into heaps on the floor
   gems    - rough mottled clumps with a few crystal points (cut gems only look like gems after cutting)
+  geode   - split hollows with a pale rind, clusters of all five gems growing in them
   fantasy - (duskite, starsteel) branching veins
   fallen star - an impact node in a crater, cracks radiating out with metal seeped into them, glowing. It pulses:
             the backdrop is the dim state and bgglow_rock_fallen_star the bright one (WorkScene fades it in and out).
@@ -370,6 +371,31 @@ def gem_clumps(ore):
                 wl.set(cx + wl.rnd.randint(-8, 8), cy + wl.rnd.randint(-6, 5), shade(c, .7))
     return f
 
+def geode(wl):
+    """Split geodes: a pale banded rind round a dark hollow, clusters of every gem growing in towards its middle."""
+    cols = [hexc(v) for v in GEMS.values()]
+    for n, (cx, cy, a, b) in enumerate(((9, 25, 11, 10), (44, 28, 9, 8), (68, 22, 13, 11), (108, 25, 12, 10))):
+        ph = wl.rnd.uniform(0, 6)
+        rim = lambda g: 1 + .09 * math.sin(3 * g + ph) + .06 * math.sin(7 * g + ph * 2)  # a broken boulder's outline
+        for y in range(cy - b - 4, cy + b + 5):
+            for x in range(cx - a - 4, cx + a + 5):
+                q = math.hypot((x - cx) / a, (y - cy) / b) / rim(math.atan2(y - cy, x - cx))
+                if q < 1.2:
+                    wl.set(x, y, hexc("#1e1230") if q < .82 else hexc("#efe6da") if q < .92 else hexc("#b7a698") if q < 1.04 else hexc("#4a4040"))
+        k = 13 if a > 10 else 10
+        for i in sorted(range(k), key=lambda i: math.sin(i / k * 2 * math.pi + math.pi / 2)):  # the roof's first, the floor's over them
+            g = i / k * 2 * math.pi + math.pi / 2 + wl.rnd.uniform(-.1, .1)
+            down = max(0, math.sin(g))
+            col, ln = cols[(i // 2 + n) % len(cols)], (.36 + .34 * down * down) * wl.rnd.uniform(.8, 1.15) * b + 1
+            x0, y0 = cx + math.cos(g) * a * .84 * rim(g), cy + math.sin(g) * b * .84 * rim(g)
+            dx, dy = -math.cos(g) * .8, -math.sin(g)
+            for j in range(int(ln * 2)):
+                x, y, end = x0 + dx * j / 2, y0 + dy * j / 2, j > ln * 2 - 3
+                if not end:
+                    wl.set(x + 1, y, shade(col, .5))
+                    wl.set(x - 1, y, shade(col, .78))
+                wl.set(x, y, shade(col, 1.55) if end else shade(col, 1.2 if j % 5 else 1.5))
+
 def fantasy(ore):
     def f(wl):
         m = set()
@@ -435,7 +461,7 @@ from art.core import Canvas
 
 
 WALLS = {"rock_copper": copper, "rock_tin": tin, "rock_iron": iron, "rock_silver": silver, "rock_coal": coal,
-         "rock_gold": gold, "rock_deep_coal": coal, "rock_clay": clay, "rock_sand": sand}
+         "rock_gold": gold, "rock_deep_coal": coal, "rock_clay": clay, "rock_sand": sand, "rock_crystal_geode": geode}
 # Ore colour of the rocks whose wall is drawn from it (gems and the fantasy metals).
 ORE = {"rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_starsteel_vein": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_skyshard": "#3f9fd8", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
        **{"rock_" + g: c for g, c in GEMS.items()}}
@@ -477,4 +503,4 @@ def rock_wall_glow(rock_id):
 
 PULSE_LOW = 0.1  # the backdrop's (dim) glow; WorkScene fades bgglow_ in over it
 ROCK_WALLS = ["rock_copper", "rock_tin", "rock_clay", "rock_sand", "rock_iron", "rock_silver", "rock_coal", "rock_gold", "rock_deep_coal", "rock_duskite", "rock_starsteel", "rock_skyshard", "rock_aurorite", "rock_rift_vein", "rock_copper_seam", "rock_starfall_seam",
-              "rock_starsteel_vein", "rock_titanium", "rock_fallen_star"] + ["rock_" + g for g in GEMS]
+              "rock_starsteel_vein", "rock_titanium", "rock_fallen_star"] + ["rock_" + g for g in GEMS] + ["rock_crystal_geode"]

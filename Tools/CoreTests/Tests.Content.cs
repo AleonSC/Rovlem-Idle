@@ -1042,10 +1042,9 @@ static partial class Tests
         return sb.ToString();
     }
 
-    /// <summary>Each style file is in order.txt once, and none imports another: Unity can drop such a link for good, and the file's
-    /// screens then show as plain text (UiStyles.cs).</summary>
     /// <summary>Quest steps with a place of their own behind the node list (ArtGen living_quests.py, SkillPanel.NodeScene): each still
-    /// names a quest-only node and comes with its blur, its loop and the loop's blur; the ones the owner approved are there.</summary>
+    /// names a quest-only node and comes with its blur, its loop and the loop's blur; the ones the owner approved are there. Each has the
+    /// strip over the list too (<see cref="QuestStrip"/>).</summary>
     static void QuestPlaces()
     {
         const string art = "Assets/Resources/Art/";
@@ -1064,9 +1063,65 @@ static partial class Tests
             Check(n.QuestId != null, id + " belongs to a quest (SkillPanel.SceneFolder asks that)");
             foreach (var need in new[] { "QuestBackdropBlur/" + id + ".png", "BackdropFx/" + n.SkillId + "_living_" + id + ".txt", "BackdropFx/living_" + id + ".png", "LivingBackdrops/" + n.SkillId + "_" + id + "_blur.png" })
                 Check(File.Exists(art + need), "quest place art: " + need);
+            QuestStrip(n, art);
         }
+        // Who stands at a place of always-night is lit for it, and what they work is drawn in that light already.
+        string sky = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/FarmStripSky.cs"), work = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/WorkScene.cs");
+        string mine = File.ReadAllText("Assets/Scripts/Game/UI/Scenes/MineStrip.cs");
+        // The same motion on a bigger target (copper, then the starstone; a guard, then a Lightkeeper) lays the lanes out again.
+        Check(work.Contains("v == laneVerb && target == laneTarget"), "WorkScene.SyncLanes: another size of target is another layout");
+        var nights = System.Text.RegularExpressions.Regex.Match(work, @"HashSet<string> Nights = new HashSet<string> \{([^}]*)\}");
+        Check(nights.Success, "WorkScene.Nights found");
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(nights.Groups[1].Value, "\"(\\w+)\""))
+            Check(sky.Contains("{ \"farmstrip_" + m.Groups[1].Value + "\", Rgb(") || mine.Contains("{ \"" + m.Groups[1].Value + "\", new Color("),
+                m.Groups[1].Value + ": the light on who works there (FarmStripSky.Nights or MineStrip.Open)");
     }
 
+    /// <summary>A quest step's strip (ArtGen quest_strip.py, quest_work.py; WorkScene.cs): its place, and what's worked there in its skill's clips.</summary>
+    static void QuestStrip(NodeDef n, string art)
+    {
+        var need = new List<string>();
+        if (n.SkillId == SkillIds.Mining) { need.Add("MineStrip/" + n.Id + ".png"); need.Add("BackdropFx/minestrip_" + n.Id + ".txt"); }
+        else foreach (var look in new[] { "night", "dawn", "day", "dusk" }) need.Add("BackdropFx/farmstrip_" + n.Id + "_living_" + look + ".txt");
+        bool theft = n.SkillId == "thieving";
+        var frames = new Dictionary<string, int[]>(); // clip -> frames, their px
+        frames["idle"] = new[] { 1, 48 };
+        if (theft)
+        {
+            int px = n.Id == "quest_slip_past" ? 96 : 56; // a Lightkeeper's light goes over you (WorkScene.TheftAt)
+            foreach (var c in new[] { "work", "rest", "caught" }) frames[c] = new[] { c == "work" ? 40 : c == "rest" ? 2 : 9, px };
+            frames["find"] = new[] { 16, 96 }; frames["burst"] = new[] { 5, 96 }; frames["creel"] = new[] { 6, 56 };
+        }
+        else
+        {
+            foreach (var c in new[] { "tall:5", "stump:1", "grow:8", "sway0:8", "sway1:8", "sway2:8", "sway3:8", "sway4:8" })
+                frames[c.Split(':')[0]] = new[] { int.Parse(c.Split(':')[1]), 96 };
+            foreach (var c in new[] { "fell", "shake0", "shake1", "shake2", "shake3", "shake4" }) frames[c] = new[] { 0, 96 };
+            if (n.SkillId == "foraging")
+            {
+                frames["find"] = new[] { 10, 96 }; frames["burst"] = new[] { 10, 96 }; frames["creel"] = new[] { 6, 48 };
+                if (n.Outputs.Count > 1) frames["coins"] = new[] { 10, 96 }; // they fly in, and the basket is no fuller
+            }
+        }
+        foreach (var f in need) Check(File.Exists(art + f), "quest strip art: " + f);
+        foreach (var kv in frames)
+        {
+            string clip = art + "Anim/" + n.Id + "_" + kv.Key + ".png";
+            Check(File.Exists(clip), "quest strip art: Anim/" + n.Id + "_" + kv.Key);
+            if (File.Exists(clip) && kv.Value[0] > 0) Check(PngWidth(clip) == kv.Value[0] * kv.Value[1], n.Id + "_" + kv.Key + ": " + kv.Value[0] + " frames of " + kv.Value[1] + " px");
+        }
+        if (n.Id != "quest_wade_reeds") return; // the others are worked in their skill's own clips
+        foreach (var who in new[] { "player", "worker2", "worker3", "worker4", "worker5" })
+            foreach (var c in new[] { "", "_idle" })
+            {
+                string wading = art + "Anim/" + who + "_" + n.Id + "_strip" + c + ".png", dry = art + "Anim/" + who + "_forage" + c + ".png";
+                Check(File.Exists(wading), "quest strip art: " + who + " in the water" + c);
+                if (File.Exists(wading) && File.Exists(dry)) Check(PngWidth(wading) == PngWidth(dry), who + c + ": in the water, frame for frame as on land");
+            }
+    }
+
+    /// <summary>Each style file is in order.txt once, and none imports another: Unity can drop such a link for good, and the file's
+    /// screens then show as plain text (UiStyles.cs).</summary>
     static void UssOrder()
     {
         var order = StyleOrder();
@@ -1313,7 +1368,7 @@ static partial class Tests
                 if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
                 if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
                 if (n.Repair > 0) ng.State.ShackRepairs = n.Repair - 1; // the shack's repairs go in order (Shack.cs)
-                if (n.Survey != null || n.RequiresCharted != '\0' || n.Edge != EdgeSite.None) ng.DevChartMap(); // Cartography: its terrain in reach; charted land opens nodes; the map's edge reached
+                if (n.Survey != null || n.Hidden || n.Edge != EdgeSite.None) ng.DevChartMap(); // Cartography: its terrain in reach; hidden nodes found; the map's edge reached
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 if (n.Pyre != null) // Devotion: a pyre burns for a patron, with one of their offerings
                 {
@@ -1419,14 +1474,14 @@ static partial class Tests
         var c = ContentDb.CreateDefault();
         var s = c.AddSkill(new SkillDef { Id = "beekeeping", Name = "Beekeeping", Kind = SkillKind.Gathering });
         s.AddNode(new NodeDef { Id = "hive_honey", Name = "Honey Hive", LevelRequired = 5, Xp = 0 });
-        c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb", Category = ItemCategory.Food });
+        c.AddItem(new ItemDef { Id = "royal_jelly", Name = "Royal Jelly", Category = ItemCategory.Food });
         c.AddMonster(new MonsterDef { Id = "rat", Name = "Rat" });
         var errors = string.Join("\n", c.Validate().ToArray());
         foreach (var want in new[] {
             "beekeeping: skill needs Color", "beekeeping: skill needs About text", "beekeeping: skill needs a pet", "beekeeping: no level achievements",
             "beekeeping: skill needs a scene Verb", "beekeeping: skill needs a Sound", "beekeeping: skill needs shop upgrades",
             "beekeeping: no level 1 node", "hive_honey: Xp must be > 0", "hive_honey: node gives nothing",
-            "honeycomb: needs a SellValue", "honeycomb: Food items need Heal", "honeycomb: nothing gives this item",
+            "royal_jelly: needs a SellValue", "royal_jelly: Food items need Heal", "royal_jelly: nothing gives this item",
             "rat: monster drops nothing", "rat: no kill achievement" })
             Check(errors.Contains(want), "expected: " + want);
         c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb 2", SellValue = 1 });

@@ -1,0 +1,5 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_quest_slip_past_living_dawn.
+scene 960 72
+loop farmstrip_quest_slip_past 0 0 6 1 1
+loop farmstrip_quest_slip_past_0 0 0 6 24 2
+roof top_quest_slip_past_dawn 280 -48 1 1 1
