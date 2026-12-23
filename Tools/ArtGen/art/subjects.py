@@ -1,6 +1,7 @@
 """Subjects"""
 
 from .look_weapons import ICONS as WEAPON_ICONS
+from .worn.icons import WORN_ICONS
 from .basics import armoured_dummy, bar, bones, chicken, coal, coins, feather, fishing_spot, goblin, log, nest, ore, player, shrimp, straw_dummy, tree, wooden_dummy
 from .rocks import ROCK_DRAW
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
@@ -9,23 +10,23 @@ from .pets import icon_book_check, icon_chart, icon_exchange, icon_medal, icon_p
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_signal_flags, icon_drafting_table, icon_fixative_ink, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, gem, icon_mask, pet_ferret, plated, ring, stew, tool_gloves
 from .townsfolk import person
-from .gear import GEAR_METALS, bandit, bone_helmet, gear_helmet, gear_platebody, gear_platelegs, gear_shield, gear_sword, skeleton, troll, troll_club, wooden_sword, wyvern
-from .late_monsters import astral_titan, drakefang, elder_drake, rift_stalker, fish, fish_spot, frost_giant, frostplate, golem_helm, reaper, stone_golem, wraith, wraith_blade
+from .gear import GEAR_METALS, bandit, skeleton, troll, wyvern
+from .late_monsters import astral_titan, elder_drake, rift_stalker, fish, fish_spot, frost_giant, reaper, stone_golem, wraith
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
 from .survival import SURVIVAL_ICONS
-from .ranged_magic import ARROWS, STAFF_GEMS, arrows, blank_staff, bow, crude_bow, crude_staff, simple_wand, slingshot, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, staff, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, tool_whittler, ABILITY_ICONS
+from .ranged_magic import ARROWS, arrows, slingshot, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, tool_whittler, ABILITY_ICONS
 from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, ash, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic, tool_censer
 from .herblore import POTIONS, apothecary_table, icon_mortar, pet_toad, potion, tool_pestle, vial
 from .arcana import SPELLS, arcane_lectern, icon_orb, pet_moth, tool_wand
 from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus, tool_stylus
 from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, tool_sickle, weeds, burnt_food
-from .quest_lantern import drowned_lamplighter, drowned_lighthouse, ferry_landing, icon_quest, lamplighter_lantern, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
-from .quest_star import chart_rift, hollow_star, mine_starstone, quest_hollow_star, star_anchor, star_binding, starward_aegis
-from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, scythe_icon, hood_icon, pet_icon, frame_icon
+from .quest_lantern import drowned_lamplighter, drowned_lighthouse, ferry_landing, icon_quest, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
+from .quest_star import chart_rift, hollow_star, mine_starstone, quest_hollow_star, star_anchor, star_binding
+from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, hood_icon, pet_icon, frame_icon
 from .quest_tear import quest_beyond_the_tear, threshold_titan
 from .quest_hen import follow_feathers, grubb, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .training import TRAINING_ITEMS
-from .style_armour import HIDES, LEATHER, ROBES, cloth, cotton, hide, leather_body, leather_chaps, leather_coif, robe_bottom, robe_hat, robe_top, thread
+from .style_armour import HIDES, LEATHER, cloth, cotton, hide, thread
 from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, firmament_chip, flat_pebble, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
@@ -211,15 +212,9 @@ SUBJECTS = {
     "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
     # Gear (smithed in three metals, plus monster-only pieces) and the higher monsters
-    **{"%s_%s" % (m, piece): ("Items", fn(GEAR_METALS[m]))
-       for m in GEAR_METALS
-       for piece, fn in (("sword", gear_sword), ("helmet", gear_helmet), ("shield", gear_shield),
-                         ("platelegs", gear_platelegs), ("platebody", gear_platebody))},
-    "bone_helmet": ("Items", bone_helmet()),
+    **WORN_ICONS,
     # Training supplies (the shop's rations, training ammo and training gear)
     **{k: ("Items", v) for k, v in TRAINING_ITEMS.items()},
-    "troll_club": ("Items", troll_club()),
-    "wyvern_shield": ("Items", gear_shield("#356150", face="#4f8a6a", boss="#c9b26a")),
     "bandit": ("Monsters", bandit()),
     "skeleton": ("Monsters", skeleton()),
     "troll": ("Monsters", troll()),
@@ -278,10 +273,6 @@ SUBJECTS = {
     "spot_anglerfish": ("Nodes", fish_spot("#14233a", "#2f4a3a", foam="#b8ff9a")),
     "spot_leviathan_pool": ("Nodes", fish_spot("#2a1a4a", "#2f4a3a", foam="#e0c0ff")),
     "spot_sturgeon": ("Nodes", fish_spot("#355a6a", "#6a6458")),
-    "golem_helm": ("Items", golem_helm()),
-    "wraith_blade": ("Items", wraith_blade()),
-    "frostplate": ("Items", frostplate()),
-    "drakefang": ("Items", drakefang()),
     "stone_golem": ("Monsters", stone_golem()),
     "wraith": ("Monsters", wraith()),
     "frost_giant": ("Monsters", frost_giant()),
@@ -343,23 +334,10 @@ SUBJECTS = {
     "magic": ("Skills", icon_staff()),
     "pet_ranged": ("Pets", pet_falcon()),
     "pet_magic": ("Pets", pet_owl()),
-    "crude_bow": ("Items", crude_bow()),
-    "unstrung_crude_bow": ("Items", crude_bow(strung=False)),
-    **{"unstrung_bow_" + w: ("Items", bow(col, strung=False)) for w, col in TOTEM_WOOD.items()},
-    "crude_staff": ("Items", crude_staff()),
     # Tier 0 weapons (Training Yard drops, no ammo)
     "slingshot": ("Items", slingshot()),
-    "simple_wand": ("Items", simple_wand()),
-    "wooden_sword": ("Items", wooden_sword()),
-    **{"bow_" + w: ("Items", bow(col)) for w, col in TOTEM_WOOD.items()},
     **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
-    **{"staff_" + w: ("Items", staff(col, STAFF_GEMS[w])) for w, col in TOTEM_WOOD.items()},
-    **{"blank_staff_" + w: ("Items", blank_staff(col)) for w, col in TOTEM_WOOD.items()},
     # The Astral Bow and Staff: elderwood set with astralite (worn at 95)
-    "unstrung_bow_astral": ("Items", bow("#1e2240", strung=False)),
-    "bow_astral": ("Items", bow("#1e2240")),
-    "blank_staff_astral": ("Items", blank_staff("#1e2240")),
-    "staff_astral": ("Items", staff("#1e2240", "#fff0c4")),
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
         ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("loot", talent_loot), ("xp", talent_xp))},
@@ -418,7 +396,6 @@ SUBJECTS = {
     "quest_ward_lantern": ("Nodes", lantern_warded()),
     "quest_slip_past": ("Nodes", drowned_lighthouse()),
     "drowned_lamplighter": ("Monsters", drowned_lamplighter()),
-    "lamplighter_lantern": ("Items", lamplighter_lantern()),
     "spot_ferry_landing": ("Nodes", ferry_landing()),
     "hen_thief": ("Quests", quest_hen_thief()),
     "npc_odda": ("Quests", portrait("#e8b890", "#b8b0a0", "#7a6a3a", scarf="#5a7a9a")),
@@ -438,7 +415,6 @@ SUBJECTS = {
     "quest_star_binding": ("Nodes", star_binding()),
     "quest_forge_anchor": ("Nodes", star_anchor()),
     "hollow_star": ("Monsters", hollow_star()),
-    "starward_aegis": ("Items", starward_aegis()),
     "beyond_the_tear": ("Quests", quest_beyond_the_tear()),
     "npc_reaper": ("Quests", reaper()),
     "threshold_titan": ("Monsters", threshold_titan()),
@@ -451,7 +427,6 @@ SUBJECTS = {
     "soul_ward": ("Hall", ward_icon()),
     "gravecloth_hood": ("Hall", hood_icon()),
     "frame_grave": ("Hall", frame_icon()),
-    "reapers_scythe": (("Items", "Hall"), scythe_icon()),
     "pet_lantern_shade": (("Pets", "Hall"), pet_icon()),
     "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
     "cotton": ("Items", cotton()),
@@ -459,12 +434,8 @@ SUBJECTS = {
     "thread": ("Items", thread()),
     "cloth": ("Items", cloth()),
     **{h: ("Items", hide(*LEATHER[t])) for h, t in HIDES.items()},
-    **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in LEATHER.items()
-       for p, fn in (("coif", leather_coif), ("body", leather_body), ("chaps", leather_chaps))},
     **{"outfit_" + k: ("Items", outfit(*v)) for k, v in OUTFITS.items()},
     **{"gloves_" + k: ("Items", skill_gloves(*v)) for k, v in SKILL_GLOVES.items()},
-    **{"%s_%s" % (t, p): ("Items", fn(*v)) for t, v in ROBES.items()
-       for p, fn in (("hat", robe_hat), ("robe_top", robe_top), ("robe_bottom", robe_bottom))},
     # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses
     "crew_ferry": ("Nodes", boat("ferry", hull="#6b4a2e", water="#2f6f9a")),
     "crew_fishing_boat": ("Nodes", boat("fishing", hull="#4a6a7a", cloth="#d9c8a0", water="#2f6f9a")),

@@ -102,6 +102,28 @@ static partial class Tests
             && t.Accuracy == content.Item("bronze_helmet").Equip.Accuracy + content.Item("copper_platebody").Equip.Accuracy, "totals add up (plate is Melee armour, and you punch with Melee)");
     }
 
+    static void GearSetsHold()
+    {
+        var g = NewGame();
+        string why;
+        g.State.Bank.Add("copper_sword", 1);
+        g.State.Bank.Add("copper_helmet", 2);
+        g.State.Bank.Add("totem_normal", 1);
+        g.Equip("copper_sword");
+        g.Equip("totem_normal");
+        Check(GearSets.Holds(g.State, SkillIds.Melee, EquipSlot.Weapon) == "copper_sword", "the worn set: what you wear");
+        Check(GearSets.Holds(g.State, "woodcutting", EquipSlot.Weapon) == null, "a set with no gear yet: nothing");
+        Check(GearSets.Holds(g.State, null, EquipSlot.Weapon) == null, "no set: nothing");
+        g.StartSkill("woodcutting", "tree_normal", out why);
+        g.Equip("copper_helmet");
+        Check(GearSets.Holds(g.State, SkillIds.Melee, EquipSlot.Weapon) == "copper_sword" && GearSets.Holds(g.State, SkillIds.Melee, EquipSlot.Head) == null,
+            "a set you don't wear: its active loadout");
+        Check(GearSets.Holds(g.State, "woodcutting", EquipSlot.Head) == "copper_helmet", "the set you wear now");
+        Check(GearSets.Holds(g.State, SkillIds.Melee, EquipSlot.Pocket) == "totem_normal", "pockets are shared");
+        g.SetActiveLoadout(SkillIds.Melee, 1);
+        Check(GearSets.Holds(g.State, SkillIds.Melee, EquipSlot.Weapon) == null, "another loadout picked: what that one has");
+    }
+
     static void GearSetsPerSkill()
     {
         var g = NewGame();

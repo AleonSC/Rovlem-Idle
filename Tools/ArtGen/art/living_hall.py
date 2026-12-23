@@ -223,7 +223,7 @@ class Hall(Scene):
         for nm, x, y in (("astralite_shield", cx - 47, 72), ("aurorite_sword", cx + 14, 66), ("bow_yew", cx - 46, 108), ("bone_helmet", cx + 18, 104), ("midnight_cloak", cx - 16, 38)):
             p.sprite(item(nm), x, y, k=0.95)
         p.line([(cx + 17, 137), (cx + 48, 137)], "#6a5040", w=2)
-        for nm, x, y in (("duskite_helmet", cx - 16, 84), ("duskite_platebody", cx - 16, 108), ("duskite_platelegs", cx - 16, 134)):
+        for nm, x, y in (("duskite_platelegs", cx - 16, 125), ("duskite_platebody", cx - 16, 106), ("duskite_helmet", cx - 14, 82)):  # the suit, top piece in front
             p.sprite(item(nm), x, y)
         for nm, x, y in (("iron_shield", cx - 50, 160), ("crate", cx + 16, 168), ("starsteel_helmet", cx + 16, 146), ("bronze_platebody", cx - 30, 170), ("coins", cx - 6, 174), ("gold_ring", cx - 48, 178)):
             p.sprite(item(nm), x, y)

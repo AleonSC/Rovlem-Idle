@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw
 from . import arms
 from .barn_poses import AT, CAST, COLS, CW, FRAMES, HANDS, PX, STAGES, WIDE, blank, keys, lay
 from .chore_poses import BURST, IMPACT, bits, lerp, outline, shade as sh
+from .core import ground
 from .sail_strip import coil, crate, keg
 
 TAU = math.tau
@@ -39,7 +40,7 @@ SW = 64  # the strips' frames
 
 
 def shadow(im, x0, x1):
-    ImageDraw.Draw(im).rectangle((x0, 45, x1, 47), fill=(24, 20, 18, 255))
+    ground(im, (x0 + x1) / 2, (x1 - x0) / 2)
 
 
 def rnd(v):
@@ -242,7 +243,7 @@ HOLD = dict(zip(JOBS, (scrub, rope, pour, load, tar, ferry, net, hoist)))
 # ---------------------------------------------------------------- ...and what stays put: (n goes done, u seconds since the last landed or None)
 
 def scrub_job(im, n, u):
-    shadow(im, 24, 104)
+    shadow(im, 42, 105)
 
     def planks(d):  # the grimy boards, one more bright each go
         for k in range(5):
@@ -259,7 +260,7 @@ def scrub_job(im, n, u):
 
 
 def rope_job(im, n, u):
-    shadow(im, 24, 92)
+    shadow(im, 54, 94)
 
     def heap(d):  # the coil, a turn higher each go
         for j in range(2 + n):
@@ -269,7 +270,7 @@ def rope_job(im, n, u):
 
 
 def pour_job(im, n, u):
-    shadow(im, 24, 110)
+    shadow(im, 54, 108)
     im.alpha_composite(lay(lambda d: [keg(d, 86 + k % 2 * 10, 46 - k // 2 * 11, 9, 10) for k in range(n)]))
     if u is not None and u < .35:
         d = ImageDraw.Draw(im)
@@ -282,7 +283,7 @@ STACK = [(66, 46), (80, 46), (94, 46), (73, 33), (87, 33)]
 
 
 def load_job(im, n, u):
-    shadow(im, 24, 108)
+    shadow(im, 56, 110)
     falling = u is not None and u < .3
     im.alpha_composite(lay(*[functools.partial(crate, x=x, y=y, s=12) for x, y in STACK[:n - 1 if falling else n]]))
     if falling:
@@ -291,7 +292,7 @@ def load_job(im, n, u):
 
 
 def tar_job(im, n, u):
-    shadow(im, 24, 110)
+    shadow(im, 54, 118)
 
     def hull(d):
         c = (186, 130, 82)
@@ -306,7 +307,7 @@ def tar_job(im, n, u):
 
 
 def ferry_job(im, n, u):
-    shadow(im, 24, 60)
+    shadow(im, 54, 100)
     flying = u is not None and u < .45
     im.alpha_composite(lay(lambda d: (d.rectangle((80, 38, 95, 46), fill=(150, 62, 56)), d.line((80, 38, 95, 38), fill=(226, 182, 92)), d.rectangle((86, 41, 89, 43), fill=(226, 182, 92))),
                            lambda d: [d.ellipse((80 + k * 3, 34 - k % 2 * 2, 84 + k * 3, 38 - k % 2 * 2), fill=(250, 206, 92)) for k in range(n - 1 if flying else n)]))
@@ -317,7 +318,7 @@ def ferry_job(im, n, u):
 
 
 def net_job(im, n, u):
-    shadow(im, 24, 104)
+    shadow(im, 82, 112)
 
     def box(d):
         d.rectangle((86, 37, 108, 46), fill=(196, 146, 92))
@@ -333,7 +334,7 @@ def net_job(im, n, u):
 
 
 def hoist_job(im, n, u):
-    shadow(im, 24, 108)
+    shadow(im, 56, 110)
     im.alpha_composite(lay(*[functools.partial(crate, x=62 + k % 4 * 11 + k // 4 * 5, y=46 - k // 4 * 9, s=9) for k in range(n)]))
 
 
