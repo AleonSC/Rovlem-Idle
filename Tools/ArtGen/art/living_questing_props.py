@@ -1,13 +1,14 @@
-"""The guild hall's furniture for hall.py, on Crafting's canvas (living_crafting_kit.py: every pixel knows its colour, the way
-it faces, how far it stands out, how it shines and glows). Only + - * / sqrt on numpy, as the art tools ask."""
+"""The furniture of Questing's guild hall (living_questing.py), on Crafting's canvas (living_crafting_kit.py: every pixel knows
+its colour, the way it faces, how far it stands out, how it shines and glows). Only + - * / sqrt floor on numpy arrays, so the art
+check matches on any CPU."""
 
 import math
 import random
 
 import numpy as np
 
-from art import living_crafting_props as P
-from art.living_crafting_kit import TAU, grain, pick, ramp, vn
+from . import living_crafting_props as P
+from .living_crafting_kit import TAU, grain, pick, ramp, vn
 
 PLASTER = ramp("4a392c 6e573f 917656 ad906b c4a880 d8c09a ead6b4")
 STONE = ramp("1b1a20 312f37 4a474f 66626a 847f82 a39d9a c2bbb0 dcd6c8")
@@ -23,6 +24,14 @@ HORN = ramp("3a2a20 604632 8c6a4a b8946a dcbf94 f6e4c2")
 
 LETTERS = {"Q": (".##.", "#..#", "#..#", "#..#", "#.##", ".###"), "U": ("#..#", "#..#", "#..#", "#..#", "#..#", ".##."), "E": ("####", "#...", "###.", "#...", "#...", "####"),
            "S": (".###", "#...", ".##.", "...#", "...#", "###."), "T": ("#####", "..#..", "..#..", "..#..", "..#..", "..#..")}
+
+
+def wave(x):
+    """sin(TAU * x) of an array, by Bhaskara's fraction (within 0.002): np.sin's last digit depends on the CPU."""
+    u = (x - np.floor(x)) * 2
+    k = np.where(u < 1, u, u - 1)
+    k = k * (1 - k)
+    return np.where(u < 1, 16, -16) * k / (5 - 4 * k)
 
 
 # ------------------------------------------------------------------------------------------------ the room
@@ -312,14 +321,14 @@ def cloth(c, x, y, w, h, r, t, ph, trim=GOLD, crest="star", amp=2.4):
     s = c.reg(x - w / 2 - 6, y, x + w / 2 + 6, y + h + 8)
     sl, X, Y = s
     k = np.clip((Y - y) / h, 0, 1.2)
-    off = amp * k * k * (sway * .7) + amp * .45 * k * np.sin(TAU * (t - k * .9) + ph * 6)
+    off = amp * k * k * (sway * .7) + amp * .45 * k * wave(t - k * .9 + ph * 6 / TAU)
     u = (X - x - off) / (w / 2)
-    foot = h - (1 - np.abs(u)) * -6 - 0  # swallow-tailed the other way: a point in the middle
-    foot = h + 6 * (1 - np.abs(u))
+    foot = h + 6 * (1 - np.abs(u))  # a point in the middle
     on = (np.abs(u) <= 1) & (Y - y <= foot)
-    fold = np.sin(u * 5.2 + 1.5 * k * np.sin(TAU * t + ph * 5) + ph * 3)
+    turn = (u * 5.2 + 1.5 * k * math.sin(TAU * t + ph * 5) + ph * 3) / TAU
+    fold = wave(turn)
     v = .52 + .20 * fold - .10 * u - .06 * k + (vn(X * .9, Y * .9, 6) - .5) * .12
-    n = np.stack([-.42 * np.cos(u * 5.2 + 1.5 * k * np.sin(TAU * t + ph * 5) + ph * 3), np.zeros_like(u) - .05, np.ones_like(u)], -1)
+    n = np.stack([-.42 * wave(turn + .25), np.zeros_like(u) - .05, np.ones_like(u)], -1)
     n /= np.sqrt((n * n).sum(-1, keepdims=True))
     col = pick(r, v)
     edge = (np.abs(u) * w / 2 > w / 2 - 2.2) | (foot - (Y - y) < 2.4)
@@ -513,8 +522,8 @@ def chart(c, x0, x1, y, drop=13):
     flat = v < 8
     t = np.where(flat, .72, .60) + (vn(X * .10, Y * .12, 6) - .5) * .34 + (vn(X * .6, Y * .6, 8) - .5) * .12
     t -= .30 * (np.minimum(u - edge, w + edge - u) < 2) + .24 * (foot - v < 2) - .10 * (v == 8)
-    t += np.where(flat, 0, .10 * np.sin(u * .24 + 1))
-    n = np.zeros(X.shape + (3,)); n[flat] = (0, -.8, .6); n[~flat] = (0, .05, 1); n[..., 0] += np.where(flat, 0, -.25 * np.cos(u * .24 + 1))
+    t += np.where(flat, 0, .10 * wave((u * .24 + 1) / TAU))
+    n = np.zeros(X.shape + (3,)); n[flat] = (0, -.8, .6); n[~flat] = (0, .05, 1); n[..., 0] += np.where(flat, 0, -.25 * wave((u * .24 + 1) / TAU + .25))
     col = pick(AGED, t)
     sea = vn(X * .075, Y * .13, 12) + (X - x0) / w * .5 > .86
     shore = (vn(X * .075, Y * .13, 12) + (X - x0) / w * .5 > .82) & ~sea
@@ -795,12 +804,12 @@ def mat(c, x, y, rx=33, ry=6):
     z = c.z[min(c.h - 1, int(y)), int(x)] + 1
     def braid(u, w):
         q = np.sqrt(u * u + w * w)
-        return .42 * w + .26 * u + .12 * q * q - np.where((q * 5) % 1 < .22, .22, 0) + .10 * np.sin((u * 3 + w) * 14)
+        return .42 * w + .26 * u + .12 * q * q - np.where((q * 5) % 1 < .22, .22, 0) + .10 * wave((u * 3 + w) * 14 / TAU)
     c.ball(x, y, rx, ry, RED, z, .56, 0, 0, .15, 5, braid)
     sl, X, Y = c.reg(x - rx, y - ry, x + rx, y + ry)
     q = np.sqrt(((X - x) / (rx + .3)) ** 2 + ((Y - y) / (ry + .3)) ** 2)
     for lo, hi, r in ((.40, .60, GOLD), (.80, 1.0, BLUE)):
         m = (q >= lo) & (q <= hi)
-        c.a[sl][m] = pick(r, .52 - np.where((q * 5) % 1 < .22, .2, 0) + .10 * np.sin((X + Y) * 1.3))[m]
+        c.a[sl][m] = pick(r, .52 - np.where((q * 5) % 1 < .22, .2, 0) + .10 * wave((X + Y) * 1.3 / TAU))[m]
     m = q <= 1
     c.n[sl][m] = (0, -.8, .6); c.z[sl][m] = z

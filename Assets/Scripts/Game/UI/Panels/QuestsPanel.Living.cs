@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The Questing page's "living light" backdrop (Settings.LivingBackdrops; Tools/ArtGen living_questing.py): a guild
     /// hall as one 4 s loop (Art/BackdropFx "questing_living", tall "questing_living_portrait") behind the quest list and
-    /// the picked quest, at the skill pages' strength. The page has no still scene, so with the setting off (the default)
+    /// the picked quest, at 45% like the skills' redrawn rooms (.quest-backdrop). The page has no still scene, so with the setting off (the default)
     /// nothing shows and nothing loads (nor while a Background cosmetic is worn); it's built the first time the page shows with the setting on.
     /// </summary>
     public sealed partial class QuestsPanel

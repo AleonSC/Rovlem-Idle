@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Questing's living light guild hall redrawn, at 45% (mockups/questing-fancy)
+- Decision: build the redrawn guild hall into the living light setting, wide and upright, at 45% strength (option B).
+- Why: the owner asked for "the same thing but fancier", then picked the brightness ("Build it at 45%"). Claude had recommended
+  45%, as the detail gets lost at 20% and the other redrawn rooms show at 45%.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): a shelf with a keepsake from each quest, a stained-glass guild star, banners
+  and shields, red thread between the notices, a chest and a carpet; a dragon circles the castle. Always day, and no hearth in the
+  upright room (its glow only), both as before.
+
 ## 2026-12-23: Thieving's ten job places redrawn, at 45% (mockups/thieving-places-fancy)
 - Decision: build the ten redrawn job places into the living light setting, at 45% strength like the alley (the cards' own
   frosted glass stays at 20%). The same ten places as before, wide only.

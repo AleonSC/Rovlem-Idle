@@ -1,5 +1,5 @@
-"""Mockup: the Questing page's guild hall in living light, redrawn at the detail of the other skills' rooms. Writes the loops, wide
-and upright, and today's (kept in today*.png) against the new. Run: python3 mockups/questing-fancy/make.py, then node shot.js,
+"""Mockup (built): the Questing page's guild hall in living light, redrawn at the detail of the other skills' rooms. Writes the loops, wide
+and upright, and the old one (kept in today*.png) against the new. Run: python3 mockups/questing-fancy/make.py, then node shot.js,
 then python3 make.py grid."""
 
 import os
@@ -10,8 +10,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "..", "..", "Tools", "ArtGen"), HERE]
-from hall import N, Hall  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, "..", "..", "Tools", "ArtGen")]
+from art.living_questing import N, Hall  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
 STILL = 6

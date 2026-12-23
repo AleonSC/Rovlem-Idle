@@ -1,5 +1,8 @@
 # Questing: the guild hall redrawn (mockup)
 
+**Built** on 2026-12-23 at 45% (option B): `Tools/ArtGen/art/living_questing.py` with `living_questing_props.py`, shown by
+`QuestsPanel.Living`. "Today" in the pictures is from before it (`today*.png`).
+
 The living light backdrop behind the quest log, redrawn at the detail of the other skills' rooms (Crafting, Fletching, Arcana).
 The same room with the same things in (nearly) the same spots, same sizes (480x270, upright 144x256), same 4 s loop.
 
