@@ -103,10 +103,10 @@ namespace Lemrov.Unity.UI
         /// <summary>A column: a dim banner card with a ◆ GOLD CAPS head, a dim note, then rows (returned).</summary>
         VisualElement Column(VisualElement into, string title, string note)
         {
-            var c = Banner.DimCard("shop-col", "hall-col");
-            var head = Ui.Div("shop-col-head");
-            head.Add(Ui.Div("shop-col-diamond"));
-            head.Add(Ui.Text(title.ToUpperInvariant(), "shop-col-title"));
+            var c = Banner.DimCard("hall-col");
+            var head = Ui.Div("hall-col-head");
+            head.Add(Ui.Div("hall-col-diamond"));
+            head.Add(Ui.Text(title.ToUpperInvariant(), "hall-col-title"));
             c.Add(head);
             c.Add(Ui.Text(note, "dim", "small", "hall-col-note"));
             var rows = Ui.Div("hall-rows");

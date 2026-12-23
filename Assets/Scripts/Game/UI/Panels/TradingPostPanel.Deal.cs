@@ -6,7 +6,7 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The picked good's card, in the look of the Shop's Skills card (exchange.uss .shop-card, .shop-tier-*): its name, five amounts
+    // The picked good's card (trading.uss, "The deal"): its name, five amounts
     // as growing piles (any other through Custom), the price against your coins, two numbers, and Buy or Sell.
     public sealed partial class TradingPostPanel
     {
@@ -27,18 +27,18 @@ namespace Lemrov.Unity.UI
 
         VisualElement BuildDeal()
         {
-            deal = Banner.Card("shop-card", "trade-deal");
-            dealBody = Ui.Div("shop-card-body");
+            deal = Banner.Card("trade-deal");
+            dealBody = Ui.Div("trade-deal-body");
             deal.Add(dealBody);
-            dealBody.Add(Banner.Kicker("", out dealKicker, "shop-card-kicker", "trade-deal-kicker"));
+            dealBody.Add(Banner.Kicker("", out dealKicker, "trade-deal-kicker"));
             dealTop = Ui.Div("trade-deal-top");
             dealNameSlot = Ui.Div("trade-deal-name-slot");
             dealTop.Add(dealNameSlot);
             dealBody.Add(dealTop);
-            dealText = Ui.Text("", "shop-card-text", "trade-deal-text");
+            dealText = Ui.Text("", "trade-deal-text");
             dealBody.Add(dealText);
-            dealBody.Add(Banner.Rule("shop-card-rule"));
-            var strip = Ui.Div("shop-tier-strip");
+            dealBody.Add(Banner.Rule("trade-deal-rule"));
+            var strip = Ui.Div("trade-lots");
             for (int i = 0; i < SellLots.Length; i++) strip.Add(MakeLot(i));
             dealBody.Add(strip);
             dealCustom = Ui.Btn("Custom", () => { PickLot(-1); RefreshDeal(); dealField.Focus(); }, "btn-ghost", "btn-small", "trade-custom");
@@ -47,7 +47,7 @@ namespace Lemrov.Unity.UI
             dealField.AddToClassList("buy-card-amount");
             dealField.AddToClassList("trade-custom-amount");
             dealBody.Add(dealField);
-            dealBody.Add(Banner.Rule("shop-card-rule"));
+            dealBody.Add(Banner.Rule("trade-deal-rule"));
             dealLine = Ui.Div("row", "trade-deal-line");
             dealLine.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "trade-deal-coin"));
             dealLineNum = Ui.Text("", "trade-deal-num");
@@ -60,13 +60,13 @@ namespace Lemrov.Unity.UI
             rightNum = PairCell(pair, out rightLabel);
             Ui.MarkEnds(pair);
             dealBody.Add(pair);
-            dealBody.Add(Ui.Div("shop-card-spacer"));
+            dealBody.Add(Ui.Div("trade-deal-spacer"));
             dealBuy = Ui.Btn("", BuyPicked);
-            dealBuyWrap = Banner.Ribbon(dealBuy, "shop-card-buy", "trade-buy");
+            dealBuyWrap = Banner.Ribbon(dealBuy, "trade-buy");
             dealBody.Add(dealBuyWrap);
             dealSell = Ui.Btn("", SellPicked, "btn-danger", "trade-sell");
             dealBody.Add(dealSell);
-            dealLocked = Ui.Text("Locked in your bank: unlock it there to sell it.", "shop-card-lock", "trade-locked");
+            dealLocked = Ui.Text("Locked in your bank: unlock it there to sell it.", "trade-locked");
             dealBody.Add(dealLocked);
             return deal;
         }
@@ -74,7 +74,7 @@ namespace Lemrov.Unity.UI
         static Label PairCell(VisualElement pair, out Label label)
         {
             var cell = Ui.Div("trade-pair-cell");
-            label = Ui.Text("", "sell-stat-label");
+            label = Ui.Text("", "trade-pair-label");
             cell.Add(label);
             var num = Ui.Text("", "trade-pair-num");
             cell.Add(num);
@@ -85,8 +85,8 @@ namespace Lemrov.Unity.UI
         /// <summary>An amount: the good itself, one more of it in each box, over its label.</summary>
         VisualElement MakeLot(int i)
         {
-            var l = new Lot { Root = Ui.Div("shop-tier-pip", "trade-lot") };
-            var well = Ui.Div("shop-well", "shop-tier-well", "trade-pile-" + (i + 1));
+            var l = new Lot { Root = Ui.Div("trade-lot") };
+            var well = Ui.Div("trade-lot-well", "trade-pile-" + (i + 1));
             for (int k = 0; k <= i; k++)
             {
                 var icon = Art.Slot(0, "trade-pile-icon", "at-" + k);
@@ -94,7 +94,7 @@ namespace Lemrov.Unity.UI
                 well.Add(icon);
             }
             l.Root.Add(well);
-            l.Label = Ui.Text("", "shop-tier-label");
+            l.Label = Ui.Text("", "trade-lot-label");
             l.Root.Add(l.Label);
             Ui.NoPicking(l.Root);
             l.Root.pickingMode = PickingMode.Position;
@@ -158,7 +158,7 @@ namespace Lemrov.Unity.UI
             var tex = Art.Item(pick);
             Ui.SetText(dealKicker, selling ? "SELLING" : "BUYING");
             dealNameSlot.Clear();
-            dealNameSlot.Add(WikiLinks.Item(game.Content, pick, "shop-card-name"));
+            dealNameSlot.Add(WikiLinks.Item(game.Content, pick, "trade-deal-name"));
             for (int i = 0; i < lots.Count; i++)
             {
                 foreach (var icon in lots[i].Icons) Art.Set(icon, tex);

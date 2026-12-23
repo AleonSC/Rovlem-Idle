@@ -32,11 +32,11 @@ namespace Lemrov.Unity.UI
 
         /// <summary><paramref name="startLot"/>: the index in <see cref="Lots"/> picked at first.</summary>
         public BuyCard(string itemId, string name, int startLot, Action<long> onBuy, Action changed, params string[] classes)
+            : this(startLot, onBuy, changed, false, classes)
         {
-            this.changed = changed;
-            Root = Ui.Div(classes);
             Root.AddToClassList("buy-card");
-            Root.Add(Banner.Plank(name, true, "buy-card-plank"));
+            int at = 0;
+            Root.Insert(at++, Banner.Plank(name, true, "buy-card-plank"));
             var art = Ui.Div("buy-card-art");
             var price = priceBox = Ui.Div("buy-card-side", "left");
             price.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "buy-card-side-icon"));
@@ -49,9 +49,22 @@ namespace Lemrov.Unity.UI
             bank = Ui.Text("", "buy-card-side-text");
             bankBox.Add(bank);
             art.Add(bankBox);
-            Root.Add(art);
+            Root.Insert(at++, art);
             Extra = Ui.Div("buy-card-extra");
-            Root.Add(Extra);
+            Root.Insert(at, Extra);
+        }
+
+        /// <summary>Only the amounts and a full-size Buy, for a card that shows the item itself (the shop's counter): no name,
+        /// picture, price or bank count.</summary>
+        public static BuyCard Bare(int startLot, Action<long> onBuy, Action changed, params string[] classes)
+        {
+            return new BuyCard(startLot, onBuy, changed, true, classes);
+        }
+
+        BuyCard(int startLot, Action<long> onBuy, Action changed, bool bare, string[] classes)
+        {
+            this.changed = changed;
+            Root = Ui.Div(classes);
             var seg = Banner.Seg("buy-card-lots");
             for (int i = 0; i < Lots.Length; i++)
             {
@@ -70,7 +83,7 @@ namespace Lemrov.Unity.UI
             Root.Add(field);
             Root.Add(Ui.Div("buy-card-spacer"));
             Buy = Ui.Btn("", () => { long n = Amount; if (n > 0) onBuy(n); });
-            wrap = Banner.Ribbon(Buy, "small", "buy-card-buy");
+            wrap = bare ? Banner.Ribbon(Buy, "buy-card-buy") : Banner.Ribbon(Buy, "small", "buy-card-buy");
             Root.Add(wrap);
             pick = startLot;
             ShowPick();
@@ -93,8 +106,8 @@ namespace Lemrov.Unity.UI
         public void Set(long priceEach, long inBank, string why, string label = null)
         {
             // The boxes are narrow: a short number in them, the full one on hover.
-            if (priceEach != shownPrice) { shownPrice = priceEach; Ui.SetText(priceText, Format.Short(priceEach)); HoverCard.Hint(priceBox, Format.Whole(priceEach) + "g each"); }
-            if (inBank != shownBank) { shownBank = inBank; Ui.SetText(bank, Format.Short(inBank)); HoverCard.Hint(bankBox, "In your bank: " + Format.Whole(inBank)); }
+            if (priceText != null && priceEach != shownPrice) { shownPrice = priceEach; Ui.SetText(priceText, Format.Short(priceEach)); HoverCard.Hint(priceBox, Format.Whole(priceEach) + "g each"); }
+            if (bank != null && inBank != shownBank) { shownBank = inBank; Ui.SetText(bank, Format.Short(inBank)); HoverCard.Hint(bankBox, "In your bank: " + Format.Whole(inBank)); }
             long n = Amount;
             if (n <= 0 && why == null) why = "Type how many to buy";
             Ui.SetText(Buy, label ?? "Buy - " + Format.Compact(priceEach * n) + "g");
