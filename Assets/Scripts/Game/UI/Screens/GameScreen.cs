@@ -118,6 +118,7 @@ namespace Lemrov.Unity.UI
             BuildBody();
             BuildOverlays(runner);
             BuildTutorial();
+            RefreshBar();
         }
 
         /// <summary>The top bar: wordmark, icons, coins, the action box, totem chips, the portrait menu and the wiki search.</summary>
@@ -278,32 +279,37 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>The body: the sidebar (profile, collapse, nav), the portrait tab bar and the content area.</summary>
+        /// <summary>The body: the sidebar (profile, collapse, nav; GameScreen.Bar puts it on the side picked in Settings), the
+        /// portrait tab bar and the content area.</summary>
         void BuildBody()
         {
             var body = Ui.Div("body");
             sidebar = Ui.Div("sidebar");
             sidebar.Add(InnerRule("rule-right")); // the gold right edge's inner line
+            navLead = Ui.Div("nav-lead");
             sidebarHead = Ui.Div("sidebar-head");
             profileBox = BuildProfileBox();
             sidebarHead.Add(profileBox);
-            var collapse = Ui.Btn("", () => SetSidebarOpen(false), "btn-ghost", "sidebar-toggle", "sidebar-collapse");
-            var collapseIcon = Ui.Div("sidebar-toggle-icon");
-            Art.Set(collapseIcon, Art.Load("Ui", "chevron_left"));
-            collapse.Add(collapseIcon);
-            HoverCard.Hint(collapse, "Hide the sidebar");
-            sidebarHead.Add(collapse);
-            sidebar.Add(sidebarHead);
+            collapseButton = Ui.Btn("", () => SetSidebarOpen(false), "btn-ghost", "sidebar-toggle", "sidebar-collapse");
+            collapseIcon = Ui.Div("sidebar-toggle-icon"); // PlaceBar points both toggles' icons and places them
+            collapseButton.Add(collapseIcon);
+            HoverCard.Hint(collapseButton, "Hide the skill bar");
+            navLead.Add(sidebarHead);
             // Shown only while collapsed (USS): atop the thin rail of nav icons.
             sidebarExpand = Ui.Btn("", () => SetSidebarOpen(true), "btn-ghost", "sidebar-toggle", "sidebar-expand");
-            var expandIcon = Ui.Div("sidebar-toggle-icon");
-            Art.Set(expandIcon, Art.Load("Ui", "chevron_right"));
+            expandIcon = Ui.Div("sidebar-toggle-icon");
             sidebarExpand.Add(expandIcon);
-            HoverCard.Hint(sidebarExpand, "Show the sidebar");
-            sidebar.Add(sidebarExpand);
-            sidebar.Add(BuildQueueButton());
+            HoverCard.Hint(sidebarExpand, "Show the skill bar");
+            navLead.Add(BuildQueueButton());
+            sidebar.Add(navLead);
+            navMain = Ui.Div("nav-main");
+            navTabs = Ui.Div("nav-tabs"); // at the bottom only (USS): a tab per section
+            navMain.Add(navTabs);
             carousel = new Carousel("nav-carousel");
-            sidebar.Add(carousel);
+            navMain.Add(carousel);
+            sidebar.Add(navMain);
+            navDock = Ui.Div("nav-dock"); // the Gains tray's place
+            sidebar.Add(navDock);
             sidebar.EnableInClassList("collapsed", !Settings.IsOpen(SidebarKey, true));
             content = Ui.Div("content");
             background = new BackgroundScene(content);
@@ -344,7 +350,7 @@ namespace Lemrov.Unity.UI
             Root.Add(gainFeed.Root);
             modal = new OfflineModal(runner);
             Root.Add(modal.Root);
-            gainTray = new GainTray(sidebar, Root, modal.Root); // floats over the toasts, under the modal and windows
+            gainTray = new GainTray(navDock, Root, modal.Root); // floats over the toasts, under the modal and windows
             windowHost = Ui.Div("window-host");
             windowHost.pickingMode = PickingMode.Ignore;
             Root.Add(windowHost);
@@ -387,6 +393,8 @@ namespace Lemrov.Unity.UI
             Settings.SetOpen(SidebarKey, open);
             sidebar.EnableInClassList("collapsed", !open);
             UiSound.Fold(open);
+            carousel.ScrollToStart();
+            RefreshBarLook();
             UpdateNavHints();
         }
 
@@ -630,7 +638,8 @@ namespace Lemrov.Unity.UI
         public override void SetPortrait(bool on)
         {
             portrait = on;
-            if (tracker != null) PlaceTracker(on);
+            RefreshBar();
+            if (tracker != null) PlaceTracker();
             if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; rolledText = -1; RefreshCoins(c); } // re-format, no pop
             FinishSwap(); // it was being laid out for the other orientation
             foreach (var p in panels.Values) p.SetPortrait(on);
@@ -771,11 +780,12 @@ namespace Lemrov.Unity.UI
             achievementFx.Tick();
             rareFindFx.Tick();
             lootFlight.Refresh();
-            // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait: the corner from Settings,
+            // Landscape: the Gains tray (in the skill bar, or wherever it was dragged). Portrait: the corner from Settings,
             // the same on every panel.
             try { background.Tick(game); } catch (System.Exception e) { UiRoot.Report(e); }
+            RefreshBar();
             gainFeed.Dock(!portrait ? gainTray.Body : null);
-            gainFeed.MaxShown = portrait ? GainFeed.CornerRows : GainTray.RowsNow;
+            gainFeed.MaxShown = portrait ? GainFeed.CornerRows : gainTray.RowsNow;
             gainTray.Refresh(portrait, gainFeed.Shown);
             toasts.Avoid(achievementFx.Covers, Time.unscaledDeltaTime); // above the achievement plaque, not under it
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them

@@ -88,6 +88,7 @@ namespace Lemrov.Unity.UI
             var game = Group(page, "Game", null);
             Switch(game, "Full numbers", "12,345,678 instead of 12.3M", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
             Also(Choice(game, "Text size", "Text, buttons and pictures together", UiScale.Names, () => Settings.TextSize, v => Settings.TextSize = v), "font ui scale zoom");
+            Also(Choice(game, "Skill bar", "Which side it sits on. Landscape only", Settings.SkillBarSides, () => Settings.SkillBar, v => Settings.SkillBar = v, SidePicture), "sidebar menu navigation").AddToClassList("set-landscape");
             if (Device.IsPhone)
                 Switch(game, "Portrait mode", "Turns upright when you rotate your phone", () => Settings.AllowPortrait, v => Settings.AllowPortrait = v);
             Switch(game, "Confirm \"Sell all\"", "Asks once before selling everything unlocked", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
@@ -153,7 +154,7 @@ namespace Lemrov.Unity.UI
             Switch(learn, "Tips", "Shown once, when something new turns up", () => Settings.Tips, v => Settings.Tips = v);
             if (!title)
             {
-                // Only while this profile's tutorial runs (Refresh). Skipping opens every page in the sidebar.
+                // Only while this profile's tutorial runs (Refresh). Skipping opens every page in the skill bar.
                 skipTutorial = Row(learn, "Skip tutorial", "Everything opens; its rewards are lost", Sure("Skip", "btn-secondary", SkipTutorial));
                 // Hidden while First Day runs (Refresh): Hale's guide does the showing then.
                 uiTour = Row(learn, "UI tour", "Three quick stops", Ui.Btn("Start", () => { if (TakeTour != null) TakeTour(); }, "btn-small"));
@@ -227,7 +228,7 @@ namespace Lemrov.Unity.UI
             g.SkipTutorial();
             Refresh();
             ShowPages(); // its row is gone, also from a search
-            toasts.Show("Tutorial skipped: everything is open in the sidebar", "toast-info");
+            toasts.Show("Tutorial skipped: everything is open in the skill bar", "toast-info");
         }
 
         // ---------------- Parts ----------------
@@ -318,21 +319,38 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Pick one of N (<see cref="Banner.Seg"/>); none is lit when <paramref name="get"/> is -1. Portrait puts
-        /// the choices on their own line.</summary>
-        VisualElement Choice(VisualElement card, string label, string note, string[] options, Func<int> get, Action<int> set)
+        /// the choices on their own line. <paramref name="picture"/>, if given, draws one before each choice's name.</summary>
+        VisualElement Choice(VisualElement card, string label, string note, string[] options, Func<int> get, Action<int> set, Func<int, VisualElement> picture = null)
         {
             var seg = Banner.Seg("set-seg");
             var btns = new Button[options.Length];
             for (int i = 0; i < options.Length; i++)
             {
                 int n = i;
-                btns[i] = Ui.Btn(options[i], () => { set(n); refreshAll(); }, "seg-btn");
+                btns[i] = Ui.Btn(picture != null ? "" : options[i], () => { set(n); refreshAll(); }, "seg-btn");
+                if (picture != null)
+                {
+                    btns[i].AddToClassList("set-pictured");
+                    btns[i].Add(picture(i));
+                    btns[i].Add(Ui.Text(options[i]));
+                }
                 seg.Add(btns[i]);
             }
             var row = Also(Row(card, label, note, seg), string.Join(" ", options));
             row.AddToClassList("set-choice");
             Follow(() => { for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("selected", i == get()); });
             return row;
+        }
+
+        /// <summary>A little screen with the skill bar lit on its side (<see cref="Settings.SkillBarSides"/>).</summary>
+        static VisualElement SidePicture(int side)
+        {
+            var screen = Ui.Div("set-screen");
+            screen.pickingMode = PickingMode.Ignore;
+            var bar = Ui.Div("set-screen-bar", side == Settings.BarBottom ? "at-bottom" : side == Settings.BarRight ? "at-right" : "at-left");
+            bar.pickingMode = PickingMode.Ignore;
+            screen.Add(bar);
+            return screen;
         }
 
         /// <summary>Runs now, and again after any setting changes.</summary>

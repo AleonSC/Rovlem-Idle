@@ -19,6 +19,14 @@ Entry format:
 - Details (Claude's choice): owning an outfit gives all its parts, prices and level 99 unlocks unchanged; a robe covers the legs, so it gives
   none; a mastery outfit's golden tool is offered while any part of it is worn; colours stay shared (one tunic colour for every cloth part).
 
+## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
+- Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's
+  skills beside it.
+- Why: not given ("Build with bottom B"). Earlier: "i want the bottom ones to accomodate for new skills in the future".
+- Rejected: A (every icon in one bar, which Claude recommended).
+- Details (Claude's choice): one line of skills while everything fits, a second line once it doesn't, sideways scrolling only past that,
+  worked out from the content list so a new skill needs no layout work.
+
 ## 2026-12-23: Fishing's waters redrawn, at 45% (mockups/fishing-fancy)
 - Decision: build the redrawn waters, shown at 45% (option B). Only with living light on, as the other redrawn skills.
 - Why: "make the fishing backgrounds the same thing but fancier and upgraded"; why B over A: not given ("Build B at 45%").
