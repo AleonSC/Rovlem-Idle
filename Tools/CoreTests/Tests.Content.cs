@@ -386,6 +386,17 @@ static partial class Tests
             "BackdropFx/menu_grass.txt", "BackdropFx/menu_grass_portrait.txt", "BackdropFx/citygate_fire0.txt", "BackdropFx/citygate_fire1.txt",
             "BackdropFx/citygate_fire0_portrait.txt", "BackdropFx/citygate_fire1_portrait.txt", "Anim/npc_guard_idle.png" })
             if (!File.Exists(art + need)) missing.Add(need);
+        // ...and the keep's hall there for who is resting or fighting (menu_hall.py; KeepHall.cs), at every look, as big as the game lays it out.
+        var hallSizes = System.Text.RegularExpressions.Regex.Match(File.ReadAllText("Assets/Scripts/Game/UI/Scenes/KeepHall.cs"), @"W = \{ (\d+), (\d+) \}");
+        Check(hallSizes.Success, "KeepHall.W found");
+        for (int size = 0; size < 2; size++)
+            foreach (var look in new[] { "night", "dawn", "day", "dusk" })
+                foreach (var layer in new[] { "", "_0", "_1", "_haze" })
+                {
+                    string need = "MenuScene/" + (size == 0 ? "hall_" : "halltall_") + look + layer + ".png";
+                    if (!File.Exists(art + need)) missing.Add(need);
+                    else Check(PngWidth(art + need).ToString() == hallSizes.Groups[1 + size].Value, need + " is as wide as KeepHall.W says");
+                }
         // ...what rises over a place's top edge there ("top" and "roof" lines) has its picture, and MenuScene.Bare (no grass in front) names real places.
         int risers = 0;
         foreach (var f in Directory.GetFiles(art + "BackdropFx", "*.txt"))

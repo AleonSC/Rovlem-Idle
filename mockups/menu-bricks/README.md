@@ -1,7 +1,8 @@
 # Title screen: a better wall and better light (mockup)
 
 Asked 2026-12-23, with a screenshot of an adventurer with no activity: "can you mockup a better visual for the background brick
-texture and the rays of light". Waiting for the owner's pick.
+texture and the rays of light". The owner picked **B: Keep hall**
+("build the keep hall"); built the same day: `Tools/ArtGen/art/menu_hall.py`, `Scenes/KeepHall.cs`.
 
 - `1-today-vs-new.png`, `2-hours.png`, `3-phone.png`. `index.html` is the moving version (open it in a browser): wall, hour, desktop or phone.
 
@@ -16,11 +17,10 @@ It replaces the gold pill under the adventurer's feet.
 Both follow the hour like the living places do (today's wall doesn't), each ray brightens and fades on its own clock, dust shows only inside the light,
 and the slots of adventurers with no activity show a piece of the same wall.
 
-To settle if built:
-- No loop sheets needed: the dark wall, then per ray the same wall lit with the ray's shape as its alpha; `MenuFx` fades each one. The game blends in
-  linear light (this page doesn't), so the alphas need tuning there.
-- One wall pixel is 5 px at 1080p, half a living place's. The adventurer becomes exactly four of them (533 px, today 576).
-- The wall is tinted by the theme (`--hero-wall-tint`) today; the new art has its own colours, so the theme's tint has to be dropped or made faint.
-- The keep doors after Continue use the same old tile (`tile_keep_wall`): they should get the new wall too.
+Built differently from this page:
+- The light's alphas are picked for the game's linear blending, so it's a little crisper here and there than on this page.
+- The wall is drawn wide enough for a 32:9 screen, so its stones are laid out differently.
+- The adventurer stands a few pixels lower, soles on the flagstones. Dust drifts along the light instead of up through it.
+- The hall ignores the background colour theme; the keep doors got the same stone and still follow it.
 
 Names and levels are made up. Render: `python3 mockups/menu-bricks/make.py` from the repo's root (Pillow, numpy), then `node shot.js` here.

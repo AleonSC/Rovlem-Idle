@@ -45,7 +45,7 @@ from . import forge_strip
 from . import build_strip
 from . import sail_strip
 from . import farm_strip
-from . import menu_scene
+from . import menu_hall, menu_scene
 from . import mine_strip
 from . import fish_strip
 from . import first_day
@@ -339,6 +339,7 @@ def backdrops():
             (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (build_strip, build_strip.PLACES), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES)) for one in ids]):
         style_fx.update(made)
     menu_scene.build()  # The title screen (MenuScene.cs): what goes over each place (its view is taller), and what's in front
+    jobs.run([(menu_hall.build, size) for size in menu_hall.SIZES])  # and the keep's hall, for who is resting or fighting (KeepHall.cs)
     menu_scene.tops(style_fx)
     style_fx["minestrip"]["tops"] = [menu_scene.mine_top(Image.open(os.path.join(ART, "MineStrip", "rock_copper.png")))]
     style_fx.update(menu_scene.fx())

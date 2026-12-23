@@ -1030,7 +1030,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   pixel size: `FarmStripSky` and `MineStrip` take a `View` (how much shows, how high the sun climbs, rays, birds), the sky is `FarmStrip/skytall_<look>`
   and what rises past a strip's top edge (crowns, rafters, a cave roof) is `BackdropFx/top_<place>_<look>` ("top"/"roof" lines in its spec). Dark
   grass (`menu_grass`) grows in front, except indoors, at sea and in `MenuScene.Bare`: add a new land with a paved or wet front there.
-  Idle or fighting: the keep's bricks. Each slot shows its own adventurer's place (`PlaceStrip`, one kept per profile). Art: `Tools/ArtGen/art/menu_scene.py`.
+  Idle, fighting or surveying: the keep's hall (`Scenes/KeepHall.cs`, `Tools/ArtGen/art/menu_hall.py`: a wide and an upright set per look). Each window's light is
+  the same wall drawn lit, with the light's shape as its alpha, so fading a layer lights the stones; `_haze` is the part in front of the adventurer. The game
+  blends in linear light, so `menu_hall.alpha` picks alphas that look even there. `KeepHall.cs`'s numbers and `SIZES` / `WINDOWS` go together.
+  Each slot shows its own adventurer's place, or a piece of the hall (`PlaceStrip`, one kept per profile). Art: `Tools/ArtGen/art/menu_scene.py`.
 - Launch screen (`Transitions`): `Scenes/CityGate.cs`, the city's gate at the hour over the game's own sky, with braziers and guards; wide and upright
   sets (`Tools/ArtGen/art/city_gate.py`, `citygate_living_<look>` and `..._portrait`; `PLACES` there and the numbers in `CityGate.cs` go together). Dropped after the
   fade, so its sheets leave memory. The wordmark on both screens is `Kit/Wordmark.cs`.

@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The title screen's keep hall (mockups/menu-bricks)
+- Decision: build option B, the keep hall: castle stone, two leaded windows the light comes from and a flagstone floor, for adventurers with no scene of their own.
+- Why: the owner asked for "a better visual for the background brick texture and the rays of light", then picked it ("build the keep hall"); no
+  reason given for B over A. Claude had recommended B, as the light then has somewhere to come from.
+- Rejected: A, the same bricks redrawn with light that falls on them.
+- Details (Claude's choice, told to the owner): the adventurer is about 7% smaller so their pixels line up with the wall's; the hall keeps its own colours
+  whatever the background colour theme (the keep doors, now the same stone, still take it); no gold bar under the feet.
+
 ## 2026-12-23: Foraging's 13 plant scenes in detail, at 45% (mockups/forage-scenes-detailed)
 - Decision: build the 13 redrawn plant scenes as shown, at 45% strength (option B: the cards' own frosted glass stays at 20%).
 - Why: the owner asked for "the 13 plant scenes in the same detail" as the tent, then picked the brightness ("Build at 45%").

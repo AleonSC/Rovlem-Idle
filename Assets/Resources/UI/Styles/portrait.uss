@@ -12,12 +12,13 @@
 .portrait .brand { align-items: center; }
 .portrait .brand-halo { top: -50px; height: 170px; }
 .portrait .brand-crest { width: 364px; margin-top: 9px; }
-/* MenuFx in portrait: rays and motes stay in the scene at the top; the push-in centres on the adventurer. */
-.portrait .menu-rays { right: -120px; top: -160px; width: 700px; height: 560px; }
+/* MenuFx in portrait: motes stay in the scene at the top; the push-in centres on the adventurer. */
 .portrait .menu-motes { left: 0; right: 0; top: 14%; bottom: 14%; }
 .portrait .scene-living .menu-mote { width: 5px; height: 5px; }
-.portrait .menu-bg { transform-origin: 50% 45%; }
+.portrait .scene-hall .menu-motes { top: 0; bottom: 0; }
+.portrait .scene-hall .menu-mote { width: 3px; height: 3px; }
 .portrait .menu-scene, .portrait .menu-grass { transform-origin: 50% 85.3%; }
+.portrait .scene-hall .menu-scene, .portrait .menu-haze { transform-origin: 50% 88.4%; }
 .portrait .hero-spacer { display: flex; height: 38%; }
 .portrait .hero-stage { left: 0; right: 0; width: auto; margin-left: 0; top: 24%; bottom: 14.7%; }
 .portrait .hero-sprite { width: 192px; height: 192px; }

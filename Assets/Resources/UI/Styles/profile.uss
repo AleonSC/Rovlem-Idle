@@ -1,21 +1,15 @@
 /* ---------------- Profile screen ---------------- */
-/* Full-screen backdrop (the activity's place or a brick wall), darkened on the left by a fade. Left column: wordmark, save
+/* Full-screen backdrop (the activity's place, or the keep's hall), darkened on the left by a fade. Left column: wordmark, save
    slots over their own places (the selected one is the adventurer's card). Right: the adventurer, large (MenuScene). */
 
 .profile-screen { background-color: var(--bg-deep); }
-/* No activity scene: ProfileScreen puts "wall" on this full-size layer, the keep doors' bricks, dark. */
 .menu-bg { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--bg-deep); }
-.menu-bg.wall {
-    background-image: resource("Art/Ui/tile_keep_wall"); background-size: 128px 64px; background-repeat: repeat repeat;
-    -unity-background-image-tint-color: var(--hero-wall-tint);
-}
-/* Activity scene: a living place (MenuScene, on one pixel grid) or a skill's still work scene, scaled to cover. The box sets its extent (portrait: the top
+/* The scene: a living place or the keep's hall (MenuScene, on one pixel grid) or a skill's still work scene, scaled to cover. The box sets its extent (portrait: the top
    part); the layers inside fill it and bleed past the safe-area insets, so give heights to the box, not the layers. */
 .menu-scene-box { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.menu-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; display: none; }
-.scene-mode .menu-scene { display: flex; }
+.menu-scene { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-and-crop; }
 /* The previous adventurer's scene over the new one while MenuFx fades it out on a switch (opacity 0 otherwise). */
-.menu-scene.menu-scene-old { display: flex; opacity: 0; }
+.menu-scene.menu-scene-old { opacity: 0; }
 /* Dark behind the column: two fades over each other, so it holds for longer than one. Past the top and bottom insets. */
 .menu-scrim { position: absolute; left: 0; top: -60px; bottom: -60px; width: 1060px; }
 .menu-scrim-fade {
@@ -26,23 +20,23 @@
     position: absolute; left: 0; right: 0; top: -60px; height: 270px; opacity: 0.8; display: none; background-image: resource("Art/Ui/fade_top");
     -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--menu-shade);
 }
+/* The keep's hall only: the light that passes in front of the adventurer (KeepHall). */
+.menu-haze { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 /* A living place only: grass close to the camera along the bottom (MenuScene sets its height and fades it in), and dark corners. */
 .menu-grass { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .menu-grass-strip { position: absolute; left: 0; right: 0; bottom: 0; }
 .menu-corners { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; display: none; }
 .scene-living .menu-corners { display: flex; }
 
-/* The adventurer: worker + node in scene mode, else the standing sprite on a glow. Their feet are on the scene's ground
-   (MenuScene sets the bottom in a living place). Its middle is where the scene's grass parts (menu_scene.py). */
+/* The adventurer: worker + node in scene mode, else the standing sprite. Their feet are on the scene's ground (MenuScene sets the
+   bottom in a living place and in the hall). Its middle is where the scene's grass parts (menu_scene.py), and between the hall's windows. */
 .hero-stage { position: absolute; left: 50%; width: 848px; margin-left: -116px; top: 14%; bottom: 13.9%; justify-content: flex-end; align-items: center; transform-origin: 50% 100%; }
 /* Switch: gold diamonds that puff from the adventurer's feet as they land (MenuFx moves them from the centre). */
 .hero-dust { position: absolute; left: 50%; bottom: 4px; width: 10px; height: 10px; margin-left: -5px; rotate: 45deg; opacity: 0; background-color: var(--gold); }
-.hero-glow { position: absolute; left: 30%; right: 30%; bottom: 0; height: 36px; border-radius: 18px; background-color: var(--hero-glow); }
 .hero-figure { display: none; flex-shrink: 0; }
 .hero-part { position: absolute; left: 0; bottom: 0; } /* MenuScene sizes and places them */
 .scene-mode .hero-figure { display: flex; }
 .scene-mode .hero-sprite { display: none; }
-.scene-mode .hero-glow { display: none; }
 .hero-sprite { width: 384px; height: 384px; }
 .no-profiles .hero-sprite { -unity-background-image-tint-color: var(--silhouette); }
 
@@ -54,31 +48,23 @@
     -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--fire-warmth);
 }
 .brand-crest { margin-top: 14px; }
-/* MenuFx layers. Light rays: soft bars from the top right, tilted, over the backdrop and under the adventurer. */
-.menu-rays-slot { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
-.menu-rays { position: absolute; right: -180px; top: -240px; width: 1140px; height: 930px; rotate: 28deg; opacity: 0.5; }
-.menu-ray {
-    position: absolute; top: 0; background-image: resource("Art/Ui/fade_top"); -unity-background-scale-mode: stretch-to-fill;
-    -unity-background-image-tint-color: var(--shine);
-}
-.menu-ray-0 { left: 16%; width: 9%; height: 100%; }
-.menu-ray-1 { left: 33%; width: 5%; height: 87%; }
-.menu-ray-2 { left: 45%; width: 14%; height: 97%; }
-.menu-ray-3 { left: 67%; width: 6%; height: 77%; }
-.scene-living .menu-rays-slot { display: none; } /* it has its own, from the sun */
 /* Motes float up through the scene's right part (MenuFx moves them from the layer's top-left). In a living place each is a
-   pixel of it: specks of light, sparks or fireflies (MenuScene.Motes). */
+   pixel of it: specks of light, sparks or fireflies (MenuScene.Motes); in the hall, dust anywhere in the windows' light. */
 .menu-motes { position: absolute; left: 42%; right: 0; top: 35%; bottom: 8%; }
 .menu-mote { position: absolute; left: 0; top: 0; width: 4px; height: 4px; opacity: 0; background-color: var(--gold-bright); }
 .menu-mote.mote-1 { width: 3px; height: 3px; background-color: var(--gold-pale); }
 .menu-mote.mote-2 { background-color: var(--gold); }
 .scene-living .menu-mote { width: 8px; height: 8px; }
+.scene-hall .menu-motes { left: 0; top: 0; bottom: 0; }
+.scene-hall .menu-mote { width: 4px; height: 4px; }
 .sparks > .menu-mote { background-color: var(--flame-tip); }
 .sparks > .menu-mote.mote-1 { background-color: var(--gold-bright); }
 .sparks > .menu-mote.mote-2 { background-color: var(--flame); }
 .flies > .menu-mote { background-color: var(--mote-fly); }
+.moondust > .menu-mote { background-color: var(--mote-moon); }
 /* Backdrop drift, the settle on a switch and the push-in on Continue scale about the adventurer's feet. */
-.menu-bg, .menu-scene, .menu-grass { transform-origin: 69.3% 86%; }
+.menu-scene, .menu-grass { transform-origin: 69.3% 86%; }
+.scene-hall .menu-scene, .menu-haze { transform-origin: 69.3% 89.8%; }
 .hero-spacer { display: none; flex-shrink: 0; }
 /* The list clips: it reaches 12 px past the column on both sides for the card's corner diamonds. */
 .slots-scroll { flex-grow: 1; flex-shrink: 1; margin: 0 -12px; }
@@ -104,14 +90,10 @@
 .slot-new .name-field { flex-grow: 1; flex-shrink: 1; margin: 0 8px 0 0; }
 .slot-new .btn { border-radius: 0; }
 
-/* An adventurer's place (PlaceStrip): the living strip's 72 rows at 2 px each, moved up so the ground shows; without one, the
-   keep's bricks. .place-dim and .place-side darken it (the strip's layers can't fade as one). */
+/* An adventurer's place (PlaceStrip): the living strip's 72 rows at 2 px each, moved up so the ground shows; without one, a
+   piece of the keep's hall (KeepHall). .place-dim and .place-side darken it (the strip's layers can't fade as one). */
 .place-strip { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
 .place-view { position: absolute; left: 0; right: 0; top: -28px; height: 144px; }
-.place-strip.wall {
-    background-image: resource("Art/Ui/tile_keep_wall"); background-size: 64px 32px; background-repeat: repeat repeat;
-    -unity-background-image-tint-color: var(--hero-wall-tint);
-}
 .place-dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--menu-shade); opacity: 0.3; transition-property: opacity; transition-duration: 0.15s; }
 .place-side {
     position: absolute; top: 0; bottom: 0; background-image: resource("Art/Ui/fade_left"); -unity-background-scale-mode: stretch-to-fill;
@@ -233,7 +215,8 @@
 .title-corner > .btn { height: 34px; margin: 0 0 0 8px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel); }
 .title-corner > .btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
 .title-corner > .btn.title-settings { width: 40px; }
-.title-corner > .btn.title-log { padding: 0 16px 0 32px; letter-spacing: 1.5px; }
+.title-corner > .btn.title-log { padding: 0 16px 0 32px; letter-spacing: 1.5px; justify-content: center; }
+.title-log-label { margin: 0; padding: 0; white-space: nowrap; }
 .title-log:hover { color: var(--gold-bright); }
 .title-log-gem { position: absolute; left: 14px; top: 50%; width: 7px; height: 7px; margin: -4px 0 0 0; }
 .title-settings .btn-icon-img, .title-settings:hover .btn-icon-img { width: 20px; height: 20px; -unity-background-image-tint-color: rgb(255, 255, 255); }

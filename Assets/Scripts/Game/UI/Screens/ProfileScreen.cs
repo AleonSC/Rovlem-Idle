@@ -11,11 +11,11 @@ namespace Lemrov.Unity.UI
     /// slot is a card (a strip of their place, portrait, level tag, name plank, what they're doing, Continue ribbon, a trash diamond that turns it
     /// into a hold-to-delete bar); the others are rows over their own place (<see cref="PlaceStrip"/>; click to select); free places are "NEW ADVENTURER" slots (click to open a name field). Right: the adventurer, large.
     /// Backdrop: always the scene of what the selected adventurer was doing, as the skill panel's <see cref="WorkScene"/>
-    /// shows it, tall enough to fill the screen (<see cref="MenuScene"/>). Without scene art (idle, combat) it falls back to a
-    /// brick wall and the standing sprite.
+    /// shows it, tall enough to fill the screen (<see cref="MenuScene"/>). Resting or fighting, they stand in the keep's hall
+    /// (<see cref="KeepHall"/>).
     /// Every adventurer is drawn in their own profile's outfit, weapon and colours (<see cref="PlayerLook"/>).
     /// Look: Styles/profile.uss; portrait puts the adventurer above the column.
-    /// Motion (intro, glint, drift, motes, rays, shine, the switch to another adventurer, the step back on Continue): <see cref="MenuFx"/>.
+    /// Motion (intro, glint, drift, motes, shine, the switch to another adventurer, the step back on Continue): <see cref="MenuFx"/>.
     /// </summary>
     public sealed class ProfileScreen : Panel
     {
@@ -26,7 +26,6 @@ namespace Lemrov.Unity.UI
         readonly Transitions transitions;
         readonly VisualElement slots;
         readonly Label error;
-        readonly VisualElement menuBg;
         readonly MenuScene scene = new MenuScene();
         readonly VisualElement stage, heroSprite;
         readonly MenuFx fx;
@@ -48,7 +47,7 @@ namespace Lemrov.Unity.UI
             this.runner = runner;
             this.transitions = transitions;
 
-            menuBg = Ui.Div("menu-bg");
+            var menuBg = Ui.Div("menu-bg");
             menuBg.pickingMode = PickingMode.Ignore;
             UiRoot.Bleed(menuBg); // backdrop layers reach the screen edges, past the safe-area insets
             Root.Add(menuBg);
@@ -62,23 +61,20 @@ namespace Lemrov.Unity.UI
                 UiRoot.Bleed(layer, false, true);
                 sceneBox.Add(layer);
             }
-            var rays = Ui.Div("menu-rays-slot"); // MenuFx's rays go here: over the backdrop, under the adventurer
-            rays.pickingMode = PickingMode.Ignore;
-            UiRoot.Bleed(rays, false, true);
-            sceneBox.Add(rays);
 
             // The adventurer: the activity's worker + node (MenuScene sizes them and stands them on the ground), else the standing sprite.
             stage = Ui.Div("hero-stage");
             stage.pickingMode = PickingMode.Ignore;
-            stage.Add(Ui.Div("hero-glow"));
             stage.Add(scene.Figure);
             heroSprite = Art.Sprite(Art.Character("player"), 0, "Player", "hero-sprite");
             stage.Add(heroSprite);
             stage.RegisterCallback<GeometryChangedEvent>(e => SizeHero());
             sceneBox.Add(stage);
-            // Closer to the camera than they are: grass, and the picture's dark corners.
+            // Closer to the camera than they are: the hall's light, grass, and the picture's dark corners.
+            UiRoot.Bleed(scene.Haze, false, true);
             UiRoot.Bleed(scene.Grass, false, true);
             UiRoot.Bleed(scene.Corners, false, true);
+            sceneBox.Add(scene.Haze);
             sceneBox.Add(scene.Grass);
             sceneBox.Add(scene.Corners);
 
@@ -108,16 +104,20 @@ namespace Lemrov.Unity.UI
             error = Ui.Text("", "error-text");
             left.Add(error);
 
-            fx = new MenuFx(left, stage, new[] { menuBg, scene.Layers[0], scene.Layers[1], scene.Grass }, word, slots, () => transitions.SplashCovering);
-            rays.Add(fx.Rays);
+            fx = new MenuFx(left, stage, new[] { scene.Layers[0], scene.Layers[1], scene.Haze, scene.Grass }, word, slots, () => transitions.SplashCovering);
             sceneBox.Insert(sceneBox.IndexOf(scene.Grass), fx.Motes); // over the adventurer, under the grass
+            fx.Dust = scene.Dust;
             Root.Add(left);
 
             // Top right: settings (sound above all, before a profile is open) and what changed in the game.
             var corner = Ui.Div("title-corner");
             corner.pickingMode = PickingMode.Ignore;
             corner.Add(Ui.IconBtn(Art.Skill("settings"), () => SettingsPopup.Open(Root, runner, OnImported), "Settings", "title-settings"));
-            var log = Ui.Btn("Changelog", () => ChangelogPopup.Open(Root), "btn-small", "title-log");
+            var log = Ui.Btn("", () => ChangelogPopup.Open(Root), "btn-small", "title-log");
+            // The name as a child label: a Button with children is sized by them, so its own text would overflow.
+            var logLabel = Ui.Text("Changelog", "title-log-label");
+            logLabel.pickingMode = PickingMode.Ignore;
+            log.Add(logLabel);
             log.Add(Banner.Gem("title-log-gem"));
             corner.Add(log);
             Root.Add(corner);
@@ -149,7 +149,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>
-        /// The selected profile's activity scene, or (without one) the brick wall.
+        /// The selected profile's activity scene, or (without one) the keep's hall.
         /// </summary>
         void ApplyBackground()
         {
@@ -157,19 +157,16 @@ namespace Lemrov.Unity.UI
             bool shown = scene.Set(runner.Content, p);
             Root.EnableInClassList("scene-mode", shown);
             Root.EnableInClassList("scene-living", scene.Living);
-            fx.Living = scene.Living;
+            Root.EnableInClassList("scene-hall", scene.Resting);
+            fx.OnGrid = scene.OnGrid;
             SizeHero();
-
-            menuBg.EnableInClassList("wall", !shown);
         }
 
         /// <summary>The adventurer as large as the stage allows, at work or standing.</summary>
         void SizeHero()
         {
             scene.Size();
-            int still = scene.StandingSize;
-            heroSprite.style.width = still;
-            heroSprite.style.height = still;
+            SceneKit.Size(heroSprite, scene.Standing, scene.Standing);
         }
 
         public override void Refresh()
@@ -178,7 +175,8 @@ namespace Lemrov.Unity.UI
             TickHold(dt);
             fx.Tick(dt);
             scene.Tick(dt, fx.OldFading);
-            fx.MoteLook = scene.Living ? scene.Motes : "specks";
+            SceneKit.Size(heroSprite, scene.Standing, scene.Standing); // the hall fits itself to the screen as it's drawn
+            fx.MoteLook = scene.OnGrid ? scene.Motes : "specks";
             foreach (var place in places.Values) if (place.Root.panel != null) place.Tick(dt);
         }
 
@@ -215,11 +213,11 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The place a profile's adventurer works at, for their card or row.</summary>
-        VisualElement Place(ProfileSummary p)
+        VisualElement Place(ProfileSummary p, bool card)
         {
             PlaceStrip place;
-            if (!places.TryGetValue(p.Id, out place)) places[p.Id] = place = new PlaceStrip();
-            place.Show(runner.Content, p);
+            if (!places.TryGetValue(p.Id, out place)) places[p.Id] = place = new PlaceStrip(places.Count);
+            place.Show(runner.Content, p, card);
             return place.Root;
         }
 
@@ -254,7 +252,7 @@ namespace Lemrov.Unity.UI
             slot.EnableInClassList("confirming", confirming);
             var band = Ui.Div("hero-band");
             band.pickingMode = PickingMode.Ignore;
-            band.Add(Place(p));
+            band.Add(Place(p, true));
             foreach (var part in new[] { "place-dim", "place-side left", "place-side right" }) band.Add(Ui.Div(part.Split(' ')));
             slot.Insert(0, band); // under the card's inner line
             Banner.Corners(slot);
@@ -338,7 +336,7 @@ namespace Lemrov.Unity.UI
             Ui.OnClick(slot, e => Select(id));
             var back = Ui.Div("row-place");
             back.pickingMode = PickingMode.Ignore;
-            back.Add(Place(p));
+            back.Add(Place(p, false));
             foreach (var part in new[] { "place-dim", "place-side left" }) back.Add(Ui.Div(part.Split(' ')));
             slot.Add(back);
             slot.Add(Portrait(p));
@@ -362,10 +360,10 @@ namespace Lemrov.Unity.UI
             fx.Switch(SwapHero, before, "slot-" + id);
         }
 
-        /// <summary>Puts the picked adventurer and their scene up; the old scene's layer, or null if there was none.</summary>
+        /// <summary>Puts the picked adventurer and their scene up; the old scene's layer.</summary>
         VisualElement SwapHero()
         {
-            var old = scene.Showing ? scene.KeepOld() : null;
+            var old = scene.KeepOld();
             ApplyHero();
             return old;
         }
