@@ -237,10 +237,13 @@ the rest) stay landscape-only.
   Done, a pillar of light takes it into a case that five fill. Behind the list is a mystical library: bookshelves floor
   to ceiling, tall windows, books flying across. There only the windows follow the time of day: their sky, the sun or moon
   arcing across them, and the light rays they cast, which swing with it.
-  With Settings → Graphics → Living light on, the library is lit by its own lights through the day: the
-  window shafts lean with the sun or moon and dust drifts down them, books flap across the room, an open grimoire floats
-  over the rug turning its pages with letters of light rising off it, the rug's rune ring turns, floating candles bob
-  and light the room at night, motes of magic drift and rune-marked spines twinkle; portrait has its own upright one.
+  With Settings → Graphics → Living light on, the library is redrawn in full detail and follows the time of day, as bright as
+  Woodcutting's places (45%): every book is drawn on carved shelves among glyphs, scrolls, crystals and globes, and the windows,
+  the floating candles and the grimoire light them and throw their shadows. The windows, each with a rune in coloured glass, look
+  out on one valley (a waterfall, a castle over a lake, a town), so one sun or moon crosses them. Books flap across the room, one
+  leaves its shelf, flies a round and puts itself back, the grimoire floats over the rug turning its pages while runes rise off
+  the turning ring, a quill writes by itself at a desk, and an owl looks about. Upright phones get their own room with one window
+  (no desk).
 - **Herblore**: 14 potions, brewed at six living places that follow the time of day (cottage, charcoal burners, deep wood, physic garden, sun terraces, moon circle): the recipe's herbs go in, you stir, dip a flask and set it on a rack that five fill; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out. With Settings → Graphics → Living light on, the backdrop is an apothecary's cellar under a stone vault, as bright as Woodcutting's places (45%): the cauldron bubbles green over a crackling fire under a copper hood, steam curls, herbs sway, potions glow on the shelves, the still drips, clouds cross the moon over a garden and a lamplit glasshouse, spores drift out of a glowing mushroom grotto, the wet floor mirrors it all and Bubbles the toad blinks. While you brew, the ladle stirs itself, the brew turns green, violet and gold, five ingredients circle over the pot, a ring of runes turns round it, sparks wind up into the hood and the brew's light tints the room.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense (one stick in the censer, lasting 25-30 Devotion actions; making incense doesn't count), and an altar where Husbandry animals start a Rite

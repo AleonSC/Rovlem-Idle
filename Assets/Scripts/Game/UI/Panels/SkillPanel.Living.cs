@@ -30,11 +30,11 @@ namespace Lemrov.Unity.UI
         LivingLooks livingLooks, livingTallLooks;
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
         /// a tree changes the place and not the brightness, and Foraging's tent, Mining's cavern, Construction's house,
-        /// Crafting's and Fletching's workshops, Farming's farm, Husbandry's barn, Cooking's pantry, Herblore's cellar (brewing or not),
-        /// Smithing's lava works, Arcana's sanctum, Thieving's alley and Devotion's temple as bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
+        /// Crafting's and Fletching's workshops, Farming's farm, Husbandry's barn, Cooking's pantry, Inscription's library, Herblore's cellar
+        /// (brewing or not), Smithing's lava works, Arcana's sanctum, Thieving's alley and Devotion's temple as bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
         float LivingStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
         bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "mining" || skill.Id == "crafting" || skill.Id == "farming" || skill.Id == "herblore"
-            || skill.Id == "husbandry" || skill.Id == "cooking" || skill.Id == "smithing" || skill.Id == "fletching" || skill.Id == "thieving" || skill.Id == Home.SkillId || skill.Id == Wells.SkillId || skill.Id == Devotion.SkillId; } }
+            || skill.Id == "husbandry" || skill.Id == "cooking" || skill.Id == "inscription" || skill.Id == "smithing" || skill.Id == "fletching" || skill.Id == "thieving" || skill.Id == Home.SkillId || skill.Id == Wells.SkillId || skill.Id == Devotion.SkillId; } }
         /// <summary>Husbandry: the cat on its round over the living barn (null otherwise).</summary>
         BarnCat barnCat;
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;

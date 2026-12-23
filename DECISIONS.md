@@ -31,6 +31,17 @@ Entry format:
 - Details (Claude's choice, told to the owner): the adventurer is about 7% smaller so their pixels line up with the wall's; the hall keeps its own colours
   whatever the background colour theme (the keep doors, now the same stone, still take it); no gold bar under the feet.
 
+## 2026-12-23: Inscription's living light library redrawn, at 45% (mockups/inscription-fancy)
+- Decision: build the redrawn library into the living light setting, wide and upright, at dawn, day, dusk and night, at 45%
+  strength (option B).
+- Why: the owner asked for it "as detailed as sailing and woodcutting", "basically the same scene, just better details", then
+  picked the brightness ("Build it at 45%"). Claude had recommended 45%, as the detail gets lost at 20% and the other redrawn
+  skills show at 45%.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): the windows share one valley, so there is one sun or moon and not three; rune
+  glass in the windows; glyphs, scrolls and crystals on the shelves; a desk with a quill that writes by itself, a basket of scrolls,
+  a pile of tomes and an owl; a book that puts itself back; runes rising off the rug. The still library is unchanged.
+
 ## 2026-12-23: Questing's living light guild hall redrawn, at 45% (mockups/questing-fancy)
 - Decision: build the redrawn guild hall into the living light setting, wide and upright, at 45% strength (option B).
 - Why: the owner asked for "the same thing but fancier", then picked the brightness ("Build it at 45%"). Claude had recommended
