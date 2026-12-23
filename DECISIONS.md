@@ -22,6 +22,15 @@ Entry format:
   so the round takes 77 seconds instead of 24. The upright barn gains door leaves, a window, the rope, a dozing cat and a hen,
   as shown in the mockup. The still barn (setting off) is unchanged.
 
+## 2026-12-23: Foraging's living light tent as detailed as Woodcutting and Sailing (mockups/forage-tent-detailed)
+- Decision: build the detailed tent into the living light setting, wide and upright, in place of the plainer one of the day
+  before. Every prop stays where it was, and so do the 45% strength and half of the hour's tint.
+- Why: the owner asked to "make it as detailed as sailing and woodcutting", as "basically the same scene, just better
+  details", then approved the mockup ("Build it in game"). This replaces "something like arcana" (below) for the tent.
+- Rejected before, still so: 11 baskets and props overlapping. The room between the props stays.
+- Details (Claude's choice): three small additions, a potted ivy, a patch on the canvas and birds outside. The still tent
+  (setting off) and each plant's own place are unchanged.
+
 ## 2026-12-22: Crafting's living light workshop redrawn, at 45% (mockups/crafting-fancy)
 - Decision: build the redrawn workshop into the living light setting, wide and upright, at 45% strength (option B: the cards'
   own frosted glass stays at 20%).
