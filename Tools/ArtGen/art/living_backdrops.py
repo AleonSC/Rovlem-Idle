@@ -18,8 +18,8 @@ something always moves.
 - thieving: the alley at night (living_thieving.py; mockups/thieving-living): moonlight, a flickering lantern, lit
   windows coming and going, laundry swaying, a creaking sign, a cat on the wall. Each job's place has its own loop.
 
-- arcana: the sanctum redrawn in full (living_arcana.py; mockups/arcana-living): a rose window's pillar of light on a
-  turning rune circle, an orrery floating over it, stained-glass moonlight, books, potions, a crystal, violet fire.
+- arcana: the sanctum, as detailed as the trees' places (living_arcana.py; mockups/arcana-fancy): a vaulted hall with a
+  great window on the night, a library and a stillroom, a mirrored floor, the rune circle's pillar of light, an orrery.
 
 Each is drawn wide (432x150) and tall for portrait (144x256). backdrops.py writes the frames as BackdropFx loops
 ("<skill>_living", "<skill>_living_portrait") and the cards' blurs (Art/LivingBackdrops); the still scenes stay as
