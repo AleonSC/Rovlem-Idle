@@ -28,6 +28,16 @@ Entry format:
   Appearance wins (proposed to the owner, who didn't change it). Jewellery stays undrawn: at this size it would be a pixel or two. The
   Cutpurse's Knife and Shuttered Lantern don't show at work, as your hands hold the job's tools.
 
+## 2026-12-23: Menu sounds are parchment, with a bell on hover (mockups/ui-nav-sounds)
+- Decision: build set B (Parchment) for every menu sound, but with set C's (Chime) hover sound.
+- Why: not given ("build parchment everything but chimes hover sound"). The hover sound was open to change too ("you can change
+  the hover sound too").
+- Rejected: A (Timber: wooden knocks and latches); C (Chime: small gold bells) for the rest.
+- Details (Claude's choice): one press makes one sound, so these replace the click and never add to it. Ordinary buttons keep
+  the click. Tabs, filter chips and entries in a book's list share the tab tick; links and Back in a book turn the page.
+  The mockup's tabs rose very slightly in pitch from left to right; the game's don't: on paper it
+  is hardly a pitch.
+
 ## 2026-12-23: The bank card's lists are centred and start folded
 - Decision: in the bank only, an item's "Where to get it" and "Used for" are centred, fold up, and start closed.
 - Why: not given.

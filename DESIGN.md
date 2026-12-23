@@ -508,7 +508,9 @@ matches together.
   it: backdrops, living light, day and night, particles. Battery saver (phones) runs at 30 frames a second instead of
   60. Reduce motion turns off shake, slides and living light, whatever their own switches say, and holds the pictures
   behind pages still (backgrounds you bought too).
-- **Sound**: mute, master, music, effects.
+- **Sound**: mute, master, music, effects. The menus sound like parchment: a sheet flicked over for a page, a scroll
+  for a window, a crinkle for a fold, two dull pats for a skill you haven't learned, and a tiny bell under the mouse.
+  One press makes one sound; ordinary buttons (Buy, Sell) click.
 - **Alerts**: which messages show while you play (level-ups, proficiency, daily tasks, new areas, queue steps, items,
   xp), for every profile; and this profile's phone notifications.
 - **Saves**: save to a file (iPhones and iPads: the share sheet; Android: its own "save to" screen) or copy a code,

@@ -41,7 +41,8 @@ update it in the same commit.
   `selected` class. Dialogs: `Window` or `Popup` (same head as panels, `Banner.Head`: "◆ TITLE ◆" plank + close at the right; no "Close" text button).
   Headings: `h1` (panel/dialog), `h2` (row/card title), `Ui.FancyHeader` (card section), `.section-title` (list section).
   Radii: 2/4/6/8/10/12 or a pill (half the height). Font sizes: 9-16, 18, 20, 22, 26, then display sizes.
-  Click handlers on non-Button elements go through `Ui.OnClick` (marks them `clickable` for the hover tick).
+  Click handlers on non-Button elements go through `Ui.OnClick` (marks them `clickable` for the hover sound).
+  Menu sounds go through `UiSound` (one per press; README "Menu sounds"), never `AudioManager.Sfx("open")` and the like.
   Hover text uses `HoverCard.Hint(element, text)`, never `element.tooltip` (Unity only shows that in the editor).
   Cards for timed actions show time/xp with `ActionTimer` (fills with progress) and the level requirement with
   `Ui.LevelBadge` in the art: don't write a plain "1.9s · 7 xp · Lv 1" line.

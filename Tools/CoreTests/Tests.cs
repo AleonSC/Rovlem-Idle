@@ -294,6 +294,7 @@ static partial class Tests
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
+        Run("Menu sounds: every clip is there, one per press", MenuSounds);
         Run("Quests: requirements, steps in order, quest nodes and boss only on their step, XP, rewards", QuestFlow);
         Run("Quests: offline node steps, save round trip, choices change rewards and lines", QuestOfflineSaveChoice);
         Run("Quests: The Hen Thief is done by a brand-new player in minutes", HenThiefNewPlayer);

@@ -542,35 +542,109 @@ def equip():
     return mix(at(rustle, 0, sec), at(bell(1700, 0.2, 0.05, ((1, 1), (2.7, 0.4))) * 0.5, 0.05, sec))
 
 
-def _whoosh(r, rising):
-    sec = 0.18
+# ---- The menus: parchment, and a bell on hover (the owner's pick from mockups/ui-nav-sounds; Core/Audio/UiSounds.cs says
+# when each plays and how loud). Each has its own fixed seed, like carve(). ----
+
+def _paper(r, sec, lo, hi, peak=0.4, grain=0.5):
+    """Parchment moving: noise whose brightness goes from lo to hi Hz, loudest at `peak` (0..1), broken up by fibres."""
     n = int(SR * sec)
-    x = r.uniform(-1, 1, n)
-    lo, hi = lowpass(x, 500), lowpass(x, 2400)
-    k = np.linspace(0, 1, n) if rising else np.linspace(1, 0, n)
-    return (lo * (1 - k) + hi * k) * np.sin(np.pi * np.arange(n) / n) ** 2 * 0.5
+    x = highpass(r.uniform(-1, 1, n), 250)
+    k = np.linspace(0, 1, n)
+    y = lowpass(lowpass(x, lo), lo * 1.6) * (1 - k) + lowpass(lowpass(x, hi), hi * 1.6) * k
+    shape = np.where(k < peak, np.sin(np.pi / 2 * k / peak), np.cos(np.pi / 2 * (k - peak) / (1 - peak))) ** 1.6
+    m = max(3, int(sec / 0.005))  # slow random swells (about 5 ms each), not clicks
+    fibres = np.interp(np.arange(n), np.linspace(0, n, m), r.uniform(0, 1, m))
+    return y * shape * (1 - grain + grain * 1.6 * fibres)
+
+
+def _pat(r, f=150, sec=0.12, decay=0.022):
+    """A page or a hand landing on paper: a soft low thump with a muffled edge."""
+    n = int(SR * sec)
+    sweep = f * (1 + 0.5 * np.exp(-t(sec) / 0.008))
+    thump = np.sin(2 * np.pi * np.cumsum(sweep) / SR) * env(n, 0.003, decay)
+    return thump + lowpass(lowpass(r.uniform(-1, 1, n), 900), 900) * env(n, 0.002, 0.012) * 0.9
+
+
+def _seq(sec, *hits):
+    """(start, level, clip)... in one buffer, centred on zero."""
+    x = sum(at(c * g, s, sec) for s, g, c in hits)
+    return x - x.mean()
+
+
+def nav():
+    """A page opens: a sheet flicked over, landing softly."""
+    r = np.random.default_rng(920)
+    return _seq(0.26, (0, 1.7, _paper(r, 0.12, 1000, 3000, 0.65)), (0.095, 0.55, _pat(r, 170)))
+
+
+def tab():
+    """A tab, a filter, an entry in a book's list: the corner of a page, ticked."""
+    r = np.random.default_rng(921)
+    return _seq(0.10, (0, 1, _paper(r, 0.05, 3200, 1700, 0.18, 0.3)), (0.012, 0.18, _pat(r, 260, 0.07, 0.012)))
+
+
+def unfold():
+    """A section folds open: two crinkles, the second brighter."""
+    r = np.random.default_rng(922)
+    return _seq(0.24, (0, 0.8, _paper(r, 0.075, 900, 2000, 0.4, 0.8)), (0.07, 1.2, _paper(r, 0.11, 1700, 3400, 0.35, 0.8)))
+
+
+def fold():
+    """A section folds shut: a falling crinkle and a pat."""
+    r = np.random.default_rng(923)
+    return _seq(0.24, (0, 1.2, _paper(r, 0.09, 3000, 1300, 0.35, 0.8)), (0.075, 0.5, _pat(r, 190)))
 
 
 def open_sfx():
-    """A window or popup opens: a short, rising whoosh."""
-    return _whoosh(np.random.default_rng(64), True)
+    """A window or popup opens: a scroll unrolls, its edge flapping loose."""
+    r = np.random.default_rng(924)
+    x = _paper(r, 0.26, 900, 3000, 0.55, 0.5)
+    k = np.linspace(0, 1, len(x))
+    x *= 0.65 + 0.35 * np.sin(2 * np.pi * (14 * k + 5 * k * k) * 0.26 * 2)
+    return _seq(0.34, (0, 1.6, x), (0.235, 0.35, _pat(r, 210)))
 
 
 def close_sfx():
-    """A window or popup closes: the same whoosh, falling."""
-    return _whoosh(np.random.default_rng(65), False)
+    """A window or popup closes: a book shut."""
+    r = np.random.default_rng(925)
+    return _seq(0.28, (0, 1.0, _paper(r, 0.09, 2400, 800, 0.4)), (0.07, 1, _pat(r, 165, 0.18, 0.032)))
+
+
+def page():
+    """A book's page turns: lifted, swept over, settled."""
+    r = np.random.default_rng(926)
+    return _seq(0.38, (0, 0.5, _paper(r, 0.06, 2400, 1600, 0.3, 0.8)), (0.045, 1.5, _paper(r, 0.24, 900, 3200, 0.6, 0.45)),
+                (0.27, 0.4, _pat(r, 180, 0.1)))
+
+
+def switch_on():
+    """A switch in Settings: a stamp pressed onto paper."""
+    r = np.random.default_rng(927)
+    return _seq(0.14, (0, 0.9, _paper(r, 0.035, 2400, 3600, 0.5, 0.3)), (0.04, 0.8, _pat(r, 330, 0.09, 0.016)))
+
+
+def switch_off():
+    """The same stamp, lower."""
+    r = np.random.default_rng(928)
+    return _seq(0.14, (0, 0.7, _paper(r, 0.035, 2600, 1500, 0.4, 0.3)), (0.04, 0.8, _pat(r, 205, 0.09, 0.018)))
+
+
+def locked():
+    """A page that isn't open yet: two flat pats on a shut book."""
+    r = np.random.default_rng(929)
+    return _seq(0.26, (0, 1, _pat(r, 235, 0.12, 0.02)), (0.105, 0.75, _pat(r, 205, 0.12, 0.02)))
 
 
 def hover():
-    """Soft, dull tap (a fingertip on felt-covered wood) when the mouse moves onto something clickable
-    (played quietly): a short low thump with a muffled noise edge, no bright highs."""
-    r = np.random.default_rng(11)  # own rng: leaves the shared one (and every sound above) untouched
-    sec = 0.06
-    n = int(SR * sec)
-    f = np.linspace(340, 210, n)
-    thump = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(n, 0.002, 0.012)
-    felt = lowpass(lowpass(highpass(r.uniform(-1, 1, n), 200), 900), 900) * env(n, 0.002, 0.006)
-    return thump + felt * 0.6
+    """The mouse moves onto something clickable: a tiny gold bell struck with felt (a G, which sits in all three music
+    tracks), damped at once. Played quietly: it rings on every row the mouse crosses."""
+    r = np.random.default_rng(950)
+    sec, d, f = 0.1, 0.016, 783.99
+    x = t(sec)
+    bell_ = sum(a * np.sin(2 * np.pi * f * m * x) * np.exp(-x / (d * k)) for m, a, k in
+                ((1, 1, 1), (2.0, 0.16, 0.5), (2.76, 0.12, 0.22), (5.4, 0.04, 0.08))) * np.clip(x / 0.002, 0, 1)
+    felt = lowpass(r.uniform(-1, 1, len(x)), 2200) * env(len(x), 0.001, 0.003) * 0.25
+    return _seq(sec, (0, 1, bell_ + felt))
 
 
 def reaper():
@@ -626,7 +700,8 @@ SFX = {
     "proficiency": proficiency, "quest": quest, "claim": claim, "area": area, "deny": deny, "notify": notify,
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
     "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend, "build": hammer, "talk": talk,
-    "cast": cast,
+    "cast": cast, "nav": nav, "tab": tab, "unfold": unfold, "fold": fold, "page": page, "switch_on": switch_on,
+    "switch_off": switch_off, "locked": locked,
 }
 
 

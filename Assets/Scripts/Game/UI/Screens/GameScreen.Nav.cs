@@ -340,6 +340,8 @@ namespace Lemrov.Unity.UI
 
         void Select(string key)
         {
+            // Construction before the Abandoned Shack opens on a page that says where to learn it: a dull pat, not a page.
+            UiSound.OnPress(key == Home.SkillId && !Shack.Learned(game.State) ? UiSounds.Locked : UiSounds.Nav);
             Panel p;
             if (!panels.TryGetValue(key, out p))
             {
