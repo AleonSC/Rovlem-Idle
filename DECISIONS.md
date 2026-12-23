@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The eye button forgets on reload
+- Decision: a skill's hidden list comes back when the game is reloaded; it is remembered per skill only while you play. Replaces "saved per
+  skill" from 2026-12-15.
+- Why: "so players are never confused and it saves per session".
+- Details (Claude's choice): entering a profile counts as a reload, so switching adventurers brings the lists back too.
+- Not decided: a better place for the button. Options mocked up in `mockups/eye-button`.
+
 ## 2026-12-23: Hunter part 2: rare finds, capes, boots and gloves (mockups/hunter)
 - Decision: "Build Hunter part 2". The six rare drops and the nine pieces, with the design's numbers.
 - Why: not given beyond the go-ahead.

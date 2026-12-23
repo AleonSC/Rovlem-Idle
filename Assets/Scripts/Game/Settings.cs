@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Lemrov.Util;
 
@@ -150,6 +151,16 @@ namespace Lemrov.Unity
         /// <summary>Writes fold states set with <see cref="SetOpenUnsaved"/>.</summary>
         public static void SaveFolds() { PlayerPrefs.Save(); }
 
+        /// <summary>Skills whose node list the eye hid to show the scene. Never saved: every list is back after a restart or
+        /// on entering a profile (<see cref="UseProfile"/>), so nobody comes back to an empty page.</summary>
+        static readonly HashSet<string> hiddenNodeLists = new HashSet<string>();
+        public static bool NodeListHidden(string skillId) { return hiddenNodeLists.Contains(skillId); }
+        public static void SetNodeListHidden(string skillId, bool hidden)
+        {
+            if (hidden) hiddenNodeLists.Add(skillId);
+            else hiddenNodeLists.Remove(skillId);
+        }
+
         static string foldProfile;
         static bool foldLegacy;
         static string FreshKey(string profileId) { return Key("foldsFresh." + profileId); }
@@ -161,6 +172,7 @@ namespace Lemrov.Unity
         {
             foldProfile = "fold@" + profileId;
             foldLegacy = !PlayerPrefs.HasKey(FreshKey(profileId));
+            hiddenNodeLists.Clear();
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 

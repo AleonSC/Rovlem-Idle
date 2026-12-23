@@ -1087,14 +1087,13 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The eye, bottom right over the backdrop: hides the node list (headers, cards, fold buttons) so the
-        /// scene shows clear, or brings it back. Saved per skill.</summary>
+        /// scene shows clear, or brings it back. Per skill, until the game is reloaded (Settings.NodeListHidden).</summary>
         Button eyeBtn;
         VisualElement eyeIcon;
-        string NodeListKey { get { return "skill-node-list:" + skill.Id; } }
 
         Button EyeButton()
         {
-            var btn = Ui.IconBtn("icon_eye", () => { Settings.SetOpen(NodeListKey, !Settings.IsOpen(NodeListKey, true)); ApplyEye(); },
+            var btn = Ui.IconBtn("icon_eye", () => { Settings.SetNodeListHidden(skill.Id, !Settings.NodeListHidden(skill.Id)); ApplyEye(); },
                 "Hide the list", "node-eye-btn");
             eyeIcon = btn[0]; // IconBtn's only child: the icon
             return btn;
@@ -1103,7 +1102,7 @@ namespace Lemrov.Unity.UI
         void ApplyEye()
         {
             if (eyeBtn == null) return;
-            bool hidden = backdropShown == 1 && !Settings.IsOpen(NodeListKey, true);
+            bool hidden = backdropShown == 1 && Settings.NodeListHidden(skill.Id);
             nodeArea.EnableInClassList("nodes-hidden", hidden);
             Art.Set(eyeIcon, Art.Load("Ui", hidden ? "icon_eye_closed" : "icon_eye"));
             HoverCard.Hint(eyeBtn, hidden ? "Show the list" : "Hide the list to see the scene");
