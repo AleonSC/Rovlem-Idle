@@ -85,6 +85,20 @@ static partial class Tests
         t = t.AddHours(-GameRules.TradeRotateHours);
         Check(g.TradeWindow() == w + 1 && g.TradeStockLeft(c2) == g.StallGood(c2).Stock - 10, "the clock set back keeps this restock");
 
+        // A clock that was a year ahead when you bought: on the next load the stalls restock as normal again.
+        var f = NewGame(43);
+        var ft = t.AddYears(1);
+        f.Now = () => ft;
+        OpenTradingPost(f);
+        f.State.Bank.Add(ItemIds.Coins, 1000000);
+        string fa = f.TradeOffer("woodcutting")[0].ItemId;
+        Check(f.TradeBuy(fa, 5) == null, "buy with the clock a year ahead");
+        ft = t;
+        OfflineProgress.Claim(f.State, ft);
+        Check(f.TradeWindow() == TradingPost.WindowOf(t) && f.State.Trade.Bought[fa] == 5, "the clock put right: this restock, what was bought still counted");
+        ft = t.AddHours(GameRules.TradeRotateHours);
+        Check(f.TradeWindow() == TradingPost.WindowOf(ft), "and the next one comes on time");
+
         var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Trade;
         Check(saved.Window == g.State.Trade.Window && saved.Bought[c2] == 10, "saved");
         var json = SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)).Replace("\"trading\"", "\"tradingx\"");
@@ -162,6 +176,26 @@ static partial class Tests
         Check(g.State.Stats.Get(Stat.TradeBonusCoins) == price - g.SellPrice("log_normal", 400) && g.State.Stats.Get(Stat.ItemSold("log_normal")) == 400, "counted as a sale, the bonus too");
         Check(g.TradeSell("log_normal", 5000) > 0 && g.State.Bank.Count("log_normal") == 0, "selling more than you have sells what you have");
         Check(g.TradeSell("copper_sword", 1) == 0, "no stall buys gear");
+    }
+
+    static void TradingPostSellAll()
+    {
+        var g = NewGame(47, masters: false);
+        g.State.Bank.Add("shrimp", 40);
+        g.State.Bank.Add("perch", 30);
+        g.State.Bank.Add("roast_chicken", 20);
+        g.State.Bank.Add("log_oak", 10);
+        Check(g.ValueOfTradeSellAll("cooking") == 0 && g.TradeSellAll("cooking") == 0 && g.State.Bank.Count("shrimp") == 40, "shut until the Trading Post is found");
+        OpenTradingPost(g);
+        g.State.Ranks["cooking"] = Ranks.Practitioner;
+        g.SetLocked("perch", true);
+        g.State.FoodItemId = "roast_chicken";
+        long value = g.ValueOfTradeSellAll("cooking"), coins = g.State.Coins;
+        Check(value > 0 && value == g.TradeSellPrice("shrimp", 40), "worth: at the stall's price, without locked items and your combat food");
+        Check(g.TradeSellAll("cooking") == value && g.State.Coins == coins + value, "sells for that much");
+        Check(g.State.Bank.Count("shrimp") == 0 && g.State.Bank.Count("perch") == 30 && g.State.Bank.Count("roast_chicken") == 20, "locked items and combat food stay");
+        Check(g.State.Bank.Count("log_oak") == 10, "other stalls' goods stay");
+        Check(g.ValueOfTradeSellAll("cooking") == 0 && g.TradeSellAll("no_such_stall") == 0, "nothing left to sell");
     }
 
     static void TradingPostFoundOnTheMap()

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Lemrov
 {
-    /// <summary>Found/total for one completion-log section.</summary>
+    /// <summary>Found/total for one part of the completion log.</summary>
     public struct CompletionPart
     {
         public int Found;
@@ -18,6 +18,10 @@ namespace Lemrov
     public sealed class Completion
     {
         public CompletionPart Items, Pets, Monsters;
+        readonly CompletionPart[] chapters = new CompletionPart[LogChapters.Count];
+
+        /// <summary>One chapter of the log (<see cref="LogChapters"/>). The chapters add up to <see cref="Overall"/>.</summary>
+        public CompletionPart Chapter(LogChapter ch) { return chapters[(int)ch]; }
 
         public CompletionPart Overall
         {
@@ -56,14 +60,23 @@ namespace Lemrov
             var r = new Completion();
             // Only items a quest answer gives need the slower Missed check.
             var choiceItems = ChoiceRewardItems(c);
-            foreach (var it in c.ItemList)
+            for (int ch = 0; ch < LogChapters.Count; ch++)
             {
-                if (choiceItems.Contains(it.Id) && Missed(c, s, it.Id)) continue; // the other answer was picked: can't be had
-                r.Items.Total++;
-                if (HasItem(s, it.Id)) r.Items.Found++;
+                var part = new CompletionPart();
+                foreach (var it in LogChapters.Items(c, (LogChapter)ch))
+                {
+                    if (choiceItems.Contains(it.Id) && Missed(c, s, it.Id)) continue; // the other answer was picked: can't be had
+                    part.Total++;
+                    if (HasItem(s, it.Id)) part.Found++;
+                }
+                r.chapters[ch] = part;
+                r.Items.Total += part.Total;
+                r.Items.Found += part.Found;
             }
             foreach (var p in c.PetList) { r.Pets.Total++; if (HasPet(s, p.Id)) r.Pets.Found++; }
             foreach (var m in c.MonsterList) { r.Monsters.Total++; if (HasKilled(s, m.Id)) r.Monsters.Found++; }
+            r.chapters[(int)LogChapter.Pets] = r.Pets;
+            r.chapters[(int)LogChapter.Monsters] = r.Monsters;
             return r;
         }
 
@@ -165,10 +178,15 @@ namespace Lemrov
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
                 {
-                    foreach (var o in n.Outputs) if (o.ItemId == itemId) return true;
+                    foreach (var o in n.Outputs) if (o.Gives(itemId)) return true;
                     if (n.Forage != null && n.Forage.JunkItemId == itemId) return true;
                 }
             foreach (var m in c.MonsterList) foreach (var d in m.Drops) if (d.ItemId == itemId) return true;
+            foreach (var dn in c.DungeonList)
+            {
+                foreach (var d in dn.Chest) if (d.ItemId == itemId) return true;
+                foreach (var d in dn.SmallChest) if (d.ItemId == itemId) return true;
+            }
             foreach (var it in c.ItemList) if (it.Contents != null) foreach (var d in it.Contents) if (d.ItemId == itemId) return true;
             foreach (var q in c.QuestList)
             {
@@ -181,15 +199,17 @@ namespace Lemrov
             return itemId == ItemIds.Coins;
         }
 
-        /// <summary>Where an item comes from, for the log's hint on items not found yet.</summary>
-        public static List<string> Sources(GameContent c, string itemId)
+        /// <summary>Where an item comes from, for the log's hint on items not found yet. <paramref name="known"/>: only nodes it
+        /// says yes to (what the player may see leaves out hidden nodes not found, Cartography.Known); null for every node.</summary>
+        public static List<string> Sources(GameContent c, string itemId, System.Predicate<NodeDef> known = null)
         {
             var list = new List<string>();
             foreach (var s in c.SkillList)
                 foreach (var n in s.Nodes)
                 {
+                    if (known != null && !known(n)) continue;
                     foreach (var o in n.Outputs)
-                        if (o.ItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name);
+                        if (o.Gives(itemId) && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name);
                     if (n.Forage != null && n.Forage.JunkItemId == itemId && !list.Contains(s.Name + ": " + n.Name)) list.Add(s.Name + ": " + n.Name + " (junk)");
                 }
             // Cooking: every dish can burn (Burning.cs): one line, not one per recipe.
@@ -210,6 +230,10 @@ namespace Lemrov
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
                     if (d.ItemId == itemId && !list.Contains("Combat: " + m.Name)) list.Add("Combat: " + m.Name);
+            // Dungeon chests, and the charm Slayer points buy.
+            foreach (var dn in c.DungeonList)
+                if (dn.Chest.Exists(d => d.ItemId == itemId) || dn.SmallChest.Exists(d => d.ItemId == itemId)) list.Add("Dungeon: " + dn.Name + " chest");
+            if (itemId == Slayer.Charm && c.Item(itemId) != null) list.Add("Slayer: " + GameRules.SlayerCharmPoints + " points on the Slayer page");
             // The Reaper's Hall: relics bought with souls (ReaperHall.Offers).
             foreach (var o in ReaperHall.Offers)
                 if (o.Gives == itemId && c.Item(itemId) != null) list.Add("The Reaper's Hall: " + Util.Format.Whole(o.Price) + " souls");

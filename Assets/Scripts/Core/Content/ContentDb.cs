@@ -7,11 +7,12 @@ namespace Lemrov
     /// <summary>Starter content: enough of each skill kind to exercise every system. Placeholder numbers.</summary>
     public static partial class ContentDb
     {
-        /// <summary>Adds an area after the last one; it opens on <paramref name="unlockKills"/> kills in the area before.</summary>
-        static AreaDef Area(GameContent c, string id, string name, int leagues, int unlockKills, string flavour, params string[] monsters)
+        /// <summary>Adds an area after the last one; it opens on <paramref name="unlockKills"/> kills in the area before.
+        /// (<paramref name="col"/>, <paramref name="row"/>) is its place on the world map.</summary>
+        static AreaDef Area(GameContent c, string id, string name, int leagues, int col, int row, int unlockKills, string flavour, params string[] monsters)
         {
             var prev = c.AreaList.Count > 0 ? c.AreaList[c.AreaList.Count - 1] : null;
-            var a = new AreaDef { Id = id, Name = name, Leagues = leagues, UnlockArea = prev, UnlockKills = prev != null ? unlockKills : 0, Flavour = flavour };
+            var a = new AreaDef { Id = id, Name = name, Leagues = leagues, MapTile = WorldMap.Tile(col, row), UnlockArea = prev, UnlockKills = prev != null ? unlockKills : 0, Flavour = flavour };
             a.MonsterIds.AddRange(monsters);
             return c.AddArea(a);
         }
@@ -54,6 +55,7 @@ namespace Lemrov
             foreach (var n in c.Skill("inscription").Nodes) n.SceneVerb = ScribeVerb(n);
             CraftScenes(c.Skill("crafting")); // every recipe is in by now (the workplaces of other skills too)
             foreach (var n in c.Skill("cooking").Nodes) n.SceneVerb = CookVerb(n);
+            foreach (var n in c.Skill(Home.SkillId).Nodes) n.SceneVerb = BuildVerb(n);
             return c;
         }
 
@@ -233,19 +235,19 @@ namespace Lemrov
         /// lowest one; 0 if no gathering node makes it for sure.</summary>
         static double GatherSecondsPerItem(GameContent c, string itemId, int level)
         {
-            // Charted-land nodes are a bonus for exploring, so they only count for an item nothing else gathers (mint).
+            // Hidden nodes are a bonus for exploring, so they only count for an item nothing else gathers (mint).
             double main = GatherSecondsPerItem(c, itemId, level, false);
             return main > 0 ? main : GatherSecondsPerItem(c, itemId, level, true);
         }
 
-        static double GatherSecondsPerItem(GameContent c, string itemId, int level, bool charted)
+        static double GatherSecondsPerItem(GameContent c, string itemId, int level, bool hidden)
         {
             double open = 0, lowest = 0;
             int lowestLevel = int.MaxValue;
             foreach (var skillId in GatherYieldSkills)
                 foreach (var n in c.Skill(skillId).Nodes)
                 {
-                    if (n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.Outputs.Count == 0 || (!charted && n.RequiresCharted != default(char))) continue;
+                    if (n.Inputs.Count > 0 || n.QuestId != null || n.RequiresQuest != null || n.Outputs.Count == 0 || (!hidden && n.Hidden)) continue;
                     var d = n.Outputs[0];
                     if (d.ItemId != itemId || d.OneOf != null || d.Chance < 1) continue;
                     double per = n.ActionSeconds / ((d.Min + d.Max) / 2.0);
@@ -366,12 +368,13 @@ namespace Lemrov
             return c.AddItem(new ItemDef { Id = id, Name = name, Category = cat, SellValue = value });
         }
 
+        /// <param name="ink">The skill's colour on paper (SkillDef.Ink), next to its <paramref name="color"/> on the dark panels.</param>
         /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;
         /// <paramref name="sound"/> is the per-action effect (soundgen.py). Combat skills leave all three null.</param>
-        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind, string color,
+        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind, string color, string ink,
             string verb = null, string phrase = null, string sound = null)
         {
-            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind, Color = color, Verb = verb, Phrase = phrase, Sound = sound });
+            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind, Color = color, Ink = ink, Verb = verb, Phrase = phrase, Sound = sound });
         }
 
         static NodeDef Node(SkillDef s, string id, string name, int level, double seconds, double xp, string output)

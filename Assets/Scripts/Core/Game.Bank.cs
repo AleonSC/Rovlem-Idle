@@ -138,7 +138,8 @@ namespace Lemrov
             return item != null && item.Category != ItemCategory.Currency && item.SellValue > 0 && item.Stealth == 0 // stealth gear: rare, one of each
                 && !item.Unique // wish orbs, relics, tier 0 weapons: one of each, never coming back
                 && !State.LockedItems.Contains(itemId) && itemId != State.FoodItemId && itemId != State.TeaItemId
-                && !OnBelt(itemId); // the potion belt drinks from the bank
+                && !OnBelt(itemId) // the potion belt drinks from the bank
+                && !IsBaitInUse(itemId); // and a ticked beast's bait comes from it
         }
 
         /// <summary>True for a potion picked in a belt slot (Sell all keeps it).</summary>

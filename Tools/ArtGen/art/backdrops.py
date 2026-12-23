@@ -15,15 +15,21 @@ from . import backdrop_portrait as portrait
 from . import backdrop_styles as styles
 from . import jobs
 from . import living_backdrops as living
+from . import living_barn_cat
+from . import living_booth
+from . import living_areas
 from . import living_combat
 from . import living_construction
 from . import living_devotion
 from . import living_forage
 from . import living_questing
+from . import living_quests
 from . import living_rooms
 from . import living_sailing
 from . import living_herblore
 from . import living_daily
+from . import living_crypt
+from . import living_market
 from . import living_looks
 from . import living_tall
 from . import living_spots
@@ -32,31 +38,38 @@ from . import living_trees
 from . import backdrop_workshops as workshops
 from . import backdrop_fx
 from . import barn
+from . import city_gate
 from . import farm_backdrop
 from . import farm_chores
 from . import cook_strip
 from . import craft_strip
 from . import fletch_strip
 from . import forge_strip
+from . import build_strip
 from . import sail_strip
 from . import farm_strip
+from . import menu_hall, menu_scene
 from . import mine_strip
 from . import fish_strip
+from . import first_day
 from . import thief_strip
 from . import forage_strip
+from . import hunt_backdrops
+from . import hunt_strip
 from . import barn_strip
 from . import arcana_strip
 from . import brew_strip
 from . import scribe_strip
+from . import quest_strip
 from . import pen_strip
 from . import shrine_strip
 from . import wood_strip
-from . import forage_scenes
 from . import library
 from . import pantry
 from . import tree_scenes
 from . import voyage
 from . import workshop
+from . import workshop_cat
 
 BLUR = 4  # px of the 432-wide art (about 12 on screen): how soft the scene looks behind a card
 
@@ -96,16 +109,36 @@ def _loops():
     calls += [(living.frames, sid, tall) for sid in living.SKILLS for tall in both]
     calls += [(living_devotion.frames, god, tall) for god in living_devotion.GODS for tall in both]
     calls += [(living_construction.frames, k, tall) for k in range(len(living_construction.STAGES)) for tall in both]
-    calls += [(living_sailing.frames, scene, look) for scene in list(living_sailing.SCENES) + ["tall"] for look in living_sailing.LOOKS]
+    calls += [(living_sailing.frames, scene, tall) for scene in living_sailing.SCENES for tall in both]
     calls += [(living_questing.frames, tall) for tall in both] + [(living_herblore.frames, tall, True) for tall in both]
     calls += [(m.frames, sid, look) for m in (living_looks, living_tall) for sid in living_looks.SKILLS for look in looks]
     calls += [(living_daily.frames, look, tall) for look in living_daily.LOOK_NAMES for tall in both]
     calls += [(living_rooms.frames, page, look, tall) for page in living_rooms.SCENES for look in living_rooms.LOOK_NAMES for tall in both]
+    calls += [(living_crypt.frames, tall) for tall in both]
+    calls += [(living_market.frames, look, tall) for look in living_market.LOOK_NAMES for tall in both]
+    calls += [(living_booth.frames, kind, look) for kind in living_booth.KINDS for look in living_booth.LOOKS]
     calls += [(living_spots.frames, look) for look in living_spots.SCENES.values()]
-    calls += [(living_trees.frames, key) for key in living_trees.ts.TREE_IDS]
-    calls += [(living_forage.frames, node) for node in forage_scenes.NODES]
+    calls += [(living_trees.frames, key) for key in tree_scenes.TREE_IDS]
+    calls += [(living_forage.frames, node) for node in living_forage.SCENES]
     calls += [(living_thieving.frames, place) for place in living_thieving.SCENES.values()]
+    calls += [(living_quests.frames, node) for node in living_quests.SCENES]
     return calls
+
+
+def quest_places(draw, style_fx, imgs):
+    """Quest steps with a place of their own (living_quests.py; shown while you work the step), the same way as the plants':
+    a still (Art/QuestBackdrops) and, in living light, a loop named by the step's skill; each with its blur."""
+    qd, qdb, dl_ = (os.path.join(ART, f) for f in ("QuestBackdrops", "QuestBackdropBlur", "LivingBackdrops"))
+    os.makedirs(qd, exist_ok=True)
+    os.makedirs(qdb, exist_ok=True)
+    for node, (_, skill, _) in living_quests.SCENES.items():
+        frames = draw(living_quests.frames, node)
+        style_fx["%s_living_%s" % (skill, node)] = {"loops": [("living_" + node, 0, 0, living_quests.FPS, frames)]}
+        frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "%s_%s_blur.png" % (skill, node)))
+        still = frames[living_quests.STILL]
+        still.save(os.path.join(qd, node + ".png"))
+        still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(qdb, node + ".png"))
+        imgs.append((node, still))
 
 
 def backdrops():
@@ -184,32 +217,30 @@ def backdrops():
             style_fx["construction_living_s%d%s" % (k, "_portrait" if tall else "")] = spec
             if not tall and k in (0, 7):
                 imgs.append(("construction lv%d (living)" % living_construction.STAGES[k], frames[0]))
-    # Sailing's scenes, each a loop per look (living_sailing.py): "sailing_living_<scene>_<look>", played by
-    # SailingBackdrop under its vessel and pier; portrait "sailing_living_<look>_portrait" (LivingLooks), its blur
-    # "sailing_tall_blur".
+    # Sailing's scenes, each a loop per look (living_sailing.py): "sailing_living_<scene>_<look>", played by SailingBackdrop
+    # under its vessel and pier (its stills go to voyage.build below); portrait "sailing_<scene>_living_<look>_portrait"
+    # (LivingLooks), its blur "sailing_<scene>_tall_blur".
+    seas = {}
     for scene in living_sailing.SCENES:
-        for look in living_sailing.LOOKS:
-            frames = draw(living_sailing.frames, scene, look)
-            style_fx["sailing_living_%s_%s" % (scene, look)] = {"loops": [("living_sailing_%s_%s" % (scene, look), 0, 0, living_sailing.FPS, frames)]}
-            if look == "day" and scene in ("moored", "edge"):
-                imgs.append(("sailing %s (living)" % scene, frames[0]))
-    for look in living_sailing.LOOKS:
-        frames = draw(living_sailing.frames, "tall", look)
-        tw, th = frames[0].size
-        if look == "day":
-            frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "sailing_tall_blur.png"))
-        style_fx["sailing_living_%s_portrait" % look] = {
-            "loops": [("living_sailing_%s_tall" % look, 0, 0, living_sailing.FPS, frames)], "scene_w": tw, "scene_h": th}
+        for tall in (False, True):
+            for look, frames in draw(living_sailing.frames, scene, tall).items():
+                spec = {"loops": [("living_sailing_%s%s_%s" % (scene, "_tall" if tall else "", look), 0, 0, living_sailing.FPS, frames)]}
+                still = frames[living_sailing.STILL]
+                if not tall:
+                    seas[scene, look] = still
+                else:
+                    tw, th = still.size
+                    spec.update({"scene_w": tw, "scene_h": th})
+                    if look == "day":
+                        still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "sailing_%s_tall_blur.png" % scene))
+                        if scene == "moored":
+                            sail_tall = still
+                style_fx[("sailing_%s_living_%s_portrait" if tall else "sailing_living_%s_%s") % (scene, look)] = spec
     # Questing's guild hall (living_questing.py): "questing_living" (+ "_portrait"), behind the Questing page
     # (QuestsPanel.Living); it has no still scene or card blurs.
-    for tall in (False, True):
-        frames = draw(living_questing.frames, tall)
-        tw, th = frames[0].size
-        spec = {"loops": [("living_questing" + ("_tall" if tall else ""), 0, 0, living_questing.FPS, frames)]}
-        if tall:
-            spec.update({"scene_w": tw, "scene_h": th})
-        style_fx["questing_living" + ("_portrait" if tall else "")] = spec
-        if not tall:
+    for name, spec, frames in living_questing.specs(draw):
+        style_fx[name] = spec
+        if name == "questing_living":
             imgs.append(("questing (living)", frames[0]))
     # Herblore's brewing loop (living_herblore.py): the same cellar with the brew alive, cross-faded in while you brew.
     for tall in (False, True):
@@ -221,7 +252,7 @@ def backdrops():
         style_fx["herblore_living_brew" + ("_portrait" if tall else "")] = spec
         if not tall:
             imgs.append(("herblore (brewing)", frames[0]))
-    # Farming's and Husbandry's living light: the scene redrawn and relit at each look (living_looks.py), cross-faded
+    # The living light that follows the hour (living_looks.SKILLS): the scene redrawn and relit at each look, cross-faded
     # by the hour (LivingLooks.cs); the cards' blur from the day look.
     for sid in living_looks.SKILLS:
         for look in living_looks.LOOK_NAMES:
@@ -250,49 +281,77 @@ def backdrops():
         style_fx[name] = spec
         if "_living_day" in name:
             imgs.append((name, frames[0]))
+    # The Reaper's shop (living_crypt.py) and the Trading Post per look (living_market.py), wide and tall: pages, so no
+    # still and no blur (PageScene.cs).
+    for page in (living_crypt, living_market):
+        for name, spec, frames in page.specs(draw):
+            style_fx[name] = spec
+            if name in ("reaperhall_living", "trading_living_day", "trading_living_night"):
+                imgs.append((name, frames[0]))
+    # ...and the Trading Post's merchant at his counter, part of its page at any setting (living_booth.py, TradingPostPanel.Booth.cs).
+    for name, spec, frames in living_booth.specs(draw):
+        style_fx[name] = spec
     # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
     # layer in place of its still (SkillPanel.Living), and its blur.
     for name, look in living_spots.SCENES.items():
         frames = draw(living_spots.frames, look)
         style_fx["fishing_living_" + name] = {"loops": [("living_fishing_" + look, 0, 0, living_spots.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "fishing_" + name + "_blur.png"))
-    # Woodcutting's tree scenes in living light (living_trees.py): one loop per tree, played the same way, and its blur.
-    for key in living_trees.ts.TREE_IDS:
+    # Woodcutting's trees, each one's own place (living_trees.py; shown behind the node list while you chop it, SkillPanel):
+    # a still (Art/TreeBackdrops) and, in living light, a loop played the same way; each with its blur.
+    td, tdb = os.path.join(ART, "TreeBackdrops"), os.path.join(ART, "TreeBackdropBlur")
+    os.makedirs(td, exist_ok=True)
+    os.makedirs(tdb, exist_ok=True)
+    for key in tree_scenes.TREE_IDS:
         frames = draw(living_trees.frames, key)
         style_fx["woodcutting_living_" + key] = {"loops": [("living_" + key, 0, 0, living_trees.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "woodcutting_" + key + "_blur.png"))
-    # Foraging's plant scenes in living light (living_forage.py): one loop per plant, played the same way, and its blur.
-    for node in forage_scenes.NODES:
-        frames = draw(living_forage.frames, node)
+        still = frames[living_trees.STILL]
+        still.save(os.path.join(td, key + ".png"))
+        still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, key + ".png"))
+        imgs.append((key, still))
+    # Foraging's plants, each one's own place (living_forage.py; shown while you forage it), the same way as the trees: a
+    # still (Art/ForageBackdrops) and, in living light, a loop; each with its blur.
+    fd, fdb = os.path.join(ART, "ForageBackdrops"), os.path.join(ART, "ForageBackdropBlur")
+    os.makedirs(fd, exist_ok=True)
+    os.makedirs(fdb, exist_ok=True)
+    plants, areas = {}, {}
+    for node in living_forage.SCENES:
+        plants[node] = frames = draw(living_forage.frames, node)
         style_fx["foraging_living_" + node] = {"loops": [("living_forage_" + node, 0, 0, living_forage.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "foraging_" + node + "_blur.png"))
+        still = frames[living_forage.STILL]
+        still.save(os.path.join(fd, node + ".png"))
+        still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(fdb, node + ".png"))
+        imgs.append((node, still))
     # Thieving's job scenes in living light (living_thieving.py): one loop per place, shared by its jobs, played the
     # same way while you work a job (Thieving has no still job scenes), and each job's blur.
     for job, place in living_thieving.SCENES.items():
         frames = draw(living_thieving.frames, place)
         style_fx["thieving_living_" + job] = {"loops": [("living_thieving_" + place, 0, 0, living_thieving.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "thieving_" + job + "_blur.png"))
-    # Combat's areas in living light (living_combat.py): the fight's backdrop ("combat_bar_<area>": its loop and the
-    # light on the fighters, CombatLight.cs) and the area behind the Combat page (CombatBackdrop.cs), a loop
+    quest_places(draw, style_fx, imgs)
+    # Combat's areas in living light: the fight's backdrop (living_combat.py; "combat_bar_<area>": its loop and the light
+    # on the fighters, CombatLight.cs) and the area behind the Combat page (living_areas.py; CombatBackdrop.cs), a loop
     # "combat_living_<area>" (tall "..._portrait") with a still for when the setting is off.
     cd = os.path.join(ART, "CombatBackdrops")
     os.makedirs(cd, exist_ok=True)
-    for area, (bar, tints), wide, tall in living_combat.build():
+    for (area, (bar, tints)), (_, wide, tall) in zip(living_combat.build(), living_areas.build()):
+        areas[area] = wide, tall
         style_fx["combat_bar_" + area] = {"loops": [("living_combat_bar_" + area, 0, 0, living_combat.FPS, bar)],
                                           "scene_w": bar[0].width, "scene_h": bar[0].height, "lights": tints}
-        style_fx["combat_living_" + area] = {"loops": [("living_combat_" + area, 0, 0, living_combat.FPS, wide)]}
+        style_fx["combat_living_" + area] = {"loops": [("living_combat_" + area, 0, 0, living_areas.FPS, wide)]}
         style_fx["combat_living_" + area + "_portrait"] = {
-            "loops": [("living_combat_" + area + "_tall", 0, 0, living_combat.FPS, tall)],
+            "loops": [("living_combat_" + area + "_tall", 0, 0, living_areas.FPS, tall)],
             "scene_w": tall[0].width, "scene_h": tall[0].height}
-        wide[living_combat.STILL].save(os.path.join(cd, area + ".png"))
-        tall[living_combat.STILL].save(os.path.join(cd, area + "_tall.png"))
-        imgs.append(("combat " + area, wide[living_combat.STILL]))
+        wide[living_areas.STILL].save(os.path.join(cd, area + ".png"))
+        tall[living_areas.STILL].save(os.path.join(cd, area + "_tall.png"))
+        imgs.append(("combat " + area, wide[living_areas.STILL]))
+    hunt_backdrops.add(style_fx, areas, plants, BLUR)
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
-    img = voyage.still("day")
+    img = voyage.build(BLUR, seas)
     img.save(os.path.join(d, "sailing.png"))
-    voyage.still("day", None).filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(db, "sailing.png"))  # no vessel
     imgs.append(("sailing", img))
-    voyage.build(BLUR)
     # Farming: a living farm in layers (Art/Farm, farm_backdrop.py; FarmBackdrop.cs moves them), and it by day as a still.
     img = farm_backdrop.still("day")
     img.save(os.path.join(d, "farming.png"))
@@ -303,12 +362,25 @@ def backdrops():
     farm_strip.build()
     style_fx.update(mine_strip.fx())  # Mining's work scene (MineStrip.cs): what moves in it; its stills go in Art/MineStrip
     # and each chore's place along it (WorkScene.cs), Woodcutting's (a forest per tree), Fishing's (a water per spot),
-    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Crafting's, Fletching's, Smithing's, Cooking's and Inscription's (a workshop each, one forge, one kitchen, one library, a job per look), Herblore's (six places its potions share), Sailing's (a sea, deck or quay per job), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs) and Arcana's (a place per well, a laboratory for alchemy)
+    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Hunter's (a place per land), Crafting's, Fletching's, Smithing's, Cooking's and Inscription's (a workshop each, one forge, one kitchen, one library, a job per look), Herblore's (six places its potions share), Construction's (one yard, a place per stage of the house), Sailing's (a sea, deck or quay per job), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs), Arcana's (a place per well, a laboratory for alchemy) and the quest steps' that have one of their own
     for made in jobs.run([(pen_strip.fx,)] + [(m.fx, (one,)) for m, ids in (
             (farm_chores, farm_chores.PLACES), (wood_strip, wood_strip.TREES), (fish_strip, fish_strip.SPOTS),
-            (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES),
-            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES)) for one in ids]):
+            (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES), (hunt_strip, hunt_strip.PLACES),
+            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (build_strip, build_strip.PLACES), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES), (quest_strip, quest_strip.STEPS)) for one in ids]):
         style_fx.update(made)
+    menu_scene.build()  # The title screen (MenuScene.cs): what goes over each place (its view is taller), and what's in front
+    jobs.run([(menu_hall.build, size) for size in menu_hall.SIZES])  # and the keep's hall, for who is resting or fighting (KeepHall.cs)
+    menu_scene.tops(style_fx)
+    style_fx["minestrip"]["tops"] = [menu_scene.mine_top(Image.open(os.path.join(ART, "MineStrip", "rock_copper.png")))]
+    for step in quest_strip.MINED:  # rock dug under the open sky
+        style_fx["minestrip_" + step]["tops"] = [menu_scene.open_top(step, Image.open(os.path.join(ART, "MineStrip", step + ".png")))]
+    style_fx.update(menu_scene.fx())
+    for made in jobs.run(city_gate.calls()):  # the launch screen's city gate (CityGate.cs)
+        style_fx.update(made)
+    for look in city_gate.LOOKS:
+        sky = Image.fromarray(farm_strip.tall_sky(look), "RGB").convert("RGBA")
+        imgs.append(("city gate " + look, city_gate.preview(look, False, sky.crop((240, 164, 720, 344)))))
+    style_fx.update(first_day.fx(style_fx))  # First Day's scenes (TutorialScene.cs), cut from the strips above; also Art/FirstDay
     # Portrait: a simple tall scene per skill (backdrop_portrait.py), shown instead while the game is upright.
     pd, pdb = os.path.join(ART, "BackdropsPortrait"), os.path.join(ART, "BackdropPortraitBlur")
     os.makedirs(pd, exist_ok=True)
@@ -317,6 +389,8 @@ def backdrops():
         img = finish(fn(random.Random(sid)))
         img.save(os.path.join(pd, sid + ".png"))
         img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
+    sail_tall.save(os.path.join(pd, "sailing.png"))  # Sailing's harbour, held still
+    sail_tall.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, "sailing.png"))
     for sid in styles.STYLES:  # the abstract loops drawn tall: an empty still, played by its own BackdropFx ("_portrait")
         frames = draw(styles.frames, sid, True)
         tw, th = frames[0].size
@@ -324,24 +398,6 @@ def backdrops():
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
         style_fx[sid + "_portrait"] = {"scene_w": tw, "scene_h": th,
                                       "loops": [("style_" + sid + "_tall", 0, 0, styles.FPS, frames)]}
-    # Each tree's own forest (shown behind the node list while you chop it, SkillPanel): Art/TreeBackdrops + blur.
-    td, tdb = os.path.join(ART, "TreeBackdrops"), os.path.join(ART, "TreeBackdropBlur")
-    os.makedirs(td, exist_ok=True)
-    os.makedirs(tdb, exist_ok=True)
-    for tid in tree_scenes.TREE_IDS:
-        img = finish(tree_scenes.backdrop(tid))
-        img.save(os.path.join(td, tid + ".png"))
-        img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, tid + ".png"))
-        imgs.append((tid, img))
-    # Each Foraging plant's own place (forage_scenes.py; shown while you forage it, SkillPanel): Art/ForageBackdrops + blur.
-    fd, fdb = os.path.join(ART, "ForageBackdrops"), os.path.join(ART, "ForageBackdropBlur")
-    os.makedirs(fd, exist_ok=True)
-    os.makedirs(fdb, exist_ok=True)
-    for nid in forage_scenes.NODES:
-        img = finish(forage_scenes.backdrop(nid))
-        img.save(os.path.join(fd, nid + ".png"))
-        img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(fdb, nid + ".png"))
-        imgs.append((nid, img))
     # Inscription's, Cooking's and Crafting's windows every half hour, cut down to what changes, laid over the scene (SkillPanel,
     # WindowLight.cs).
     dl = os.path.join(ART, "BackdropLight")
@@ -361,7 +417,8 @@ def backdrops():
             LIGHT_ONLY[sid](still).save(os.path.join(d, sid + ".png"))
         for i, img in enumerate(overlays):
             img.save(os.path.join(dl, "%s_%02d.png" % (sid, i)))
-    workshop.build()  # Crafting's cat (CraftingCat.cs walks it round the workshop)
+    workshop_cat.build()  # Crafting's cat (CraftingCat.cs walks it round the workshop)
+    living_barn_cat.build()  # Husbandry's, in living light (BarnCat.cs walks it round the lofts)
     fx = dict(gathering.FX)
     fx["husbandry"] = barn.fx()  # the pens' animals, the cat and a swallow
     fx["inscription"] = {"books": library.BOOK_LANES}  # books flying across the library
@@ -387,8 +444,7 @@ def backdrops():
     path = os.path.join(OUT, "backdrops_sheet.png")
     sheet.save(path)
     print(path)
-    path = os.path.join(OUT, "voyage_sheet.png")
-    voyage.sheet().save(path)
+    path = os.path.join(OUT, "voyage_sheet.png")  # voyage.build
     print(path)
     path = os.path.join(OUT, "workshop_sheet.png")
     workshop.sheet().save(path)

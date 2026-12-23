@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Builds the UI Toolkit document at runtime (no scene or asset setup needed), switches between
     /// the profile screen and the game screen, and flips the layout to portrait on tall screens.
-    /// Styles: Resources/UI/Lemrov.uss (imports Styles/*.uss). Theme: Resources/UI/LemrovTheme.tss.
+    /// Styles: Resources/UI/Styles/*.uss (<see cref="UiStyles"/>). Theme: Resources/UI/LemrovTheme.tss.
     /// </summary>
     public sealed class UiRoot : MonoBehaviour
     {
@@ -32,11 +33,14 @@ namespace Lemrov.Unity.UI
         Panel current;
         bool? portrait;
         bool narrow, shortScreen;
+        int canvasSide;
         VisualElement docRoot;
         Rect safeArea;
         float safeWidth;
         static float insetL, insetR, insetT, insetB;
         static bool portraitNow;
+        /// <summary>The layout is upright now (the ".portrait" USS).</summary>
+        public static bool Portrait { get { return portraitNow; } }
 
         /// <summary>
         /// Makes a full-size backdrop layer (absolute, left/top/right/bottom 0) reach past the app's safe-area insets to
@@ -85,9 +89,7 @@ namespace Lemrov.Unity.UI
             var root = doc.rootVisualElement;
             docRoot = root;
             root.AddToClassList("ui-root"); // shows behind the safe-area insets (camera cutout, rounded corners)
-            var sheet = Resources.Load<StyleSheet>("UI/Lemrov");
-            if (sheet != null) root.styleSheets.Add(sheet);
-            else Debug.LogError("[UI] Resources/UI/Lemrov.uss not found");
+            UiStyles.AddTo(root);
 
             app = Ui.Div("app");
             root.Add(app);
@@ -95,26 +97,22 @@ namespace Lemrov.Unity.UI
             fx = new CosmeticFx(app);
             HoverCard.Install(app); // inside .app so the colour theme reaches it
             cursor = new CursorSkin(root, app);
-            magnifier = new Magnifier(panelSettings, transform, sheet);
+            magnifier = new Magnifier(panelSettings, transform);
             Application.lowMemory += LowMemory;
 
             // F1 = dev tools. Keyboard events go to the focused element, or the panel root when nothing has focus.
             var keys = root.panel != null ? root.panel.visualTree : root;
             keys.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode == KeyCode.F1) ToggleDev(); }, TrickleDown.TrickleDown);
-            // Every button clicks, and a mouse moving onto one ticks softly (one listener each for the whole UI).
-            root.RegisterCallback<ClickEvent>(e =>
-            {
-                if (Clickables.Control(e.target as VisualElement) != null && AudioManager.Instance != null)
-                    AudioManager.Instance.Play("click", 0.5f, 0.05f);
-            }, TrickleDown.TrickleDown);
+            // Every press makes one sound (UiSound), and a mouse moving onto a button rings softly (one listener each
+            // for the whole UI).
+            root.RegisterCallback<ClickEvent>(e => UiSound.Press(e.target as VisualElement), TrickleDown.TrickleDown);
             root.RegisterCallback<PointerOverEvent>(e =>
             {
                 if (e.pointerType != UnityEngine.UIElements.PointerType.mouse) return; // a tap already clicks
                 var over = Clickables.Hoverable(e.target as VisualElement);
                 if (over == hovered) return; // moving between a button's children
                 hovered = over;
-                if (over != null && over.enabledInHierarchy && AudioManager.Instance != null)
-                    AudioManager.Instance.Play("hover", 0.35f, 0.04f);
+                if (over != null && over.enabledInHierarchy) UiSound.Hover();
             }, TrickleDown.TrickleDown);
 
             transitions = new Transitions(Runner);
@@ -173,6 +171,9 @@ namespace Lemrov.Unity.UI
             LoopSheets.ReleaseIdle();
             if (magnifier != null) magnifier.LowMemory();
         }
+
+        /// <summary>After the frame's clicks: their sound.</summary>
+        void LateUpdate() { UiSound.Flush(); }
 
         void Update()
         {
@@ -236,17 +237,20 @@ namespace Lemrov.Unity.UI
 
         void UpdateOrientation()
         {
-            bool p = Screen.height > Screen.width;
-            // Landscape canvas is 900 px tall, so its width is 900 x aspect: under 1500 (4:3, 16:10) the top bar is slimmed.
-            bool n = !p && Screen.height > 0 && Screen.width * 900f / Screen.height < 1500f;
+            // Landscape: a logical canvas 900 px tall, portrait: 480 px wide, less or more with Settings.TextSize (UiScale).
+            // Narrow (4:3, 16:10): the top bar is slimmed. Short (3:4 tablets upright): the screens are squeezed.
+            var c = UiScale.For(Screen.width, Screen.height, Settings.TextSize);
+            bool p = c.Portrait, n = c.Narrow;
             if (n != narrow) { narrow = n; app.EnableInClassList("narrow", n); }
-            // Portrait canvas is 480 px wide, so its height is 480 / aspect: under 760 (3:4 tablets) the screens are squeezed.
-            bool s = p && Screen.width > 0 && Screen.height * 480f / Screen.width < 760f;
+            bool s = c.Short;
             if (s != shortScreen) { shortScreen = s; app.EnableInClassList("short-screen", s); }
+            if (canvasSide != c.Side || portrait != p) // match: portrait goes by the width alone, landscape by the height
+            {
+                canvasSide = c.Side;
+                panelSettings.referenceResolution = p ? new Vector2Int(c.Side, c.Side * 2) : new Vector2Int(1600, c.Side);
+            }
             if (portrait == p) return;
             portrait = p;
-            // Landscape: 900 px tall logical canvas. Portrait phone: 480 px wide logical canvas.
-            panelSettings.referenceResolution = p ? new Vector2Int(480, 960) : new Vector2Int(1600, 900);
             panelSettings.match = p ? 0f : 1f;
             app.EnableInClassList("portrait", p);
             portraitNow = p;

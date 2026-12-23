@@ -2,3 +2,4 @@
 scene 960 72
 loop farmstrip_shrine_morvaine_dawn 0 0 6 1 1
 loop farmstrip_shrine_morvaine_dawn_0 0 14 6 24 2
+top top_shrine_morvaine_dawn 280 -48 1 1 1

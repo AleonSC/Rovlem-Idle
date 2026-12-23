@@ -24,6 +24,20 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement Card(params string[] classes) { return Card(Ui.Div(classes)); }
 
+        /// <summary>A grander card, for the one main thing on a screen (the title screen's adventurer): a dark line round its edge and a gold
+        /// diamond on each corner. They reach 11 px past it, so a list that clips needs that much room.</summary>
+        public static VisualElement Corners(VisualElement card)
+        {
+            card.AddToClassList("banner-crowned");
+            foreach (var part in new[] { "banner-outline", "banner-corner tl", "banner-corner tr", "banner-corner bl", "banner-corner br" })
+            {
+                var e = Ui.Div(part.Split(' '));
+                e.pickingMode = PickingMode.Ignore;
+                card.Add(e);
+            }
+            return card;
+        }
+
         /// <summary>A quieter banner card: the same, with a --gold-dark edge (".banner-card.muted"). Secondary boxes
         /// and strips (the Gains tray, the foreman bar, node-group headers).</summary>
         public static VisualElement DimCard(VisualElement card)
@@ -35,6 +49,19 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement DimCard(params string[] classes) { return DimCard(Ui.Div(classes)); }
 
+        /// <summary>A sheet of parchment under a pin (<paramref name="pin"/>: 0 red, 1 blue, 2 brass), for what is written on
+        /// paper: the quests, the one-time tips. Text, wells, rules, sections and buttons inside turn to ink by themselves (".parchment",
+        /// banner.uss). Class "slip": a list row's narrow one, "slip worn" darker (locked).</summary>
+        public static VisualElement Parchment(int pin, params string[] classes)
+        {
+            var sheet = Ui.Div(classes);
+            sheet.AddToClassList("parchment");
+            var p = Art.Sprite(Art.Load("Ui", "note_pin_" + pin % 3), 0, "", "parchment-pin");
+            p.pickingMode = PickingMode.Ignore;
+            sheet.Add(p);
+            return sheet;
+        }
+
         /// <summary>An inline gold ◆ (the font has no ◆ glyph): either side of a tag's text ("◆ JOURNEYMAN ◆"), before
         /// a status ("◆ WORKING").</summary>
         public static VisualElement Gem(params string[] classes)
@@ -45,7 +72,7 @@ namespace Lemrov.Unity.UI
             return g;
         }
 
-        /// <summary>A gold tag between two ◆ gems: "◆ NEW TO YOU ◆". <paramref name="text"/> is its label.</summary>
+        /// <summary>A gold tag between two ◆ gems: "◆ WHILE YOU'RE AWAY ◆". <paramref name="text"/> is its label.</summary>
         public static VisualElement GemTag(string caps, out Label text, params string[] classes)
         {
             var tag = Ui.Div(classes);
@@ -112,15 +139,15 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement Plank(string text, bool small, params string[] classes) { Label _; return Plank(text, small, out _, classes); }
 
-        /// <summary>The main action as a gold ribbon: <paramref name="button"/> on two tails. Size the returned
+        /// <summary>The main action as a gold ribbon: <paramref name="button"/> is the cloth between two rolls. Size the returned
         /// element (class "ribbon" plus <paramref name="classes"/>). A ribbon that is only a label (no action) takes a
         /// Label with class "ribbon-face" instead, so the card keeps one gold main action.</summary>
         public static VisualElement Ribbon(VisualElement button, params string[] classes)
         {
             var ribbon = Ui.Div(classes);
             ribbon.AddToClassList("ribbon");
-            ribbon.Add(Ui.Div("ribbon-tail", "left"));
-            ribbon.Add(Ui.Div("ribbon-tail", "right"));
+            ribbon.Add(Ui.Div("ribbon-roll", "left"));
+            ribbon.Add(Ui.Div("ribbon-roll", "right"));
             ribbon.Add(button);
             return ribbon;
         }
@@ -148,6 +175,19 @@ namespace Lemrov.Unity.UI
             return r;
         }
 
+        /// <summary>Under a title: three diamonds between gold lines that fade out to the sides.</summary>
+        public static VisualElement Crest(params string[] classes)
+        {
+            var r = Ui.Div(classes);
+            r.AddToClassList("banner-crest");
+            r.Add(Ui.Div("banner-crest-line"));
+            r.Add(Gem("banner-crest-gem", "small"));
+            r.Add(Gem("banner-crest-gem"));
+            r.Add(Gem("banner-crest-gem", "small"));
+            r.Add(Ui.Div("banner-crest-line", "right"));
+            return r;
+        }
+
         /// <summary>Section title: GOLD CAPS, an optional dim note, then a line fading to the right.</summary>
         public static VisualElement Section(string text, string note, params string[] classes)
         {
@@ -161,9 +201,17 @@ namespace Lemrov.Unity.UI
         /// <summary>Section title whose dim note changes (the current pick): set <paramref name="note"/> with Ui.SetText.</summary>
         public static VisualElement Section(string text, out Label note, params string[] classes)
         {
+            Label _;
+            return Section(text, out _, out note, classes);
+        }
+
+        /// <summary>The same with a title that changes too (set it in capitals).</summary>
+        public static VisualElement Section(string text, out Label title, out Label note, params string[] classes)
+        {
             var s = Ui.Div(classes);
             s.AddToClassList("banner-section");
-            s.Add(Ui.Text(text.ToUpperInvariant(), "banner-section-title"));
+            title = Ui.Text(text.ToUpperInvariant(), "banner-section-title");
+            s.Add(title);
             note = Ui.Text("", "banner-section-note");
             s.Add(note);
             s.Add(Ui.Div("banner-section-line"));

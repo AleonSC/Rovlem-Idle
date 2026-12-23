@@ -12,4 +12,4 @@ backdrops setting). Same mine tunnel (rock, ore veins, three lanterns on hooks, 
 `0-current-vs-detailed.png`: today's (top) and this (bottom). `mining.gif`, `mining-portrait.gif`: the loops at 2x.
 `preview.html`: both playing. `mining-closeup.png`: one frame at 3x. Remake: `python3 mockups/mining-detailed/make.py`.
 
-Built in game (2026-12-21) as part of the "Living light backdrops" setting (`Tools/ArtGen/art/living_backdrops.py`).
+Built in game (2026-12-21) as part of the "Living light backdrops" setting; replaced on 2026-12-22 by `mockups/mining-cavern`.

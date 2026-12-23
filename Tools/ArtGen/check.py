@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fails when the committed sprites don't match what artgen.py draws (someone hand-edited a PNG, or changed a
+"""Fails when the committed sprites (and Parts/parts.txt) don't match what artgen.py draws (someone hand-edited a PNG, or changed a
 draw function without rebuilding). Rebuilds the art, then compares pixels with the committed files, so a
 different Pillow or zlib version (different bytes, same picture) doesn't count. Needs Pillow, numpy and git.
 
@@ -60,12 +60,15 @@ def main():
     bad = []
     for line in git("status", "--porcelain", "--", ART).decode().splitlines():
         state, path = line[:2], line[3:].strip('"')
-        if not path.endswith(".png"):
+        text = path.endswith(("parts.txt", "Anim/monsters.txt"))
+        if not path.endswith(".png") and not text:
             continue
         if "?" in state:
             bad.append(path + ": drawn by artgen.py but not committed")
         elif "D" in state:
             bad.append(path + ": committed but no longer drawn by artgen.py")
+        elif text:
+            bad.append(path + ": differs from what artgen.py writes")
         else:
             with open(os.path.join(ROOT, path), "rb") as f:
                 if pixels(f.read()) != pixels(git("show", "HEAD:" + path)):

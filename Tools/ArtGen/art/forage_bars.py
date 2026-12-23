@@ -1,5 +1,5 @@
 """Foraging's work scenes, one per plant (Anim/bg_<node>, anim.py NODE_BACKGROUNDS): the same places as the backdrops
-behind the node list (forage_scenes.py), cut down to a 128x48 strip that tiles left-right, with the worker kneeling on
+behind the node list (living_forage.py), cut down to a 128x48 strip that tiles left-right, with the worker kneeling on
 the bottom 8 rows. Day and night: DayNight swaps the 4 sky bands for the time of day's and grades the rest, so each
 plant's sky bands and daytime lift are also in DayLight.Plants (DayLight.cs); check_daylight fails the build if they
 drift. Land is drawn dusky (the day grade brightens it). Don't draw a moon or stars: DayNight adds its own."""
@@ -269,6 +269,27 @@ def starbloom_glade(d, rnd):
             d.point((x + dx, y + dy), fill=hexc("#e8d8a0"))
 
 
+def wild_hive(d, rnd):
+    _hill(d, 27, 3, "#5a7258", 2, 5, 1.5)
+    d.rectangle([0, 34, BW, 38], fill=hexc("#5488a4"))  # the river
+    for i in range(16):
+        x, y = (i * 29) % BW, 34 + (i * 3) % 5
+        d.line([x, y, min(BW - 1, x + 4), y], fill=hexc("#94bcc8"))
+    _blob_tree(d, rnd, "#3a5a30")
+    _ground(d, "#4a6a2c", "#7a9a40", "#3a2a1a", ("#f0d060", "#e8a0c0", "#f4f0e0"))
+    for x in (26, 90):  # hollow oaks, golden comb inside
+        d.polygon([(x - 8, 42), (x - 6, 12), (x - 3, 9), (x + 4, 11), (x + 7, 16), (x + 9, 42)], fill=hexc("#5a4028"))
+        d.line([x - 6, 13, x - 7, 41], fill=hexc("#80603c"))
+        d.ellipse([x - 4, 18, x + 5, 33], fill=hexc("#22140a"))
+        d.ellipse([x - 3, 20, x + 4, 31], fill=hexc("#d8902c"))
+        for i in range(9):
+            d.point((x - 2 + i % 3 * 2, 22 + i // 3 * 3), fill=hexc("#ffd86a"))
+        d.line([x, 31, x, 36], fill=hexc("#ffc84a"))
+        for q, y in ((-13, 17), (13, 22), (-11, 28), (15, 14)):
+            d.point((x + q, y), fill=hexc("#ffd23a"))
+            d.point((x + q + 1, y), fill=hexc("#2a1c10"))
+
+
 # node id -> its strip: drawn sky bands (DayLight.Plants keeps a copy), daytime lift (land drawn dark reads as day), draw.
 BARS = {
     "flax_patch": Bar(("#4a6a8c", "#5a7a98", "#7a96ac", "#98b0bc"), 1.0, flax_patch),
@@ -284,6 +305,7 @@ BARS = {
     "glowcap_hollow": Bar(("#101820", "#121c24", "#142028", "#16242c"), 1.6, glowcap_hollow),
     "silverbark_thicket": Bar(("#3a4454", "#46505e", "#56606c", "#6a7480"), 1.2, silverbark_thicket),
     "starbloom_glade": Bar(("#0c0e24", "#10122c", "#141834", "#1a1e3e"), 1.7, starbloom_glade),
+    "wild_hive": Bar(("#4c6a92", "#64809c", "#8c9aa0", "#c4b494"), 1.0, wild_hive),
 }
 
 

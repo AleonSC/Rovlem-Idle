@@ -9,7 +9,8 @@ from .crafting import TOTEM_WOOD
 
 
 STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple": "#e8842e", "yew": "#d0524a",
-              "ironwood": "#a9c3e0", "elderwood": "#c08af0"}
+              "ironwood": "#a9c3e0", "elderwood": "#c08af0", "horn": "#e8b04a", "titanhorn": "#9fe0ec", "starhorn": "#ff8a4a"}
+HORNS = {"horn": "#cfae7e", "titanhorn": "#8e7a66", "starhorn": "#5a4a78"}  # Hunter's bows and staves (ContentDb.HornWeapons)
 
 
 def _bow(c, wood, arrow=False, strung=True):
@@ -30,12 +31,7 @@ def _bow(c, wood, arrow=False, strung=True):
         c.poly([(0.22, 0.82), (0.24, 0.66), (0.38, 0.80)], hexc("#c2483f"))
 
 
-def bow(wood, strung=True):
-    def draw(c):
-        _bow(c, wood, strung=strung)
-    return draw
-
-
+FANG = "#f6ecd0"
 # Arrows (ContentDb.ArrowRecipes): tier -> (shaft wood, head colour or None for a sharpened wooden point, fletching).
 ARROWS = {
     "wooden": ("normal", None, "#e8e4da"),
@@ -46,6 +42,9 @@ ARROWS = {
     "starsteel": ("yew", METALS["starsteel"], "#c2483f"),
     "ironwood": ("ironwood", METALS["starsteel"], "#c2483f"),
     "elderwood": ("elderwood", METALS["starsteel"], "#e8c060"),
+    "barbed_yew": ("yew", FANG, "#7a9a4a"),  # a Hunter's fang for a head
+    "barbed_ironwood": ("ironwood", FANG, "#6aa0c8"),
+    "barbed_elderwood": ("elderwood", FANG, "#b06ad0"),
 }
 
 
@@ -63,6 +62,9 @@ def arrows(tier):
             # Head: a little kite at the tip.
             c.poly([(x1 + 0.10, y1 - 0.10), (x1 - 0.06, y1 - 0.02), (x1 - 0.02, y1 + 0.02), (x1 + 0.02, y1 + 0.06)], shade(h, 0.75))
             c.poly([(x1 + 0.10, y1 - 0.10), (x1 - 0.03, y1 - 0.01), (x1 + 0.01, y1 + 0.03)], h)
+            if head == FANG:  # barbs, pointing back
+                c.poly([(x1 + 0.02, y1 - 0.08), (x1 - 0.13, y1 - 0.01), (x1 - 0.02, y1 + 0.01)], h)
+                c.poly([(x1 + 0.08, y1 - 0.02), (x1 + 0.01, y1 + 0.13), (x1 - 0.01, y1 + 0.02)], shade(h, 0.8))
             # Fletching: two vanes at the tail.
             c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.02, y0 - 0.14), (x0 - 0.06, y0 - 0.04)], f)
             c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.14, y0 - 0.02), (x0 + 0.04, y0 + 0.06)], shade(f, 0.8))
@@ -157,60 +159,9 @@ def _staff_item(c, wood, gem, sparks=False):
             c.poly([(x - r * 1.6, y), (x, y - r * 0.5), (x + r * 1.6, y), (x, y + r * 0.5)], hexc("#fff0c4"))
 
 
-def staff(wood, gem):
-    def draw(c):
-        _staff_item(c, wood, gem)
-    return draw
-
-
-def blank_staff(wood):
-    """A carved staff before Inscription: the same shaft and prongs, holding an empty socket instead of a gem."""
-    def draw(c):
-        w = hexc(wood)
-        c.line([(0.22, 0.92), (0.62, 0.34)], shade(w, 0.7), 0.10)
-        c.line([(0.22, 0.92), (0.62, 0.34)], w, 0.06)
-        c.line([(0.54, 0.40), (0.56, 0.22)], shade(w, 1.3), 0.05)  # prongs around an empty socket
-        c.line([(0.66, 0.42), (0.82, 0.36)], shade(w, 1.3), 0.05)
-        c.circle(0.70, 0.24, 0.12, shade(w, 0.55))
-        c.circle(0.70, 0.24, 0.07, shade(w, 0.35))
-        for x, y in ((0.36, 0.72), (0.46, 0.58)):  # bare carving notches, waiting for glyphs
-            c.circle(x, y, 0.025, shade(w, 1.45))
-    return draw
-
-
 def icon_staff():
     def draw(c):
         _staff_item(c, "#6b4426", "#8a8af0", sparks=True)
-    return draw
-
-
-def crude_bow(strung=True):
-    """A bent green stick with a twine string: no grip wrap, rough knots. Unstrung: a straighter stick."""
-    def draw(c):
-        w = hexc("#9a7a4a")
-        limb = [(0.22, 0.16), (0.44, 0.18), (0.66, 0.32), (0.80, 0.54), (0.82, 0.80)]
-        if strung:
-            c.line([(0.22, 0.16), (0.82, 0.80)], hexc("#b8a27a"), 0.03)  # twine
-        else:
-            limb = [(0.16, 0.12), (0.40, 0.24), (0.62, 0.42), (0.80, 0.64), (0.88, 0.86)]
-        c.line(limb, shade(w, 0.65), 0.10)
-        c.line(limb, w, 0.06)
-        for x, y in ((0.40, 0.18), (0.72, 0.42)):  # knots
-            c.circle(x, y, 0.035, shade(w, 0.7))
-    return draw
-
-
-def crude_staff():
-    """A crooked stick with a grey river stone lashed on top."""
-    def draw(c):
-        w, g = hexc("#8a6a3e"), hexc("#9aa0a6")
-        stick = [(0.22, 0.92), (0.38, 0.70), (0.44, 0.56), (0.58, 0.40)]
-        c.line(stick, shade(w, 0.65), 0.10)
-        c.line(stick, w, 0.06)
-        c.circle(0.66, 0.28, 0.13, shade(g, 0.7))
-        c.circle(0.66, 0.28, 0.10, g)
-        c.circle(0.62, 0.24, 0.035, shade(g, 1.4))
-        c.line([(0.54, 0.30), (0.74, 0.38)], hexc("#b8a27a"), 0.035)  # lashing
     return draw
 
 
@@ -227,22 +178,6 @@ def slingshot():
         c.circle(0.60, 0.40, 0.07, shade(band, 0.7))  # pouch
         c.circle(0.60, 0.40, 0.045, hexc("#9aa0a6"))  # pebble
         c.line([(0.38, 0.74), (0.42, 0.66)], hexc("#b8a27a"), 0.08)  # twine grip
-    return draw
-
-
-def simple_wand():
-    """Tier 0 Magic (The Stick You Found As A Kid): a crooked brown stick with a side twig, a leaf and a knot."""
-    def draw(c):
-        w = hexc("#7a5a36")
-        stick = [(0.16, 0.88), (0.34, 0.66), (0.42, 0.52), (0.58, 0.40), (0.82, 0.14)]
-        c.line(stick, shade(w, 0.6), 0.10)
-        c.line(stick, w, 0.065)
-        c.line([(0.42, 0.52), (0.32, 0.36), (0.30, 0.24)], shade(w, 0.6), 0.06)  # side twig
-        c.line([(0.42, 0.52), (0.32, 0.36), (0.30, 0.24)], w, 0.035)
-        c.ellipse(0.22, 0.14, 0.36, 0.26, hexc("#6a9a3a"))  # leaf
-        c.line([(0.24, 0.24), (0.33, 0.16)], hexc("#4a7428"), 0.015)
-        c.circle(0.52, 0.45, 0.03, shade(w, 0.55))  # knot
-        c.line([(0.26, 0.78), (0.50, 0.48)], shade(w, 1.3), 0.015)  # bark highlight
     return draw
 
 

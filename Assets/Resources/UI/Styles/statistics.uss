@@ -1,0 +1,219 @@
+/* Statistics (StatisticsPanel.cs, StatsGraphs.cs): the record book, the wiki's book (book.uss) in green leather. Heights
+   marked "counted" are also in StatisticsPanel.Pages.cs, which uses them to know what fits on a page.
+   Classes on .stats-book: stats-slim, stats-thin (narrower pages), stats-low (short ones, a phone or large text). */
+.stats-book > .book-left { background-image: resource("Art/Ui/album_left"); }
+.stats-book > .book-right { background-image: resource("Art/Ui/album_right"); }
+.stats-title { width: 290px; margin-left: -93px; }
+.stats-tab-overview { background-color: var(--book-tab-all); }
+.stats-tab-graphs { background-color: var(--book-tab-upgrade); }
+.stats-tab-skills { background-color: var(--book-tab-skill); }
+.stats-tab-combat { background-color: var(--book-tab-monster); }
+.stats-tab-monsters { background-color: var(--book-tab-node); }
+.stats-tab-work { background-color: var(--book-tab-item); }
+.stats-tab-items { background-color: var(--book-tab-pet); }
+
+/* A page, as tall as the leaf's room so the graphs can fill it; it scrolls only where a small screen can't hold it. */
+.stats-scroll > .carousel-track { min-height: 100%; }
+.stats-page { flex-grow: 1; }
+.stats-page > .book-heading, .stats-trades > .book-heading, .stats-graph-page > .book-heading { height: 16px; } /* counted */
+.stats-page > .first, .stats-trades > .first, .stats-graph-page > .first { margin-top: 0; }
+
+/* The page number sits in the bottom margin. A chapter of several openings has Back and Next there, on a line of their
+   own (counted). */
+.stats-foot { height: 14px; margin: 4px 0 -18px 0; }
+.stats-foot.turns { height: 30px; margin: 8px 0 0 0; }
+.stats-foot > .book-page-count { position: absolute; left: 0; right: 0; font-size: 11px; -unity-font-style: normal; -unity-text-align: middle-center; }
+.stats-foot.turns > .book-page-count { font-size: 12px; -unity-font-style: bold; }
+.stats-turn { display: none; }
+.stats-turn.next { margin-left: auto; }
+.stats-foot.turns > .stats-turn { display: flex; }
+.stats-foot.turns > .stats-turn-tall { display: none; }
+
+/* A line: name, dotted leader, value. Paler while it is still 0. */
+.stats-row {
+    flex-direction: row; align-items: center; height: 32px; padding: 0 6px 0 4px; flex-shrink: 0;
+    border-bottom-width: 1px; border-color: var(--book-rule);
+}
+.stats-row:hover, .stats-bar-row:hover, .stats-skill:hover { background-color: var(--book-light); }
+.stats-row-name { font-size: 14px; -unity-font-style: bold; color: var(--book-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 1; }
+.stats-row-value { font-size: 14px; -unity-font-style: bold; color: var(--book-ink); flex-shrink: 0; }
+.stats-row.zero > .stats-row-name, .stats-row.zero > .stats-row-value { color: var(--book-ink-soft); -unity-font-style: normal; }
+.stats-item { height: 42px; } /* counted */
+.stats-item > .stats-row-name { margin-left: 9px; }
+.stats-book .wiki-name:hover { color: var(--book-red); border-color: var(--book-red); }
+
+/* A share: icon, name, bar, amount, percent. */
+.stats-bar-row { flex-direction: row; align-items: center; height: 35px; flex-shrink: 0; border-bottom-width: 1px; border-color: var(--book-rule); } /* counted */
+.stats-bar-icon { width: 24px; height: 24px; margin-right: 8px; flex-shrink: 0; }
+.stats-bar-name { width: 94px; font-size: 13px; -unity-font-style: bold; color: var(--book-ink); white-space: nowrap; flex-shrink: 0; }
+.stats-bar-row.rest > .stats-bar-name { color: var(--book-ink-soft); -unity-font-style: normal; }
+.stats-bar-row.coins.rest > .stats-bar-name { color: var(--book-ink); -unity-font-style: bold; }
+.stats-bar-track { flex-grow: 1; height: 10px; margin-left: 6px; }
+.stats-bar-fill { height: 100%; width: 0; background-color: var(--book-bar); border-top-right-radius: 2px; border-bottom-right-radius: 2px; }
+.stats-bar-value { width: 66px; font-size: 13px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-right; white-space: nowrap; }
+.stats-bar-share { width: 38px; font-size: 12px; color: var(--book-ink-soft); -unity-text-align: middle-right; white-space: nowrap; }
+
+/* Overview */
+/* The pictures take the room their page has left, within reason. */
+.stats-you, .portrait .stats-you { flex-grow: 1; height: auto; min-height: 228px; max-height: 380px; }
+.stats-you .book-picture-sprite, .portrait .stats-you .book-picture-sprite { width: 192px; height: 192px; margin-bottom: 22px; }
+.stats-completion { height: 16px; flex-shrink: 0; border-width: 1px; border-color: var(--book-ink-soft); border-radius: 0; background-color: var(--book-sunk); }
+.stats-completion > .bar-fill { border-radius: 0; background-color: var(--book-bar); }
+.stats-quarter { position: absolute; top: 0; bottom: 0; width: 1px; background-color: var(--book-ink-soft); opacity: 0.5; }
+.stats-quarter.q1 { left: 25%; }
+.stats-quarter.q2 { left: 50%; }
+.stats-quarter.q3 { left: 75%; }
+.stats-parts { flex-direction: row; justify-content: space-between; margin-top: 6px; flex-shrink: 0; }
+.stats-part { flex-direction: row; }
+.stats-part-text { font-size: 12px; color: var(--book-ink-soft); }
+.stats-part-found { margin: 0 4px; font-size: 12px; -unity-font-style: bold; color: var(--book-ink); }
+.stats-record { flex-direction: row; flex-basis: 40%; justify-content: flex-start; height: 54px; padding: 0 12px; } /* two to a line; counted */
+.stats-record-icon { width: 36px; height: 36px; margin-right: 10px; }
+.stats-record-col { flex-shrink: 1; }
+.stats-record-col > .book-fact-label { -unity-text-align: middle-left; }
+.stats-record-line { flex-direction: row; align-items: flex-end; }
+.stats-record-of { margin: 0 0 2px 5px; font-size: 12px; color: var(--book-ink-soft); }
+
+/* Skills */
+.stats-skill { flex-direction: row; align-items: center; height: 53px; padding: 0 4px; flex-shrink: 0; border-bottom-width: 1px; border-color: var(--book-rule); } /* counted */
+.stats-skill.tight { height: 46px; } /* counted */
+.stats-skill-well { width: 38px; height: 38px; margin-right: 10px; flex-shrink: 0; align-items: center; justify-content: center; border-width: 2px; background-color: var(--book-light); }
+.stats-skill-col { flex-grow: 1; flex-shrink: 1; }
+.stats-skill-line { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+.stats-skill-name { flex-shrink: 0; font-size: 14px; -unity-font-style: bold; color: var(--book-ink); white-space: nowrap; }
+.stats-skill-meta { flex-shrink: 1; margin-left: 8px; font-size: 12px; color: var(--book-ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats-skill-bar { height: 6px; margin-top: 5px; border-width: 0; border-radius: 0; background-color: var(--book-sunk); }
+.stats-skill-bar > .bar-fill { border-radius: 0; }
+.stats-skill-level { width: 46px; margin-left: 8px; flex-shrink: 0; align-items: center; border-left-width: 1px; border-color: var(--book-line); }
+.stats-skill-cap { font-size: 9px; letter-spacing: 1px; -unity-font-style: bold; color: var(--book-ink-soft); }
+.stats-skill-num { font-size: 18px; -unity-font-style: bold; color: var(--book-ink); }
+.stats-skill.untrained { opacity: 0.55; }
+
+/* Combat: you and the monster you fought most. */
+.stats-fight, .portrait .stats-fight { flex-grow: 1; height: auto; min-height: 178px; max-height: 260px; }
+.stats-fighters { flex-direction: row; align-items: flex-end; justify-content: center; margin-bottom: 20px; }
+.stats-fighter { width: 128px; height: 128px; margin: 0 11px; flex-shrink: 0; }
+.stats-foe { margin: 0 11px; flex-shrink: 0; -unity-background-scale-mode: stretch-to-fill; } /* sized by Beast.Standing */
+.stats-caption {
+    position: absolute; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-between; padding: 5px 9px;
+    background-color: var(--book-caption);
+}
+.stats-caption-text { font-size: 12px; -unity-font-style: bold; color: var(--book-tab-text); }
+.stats-page > .book-facts { flex-shrink: 0; }
+
+/* Monsters: 128, 96 or 64 px, with the tile 52 more and 8 between (counted). */
+.stats-monsters { flex-direction: row; margin-bottom: 8px; flex-shrink: 0; }
+.stats-monster {
+    flex-grow: 1; flex-basis: 0; height: 180px; margin-right: 8px; padding-top: 6px; align-items: center;
+    border-width: 1px; border-color: var(--book-line); background-color: var(--book-light);
+}
+.stats-monster.last { margin-right: 0; }
+.stats-monster:hover { border-color: var(--book-red); }
+.stats-monster.none { border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.stats-monster-art { width: 128px; height: 128px; margin-bottom: 3px; }
+.stats-monster-name { font-size: 13px; -unity-font-style: bold; color: var(--book-ink); white-space: nowrap; }
+.stats-monster-kills { font-size: 12px; -unity-font-style: bold; color: var(--book-red); white-space: nowrap; }
+.stats-monster.unmet { border-color: var(--book-rule); background-color: rgba(0, 0, 0, 0); }
+.stats-monster.unmet > .stats-monster-art { -unity-background-image-tint-color: rgba(0, 0, 0, 1); opacity: 0.26; }
+.stats-monster.unmet > .stats-monster-name, .stats-monster.unmet > .stats-monster-kills { color: var(--book-ink-soft); -unity-font-style: normal; }
+
+/* Work: what each trade counts, under its name. */
+.stats-trade { flex-direction: row; align-items: center; height: 24px; margin-top: 8px; flex-shrink: 0; }
+.stats-trade-icon { width: 20px; height: 20px; margin-right: 7px; }
+.stats-trade-name { font-size: 14px; -unity-font-style: bold; color: var(--book-red); }
+.stats-trades > .stats-row { height: 27px; margin-left: 27px; }
+
+/* Graphs: a chart takes the room its page has left. Around the drawing: the scale, the times, what each line came to. */
+.stats-graph-page { flex-grow: 1; }
+.stats-graph-page > .stats-ranged { height: 26px; }
+.stats-range-1 { display: none; }
+.stats-change { margin-left: 10px; font-size: 12px; -unity-font-style: bold; }
+.stats-graph-page .book-fact-base { -unity-text-align: middle-center; }
+.stats-graph-page .good-text, .stats-graph-page .danger-text { -unity-font-style: bold; }
+.stats-plot { flex-grow: 1; flex-basis: 170px; margin-top: 4px; padding: 2px 54px 22px 40px; }
+.stats-plot-level { flex-basis: 130px; padding-bottom: 24px; }
+.stats-plot-empty { position: absolute; left: 40px; right: 54px; top: 40%; font-size: 13px; -unity-font-style: italic; color: var(--book-ink-soft); -unity-text-align: middle-center; white-space: normal; }
+.stats-plot.blank > .line-chart { visibility: hidden; } /* an empty scale says nothing */
+.stats-key { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 2px 0 0 0; }
+.stats-key-item { flex-direction: row; align-items: center; margin-right: 16px; }
+.stats-key-swatch { width: 12px; height: 3px; margin-right: 6px; }
+.stats-key-bank { background-color: var(--book-coins); }
+.stats-key-earned { background-color: var(--book-earned); }
+.stats-key-level { background-color: var(--book-red); }
+.stats-key-away { width: 12px; height: 10px; margin-right: 6px; background-color: var(--book-sunk); }
+.stats-key-text { font-size: 12px; color: var(--book-ink-soft); }
+.stats-gains { flex-direction: row; flex-wrap: wrap; justify-content: space-between; flex-shrink: 0; }
+.stats-gain { flex-direction: row; align-items: center; width: 48%; height: 27px; border-bottom-width: 1px; border-color: var(--book-rule); }
+.stats-gain:hover { background-color: var(--book-light); }
+.stats-gain.off { opacity: 0.4; }
+.stats-gain-swatch { width: 10px; height: 10px; margin-right: 7px; flex-shrink: 0; }
+.stats-gain-icon { width: 20px; height: 20px; margin-right: 7px; }
+.stats-gain-name { flex-grow: 1; flex-shrink: 1; font-size: 13px; color: var(--book-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats-gain-total { font-size: 13px; -unity-font-style: bold; color: var(--book-ink); flex-shrink: 0; }
+.stats-gain-share { width: 36px; font-size: 12px; color: var(--book-ink-soft); -unity-text-align: middle-right; flex-shrink: 0; }
+.stats-gains-none { font-size: 13px; color: var(--book-ink-soft); }
+
+/* LineChart */
+.line-chart { flex-grow: 1; }
+/* Never drawn: LineChart reads their background colours for the grid, the shaded time away and the gaps between areas. */
+.chart-probe { position: absolute; width: 0; height: 0; visibility: hidden; }
+.chart-grid { background-color: var(--book-line); }
+.chart-band { background-color: var(--book-sunk); }
+.chart-paper { background-color: var(--book-paper); }
+.chart-cross { background-color: var(--book-ink); }
+/* The hover line: a 1px element over the plot (below its 6px top margin), moved with translate by LineChart. */
+.chart-crosshair { position: absolute; left: 0; top: 6px; bottom: 0; width: 1px; }
+.chart-y { position: absolute; left: -42px; width: 36px; font-size: 11px; color: var(--book-ink-soft); -unity-text-align: middle-right; }
+.chart-y-top { top: -1px; }
+.chart-y-mid { top: 50%; margin-top: -4px; }
+.chart-y-low { bottom: -7px; }
+.chart-x { position: absolute; bottom: -20px; font-size: 11px; color: var(--book-ink-soft); }
+.chart-x-right { right: 0; }
+.chart-tick { width: 60px; margin-left: -30px; -unity-text-align: upper-center; }
+.chart-band-label { position: absolute; top: 9px; width: 60px; margin-left: -30px; font-size: 11px; color: var(--book-ink-soft); -unity-text-align: upper-center; }
+.chart-end { position: absolute; left: 100%; margin-left: 9px; font-size: 11px; -unity-font-style: bold; color: var(--book-ink); white-space: nowrap; }
+.chart-end-off { visibility: hidden; }
+.chart-tip { position: absolute; top: 10px; min-width: 150px; padding: 6px 9px; background-color: var(--book-card); border-width: 1px; border-color: var(--book-ink-soft); }
+.chart-tip-time { margin-bottom: 3px; font-size: 12px; color: var(--book-ink-soft); }
+.chart-tip-row { flex-direction: row; align-items: center; margin: 1px 0; }
+.chart-tip-dot { width: 8px; height: 8px; margin-right: 6px; }
+.chart-tip-name { flex-grow: 1; margin-right: 12px; font-size: 12px; color: var(--book-ink); }
+.chart-tip-value { font-size: 12px; -unity-font-style: bold; color: var(--book-ink); }
+
+/* Narrower pages: smaller monsters (counted), the skill lists give up what their hover text also says. */
+.stats-slim .stats-monster { height: 148px; }
+.stats-slim .stats-monster-name { font-size: 12px; }
+.stats-slim .stats-monster-art { width: 96px; height: 96px; }
+.stats-slim .stats-gain-icon, .stats-slim .stats-range-note { display: none; } /* the picked range says it too */
+.stats-slim .stats-record { padding: 0 7px; }
+.stats-slim .stats-record-icon { width: 32px; height: 32px; margin-right: 7px; }
+.stats-slim .stats-record-col > .book-fact-label { letter-spacing: 0; }
+.stats-thin .stats-monster { height: 116px; }
+.stats-thin .stats-monster-art { width: 64px; height: 64px; }
+.stats-thin .stats-monster-name { font-size: 11px; }
+.stats-thin .stats-gain-share { display: none; }
+.stats-thin .book-fact-value { font-size: 16px; }
+.stats-thin .stats-bar-name { width: 87px; font-size: 12px; }
+.stats-thin .stats-bar-value { width: 58px; }
+.stats-thin .stats-fighter { margin: 0; }
+/* Short pages: tighter lines (bars are counted). */
+.stats-low .stats-row { height: 28px; }
+.stats-low .stats-item { height: 42px; }
+.stats-low .stats-trades > .stats-row { height: 24px; }
+.stats-low .stats-bar-row { height: 31px; }
+.stats-low .stats-gain { height: 24px; }
+
+/* Upright phones: one page at a time, with Back and Next under it. */
+.portrait .stats-book > .book-leaf { background-image: resource("Art/Ui/album_page"); }
+.portrait .stats-title { width: 210px; margin-left: -105px; }
+.portrait .stats-foot.turns { height: 36px; } /* counted */
+.portrait .stats-foot.turns > .stats-turn-tall { display: flex; }
+.portrait .stats-item { height: 46px; } /* counted */
+.portrait .stats-gain { height: 34px; }
+.portrait .stats-range-1 { display: flex; }
+.portrait .stats-graph-page > .stats-ranged { height: 32px; }
+.portrait .stats-low .stats-you { min-height: 172px; }
+.portrait .stats-low .stats-you .book-picture-sprite { width: 128px; height: 128px; margin-bottom: 14px; }
+.portrait .stats-low .stats-fight { min-height: 136px; }
+.portrait .stats-low .stats-fighter { width: 96px; height: 96px; }
+.portrait .stats-low .stats-foe { scale: 0.75 0.75; transform-origin: 50% 100%; } /* as much smaller as you */

@@ -1,0 +1,101 @@
+using System;
+using System.Collections.Generic;
+
+namespace Lemrov
+{
+    // Hunter: beasts caught in traps, their bait, and what their horn, fur, fangs and musk make (mockups/hunter/README.md).
+    public static partial class ContentDb
+    {
+        /// <summary>Hunter's own materials. Items first: Crafting, Fletching, Devotion and Herblore take them.</summary>
+        static void HunterMaterials(GameContent c)
+        {
+            Item(c, "horn", "Horn", ItemCategory.Resource, 20);
+            Item(c, "fur", "Fur", ItemCategory.Resource, 14);
+            Item(c, "fang", "Fang", ItemCategory.Resource, 40);
+            Item(c, "musk", "Musk", ItemCategory.Resource, 45);
+        }
+
+        /// <summary>
+        /// Hunter: one beast per node, caught in a trap every 5-31s: slower than other gathering, but every catch gives
+        /// something good. Filed by the land it lives on (NodeDef.Group). Each beast likes one bait (NodeDef.Bait), off
+        /// until the player ticks it (Bait.cs). Hides come at about 4x the rate of the monster that drops them.
+        /// </summary>
+        static void HunterSkill(GameContent c)
+        {
+            var hunter = Skill(c, Bait.SkillId, "Hunter", SkillKind.Gathering, "#5a8f72", "#2f6b4a", "hunt", "hunt the ", "trap");
+            hunter.HowTo = "Set traps and wait for a beast: hides for leather, horn for bows and staves, fur for cloth, fangs for barbed arrows, and musk that stands in for herbs. "
+                + "Every beast likes one bait. Tick the box on its card and catches take " + Util.Format.Percent(GameRules.BaitCut) + " less time while you have some; one bait lasts "
+                + GameRules.BaitCatches + " catches. Bait is off until you tick it, and your trappers don't use it.";
+
+            Beast(hunter, "Meadow", "beast_pigeon", "Wood Pigeon", 1, 5.5, 15.3, "weeds", new Drop("feather", 2, 3));
+            Beast(hunter, "Meadow", "beast_hare", "Wild Hare", 6, 14.5, 51.6, "cabbage", new Drop("hide_leather"), new Drop("raw_rabbit", 1, 1, 0.5));
+            Beast(hunter, "Meadow", "beast_fox", "Red Fox", 12, 17, 70.8, "egg", new Drop("hide_tanned"), new Drop("raw_chicken", 1, 2, 0.25));
+            Beast(hunter, "Woods", "beast_boar", "Wild Boar", 22, 15, 75.8, "potato", new Drop("hide_hard"), new Drop("raw_pork", 1, 1, 0.10));
+            Beast(hunter, "Highlands", "beast_ram", "Mountain Ram", 30, 16.5, 91.7, "wheat", new Drop("horn"), new Drop("raw_mutton", 1, 1, 0.15));
+            Beast(hunter, "Marsh", "beast_crocodile", "Mire Crocodile", 36, 22, 132, "raw_duck", new Drop("hide_bog"), new Drop("fang", 1, 1, 0.10));
+            Beast(hunter, "Marsh", "beast_beaver", "River Beaver", 45, 19, 129.3, "log_willow", new Drop("fur", 2, 2));
+            Beast(hunter, "Woods", "beast_deer", "Musk Deer", 55, 20, 151.1, "apple", new Drop("horn", 1, 2), new Drop("musk", 1, 1, 0.35));
+            Beast(hunter, "Highlands", "beast_wolf", "Dire Wolf", 60, 24, 186.7, "raw_goat", new Drop("fang", 1, 2), new Drop("fur", 1, 1, 0.35));
+            Beast(hunter, "Woods", "beast_bear", "Great Bear", 66, 25, 201.4, "raw_salmon", new Drop("fur", 4, 6), new Drop("fang", 1, 1, 0.25));
+            Beast(hunter, "Frostwild", "beast_leopard", "Snow Leopard", 76, 31, 262.6, "raw_mutton", new Drop("hide_frost"), new Drop("fur", 1, 2, 0.5));
+            Beast(hunter, "Frostwild", "beast_sabrecat", "Sabrecat", 88, 26, 239.8, "raw_yak", new Drop("fang", 2, 4), new Drop("fur", 1, 3, 0.5));
+            Beast(hunter, "Highlands", "beast_stag", "White Stag", 99, 28, 281.6, "moonmelon", new Drop("horn", 5, 7), new Drop("musk"), new Drop("fur", 1, 3, 0.5));
+        }
+
+        static void Beast(SkillDef hunter, string land, string id, string name, int level, double seconds, double xp, string bait, params Drop[] loot)
+        {
+            var n = hunter.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, Group = land, Bait = bait });
+            n.Outputs.AddRange(loot);
+        }
+
+        /// <summary>
+        /// Horn bows and staves, worn at 30, 50 and 70 (the levels wood has none for). The same stats as wood and metal at that
+        /// level, and some attacks use no arrow or glyphs (EquipStats.FreeAmmo). Crafting carves them, Fletching strings the
+        /// bows (with the others') and Inscription finishes the staves (StaffInscriptions).
+        /// </summary>
+        static void HornWeapons(GameContent c, SkillDef crafting, SkillDef fletching)
+        {
+            var bowstring = new ItemStack("bowstring", 1);
+            int stringValue = c.Item("bowstring").SellValue;
+            foreach (var t in new[] {
+                new { Id = "horn", N = "Horn", Wear = 30, Horn = 60, Bar = "", Craft = 42, Mult = 3.4, Free = 0.10, Sec = 90.0, Xp = 40.0 },
+                new { Id = "titanhorn", N = "Titanhorn", Wear = 50, Horn = 150, Bar = "bar_titanium", Craft = 58, Mult = 4.75, Free = 0.15, Sec = 105.0, Xp = 58.0 },
+                new { Id = "starhorn", N = "Starhorn", Wear = 70, Horn = 300, Bar = "bar_starforged", Craft = 73, Mult = 6.25, Free = 0.20, Sec = 120.0, Xp = 78.0 } })
+                foreach (var k in new[] {
+                    new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Acc = 10, Str = 3, Later = 0, G = "Bows" },
+                    new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Acc = 6, Str = 5, Later = 3, G = "Staves" } })
+                {
+                    bool bow = k.Skill == SkillIds.Ranged;
+                    var from = new List<ItemStack> { new ItemStack("horn", t.Horn) };
+                    if (t.Bar != "") from.Add(new ItemStack(t.Bar, 3));
+                    double worth = 0;
+                    foreach (var i in from) worth += i.Count * c.Item(i.ItemId).SellValue;
+                    int value = (int)Math.Round(worth * 1.2);
+                    var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, bow ? StrungValue(value, stringValue) : value), EquipSlot.Weapon,
+                        (int)Math.Round(k.Acc * t.Mult), (int)Math.Round(k.Str * t.Mult), 0, k.Skill, t.Wear);
+                    it.Equip.FreeAmmo = t.Free;
+                    var part = Item(c, (bow ? "unstrung_" : "blank_") + it.Id, (bow ? "Unstrung " : "Blank ") + it.Name, ItemCategory.Misc, value);
+                    // The work is mostly the hunting: carving takes a set time (about a wooden one's), not one per horn. XP per
+                    // hour sits between the wooden bows and staves of the levels around it.
+                    Recipe(crafting, "craft_" + part.Id, part.Name, t.Craft + k.Later, t.Sec, Math.Round(t.Xp * (bow ? 1 / 3.0 : 1.5 / 4) * t.Sec), part.Id, from.ToArray()).Group = k.G;
+                    if (bow) Recipe(fletching, "fletch_" + it.Id, it.Name, t.Craft, 2.5, t.Xp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;
+                }
+        }
+
+        /// <summary>Crafting's Hunting Blind: what a Trapper becomes a Tracker with (Careers).</summary>
+        static void HuntingBlind(GameContent c, SkillDef crafting)
+        {
+            var blind = Item(c, "hunting_blind", "Hunting Blind", ItemCategory.Misc, 180);
+            Recipe(crafting, "craft_hunting_blind", blind.Name, 17, 10.0, 80, blind.Id, new ItemStack("log_oak", 25), new ItemStack("thread", 8)).Group = "Rank Items";
+        }
+
+        /// <summary>Musk does for a herb, one for one, in what already takes sage, thyme or lavender (not teas).</summary>
+        static void MuskFor(NodeDef n)
+        {
+            string herb = n.Inputs[0].ItemId;
+            if (herb != "sage" && herb != "thyme" && herb != "lavender") return;
+            n.Materials.Add(new MaterialOption(herb, 1));
+            n.Materials.Add(new MaterialOption("musk", 1));
+        }
+    }
+}

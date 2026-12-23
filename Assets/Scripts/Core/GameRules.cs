@@ -27,13 +27,14 @@ namespace Lemrov
         /// <summary>A slot of the breeding pen.</summary>
         public static bool IsBreedSlot(int slot) { return PenTier(slot) == BreedTier; }
         /// <summary>
-        /// The breeding pen: a pair of one kind (an animal and its rare count as one kind) may have a baby at each harvest,
-        /// with this chance at full happiness (times the pair's happiness), plus <see cref="BreedChancePerMaxed"/> for each
-        /// maxed need of the two. Free: nothing is used up. The baby goes to the bank as stock.
+        /// The breeding pen: a pair of one kind (an animal and its rare count as one kind) has a baby every
+        /// <see cref="BreedHours"/> hours when neglected. Full happiness adds <see cref="BreedHappySpeed"/> to that speed
+        /// (times the pair's happiness) and each maxed need of the two <see cref="MaxedBonus"/>: 5 hours happy, 4 with all
+        /// six maxed at every harvest. Free: nothing is used up. The baby goes to the bank as stock.
         /// </summary>
-        public const double BreedChance = 0.2, BreedChancePerMaxed = 0.03;
+        public const double BreedHours = 12, BreedHappySpeed = 1.4;
         /// <summary>The chance a baby is its kind's rare variant: from a plain pair, with one rare parent, with two.</summary>
-        public const double RareBirthChance = 0.03, RareBirthOneParent = 0.25, RareBirthTwoParents = 1;
+        public const double RareBirthChance = 0.15, RareBirthOneParent = 0.25, RareBirthTwoParents = 1;
         /// <summary>The pen (and Husbandry rank) of a slot; <see cref="BreedTier"/> for the breeding pen.</summary>
         public static int PenTier(int slot) { return slot / PenSlotsPerTier; }
         /// <summary>Seconds between the pens' harvests (every animal gives its produce at once).</summary>
@@ -46,7 +47,7 @@ namespace Lemrov
         public static readonly double[] TendSeconds = { 3, 3.5, 4 };
         /// <summary>Each need tended to 100 is maxed: it stops falling and the animal gives this much more produce, until the next harvest.</summary>
         public const double MaxedBonus = 0.1;
-        /// <summary>An animal put in a pen starts with its needs at this (out of 100).</summary>
+        /// <summary>An animal put in a pen for the first time starts with its needs at this (out of 100).</summary>
         public const double NewAnimalNeed = 75;
         /// <summary>XP one tending action gives, as a share of the animal's harvest XP.</summary>
         public const double TendXpShare = 0.1;
@@ -123,6 +124,29 @@ namespace Lemrov
         /// <summary>What a stall adds to the shop's price for its skill's goods at Practitioner and at Master.</summary>
         public const double TradeSellPractitioner = 0.25, TradeSellMaster = 0.50;
 
+        // Slayer (Slayer.cs)
+        /// <summary>Slayer XP per hitpoint of a kill your poster wants.</summary>
+        public const double SlayerXpPerHp = 0.2;
+        /// <summary>Points a finished monster task and dungeon task pay.</summary>
+        public const int SlayerPointsMonster = 10, SlayerPointsDungeon = 15;
+        /// <summary>Posters up to pick the next task from.</summary>
+        public const int SlayerPosters = 3;
+        /// <summary>Tasks come from the toughest this many monsters you can reach, up to this far above your combat level.</summary>
+        public const int SlayerPool = 5, SlayerLevelsAbove = 5;
+        /// <summary>Slayer level from which posters ask for dungeon runs too.</summary>
+        public const int SlayerDungeonLevel = 20;
+        /// <summary>A task's size varies by this share either way.</summary>
+        public const double SlayerAmountSpread = 0.2;
+        /// <summary>Prices in points: fresh posters, tearing one down for good (at most <see cref="SlayerTornMax"/>), the
+        /// charm and the outfit.</summary>
+        public const int SlayerRerollPoints = 5, SlayerTearPoints = 40, SlayerCharmPoints = 150, SlayerOutfitPoints = 400;
+        public const int SlayerTornMax = 3;
+        /// <summary>How often a poster says why its target is wanted (<see cref="SlayerReasons"/>), and how often that is a line
+        /// that fits any monster.</summary>
+        public const double SlayerReasonChance = 0.5, SlayerReasonAny = 0.25;
+        /// <summary>Slayer's Charm: extra damage to what your poster wants.</summary>
+        public const double SlayerCharmDamage = 0.10;
+
         // The Reaper's Hall (ReaperHall.cs): his souls store, opened by the quest Beyond the Tear.
         /// <summary>Mark for Death: how many kills a mark lasts, and how much likelier its rare drops are.</summary>
         public const int HallMarkKills = 100;
@@ -170,6 +194,11 @@ namespace Lemrov
         public const double PetAverageHours = 30;
         // Foraging (ForageDef): the junk chance shrinks to nothing at this node proficiency.
         public const int ForageCleanProficiency = 50;
+        /// <summary>Hunter's bait (Bait.cs): your catches take this much less time with it, and one lasts this many.</summary>
+        public const double BaitCut = 0.20;
+        public const int BaitCatches = 5;
+        /// <summary>Barbed arrows (ArrowDef.Bleed): the seconds a hit's bleed runs over.</summary>
+        public const double BarbSeconds = 3;
         /// <summary>Farming (Composting.cs): a composted plot's harvest gives this much more of its crop.</summary>
         public const double CompostBonus = 0.25;
         /// <summary>Farming (Sifting.cs): the chance a sift of weeds turns up a seed.</summary>
@@ -216,6 +245,11 @@ namespace Lemrov
         public const double TeaThreshold = 0.4;
         /// <summary>Stun at 0 Stature (knocked out): Stature refills and the action carries on after it.</summary>
         public const double KnockoutStunSeconds = 60;
+
+        /// <summary>A place that settles (Settling.cs, the Wild Hive): this much faster for each minute you stay...</summary>
+        public const double SettlePerMinute = 0.05;
+        /// <summary>...up to this.</summary>
+        public const double SettleMax = 0.25;
 
         /// <summary>XP bonus in its skill while a pet is owned.</summary>
         public const double PetXpBonus = 0.03;

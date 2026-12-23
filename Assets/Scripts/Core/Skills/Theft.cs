@@ -26,6 +26,9 @@ namespace Lemrov
         public int MinHit = 1;
         public int MaxHit;
         public double StunSeconds = 3;
+        /// <summary>Nobody guards it (Smuggler's Stash): you are never caught, so it has no Perception, hits or stun, and
+        /// stealth adds nothing to its loot.</summary>
+        public bool Unguarded;
 
         /// <summary>The skill panel header a kind's nodes are filed under (NodeDef.Group).</summary>
         public static string Group(TheftKind k)
@@ -79,9 +82,10 @@ namespace Lemrov
         /// <see cref="Stealth.PerceptionFor"/>. Your stealth reaching it means you never get caught.</summary>
         public int Perception;
 
-        /// <summary>Success chance with this much stealth: min(1, (100 + stealth) / (100 + perception)).</summary>
+        /// <summary>Success chance with this much stealth: min(1, (100 + stealth) / (100 + perception)); always 1 where nobody guards.</summary>
         public static double Chance(NodeDef node, int stealth)
         {
+            if (node.Theft.Unguarded) return 1;
             return Math.Min(1, (GameRules.StealthBase + stealth) / (GameRules.StealthBase + node.Theft.Perception));
         }
 

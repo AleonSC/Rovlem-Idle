@@ -101,6 +101,24 @@ static partial class Tests
         Check(!g.Uproot(10, out why), "nothing left to uproot");
     }
 
+    /// <summary>Farming's time trained is real time: a chore while crops grow counts once (and so does the pet's roll).</summary>
+    static void FarmTimeCountsOnce()
+    {
+        var g = NewGame();
+        string why;
+        var key = Stat.SkillSeconds("farming");
+        g.DevGive("potato_seed", 1);
+        Check(g.Plant(0, "potato_patch", out why), "plant: " + why);
+        g.Tick(30);
+        Check(Math.Abs(g.State.Stats.Get(key) - 30) < 1e-6, "a growing field counts as training: " + g.State.Stats.Get(key));
+        Check(g.StartSkill("farming", "pull_weeds", out why), "pull weeds: " + why);
+        for (int i = 0; i < 30; i++) g.Tick(1);
+        Check(!g.PlotRipe(0) && Math.Abs(g.State.Stats.Get(key) - 60) < 1e-6, "a chore while it grows counts once: " + g.State.Stats.Get(key));
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        g.Tick(30);
+        Check(Math.Abs(g.State.Stats.Get(key) - 90) < 1e-6, "the field counts while you do another skill: " + g.State.Stats.Get(key));
+    }
+
     static void FarmExtras()
     {
         var g = NewGame();
@@ -218,12 +236,19 @@ static partial class Tests
     static void SkillProficiency()
     {
         var def = content.Skill("woodcutting");
-        int n = def.Nodes.Count;
+        int n = Proficiency.CountingNodes(def), hidden = def.Nodes.FindAll(x => x.Hidden).Count;
+        Check(hidden == 3 && n == def.Nodes.Count - hidden, "Woodcutting's three hidden places aren't part of its 100%");
         var st = new SkillState("woodcutting");
+        foreach (var x in def.Nodes) if (!x.Hidden) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
+        Check(Proficiency.SkillPercent(def, st) == 100, "100% without finding a hidden node");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = 0;
+        foreach (var x in def.Nodes) if (x.Hidden) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
+        Check(Proficiency.SkillPercent(def, st) == 100 * hidden / n, "a hidden node adds its share: " + Proficiency.SkillPercent(def, st) + "%");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = 0;
         Check(Proficiency.SkillPercent(def, st) == 0, "fresh skill: proficiency 0%");
         foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = ProficiencyCurve.XpForLevel(99);
-        Check(Proficiency.SkillPercent(def, st) == 100, "every node 99: 100%");
-        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x);
+        Check(Proficiency.SkillPercent(def, st) == 100, "every node 99, hidden ones too: 100%, not more");
+        foreach (var x in def.Nodes) st.ProficiencyXp[x.Id] = x.Hidden ? 0 : Proficiency.NodeShare(def, x);
         Check(Proficiency.SkillPercent(def, st) == 100, "every node at its share: 100%");
         st.ProficiencyXp[def.Nodes[0].Id] = Proficiency.NodeShare(def, def.Nodes[0]) / 2;
         Check(Proficiency.SkillPercent(def, st) == (int)Math.Floor(100 - 50.0 / n), "one node half its share: " + Proficiency.SkillPercent(def, st) + "%");
@@ -236,7 +261,7 @@ static partial class Tests
             if (Proficiency.CountingNodes(sk) == 0) continue;
             double hours = 0;
             foreach (var x in sk.Nodes)
-                if (Proficiency.CountsForSkill(x)) hours += Proficiency.NodeShare(sk, x) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
+                if (Proficiency.CountsForSkill(x) && !x.Hidden) hours += Proficiency.NodeShare(sk, x) / x.ProficiencyXpPerAction * x.ActionSeconds / 3600;
             Check(Math.Abs(hours - GameRules.SkillProficiencyHours) < 1e-6, sk.Name + ": 100% takes " + GameRules.SkillProficiencyHours + "h of work: " + hours);
         }
         // One node to proficiency 99: the same 100h of its work on every node, quick actions or slow.
@@ -268,15 +293,43 @@ static partial class Tests
         // In play the percent (and its unlocks) moves with proficiency XP, not only on a node's level-up.
         var g = NewGame();
         var tree = content.Node("woodcutting", "tree_normal");
-        foreach (var x in def.Nodes) if (x != tree) g.State.Skill("woodcutting").ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x) * 0.5;
+        foreach (var x in def.Nodes) if (x != tree && !x.Hidden) g.State.Skill("woodcutting").ProficiencyXp[x.Id] = Proficiency.NodeShare(def, x) * 0.5;
         double share = Proficiency.NodeShare(def, tree);
-        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.4);
+        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.46);
         g.InvalidateStats();
         int before = g.SkillProficiency("woodcutting");
         double extra = g.ExtraChance(tree);
-        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.2);
+        g.AddProficiencyXp("woodcutting", tree.Id, share * 0.08);
         Check(before == 49 && g.SkillProficiency("woodcutting") == 50, "the cached percent follows XP: " + before + "% -> " + g.SkillProficiency("woodcutting") + "%");
         Check(g.ExtraChance(tree) > extra, "reaching an unlock by XP alone takes effect at once");
+    }
+
+    static void QuestRewardLines()
+    {
+        int seen = 0, items = 0, skills = 0, nodes = 0;
+        foreach (var q in content.QuestList)
+        {
+            var rewards = new List<QuestReward> { q.Reward };
+            foreach (var s in q.Steps) foreach (var ch in s.Choices) rewards.Add(ch.Reward);
+            foreach (var rw in rewards)
+            {
+                var lines = rw.Lines(content);
+                var texts = rw.Describe(content);
+                Check(lines.Count == texts.Count && (lines.Count == 0) == rw.IsEmpty, q.Id + ": a line per thing given");
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    var l = lines[i];
+                    bool item = content.Item(l.ItemId) != null, skill = l.SkillId != null && content.Skill(l.SkillId) != null, node = l.Node != null;
+                    Check((item ? 1 : 0) + (skill ? 1 : 0) + (node ? 1 : 0) == 1, q.Id + ": \"" + l.Text + "\" is about one item, skill or node");
+                    Check(l.Text == texts[i] && l.Text.Length > 0, q.Id + ": the same text as Describe");
+                    seen++;
+                    if (item) items++;
+                    if (skill) skills++;
+                    if (node) nodes++;
+                }
+            }
+        }
+        Check(seen > 0 && items > 0 && skills > 0 && nodes > 0, "every kind of reward is in the quests: " + items + " items, " + skills + " skills, " + nodes + " nodes");
     }
 
     static void QuestProficiency()
@@ -500,7 +553,7 @@ static partial class Tests
         var gems = new HashSet<string>();
         foreach (var g in ContentDb.Gems) gems.Add(g.Rock);
         foreach (var n in content.Skill("mining").Nodes)
-            Check(n.Group == (gems.Contains(n.Id) ? "Gem Rocks" : n.RequiresCharted != '\0' ? "Charted Land" : "Core Ores"), n.Id + " is under " + n.Group);
+            Check(n.Group == (gems.Contains(n.Id) ? "Gem Rocks" : n.Hidden ? "Charted Land" : "Core Ores"), n.Id + " is under " + n.Group);
         Check(content.Skill("mining").Nodes[0].Group == "Core Ores", "Core Ores header comes first");
     }
 
@@ -570,7 +623,7 @@ static partial class Tests
                 Check(tree.Count == 5 && tree[0].Level == 1 && tree[4].Level == 99, "tree steps for " + n.Id);
                 bool keeps = tree[2].Lines.Exists(l => l.StartsWith("Keep materials"));
                 Check(keeps == (n.Inputs.Count > 0), "keep-materials step only on recipes: " + n.Id);
-                Check(tree[0].Lines.Exists(l => l.Contains("stealth on this mark per level")) == (n.Theft != null), "theft line only on theft: " + n.Id);
+                Check(tree[0].Lines.Exists(l => l.Contains("stealth on this mark per level")) == (n.Theft != null && !n.Theft.Unguarded), "theft line only on theft someone guards: " + n.Id);
             }
     }
 

@@ -17,24 +17,24 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Core/Items/` | Item definitions and the `Bank`. `Potions.cs`: Herblore's potion belt (effects, doses). |
 | `Core/Skills/` | Skills, nodes, XP curve (99 max), proficiency bonuses. `Totems.cs`: Crafting's XP boosts. |
 | `Core/Actions/` | `SkillAction`: repeat a node; uses inputs from the bank (mining → smithing). |
-| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Archery, Sorcery (the weapon picks). `Stances`: Melee and Archery attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `ArmourTiers`: the armour tier each monster suggests (a label: gear stats decide the fight). |
+| `Core/Combat/` | `CombatAction`: idle combat, drops, death. `Areas`: where monsters live and when each area opens. `CombatStyle`: Melee, Archery, Sorcery (the weapon picks). `Stances`: Melee and Archery attack options. `Talents`: a skill tree per style, and Hitpoints' Survival tree. `PlayerHealth`: HP, auto-eat, Steady Breath's after-kill eating, potion regen (no natural regen) (thieving uses `Skills/PlayerStature` instead). `Equipment.cs`: gear slots, bonuses, `Gear` rules. `Slayer`: the board of posters, points. `Dungeons`: runs of fights, a boss and a chest. `ArmourTiers`: the armour tier each monster suggests (a label: gear stats decide the fight). |
 | `Core/Content/` | `GameContent` registry + `ContentDb` starter data (trees, rocks, bars, monsters). |
 | `Core/Offline/` | Runs the saved action for the time away (24h cap) and builds the report. |
 | `Core/Pets/` | `PetDef`, `PetRecord`, `PetChance`: one pet per skill, rare drop while training it, +3% XP in its skill. `PetTraining`: coins raise an owned pet's bonus (`GameRules.PetTrainingCosts`, saved on the record; rules in `Game.PetTraining.cs`). |
 | Wish orbs | Seven collectables (1-7 stars, `GameContent.WishOrbList`): any skilling action or attack may turn up one you don't hold (`Game.RollWishOrb`, ~40h each, `GameRules.WishOrbAverageHours`). One of each at most (`ItemDef.Unique`). |
 | `Core/Shop/` | `UpgradeDef` (tool tier, repeatable encyclopedia, extra worker) and `SkillBoosts` (a skill's shop speed, with a worn held tool). |
-| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Button, Cursor) and `CosmeticState` (owned + equipped, saved). |
+| `Core/Cosmetics/` | `CosmeticDef` (a look for one interface `CosmeticSlot`: Theme, Frame, Background, Cursor, Outfit, Weapon) and `CosmeticState` (owned + equipped, saved). |
 | `Core/Tutorial/` | `Tutorial.cs`: the "First Day" tutorial (`TutorialDef` steps with goals counted from stats, `TutorialState` saved) and which sidebar entries show (`Tutorial.Reached`). `Tips.cs`: one-time tips. Rules in `Core/Game.Tutorial.cs`, content in `ContentDb.Tutorial.cs`. |
 | `Core/Quests/` | `Quests.cs`: lore quests (`QuestDef` steps: Talk, Node, Bring, Boss, Choice), NPCs, requirements, rewards, `QuestProgress` (saved). `Dialogue.cs`: `{combat}` and `{maxhit}` in a line become your real stats (`Dialogue.Fill`, used by the quest and tutorial windows). Rules in `Core/Game.Quests.cs`. |
 | `Core/Wiki/` | `Wiki`: search (any word order, plurals, typos) and pages for every item, skill, node, monster, pet, upgrade and quest, plus topic pages: Gathering, Processing, Combat (each skill type; a skill page's Type row links there) and Proficiency (rules, milestones, your highest nodes; node pages' Proficiency row links there). |
 | `Core/Stats/` | `Statistics` (named lifetime counters, keys in `Stat`) and `Completion` (log derived from the stats and pets). |
-| `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. Save safety, in layers: atomic write + `.bak`; a damaged main file is quarantined and the `.bak` (then the newest readable snapshot) loads; **snapshots** (`snap_<id>_<ticks>_<tag>`: newest 5 at most hourly, one a day for a week, and the save before each version migration and each restore), restorable in Settings → Data; `saveSerial` refuses a save from a stale second window (`SaveConflictException`); export as a code or a file in `persistentDataPath/backups` (`Game/SaveFiles`; import also takes a raw save JSON); `Backups.ShouldRemind` nudges on load when no export for 3 days. |
+| `Core/Save/` | JSON saves, versioning and migrations, file storage with backups, multi-profile manager. Save safety, in layers: atomic write + `.bak`; a damaged main file is quarantined and the `.bak` (then the newest readable snapshot) loads; **snapshots** (`snap_<id>_<ticks>_<tag>`: newest 5 at most hourly, one a day for a week, and the save before each version migration and each restore), restorable in Settings → Saves; `saveSerial` refuses a save from a stale second window (`SaveConflictException`); export as a code or a file (`Game/SaveFiles`: desktop writes to `persistentDataPath/backups`; phones use the system's own screens through `Assets/Plugins/Android/SaveFilePicker.java` and `Assets/Plugins/iOS/SaveFilePicker.mm`, which answer to `GameRunner.OnFilePicker`), import from either (also a raw save JSON; choosing a file works on phones, Windows and in the editor); `Backups.ShouldRemind` nudges on load when no export for 3 days. |
 | `Assets/Scripts/Game/` | Unity layer: `GameRunner` (tick, autosave, pause/quit; a failed save is reported and retried), `Settings`, `AudioManager`. |
-| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Lemrov.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Banner` (the house style's parts: README "UI style"), `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `SlotButton` (a skill's slot icon top right of its scene: the censer, the compost bin; pulses with a "!" while empty and you hold something for it), `KeyedRows`, `Stamp`, `Throttle` (time-based "every N seconds"), `Motion` (arc/easing for flyers), `Typewriter` (dialogue lines that write themselves out with "talk" blips and a bubble jiggle; tutorial and quest lines), `FoldMotion` (animated folds for node groups, node cards, Needs boxes, loot tables, the foreman bar, the farm field and pens, the shrine and altar, Statistics and Settings folds, and shop groups/sections: body slides, gold line sweeps), `Clickables` (what counts as clickable for hover/cursor/click sound), `Theme` colours, `RichColour` (part of a label coloured from the palette, not a hex in C#), `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen` (title screen; its motion: `MenuFx`: intro, wordmark glint, backdrop drift, motes, light rays, Continue shine, the switch to another adventurer (old hero steps out, old scene fades, card grows from the row, hero drops in), the step back on Continue), `Transitions` (launch splash, keep doors + offline report on entering a profile; seam dust, seal glint, the game screen settling as they open), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Motion` (how a dragged item and the tiles around it move)/`.Detail`, `ShopPanel` + `.Sell`/`.Cards`, `CombatPanel` + `.Cards` (the Gear popup, your nameplate, the rotation) + `.Bar` (the loadout bar: Rotation, Style, Food, Gear buttons; the fold headers) + `.Header` (a skill-page header for the style you fight with), `WikiPanel` (an open book: list pages left, the entry right, a bookmark tab per kind; upright phones show one page), `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets/Completion/Statistics logs sharing `LogUi`, ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` gear picker) and popups (`ProficiencyTree`, `SkillProficiencyWindow`, `StyleProficiencyWindow`, `SkillTree`, `ReaperUi`, `ChangelogPopup` (the title screen's Changelog: CHANGELOG.md, copied into Resources by the editor's `ChangelogSync`)). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `StatsGraphs` (the Statistics panel's charts), `FoodBox`, `StylePage` (a combat style page: `AbilitiesCard` and `SkillTreeView` tabs; Hitpoints' tree alone), `VitalsCard` (the Hitpoints page's Vitals popup), `LootTable`, `RankBar`, `ForemanBar`, `SkillAbout` (a skill's About window), `BuyCard` (buying an item by the amount: plank name, price and bank boxes on the picture's sides, ×1-×500 + Custom, Buy at the bottom; shop supplies and Trading Post goods; look in `banner.uss`), `ChooseBox` + `ChoosePicker` (an empty slot's one Choose box and its popup of what you hold, locked by level: pen slots, farm plots, the compost bin's Add junk)). `Scenes/`: the animated `CombatScene`, `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`, sharing `SceneKit` (background strip, helper looks, `PopLayer` pooled pop-ups and splats; for the animated backdrops `Fit` (cover layout), change-only `Move`/`Size`/`Opacity`/`Tint` and `FrameName`; their clock is `DayLight.LookNow` and the sun and moon `DayLight.OrbAt`). `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs), `LootFlight` (rare finds fly to the Bank or Pets entry) and `Magnifier` (a draggable box that enlarges part of the screen; taps inside it reach what it shows. Opened from the More sheet in portrait (phone or desktop), or a top-bar icon on phones in landscape. While on, the game panel renders into a texture that a second panel draws). `Settings` (PlayerPrefs), `AudioManager` and `Feedback` (posts a note, screenshot and error log to a Discord webhook read from the git-ignored `Resources/feedback_webhook.txt`; no file, no Feedback button; popup in `Windows/FeedbackWindow`) sit next to `GameRunner`. |
-| `Assets/Resources/UI/` | `Lemrov.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `banner` (the house style's parts), `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `LemrovTheme.tss`: default control theme. |
-| `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `MusicImporter`. |
+| `Assets/Scripts/Game/UI/` | UI Toolkit screens built in C#, namespace `Lemrov.Unity.UI`, one folder per role. `Kit/`: building blocks (`Ui` builders and change-only setters, `Banner` (the house style's parts: README "UI style"), `Book` (an open book's: the wiki's and Statistics'), `Panel`, `Window`, `Popup`, `Bar` and `ActionTimer`, `SlotButton` (a skill's slot icon top right of its scene: the censer, the compost bin; pulses with a "!" while empty and you hold something for it), `KeyedRows`, `Stamp`, `Throttle` (time-based "every N seconds"), `Motion` (arc/easing for flyers), `Typewriter` (dialogue lines that write themselves out with "talk" blips and a bubble jiggle; tutorial and quest lines), `FoldMotion` (animated folds for node groups, node cards, Needs boxes, loot tables, the foreman bar, the farm field and pens, the shrine and altar, Settings folds, the bank card's sections, and more: body slides, gold line sweeps), `Clickables` (what counts as clickable for hover/cursor/click sound), `Theme` colours, `RichColour` (part of a label coloured from the palette, not a hex in C#), `Carousel` for every scrolling list, `HoverCard`, `WikiLinks`, `Art`, `AnimSprite`). `Screens/`: `UiRoot` (document, portrait switch, timers), `ProfileScreen` (title screen; its motion: `MenuFx`: intro, wordmark glint, backdrop drift, motes, light rays, Continue shine, the switch to another adventurer (old hero steps out, old scene fades, card grows from the row, hero drops in), the step back on Continue), `Transitions` (launch splash, keep doors + offline report on entering a profile; seam dust, seal glint, the game screen settling as they open), `AwayReport` (the "Welcome back" panel), `GameScreen` (top bar; `.Nav` sidebar, tabs and menu; `.Events` toasts and popups for game events), `Toasts`, item pop-ups (`GainFeed`, docked in landscape in `GainTray`, the sidebar's Gains strip that can be minimized or unlocked and dragged anywhere). `Panels/`: one per sidebar entry (`SkillPanel`, `BankPanel` + `.Drag`/`.Motion` (how a dragged item and the tiles around it move)/`.Detail`, `ShopPanel` + `.Cabinet` (its shelves, counter and card)/`.Supplies`/`.Skills`/`.Cosmetics`/`.Sell`/`.Search`, `CombatPanel` + `.Cards` (the Gear popup, your nameplate, the rotation) + `.Bar` (the loadout bar: Rotation, Style, Food, Gear buttons; the fold headers) + `.Header` (a skill-page header for the style you fight with) + `.Dungeons` (the Areas / Dungeons tabs, the Slayer task chip, the Dungeons tab), `SlayerPanel` (the board of wanted posters), `WikiPanel` (an open book: list pages left, the entry right, a bookmark tab per kind; upright phones show one page), `SettingsPanel`, `AppearancePanel`, `DevPanel` (F1), the Pets and Completion logs sharing `LogUi`, `StatisticsPanel` (a record book; what is on its pages: `.Pages`), ...). `Windows/`: top-bar pop-ups (`LoadoutWindows` gear picker, with you wearing the shown loadout) and popups (`ProficiencyTree`, `SkillProficiencyWindow`, `StyleProficiencyWindow`, `SkillTree`, `ReaperUi`, `ChangelogPopup` (the title screen's Changelog: CHANGELOG.md, copied into Resources by the editor's `ChangelogSync`)). `Widgets/`: parts shared by panels (`GearDoll` body-layout gear slots, `StatsGraphs` (the two graph pages of the Statistics book), `FoodBox`, `StylePage` (a combat style page: `AbilitiesCard` and `SkillTreeView` tabs; Hitpoints' tree alone), `VitalsCard` (the Hitpoints page's Vitals popup), `LootTable`, `RankBar`, `ForemanBar`, `SkillAbout` (a skill's About window), `BuyCard` (buying an item by the amount: plank name, price and bank boxes on the picture's sides, ×1-×500 + Custom, Buy at the bottom; shop supplies and Trading Post goods; look in `banner.uss`), `ChooseBox` + `ChoosePicker` (an empty slot's one Choose box and its popup of what you hold, locked by level: pen slots, farm plots, the compost bin's Add junk)). `Scenes/`: the animated `CombatScene` (you: `Fighter`, layers of what you wear, also in the Gear window), `WorkScene` (hit particles from `SceneParticles`) and `FarmScene`, sharing `SceneKit` (background strip, helper looks, `PopLayer` pooled pop-ups and splats; for the animated backdrops `Fit` (cover layout), change-only `Move`/`Size`/`Opacity`/`Tint` and `FrameName`; their clock is `DayLight.LookNow` and the sun and moon `DayLight.OrbAt`). `Fx/`: cosmetics (`Skin` equipped cosmetics → USS classes, `CosmeticFx` / `FxPaint` / `FxDraw` moving cosmetics, `CursorSkin`), `PlayerLook` (your outfit and colours on every sprite of you) and `WorkGear` (what you wear for a skill, on its work clips), `AchievementFx`, `RareFindFx` (full-screen moment for pets and wish orbs), `LootFlight` (rare finds fly to the Bank or Pets entry) and `Magnifier` (a draggable box that enlarges part of the screen; taps inside it reach what it shows. Opened from the More sheet in portrait (phone or desktop), or a top-bar icon on phones in landscape. While on, the game panel renders into a texture that a second panel draws). `Settings` (PlayerPrefs), `AudioManager` and `Feedback` (posts a note, screenshot and error log to a Discord webhook read from the git-ignored `Resources/feedback_webhook.txt`; no file, no Feedback button; popup in `Windows/FeedbackWindow`) sit next to `GameRunner`. |
+| `Assets/Resources/UI/` | `Styles/order.txt` names every style file in the order `UiStyles` puts them on (later rules win, so order matters; never `@import`: Unity can drop the link when a pull adds a file while the editor is open): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `banner` (the house style's parts), `book` (the open books' parts), `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `LemrovTheme.tss`: default control theme. |
+| `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `MusicImporter`, `ChangelogSync` (copies `CHANGELOG.md` into Resources). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator; CI skips it when it already passed on the same art and generator. A game file the generator reads goes in its `INPUTS`). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator; CI skips it when it already passed on the same art and generator. A game file the generator reads goes in its `INPUTS`) and `ArtGen/mixcheck.py` (the game puts mixed outfits together as the generator draws them). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 
 ## How the systems fit
 Player-facing design, in plain words: `DESIGN.md`. This section is the technical side: where each rule lives.
@@ -49,7 +49,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a rank item
   (code: `WorkplaceId`) another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
   workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
-  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
+  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain; Hunter is Trapper, Tracker, Huntmaster. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
   as a track of portraits, then a checklist of what the next one needs, with have / need, "Make in Smithing" to jump to the rank item's recipe, and the
   Claim ribbon; a ladder in portrait). A node locked by rank says how to claim it (`Ranks.Lock`: "Needs Practitioner
   rank: claim it with a Mine Cart (Smithing 25)"); its card shows `RankClaimStrip` and a click opens the popup; a skill whose rank can be
@@ -120,7 +120,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   bought with coins up to 24, `GameRules.QueueHourCost`; saved as `queueHours`): what's left of the running
   step plus every waiting step's cap. Steps planned past a smaller cap keep their time. "+ Queue" shortens a step to fit, or refuses when full. A step also ends if its
   action stops (out of materials, knocked out). Then the next step starts. `Game.QueueStopSeconds` estimates a goal
-  at today's speed (combat: `CombatFormulas.SecondsPerKill`; finds: the average wait, with `QueueFindOdds` /
+  at today's speed (combat: `CombatFormulas.SecondsPerKill`; theft: each crew member's own swings, stuns and knockouts;
+  a level: your own actions only; finds: the average wait, with `QueueFindOdds` /
   `QueueFindSeconds` for the chance within a time, Poisson); the timeline, row estimates, "Fit goal" / "For 90%"
   (`FitQueuedTime`) and warnings such as "Level 99 needs about 6d 2h; this step ends after 3h" use it. Steps that
   can't start are skipped with a message. Stop or starting something by hand pauses the queue. It runs offline and
@@ -128,12 +129,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 
 ### Economy
 - **Money & shop**: coins come from selling items (Shop → Sell items only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter is in the
-  top bar only. Shop → Skills sells, per skill (combat skills: Training and their training gear), in three groups (`ShopPanel.Group`): **Skill upgrades**
-  ("Upgrades" in landscape: tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves, training gear). Supplies holds only consumables (things used up); gear always sits with its skill:
+  top bar only. Shop → Skills sells, per skill (combat skills: Training and their training gear), in three groups: **Upgrades**
+  (tools, encyclopedia, thrift, surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves, training gear). Supplies holds only consumables (things used up); gear always sits with its skill:
   - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
-    worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
-    `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
-    (totem charges are spent at the same share). Each one appears in the work scene with their own target
+    worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: only your own actions
+    (`SkillAction` member 0) give XP and proficiency XP, all of it, so XP per hour is what you'd earn alone (they alone spend
+    totem and potion charges too). `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) is the average over the crew's actions. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`). In portrait a crew
     that doesn't fit shows only you (or the foreman) and the first worker, with a "+3 WORKERS" tag for the rest (`WorkScene.ShowLanes`).
   - **Tools**: bronze (level 10, 500 + 25 bronze bars), iron (level 20, 2.5K + 50 iron bars), steel (level 40, 10K +
@@ -167,7 +168,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     plots or pens (`Game.CrewTimeLeft` / `SpendCrewTime`). Hiring the first worker (`Game.Buy`) ends it and refunds
     the coins its time left cost (`GameState.TempWorkersPaid`, shrunk as the time is used). Saved as `"tempWorkers"`
     (`left`, `paid`; additive).
-  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60 (Master),
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Hunter, Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/encyclopedia/overtime counted), items only: no XP,
@@ -183,7 +184,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Bank tools**: a totals strip (items, value, locked) in the header; search, sort chips ("Your order", Name, Value,
   Count, Category) and, after a thin rule in the same strip, a "Skilling" filter chip (only outfits, skill gloves, jewellery, stealth items and relics,
   `Game.IsSkillingItem`; narrows whatever tab is open, not saved) over the grid; a lock toggle and a placeholder toggle per item (padlock top-left, bookmark bottom-left on its tile; ghost tiles skip the bookmark). The
-  detail card shows the count on the item's icon. **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
+  detail card shows the count on the item's icon; "Where to get it" and "Used for" are folds on it, closed for each item you pick (`BankPanel.SectionFold`, not saved). **Tabs**: "All" plus up to `Game.MaxBankTabs` player tabs
   (`State.BankTabs`, saved as `"bankTabs"`), made with "+" (type a name, click an item in the bank for its icon) and
   dragged to reorder; "Edit tab" renames, re-icons or deletes one (its items go back to untabbed). **Slots**: each
   tab keeps its items in order, and the untabbed ones are `State.BankOrder` (`"bankOrder"`); All shows every tab's
@@ -198,7 +199,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   relics, tier 0 weapons), your combat food and tea, and potions on the belt
   (`Game.SellsWithAll`); it asks once (click again within 4 s) unless that's turned off in Settings. Locks are saved (`"locked"`).
 - **Trading Post** (`Core/Shop/TradingPost.cs`, `Game.TradingPost.cs`, `TradingPostPanel`, `trading.uss`;
-  mockups/trading-post): opened by exploring the Cartography point of interest `TradingPost.PoiId` (`Tutorial.Trading`
+  mockups/trading-post-rework, option A): opened by exploring the Cartography point of interest `TradingPost.PoiId` (`Tutorial.Trading`
   shows its sidebar entry under Activity and its More tile). `TradingPost.Build` makes one stall per gathering/processing
   skill from the content: an item goes to the skill of the lowest-level node whose main output it is (cargo, `OneOf`,
   quest nodes, coins aside), if it's a Resource, Bar or Food with a value and not unique. Every good can be sold, at
@@ -209,9 +210,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   pick and never backwards (`TradeState.Window`); bought goods go straight to the bank (no `ItemGained` stat, no
   queue counting). Selling to a stall pays `SellPrice` (the coin blessing included) +`TradeSellPractitioner` (25%) or
   +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: claimed rank, or the level in a skill without
-  ranks). Goods on sale are `BuyCard`s with the stock (left / total, a bar) under the picture; Buy greys out past the stock or your coins. Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (restock window and
+  ranks). `TradeSellAll` sells a stall everything it buys that `SellsWithAll` allows (not locked items, combat food, tea). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (restock window and
   bought counts; additive; an old `"day"` save loads with full stock). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
   (`Game.DevOpenTradingPost`: charts and explores its site, no reward).
+  The page: a hanging sign per stall (its tag: what it pays you over the shop) over a market stall in the skill's colour, art `Tools/ArtGen/art/stall.py`
+  (`Art/Ui/stall_*`). `TradingPostPanel.Stall.cs`: goods for sale in crates (three, two or one of it as the stock falls, then SOLD OUT) and
+  your items on the shelf under them, on name tags with what they pay for all of it; the shelves scroll as one list, sliding under the awning; your rank is on the counter. How many fit a
+  row follows the width; big crates only when six or fewer fit one row. `TradingPostPanel.Deal.cs`: the picked good's card in the Shop's Skills card
+  look, five amounts as piles (selling: 10, 100, Half, Keep 1, All) or Custom, kept from good to good. When the pick sells out the next one is picked.
+  `TradingPostPanel.Booth.cs`: the merchant at his counter over that card (the counter's front), the pick beside him: a loop per look in three shapes (wide, `_slim` on 4:3
+  screens, `_portrait` on phones whose page is at least `MannedHeight`: `.manned`), `Tools/ArtGen/art/living_booth.py`, `trading_booth_living_<look>`, played by `LivingLooks` at any
+  graphics setting (Reduce motion holds it still). `trading.uss` shows it at 3 px a pixel (a core test compares the sizes). With living light backdrops on,
+  the market shows behind the page (`PageScene`, see Art); nothing on it is frosted.
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
@@ -241,7 +251,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     style's level; any-style pieces (jewellery) need your best style (`CombatStyle.BestLevel`).
   - **Ammo** (`Arrows.cs`: `Ammo.Problem`, `Game.AmmoProblem`): Archery and Sorcery can't attack without it, except with
     a tier 0 weapon (`EquipStats.NoAmmo`: no ammo used, no ammo bonus); Melee needs none. `StartCombat` refuses with the reason, and a fight that runs out stops with it (a toast; the queue moves on),
-    live and offline alike. Ammo is used hit or miss, after the damage roll.
+    live and offline alike. Ammo is used hit or miss, after the damage roll. A horn weapon (`EquipStats.FreeAmmo`) rolls each time to use none
+    (`Stat.AmmoSaved`); it still counts as holding ammo, so its bonus stays.
   - **Stances** (`Stances.cs`): picked per style in the Combat panel's Style popup (the loadout bar's Style button). Melee: Faster (quicker, weaker),
     Stronger (slower, harder), Cautious (+25% defence, only attacks after each enemy attack, 15% less damage). Archery:
     Quick shot, Precision shot, Sniper shot (enemies attack 30% slower, you 15% slower). None picked = plain attacks.
@@ -251,11 +262,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     accuracy bonus. 12 spells, one per glyph: Air Bolt (1, +4/+4, 1 air) to Soul Surge (90, +56/+32); each uses one
     glyph of its element plus one supporting glyph. Saved as `combat.spell`.
   - **Arrows** (`ItemDef.Arrow`, `ContentDb.ArrowRecipes`, `GameContent.ArrowList`): what Archery shoots. A bow fires
-    the best arrow in the bank your Archery level allows (`Arrows.Firing`), one per shot, adding max hit and accuracy
+    the best arrow in the bank your Archery level allows, or the one you picked while it lasts (`Arrows.Firing`, `Game.SetArrow`), one per shot, adding max hit and accuracy
     like a spell. 8 tiers made in **Fletching**: Wooden (1, +3/+3; Fletching 1 from a log and a feather, 5 per action) to
     Elderwood (90, +54/+30); metal tiers take a bar, a log and 2 feathers for 10. Bonuses track the spell of the same level, so
-    Archery and Sorcery stay level. The Combat panel's Gear popup shows the arrows (and how many) while a bow is worn. Nothing extra
-    is saved: arrows are bank items.
+    Archery and Sorcery stay level. Barbed arrows (60, 75, 90; a Hunter's fang in place of the bar) are softer, but each hit bleeds
+    `ArrowDef.Bleed` of its damage more over `GameRules.BarbSeconds` (`CombatAction`, on the same tick as Rend). The Combat panel's Gear popup shows
+    the arrows (and how many) while a bow is worn; a click picks one. Saved: only the pick (`combat.arrow`).
   - **Skill trees** (`Talents.cs`): shown as a tree on the Melee, Archery and Sorcery pages' Skill tree tab (`SkillTreeView`,
     in `StylePage` with the Abilities tab; empty side-node sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
     columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
@@ -286,7 +298,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Barrage on yours).
   - **The Reaper** (`Combat/Reaper.cs`, `Game.Reaper.cs`, `ReaperUi.cs`): a combat death brings him (thieving
     knock-outs don't). Wearing gear (pockets don't count): he waits (`Reaper.Awaits`, saved offer of what you wore)
-    and `StartCombat` refuses until you give him one piece (`Game.GiveToReaper`; taken off if worn, or from the bank).
+    and `StartCombat` refuses until you give him one piece (`Game.GiveToReaper`; taken off if worn, or from the bank,
+    or out of the loadout holding it).
     It goes to his Keep; buy it back for `Reaper.Toll` (25% of sell value, min 10g, `Game.ReclaimFromReaper`; not
     counted as obtained). If nothing offered is left (sold), `AcceptReaperMark`. Wearing nothing: the **Reaper's
     Mark**, −50% combat XP (`AddXp`) for 600 s of fighting (only `CombatAction` time runs it down; a new Mark restarts
@@ -296,7 +309,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     real death in a fight, anywhere else too) and "Instant Stature death" (`Game.DevStatureKnockOut`, a thieving
     knockout; only while pickpocketing).
   - **The Reaper's Hall** (`Combat/ReaperHall.cs` offers and rules, `Game.ReaperHall.cs`, `SaveSerializer.Hall.cs`,
-    `Panels/ReaperHallPanel.cs`): open once the quest `beyond_the_tear` is done (`ReaperHall.Open`). `CombatAction`
+    `Panels/ReaperHallPanel*.cs`, `hall.uss`): open once the quest `beyond_the_tear` is done (`ReaperHall.Open`). `CombatAction`
     calls `HallKill` (souls, `SoulsFor` = armour tier, min 1; counts the Mark down), `HallDrops` (the marked monster's
     rare drops ×`HallMarkDropFactor`) and `HallBorrowTime` (after Undying); `ReaperVisits` checks `HallWard` first
     (`ReaperVisit.Warded`). Hunger's time runs in `ReaperMarkTick`. Relics: `reapers_scythe` (item), the `gravecloth`
@@ -304,6 +317,26 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `pet_lantern_shade` (`Pet.AllCombat`: no skill, adds to every combat style). Saved as `"hall"` (additive). Tuning
     in `GameRules.Hall*`. Dev panel (F1): "Open the Reaper's Hall" (`Game.DevOpenHall`, finishes the quest) and
     "+10,000 souls" (`Game.DevGiveSouls`, not counted as earned).
+    The page (mockups/reaper-shop) is the Shop's layout in black wood, bone and iron, art `Tools/ArtGen/art/hall_pieces.py` (`Art/Ui/hall_*`, only
+    these: `artgen.py hall`). `ReaperHallPanel.Cabinet.cs`: the shelves (Boons and Protection, Relics, his Keep behind bars, on more shelves as it
+    fills) and the base; `ReaperHallPanel.Counter.cs`: the picked thing on his counter, its card, and where everything goes. It follows
+    his room (`living_crypt.py`) at every page size, lit or not: with living light off, a still of the counter (`hall_counter*`) hangs over the card.
+  - **Slayer** (`Combat/Slayer.cs` rules, `Game.Slayer.cs`, `SaveSerializer.Slayer.cs`, `Panels/SlayerPanel.cs`, `slayer.uss`;
+    mockups/slayer): a combat skill with no nodes. `SlayerState` holds the poster you work on (`Current`), the `Board`, the
+    `Picked` one, points and torn targets. `SlayerCheck` posts what's missing from `Slayer.Targets` (monsters with
+    `MonsterDef.TaskKills` in open areas, the `SlayerPool` toughest within reach; dungeons from `SlayerDungeonLevel`).
+    `CombatAction` calls `SlayerSwing` (time and the pet), `SlayerKill` (XP, `SlayerXpPerHp`), `SlayerRun` and, for a hunt started
+    with `StartSlayer` (`ForSlayer`), `SlayerFollow` (on to the next poster). Its rolls use `SlayerRng`. The charm is
+    `EquipStats.SlayerDamage`; the outfit `Cosmetic.SlayerOnly`. Saved as `"slayer"` (additive). Tuning in `GameRules.Slayer*`.
+    Why a target is wanted: `SlayerReasons` (the lines, by target; a poster saves its line's key, `SlayerTask.Why`, so only add
+    at a list's end). Players read the points as `Slayer.PointsName` ("Slayer bounty points") or, where the page says the
+    rest, `PointsShort`. Events: `SlayerChanged`, `SlayerTaskDone`. Dev panel (F1): "+500 Slayer bounty points", "Almost finish the task".
+  - **Dungeons** (`Combat/Dungeons.cs`, `Game.Dungeons.cs`, `ContentDb.DungeonsContent`; `CombatPanel.Dungeons.cs`, `Scenes/DungeonTrack.cs`):
+    a `DungeonDef` is opened by exploring its `PoiId` (`Dungeons.IsOpen`; nothing of its own is saved). A run is one
+    `CombatAction` (`StartDungeon`) whose `Monster` changes from fight to fight; after the last one `OpenChest` pays `Chest`, or
+    `SmallChest` below `BossSlayerLevel`, raises `DungeonCleared` and the next run begins. Its monsters are in `MonsterList` but in
+    no area (`GameContent.DungeonOf`). In the queue a step can be a dungeon (`QueueEntry.DungeonId`, counted in runs). The scene,
+    backdrops and living light go by the dungeon's id, like an area's. Dev panel: "Open the dungeons".
   - **Areas** (`Combat/Areas.cs`, `ContentDb.CombatAreas` in `ContentDb.Monsters.cs`, after the monsters): you start in town and travel outward. Each area
     opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
@@ -313,7 +346,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
-    keep what they reached. Combat shows the route as one sideways row: click a stop to see its monsters. Dev panel: "Open all areas". Each monster card shows a tale of the tape
+    keep what they reached. Combat shows the route as one sideways row: click a stop to see its monsters. The route and the area's name sit on
+    solid cards (`Banner.DimCard` holding a `CombatPanel.FoldHeader`): never put words straight on the area's scene. Dev panel: "Open all areas". Each monster card shows a tale of the tape
   (you and it: hit chance, damage, speed) and XP per kill; its wiki page shows the time per kill too.
 - **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in
@@ -386,6 +420,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     those three slots, taking it out of any of them (or putting something else there) sends the whole outfit back.
     +5% XP in its skill while worn (`Outfits.Bonus` in `AddXp`, counted as `Stat.OutfitXp`). No combat stats; Equip
     best leaves it on. Made to live in its skill's gear set.
+  - **Shown while you work** (`Fx/WorkGear.cs`): in a skill's scene you wear its gear set's outfit, gloves and (Thieving) stealth
+    head, body, legs, cape and boots, over the default Adventurer look. With any part of another outfit picked in Appearance, that is shown instead. What the
+    set holds is `GearSets.Holds`; `PlayerLook` paints it onto the player's clips. Art: `Art/WorkGear/<item>/<clip>` (`art/worn/at_work.py`,
+    `python3 Tools/ArtGen/anim.py workgear`, 13 s): an outfit's is the whole clip, any other piece's only the pixels it changes
+    (alpha 1 clears one).
   - **Skill gloves** (`Items/Gloves.cs`, `ContentDb.SkillGloves`): one pair per gathering/processing skill, 2M in
     that skill's shop page once it reaches level 99 (`Game.BuyGloves`, one pair, into the bank only; the card shows locked before). Gloves slot,
     only in their skill's gear set (`Outfits.WrongSet`/`SkillOf`), no combat stats. Each has its own `GlovePerk`:
@@ -449,7 +488,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; Explorer's
   Gloves (25% chance a survey counts twice). Its tool is gear, not an upgrade: **held tools** (`Items/HeldTools.cs`,
   `ItemDef.HeldTool`, `ContentDb.Spyglasses`): spyglass_<metal>, worn in the Cartography set's weapon slot
-  (`Outfits.SkillOf` keeps it there), bought with `Game.BuyHeldTool` (shop Gear column, `ShopPanel.Tools.cs`; a
+  (`Outfits.SkillOf` keeps it there), bought with `Game.BuyHeldTool` (the shop's Gear shelf, `ShopPanel.Skills.cs`; a
   better one goes straight into the set). Only the worn one counts (`SkillBoosts.HeldTool`, its speed in `ToolBonus`,
   `ToolMaterial` for the scene), and it cuts the surveys a tile needs (`Cartography.SurveysNeeded`; points of interest
   `PoiSurveysNeeded`, with Signal Flags, `UpgradeKind.Explore`). Its Drafting Table and Fixative Ink are Surplus and
@@ -462,19 +501,32 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Game/UI/Scenes`) is the whole panel (`SkillPanel` "map-first": no node list; the Map table's recipes, and a quest
   node while its step is on, open in a popup from the header's MAP TABLE button; the all-land and points-of-interest
   chips sit in the header). A click picks a tile (and aims its node there) and opens the drawer on the right
-  (`MapScene.Info.cs`, banner look: the node, what charting its land opens, the main action as a big ribbon); a second
+  (`MapScene.Info.cs`, banner look: the node, the hidden node found there once it's charted, the main action as a big ribbon); a second
   click surveys it. An Off / On seg toggles Auto explore. **Tile queue** (`Game.MapQueue.cs`, `State.MapQueue`, UI
   `MapScene.Queue.cs`): QUEUE mode makes clicks line tiles up (up to 40); START surveys them in order, switching
   survey node when the land changes (`MapMoveOn`, after each chart or explore); once the queue is empty, Auto explore
   decides as before. A queued tile that can't be worked stops the survey with the reason. The camera, fog and minimap
   (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
-  fog is a soft texture (8 px a tile, bilinear, cloud noise). Art from `Tools/ArtGen/art/worldmap.py` (`Ui/world_map`, `map_marker`, `map_poi`, `map_poi_done`).
+  fog is a soft texture (8 px a tile, bilinear, cloud noise). Art: `Tools/ArtGen/art/worldland.py` paints the map from the grid at 32 px a tile (`Ui/world_map`, mipmapped) and each
+  point of interest's own sprite (`Art/Sites/<id>`, shown once found; `Ui/map_poi` is the sign on an open one);
+  `worldmap.py` the rest (`map_marker`, the rim and the sky). Combat's areas (`AreaDef.MapTile`, looks only) are painted into
+  `world_map` by `worldareas.py`, which also writes the trail's dots (`Ui/world_trail.txt`); `MapScene.Areas.cs` draws each
+  open area's leg of it and its name.
   **Links to other skills** (`ContentDb.CartographyLinks`):
-  - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
-    tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
-    Hills), Royal Oak (Woodcutting 25; 12 Kingswood), Marsh Herb Beds (Foraging 30, mint and sage; 10 Hollow Marsh),
-    Mirror Lake Deeps (Fishing 48; 6 Mirror Lake), Old-Growth Yew (Woodcutting 65; 10 Old-Growth Pines), Starfall Seam
-    (Mining 75; 2 Starfall Crater). The card's lock says how many are charted.
+  - **Hidden nodes** (`NodeDef.HiddenTile`, set with `ContentDb.Hide`, or `HideAt` past Homeland; `GameContent.HiddenNodes`): a surprise. Charting one
+    exact tile turns up a richer node in another skill. Homeland tiles (column, row from 0): Copper Hills Seam (Mining 15,
+    copper + tin; 6,7), Royal Oak (Woodcutting 25; 13,8), Marsh Herb Beds (Foraging 30, mint and sage; 2,8), Mirror Lake
+    Deeps (Fishing 48; 9,6), Old-Growth Yew (Woodcutting 65; 4,3), Starfall Seam (Mining 75; 7,2), Wild Hive (Foraging 22;
+    18,5), Smuggler's Stash (Thieving 45; 1,12). World tiles (`WorldMap.Tile`): Driftwood Cove (Woodcutting 62; 25,39), Crystal
+    Geode (Mining 62; 9,23), The Dragon's Hoard (Thieving 88; 43,4). Twists: the hive's `NodeDef.Settles` (5% faster every full
+    minute of one unbroken stay, up to 25%; `Settling.cs`, kept in the save as `stayed`; a foreman gets none), the stash's
+    `TheftDef.Unguarded` (never caught; stealth adds nothing), the cove's and geode's random pools (`Drop.Random`). The only hint is that
+    the tile takes 25% more surveys (`Cartography.HiddenSurveys`), so **nothing the player sees may name one before it's
+    found**: anything that lists nodes asks `Cartography.Known(state, node)` first (skill page, wiki and its search, "where
+    to get it", completion log, foreman, proficiency window). The find is `ActionCompletedInfo.FoundNode` (a big moment on
+    screen, `GameScreen.OnNodeFound`) and `OfflineReport.NodesFound`. A hidden node isn't part of a skill's 100%
+    proficiency; working one adds its share on top, up to 100 (`Proficiency.CountingNodes`). Saves before v29 opened these
+    by charting enough of a land: the ones a save had open stay open (`State.HiddenKept`).
   - **Map table** (Cartography's recipes; with Farming's Sift Weeds, the only gathering nodes with inputs): Inscription writes Parchment from any
     bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
     (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
@@ -589,7 +641,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's proficiency to 0 at proficiency 50
     (`GameRules.ForageCleanProficiency`). XP and proficiency either way. The node card's Loot list and the wiki show the
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
-    Forager's Gloves (`GlovePerk.NoJunk`) remove junk entirely. Counted as `skill.junk.*` (Statistics → General).
+    Forager's Gloves (`GlovePerk.NoJunk`) remove junk entirely. Counted as `skill.junk.*` (Statistics → Work).
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
   (Bows) and makes the arrows Archery shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
@@ -603,7 +655,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Herblore** (processing, `ContentDb.Herblore.cs`, `Core/Items/Potions.cs`, `Core/Game.Potions.cs`): brew herbs,
   fruit, bark, ash and bones with an **Empty Vial** into 14 potions (`PotionRows`, levels 1-95; recipes `brew_<id>`,
   groups Combat Potions and Skilling Potions). Vials are a **shop supply** (`ItemDef.ShopPrice`/`ShopSkill`: 5g each,
-  bought by the amount in the Herblore shop's Supplies group, `Game.BuySupply`). A potion (`ItemDef.Potion`: kind, effect,
+  bought by the amount on the shop's Supplies tab, `Game.BuySupply`). A potion (`ItemDef.Potion`: kind, effect,
   value, doses) goes on the **potion belt**: one combat and one skilling slot (`State.Potions`, `Game.UsePotion`,
   `ClearPotion`, `SetPotionAuto`). Combat potions (accuracy, max hit, defence, regen (Mint Mending: the only HP regen, 1% of max HP a second), all three) lose a dose per attack,
   skilling potions (XP, speed, keep materials, extra output; gathering and processing skills only) one per action of
@@ -612,7 +664,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the bank when one runs out (or as soon as one is back, `RefillPotion`); the choice is per slot and holds while the slot is empty. Sell all keeps belt potions (`Game.OnBelt`).
   Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
   Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
-  More tile in portrait; each slot's Choose opens an icon picker of that kind's potions), the effect line on brew cards, the shop's Supplies group.
+  More tile in portrait; each slot's Choose opens an icon picker of that kind's potions), the effect line on brew cards, the shop's Supplies tab.
 - **Arcana** (processing, `ContentDb.Arcana.cs`, `Core/Skills/Wells.cs`, `Core/Game.Wells.cs`, UI `Widgets/WellSlot.cs`,
   art `art/arcana.py`): utility magic paid in glyphs. **Wells** (`NodeDef.Well`: store id, the skill it serves, what it
   helps, bonus, per cast, cap): a cast fills `State.Wells[store]` (`FillWell`, stops when full); speed wells add to
@@ -625,7 +677,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`GameRules.PenTier`, `PenSlotLevels`/`PenSlotCosts`; `State.Pens`, saved as "pens"). The first small slot is open; the
   rest unlock in order for a level and coins (`Game.UnlockPenSlot`). **Animals** are nodes with `NodeDef.Animal` (their
   `PenTier`, `Stock` item bought in the Shop, `Feed` crop): `Game.PlaceAnimal(slot, id)` takes one from the bank,
-  `RemoveAnimal` puts it back. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 4/6/8 h,
+  `RemoveAnimal` puts it back, its needs waiting as they were in `State.Stocked` (saved as "stocked" in "pens") for the next
+  one of its kind put in a pen. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 4/6/8 h,
   `GameRules.NeedEmptyHours`; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **tending**
   (`Game.StartTending(slot, Feed|Play|Groom)`: a `SkillAction` on the animal, `PenSlot` set; each action adds
   `GameRules.TendAmount` to one need, feed uses one of its crop, a little XP). A need tended to 100 is **maxed**: it stops
@@ -634,9 +687,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `TickPens`, so offline too) each animal gives floor(produce × its pen's happiness), XP and proficiency the same way,
   straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
   The **breeding pen** (`GameRules.BreedTier`, the last `BreedSlots` = 2 slots, level 30 and coins, any rank) holds a pair
-  of any one kind (an animal and its rare count as one). It gives no produce; instead, at each harvest, the pair may have
-  a baby (`Game.BreedChance`: 20% times the pair's happiness, +3% per maxed need), free, to the bank as stock. A baby is
-  sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 3% from a plain pair, 25% with
+  of any one kind (an animal and its rare count as one). It gives no produce; instead each harvest brings the pair
+  nearer a baby (`State.BreedProgress`, saved as "breed" in "pens"; `GameRules.BreedHours` = 12 hours when neglected, faster
+  by `BreedHappySpeed` with happiness and `MaxedBonus` per maxed need, 4 at best; taking a parent out starts over), free, to
+  the bank as stock. A baby is
+  sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 15% from a plain pair, 25% with
   one rare parent, always with two): bred only, never sold, twice the produce, in the plain kind's pen.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
@@ -663,11 +718,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
   rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
   slower; Thieving's materials, gems included, keep to the same 50-75% (its coins carry the rest of a mark's value;
-  `SideSourceRates` test). Seeds (mint, sage, thyme,
+  `SideSourceRates` test). Bones, feathers and hides have no such rule. Seeds (mint, sage, thyme,
   lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
-  **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
+  **Break-ins** (`breakin_*`: 8-12 s, the hidden stash aside; harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
   hits and payout). Ranks: **Cutpurse** (1-39: Farmer, Fisherman, Guard, Merchant; Farmhouse Chest, Tackle Box,
   Guardhouse Chest), **Thief** (level 40 + a smithed Crowbar: Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
   Banker; Merchant's Strongbox, Noble's Coffer), **Gang Boss** (level 60 + the guild fee, `Rank = Master`: Bank Vault,
@@ -709,21 +764,37 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   +100), Mushroom Brew (30, +140), Sage Tea (40, +190), Sunfruit Tea (50, +250), Thyme Tea (60, +320), Glowcap Brew (70,
   +400), Lavender Tea (78, +500), Starbloom Tonic (85, +600), Moonleaf Tonic (92, +800). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
   pickpockets).
+- **Hunter** (`ContentDb.Hunter.cs`): 13 beasts (`beast_*`), filed by the land they live in (`NodeDef.Group`: Meadow, Woods, Highlands, Marsh,
+  Frostwild). Slow catches that each give something good: hides at about 4x their monster's rate, horn, fur, fangs, musk.
+  **Bait** (`Skills/Bait.cs`, `Game.Bait.cs`): a beast likes one item (`NodeDef.Bait`). The player ticks it per beast (`Game.SetBait`,
+  `GameState.BaitOn`, off by default; the card's `BaitLine` and the scene's `BaitSlot` are the same switch). Ticked, one bait goes in the
+  trap when a hunt starts, after your own catches and when the box is ticked (`Game.SetOutBait`), never by the clock, so one long tick and many short ones agree.
+  It makes your own next `GameRules.BaitCatches` (5) catches `BaitCut` (20%) quicker (`GameState.BaitLeft`); hired trappers don't use it.
+  `Game.CrewSeconds(node)` is the crew's time per catch with your bait counted: use it, not `ActionSeconds`, wherever the player reads a
+  time. Bait doesn't change XP per action. Sell all keeps a ticked beast's bait (`IsBaitInUse`). Saved as `"bait"` (`on`, `left`; additive).
+  Horn makes bows and staves (`HornWeapons`, worn at 30, 50, 70), fangs barbed arrows, fur cloth (a `NodeDef.Materials` option), and musk stands in
+  for sage, thyme or lavender (`MuskFor`). Rare drops, capes, boots, gloves and the armour sets are designed but not built (`mockups/hunter/README.md`).
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
   for Crafting XP.
 
 - **Construction and the Home** (`Core/Home/Home.cs`, `Game.Home.cs`, `ContentDb.Construction.cs`,
-  `SaveSerializer.Home.cs`, `HomePanel.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
-  `HomeState` keeps each room's placed pieces (item, column, ribbons on its pegs); placing takes the item out of the
+  `SaveSerializer.Home.cs`, `HomePanel*.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
+  `HomeState` keeps each room's placed pieces (item, column, row, facing, ribbons on its pegs); placing takes the item out of the
   bank and taking it down puts it back (`OwnedCount` counts placed pieces). Rooms open through door pieces
-  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit (rows: wall, floor, rug). Ribbons
+  (`Home.OpenRooms`); `Home.PlaceProblem` says why a spot doesn't fit. A room is 17 columns by 6 wall
+  rows and 7 floor rows (`Home.Cells`, `RowRange`; a piece's row is its top on the wall and for rugs, its foot on the
+  floor); a save from before rows gets each piece's `UsualRow`. Ribbons
   (`ItemDef.RibbonOf`) drop once per monster on their own RNG and add `Home.RibbonBonus` to the player's max hit
   against that monster. `Home.Normalize` cleans a loaded house. The player's
   character walks the open room (`HomePanel.Hero.cs`, display only: `Anim/player_walk` and `player_look_none`, mirrored
-  to face left; it watches the pointer and, in Edit mode, dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
-  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Decor.cs`): wallpapers and floors bought once with
+  to face left; it watches the pointer and dodges the held piece's cells). The panel opens from the sidebar's Activity section (`#home`, shown once `Shack.Learned`).
+  Its stage (`HomePanel.Stage.cs`) is one picture, `Art/Home/outside` (`Tools/ArtGen/art/house.py`, whose sizes match the
+  constants there), dragged and zoomed like the map: elements are kept in art pixels with `Put` and laid out again when
+  the zoom changes. The side window (`HomePanel.Drawer.cs`) reuses the map's drawer; holding, placing and dragging are
+  in `HomePanel.Hold.cs`. Building there starts the real Construction action.
+  Decor (`Core/Home/Decor.cs`, `Game.HomeDecor.cs`, `HomePanel.Drawer.cs`): wallpapers and floors bought once with
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
   The Abandoned Shack (`Core/Home/Shack.cs`, `HomePanel.Shack.cs`): Construction is learned by exploring its point of
@@ -745,16 +816,23 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Total level and proficiency milestones.
   - Kills (total and per monster), pets found, completion %, coins earned and spent, and workers hired.
   - Each pays coins once. They're checked once a second of game time (offline too), saved with the date, and
-    announced in a toast or the welcome-back window. The panel's "Next up" shows the closest ones.
+    announced once, by the plaque (`AchievementFx`) or the welcome-back window.
+  - The page is a hall of banners (`AchievementsPanel*.cs`, `achievements.uss`). `AchievementBoard.Page` says what hangs on each tab: every
+    achievement is a step of a banner (`AchievementLadder`: a skill's levels and action counts, Kills, Pets, ...), a monster's
+    trophy (`MonsterId`) or a feat (the rest), in exactly one place (core test). A banner's cloth has one length, down to
+    `AchievementLadder.Next` (the first step not unlocked), and the roll is a child of the cloth's end, so it is always right behind that
+    step's mark. Cloths are grey art tinted in the skill's colour (`.cloth-<id>` for the others). Marks sit closer together when
+    the Skills tab then just fits; else the wall scrolls. `AchievementBoard.NextUp` lists the closest unfinished ones.
 - **Daily tasks** (`Core/Daily/Dailies.cs`, sidebar → Activity → `DailyPanel`; the entry reads "2 ready" and, in portrait, the More tab carries the count): three tasks each local day (gather or
   make N items, train a skill for 15-30 min, earn coins from selling, defeat N monsters), sized to your levels and
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
-  (2× that) for all three; there is no login streak. The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.
-  The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page and pads the page's foot so the scene's gold or counter stays in view. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
+  (2× that) for all three; there is no login streak. What is finished but unclaimed at midnight is paid then (`Dailies.PayFinished`, from `Roll`; the coins
+  come with `Game.DailyRolled` and `OfflineReport.DailyCoins`). The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.
+  The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`, the store in `living_store.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page; the Bank pads the page's foot so the scene's gold stays in view, the Shop asks where the counter is (`RoomBackdrop.At`). The shop's cabinet and price tags are UI art (`store_pieces.py`: `Ui/shop_*`), so they show without the room too. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
   Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
-- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list (its title folds it) beside the picked quest, none until you click one; in portrait a click opens it in a popup): story quests with requirements
+- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list (its title folds it) as pinned slips beside the picked quest on a parchment sheet (`Banner.Parchment`), none until you click one; in portrait a click opens the sheet as a popup): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
@@ -769,29 +847,37 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
-  has been found. Shown as one overall % plus a % per section. It is calculated from the stats, so nothing extra is
-  saved.
-- **Stats graphs** (`Core/Stats/History.cs`, a card in the Statistics panel → `StatsGraphs`): a sample every 10 min of game time
-  (offline included), the last 7 days kept (~65 KB in a save), plus the offline stretches (`History.Offline`, shaded on
-  the chart). Metric (XP per skill as stacked areas, coins, total level) and range (1h / 6h / 24h / 7d) are segmented
-  controls; tiles show totals, rates and the change against the range before (`History.Previous`); hover the chart
-  (`LineChart`) for values at a time. XP lists skills below (share, total, rate; click to hide).
+  has been found. Shown as one overall % plus a count per chapter (`LogChapters`: ten, sorted by what an item is; the odd ones
+  are named in `LogChapters.Placed`). It is calculated from the stats, so nothing extra is saved. Where to get an entry, easiest
+  first, and its numbers: `Wiki.LogWays`, `Wiki.LogFacts`.
+- **Stats graphs** (`Core/Stats/History.cs`, the Graphs chapter of Statistics → `StatsGraphs`): a sample every 10 min of game time
+  (offline included), the last 7 days kept (saved as only the skills whose XP moved since the sample before, ~55 KB with a
+  full week; `SaveSerializer.AddIfChanged`), plus the offline stretches (`History.Offline`, shaded on
+  the chart). XP per skill (stacked areas, in `SkillDef.Ink` colours), coins and total level show together, with one range
+  for all three (1h / 6h / 24h / 7d); facts give totals, rates and the change against the range before (`History.Previous`);
+  hover a chart (`LineChart`) for values at a time. The skills are listed under the XP (total, share; click to hide).
+- **Record book numbers** (`Core/Stats/RecordBook.cs`): what Statistics works out from the counters: the monster fought most,
+  the skills by time, and what coins were paid for (the kinds counted by name, then the rest). Hitpoints is left out of the
+  shares of your time: it trains along with the style you fight with, so it would count fighting twice.
 
 ### Guidance
-- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialTracker`,
+- **Tutorial** (`Core/Tutorial/`, `Game.Tutorial.cs`, `ContentDb.Tutorial.cs`; UI: `TutorialWindow`, `TutorialOffer`, `TutorialTracker`,
   `GameScreen.Tutorial.cs`): a new profile (`ProfileManager.Create` → `Tutorial.Begin`) gets "First Day": Foreman Hale's
-  8 steps (chop logs, mine copper, smelt copper bars, catch and cook shrimp, beat straw dummies, sell something, buy
+  9 steps (chop logs, mine copper, smelt copper bars, catch and cook shrimp, smith a sword, beat straw dummies, sell something, buy
   a hen and tend it, a farewell about offline progress). A goal counts a stat's growth since its step began (like quest steps), so it
   counts offline too. Once a goal step's goals are met it waits for the player to talk to Hale (the tracker turns gold,
   a toast says so; the dialog becomes the hand-in: your line, the goals done, the hand-in button); Talk steps finish on
-  the dialog's button. Its lines show one at a time (Next). Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
+  the dialog's button. Its lines show one at a time (Next). The dialogs play in scenes
+  (`Scenes/TutorialScene.cs`, mockups/first-day-living): `TutorialStep.Scene` names a `firstday_<scene>` loop at a fixed hour (`Tools/ArtGen/art/first_day.py`:
+  cut from the strips, the yard and the shop, Hale's camp drawn there; stills and his poses in `Art/FirstDay`), `Place` is its tag, `Icon` its picture on
+  the trail (`Widgets/TutorialTrail.cs`); the tracker shows the still. Each step pays coins (`Stat.CoinsFromTutorial`) and opens sidebar entries. The dialog opens by
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
   wants gets a gold edge; during a monster step the combat list shows only that step's monsters (`Tutorial.ShowsMonster`). The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
   next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait
   tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`; a folded group's header first), the Shop's Sell tab for the sale,
-  the hen's Supplies tab and Buy button (a goal's `Place` sends it to the Shop; `Tutorial.GuidedBuy`), the pen's hen
+  the hen's Supplies tab, the hen on its shelf and the card's Buy button (a goal's `Place` sends it to the Shop; `Tutorial.GuidedBuy`), the pen's hen
   chip, Tend and Play (`Tutorial.GuidesCare`; panels mark targets with `TutorialGuide.Mark`, which also sets the
-  pointer's words), and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → General) ends it with no rewards. While it runs
+  pointer's words), and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → Help) ends it with no rewards. While it runs
   only what it opened shows (sidebar, portrait tabs and tiles, Gear/Potions buttons, and in a skill only
   the nodes you can do: locked cards are hidden); after it, all, except
   Pets (a pet found) and Achievements (one unlocked); Quests always show. Saved under `"tutorial"`; a save
@@ -800,11 +886,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (finishing, skipping or declining it) puts `UiTour.Pending` in the tutorial's saved tip set; once nothing else is up, Hale offers the tour
   and the key is removed. The tour opens a skill page (the one being trained, else Woodcutting) and walks `UiTour.Steps`:
   each lights its targets (`scene-card`, the node cards as one block (`SkillPanel.TourOpenNodes` unfolds the worked or first group, unsaved; `TourCards` keeps it scrolled into view), then the scene, the active `node-card` and the action
-  box) through holes in a veil painted in code, with Hale's callout beside them. Settings → General → UI tour replays it.
+  box) through holes in a veil painted in code, with Hale's callout beside them. Settings → Help → UI tour replays it.
 - **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time you start a skill action (click to speed it up), or
   proficiency (a node at 5), a pet, a wish orb, a knockout or a startable quest turns up; the proficiency and knockout
-  tips have a "Read more" wiki link. Each shows once (saved with the tutorial); none during the tutorial but the
-  knockout and click-speed tips; never during offline catch-up. Settings → Pop-ups → Tips turns them off.
+  tips have a "Read more" wiki link. Each is a pinned sheet of parchment (`mockups/tip-boxes`, look B) with an ink drawing of the
+  moment (`Art/Tips/<id>`, ArtGen `tips.py`) and the key words, `<b>` in its text, in red ink. Each shows once (saved with the tutorial); none during the tutorial but the
+  knockout and click-speed tips; never during offline catch-up. Settings → Help → Tips turns them off.
 
 ### App
 - **Notifications** (`Core/Notify/Notifications.cs`, `Game/Notifier.cs`, `NotifyPopup`): local phone notifications
@@ -817,7 +904,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   first queue end (`QueueActive` goes null), Reaper visit and ripe own plot (not a farmhand's, not ripe at the start);
   the offline limit is the cap plus `ClockDebtSeconds`. It stops once nothing more can happen or after a time budget
   (1.5 s; a 24 h fight takes ~0.3 s on a desktop). `GameScreen` opens `NotifyPopup` once per visit while unanswered
-  (after the tutorial offer and Hale's dialog, before tips); Settings → Notifications sets each kind. A new kind: add it
+  (after the tutorial offer and Hale's dialog, before tips); Settings → Alerts sets each kind. A new kind: add it
   to `NotifyKind`, `NotifyPrefs.All`/`Id`/`Label`/`Hint`, detect it in `NotifyPlanner`, and test it in `Tests.Notify.cs`.
 - **Settings** (`Settings.cs`, PlayerPrefs, shared by every profile): full numbers instead of 12.3M, level-up and queue
   toasts, mute plus master/music/effects volume, the "Sell all" confirmation, and reset. **Save code**: "Copy save
@@ -825,9 +912,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (new id, name + "(imported)") and opens it. Bad codes and full slots show a message instead.
 - **Sound** (`AudioManager.cs`, spawned with the runner): every completed action plays its skill's sound (chop, pickaxe,
   fish, smith, cook, pickpocket; "caught" on a failed theft), plus coins, level-ups, pets, purchases, achievements,
-  hits/misses, eating, drinking tea ("drink"), button clicks and dialogue blips ("talk", `AudioManager.Talk`: pitched per speaker while a line types). Effects are generated by `python3 Tools/SoundGen/soundgen.py` into
-  `Resources/Audio/Sfx` (fixed seed, never hand-edit the WAVs); `levelup`, `death`, `chop`, `pickaxe` (mining) and `coin` are the owner's own mp3s (`pickaxe` takes turns between `pickaxe` and `pickaxe2`, `AudioManager.Alternates`) (`levelup` and `death` dip the music, `AudioManager.Ducks`, and play once per Welcome back reveal) (per-clip volume and pitch: `AudioManager.Trim`, `AudioManager.Pitch`), and soundgen skips any effect or music slot that has a non-wav file. Silent during offline catch-up; each effect plays at
+  hits/misses, eating, drinking tea ("drink"), the menus' sounds (below) and dialogue blips ("talk", `AudioManager.Talk`: pitched per speaker while a line types). Effects are generated by `python3 Tools/SoundGen/soundgen.py` into
+  `Resources/Audio/Sfx` (each sound its own fixed seed, so a rebuild changes nothing else; never hand-edit the WAVs); `levelup`, `death`, `chop`, `pickaxe` (mining) and `coin` are the owner's own mp3s (`pickaxe` takes turns between `pickaxe` and `pickaxe2`, `AudioManager.Alternates`) (`levelup` and `death` dip the music, `AudioManager.Ducks`, and play once per Welcome back reveal) (per-clip volume and pitch: `AudioManager.Trim`, `AudioManager.Pitch`), and soundgen skips any effect or music slot that has a non-wav file. Silent during offline catch-up; each effect plays at
   most every 0.06 s.
+- **Menu sounds** (`Core/Audio/UiSounds.cs`: names, volumes, ranks; `Game/UI/Kit/UiSound.cs` plays them; the owner's pick from
+  mockups/ui-nav-sounds: parchment, with a small bell on hover). One press makes one sound: `UiRoot` reports each click
+  (`UiSound.Press`: tabs and chips tick, other controls click, the rest are silent), handlers say what happened, and at the end
+  of the frame the highest rank plays (a page's at once). Pages (`GameScreen.Select`), windows and popups, `Ui.Fold`/`FoldMotion.Bind`, book
+  pages and Settings switches already do. A fold with its own click handler calls `UiSound.Fold(open)`; a new kind of pick-one
+  control goes in `Clickables.Tabs`. Use `UiSound.Play` for what may also happen without a press, `OnPress` for what
+  should be silent then.
 - **Music** (`Core/Audio/MusicTracks.cs` picks the slot, `AudioManager` plays it, cross-fading 1.5 s on change).
   Slots: `menu` (profile picker), `gameplay` (idle, default), `combat`, and `skill_<id>` (e.g. `skill_mining`).
   A slot with no track falls back to `gameplay`. To set your own tracks, either:
@@ -863,21 +957,32 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `Banner.DimCard`: the same with a `--gold-dark` edge, for secondary boxes (the sidebar's Gains tray).
     `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one, with the panels'
     `Banner.Head` (framed icon, TITLE plank, close box in the right slot, dim subtitle under it).
-  - The wiki is the one screen on paper (`WikiPanel`, `Styles/wiki.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from the
-    `--book-*` colours, its own small inked buttons (`wiki-btn`, so button cosmetics leave the page alone), the WIKI plank over
-    the cover instead of `Banner.Head`. Its list turns pages (Back, Next, mouse wheel); the entry scrolls.
-  - `Banner.Head`: every panel's head except skill pages, the wiki and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
+  - `Banner.Parchment`: a pinned sheet of paper for what is written down (the quests; `slip` = a list row, `slip worn` = darker,
+    locked), `.parchment` in `banner.uss`, art in `Tools/ArtGen/art/parchment.py`. Text, wells, rules, sections, tags and buttons
+    inside turn to ink by themselves, in fixed colours (`--book-*`, `--note-*`): give new text there an ink colour, never `--text` or `--gold`.
+  - The wiki, the completion log and Statistics are open books (`Kit/Book.cs`, `Styles/book.uss`, art in `Tools/ArtGen/art/book.py`):
+    dark ink from the `--book-*` colours, bookmark tabs (`Book.Tab`), their own small inked buttons (`Book.InkBtn`), ruled headings
+    (`Book.Heading`), fact tables (`Book.Fact`), a pick-one control (`Book.Seg`), and a plank over the cover instead of `Banner.Head`.
+    Pages turn (Back, Next, mouse wheel): in the wiki and the log the left one (`PageTurner`) while the right one scrolls, in
+    Statistics the whole spread. Phones held upright show one page at a time. The wiki (`WikiPanel`, `wiki.uss`) is brown leather, the
+    log (`CompletionPanel`, `album.uss`) and Statistics (`StatisticsPanel`, `statistics.uss`) green.
+  - `Banner.Head`: every panel's head except the open books, and skill pages and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
     coins), a gold ◆ rule to the TITLE on a wooden plank in the middle, the rule again and a right slot (a
     `Banner.Tag`, buttons); a square bar and the subtitle centred under it.
   - `Banner.Frame`: a sprite in a square 2 px gold frame (window, panel and plaque head icons). `Banner.Well`: a sprite
     in a square box with a thin `--gold-dark` edge (row and card icons). `gold-tag dim`: a gold-dark tag for facts.
+  - `Banner.Corners`: a card with a dark outline and a gold diamond on each corner, for the one main thing on a screen (the title
+    screen's adventurer). `Banner.Crest`: three diamonds between fading gold lines, under a title.
   - `Banner.Portrait`: a square gold frame around a sprite with a `Banner.Tag` centred on its top edge (the level).
     It keeps a 14 px top margin (`.framed-portrait-tagged`) so clipping containers never cut the tag; a screen that
     juts the portrait over its card sets its own `margin-top` and leaves the room in the card.
     A card's hero portrait juts above the card's top edge (negative top margin).
-  - `Banner.Plank`: a name on the wooden plank (`Art/Ui/plank_wood`, 9-sliced; `small` for list rows).
-  - `Banner.Ribbon`: the ONE main action of a card (Continue, Collect) as a gold ribbon with tails
-    (`Art/Ui/ribbon_tail`). Other buttons stay plain.
+  - `Banner.Plank`: a name on the hewn oak plank (9-sliced, `small` for list rows; planks and ribbons are drawn by
+    ArtGen `signs.py`). One sprite per height: `Art/Ui/plank_wood` 52 px, `plank_wood_mid` 36-48, `plank_wood_small` 22-26; USS that
+    sets another height sets the sprite too.
+  - `Banner.Ribbon`: the ONE main action of a card (Continue, Collect) as a gold banner whose ends curl into rolls
+    (`Art/Ui/ribbon_roll`, tinted); the button is the cloth between them (`ribbon_face`: light and shade over its own
+    colour). Other buttons stay plain.
   - `Banner.Tag` / `IconTag`: square gold tags for levels ("LV 217") and short facts ("8m 46s away"); never pills.
   - `Banner.Kicker`: "── WELCOME BACK ──" small gold caps over a title. `Banner.Rule`: gold line with a ◆, between
     a card's header and body. `Banner.Section`: section titles inside a card (gold caps, fading line).
@@ -885,11 +990,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
     `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
     list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
-    `.seg` toggle (Statistics graphs). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
-    gems ("◆ NEW TO YOU ◆" on tips).
+    `.seg` toggle (Settings). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
+    gems ("◆ WHILE YOU'RE AWAY ◆" on the notifications question).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
-    greys the tails while it can't be done.
+    turns the rolls brown while it can't be done.
     `.banner-chip`: a square pick-one-of-N chip on a plain Button (no `.btn`, so skins leave it alone), gold when
     `selected`. Dots and bullets are small rotated squares (◆), not circles. Destructive actions
     are small red diamonds.
@@ -899,7 +1004,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     skill's colour in `SkillPanel.NodeCard`, over the untinted `node_soil` strip; drawn by artgen's `node_scene`).
   - `SlotButton`: a skill's slot (the censer, the compost bin) as a square icon top right of its scene that opens the
     slot's window; grey when empty, gold while filled (bar and count), a gold pulse and "!" while empty and you hold
-    something for it. A new skill slot uses it, not a strip in the list.
+    something for it. Hunter's bait is one that switches on and off instead (`BaitSlot`). A new skill slot uses it, not a strip in the list.
   - Page switches (`GameScreen.SwapPage`): the old page stays on screen while the new one loads its art and is laid out
     over it, unseen, then takes its place a frame later. So a page's `Refresh` runs once before its first layout pass:
     anything placed from an element's size must cope with having none yet, and may be placed on the next `Refresh`.
@@ -916,7 +1021,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   "2h 14m · 3/5" (`Game.QueueStep`/`QueueSteps`) and a fill (`QueueRunProgress`, from `State.QueueRunDone`/
   `QueueRunSeconds`: this run's finished steps, saved; reset when the queue starts from a stop); else steps waiting;
   the icon alone when collapsed). Sections: Activity (Bank, Shop, Daily tasks, Trading Post, Home, Reaper's Hall; fold key
-  `nav.town`), Combat (the Combat panel, then the combat skills), Exploration, Gathering, Processing, Collection. On a portrait screen the root gets the `.portrait` class
+  `nav.town`), Combat (the Combat panel, then the combat skills), Exploration, Gathering, Processing, Collection. The side it sits
+  on is a setting (`Settings.SkillBar`: left, right or bottom, landscape only; players see it called the "skill bar"): `GameScreen.Bar.cs` moves
+  the same sidebar with classes on the screen (`nav-at-right`, `nav-at-bottom`, `nav-shut`, `nav-cards`, `nav-two`; USS
+  "Skill bar on another side"). At the bottom each section is a tab and only the picked one's entries show, as cards; `Core/Util/SkillBarFit.cs`
+  gives them one line, or two once the fullest section doesn't fit (then sideways scrolling), so new entries need no layout work. Code that points
+  or flies to an entry uses `NavSpot` or `NavTarget`, which give the section's tab while the entry isn't on show. On a portrait screen the root gets the `.portrait` class
   and cards go full width. The top bar is one row (action, totem icons, Statistics, wiki search, ☰); the ☰ menu
   holds Appearance, Settings / Achievements, Pets, Completion and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
@@ -924,19 +1034,32 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`); ranks are a popup from the header's Ranks icon. The
   top bar's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
-  over the bottom of the grid (the Completion log uses the same sheet), and the tab editor is one line.
+  over the bottom of the grid, and the tab editor is one line.
   Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
   cards open on a long press and stay after the finger lifts (that release is dropped, so reading a hint never acts); the next
   tap anywhere only closes the card, and holding the card opens its wiki page (`HoverCard`). Phones play in landscape; Settings → General → "Portrait mode"
   lets them also turn upright with the phone (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
-- Collection screens (`PetsPanel`, `CompletionPanel`, `StatisticsPanel`): Pets (found pets with details, missing ones as silhouettes showing training
-  time so far), Completion log (tile grids, detail card with where to find each entry), Statistics ("Hall of records":
-  a banner with the total-level crest, completion bar and played/away time, record tiles (clicks, pets, wish orbs,
-  achievements), a Graphs fold (`StatsGraphs`), a time-split bar and one card per skill (most trained first, level bar in the skill's colour), then
-  Settings-style cards for economy, gathering, combat, monsters killed, thieving and items).
-- Settings (`SettingsPanel.cs`, banner style): a tab per group (General, Pop-ups, Effects, Sound, Notifications (the open profile's own), Data) opens that
-  group's banner card, one line per setting (square switch with a ◆ knob; tap a row for its explanation). One column,
-  capped at 820 px in landscape. Mute is the Sound card's first row; Reset settings has the red ◆.
+- Collection screens (`PetsPanel`, `CompletionPanel`): Pets (found pets with details, missing ones as silhouettes showing training
+  time so far), Completion log (an album: a tab per chapter, finds mounted and missing ones a faint shape, the picked entry with its numbers and
+  where to get it on the right page, the contents behind the ribbon).
+- Statistics (`StatisticsPanel`, `Styles/statistics.uss`): a record book, seven chapters on bookmark tabs. Overview (you, completion,
+  time, records, where your time went), Graphs (`StatsGraphs`), Skills (most trained first), Combat (with the monster you
+  fought most), Monsters (a shadow until the first kill), Work (coins in and out, hired help, bonus XP, what each trade
+  counts), Items. A chapter is one spread, or runs on over more pages (`Flow` measures what fits, from the row heights in
+  `StatisticsPanel.Pages.cs`: change them there and in the USS together). Only the open pages are built.
+- Settings (`SettingsPanel.cs`; `SettingsPanel.Saves.cs`: the Saves page and the error log): tabs General, Graphics,
+  Sound, Alerts, Saves, Help. A page is banner cards (`Group`), a row per setting (`Switch`, `Choice`, `Row`) with what
+  it does always written under its name; a card's note says when it is for this profile only; `Sub` indents a row that
+  belongs to the one above; anything that can't be undone uses `Sure`. One column, capped at 820 px in landscape and
+  centred under the header like the tabs. The search box (`SettingsPanel.Search.cs`, right of the header) shows every
+  tab's matching rows at once: `Row` and `Choice` give a row its words (name, note, choices), `Also` and `Page` add ones it
+  doesn't show ("font" finds Text size), and a row built by hand sets its own `userData`. The title screen's gear shows
+  the same page without what needs an open profile (`SettingsPopup`).
+- Settings that overrule others: scenes ask `Settings.LivingBackdrops` and `Settings.ScreenShake`, which already count
+  Backdrops and Reduce motion; only the settings page reads the raw switches (`LivingChoice`, `ShakeChoice`). New
+  motion that slides, shakes or zooms checks `Settings.ReduceMotion`.
+- Text size: `Core/Util/UiScale.cs` picks the logical canvas (900 px tall in landscape, 480 px wide in portrait, less
+  for Large, more for Small) and `UiRoot` applies it, so everything grows together and font sizes stay in the USS.
 - Wiki (`WikiPanel.cs`, sidebar → Wiki, or type in the top-bar search): results update as you type, as a grid of tiles
   (three to a row, four with no page open; one column in portrait); chips under the search narrow them to one kind
   (`Wiki.Search(q, max, kind)`). The page is a slim card on the right, only as tall as its content (scrolls past the
@@ -948,8 +1071,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
 - Appearance layout (`AppearancePanel.cs`): one `Banner.Card` with two page tabs, Character (always what the page opens
   on) and UI. Character: the hero (the front portrait, `Characters/player`, which `PlayerLook` keeps in the worn look;
-  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles and a `.seg` of weapon
-  icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
+  total level, name on a plank, a box per part worn that opens its tab, Random / Reset) beside the colour rows (two across), the outfit tiles (tabs Full set, Head, Body, Legs, Hands; a switch Everyday or Mastery;
+  a part's tiles show it alone, `PlayerLook.Alone`) and a `.seg` of weapon icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
   line), a grid of small tiles (preview, name, Equipped / Owned / price; click to pick) and one detail bar with the picked
   tile's description and Equip / Buy in shop (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
   `Carousel`. Portrait is USS only: the character page stacks and scrolls, wheels and presets go two by two (wheels big
@@ -961,19 +1084,33 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
-- Outfits (same page, under the swatches): a free shape per `Outfit` (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
-  Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
-  ArtGen `art/outfit_art.py` holds each as pixel rows, front and side (letters = shades of the part colours, plus fixed
-  trims); `anim.build_outfits` redraws every player clip and the portrait per
-  outfit into `Art/Outfits/<id>/<Folder>/` (same names and sizes). `PlayerLook` paints its copies from the worn
-  outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
-  hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
-  its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), rebuild (a core test checks every player
-  sprite has a copy). Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
+- Outfits (same page, under the swatches): each `Outfit` is a cosmetic bought in the shop (`outfit_<id>`; a locked tile shows its price and opens the shop) (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
+  Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.OwnsOutfit`). It is four parts, `OutfitPart` Head, Body, Legs (with the boots), Hands, and
+  the player mixes them: `Game.SetOutfit(id)` puts on the full set, `SetOutfit(part, id)` one part, `OutfitOf(part)` says where a part comes from and
+  `OutfitOf()` which whole outfit is worn (**null in a mix**). Saved as `"outfit"` and `"outfitMix"` (the parts that differ from it), additive; Reset clears both.
+  A robe (`Outfit.Robed`) covers the legs and keeps its own boots: it has no legs to give, and the ones picked are kept under it (`CharacterLook.Hidden`).
+  `Outfit.Uses(part, colour)` says which colours each part shows: a colour's row shows while a visible part has it (a core test compares it with the art).
+  Art: ArtGen `art/outfit_art.py` holds each outfit as pixel rows, front and side (letters = shades of the part colours, plus fixed
+  trims). `art/mix_parts.py` cuts them into parts (`CUTS`: the portrait's neck and hem rows) and `anim.build_parts` writes `Art/Parts`:
+  `Outfits/<id>` (its parts), `Anim/<clip>` and `Look/<weapon>` (every player clip and portrait without an outfit, over a map of
+  where each part goes; the maps are read off the poses by drawing them with test patterns, so a new pose needs nothing extra) and `parts.txt` (cuts, and each clip's frames).
+  `LookPainter` (Core) puts a mix together over a clip, and `PlayerLook` paints its copies with it (the default outfit is the art as drawn). `Tools/ArtGen/mixcheck.py [mixes]` compares it with ArtGen
+  drawing the same mixes, every full set included (CI runs it). Add an outfit: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
+  its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), add its cut to `CUTS`, rebuild. In fights only what your armour leaves showing is drawn (`anim.fight_body`): a robe ends at the hips over worn legs (`LookParts.Frame.Cut`).
+- Mastery outfits (same page, the Everyday / Mastery switch): one per skill, free at level 99 in it
+  (`Core/Cosmetics/MasteryOutfits.cs`: `Locked`, `Unseen`; `CharacterLooks.Outfits` with a `SkillId`, ids `mastery_<skill>`).
+  Colours are fixed except the skin. Each `Holds` a weapon: `"tool"` is its own golden one (`ToolName`, icon
+  `Ui/look_tool_<skill>`), offered while any part of it shows (`CharacterLook.Bringing`, `Game.HoldFrom`); what an outfit holds is free with it, bought or not (`Game.EquippedCosmetic` is then null). A full set is put on with it; picking another one you own sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`).
+  A single part leaves the weapon as it is; `CharacterLook.Held` (saved as `"lookHeld"`) is the outfit whose tool a mix shows;
+  the everyday weapon is kept for when the outfit comes off. `MasteryUnlock` (Windows/) pops up once per outfit
+  (`GameState.MasterySeen`, saved as `"masterySeen"`), from the state, so offline levels and older profiles count too.
+  Art: `Tools/ArtGen/art/mastery_art.py`, a palette and pixel rows (front, side) per outfit, and the tools.
 - Hands: nobody has arms, only big floating hands (the player's gloved by outfit; workers', the foreman's and the First
   Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
   tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
-  that differs needs a row); an outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
+  that differs needs a row); an outfit whose hands and face are covered leaves the skin (`S`) out of its `Outfits` line.
+- Thieving's marks (`npc_*`, and the loading screen's gate guards) are drawn like the portrait: `art/townsfolk.py` `FOLK`, a palette,
+  gloves, pixel rows and what they hold per person. Eyes use `EYE`, which `thief_poses.py` turns to the thief when they look round.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
   `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a soft 2 px halo of its colour
@@ -983,14 +1120,26 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   second, unscaled time) scales their alpha 0.55-1.35x over a 1.8 s sine. `CharacterLook.Shows(part)` decides which colour rows show (Glow with those outfits,
   Blade while the Blade is held).
 - Look weapon (same page): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
-  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive), picked from icons (`Ui/look_weapon_<id>`,
+  `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive; cosmetics too, `weapon_<id>`, None is free), picked from icons (`Ui/look_weapon_<id>`,
   `look_weapons.ICONS`). ArtGen `art/look_weapons.py` holds each as pixel rows, used by all three. Look only: the portrait
-  (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
+  (`Parts/Look/<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
   shows the real gear.
 - Title screen looks: `ProfileSummary.Look` (copied on save, stored in the profile index as `"look"`; an older index
   reads it from the profile once) draws each slot's portrait in its own profile's look (`PlayerLook.Portrait(id, look)`,
   a copy per profile that `Apply` leaves alone). The large adventurer and its scene follow the selected profile
   (`PlayerLook.Menu`, used by `Apply` while no game is open).
+- Title screen (`ProfileScreen`, moved by `MenuFx`, look in `profile.uss`): the selected adventurer at work in their activity's place
+  (`Scenes/MenuScene.cs`). A living place shows 108 of its rows (116 upright), more than the 72 the strips are drawn with, so everything in it shares one
+  pixel size: `FarmStripSky` and `MineStrip` take a `View` (how much shows, how high the sun climbs, rays, birds), the sky is `FarmStrip/skytall_<look>`
+  and what rises past a strip's top edge (crowns, rafters, a cave roof) is `BackdropFx/top_<place>_<look>` ("top"/"roof" lines in its spec). Dark
+  grass (`menu_grass`) grows in front, except indoors, at sea and in `MenuScene.Bare`: add a new land with a paved or wet front there.
+  Idle, fighting or surveying: the keep's hall (`Scenes/KeepHall.cs`, `Tools/ArtGen/art/menu_hall.py`: a wide and an upright set per look). Each window's light is
+  the same wall drawn lit, with the light's shape as its alpha, so fading a layer lights the stones; `_haze` is the part in front of the adventurer. The game
+  blends in linear light, so `menu_hall.alpha` picks alphas that look even there. `KeepHall.cs`'s numbers and `SIZES` / `WINDOWS` go together.
+  Each slot shows its own adventurer's place, or a piece of the hall (`PlaceStrip`, one kept per profile). Art: `Tools/ArtGen/art/menu_scene.py`.
+- Launch screen (`Transitions`): `Scenes/CityGate.cs`, the city's gate at the hour over the game's own sky, with braziers and guards; wide and upright
+  sets (`Tools/ArtGen/art/city_gate.py`, `citygate_living_<look>` and `..._portrait`; `PLACES` there and the numbers in `CityGate.cs` go together). Dropped after the
+  fade, so its sheets leave memory. The wordmark on both screens is `Kit/Wordmark.cs`.
 - Colour scheme (Appearance → Colours tab, `Core/Cosmetics/ThemeColors.cs`): free. A colour wheel (`ColorWheel.cs`) per
   `ThemePart` (Background, Borders (unset = follows Background), Text, Accent), plus presets (Emberforge, Frostvale, Elder Grove, Duskveil) and Default.
   UI Toolkit can't set USS variables at runtime, so the wheel is a grid (24 hues × 4 rings + grey) and each cell is a
@@ -1002,10 +1151,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   default (always owned) plus unlocks bought with coins (`Game.BuyCosmetic`; only in Shop → Cosmetics; Appearance equips and links there) or granted from anywhere
   (`Game.UnlockCosmetic`, for future achievements/events). `Skin` puts each equipped cosmetic's id on `.app` as a
   USS class, so the look lives in USS (frames in `base.uss`, the rest in `Styles/cosmetics.uss`): a
-  **frame** restyles `.card`, a **background** tiles a pixel texture (`Art/Backgrounds`) behind `.content`, a
-  **button** swaps `.btn` / `.btn-primary` for 9-sliced pixel sprites (`Art/Buttons`, normal/hover/pressed; danger buttons keep their colours). Invalid or unowned equips fall back to the default.
-  Moving cosmetics (neon trails, glows, ripples, embers, stars, rain, the synthwave grid...) get a `FxPaint`
-  (`CosmeticFx.cs`): Painter2D drawing from each card's, button's or the content area's own `generateVisualContent`
+  **frame** restyles `.card`, a **background** is a drawn 640x420 scene (`Art/Backgrounds`, `background_scenes.py`) that `Fx/BackgroundScene.cs` puts behind `.content`, with a loop over it if it moves
+  (`Art/BackdropFx/cosmetic_<id>`). While one is worn (not Plain stone), `PageBackdrops.On` is false and no page shows its own backdrop (skills, Combat, Daily tasks, Quests, the Bank, Shop, Trading Post and Reaper's Hall); the work scenes and fights at the top of a page stay.
+  A page with a backdrop asks `PageBackdrops`, never `Settings.SkillBackdrops` alone (tested).
+  **Outfits** and **weapons** dress the character instead: `Game.EquipCosmetic` puts them in the look (`CosmeticDef.IsLook`), so they have no USS class. Button looks were removed in v27 (owned ones refunded). Invalid or unowned equips fall back to the default.
+  Moving frames (neon trails, glows, ripples...) get a `FxPaint`
+  (`CosmeticFx.cs`): Painter2D drawing from each card's own `generateVisualContent`
   (never a child element: that would break text sizing and clipping), following the equipped id, with colours from
   `.fx-<id>` in USS. The Appearance previews pin one to their cosmetic.
   A **cursor** is a 32x32 sprite (`Art/Cursors`) set as the hardware cursor by `CursorSkin`, with animation frames,
@@ -1029,22 +1180,29 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   tinted to the background in USS (`.card .carousel-fade` etc.); text boxes and `no-drag` elements keep their drags.
 - The top-bar action box's icon square opens the current skill (or Combat); the rest of the box is an active click.
 - Active play: click the top-bar action, the active node card, the tended pen animal or the fight scene to work faster.
-- Shop (`ShopPanel.cs`, banner style; styles in `exchange.uss`): a header with "◆ SHOP ◆" on a wooden plank (the icon
-  at its left, a search box at its right, under it in portrait), four big square tabs
-  (Supplies, Skills, Cosmetics, Sell items; the selected one a banner card). The search (`ShopPanel.Search.cs`) filters
-  every tab by name, dims tabs with no match and says where matches are; it clears when the shop opens. Supplies (consumables only): one section per skill, each item a `BuyCard` (×1 to ×500 or Custom; ×10 picked at first, animals ×1) bought straight
-  into the bank, opening on the skill being trained. Skills: icon-only skill chips, the picked one named (red ◆ = something new). Landscape
-  (`ShopPanel.Boxes.cs`): three columns, Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman) and
-  Gear (outfit, gloves, training gear as `BuyCard`s, ×1 picked at first), each a stack of full boxes; tools and workers are one tier box each that shows the next tier
-  and a strip checking off the owned ones. Portrait: a dim speed strip,
-  group section titles (Skill upgrades, Crew, Gear) over dim foldable section cards (Tools, Encyclopedia, Yield, Workers,
-  Foreman, Outfit, Gloves; open state kept per skill, open by default while it has something new) of square
-  tiles, each with its materials and its own Buy as a small ribbon (or OWNED, or the lock reason). Cosmetics (`ShopPanel.Cosmetics.cs`): every
-  cosmetic with a coin price, a section per slot, each card with Appearance's live preview and Buy (buys and equips), Equip or EQUIPPED. Sell (`ShopPanel.Sell.cs`):
-  sort chips over a grid of item tiles (count, name, worth, padlock if locked); the picked tile's sell
-  card at the right (under the grid in portrait): portrait, have / each / all worth, amount field with −/+, a slider,
-  quick picks (1, 10, 100, Half, Keep 1, All), one red SELL with the coins you get, and Lock/Unlock; a footer with the
-  unlocked worth and the red "Sell all unlocked".
+- Shop (`ShopPanel.cs`, banner style; styles in `shop.uss`; mockup and built pictures in `mockups/shop-rework`): a header with
+  "◆ SHOP ◆" on a wooden plank (the icon at its left, a search box at its right; in portrait a magnifier that opens the box
+  under it), four big square tabs (Supplies, Skills, Cosmetics, Sell items; the selected one a banner card), and one layout for
+  all four (`ShopPanel.Cabinet.cs`): a wooden cabinet with the tab's chips under its crown, goods on shelves (a `Good` each, in
+  labelled `Bay`s) with a price tag under each, and a line on its base; the picked thing's card at the right with its Buy or
+  Sell. Tags: a price, a gold edge on an upgrade or gear you can buy now, grey with a lock and the level it needs, a green tick when it's yours.
+  With living light on, the page stands in the store (`RoomBackdrop`): the picked thing lies on the counter by the shopkeeper and
+  its card is the counter's front (`PlaceByCounter`; the counter's place is `living_store.py`'s, a core test compares them). In
+  portrait the counter is between the cabinet and a short card (no tier strip or story); a short phone drops the counter first.
+  `FitShelves` picks how many shelves and goods fit; more scroll. The search (`ShopPanel.Search.cs`) filters every tab by name, dims
+  tabs with no match and says where matches are; it clears when the shop opens.
+  Supplies (`ShopPanel.Supplies.cs`, consumables only): everything on two shelves (Food, Craft and training, Animals), chips narrow
+  it to one skill (the pens' Buy in shop opens Husbandry's); the card says what it is for (`Supplies.Describe`, Core) and has
+  `BuyCard`'s amounts (×1 to ×500 or Custom; ×10 picked at first, animals ×1). Skills (`ShopPanel.Skills.cs`): icon-only skill chips,
+  the picked one named (red ◆ = something new); Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman, drills) and
+  Gear (spyglass, outfit, gloves, training gear), one thing per line of tiers; the card has the next tier with a strip checking off
+  the owned ones, or the level bar, the bars it needs, and what you have now beside what you'd have (`SkillBoosts.With`); the base sums up the
+  skill (speed, crew, materials kept, double output). It opens on the first thing you can buy. Cosmetics (`ShopPanel.Cosmetics.cs`): every cosmetic with a
+  coin price, a chip per slot, frames and backgrounds as paintings; the card has Appearance's live preview and Buy (buys and
+  equips), Equip or EQUIPPED. Sell (`ShopPanel.Sell.cs`): sort chips over the bank's things (count, name, worth, padlock if locked);
+  the card: have / each / all worth, amount field with −/+, a slider, quick picks (1, 10, 100, Half, Keep 1, All), one red SELL
+  with the coins you get, and Lock/Unlock; the base has the unlocked worth and the red "Sell all unlocked".
+  `node mockups/shop-rework/built-shot.js check` lays the page out with the game's USS over every skill, tab and screen size and lists what doesn't fit.
 - Work scene (`WorkScene.cs`): animated banner at the top of every skill panel. Hired workers get their own
   smaller lane, each following their own swing (`SkillAction`'s crew timers: you, then each hired worker and a temp
   worker, each at their own speed; together one action per `Duration`, the same output as before). Each worker stands over a thin bar
@@ -1058,6 +1216,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `_shake<cuts>`, every 5th log `_fell`, `_stump`, `_grow`; `_burst` is the chips and leaves. The title screen shows all of it large (`MenuScene`).
     Mining: pickaxe in a lantern-lit tunnel;
     every 5th ore the rock crumbles and reforms.
+    Quest steps: one with a place behind the node list has it over the list too, in its skill's own clips and only while you work it (`WorkScene`'s `usual` node comes back after).
+    `art/quest_strip.py` draws the places ("farmstrip_<step>", or for Mining `MineStrip/<step>` and "minestrip_<step>", under the open sky: `MineStrip.Open`), `art/quest_work.py` what's
+    worked: plants to pick (the reeds, where you wade: `<who>_quest_wade_reeds_strip`; the burrow), marks to rob (a Lightkeeper in a 96px frame, so its light reaches you: `WorkScene.TheftAt`;
+    Grubb) and a starstone as big as a tree. All but the feather trail are always at night (`FarmStripSky.Nights`, `WorkScene.Nights`). A step without a row in both shows the skill's last node.
     Fishing: strip mode too, as close up, each spot its own water (`art/fish_strip.py`, "farmstrip_<spot>"; it mirrors its shore and sky). The angler
     (`art/fish_poses.py`: verb `fish_strip`, or the spot's own `<spot>_strip`: the shrimp spot's pot) and the line and float (`<spot>_work`) share
     their frames: the wait and the bite over the progress, impact, recovery, then the cast by the clock (`WorkScene.Pose`). `<spot>_find` is the
@@ -1075,7 +1237,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `wheel_strip`; `WorkScene.TheftVerb`), and per job `<job>_work` (the mark, chest or front, frame for frame with the thief), `_rest`,
     `_caught` ("!", while the thief is stunned), `_find` (the loot flying to the sack) and `_creel` (the cover and the sack, 0-5 hauls), all bigger than 48 px (of yours only the lowest 42 show).
     A pocket's wind-up follows the progress; the other kinds take up to a minute, so theirs loops by the clock (`WorkScene.RoundPose`).
-    The title screen shows the same clips (`MenuScene`); `_idle`, `_hit`, `_alert` and `player_steal` are the fallback (a quest's job has no place).
+    The title screen shows the same clips (`MenuScene`); `_idle`, `_hit`, `_alert` and `player_steal` are the fallback.
+    Hunter: strip mode too, as close up, a place per land (`art/hunt_strip.py` `PLACES`, "farmstrip_hunt_<land>", on Woodcutting's strip kit). `art/hunt_poses.py`: you
+    behind a bush with the trap's rope (`player_hunt_strip`), and `<beast>_job` as the barn chores' (rope, trap, beast and the pack, five catches to a job); the beasts
+    themselves in `art/wild_beasts.py`, drawn big and used for their cards too. A lane is 134 units wide, so a phone shows only you (`WorkScene.PlaceHunt`)
+    and a full crew stands a little closer than that. `BaitSlot` puts the beast's name and its bait over the scene.
     Crafting: strip mode too, as close up, every recipe in one workshop (`art/craft_strip.py`, "farmstrip_workshop", opaque: it draws its own window view;
     `FarmStripSky.IndoorTints`). `art/craft_bench.py`: six kinds of bench work (`NodeDef.SceneVerb` from `ContentDb.CraftVerb`: `craft_wood`, `craft_jewel`,
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
@@ -1086,9 +1252,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     progress, then impact and recovery (`WorkScene.Pose`). Per recipe, coloured by its wood, head and feathers: `<recipe>_work` (the piece and what the hands hold,
     frame for frame), `_creel` (the rack or barrel, 0-5) and `_find0` to `_find4` (the piece going to its place). The title screen shows the same; `_idle`, `_hit` and `player_fletch` are the fallback.
     Cooking: the same bench work (`WorkScene.IsCook`) in one kitchen (`art/cook_strip.py`, "farmstrip_kitchen", lit by `craft_strip.back` as another `Indoors` room).
-    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites.
+    `art/cook_station.py`: five stations (`NodeDef.SceneVerb` from `ContentDb.CookVerb`: `cook_pan`, `cook_pot`, `cook_oven`, `cook_tea`, `cook_block`), all made from the items' sprites,
+    drawn afresh small (`anim.item_drawn`; `FOOD` px on a station, `SERVED` on the table, less for what's in `SMALL`), and a tossed one stays under `VIEW`, where the strip cuts yours off.
     `<recipe>_work` is 36 frames: the food in 5 steps of the action, then the station empty just after a dish came off (`CookPart`), 6 frames of movement each. `_find`: the dish hopping onto
     the serving table (`_creel`, 0-5); a burnt one plays `cook_burnt` instead and isn't served. `_idle`, `_hit` and `player_cook` are the fallback.
+    Construction: Smithing's way (`WorkScene.IsBuild`, in `IsCraft`), every recipe in one open-air yard (`art/build_strip.py` on `thief_strip.py`'s kit, a land per stage of the
+    house behind it: "farmstrip_yard<k>", `Home.BuildStage`; the stages share all pictures but the house's own columns, `NEAR`). `art/build_bench.py`: six kinds of work
+    (`NodeDef.SceneVerb` from `ContentDb.BuildVerb`: `build_saw`, `build_join`, `build_lay`, with tool tiers, and `build_mould`, `build_glass`, `build_paint`), 64 px frames, a 12-frame
+    loop of the hands for each of 5 parts. Per recipe, from the item's own sprite: `_work` (one frame a part; clay, glass and paint 12), `_rest`, and `_find` and `_creel` (the pile, rack or
+    hand cart, 0-5; left out for everyone when the lanes don't all fit with one, `BuildRoom`), or for a shack repair only `_burst`. `_idle`, `_hit` and `player_build` are the fallback.
     Inscription: Crafting's way (`WorkScene.IsCraft`), every recipe in one library (`art/scribe_strip.py`, "farmstrip_library", opaque; `FarmStripSky.LibraryTints`).
     `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
     item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),
@@ -1145,16 +1317,29 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Mining: `MineStrip.cs` is behind the crew, and on the title screen (`MenuScene`) (`Tools/ArtGen/art/mine_strip.py`, 960x72, close up as Woodcutting's in the work scene, the same at every hour): a still
     per rock (`MineStrip/<rockId>`, `_glow` breathing over it for ores that shine), the lanterns' flicker (`lamp`), what moves in
     every mine (`BackdropFx/minestrip`: lanterns, tunnels, drips, dust, the ore cart) and glints on the ore
-    (`minestrip_<rockId>`). You're at 3x, hired workers at 2x, a plate under each hired worker (you have none) with the ore, their swing and the seconds left (`SkillAction.MemberSecondsLeft`; a crowded phone: just the ore).
+    (`minestrip_<rockId>`; "roof": its ceiling on the title screen). You're at 3x, hired workers at 2x, a plate under each hired worker (you have none) with the ore, their swing and the seconds left (`SkillAction.MemberSecondsLeft`; a crowded phone: just the ore).
     Elsewhere (profile, title screen) each rock has its own wall `bg_<rockId>` showing its ore in the stone as it really sits (copper veins gone
     green, tin crystal clumps, rust-stained iron, coal beds, rough gem clumps; `Tools/ArtGen/art/mine_walls.py`, the rock
     sprites match in `art/rocks.py`). The fallen star's glows: `bgglow_rock_fallen_star` is its bright state, faded in
     and out over the dim backdrop (`WorkScene.PulseGlow`; any node can have a `bgglow_`).
     Woodcutting: each tree has its own strip `bg_<treeId>` for the profile (`Tools/ArtGen/art/tree_scenes.py`), and its own
-    forest behind the node list too (`TreeBackdrops/<treeId>`, cross-faded in while you chop it like Fishing's water).
-    Foraging: each plant has its own place behind the node list the same way (`ForageBackdrops/<nodeId>`,
-    `Tools/ArtGen/art/forage_scenes.py`): fields, lanes and a farmyard early on, old woods, a sea cliff and night glades later.
-    Its small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
+    place behind the node list too (`TreeBackdrops/<treeId>` and its loop, `Tools/ArtGen/art/living_trees.py`), cross-faded in while you
+    chop it like Fishing's water, at 45% with the cards' blurs still at 20% (`SkillPanel.PlaceOpacity`). The skill's own living forest
+    (`living_forest.py`, on the same kit, `living_trees_kit.py`), Foraging's living tent (`living_tent.py`, on that kit
+    too, its props in `living_tent_props.py`), Mining's living cavern (`living_cavern.py`, the same kit), Construction's house
+    (`living_construction.py`), Crafting's workshop (`living_crafting.py`), Farming's farm (`living_farm.py`), Husbandry's barn (`living_barn.py`), Cooking's pantry (`living_pantry.py`), Inscription's library (`living_inscription.py`), Fletching's workshop (`living_workshop.py`), Herblore's cellar (`living_herblore.py`), Thieving's alley (`living_alley.py`) and Devotion's temple (`living_devotion.py`) show as strong (`SkillPanel.LivingStrength`), as do the places of Thieving's jobs and, in living light, Fishing's waters (`living_spots.py`; `SkillPanel.BrightPlaces`; the skills
+    whose loops follow the hour take it as `LivingLooks.Strength`, so two looks cross-fading never show stronger than one).
+    Arcana's sanctum (`living_arcana.py`, on the trees' kit, always night) shows as strong too.
+    Foraging: each plant has its own place behind the node list the same way, at the same 45% (`ForageBackdrops/<nodeId>` and its
+    loop, `Tools/ArtGen/art/living_forage.py`, on the trees' kit): fields, lanes and a farmyard early on (`living_forage_fields.py`),
+    old woods, a sea cliff, a marsh and night glades later (`living_forage_deep.py`), what grows in them in `living_forage_kit.py`.
+    Hunter: each land the same way (`HuntBackdrops/<land>`, `SkillPanel.SceneFile`), borrowing places the game has: a field, a cliff and a marsh of Foraging's, the forest
+    road and Frostreach of Combat's (`Tools/ArtGen/art/hunt_backdrops.py`); its loops play those places' own sheets.
+    Foraging's small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
+    Quest steps: one that happens somewhere of its own has a place too, in any skill, at the same 45% (`QuestBackdrops/<nodeId>`, with living
+    light off, and its loop `<skill>_living_<nodeId>`; `Tools/ArtGen/art/living_quests.py`, scenes in `living_quest_marsh.py`, `living_quest_hen.py`
+    and `living_quest_star.py`; `SkillPanel.QuestScenes`). One without a row there keeps the skill's room. Mining's page fades to
+    places only for these, so its still scene's cart and twinkles are in a box that hides with it (`SkillPanel.StillFxOn`).
   - Day and night (`DayNight.cs`, looks and clock in `DayLight.cs`; woodcutting, foraging, fishing and sailing; not mining, which is underground): the backdrop's drawn
     colours are swapped per time of day and split into sky and land layers, with the sun, moon and stars between them,
     the sun's or moon's path on water, and fireflies in front; the sprites on stage take its tint. Clock from
@@ -1179,38 +1364,47 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     frames cut down to the pixels that change, two layers over it: `SkillPanel.LightWindows`; the card blurs keep the
     noon look). Off: noon.
     The node list's scene for Fishing (underwater) and Woodcutting (the tree's forest) is tinted and lit from above
-    too (`SkillPanel.LightWater`).
+    too (`SkillPanel.LightWater`); a tree's own place has its own light, so it takes half; a water takes all of it (`SkillPanel.PlaceTintShare`).
   - Foraging (`art/forage_pose.py`): the forager kneels in front of the plant (`WorkerInFront`) with a basket on their
     back, reaches in, cuts and tosses over the shoulder. The fist and the basket are drawn empty: what's picked is in the
     plant's own clips (above).
-  - Pet and achievements (`WorkScene.SyncPet` / `Announce`): once the skill's pet is found it sits left of the player
+  - Pet and proficiency (`WorkScene.SyncPet` / `ShowMilestone`): once the skill's pet is found it sits left of the player
     (its `Pets/` sprite at 2x, flipped to face the work, `.scene-pet`), hops when the player lands an action or clicks,
-    and now and then on its own; hover it for its card. Finding the pet, or unlocking one of the skill's achievements,
+    and now and then on its own; hover it for its card. Reaching a proficiency milestone
     shows a banner across the top of the scene (`.scene-banner`, banner kit: framed icon, "◆ HEADING ◆", the name on a
-    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up.
+    small plank, a proficiency step's gain under it; mockups/scene-banner). Not during offline catch-up. When
+    the scene isn't on screen the milestone is a toast instead (`GameScreen.OnProficiencyLevelUp`), never both. Pets and
+    achievements don't: `RareFindFx` (or a toast) and `AchievementFx`'s plaque already announce them.
   - Tool heads show the best tool tier bought (Cartography: the worn spyglass, `SkillBoosts.ToolMaterial`). Clips: `<who>_<verb>[_<metal>]`, `<who>_<verb>_idle`,
     `<node>_idle/hit` (+ `deplete/empty/respawn` for trees and rocks, `alert` for NPCs), `bg_<skill>`.
 - Combat scene (`CombatScene.cs`): the fight at the top of the Combat panel, styled like a work scene. The area's
   backdrop (`Anim/bg_area_<area>`, anim.py `AREA_BACKGROUNDS`) with you on the left and the monster on the right,
-  both 48px clips at 3x; with Living light backdrops on, `CombatLight.cs` plays the area's 576x72 loop at 2x in its place
+  both at 2x, so big monsters have room; with Living light backdrops on, `CombatLight.cs` plays the area's 576x72 loop at 2x in its place
   (`BackdropFx/combat_bar_<area>`) and tints both fighters by the light where they stand (the spec's `light` lines). Behind
   the page's list, `CombatBackdrop.cs` shows the area picked on the route, cross-fading (`BackdropFx/combat_living_<area>`,
-  `_portrait`; setting off: the stills in `Art/CombatBackdrops`). The enemy's nameplate (top right) carries its HP and swing bars and state tags; yours
+  `_portrait`, `living_areas.py`, at 45%; setting off: the stills in `Art/CombatBackdrops`, which the Gear window, the wiki and Statistics show too). The enemy's nameplate (top right) carries its HP and swing bars and state tags; yours
   (top left, `CombatPanel.BuildYouPlate`) has your HP with the eat line, swing, then your food and an Eat button. Under the scene, the loadout bar's buttons open the rotation, style,
   food and gear popups. Each side winds up with its swing bar, and on each
   `Game.CombatHit` you lunge with a sword swing (Melee), loose an arrow (Archery) or cast a spell orb from your staff
   (Sorcery); the monster lunges and strikes on its own swing. The splat, the target's hit clip and knockback land when
   the blow arrives. A kill plays the death clip and pops the drops; the monster fades back in as it respawns. Click
   the scene to attack sooner.
-  - You wear your real gear: the player is stacked layers in one frame (art/fight_gear.py, anim.py `fighter_layers`):
-    `player_fight_body[_<covered>]` (the outfit drawn plain where a worn helmet, body or legs hides it: `h`, `b`, `l`,
-    in that order, anim.py `COVERS`), then the worn legs, body, head and shield, the weapon (`gear_<item>`), and
-    `player_fight_<style>_arm` on top. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0) and arm
-    (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11). Body and arm are player art (recoloured and
-    redrawn per outfit by `PlayerLook`); gear keeps its own colours. Gear with no fight look (outfits, jewellery,
-    gloves) isn't drawn. `python3 Tools/ArtGen/anim.py gear` writes a sheet of sample kits.
-  - Monster clips: `<id>_idle/attack/hit/death`, made from the monster's own sprite, so a new monster gets them on
-    the next art build (the art test checks).
+  - You wear your real gear: `Fighter` (Scenes/, also the Gear window) stacks layers in one frame (`Tools/ArtGen/art/worn/looks.py`,
+    anim.py `fighter_layers`): the cape, `player_fight_body[_<covered>]` (the outfit left out where a worn helmet, body or legs
+    hides it: `h`, `b`, `l`, in that order, anim.py `COVERS`), the worn legs, boots, body, head, shield and weapon
+    (`gear_<item>`), and your hands on top: `glove_<item>` of the worn gloves, else of the worn body, else
+    `player_fight_<style>_arm`. A skilling outfit is one layer. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0)
+    and arm (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11; a `glove_` strip has it once per style). Body and
+    arm are player art (recoloured and dressed in your outfit's parts by `PlayerLook`); gear keeps its own colours but for the skin showing in
+    it. Jewellery, ammo and pocket items aren't drawn. The art is a module per kind in `art/worn/` (pixel rows on a 48 px frame),
+    and the item icons are made from the same rows (`worn/icons.py`, with front views of bodies and legs in `worn/fronts.py`).
+    `python3 Tools/ArtGen/anim.py fights` builds only these strips (4 s; then `anim.py parts`, 25 s, if your own body or hands changed); `anim.py gear` writes a sheet of sample kits.
+  - Monsters (`Beast`, Scenes/; `Tools/ArtGen/art/beasts/`): each is a drawing posed by its joints (solid parts lit per pixel, `clay.py`), so
+    its clips are real moves: `<id>_idle` (8 frames), `_attack` (7), `_hit` (3), `_death` (7). Each clip is cut to its own size;
+    `Anim/monsters.txt` says where it sits from the point between the feet. Big ones stand clear of the nameplate, and a blow that reaches
+    further (the drake's fire, the Hollow Star's beam) is struck from further off (`CombatScene.MonsterX`, `itsReach`). The icon `Monsters/<id>`
+    is a portrait of the same drawing; `Beast.Standing` gives its whole body (Statistics). `python3 Tools/ArtGen/anim.py combat` writes a
+    sheet of them all.
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
   the short wiki page (`Wiki.Tip`). One-line hints ("Coins: click to open the shop", why a Buy button is off) use
   the same card through `HoverCard.Hint`; Unity's own `tooltip` only shows in the editor, so it isn't used.
@@ -1231,22 +1425,23 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - All sprites are drawn by `Tools/ArtGen/artgen.py` (draw functions in `art/`, one module per kind of subject) from shapes (no hand-made files), so they can be edited and remade.
   The slow scenes are drawn side by side on every core (`art/jobs.py`): list a new whole-scene loop in `backdrops.py` `_loops()`.
   `python3 Tools/ArtGen/artgen.py build` (Pillow and numpy) writes every `SUBJECTS` sprite to `Assets/Resources/Art/<folder>/<id>.png` (Items, Nodes, Monsters, Characters, Skills, Pets, Upgrades, Gods, Talents, Abilities, Quests, Ui)
-  and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetic tiles (`Art/Backgrounds/<id>.png`,
-  seamless, `BACKGROUNDS`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
+  and a contact sheet to `Tools/ArtGen/out/`. It also writes the Background cosmetics (`art/backgrounds.py`: `Art/Backgrounds/<id>.png`, its preview in `Thumbs/`,
+  its loop in `Art/BackdropFx/cosmetic_<id>`; scenes in `background_scenes.py`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
+  The achievements page's banners and trophy shields are `art/achievement_hall.py` (`Ui/banner_*`, `Ui/trophy_*`, shown at 2x; cloths grey, tinted in USS or C#).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
-  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Effects → Living light backdrops: Woodcutting's forest, Foraging's tent, Fishing's open water (and each spot's water, `living_spots.py`, played on the scene layer in place of its still by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's tunnel, Fletching's workshop (`living_workshop.py`), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py`, a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level and rebuilt when you reach the next one, `SkillPanel.Living` `ConstructionStages`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py`, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, `questing_living`, played behind the quest list by `QuestsPanel.Living`; the page has no still scene) and Thieving's alley (`living_thieving.py`, which also draws a place per job, played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
+  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Graphics → Living light: Woodcutting's forest (`living_forest.py`), Foraging's tent (`living_tent.py`, `living_tent_props.py`), Fishing's open water and each spot's water (`living_spots.py`, drawn in `living_fishing_waters.py` and `living_fishing_deep.py` with `living_fishing_kit.py`, on the trees' kit; the spots' are played on the scene layer in place of their stills by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's cavern (`living_cavern.py`), Fletching's workshop (`living_workshop.py`, on the trees' kit), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_<scene>_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py` on Crafting's canvas, its stone and cloth in `living_devotion_kit.py`, the gods' skies, statues, things and props in `living_devotion_skies.py`, `_statues.py`, `_things.py` and `_props.py`; a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py` on the trees' kit, its house in `living_construction_house.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level (`Home.BuildStage`) and rebuilt when you reach the next one, `SkillPanel.LivingVariantNow`), the combat areas (the fight's backdrop, `combat_bar_<area>`: `living_combat.py`, places in `living_combat_scenes.py`; the scene behind the Combat page, `combat_living_<area>`: `living_areas.py`, places in `living_areas_lands.py`, `living_areas_wilds.py` and `living_areas_realms.py` with `living_areas_kit.py`, on Thieving's kit), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py` on the trees' kit, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, its furniture in `living_questing_props.py`, on Crafting's canvas; `questing_living`, played behind the quest list by `QuestsPanel.Living` at 45%, `.quest-backdrop`; the page has no still scene), the Reaper's Hall and the Trading Post (`living_crypt.py`, `reaperhall_living`, on the pantry's kit: his shop, the page's room at full strength, put where the page wants it by `PageScene.Hang`; and `living_market.py`, `trading_living_<look>`, on the kit `living_pages.py`, behind its page at 60%, with its merchant's booth in `living_booth.py`; no still scene for either) and Thieving's alley (`living_alley.py`, on the trees' kit; `living_thieving.py` has a place per job, drawn in `living_thieving_streets.py` and `living_thieving_halls.py` with `living_thieving_kit.py` and played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
   `SkillPanel.Living.cs` builds them the first time a page shows with the setting on (off, the default, loads none of
   their textures) and plays them on their own layer over the per-node scenes, clears the still while it's on and
-  tints them by the hour with `BackdropFx.Tint`; a skill without node scenes (Mining, Fletching) hides its still and the still's fx instead, and its living spec carries the cart, after the loop so it rolls in front), `living_looks.py` (the same setting for Farming, Husbandry, Cooking (`living_pantry.py`) Crafting (`living_crafting.py`; `CraftingCat.MoveTo` puts the cat over the loop) and Inscription (`living_inscription.py`, library.py's library, wide and tall): the scene redrawn from its own art, unlit, and lit
+  tints them by the hour with `BackdropFx.Tint`; a skill without node scenes (Fletching) hides its still and the still's fx instead; Mining's living spec carries the cart, after the loop so it rolls in front), `living_looks.py` (the same setting for Farming (`living_farm.py`, wide and tall, on the trees' kit, its pieces in `living_farm_parts.py`), Husbandry (`living_barn.py`, wide and tall, on the trees' kit, its animals in `living_barn_animals.py`), Cooking (`living_pantry.py`, wide and tall; what's on the shelves in `living_pantry_goods.py`, its canvas and light in `living_pantry_kit.py`), Crafting (`living_crafting.py`, wide and tall; its props in `living_crafting_props.py`, on a canvas, `living_crafting_kit.py`, whose pixels know which way they face and how far they stand out, so lamps throw moving shadows; `CraftingCat`'s layer is over the loop) and Inscription (`living_inscription.py`, library.py's library on Crafting's canvas, wide and tall; its pieces in `living_inscription_props.py`, the valley outside its windows in `living_inscription_view.py`): the scene redrawn from its own art, unlit, and lit
   per pixel at each look, `<skill id>_living_<night|dawn|day|dusk>`, cross-faded by the hour by `Scenes/LivingLooks.cs` on
-  one clock; Husbandry's cat and swallow in `husbandry_living_extra`; the still scene, its fx and the farm's layers hide; portrait
+  one clock; Husbandry's swallow in `husbandry_living_extra`, its cat a `RoomCat` (below); the still scene, its fx and the farm's layers hide; portrait
   has its own upright set, `living_tall.py`, `<skill id>_living_<look>_portrait`, played by a second `LivingLooks` on the tall backdrop),
   `backdrop_styles.py` (Melee, Ranged, Magic and Hitpoints: abstract loops, not places, drawn with only basic arithmetic so the art check matches on any CPU: the
   whole scene is one 48-frame `loop` over an empty still, so no pixel is drawn twice; portrait has its own tall loop,
   `<skill id>_portrait.txt`, that SkillPanel plays on the tall backdrop; needs numpy), `backdrop_lava.py` (Smithing: the lava works under the forge, its bucket lift
   rising off the top edge; twice as wide, `SkillPanel.AlignLavaShaft` slides it (and the cards' blurs) so the shaft sits
-  under the first lane's furnace from `WorkScene.TargetWorldX`), one per gathering, processing and combat-style skill, and Hitpoints) are the
+  under the first lane's furnace from `WorkScene.TargetWorldX`; its living loop, `living_smithing.py` on the trees' kit, shows at 45%), one per gathering, processing and combat-style skill, and Hitpoints) are the
   scene SkillPanel shows behind the node list; its cards go see-through (`.themed` in `skills.uss`). A scene can have
   ambient animations (`BackdropFx`: the mine's twinkling ore and passing cart, the library's flying books;
   Smithing's rising embers (`embers`: sparks BackdropFx moves itself), flowing river, pouring lava falls, turning wheel
@@ -1263,17 +1458,21 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   A tap on the water (not a card) lets out bubbles (`Scenes/TapBubbles`, wired in `SkillPanel.Bubbles`; `Art/Bubbles` from
   `art/underwater.py`), on their own layer between the scene and the node list.
   Sailing's backdrop is built from layers (`Scenes/SailingBackdrop`, inside the backdrop element; `Art/Voyage` from
-  `art/voyage.py`): each voyage's vessel (`vessel_<kind>_<0..3>` furled to full sail, `lights_<kind>`, `wake_<kind>_<n>`)
-  moored at the harbour (`harbour_`, `pier_`) or on that voyage's open sea (`sea_<scenery>_`, the scrolled `crests`),
-  each scene drawn at the four looks (`_night/_dawn/_day/_dusk`) and blended for the hour, with DayNight's sun and moon
-  behind the land, the lighthouse's `beam` swept round its lamp after dark and `gull_<n>` drifting over by day.
-  The pier's lamps are their own sprite (`pier_lamp`, placed on each lamp) so they flicker like the vessel's lights.
-  The clouds are sprites over the sun and moon (`cloud_<n>` with `cloud_rim_<n>`, the storm's `cloud_storm_<n>`), drifting
-  left and wrapping round; `clouds.txt` gives each look's colours and each cloud's place and speed. The cards' blurs
-  (`BackdropBlur/sailing`, `sailing_<scenery>`) are the scenery only, without the vessel, which moves.
-  Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour cross-fades to
-  the sea; another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scenery:
-  `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scenery>`, tinted).
+  `art/voyage.py`): the harbour and each voyage's own place (`art/sail_places.py`, drawn unlit; `art/sail_light.py` lights them
+  per pixel over water that mirrors them; `art/living_sailing.py` makes the loops), as a loop per look or, with living light
+  off, its still (`sea_<scene>_<look>`, under the scrolled `crests`), the sky left see-through so the game's sky, drifting
+  clouds (`cloud_<n>`, `cloud_rim_<n>` its lit top, `cloud_storm_<n>`; `clouds.txt`: colours, places, speeds) and DayNight's
+  sun and moon move on behind the land, their `glitter_<f>` path on the water. The dome at The Firmament is solid.
+  Over it: the vessel (`art/sail_vessels.py`; `vessel_<kind>_<look>`, a sheet lit per look, a row per sail state), her
+  reflection (`mirror_`), `wake_<kind>` and lantern glow (`lights_<kind>`), the pier (`pier_<look>`, its `pier_lamp`s
+  flickering, the `cat_<n>`), the lighthouse's `beam` after dark and `gull_<n>` by day. The storm and the dome have their own
+  light (`SailingBackdrop.OwnLight`): no sun or moon, the ship drawn in it, lamps always lit.
+  Each look's light comes from where `DayLight.OrbAt` has the sun or moon then (`LOOKS` in `sail_light.py`).
+  Starting a voyage plays the departure (cast off, unfurl, pull away), then the harbour slides out as the sea slides in;
+  another voyage or stopping fades the vessel out and in at its new place. Each node's vessel and scene:
+  `SailingBackdrop.Voyages`. The cards' blurs follow it (`BackdropBlur/sailing`, `sailing_<scene>`, scenery only, tinted).
+  Portrait: `SkillPanel.ShowSailingTall` fades in the voyage's upright loop, vessel and all (at `LivingLooks.Strength`, by `Mix`, so
+  the cover stays even).
   Farming's backdrop is a living farm built from layers the same way (`Scenes/FarmBackdrop`; `Art/Farm` from
   `art/farm_backdrop.py`, `farm.txt` saying where each sits and the clouds' and smoke's colours per look): the sky at
   the four looks blended for the hour, the land tinted, DayNight's sun and moon behind drifting clouds (`cloud_<n>_hi/body/shade`).
@@ -1284,11 +1483,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   without the hens, tinted for the hour. Both layered scenes (Sailing, Farming) set their backdrop to full opacity and end
   with a `.backdrop-veil` (80% of `--bg`): UI Toolkit fades each child by its parent's opacity on its own, so layers at
   the backdrop's 0.2 would show through each other and wash the scene out. Farming's shows brighter (`.farm-backdrop`
-  on the node area: a lighter veil and stronger card blurs).
-  Crafting's backdrop is a workshop with window light (above) and a cat (`Scenes/CraftingCat`, over the light layers;
-  `Art/Workshop/cat_<pose>_<l|r>` and `z` from `art/workshop.py`, its props traced from the approved mockup into
-  `art/workshop_props.py`): `CraftingCat.Routine` is its walk round the room (nap by the barrel with z's, stretch, sniff
-  the bench leg and the rug, the bench, the window sill to look out and nap, and back), tinted for the hour.
+  on the node area: a lighter veil and stronger card blurs, which `SkillPanel.TintBlurs` tints by the hour over the living farm too).
+  Crafting's backdrop is a workshop with window light (above) and a cat (`Scenes/CraftingCat`, a `RoomCat`; the room from
+  `art/workshop.py`, its props traced from the approved mockup into `art/workshop_props.py`). The cat's clips are one grid,
+  `Art/Workshop/cat` with its list `cat.txt`, from a small rig in `art/workshop_cat.py` (hip, chest, head, paws, tail:
+  poses blend, so every move has in-betweens); `craft_strip.py` bakes the same cat into the work scene. `Scenes/RoomCat` plays
+  any backdrop's cat on its own layer over the backdrop and the living loop: its shape in the page's colour (`cat_solid`) under
+  the cat at 30% (55% over the brighter living workshop, `RoomCat.Bright`), so the room doesn't show through it. Each cat class is its round, a list of steps: `CraftingCat`'s (nap by the
+  barrel with z's, stretch, sniff the bench leg and the rug, the bench, the window sill to look out and nap, and back) and
+  `BarnCat`'s in Husbandry's living barn (doze on the loft, over the door's shelf to its bowl, and back; `Art/Barn`, drawn on the
+  same rig by `art/living_barn_cat.py`, at 50%), tinted for the hour.
   Devotion's backdrop is one temple (`art/backdrop_devotion.py`): bare with a blank statue when you have no patron
   (`Backdrops/devotion`), dressed for your patron god otherwise (`Backdrops/devotion_<god id>`, `Devotion.BackdropId`);
   `SkillPanel.RefreshPatronBackdrop` cross-fades the scene and the card blurs to the new god's when the patron changes
@@ -1307,17 +1511,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `anim.py scenes` writes `scenes_preview.png` (every skill's scene, wind-up and impact).
 - `Assets/Scripts/Editor/PixelArtImporter.cs` imports `Resources/Art` with point filter and no compression. One exception:
   on Android and iOS the dimmed whole-scene loops (`BackdropFx/living_*` and `style_*`, shown at 20-45%) are ASTC 4x4, a quarter
-  of the memory. Loops shown at full strength (`living_combat_bar_*`, `living_daily_*`, `living_bank_*`, `living_shop_*`) stay exact: add any new one to `DimmedLoop`.
+  of the memory. Loops shown brighter (`living_combat_bar_*`, `living_daily_*`, `living_bank_*`, `living_shop_*` and `living_reaperhall_*` at full strength, `living_trading_*` at 60%) stay exact: add any new one to `DimmedLoop`.
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
 - Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a
-  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x48, made by `rooms()`; the shack's stages
-  `room_shack_0..3` by `room_shack`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
+  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x208, made by `rooms()`; the shack's stages
+  `room_shack_0..3` by `room_shack`), a rug seen from above (`flat_<item>`), the house and its hill (`house.py`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
 
 ## Adding things
 **New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,
 node, monster, pet, upgrade, achievement) so it works in every system. The core tests enforce it.
 - **Item / node / monster**: add it in `ContentDb`.
+- **Dungeon**: `ContentDb.DungeonsContent` (a place on the map, fights, a boss, two chests); art rules in `CONTENT_RULES.md` "Dungeon".
 - **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
   shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 6th worker is one more row in the worker list).
@@ -1325,12 +1530,12 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
   one icon per line (`UpgradeDef.SharedArt`: thrift, surplus, treatise, drill, abundance, foreman, knowhow). Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in
-  USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds, buttons and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)
+  USS: a frame needs `.frame_x .card, .frame-swatch.frame_x` (`base.uss`); backgrounds and moving `.fx-<id>` colours go in `cosmetics.uss`. (Colour themes aren't cosmetics any more: see Colour scheme.)
   See [`CONTENT_RULES.md`](CONTENT_RULES.md).
 - **Cosmetic slot** (e.g. fonts, cursor): add to `CosmeticSlot`, give it one default in `ContentDb`
   (validation requires it), style its classes, and add a preview case in `AppearancePanel.Preview` (and a preview
   selector in the `UssColours` test). If it can move, scan its elements in `CosmeticFx.Tick`.
-- **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel`.
+- **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel.Pages.cs`: one `Row` on the page it belongs to.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.
 - **Art for new content**: add a subject to `SUBJECTS` in `Tools/ArtGen/art/subjects.py` (id → folder + draw function) and run `build`.

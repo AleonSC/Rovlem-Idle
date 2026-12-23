@@ -78,11 +78,11 @@ namespace Lemrov.Unity.UI
             return b;
         }
 
-        /// <summary>Count what: each action (kill), each output gained, each input used up, or Any item… (gained).</summary>
+        /// <summary>Count what: each action (kill, dungeon run), each output gained, each input used up, or Any item… (gained).</summary>
         VisualElement CountPicks(int i, QueueEntry e)
         {
             var picks = Ui.Div("queue-picks");
-            picks.Add(Pick(Art.Skill(e.IsCombat ? "combat" : e.SkillId), e.IsCombat ? "Kills" : "Actions", "each one",
+            picks.Add(Pick(Art.Skill(e.DungeonId != null ? "dungeon" : e.IsCombat ? "combat" : e.SkillId), e.DungeonId != null ? "Runs" : e.IsCombat ? "Kills" : "Actions", "each one",
                 e.Limit == QueueLimit.Actions, () => game.SetQueuedGoal(i, QueueLimit.Actions)));
             bool shown = e.Limit != QueueLimit.Gained;
             foreach (var id in DropIds(e))
@@ -262,7 +262,7 @@ namespace Lemrov.Unity.UI
                     double p = game.QueueFindChance(e), odds = game.QueueFindOdds(e, cap);
                     if (p <= 0 || odds < 0) return "Not a drop here, or no estimate: the step runs until it is found or its cap ends.";
                     late = odds < 0.5;
-                    string per = p >= 0.01 ? Format.Percent(p) + (e.IsCombat ? " a kill" : " an attempt") : "1 in " + Format.Whole(Math.Round(1 / p)) + (e.IsCombat ? " kills" : " attempts");
+                    string per = p >= 0.01 ? Format.Percent(p) + (e.DungeonId != null ? " a run" : e.IsCombat ? " a kill" : " an attempt") : "1 in " + Format.Whole(Math.Round(1 / p)) + (e.DungeonId != null ? " runs" : e.IsCombat ? " kills" : " attempts");
                     return "About " + per + " (≈ " + Format.Duration(sec) + " on average); within " + Format.Minutes(e.Minutes) + ": " + Format.Percent(odds) + " chance.";
                 }
             }
@@ -284,6 +284,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Pick any item you have found before (filtered by category) for a Count (gained) or Until found goal.</summary>
         void OpenItemPicker(int i, QueueLimit limit, VisualElement from)
         {
+            if (i < 0 || i >= game.State.Queue.Count) return;
+            var step = game.State.Queue[i]; // not its place: steps move up when the running one ends
             var body = Ui.Div("queue-picker");
             body.Add(Ui.Text(limit == QueueLimit.Found ? "Stop once you find this item." : "Count this item: the step stops once you collect the amount.", "dim", "small", "queue-picker-hint"));
             var chips = Ui.Div("chip-row", "queue-picker-chips");
@@ -298,14 +300,14 @@ namespace Lemrov.Unity.UI
                 Ui.OnClick(chip, ev =>
                 {
                     foreach (var c in chipList) c.EnableInClassList("selected", c == chip);
-                    FillPicker(tiles, i, limit, filter);
+                    FillPicker(tiles, step, limit, filter);
                 });
                 chipList.Add(chip);
                 chips.Add(chip);
             }
             body.Add(chips);
             body.Add(tiles);
-            FillPicker(tiles, i, limit, null);
+            FillPicker(tiles, step, limit, null);
             popup = Popup.Open(from, "Pick an item", body, "food-popup", "queue-picker-popup");
         }
 
@@ -322,7 +324,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Items you have found before (or hold), in content order.</summary>
-        void FillPicker(VisualElement tiles, int i, QueueLimit limit, ItemCategory? filter)
+        void FillPicker(VisualElement tiles, QueueEntry step, QueueLimit limit, ItemCategory? filter)
         {
             tiles.Clear();
             var st = game.State;
@@ -337,7 +339,7 @@ namespace Lemrov.Unity.UI
                 HoverCard.Hint(t, it.Name);
                 Ui.OnClick(t, ev =>
                 {
-                    game.SetQueuedGoal(i, limit, item.Id);
+                    game.SetQueuedGoal(game.State.Queue.IndexOf(step), limit, item.Id); // -1 (it has started): does nothing
                     if (popup != null) { Popup.Dismiss(popup); popup = null; }
                 });
                 tiles.Add(t);

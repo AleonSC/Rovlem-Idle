@@ -13,6 +13,9 @@ namespace Lemrov
         public string Name { get; set; }
         /// <summary>Distance from town, shown on the route map. No rules depend on it.</summary>
         public int Leagues { get; set; }
+        /// <summary>Its tile on Cartography's <see cref="WorldMap"/>, where the map shows its landmark. Looks only: no rules
+        /// depend on it.</summary>
+        public int MapTile { get; set; }
         public string Flavour { get; set; }
         /// <summary>Area whose monsters (any of them) must be killed to open this one (null for the first area).</summary>
         public AreaDef UnlockArea { get; set; }
@@ -33,10 +36,12 @@ namespace Lemrov
             return k < a.UnlockKills ? k : a.UnlockKills;
         }
 
-        /// <summary>Null when the monster's area is open, else why it can't be fought yet.</summary>
+        /// <summary>Null when the monster's area is open, else why it can't be fought (yet, or on its own: a dungeon's monster).</summary>
         public static string Locked(GameContent c, GameState s, MonsterDef m)
         {
             var a = c.AreaOf(m.Id);
+            var d = a == null ? c.DungeonOf(m.Id) : null;
+            if (d != null) return Dungeons.Locked(s, d) ?? d.Name + " only: enter the dungeon to fight it"; // never on its own
             if (a == null || IsOpen(s, a)) return null;
             return a.Name + " is locked: " + Requirement(a) + " (" + Progress(s, a) + "/" + a.UnlockKills + ")";
         }

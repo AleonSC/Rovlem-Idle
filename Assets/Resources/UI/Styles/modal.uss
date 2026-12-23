@@ -10,9 +10,9 @@
    ".ui-open" is added a frame after the layer appears and removed to close (Popup.AnimSeconds). */
 .ui-anim { opacity: 0; transition-property: opacity; transition-duration: 0.12s; transition-timing-function: ease-out; }
 .ui-anim.ui-open { opacity: 1; }
-.ui-anim > .card { scale: 0.92 0.92; transition-property: scale; transition-duration: 0.14s; transition-timing-function: ease-out-back; }
-.ui-anim.ui-open > .card { scale: 1 1; }
-.ui-anim.ui-closing > .card { transition-timing-function: ease-in; }
+.ui-anim > .card, .ui-anim > .parchment { scale: 0.92 0.92; transition-property: scale; transition-duration: 0.14s; transition-timing-function: ease-out-back; }
+.ui-anim.ui-open > .card, .ui-anim.ui-open > .parchment { scale: 1 1; }
+.ui-anim.ui-closing > .card, .ui-anim.ui-closing > .parchment { transition-timing-function: ease-in; }
 /* The report scrolls (Carousel sized to its content) once the modal hits max-height; Collect never shrinks away. */
 .modal-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; margin: 8px 0 16px 0; }
 .modal > .h1 { flex-shrink: 0; }
@@ -66,7 +66,7 @@
 /* The entrance. In the modal (OfflineModal) the scrim fades in and the card rises and settles ("away-layer-in" a
    frame after it shows). Then AwayReport.Intro brings the header in piece by piece (".intro-in" on each): the
    kicker's lines draw out from its caps, the name plank unrolls, the subtitle rises, the time tag pops and the ◆ rule
-   draws out from its diamond. Once the reveal is over the Collect ribbon pops up, its tails fold out, and it flashes.
+   draws out from its diamond. Once the reveal is over the Collect ribbon pops up, its rolls slide out to the ends, and it flashes.
    On Collect the modal plays it backwards, quicker (".away-layer-out"); the doors lift the card as they part. */
 .away-layer { opacity: 0; transition-property: opacity; transition-duration: 0.22s; transition-timing-function: ease-out; }
 .away-layer.away-layer-in { opacity: 1; }
@@ -96,9 +96,9 @@
 
 .away-play .away-ribbon { opacity: 0; translate: 0 18px; scale: 0.6 0.6; transition-property: opacity, translate, scale; transition-duration: 0.18s, 0.4s, 0.4s; transition-timing-function: ease-out, ease-out-back, ease-out-back; }
 .away-play .away-ribbon.collect-in { opacity: 1; translate: 0 0; scale: 1 1; }
-.away-play .away-ribbon .ribbon-tail { opacity: 0; translate: 22px 0; transition-property: opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out; transition-delay: 0.2s; }
-.away-play .away-ribbon .ribbon-tail.right { translate: -22px 0; }
-.away-play .away-ribbon.collect-in .ribbon-tail { opacity: 1; translate: 0 0; }
+.away-play .away-ribbon .ribbon-roll { opacity: 0; translate: 22px 0; transition-property: opacity, translate; transition-duration: 0.25s; transition-timing-function: ease-out; transition-delay: 0.2s; }
+.away-play .away-ribbon .ribbon-roll.right { translate: -22px 0; }
+.away-play .away-ribbon.collect-in .ribbon-roll { opacity: 1; translate: 0 0; }
 .away-play .away-ribbon.collect-flash { scale: 1.08 1.08; }
 .away-tile.away-tile-rare { border-color: var(--gold-bright); background-color: var(--panel-active); -unity-background-image-tint-color: var(--border); }
 .away-tile-rare .away-tile-count { color: var(--gold-bright); }
@@ -246,7 +246,7 @@
 .dropdown > .banner-card-frame { display: none; }
 .portrait .window { padding: 14px; }
 /* Window and Popup head: Banner.Head with a slimmer plank to fit the dialog. */
-.window-plank-head .wood-plank.banner-head-plank { min-width: 200px; height: 44px; padding: 0 16px; }
+.window-plank-head .wood-plank.banner-head-plank { min-width: 200px; height: 44px; padding: 0 16px; background-image: resource("Art/Ui/plank_wood_mid"); }
 .window-plank-head .banner-head-plank > .wood-plank-text { font-size: 22px; }
 .window-plank-head .banner-head-frame { width: 44px; height: 44px; }
 .window-plank-head .banner-head-frame > .banner-frame-sprite { width: 32px; height: 32px; }

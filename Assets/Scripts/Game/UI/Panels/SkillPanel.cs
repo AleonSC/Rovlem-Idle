@@ -33,7 +33,13 @@ namespace Lemrov.Unity.UI
         {
             Button btn = null;
             Action apply = null;
-            btn = Ui.Btn("", () => { Settings.SetOpen(key, header.ClassListContains("minimized")); apply(); }, "btn-ghost", "square-fold-btn", "header-fold-btn");
+            btn = Ui.Btn("", () =>
+            {
+                bool open = header.ClassListContains("minimized");
+                Settings.SetOpen(key, open);
+                apply();
+                UiSound.Fold(open);
+            }, "btn-ghost", "square-fold-btn", "header-fold-btn");
             var icon = Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "Minimize", "header-fold-icon");
             btn.Add(icon);
             apply = () =>
@@ -73,6 +79,7 @@ namespace Lemrov.Unity.UI
         readonly bool hasTheft;
         FoodBox teaBox; // only when there's no scene to hold the tea icon
         TeaBar tea; // the tea icon top right of the scene (opens the Tea window)
+        BaitSlot bait; // Hunter only: the hunted beast's name and bait switch on the scene
         List<WellSlot> wells; // Arcana's stores serving this skill: icons top left of the scene (Wells.cs)
         FarmField farmField; // Farming only: the plots
         PenField penField; // Husbandry only: the pens
@@ -98,7 +105,7 @@ namespace Lemrov.Unity.UI
         VisualElement badge;
         /// <summary>The look shown: 0 plain (setting off), else a <see cref="LevelTier"/>; -1 before the first Refresh.</summary>
         int shownTier = -1;
-        /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (Settings.SkillBackdrops).</summary>
+        /// <summary>The scene behind the node list (null when the skill has none) and whether it shows (<see cref="PageBackdrops"/>).</summary>
         VisualElement backdrop;
         /// <summary>Portrait's simple tall scene (Art/BackdropsPortrait), in place of the wide one (USS swaps them).</summary>
         VisualElement tallBackdrop;
@@ -126,16 +133,34 @@ namespace Lemrov.Unity.UI
         /// <summary>Scenes that change cross-fade (null for other skills): two layers, the backdrop and a twin over it, each
         /// with its own blur behind every card; a change fills the hidden one and fades to it (FadeTo, StepFade).
         /// Fishing: the water under the spot you fish, its catch swimming in it (each layer has its own fish); Woodcutting:
-        /// the forest of the tree you chop; Foraging: the place of the plant you pick (<see cref="NodeScenes"/>); the skill's own
-        /// scene comes back when you stop.
+        /// the place of the tree you chop; Foraging: the place of the plant you pick; Hunter: the beast's land (<see cref="NodeScenes"/>);
+        /// any skill with one: the place of a quest step (<see cref="QuestScenes"/>); the skill's own scene comes back when you stop.
         /// Devotion: the temple dressed for your patron.</summary>
         VisualElement[] sceneLayers;
         UnderwaterFish[] swimmers;
         int sceneOn;
         float sceneFade = 1f; // 0..1 through the cross-fade; 1 = settled
         const float SceneFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
+        /// <summary>A tree's, plant's or quest step's own place, and (living light only) the place of a Thieving job and Fishing's waters, show brighter
+        /// (the owner's picks, as Sailing's 45%). A tree's or plant's takes only half the hour's tint, as it has a light of its own (a moon,
+        /// a sunset); a water takes all of it (<see cref="PlaceTintShare"/>); a job's is always at night and takes none. Their cards' blurs
+        /// stay at BackdropOpacity, so they read as well.</summary>
+        const float PlaceOpacity = 0.45f, PlaceTint = 0.5f;
+        /// <summary>Per scene layer: it shows such a place (or Foraging's living tent or Fishing's living open water, <see cref="BasePlace"/>).</summary>
+        readonly bool[] scenePlace = new bool[2];
+        bool BrightPlaces { get { return ArtScenes(skill.Id) != null || skill.Id == "thieving" || (skill.Id == "fishing" && livingShown == 1) || (sceneNode != null && sceneNode.QuestId != null); } }
+        /// <summary>How much of the hour's tint a bright place takes: all of it under water, where the only light is the sky's.</summary>
+        float PlaceTintShare { get { return skill.Id == "fishing" ? 1f : PlaceTint; } }
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef sceneNode;
+        /// <summary>The page cross-fades to the places of its nodes, or some of them (set by BuildNodeArea).</summary>
+        bool fadesToNodes;
+        /// <summary>The box of the still scene's own animations (Mining's cart and twinkles) on a page that fades to its nodes'
+        /// places: they go with the still, so it hides in living light and while its layer holds a node's place. Null otherwise.</summary>
+        VisualElement stillFx;
+        /// <summary>The first scene layer holds a node's place, not the skill's own scene.</summary>
+        bool nodeOnFirst;
+        bool StillFxOn { get { return stillFx == null || (livingShown != 1 && !nodeOnFirst); } }
         /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
         string backdropPatron;
         /// <summary>Devotion: the patron's statue lit up (Art/BackdropGlow), one over each scene layer, breathing in and
@@ -422,6 +447,7 @@ namespace Lemrov.Unity.UI
                 if (sceneCard != null) { tea = new TeaBar(game); sceneCard.Add(tea.Root); }
                 else { teaBox = new FoodBox(game, true); Root.Add(teaBox.Root); }
             }
+            if (skill.Id == Bait.SkillId && sceneCard != null) bait = new BaitSlot(game, sceneCard);
         }
 
         /// <summary>The scrolling node list: the farm field or shrine, quest nodes, node cards under their group headers, and a combat style's skill tree.</summary>
@@ -570,7 +596,7 @@ namespace Lemrov.Unity.UI
             nodeArea = Ui.Div("row", "node-area");
             // A themed skill (Art/Backdrops/<skill id>, Tools/ArtGen backdrops.py) shows a scene fixed behind the whole
             // node area (as wide as the work scene above), and its cards go see-through (".themed" in skills.uss).
-            // Settings.SkillBackdrops off: a plain panel (RefreshBackdrop).
+            // Settings.SkillBackdrops off, or a Background cosmetic worn (PageBackdrops): a plain panel (RefreshBackdrop).
             backdropPatron = game.State.Patron;
             backdropTex = Art.Load("Backdrops", BackdropId()) ?? Art.Load("Backdrops", skill.Id);
             // Fishing: empty water while you aren't fishing (Art/Underwater/empty); the spot's own water fades in when you start.
@@ -581,7 +607,14 @@ namespace Lemrov.Unity.UI
                 backdrop = Ui.Div("node-backdrop");
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
-                backdropFx = BackdropFx.For(backdrop, skill.Id);
+                fadesToNodes = NodeScenes(skill.Id) || LivingNodeScenes(skill.Id) || QuestScenes(skill);
+                if (fadesToNodes)
+                {
+                    stillFx = Ui.Div("node-backdrop-glow"); // fills the backdrop
+                    stillFx.pickingMode = PickingMode.Ignore;
+                    backdrop.Add(stillFx);
+                }
+                backdropFx = BackdropFx.For(stillFx ?? backdrop, skill.Id);
                 if (skill.Id == "sailing")
                 {
                     sailing = new SailingBackdrop(backdrop);
@@ -603,9 +636,13 @@ namespace Lemrov.Unity.UI
                         backdrop.Insert(i, windowLayers[i]); // under BackdropFx's flying books
                     }
                 }
-                if (skill.Id == "crafting") craftCat = new CraftingCat(backdrop); // over the window light
                 nodeArea.Add(backdrop);
-                if (NodeScenes(skill.Id) || LivingNodeScenes(skill.Id) || skill.Id == Devotion.SkillId)
+                if (skill.Id == "crafting") // on its own layer, over the window light and the living loop (added between)
+                {
+                    craftCat = new CraftingCat();
+                    nodeArea.Add(craftCat.Layer);
+                }
+                if (fadesToNodes || skill.Id == Devotion.SkillId)
                 {
                     var twin = Ui.Div("node-backdrop");
                     twin.pickingMode = PickingMode.Ignore;
@@ -719,6 +756,7 @@ namespace Lemrov.Unity.UI
                 foreach (var g in groups) g.SetOpen(!folded, false);
                 foreach (var c in cards) c.SetFolded(folded, false);
                 Settings.SaveFolds(); // once, not per card
+                UiSound.Fold(!folded);
             }, "btn-ghost", "fold-all-btn", "square-fold-btn");
             // Two chevrons stacked: "all" rather than one card's fold.
             btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
@@ -736,7 +774,7 @@ namespace Lemrov.Unity.UI
             {
                 bool f = folded;
                 string chevron = f ? "chevron_up" : "chevron_down", hint = f ? "Fold every card here" : "Unfold every card here";
-                var btn = Ui.Btn("", () => fold(f), "btn-ghost", "group-fold-btn", "square-fold-btn");
+                var btn = Ui.Btn("", () => { fold(f); UiSound.Fold(!f); }, "btn-ghost", "group-fold-btn", "square-fold-btn");
                 btn.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                 btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
                 btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
@@ -782,6 +820,13 @@ namespace Lemrov.Unity.UI
                 // Landscape: foreman and tea sit above the list.
                 Root.Insert(Root.IndexOf(nodeArea), el);
             }
+        }
+
+        /// <summary>Shows a proficiency milestone as a banner over the work scene; false when it can't (<see cref="WorkScene.ShowMilestone"/>).</summary>
+        public bool ShowMilestone(string nodeId, int level)
+        {
+            var work = pickScene ?? scene as WorkScene;
+            return work != null && work.ShowMilestone(nodeId, level);
         }
 
         public override void Unbind()
@@ -880,13 +925,23 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Skills whose nodes have their own scene behind the node list: Fishing (Art/Underwater, its fish
-        /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen tree_scenes.py) and Foraging (Art/ForageBackdrops,
-        /// forage_scenes.py).</summary>
+        /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen living_trees.py), Foraging (Art/ForageBackdrops,
+        /// living_forage.py) and Hunter (Art/HuntBackdrops, one per land, hunt_backdrops.py).</summary>
         static bool NodeScenes(string skillId) { return skillId == "fishing" || ArtScenes(skillId) != null; }
 
         /// <summary>Skills whose nodes have scenes only in living light (SkillPanel.LivingSpots): Thieving's jobs. With the
         /// setting off, they keep the skill's own backdrop.</summary>
         static bool LivingNodeScenes(string skillId) { return skillId == "thieving"; }
+
+        /// <summary>A skill with a quest step that has a place of its own (Art/QuestBackdrops, Tools/ArtGen living_quests.py).</summary>
+        static bool QuestScenes(SkillDef s)
+        {
+            foreach (var n in s.QuestNodes) if (NodeScene(n) != null) return true;
+            return false;
+        }
+
+        /// <summary>The art folder of a node's drawn scene: a quest step's, or its skill's (<see cref="ArtScenes"/>).</summary>
+        static string SceneFolder(NodeDef n) { return n.QuestId != null ? "QuestBackdrops" : ArtScenes(n.SkillId); }
 
         /// <summary>The art folder of a skill's drawn node scenes (the blurs are in "&lt;folder&gt;Blur" with "Backdrops"
         /// shortened to "Backdrop"), or null for Fishing's water and skills without node scenes.</summary>
@@ -894,24 +949,28 @@ namespace Lemrov.Unity.UI
         {
             if (skillId == "woodcutting") return "TreeBackdrops";
             if (skillId == "foraging") return "ForageBackdrops";
+            if (skillId == Bait.SkillId) return "HuntBackdrops";
             return null;
         }
+
+        /// <summary>The scene's file: the node's own, but Hunter's beasts share their land's (NodeDef.Group).</summary>
+        static string SceneFile(NodeDef n) { return n.SkillId == Bait.SkillId && n.QuestId == null ? n.Group.ToLowerInvariant() : n.Id; }
 
         /// <summary>A node's own scene, or null when it has none (then the skill's own backdrop shows).</summary>
         static UnityEngine.Texture2D NodeScene(NodeDef n)
         {
-            string dir = ArtScenes(n.SkillId);
+            string dir = SceneFolder(n);
             if (dir == null && n.SkillId != "fishing") return null; // living light only (LivingNodeScenes)
-            return dir != null ? Art.Load(dir, n.Id) : UnderwaterFish.Scene(n);
+            return dir != null ? Art.Load(dir, SceneFile(n)) : UnderwaterFish.Scene(n);
         }
 
         /// <summary>Its blurred copy for the frosted cards (bilinear: a soft blur, not pixel art).</summary>
         static UnityEngine.Texture2D NodeBlur(NodeDef n)
         {
-            string dir = ArtScenes(n.SkillId);
+            string dir = SceneFolder(n);
             if (dir == null && n.SkillId != "fishing") return null;
             if (dir == null) return UnderwaterFish.Blur(n);
-            var t = Art.Load(dir.Replace("Backdrops", "BackdropBlur"), n.Id);
+            var t = Art.Load(dir.Replace("Backdrops", "BackdropBlur"), SceneFile(n));
             if (t != null) t.filterMode = UnityEngine.FilterMode.Bilinear;
             return t;
         }
@@ -944,15 +1003,15 @@ namespace Lemrov.Unity.UI
                 }
             }
             if (bubbles != null) bubbles.Tick(dt);
-            if (waterLights != null) LightWater(); // Thieving's night scenes keep their own light
+            if (waterLights != null) LightWater(); // Thieving's and Mining's keep their own light
         }
 
         VisualElement[] waterLights;
         UnityEngine.Color waterTint = UnityEngine.Color.white, waterGlow = UnityEngine.Color.clear;
-        int waterLitBlurs = -1;
+        int waterLitBlurs = -1, waterLitPlaces = -1;
 
         /// <summary>Day and night on a node scene (DayLight.Underwater: under the water, under the trees): both layers,
-        /// their blurs and fish take the time of day's tint, with its light from above on top. Restyled only when it changes (1/64 steps).</summary>
+        /// their blurs and fish take the time of day's tint, with its light from above on top (a tree's or plant's own place: half of both). Restyled only when it changes (1/64 steps).</summary>
         void LightWater()
         {
             UnityEngine.Color tint, glow;
@@ -960,23 +1019,32 @@ namespace Lemrov.Unity.UI
             tint = Step(tint);
             glow = Step(glow);
             TintLiving(tint);
-            if (tint == waterTint && glow == waterGlow && blurs.Count == waterLitBlurs) return;
+            int places = (scenePlace[0] ? 1 : 0) + (scenePlace[1] ? 2 : 0);
+            if (tint == waterTint && glow == waterGlow && blurs.Count == waterLitBlurs && places == waterLitPlaces) return;
+            waterLitPlaces = places;
             waterTint = tint;
             waterGlow = glow;
             waterLitBlurs = blurs.Count;
             if (bubbles != null) bubbles.SetLight(tint);
             for (int i = 0; i < sceneLayers.Length; i++)
             {
-                sceneLayers[i].style.unityBackgroundImageTintColor = tint;
-                waterLights[i].style.unityBackgroundImageTintColor = glow;
+                var g = scenePlace[i] ? new UnityEngine.Color(glow.r, glow.g, glow.b, glow.a * PlaceTintShare) : glow;
+                sceneLayers[i].style.unityBackgroundImageTintColor = LayerTint(i, tint);
+                waterLights[i].style.unityBackgroundImageTintColor = g;
                 Ui.Show(waterLights[i], glow.a > 0);
                 if (swimmers != null) swimmers[i].SetLight(tint);
             }
             foreach (var b in blurs)
             {
-                b.El.style.unityBackgroundImageTintColor = tint;
-                if (b.Twin != null) b.Twin.style.unityBackgroundImageTintColor = tint;
+                b.El.style.unityBackgroundImageTintColor = LayerTint(0, tint);
+                if (b.Twin != null) b.Twin.style.unityBackgroundImageTintColor = LayerTint(1, tint);
             }
+        }
+
+        /// <summary>The hour's tint as scene layer i takes it.</summary>
+        UnityEngine.Color LayerTint(int i, UnityEngine.Color tint)
+        {
+            return scenePlace[i] ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTintShare) : tint;
         }
 
         static UnityEngine.Color Step(UnityEngine.Color c)
@@ -989,6 +1057,8 @@ namespace Lemrov.Unity.UI
         {
             int next = 1 - sceneOn;
             sceneLayers[next].style.backgroundImage = new StyleBackground(scene);
+            scenePlace[next] = sceneNode != null ? BrightPlaces : BasePlace;
+            if (next == 0) nodeOnFirst = sceneNode != null;
             foreach (var b in blurs) Layer(b, next).style.backgroundImage = new StyleBackground(blur);
             sceneOn = next;
             // Settled: from the start. Changed again mid-fade: carry on from the layers' current opacities (smoothstep
@@ -1002,17 +1072,18 @@ namespace Lemrov.Unity.UI
             if (sceneFade >= 1f) return false;
             sceneFade = opening > 0 ? 1f : Math.Min(1f, sceneFade + Math.Min(dt, 0.1f) / SceneFadeSeconds);
             float k = sceneFade * sceneFade * (3f - 2f * sceneFade); // smoothstep
-            SetSceneOpacity(sceneOn, BackdropOpacity * k);
-            SetSceneOpacity(1 - sceneOn, BackdropOpacity * (1f - k));
+            SetSceneOpacity(sceneOn, k);
+            SetSceneOpacity(1 - sceneOn, 1f - k);
             return sceneFade >= 1f;
         }
 
         VisualElement Layer(Blur b, int i) { return i == 0 ? b.El : b.Twin; }
 
-        void SetSceneOpacity(int i, float a)
+        /// <summary>k: how far layer i has faded in (0..1).</summary>
+        void SetSceneOpacity(int i, float k)
         {
-            sceneLayers[i].style.opacity = a;
-            foreach (var b in blurs) Layer(b, i).style.opacity = a;
+            sceneLayers[i].style.opacity = (scenePlace[i] ? PlaceOpacity : BackdropOpacity) * k;
+            foreach (var b in blurs) Layer(b, i).style.opacity = BackdropOpacity * k;
         }
 
         /// <summary>The eye, bottom right over the backdrop: hides the node list (headers, cards, fold buttons) so the
@@ -1115,14 +1186,19 @@ namespace Lemrov.Unity.UI
             TintBlurs(sailing.Tint);
         }
 
-        /// <summary>The cards' blurs take the hour's light (change-only; cards added later too).</summary>
+        /// <summary>The cards' blurs take the hour's light (change-only; cards added later too). The upright ones only over
+        /// Farming's living farm: the still upright scenes are always day.</summary>
         void TintBlurs(UnityEngine.Color c)
         {
             var tint = Step(c);
             if (tint == blurTint && blurs.Count == blurTintCount) return;
             blurTint = tint;
             blurTintCount = blurs.Count;
-            foreach (var b in blurs) b.El.style.unityBackgroundImageTintColor = tint;
+            foreach (var b in blurs)
+            {
+                b.El.style.unityBackgroundImageTintColor = tint;
+                if (farm != null && b.Tall != null) b.Tall.style.unityBackgroundImageTintColor = livingShown == 1 ? tint : UnityEngine.Color.white;
+            }
         }
 
         /// <summary>The vessel of the highest Sailing voyage you can work (the ferry while you're still on dock chores).</summary>
@@ -1134,14 +1210,15 @@ namespace Lemrov.Unity.UI
             return best != null ? SailingBackdrop.VesselOf(best) : "ferry";
         }
 
-        /// <summary>Shows or hides the backdrop and the see-through cards as the setting changes (change-only).</summary>
+        /// <summary>Shows or hides the backdrop and the see-through cards as the setting or the worn background changes (change-only).</summary>
         void RefreshBackdrop()
         {
-            int on = backdrop != null && Settings.SkillBackdrops ? 1 : 0;
+            int on = backdrop != null && PageBackdrops.On ? 1 : 0;
             if (on == backdropShown) return;
             backdropShown = on;
             if (backdrop != null) Ui.Show(backdrop, on == 1);
             if (sceneLayers != null) Ui.Show(sceneLayers[1], on == 1);
+            if (craftCat != null) Ui.Show(craftCat.Layer, on == 1);
             nodeArea.EnableInClassList("themed", on == 1);
             if (eyeBtn != null) { Ui.Show(eyeBtn, on == 1); ApplyEye(); }
         }
@@ -1200,7 +1277,7 @@ namespace Lemrov.Unity.UI
             AlignLavaShaft();
             PlaceBlurs();
             if (windowLight != null && WideShown && !LivingHidesStill) LightWindows();
-            if (backdropFx != null && WideShown && !LivingHidesStill)
+            if (backdropFx != null && WideShown && !LivingHidesStill && StillFxOn)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
@@ -1221,11 +1298,12 @@ namespace Lemrov.Unity.UI
                 try { craftCat.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
             RefreshLiving(); // before the node scene's fade: it may swap the base scene
+            if (stillFx != null) Ui.Show(stillFx, StillFxOn);
             if (sceneLayers != null && backdropShown == 1)
             {
                 try
                 {
-                    if (NodeScenes(skill.Id) || LivingNodeScenes(skill.Id)) RefreshNodeScene();
+                    if (fadesToNodes) RefreshNodeScene();
                     else StepFade(UnityEngine.Time.unscaledDeltaTime);
                     if (statueGlows != null) PulseStatue();
                 }
@@ -1265,6 +1343,7 @@ namespace Lemrov.Unity.UI
             RefreshEta(ss);
             if (teaBox != null) teaBox.Refresh();
             if (tea != null) tea.Refresh();
+            if (bait != null) bait.Refresh();
             if (wells != null) foreach (var w in wells) w.Refresh();
             // Farming and Husbandry: your field or pens show in the scene, unless you're doing a chore for someone else.
             var doing = game.CurrentAction as SkillAction;
@@ -1565,17 +1644,19 @@ namespace Lemrov.Unity.UI
                 bool active = false;
                 foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
                 Root.EnableInClassList("active", active);
-                bool anyShown = false; // the tutorial hides a few nodes (Tutorial.HidesNode): a group of only those hides too
-                foreach (var c in cards) if (!Tutorial.HidesNode(game.Content, game.State, c.Node.Id)) anyShown = true;
+                bool anyShown = false; // the tutorial hides a few nodes (Tutorial.HidesNode), and hidden ones wait to be found: a group of only those hides too
+                foreach (var c in cards) if (!Tutorial.HidesNode(game.Content, game.State, c.Node.Id) && Cartography.Known(game.State, c.Node)) anyShown = true;
                 Root.EnableInClassList("tutorial-hidden", (unlockedCount == 0 && Tutorial.Active(game.State)) || !anyShown); // nothing open yet
                 // The tutorial's node is in here and the group is folded: the guide points at the header to open it.
                 bool guided = false;
                 if (!Root.ClassListContains("open")) foreach (var c in cards) if (Tutorial.Guides(game.Content, game.State, c.Node.Id, null)) guided = true;
                 TutorialGuide.Mark(Head, guided, guided ? "OPEN " + Name.ToUpperInvariant() : null);
                 if (!statsChanged && unlockedCount >= 0) return;
-                int unlocked = 0, lowest = int.MaxValue;
+                int unlocked = 0, known = 0, lowest = int.MaxValue;
                 foreach (var c in cards)
                 {
+                    if (!Cartography.Known(game.State, c.Node)) continue; // not found yet: the count doesn't give it away
+                    known++;
                     if (!game.NodeLocked(c.Node)) unlocked++;
                     lowest = Math.Min(lowest, c.Node.LevelRequired);
                 }
@@ -1586,10 +1667,10 @@ namespace Lemrov.Unity.UI
                 var rank = cards.Count > 0 ? Ranks.Needed(game.Content, cards[0].Node) : null;
                 bool rankLocked = rank != null && game.Rank(cards[0].Node.SkillId) < rank.Index;
                 Ui.Show(countNums, unlocked > 0);
-                Ui.SetText(countNums, unlocked + " / " + cards.Count);
+                Ui.SetText(countNums, unlocked + " / " + known);
                 Ui.SetText(countWord, unlocked == 0 ? ((rankLocked ? "needs " + rank.Name + " rank · " : "") + "from level " + lowest).ToUpperInvariant()
                     : "UNLOCKED");
-                countFill.style.width = Length.Percent(cards.Count == 0 ? 0 : 100f * unlocked / cards.Count);
+                countFill.style.width = Length.Percent(known == 0 ? 0 : 100f * unlocked / known);
             }
         }
 
@@ -1615,7 +1696,10 @@ namespace Lemrov.Unity.UI
             Label stealthKicker, stealthValue, stealthOdds;
             readonly RankItemMark rankMark; // a recipe that makes a rank item (a workplace), else null
             readonly Label doubleMeat; // Cooking's Butchery only
+            readonly Label settleText; // a node that gets faster as you stay (Settling.cs)
+            long settleStamp, settleSpeedStamp;
             readonly Bar wellBar; // Arcana's wells only: how full the store is
+            readonly BaitLine bait; // Hunter's beasts only: the check box for what it likes
             readonly Label wellText;
             long wellStamp;
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
@@ -1719,11 +1803,24 @@ namespace Lemrov.Unity.UI
                     body.Add(wellBar);
                 }
                 if (node.Theft != null) BuildTheft(body, node);
+                if (node.Bait != null)
+                {
+                    Root.AddToClassList("beast-card");
+                    bait = new BaitLine(panel.game, node);
+                    body.Add(bait.Root);
+                }
                 if (node.Butchers != null)
                 {
                     // Butchery: "25% chance of double meat", rising with Cooking level (Butchery.cs).
                     doubleMeat = Ui.Text("", "node-double-meat");
                     body.Add(doubleMeat);
+                }
+
+                if (node.Settles)
+                {
+                    settleText = Ui.Text("", "node-double-meat");
+                    HoverCard.Hint(settleText, "The bees calm down: " + Settling.Describe() + ". Leave and it starts over.");
+                    body.Add(settleText);
                 }
 
                 if (node.Inputs.Count > 0 || node.Seed != null) body.Add(BuildNeeds(node));
@@ -1764,7 +1861,9 @@ namespace Lemrov.Unity.UI
                 Ui.OnClick(fold, e =>
                 {
                     e.StopPropagation(); // folding shouldn't start/stop the card's action
-                    SetFolded(!Root.ClassListContains("folded"));
+                    bool shut = !Root.ClassListContains("folded");
+                    SetFolded(shut);
+                    UiSound.Fold(!shut);
                 });
                 Root.Add(fold);
                 foldKey = "fold.node/" + node.Id;
@@ -1775,6 +1874,14 @@ namespace Lemrov.Unity.UI
             /// stealth reaches perception) and under it "[shield] -2-10 Stature if caught".</summary>
             void BuildTheft(VisualElement body, NodeDef node)
             {
+                if (node.Theft.Unguarded)
+                {
+                    var free = Ui.Div("row", "theft-stats");
+                    free.Add(Art.Sprite(Art.Load("Ui", "icon_eye_closed"), 0, "-", "theft-icon"));
+                    free.Add(Ui.Text("Nobody guards it: you're never caught", "theft-hit-note"));
+                    body.Add(free);
+                    return;
+                }
                 stealthBar = new Bar("bar-stealth", "stealth-bar").Ease();
                 var row = Ui.Div("row", "stealth-row");
                 stealthEye = Art.Sprite(Art.Load("Ui", "icon_eye"), 0, "o", "stealth-eye");
@@ -1791,7 +1898,7 @@ namespace Lemrov.Unity.UI
                 var hit = Ui.Div("row", "theft-stats");
                 hit.Add(Art.Sprite(Art.Load("Ui", "icon_hit"), 0, "Stature", "theft-icon"));
                 hit.Add(Ui.Text("\u2212" + node.Theft.MinHit + "\u2013" + node.Theft.MaxHit + " Stature", "theft-hit"));
-                hit.Add(Ui.Text("if caught", "theft-hit-note"));
+                hit.Add(Ui.Text(node.Theft.StunSeconds >= 30 ? "and " + (int)node.Theft.StunSeconds + "s out cold if caught" : "if caught", "theft-hit-note"));
                 HoverCard.Hint(hit, "Stature lost when caught (less once mastered). At 0 you're knocked out for " + (int)GameRules.KnockoutStunSeconds + "s");
                 body.Add(hit);
             }
@@ -1950,8 +2057,9 @@ namespace Lemrov.Unity.UI
                 bool locked = lockReason != null;
                 if (rankMark != null) rankMark.Refresh();
                 // During the tutorial a locked node isn't shown at all (it appears when it opens), nor are the rocks
-                // First Day doesn't use (Mining shows only copper).
-                Root.EnableInClassList("tutorial-hidden", (locked && Tutorial.Active(game.State)) || Tutorial.HidesNode(game.Content, game.State, Node.Id));
+                // First Day doesn't use (Mining shows only copper). Nor is a hidden node until its map tile is charted.
+                Root.EnableInClassList("tutorial-hidden", (locked && Tutorial.Active(game.State)) || Tutorial.HidesNode(game.Content, game.State, Node.Id)
+                    || !Cartography.Known(game.State, Node));
                 if (Node.Plot)
                 {
                     RefreshPlot(ss, statsChanged, locked);
@@ -1987,12 +2095,26 @@ namespace Lemrov.Unity.UI
                     string q = step != null && step.Node == Node ? "QUEST " + questDone + "/" + step.Goal : null;
                     SetStatus(stunned ? (sa.KnockedOut ? "KNOCKED OUT " : "STUNNED ") + (tenths / 10.0).ToString("0.0") + "s"
                         : q != null ? (active ? "WORKING · " : "") + q
-                        : active ? "WORKING" : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
+                        : active ? (bait != null ? "HUNTING" : "WORKING") : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
                 }
 
                 RefreshProficiency(ss, statsChanged);
                 RefreshHave();
                 if (wellBar != null) RefreshWell();
+                if (bait != null) bait.Refresh();
+                if (settleText != null) RefreshSettle(ss, statsChanged, active ? sa : null);
+            }
+
+            /// <summary>"10% faster  ·  more in 42s" while you stay, what staying gives otherwise; the timer follows it.</summary>
+            void RefreshSettle(SkillState ss, bool statsChanged, SkillAction sa)
+            {
+                double next = sa != null ? Settling.SecondsToNext(sa.Stayed) : 0;
+                int bonus = sa != null ? (int)Math.Round(sa.SettleBonus * 100) : -1;
+                int left = double.IsInfinity(next) ? -1 : (int)Math.Ceiling(next);
+                if (new Stamp().Add(bonus).Add(ss.ProficiencyLevel(Node.Id)).Changed(ref settleSpeedStamp) | statsChanged)
+                    timer.SetStats(sa != null ? sa.Duration : panel.game.ActionSeconds(Node), panel.game.XpPerAction(Node));
+                if (!new Stamp().Add(bonus).Add(left).Changed(ref settleStamp)) return;
+                Ui.SetText(settleText, sa == null ? Settling.Describe() : bonus + "% faster" + (left < 0 ? "  ·  the bees don't mind you" : "  ·  more in " + left + "s"));
             }
 
             /// <summary>Arcana: the well's store bar and amount, when it changes.</summary>
@@ -2046,10 +2168,12 @@ namespace Lemrov.Unity.UI
             {
                 var game = panel.game;
                 int m = ss.ProficiencyLevel(Node.Id);
-                if (new Stamp().Add(m).Add(Node.Theft != null ? game.StealthOn(Node) : 0).Changed(ref proficiencyStamp) | statsChanged)
+                bool baited = game.Baited(Node);
+                if (new Stamp().Add(m).Add(Node.Theft != null ? game.StealthOn(Node) : 0).Add(baited).Changed(ref proficiencyStamp) | statsChanged)
                 {
-                    timer.SetStats(game.ActionSeconds(Node), game.XpPerAction(Node));
-                    if (Node.Theft != null) RefreshStealth(ss, m);
+                    if (settleText == null) timer.SetStats(game.CrewSeconds(Node), game.XpPerAction(Node)); // else RefreshSettle does
+                    timer.SetQuick(baited);
+                    if (stealthBar != null) RefreshStealth(ss, m);
                     if (doubleMeat != null)
                     {
                         Ui.SetText(doubleMeat, Format.Percent(Butchery.DoubleChance(game.State, Node)) + " chance of double meat");

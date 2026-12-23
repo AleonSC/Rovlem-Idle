@@ -24,6 +24,9 @@ static partial class Tests
         Run("Bank: first-seen order survives emptied stacks", BankOrderWithHoles);
         Run("Json round trip", JsonRoundTrip);
         Run("Player-typed names lose rich-text tags", PlayerTextStripsTags);
+        Run("Settings search matches the starts of words", WordSearchFindsWordStarts);
+        Run("Text size picks the UI canvas", TextSizeCanvas);
+        Run("The bottom skill bar makes room for new skills", SkillBarFits);
         Run("Content validates", ContentValidates);
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);
@@ -83,6 +86,7 @@ static partial class Tests
         Run("File storage keeps a backup", FileStorage);
         Run("Format helpers", FormatHelpers);
         Run("Daily tasks", DailyTasks);
+        Run("Daily: finished tasks are paid at midnight", DailyPaidAtMidnight);
         Run("Daily: a clock set back can't re-roll tasks", DailyClockBack);
         Run("Profiles: rename isn't a load", RenameKeepsLastPlayed);
         Run("Audit helpers: bank value, queue problem, slots, hp text", AuditHelpers);
@@ -90,11 +94,15 @@ static partial class Tests
         Run("Fights left on food estimate", FoodFightsEstimate);
         Run("Melee Training: faster swings", MeleeTraining);
         Run("Stats history for graphs", StatsHistory);
+        Run("Stats history: saved as changes, v27 saves read the same", HistoryPacked);
+        Run("Combat: a fight that can't start leaves your gear on", FailedFightKeepsGear);
+        Run("Cartography: the survey target is the nearest tile in reach", CartographyTargets);
         Run("Wiki: item tooltips", ItemTips);
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("Side sources: Sailing and Thieving materials stay at 50-75% of their own skill", SideSourceRates);
         Run("Side sources: combat's materials: 1-2 signature ones at 50-75%, the rest under 75%", CombatSideRates);
+        Run("Side sources: a dungeon's chests stay under 75% of other skills", ChestSideRates);
         Run("Side sources: other skills' materials from gathering nodes stay under 75%", GatheringSideRates);
         Run("Side sources: Farming's plots stay under 75% of other skills", FarmingSideRates);
         Run("Side sources: what a node makes to open from the bank stays under 75% of other skills", ContainerSideRates);
@@ -106,9 +114,17 @@ static partial class Tests
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);
         Run("All content has art", ContentArt);
+        Run("Quest steps with a place of their own have its art", QuestPlaces);
+        Run("Worn gear is drawn on you, in fights and at work", WornGearArt);
         Run("USS: themes, categories, no hard-coded colours", UssColours);
+        Run("USS: order.txt names every style file", UssOrder);
+        Run("USS: only pseudo-classes Unity knows", UssPseudoClasses);
         Run("Statistics count actions, items, combat", StatsCounting);
+        Run("Record book: most fought, coins paid out, skills by time", RecordBookNumbers);
+        Run("Skill inks read on the book's page", SkillInks);
         Run("Completion log", CompletionLog);
+        Run("Completion log: chapters", CompletionChapters);
+        Run("Completion log: where to get an entry, and its numbers", CompletionLogPages);
         Run("Completion: the memoized log follows items, kills, pets and quest answers", CompletionMemoFollowsChanges);
         Run("Pets: drop, bonus, never twice", PetsDrop);
         Run("Pets: training with coins raises the bonus", PetTrainingBuys);
@@ -125,6 +141,7 @@ static partial class Tests
         Run("Shop: workers, tools, know-how speed skills", ShopSpeed);
         Run("Shop: upgrades save and work offline", ShopSaveOffline);
         Run("Shop: five tools stack to +50%, five workers", ShopToolsAndWorkersMax);
+        Run("Shop: what each card says, and what buying it gives", ShopCards);
         Run("Shop: workers add items, not XP", WorkersGiveNoXp);
         Run("Shop: thrift and surplus for processing skills", ShopProcessingUpgrades);
         Run("Shop: endless late-game upgrades (treatise, crew drills, abundance)", EndlessUpgrades);
@@ -160,6 +177,7 @@ static partial class Tests
         Run("Arcana: Hydrate Plots waters the farm", ArcanaWellsWater);
         Run("Arcana: content (wells, alchemy, groups)", ArcanaContent);
         Run("Home: place, move, take down, rows, doors open rooms", HomePlacing);
+        Run("Home: depth, wall heights, turning, free spots, old saves", HomeDepth);
         Run("Home: ribbons drop once, hang for damage vs their monster, save, bad data", HomeRibbons);
         Run("Home: the Carpenter's Gloves raise ribbon bonuses", HomeGloves);
         Run("Home: decor bought with coins, used in any room", HomeDecor);
@@ -169,7 +187,11 @@ static partial class Tests
         Run("Cartography: the tile queue", CartographyQueue);
         Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
         Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
-        Run("Cartography: charted land opens nodes; maps feed Sailing and Combat", CartographyLinks);
+        Run("Cartography: hidden nodes turn up on one tile each", CartographyHidden);
+        Run("Cartography: the Wild Hive gets faster as you stay", WildHiveSettles);
+        Run("Cartography: the other hidden places' twists", HiddenTwists);
+        Run("Save: v28 nodes opened by charting land stay open", MigrateV28Hidden);
+        Run("Cartography: survey costs; maps feed Sailing and Combat", CartographyLinks);
         Run("World map: 60x45, levels past Homeland, fog", WorldMapBig);
         Run("World map: Sailing charts the sea; landfalls", WorldMapSea);
         Run("World map: the ice wall and the firmament at the edge", WorldMapEdge);
@@ -188,10 +210,12 @@ static partial class Tests
         Run("Queue: step count and progress of a run", QueueRunCount);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
+        Run("Achievements: the page's banners, trophies and feats", AchievementsBoard);
         Run("Bank: lock and sell all unlocked", BankLockSell);
         Run("Shop: new items in the Sell tab", SellNewItems);
         Run("Bank: new items", BankNewItems);
         Run("Bank: custom tabs", BankCustomTabs);
+        Run("Mastery outfits: one per skill, unlocked at 99, their tools, told once, saved", MasteryOutfitRules);
         Run("Bank: skilling filter", BankSkillingFilter);
         Run("Bank: slot order and placeholders", BankSlotsAndPlaceholders);
         Run("Loop: every product feeds something", LoopUses);
@@ -199,6 +223,7 @@ static partial class Tests
         Run("Queue: edit limits through Game", QueueEdit);
         Run("Queue: 24 hours in total", QueueDay);
         Run("Queue: starts at 4 hours, buy more with coins", QueueHoursBuy);
+        Run("Thieving: a crew never costs you XP, and the queue knows how long it takes", CrewThievesXpAndQueue);
         Run("Queue: warns when the early stop won't fit", QueueStopWarning);
         Run("Queue: count goals (items gained, used)", QueueGoalCounts);
         Run("Queue: until found", QueueGoalFound);
@@ -214,12 +239,16 @@ static partial class Tests
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
         Run("Character look: pick, reset, save, bad data", CharacterLookRules);
+        Run("Outfit parts: mix, robes, tools, save", OutfitMixRules);
+        Run("Outfit parts' art: all there, put together as drawn", OutfitPartArt);
         Run("Colour scheme: free wheel picks, presets, save, contrast", ThemeColorRules);
         Run("Colour scheme: v16 paid themes are refunded and become colours", FreeThemesMigration);
+        Run("Cosmetics: v26 button looks are refunded, the worn outfit and weapon kept", ButtonLooksMigration);
         Run("Colour scheme: generated USS is current", ThemeColorsUss);
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);
         Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);
+        Run("Gear sets: what a set holds, worn or not", GearSetsHold);
         Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
         Run("Gear sets: three loadouts per combat style, weapons kept to their style, old Combat set split", LoadoutsPerStyle);
         Run("Skilling outfits: shop, three slots as one item, XP, gear sets", SkillingOutfits);
@@ -276,11 +305,13 @@ static partial class Tests
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
+        Run("Menu sounds: every clip is there, one per press", MenuSounds);
         Run("Quests: requirements, steps in order, quest nodes and boss only on their step, XP, rewards", QuestFlow);
         Run("Quests: offline node steps, save round trip, choices change rewards and lines", QuestOfflineSaveChoice);
         Run("Quests: The Hen Thief is done by a brand-new player in minutes", HenThiefNewPlayer);
         Run("Quests: The Hollow Star, the Astral Rift's endgame quest, start to finish (both choices)", HollowStarQuest);
         Run("Quests: Beyond the Tear, named by Hale, opens with the Astral Rift; the Titan, the Reaper; live stats in lines", BeyondTheTearQuest);
+        Run("Quests: every reward line has its item, skill or node (its icon) and the text the wiki shows", QuestRewardLines);
         Run("Tutorial: a new profile plays First Day start to finish; steps open the sidebar and pay", TutorialPlaythrough);
         Run("Tutorial: Skip opens everything, pays nothing", TutorialSkip);
         Run("Tutorial: a new profile gets Hale's offer first; accept starts it, decline skips; item rewards", TutorialOffer);
@@ -322,6 +353,15 @@ static partial class Tests
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
+        Run("Slayer: posters within reach, once there's something to hunt; dungeons from level 20", SlayerBoard);
+        Run("Slayer: kills on the poster, points, the next poster, picking, swapping, offline", SlayerTasks);
+        Run("Slayer: fresh posters, tearing down, the charm and the outfit", SlayerShop);
+        Run("Slayer: why a poster's target is wanted", SlayerWhy);
+        Run("Slayer: save round trip, older saves, unknown targets", SlayerSave);
+        Run("Dungeons: opened on the map, fights in order, boss, chests, leaving and falling", DungeonRuns);
+        Run("Dungeons: Slayer tasks there, saved mid-run, offline the same", DungeonTaskAndSave);
+        Run("Dungeons: queued by runs", DungeonQueue);
+        Run("Dungeons: an hour at its level in its tier's plate lives, no armour dies", DungeonHour);
         Run("Reaper: dying in gear, he waits for a piece of it", ReaperTakesGear);
         Run("Reaper: buying an item back from his Keep", ReaperKeepToll);
         Run("Reaper: dying with nothing on leaves his Mark", ReaperMark);
@@ -338,6 +378,7 @@ static partial class Tests
         Run("Trading Post: buying this restock's stock; restocks 4 hours on; saved", TradingPostBuy);
         Run("Trading Post: every 4 hours each stall offers a new third of its goods", TradingPostRotation);
         Run("Trading Post: stalls pay +25% at Practitioner, +50% at Master", TradingPostSell);
+        Run("Trading Post: Sell all sells a stall's goods, but not locked items or your combat food", TradingPostSellAll);
         Run("Trading Post: exploring its point of interest on the map opens it", TradingPostFoundOnTheMap);
         Run("Trading Post: the dev tool opens it", TradingPostDev);
         Run("Reaper: saved, and waiting after an offline death", ReaperSavedAndOffline);
@@ -348,14 +389,25 @@ static partial class Tests
         Run("Skills: overall proficiency unlocks add xp, speed and extra resource", SkillProficiencyUnlocks);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
         Run("Farming: a tier of plots per rank; choose a crop your level allows, plant its seed, harvest by hand; unlock plots; trees regrow", FarmPlotsGrow);
+        Run("Farming: time trained counts once while you do a chore and crops grow", FarmTimeCountsOnce);
         Run("Farming: farmhands harvest from the far end, offline the same as online", FarmFarmhands);
         Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
         Run("Farming: old saves fill the field, farmhands replant, seeds are loot", FarmSeeds);
         Run("Husbandry: place animals from stock; tending raises a need slowly (feed costs a crop), maxes it until the harvest for more produce", PensPlaceAndCare);
+        Run("Husbandry: an animal put back keeps its needs", PensKeepNeeds);
         Run("Husbandry: needs fall, harvests every 10 minutes at the pen's happiness, empty slots don't count", PensHarvest);
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
-        Run("Husbandry: the breeding pen: a pair of one kind may have a baby each harvest (free), now and then a rare", PensBreeding);
+        Run("Husbandry: the breeding pen: a pair of one kind has a baby every 4 to 12 hours (free), now and then a rare", PensBreeding);
         Run("Husbandry: tending spends no overtime, pen time counts once, no Train daily, pen harvests get no totem bonus", PensFairShare);
+        Run("Hunter: every beast has a bait and a land, new beasts every 20 levels or less, up to 99", HunterBeasts);
+        Run("Hunter: bait is off until ticked, makes your catches 20% quicker, one lasts 5", BaitSpeed);
+        Run("Hunter: out of bait, the box stays ticked and picks up again", BaitRunsOut);
+        Run("Hunter: bait gives the same offline as online, and is saved", BaitOfflineAndSaved);
+        Run("Hunter: trappers don't use bait, and pets don't come quicker for it", BaitIsYours);
+        Run("Hunter: musk does for a herb, fur for cotton; keen gloves; bait kept by Sell all", HunterMaterialsAndGloves);
+        Run("Hunter: horn weapons save arrows and glyphs", HornWeaponsSaveAmmo);
+        Run("Hunter: barbed arrows bleed; pick which arrow you fire", BarbedArrows);
+        Run("Hunter: every beast has its land, trap scene and backdrop", HunterArt);
         Run("Fishing: new spots every 20 levels or less, up to 99, and Cooking cooks every catch", FishingReaches99);
 
         Console.WriteLine(failed == 0 ? "PASS " + passed + " checks" : "FAIL " + failed + " (" + passed + " passed)");
@@ -388,6 +440,16 @@ static partial class Tests
         g.DevClaimShack(); // Construction learned and the house repaired; the Shack tests cover the locks
         if (masters) AllMasters(g);
         return g;
+    }
+
+    /// <summary>Fight this monster: a dungeon's by a run of its dungeon (from the fight it is met at).</summary>
+    static bool StartFight(Game g, MonsterDef m, out string why)
+    {
+        var d = content.DungeonOf(m.Id);
+        if (d == null) return g.StartCombat(m.Id, out why);
+        g.DevOpenDungeons();
+        if (m.Id == d.BossId) g.DevSetLevel(SkillIds.Slayer, Math.Max(g.State.Level(SkillIds.Slayer), d.BossSlayerLevel));
+        return g.StartDungeon(d.Id, out why);
     }
 
     static void AllMasters(Game g)

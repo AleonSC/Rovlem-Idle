@@ -9,16 +9,15 @@ one shaft of light per pane leaning away from it (right in the morning, straight
 and fading as it sinks behind the sill, and the room dimming at night while the lantern and candles take over:
 BackdropLight/crafting_<nn>, built by backdrops.py.
 
-The cat (CraftingCat.cs walks it round): Art/Workshop/cat_<pose>_<l|r> on a CAT_W x CAT_H canvas with its feet at
-(CAT_AX, CAT_AY), and the "z" it snores. Props are traced from the mockup (workshop_props.py) and placed here."""
+The cat that walks round it is workshop_cat.py. Props are traced from the mockup (workshop_props.py) and placed here.
+With living light on, living_crafting.py's redraw of the same room shows instead."""
 
 import math
-import os
 import random
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
-from .core import ART, hexc
+from .core import hexc
 from .library import Light, NOON, frame_hour
 from .workshop_props import PROPS
 
@@ -34,15 +33,12 @@ PLACE = {
 LIGHTS = [(272, 21, 1.6), (280, 76, 0.9), (108, 60, 0.75)]  # lantern, bench candle, sill candle: x, y, size
 
 
-def _prop(img, name, still=True, at=None, floor=FLOOR):
-    """Draws a prop where PLACE puts it, or moved by `at` (dx, dy) and cut at `floor` (living_tall.py's upright room)."""
-    dx, dy = PLACE[name] if at is None else at
-    FLOOR = floor  # noqa: N806
+def _prop(img, name):
+    """Draws a prop where PLACE puts it."""
+    dx, dy = PLACE[name]
     d = ImageDraw.Draw(img)
     for sh in PROPS[name]:
         kind = sh[0]
-        if not still and name == "wheel" and (kind == "line" or sh[1:3] == (28, 124)):
-            continue  # the spokes and hub turn (living_crafting.py)
         if kind == "rect":
             x, y, w, h, col = sh[1:6]
             a = sh[6] if len(sh) > 6 else 1
@@ -79,9 +75,51 @@ def _fill(img, box, col, a=1):
     img.alpha_composite(layer)
 
 
-def _room(W, H, still=True):
-    """Everything that doesn't change with the hour, at the mockup's colours (still=False: without what moves in
-    living_crafting.py, the lantern and the wheel's spokes)."""
+RUG = (240, 131, 143, 44, 54)  # its middle, back and front edge, half its width at each
+
+
+def rug(img, at=RUG):
+    """A woven rug lying on the boards, seen from above the bench: wider towards you, a dark border, a cream line, a
+    row of diamonds round a medallion, fringed ends, and a shadow under its front edge
+    (craft_strip.py's workshop has the same one)."""
+    cx, y0, y1, back, front = at
+    d = ImageDraw.Draw(img)
+    red, deep, light, cream, blue, gold = [hexc(c) for c in ("#8e2f2b", "#5e1d20", "#a8443a", "#dcc08c", "#33536f", "#d9a24a")]
+    rows = y1 - y0
+    d.line([cx - front, y1 + 1, cx + front, y1 + 1], fill=hexc("#1c110a"))
+    for y in range(y0, y1 + 1):
+        t = (y - y0) / rows
+        half = back + (front - back) * t
+        v = abs(2 * t - 1)  # 0 along its middle, 1 at the back and front edges
+        x0, x1 = int(round(cx - half)), int(round(cx + half))
+        for x in range(x0, x1 + 1):
+            u = abs(x - cx) / half  # 0 in the middle, 1 at the ends
+            ends = (1 - u) * 48  # px in from the end, at the rug's own width
+            if v > 0.95 or ends < 1.5:
+                col = deep
+            elif v > 0.78 or ends < 3:
+                col = cream if (x + y) % 6 else gold
+            elif v > 0.6 or ends < 5.5:
+                col = blue
+            else:
+                w = u * 48
+                k = (w - 14) % 12  # diamonds a dozen px apart, either side of the medallion
+                away = abs(k - 6) / 5 + v / 0.62
+                mid = w / 11 + v / 0.66
+                if mid < 1:
+                    col = gold if mid < 0.32 else blue if mid < 0.62 else cream if mid < 0.8 else deep
+                elif 14 <= w < 38 and away < 1:
+                    col = gold if away < 0.45 else deep
+                else:
+                    col = light if (x + 2 * y) % 5 == 0 else red  # the weave
+            d.point((x, y), fill=col)
+        if y % 2 == 0:  # the fringe
+            for x in (x0 - 2, x0 - 1, x1 + 1, x1 + 2):
+                d.point((x, y), fill=cream)
+
+
+def _room(W, H):
+    """Everything that doesn't change with the hour, at the mockup's colours."""
     img = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(img)
     rng = random.Random(5)
@@ -114,13 +152,10 @@ def _room(W, H, still=True):
         for x in range((row * 37) % 50, W, 50):
             d.line([x + 6, y + 2, x + 16, y + 2], fill=hexc("#4a2f1a"))
     for name in ("herbs", "hide", "pegboard", "shelves", "wheel", "barrel", "bench", "frame", "sill", "lantern"):
-        if still or name != "lantern":
-            _prop(img, name, still)
+        _prop(img, name)
     d = ImageDraw.Draw(img)
-    d.rectangle([190, 133, 290, 145], fill=hexc("#7a2c2c"))  # the rug, flat on the boards
-    d.rectangle([192, 135, 288, 143], outline=hexc("#c9965c"))
-    d.rectangle([196, 137, 284, 141], outline=hexc("#3b5f8a"))
-    d.rectangle([236, 138, 244, 140], fill=hexc("#d9ad55"))
+    rug(img)
+    d = ImageDraw.Draw(img)
     for x, y in ((150, 136), (306, 132), (126, 140), (318, 146)):  # shavings and offcuts on the floor
         d.line([x, y, x + 2, y], fill=hexc("#e8c890"))
     return img
@@ -249,88 +284,12 @@ def noon(W, H):
     return backdrop(frame_hour(NOON), W, H)
 
 
-# ------------------------------------------------------------------ the cat
-
-CAT_W, CAT_H, CAT_AX, CAT_AY = 41, 32, 20, 24  # canvas, and where its feet are on it (facing right)
-CAT, HI, DARK, EYE, PINK, BELLY = "#4a4038", "#6a5e52", "#1d1612", "#c8d860", "#c97b7b", "#3d342d"
-
-_TORSO = [(-8, -9, 15, 5, CAT), (-8, -9, 15, 1, HI), (-7, -4, 13, 1, BELLY)]
-_HEAD_UP = [(5, -13, 7, 6, CAT), (5, -13, 7, 1, HI), (5, -15, 2, 2, CAT), (10, -15, 2, 2, CAT), (10, -14, 1, 1, PINK),
-            (9, -11, 1, 1, EYE), (11, -9, 1, 1, PINK)]
-_HEAD_DOWN = [(6, -8, 6, 5, CAT), (6, -8, 6, 1, HI), (6, -10, 2, 2, CAT), (10, -10, 2, 2, CAT), (10, -6, 1, 1, EYE),
-              (12, -4, 1, 1, PINK)]
-_TAIL_UP = [(-10, -10, 2, 1, CAT), (-11, -15, 1, 6, CAT), (-11, -15, 1, 1, HI)]
-_LEGS = {"still": (-7, -4, 2, 5), "a": (-8, -3, 1, 6), "b": (-6, -5, 3, 4)}
-POSES = {
-    "stand": _TORSO + _TAIL_UP + _HEAD_UP + [(x, -4, 2, 4, CAT) for x in _LEGS["still"]],
-    "walk_0": _TORSO + _TAIL_UP + _HEAD_UP + [(x, -4, 2, 4, CAT) for x in _LEGS["a"]],
-    "walk_1": _TORSO + _TAIL_UP + _HEAD_UP + [(x, -4, 2, 4, CAT) for x in _LEGS["b"]],
-    "sniff": _TORSO + _TAIL_UP + _HEAD_DOWN + [(x, -4, 2, 4, CAT) for x in _LEGS["still"]],
-    "stretch": [(-9, -10, 6, 5, CAT), (-9, -10, 6, 1, HI), (-3, -8, 4, 4, CAT), (1, -5, 6, 3, CAT), (6, -8, 6, 5, CAT),
-                (6, -10, 2, 2, CAT), (10, -10, 2, 2, CAT), (9, -6, 2, 1, DARK), (6, -2, 7, 2, CAT), (-8, -5, 2, 5, CAT),
-                (-5, -5, 2, 5, CAT), (-11, -15, 1, 6, CAT), (-10, -10, 2, 1, CAT)],
-    "sit": [(-5, -10, 8, 10, CAT), (-5, -10, 8, 1, HI), (0, -16, 7, 6, CAT), (0, -16, 7, 1, HI), (0, -18, 2, 2, CAT),
-            (5, -18, 2, 2, CAT), (5, -17, 1, 1, PINK), (4, -14, 1, 1, EYE), (6, -12, 1, 1, PINK), (1, -4, 2, 4, HI),
-            (-10, -1, 6, 1, CAT), (-11, -2, 2, 1, CAT)],
-    "jump": [(-8, -9, 16, 4, CAT), (-8, -9, 16, 1, HI), (7, -12, 6, 5, CAT), (7, -14, 2, 2, CAT), (11, -14, 2, 2, CAT),
-             (11, -10, 1, 1, EYE), (8, -5, 5, 1, CAT), (9, -6, 4, 1, CAT), (-13, -6, 5, 1, CAT), (-12, -5, 4, 1, CAT),
-             (-15, -10, 7, 1, CAT)],
-}
-_SLEEP = [(-9, -6, 18, 6, CAT), (-11, -4, 22, 4, CAT), (-9, -6, 18, 1, HI), (5, -8, 7, 6, CAT), (5, -8, 7, 1, HI),
-          (5, -10, 2, 2, CAT), (10, -10, 2, 2, CAT), (8, -5, 2, 1, DARK), (3, -2, 3, 2, HI)]
-POSES["sleep_0"] = _SLEEP + [(-16, -3, 6, 2, CAT), (-16, -5, 2, 2, CAT)]
-POSES["sleep_1"] = [(-9, -7, 18, 1, CAT)] + [r if r[4] != HI or r[1] != -6 else (-9, -7, 18, 1, HI) for r in _SLEEP] + \
-    [(-16, -3, 6, 2, CAT), (-17, -5, 2, 2, CAT)]  # breathing in: the back rises a pixel, the tail tip twitches
-_LOOK = [(-5, -9, 10, 9, CAT), (-4, -10, 8, 1, CAT), (-4, -16, 8, 6, CAT), (-4, -16, 8, 1, HI), (-4, -18, 2, 2, CAT),
-         (2, -18, 2, 2, CAT), (-3, -17, 1, 1, PINK), (2, -17, 1, 1, PINK), (-1, -8, 2, 6, BELLY)]
-LOOK_FRAMES = 4
-for _k, _sw in enumerate((-2, -1, 1, 2)):  # watching outside, its back to you, its tail swinging over the sill
-    POSES["look_%d" % _k] = _LOOK + [(3, -1, 1, 3, CAT), (3 + (_sw > 0) - (_sw < 0), 2, 1, 2, CAT), (3 + _sw, 4, 1, 2, CAT)]
-
-
-def cat(pose, facing):
-    """One pose on the cat's canvas, facing "r" or "l" (mirrored round its feet)."""
-    img = Image.new("RGBA", (CAT_W, CAT_H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    for x, y, w, h, col in POSES[pose]:
-        d.rectangle([CAT_AX + x, CAT_AY + y, CAT_AX + x + w - 1, CAT_AY + y + h - 1], fill=hexc(col))
-    return img if facing == "r" else img.transpose(Image.FLIP_LEFT_RIGHT)
-
-
-def snore():
-    """The "z" that drifts up off a sleeping cat."""
-    img = Image.new("RGBA", (4, 4), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    c = hexc("#efe3cc")
-    d.line([0, 0, 3, 0], fill=c)
-    d.point((2, 1), fill=c)
-    d.point((1, 2), fill=c)
-    d.line([0, 3, 3, 3], fill=c)
-    return img
-
-
-def build():
-    """Art/Workshop: the cat's poses both ways and its z."""
-    out = os.path.join(ART, "Workshop")
-    os.makedirs(out, exist_ok=True)
-    for old in os.listdir(out):  # all generated: clear renamed ones
-        os.remove(os.path.join(out, old))
-    for pose in POSES:
-        if pose.startswith("look_"):
-            cat(pose, "r").save(os.path.join(out, "cat_%s.png" % pose))  # seen from behind: one way
-            continue
-        for f in ("l", "r"):
-            cat(pose, f).save(os.path.join(out, "cat_%s_%s.png" % (pose, f)))
-    snore().save(os.path.join(out, "z.png"))
-
-
 def sheet():
-    """The noon scene and the cat's poses (for the owner), at 3x."""
-    cats = [cat(p, "r") for p in POSES]
-    w = max(432, len(cats) * CAT_W)
-    img = Image.new("RGBA", (w, 150 + CAT_H + 6), hexc("#12100e"))
+    """The noon scene and the cat's clips under it (for the owner), at 3x."""
+    from . import workshop_cat
     from .backdrop_kit import finish
+    cats, _ = workshop_cat.sheet()
+    img = Image.new("RGBA", (max(432, cats.width), 156 + cats.height), hexc("#12100e"))
     img.alpha_composite(finish(noon(432, 150)), (0, 0))
-    for i, c in enumerate(cats):
-        img.alpha_composite(c, (i * CAT_W, 156))
+    img.alpha_composite(cats, (0, 156))
     return img.resize((img.width * 3, img.height * 3), Image.NEAREST)

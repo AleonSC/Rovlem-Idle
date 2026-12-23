@@ -55,6 +55,8 @@ PLANTS = dict([  # node id: its colours, trees and light (P)
       flower="e0f0ff ffffff", soil=(.76, .84, .98), sky=(.88, .94, 1.0), fall=[(224, 238, 250), (180, 204, 224)]),
     P("starbloom_glade", "182850 24406c 385c88 5c84ac", DARKB, "34508c", "conifer", mist=.2, near=(40, 54), gap=(26, 60),
       clear=((-70, 110),), dim=.72, flower="fff4c0 d8c8ff", soil=(.62, .62, .95), sky=(.5, .46, .8), fly=(255, 246, 200), beams=0),
+    P("wild_hive", "4c6c2c 6c943c 98b84c ccdc78", OAKB, "7ca444", "oak", flower="ffd050 f0a0c8 fff4e0 b89cf0", near=(36, 44), gap=(110, 170),
+      clear=((-130, -40), (34, 100)), rows=1, sky=(1.1, 1.02, .92), fly=(255, 226, 120), beams=1.3),
 ])
 IDS = list(PLANTS)
 ws.KINDS.update(PLANTS)  # so wood_strip draws their trees, floors and falling leaves
@@ -137,6 +139,51 @@ def fence(d, y, c, xs):
         d.line((x, y - 1, x + 16, y - 1), fill=shade(c, .6))
         d.rectangle((x, y - 9, x + 1, y + 1), fill=shade(c, 1.12))
         d.line((x + 2, y - 9, x + 2, y + 1), fill=shade(c, .6))
+
+
+HONEY = ((150, 82, 22), (214, 138, 36), (250, 186, 58), (255, 226, 122))
+
+
+def comb(d, x, y, w, h):
+    """A slab of comb hanging from y: a round-bottomed tongue of wax, its cells full of honey."""
+    for j in range(int(h)):
+        q = w / 2 * (1 if j < h * .5 else math.sqrt(max(0, 1 - ((j - h * .5) / (h * .55)) ** 2)))
+        for i in range(int(x - q), int(x + q) + 1):
+            cell = (i + (j // 2 % 2)) % 3 and j % 2 == 0
+            d.point((i, y + j), fill=HONEY[3 if cell and i < x else 2 if cell else 1 if i < x + q * .6 else 0])
+
+
+def bees(d, x, y, t, n, rx, ry, seed=1):
+    """A swarm going round (x, y), each in loops of its own."""
+    r = random.Random(seed)
+    for i in range(n):
+        a, k, w = r.random(), r.uniform(.35, 1), r.choice((1, 2, -1, -2))
+        X = x + rx * k * math.sin(TAU * (t * w + a)) + 2 * math.sin(TAU * (t * 5 + a))
+        Y = y + ry * k * math.sin(TAU * (t * w * 2 + a * 3)) + math.sin(TAU * (t * 7 + a))
+        d.point((X, Y), fill=(255, 208, 62)); d.point((X + 1, Y), fill=(52, 34, 22))
+        if (int(t * 40) + i) % 2:
+            d.point((X, Y - 1), fill=(236, 244, 255))
+
+
+def hollow(d, e, x, b, h, w, seed=0):
+    """An ancient trunk broken off at the top, the bees' hall in its side."""
+    r, bark = random.Random(seed), ((58, 38, 28), (98, 68, 46), (138, 100, 66), (180, 138, 92))
+    for i in range(h + 1):
+        k = i / h
+        hw = w / 2 * (1 + .55 * max(0, .16 - k) / .16) * (1 - .12 * k)
+        for j in range(int(x - hw), int(x + hw) + 1):
+            u = (j - x + hw) / (2 * hw)
+            if k > .9 and math.sin(j * 1.9 + seed) * .06 + .95 < k:  # its broken top
+                continue
+            v = 3.1 - 2.9 * u + .9 * math.sin(j * 1.7 + math.sin(i * .16 + j) * 1.4) + r.uniform(-.3, .3)
+            d.point((j, b - i), fill=bark[max(0, min(3, int(v)))])
+    for q, y in ((-1, b - h * .62), (1, b - h * .74)):  # stubs of boughs, a spray of leaves on each
+        d.line((x + q * w * .4, y, x + q * w * .95, y - 6), fill=bark[1], width=3)
+        ball(d, x + q * w * 1.05, y - 9, 8, 6, PLANTS["wild_hive"]["leaf"], seed + q)
+    y = b - h * .46
+    e.ellipse((x - w * .30, y - h * .20, x + w * .30, y + h * .22), fill=(44, 22, 12))
+    for i, (q, z, a, f) in enumerate(((-.17, 0, .19, .30), (.17, .01, .19, .27), (0, -.02, .22, .36))):
+        comb(e, x + q * w, y - h * (.17 - z), w * a, h * f)
 
 
 # ---------------------------------------------------------------- each plant's own place (d: lit; e: gives its own light)
@@ -462,6 +509,25 @@ def place(pid, d, e, t):
             d.line((x, 53, x, 53 - hh), fill=(214, 224, 236))
             for q in range(3):
                 d.rectangle((x - 2 + q, 53 - hh - q % 2 * 2, x + q, 54 - hh), fill=th["leaf"][2 + (i + q) % 2])
+    elif pid == "wild_hive":
+        for y in range(38, 47):  # the river past the meadow
+            d.line((0, y, W, y), fill=(96 - (y - 38) * 4, 164 - (y - 38) * 4, 184 - (y - 38) * 3))
+        d.line((0, 38, W, 38), fill=(72, 104, 62))
+        for i in range(130):
+            x, y, q = r.randrange(W), r.randint(39, 46), math.sin(TAU * (t + r.random()))
+            if q > .2:
+                d.line((x, y, x + 1 + int(q * 4), y), fill=(222, 238, 226))
+        for x in range(W):
+            d.line((x, 46 + int(1.4 * math.sin(x / 13) + math.sin(x / 5)), x, 53), fill=(112, 150, 66))
+        for x in spread(CX - 86, CX + 66, CX + 262):
+            hollow(d, e, x, 53, 46, 24, x)
+        for x in range(1, W, 3):  # wildflowers for them to work
+            hh, s = r.randint(3, 10), round(math.sin(TAU * t + x * .05) * .7)
+            d.line((x, 54, x + s, 54 - hh), fill=(86, 134, 58) if x % 2 else (118, 162, 72))
+            c = ((255, 208, 80), (240, 150, 200), (255, 246, 228), (176, 150, 240), (244, 110, 92))[r.randrange(5)]
+            d.line((x - 1 + s, 53 - hh, x + 1 + s, 53 - hh), fill=c)
+            d.point((x + s, 52 - hh), fill=shade(c, 1.15))
+            d.point((x + s, 53 - hh), fill=(255, 232, 130) if x % 5 else shade(c, .7))
     else:  # starbloom glade
         for x in spread(CX - 56, CX + 300):  # a tarn holding the stars
             ws.pond(d, x, x + 150, t, (40, 56, 128), (84, 104, 188), False)
@@ -492,7 +558,11 @@ def alive(pid, im, t):
         for i, x in enumerate(spread(CX - 40, CX - 8, CX + 26, CX + 112, CX - 120, CX - 200, CX + 180, CX + 236)):
             peck = (t * 3 + i * .3) % 1 < .4
             fc.paste(im, "Farm/chicken_%s_%s" % ("lr"[i % 2], "peck" if peck else "stand"), x, 47)
-    if pid in ("flax_patch", "berry_bush", "cotton_bush", "flax_field", "sunfruit_bush", "cliffside_nests"):
+    if pid == "wild_hive":
+        for i, x in enumerate(spread(CX - 86, CX + 66, CX + 262)):
+            bees(d, x, 31, t, 15, 27, 13, i)
+        bees(d, CX, 43, t, 14, 120, 5, 9)
+    if pid in ("flax_patch", "berry_bush", "cotton_bush", "flax_field", "sunfruit_bush", "cliffside_nests", "wild_hive"):
         r = random.Random(pid + "b")
         for i in range(14):
             x, y = r.randrange(W) + 9 * math.sin(TAU * t + i), r.randint(30, 50) + 5 * math.sin(TAU * t * 2 + i)

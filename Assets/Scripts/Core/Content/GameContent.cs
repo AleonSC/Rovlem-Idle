@@ -21,6 +21,9 @@ namespace Lemrov
         /// <summary>The armour tier it suggests, a label only (<see cref="ArmourTiers"/>: 1 to <see cref="ArmourTiers.Max"/>), or
         /// <see cref="ArmourTiers.None"/>. Your gear's defence decides the fight; this says which set keeps it comfortable.</summary>
         public int ArmourTier { get; set; }
+        /// <summary>Kills a Slayer task asks for, give or take <see cref="GameRules.SlayerAmountSpread"/> (about an hour at
+        /// its level); 0 = never on a poster (the training dummies, quest bosses, a dungeon's monsters).</summary>
+        public int TaskKills { get; set; }
 
         /// <summary>How tough it is, on the player's combat level scale (<see cref="CombatStyle.Level"/>): the mean of
         /// its Attack and Defence. At about your own combat level you can take it on.</summary>
@@ -53,6 +56,8 @@ namespace Lemrov
         public readonly List<UpgradeDef> UpgradeList = new List<UpgradeDef>();
         public readonly List<AchievementDef> AchievementList = new List<AchievementDef>();
         readonly Dictionary<string, AchievementDef> achievements = new Dictionary<string, AchievementDef>();
+        /// <summary>The achievements page's banners (each step is also in <see cref="AchievementList"/>).</summary>
+        public readonly List<AchievementLadder> AchievementLadders = new List<AchievementLadder>();
         /// <summary>Sorcery spells, in level order (the Combat panel lists them so).</summary>
         public readonly List<SpellDef> SpellList = new List<SpellDef>();
         readonly Dictionary<string, SpellDef> spells = new Dictionary<string, SpellDef>();
@@ -72,6 +77,9 @@ namespace Lemrov
         internal HashSet<string> ChoiceItems;
         internal List<QuestDef> ChoiceGiverQuests;
         internal int ChoiceItemsFor = -1;
+        /// <summary>LogChapters.Items: the items of each completion-log chapter, for the item count <see cref="LogChapterItemsFor"/>.</summary>
+        internal List<ItemDef>[] LogChapterItems;
+        internal int LogChapterItemsFor = -1;
 
         public SpellDef AddSpell(SpellDef s) { spells[s.Id] = s; SpellList.Add(s); return s; }
         public SpellDef Spell(string id) { SpellDef v; return id != null && spells.TryGetValue(id, out v) ? v : null; }
@@ -127,6 +135,7 @@ namespace Lemrov
                 foreach (var it in ItemList) if (it.Equip != null && it.Equip.NoAmmo) materials.Add(it.Id); // tier 0 weapons: one of each
                 foreach (var g in GodList) if (g.RelicId != null) materials.Add(g.RelicId); // relics help while you hold them
                 foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Seed != null) materials.Add(n.Seed); // planted (Game.Farm.cs)
+                foreach (var s in SkillList) foreach (var n in s.Nodes) if (n.Bait != null) materials.Add(n.Bait); // Hunter (Bait.cs)
             }
             return itemId != null && materials.Contains(itemId);
         }
@@ -250,6 +259,23 @@ namespace Lemrov
         /// <summary>The area a monster lives in (null if none).</summary>
         public AreaDef AreaOf(string monsterId) { AreaDef v; return monsterId != null && areaByMonster.TryGetValue(monsterId, out v) ? v : null; }
 
+        /// <summary>Dungeons (Dungeons.cs), easiest first. Their monsters are in <see cref="MonsterList"/> but in no area.</summary>
+        public readonly List<DungeonDef> DungeonList = new List<DungeonDef>();
+        readonly Dictionary<string, DungeonDef> dungeons = new Dictionary<string, DungeonDef>();
+        readonly Dictionary<string, DungeonDef> dungeonByMonster = new Dictionary<string, DungeonDef>();
+        public DungeonDef AddDungeon(DungeonDef d)
+        {
+            dungeons[d.Id] = d;
+            DungeonList.Add(d);
+            foreach (var m in d.MonsterIds) if (!dungeonByMonster.ContainsKey(m)) dungeonByMonster[m] = d;
+            return d;
+        }
+        public DungeonDef Dungeon(string id) { DungeonDef v; return id != null && dungeons.TryGetValue(id, out v) ? v : null; }
+        /// <summary>The dungeon a monster lives in (null if none).</summary>
+        public DungeonDef DungeonOf(string monsterId) { DungeonDef v; return monsterId != null && dungeonByMonster.TryGetValue(monsterId, out v) ? v : null; }
+        /// <summary>The dungeon a point of interest opens (null if none).</summary>
+        public DungeonDef DungeonAt(string poiId) { return DungeonList.Find(d => d.PoiId == poiId); }
+
         /// <summary>The tutorial a new profile starts with (Tutorial.cs), or null for none.</summary>
         public TutorialDef Tutorial;
 
@@ -264,6 +290,10 @@ namespace Lemrov
         public readonly List<PoiDef> PoiList = new List<PoiDef>();
         public PoiDef Poi(string id) { foreach (var p in PoiList) if (p.Id == id) return p; return null; }
         public PoiDef PoiAt(int tile) { foreach (var p in PoiList) if (p.Tile == tile) return p; return null; }
+        /// <summary>The hidden nodes (NodeDef.HiddenTile), filled as content is made (ContentDb.Hide).</summary>
+        public readonly List<NodeDef> HiddenNodes = new List<NodeDef>();
+        /// <summary>The hidden node charting this tile turns up, or null.</summary>
+        public NodeDef HiddenAt(int tile) { foreach (var n in HiddenNodes) if (n.HiddenTile == tile) return n; return null; }
 
         public readonly List<NpcDef> NpcList = new List<NpcDef>();
         readonly Dictionary<string, NpcDef> npcs = new Dictionary<string, NpcDef>();
@@ -336,6 +366,7 @@ namespace Lemrov
             ValidateQuests(need, unique);
             Lemrov.Tutorial.Validate(this, need, unique);
             ValidateAreas(need, unique);
+            ValidateDungeons(need, unique);
             ValidateProgression(need, unique);
             ValidateCombatGear(need, unique);
 
@@ -400,10 +431,15 @@ namespace Lemrov
                 else if (it.HeldTool != null)
                     need(it.Category == ItemCategory.Equipment && it.Equip != null && Gear.Score(it.Equip) == 0 && it.HeldTool.Cost > 0 && it.HeldTool.Bars > 0,
                         it.Id + ": a held tool is Equipment with no combat bonus, a cost and bars (ContentDb.Spyglasses); the rest: per skill below");
+                else if (it.Equip != null && it.Equip.SlayerDamage > 0)
+                    need(it.Equip.Slot == EquipSlot.Pocket && it.Equip.SkillId == null && Gear.Score(it.Equip) == 0 && it.Equip.SlayerDamage <= 0.25 && it.Equip.Level >= 1,
+                        it.Id + ": a Slayer charm is a pocket item with no other combat bonus, for any style, at most +25%");
                 else if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
                     var e = it.Equip;
+                    need(e.FreeAmmo == 0 || (e.Slot == EquipSlot.Weapon && !e.NoAmmo && e.SkillId != SkillIds.Melee && e.FreeAmmo > 0 && e.FreeAmmo <= 0.5),
+                        it.Id + ": FreeAmmo is a bow's or staff's chance (0 to 50%) that an attack uses no ammo");
                     need(e.Slot != EquipSlot.Pocket2, it.Id + ": pocket items use EquipSlot.Pocket (Pocket2 is only the second place to wear one)");
                     if (e.Slot == EquipSlot.Weapon)
                         need(CombatStyle.IsStyle(e.SkillId) && (e.Accuracy > 0 || e.Strength > 0), it.Id + ": weapons need a combat style SkillId (Melee, Archery or Sorcery) and an accuracy or strength bonus");
@@ -438,6 +474,8 @@ namespace Lemrov
                 if (it.ShopPrice > 0)
                     need(it.ShopSkill != null && Skill(it.ShopSkill) != null && it.ShopPrice > it.SellValue,
                         it.Id + ": a shop supply needs a ShopSkill (the shop page selling it) and a price above its sell value");
+                if (Supplies.Is(it) && it.ShopSkill != null)
+                    need(Supplies.Describe(this, it).Length > 0, it.Id + ": the shop's card says what a supply is for (Supplies.Describe)");
                 if (it.Contents != null)
                 {
                     need(it.Contents.Count > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0 && it.Totem == null,
@@ -462,11 +500,13 @@ namespace Lemrov
                 unique("skill", s.Id);
                 need(!string.IsNullOrEmpty(s.Name), s.Id + ": skill needs a name");
                 need(IsHexColor(s.Color), s.Id + ": skill needs Color \"#rrggbb\"");
+                need(IsHexColor(s.Ink), s.Id + ": skill needs Ink \"#rrggbb\" (its colour on paper)");
                 need(!string.IsNullOrEmpty(s.About), s.Id + ": skill needs About text (what it does and is for)");
                 need(!string.IsNullOrEmpty(s.Flavor), s.Id + ": skill needs Flavor (a line under About)");
                 need(!string.IsNullOrEmpty(s.HowTo), s.Id + ": skill needs HowTo (its rules in detail, for the wiki)");
                 foreach (var f in s.Feeds) need(Skill(f.SkillId) != null && f.SkillId != s.Id && !string.IsNullOrEmpty(f.What), s.Id + ": Feeds names an unknown skill or no goods: " + f.SkillId);
                 need(PetForSkill(s.Id) != null, s.Id + ": skill needs a pet (ContentDb.Pet)");
+                need(MasteryOutfits.For(s.Id) != null, s.Id + ": skill needs a mastery outfit (CharacterLooks.Outfits)");
                 need(HasAchievement("lvl_" + s.Id + "_99"), s.Id + ": no level achievements (add skills before Achievements.AddDefaults)");
                 if (s.Kind == SkillKind.Quest)
                 {
@@ -560,7 +600,16 @@ namespace Lemrov
                     if (n.Forage != null)
                         need(s.Kind == SkillKind.Gathering && n.Theft == null && Item(n.Forage.JunkItemId) != null && n.Forage.JunkChance > 0 && n.Forage.JunkChance < 1,
                             n.Id + ": a foraging plant (ForageDef) is a gathering node with a real junk item and a junk chance between 0 and 100%");
-                    if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
+                    if (n.Theft != null && n.Theft.Unguarded)
+                        need(n.Theft.Perception == 0 && n.Theft.MinHit == 0 && n.Theft.MaxHit == 0 && n.Theft.StunSeconds == 0 && Stealth.ItemOf(this, n) == null,
+                            n.Id + ": an unguarded theft has no perception, hits or stun, and drops no stealth gear");
+                    else if (n.Theft != null) need(n.Theft.MinHit > 0 && n.Theft.MaxHit >= n.Theft.MinHit && n.Theft.StunSeconds > 0, n.Id + ": theft needs 0 < MinHit <= MaxHit and StunSeconds > 0");
+                    if (n.Settles) need(s.Kind == SkillKind.Gathering && n.Inputs.Count == 0 && n.Theft == null && !n.Plot && !n.Animal && n.Survey == null,
+                        n.Id + ": a node that settles (Settling.cs) is a plain gathering node with no inputs");
+                    // Hunter: every beast likes one bait (Bait.cs), an item something gives.
+                    if (s.Id == Bait.SkillId) need(Item(n.Bait) != null && Completion.Sources(this, n.Bait).Count > 0 && n.Inputs.Count == 0 && n.Forage == null && n.SceneVerb == null,
+                        n.Id + ": a beast needs the one Bait it likes (an item something gives), and no inputs, junk or scene verb");
+                    else need(n.Bait == null, n.Id + ": only Hunter's beasts have a Bait");
                     // Farming plots (Game.Farm.cs) grow on their own: plain gathering nodes (a farmhand picks the plain ones beside them).
                     if (n.Plot) need(s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a plot is a plain gathering node (no theft, forage or scene verb)");
@@ -663,10 +712,10 @@ namespace Lemrov
             foreach (var s in SkillList)
                 foreach (var n in s.Nodes)
                 {
-                    if (n.RequiresCharted != '\0')
-                        need(Cartography.NodeFor(this, n.RequiresCharted) != null && n.RequiresChartedTiles > 0
-                            && n.RequiresChartedTiles <= WorldMap.TilesOf(n.RequiresCharted).Count,
-                            n.Id + ": RequiresCharted needs a terrain with a survey node and 1..its tile count tiles");
+                    if (n.Hidden)
+                        need(WorldMap.InRange(n.HiddenTile) && WorldMap.Chartable(n.HiddenTile) && HiddenAt(n.HiddenTile) == n && PoiAt(n.HiddenTile) == null
+                            && s.Id != Cartography.SkillId && !n.Plot && !n.Animal && n.RequiresQuest == null,
+                            n.Id + ": a hidden node (ContentDb.Hide) needs a chartable tile with no other hidden node or point of interest, in another skill than Cartography; not a crop, an animal or a quest's node");
                     if (n.Supply != null) need(Item(n.Supply) != null && n.Inputs.Count == 0, n.Id + ": Supply must be an item, on a node with no inputs");
                 }
             foreach (var s in SkillList)
@@ -692,7 +741,9 @@ namespace Lemrov
                 need(m.ArmourTier >= ArmourTiers.None && m.ArmourTier <= ArmourTiers.Max, m.Id + ": ArmourTier is 0 (none) to " + ArmourTiers.Max);
                 need(HasAchievement("kill_" + m.Id + "_100"), m.Id + ": no kill achievement");
                 foreach (var d in m.Drops) CheckDrop(need, m.Id, d);
-                need(AreaOf(m.Id) != null, m.Id + ": monster is in no area (add it to an area in ContentDb)");
+                need((AreaOf(m.Id) != null) != (DungeonOf(m.Id) != null), m.Id + ": monster is in one area or one dungeon (add it in ContentDb)");
+                need(m.TaskKills == 0 || (AreaOf(m.Id) != null && m.TaskKills >= 10), m.Id + ": TaskKills is 10 or more, only for monsters in an area (dungeons have TaskRuns)");
+                need(m.TaskKills > 0 || AreaOf(m.Id) == null || m.ArmourTier == ArmourTiers.None, m.Id + ": monster needs TaskKills (its Slayer task: about an hour of kills at its level)");
                 need(CombatStyle.IsStyle(m.Weakness), m.Id + ": monster needs a Weakness (Melee, Archery or Sorcery)");
             }
         }
@@ -710,10 +761,13 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(a.Name) && !string.IsNullOrEmpty(a.Flavour), a.Id + ": area needs a name and flavour text");
                 need(a.MonsterIds.Count > 0, a.Id + ": area has no monsters");
                 need(i == 0 || a.Leagues > AreaList[i - 1].Leagues, a.Id + ": areas go further from town (Leagues) in order");
+                need(WorldMap.InRange(a.MapTile) && WorldMap.Chartable(a.MapTile) && PoiAt(a.MapTile) == null, a.Id + ": area needs a land tile of its own on the world map (MapTile)");
+                for (int j = 0; j < i; j++) need(AreaList[j].MapTile != a.MapTile, a.Id + ": shares its map tile with " + AreaList[j].Id);
                 foreach (var id in a.MonsterIds)
                 {
                     need(Monster(id) != null, a.Id + ": unknown monster " + id);
                     need(placed.Add(id), id + ": monster is in more than one area");
+                    while (next < MonsterList.Count && DungeonOf(MonsterList[next].Id) != null) next++;
                     need(next < MonsterList.Count && MonsterList[next].Id == id, a.Id + ": list monsters in the same order as MonsterList (" + id + ")");
                     next++;
                 }
@@ -725,6 +779,46 @@ namespace Lemrov
                         a.Id + ": opens on UnlockKills > 0 kills in " + prev.Id);
                 }
             }
+        }
+
+        /// <summary>Dungeons: a place on the map opens each, its fights and boss are real monsters found nowhere else, both
+        /// chests hold something and the tasks and Slayer's shop have what they need.</summary>
+        void ValidateDungeons(Action<bool, string> need, Action<string, string> unique)
+        {
+            var pois = new HashSet<string>();
+            var placed = new HashSet<string>();
+            foreach (var d in DungeonList)
+            {
+                unique("dungeon", d.Id);
+                need(Monster(d.Id) == null, d.Id + ": a dungeon can't share a monster's id (Slayer posters go by either)");
+                need(!string.IsNullOrEmpty(d.Name) && !string.IsNullOrEmpty(d.Flavour), d.Id + ": dungeon needs a name and flavour text");
+                need(Poi(d.PoiId) != null && pois.Add(d.PoiId), d.Id + ": dungeon needs a point of interest of its own to open it (PoiId)");
+                need(d.ArmourTier >= 1 && d.ArmourTier <= ArmourTiers.Max, d.Id + ": dungeon ArmourTier is 1 to " + ArmourTiers.Max);
+                need(d.Fights.Count > 0 && !d.Fights.Contains(d.BossId) && Monster(d.BossId) != null, d.Id + ": dungeon needs fights, and a boss that isn't one of them");
+                need(d.BossSlayerLevel >= 1 && d.BossSlayerLevel <= XpTable.MaxLevel, d.Id + ": BossSlayerLevel is 1.." + XpTable.MaxLevel);
+                need(d.TaskRuns > 0, d.Id + ": dungeon needs TaskRuns (its Slayer task: about an hour of runs)");
+                foreach (var id in d.MonsterIds)
+                {
+                    need(Monster(id) != null, d.Id + ": unknown monster " + id);
+                    need(AreaOf(id) == null && placed.Add(id), id + ": a dungeon's monster lives in that dungeon only");
+                }
+                need(d.Chest.Count > 0 && d.SmallChest.Count > 0, d.Id + ": both chests need drops (Chest, SmallChest)");
+                foreach (var x in d.Chest) CheckDrop(need, d.Id + " chest", x);
+                foreach (var x in d.SmallChest) CheckDrop(need, d.Id + " small chest", x);
+            }
+            foreach (var m in MonsterList) if (m.TaskKills > 0) need(SlayerReasons.Of(m.Id) != null, m.Id + ": needs reasons to be wanted (SlayerReasons)");
+            foreach (var d in DungeonList) need(SlayerReasons.Of(d.Id) != null, d.Id + ": needs reasons to be wanted (SlayerReasons)");
+            foreach (var x in SlayerReasons.All)
+            {
+                need(x.Key == SlayerReasons.Any || (Monster(x.Key) != null && Monster(x.Key).TaskKills > 0) || Dungeon(x.Key) != null, x.Key + ": has reasons to be wanted but no Slayer task");
+                need(x.Value.Length >= 3, x.Key + ": needs 3 reasons to be wanted or more");
+                foreach (var line in x.Value) need(line.Length > 0 && line.Length <= SlayerReasons.MaxLength, x.Key + ": a reason to be wanted is 1 to " + SlayerReasons.MaxLength + " letters (\"" + line + "\")");
+            }
+            var charm = Item(Slayer.Charm);
+            need(charm != null && charm.Equip != null && charm.Equip.SlayerDamage > 0, "Slayer needs its charm (" + Slayer.Charm + ")");
+            var outfit = Cosmetic(CosmeticDef.OutfitPrefix + Slayer.HunterOutfit);
+            need(outfit != null && outfit.SlayerOnly && outfit.Cost == 0, "Slayer needs its outfit cosmetic, SlayerOnly and with no coin price (" + Slayer.HunterOutfit + ")");
+            foreach (var c in CosmeticList) need(!c.SlayerOnly || c == outfit, c.Id + ": a SlayerOnly cosmetic needs an offer on the Slayer page (Game.Slayer.cs)");
         }
 
         /// <summary>Pets, shop upgrades, skill trees and achievements.</summary>
@@ -840,6 +934,14 @@ namespace Lemrov
                 unique("achievement", a.Id);
                 need(a.Target > 0 && a.Value != null, a.Id + ": achievement needs a Target > 0 and a Value");
                 need(a.SkillId == null || Skill(a.SkillId) != null, a.Id + ": unknown skill " + a.SkillId);
+                need(Array.IndexOf(AchievementBoard.Categories, a.Category) >= 0, a.Id + ": no tab for achievement category " + a.Category);
+                need(a.Ladder == null || !string.IsNullOrEmpty(a.Mark) && a.Ladder.Category == a.Category, a.Id + ": a banner's step needs a Mark and the banner's category");
+            }
+            foreach (var l in AchievementLadders)
+            {
+                need(l.Steps.Count > 0, l.Id + ": banner without steps");
+                for (int i = 1; i < l.Steps.Count; i++)
+                    need(l.Steps[i].Target > l.Steps[i - 1].Target, l.Steps[i].Id + ": a banner's steps go from easiest to hardest");
             }
         }
 
@@ -862,6 +964,25 @@ namespace Lemrov
                 foreach (var c in CosmeticList) if (c.Slot == slot && c.IsDefault) defaults++;
                 if (defaults != 1) need(false, "cosmetic slot " + slot + " needs exactly one default (has " + defaults + ")");
             }
+
+            // An outfit or weapon is worn only through its cosmetic, so each needs one, and the first is the default. Not the
+            // mastery outfits and their tools: level 99 unlocks those (MasteryOutfits).
+            foreach (var o in CharacterLooks.Outfits)
+            {
+                if (o.IsMastery) continue;
+                var c = Cosmetic(CosmeticDef.OutfitPrefix + o.Id);
+                need(c != null && c.Slot == CosmeticSlot.Outfit && c.IsDefault == (o == CharacterLooks.Outfits[0]), "outfit " + o.Id + " needs its cosmetic (ContentDb.Shop.cs)");
+            }
+            need(!CharacterLooks.Outfits[0].Robed, "the first outfit's trousers go under every robe, so it can't be one");
+            foreach (var w in CharacterLooks.Weapons)
+            {
+                if (w.Id == CharacterLooks.ToolWeapon) continue;
+                var c = Cosmetic(CosmeticDef.WeaponPrefix + w.Id);
+                need(c != null && c.Slot == CosmeticSlot.Weapon && c.IsDefault == (w == CharacterLooks.Weapons[0]), "look weapon " + w.Id + " needs its cosmetic (ContentDb.Shop.cs)");
+            }
+            foreach (var c in CosmeticList)
+                need(!CosmeticDef.IsLook(c.Slot) || (c.Slot == CosmeticSlot.Outfit ? CharacterLooks.FindOutfit(c.LookId) != null : CharacterLooks.FindWeapon(c.LookId) != null),
+                    c.Id + ": no such outfit or weapon in CharacterLooks");
 
             // ---- Spells ----
             int prevSpell = 0;
@@ -889,6 +1010,7 @@ namespace Lemrov
                 need(it.Equip == null && it.Heal == 0 && it.Totem == null, it.Id + ": an arrow is ammo, not gear, food or a totem");
                 need(a.Level >= 1 && a.Level <= XpTable.MaxLevel && a.Level >= prevArrow, it.Id + ": arrow Level must be 1.." + XpTable.MaxLevel + ", in order");
                 need(a.MaxHit > 0 && a.Accuracy >= 0, it.Id + ": arrow MaxHit must be > 0 and Accuracy >= 0");
+                need(a.Bleed >= 0 && a.Bleed <= 0.25, it.Id + ": arrow Bleed must be 0 to 25%");
                 prevArrow = a.Level;
             }
             need(WishOrbList.Count == 7, "there are seven wish orbs");
@@ -908,7 +1030,7 @@ namespace Lemrov
             need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Archery needs a level 1 arrow");
             need(SpellList.Count > 0 && SpellList[0].Level == 1, "Sorcery needs a level 1 spell");
 
-            foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints })
+            foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints, SkillIds.Slayer })
                 need(Skill(id) != null && Skill(id).Kind == SkillKind.Combat, "missing required skill " + id);
             need(Item(ItemIds.Coins) != null, "missing required item " + ItemIds.Coins);
         }
@@ -1086,7 +1208,8 @@ namespace Lemrov
                 case CosmeticSlot.Theme: return "theme_";
                 case CosmeticSlot.Frame: return "frame_";
                 case CosmeticSlot.Background: return "bg_";
-                case CosmeticSlot.Button: return "button_";
+                case CosmeticSlot.Outfit: return CosmeticDef.OutfitPrefix;
+                case CosmeticSlot.Weapon: return CosmeticDef.WeaponPrefix;
                 default: return "cursor_";
             }
         }
@@ -1122,7 +1245,7 @@ namespace Lemrov
             foreach (var s in SkillList)
                 foreach (var n in s.Nodes)
                 {
-                    if (n.Theft == null) continue;
+                    if (n.Theft == null || n.Theft.Unguarded) continue;
                     need(n.Theft.Perception > 0, n.Id + ": a Thieving mark needs a Perception (Stealth.PerceptionFor)");
                     need(XpTable.MaxLevel + XpTable.MaxLevel + all >= n.Theft.Perception,
                         n.Id + ": perception " + n.Theft.Perception + " is out of reach (level 99 + proficiency 99 + every stealth item = " + (2 * XpTable.MaxLevel + all) + ")");

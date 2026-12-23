@@ -31,8 +31,8 @@ namespace Lemrov.Unity.UI
     /// thief sways dazed with stars circling the head ("player_steal_stunned") and clicks do nothing.
     ///
     /// The skill's pet, once found, sits beside the player (its Pets/ sprite, turned to face the work) and hops when
-    /// the player lands an action or clicks. Finding the pet and unlocking one of the skill's achievements show a
-    /// banner across the scene.
+    /// the player lands an action or clicks. A proficiency milestone shows a banner across
+    /// the scene (pets and achievements are announced by the game screen: RareFindFx, AchievementFx).
     ///
     /// Farming's chores (strip mode, mockups/farm-chores) look like the plot strip instead (you at 3x, workers at 2x), at the chore's
     /// own place on the farm (<see cref="FarmStripSky"/>), a plate under each with their swing, and the chore's name top
@@ -60,6 +60,9 @@ namespace Lemrov.Unity.UI
     /// at a furnace and are poured, gear is beaten out on an anvil; the hands' loop changes with the part of the work.
     /// Cooking is the same in its one kitchen (mockups/cook-strip, art/cook_strip.py, cook_station.py), at five stations: the food cooks
     /// over the action, the dish hops onto the serving table, and a burnt one goes up in smoke ("cook_burnt") and isn't served.
+    /// And Construction (mockups/construction-strip, art/build_strip.py, build_bench.py) in its one yard, your house going up behind at the
+    /// stages of <see cref="Home.BuildStages"/>: planks are sawn, bricks moulded, glass rolled, furniture framed and boarded, hearths laid,
+    /// pictures painted, and what's done piles up or is loaded on a hand cart ("_creel"); a repair has no pile, only a flourish ("_burst").
     /// And Devotion (mockups/devotion-strip, art/shrine_strip.py, rite_poses.py), at your patron god's shrine whatever is burned: a rite of
     /// five goes ("&lt;node&gt;_job", with the hands), its fire, offering and the god's answer on their own layers (<see cref="RiteFx"/>).
     ///
@@ -70,8 +73,14 @@ namespace Lemrov.Unity.UI
     /// worker's clip moving along with it; a voyage has its <see cref="Boat"/>: everyone their own skiff, or the whole crew on your ship, you
     /// at the wheel and each sailor at a station. Under way the shore slides past, faster on a trip's gust.
     ///
+    /// And Hunter (mockups/hunter, art/hunt_strip.py, hunt_poses.py, wild_beasts.py), a place per land: you kneel behind a bush with the
+    /// trap's rope, the beast creeps up to the bait as the action winds up, and a job of five catches fills the pack.
+    ///
+    /// A quest step at a place of its own (mockups/quest-strip, art/quest_strip.py, quest_work.py) has that place and its own thing to work, in its skill's
+    /// clips, while you work it; then the skill's last ordinary node is back (<see cref="usual"/>).
+    ///
     /// Mining (mockups/mining-strip) has the same look in its own mine (<see cref="MineStrip"/>): you at 3x, workers
-    /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever.
+    /// at 2x, a plate under each hired worker with the ore, their swing and the seconds left. Its rocks, hits and dust are as ever (but the fallen starstone's: as big as a tree, with splinters of its own).
     /// </summary>
     public sealed class WorkScene : Panel
     {
@@ -132,9 +141,9 @@ namespace Lemrov.Unity.UI
             public AnimSprite Creel;
             /// <summary>Devotion: the fire, the offering and the god's answer (null elsewhere).</summary>
             public RiteFx Rite;
-            /// <summary>Crafting, Smithing, Cooking, Inscription: seconds into the hands' loop.</summary>
+            /// <summary>Crafting, Smithing, Cooking, Inscription, Construction: seconds into the hands' loop.</summary>
             public float Stroke;
-            /// <summary>Thieving: no cover or sack; Crafting, Smithing, Inscription: no crate or case; Herblore: no potion rack; Fletching: no rack or barrel. There's no room for them (a crowded phone).</summary>
+            /// <summary>Thieving: no cover or sack; Crafting, Smithing, Inscription: no crate or case; Herblore: no potion rack; Fletching: no rack or barrel; Construction: no pile or cart. There's no room for them (a crowded phone).</summary>
             public bool Bare;
             /// <summary>Herblore: the brew and its light, and the fire and what bubbles up, over the worker; and the empty rack
             /// (its potions are the Creel). Inscription: Glow is the spell over the scribe. Null elsewhere.</summary>
@@ -146,7 +155,7 @@ namespace Lemrov.Unity.UI
             /// <summary>Mining: the seconds left on the plate, and the tenths it shows (-1 none yet).</summary>
             public Label BarTime;
             public int BarTenths = -1;
-            /// <summary>Strip mode: where the pointer finds the target (its frame can be far bigger than what's drawn in it).</summary>
+            /// <summary>Strip mode and Mining: where the pointer finds the target (its frame can be far bigger than what's drawn in it).</summary>
             public VisualElement Hover;
             public int BarShown = -1;
             /// <summary>A Skipper voyage: their skiff, behind them (null elsewhere); and how far down the swell has them, px.</summary>
@@ -160,9 +169,8 @@ namespace Lemrov.Unity.UI
         readonly VisualElement stage;
         readonly List<Lane> lanes = new List<Lane>();
         readonly SceneParticles particles = new SceneParticles();
-        // Strip mode: the farm behind (null for every other skill; ".close-scene" draws it at 3x) and the chore's name.
+        // Strip mode: the farm behind (null for every other skill; ".close-scene" draws it at 3x).
         readonly FarmStripSky strip;
-        readonly Label caption;
         readonly MineStrip mine; // Mining's mine behind (null for every other skill)
         /// <summary>Each hired worker's swing on a plate (every strip and Mining), not a thin bar at their feet.</summary>
         bool Plates { get { return strip != null || mine != null; } }
@@ -174,7 +182,10 @@ namespace Lemrov.Unity.UI
         internal const int TallTrunk = 32, TrunkAt = 43;
         /// <summary>A theft (Thieving's strip): its clips' frames are bigger than 48 px and start here in the worker's, in units
         /// (thief_poses.py WORK, SACK, BURST).</summary>
-        internal const int TheftWorkAt = 18, TheftSackAt = -20, TheftBurstAt = -22;
+        internal const int TheftSackAt = -20, TheftBurstAt = -22;
+        const int TheftWorkAt = 18, TheftWorkPx = 56;
+        /// <summary>...and where its mark's does: one that throws light over you has a frame as wide as the loot's flight, from the same place.</summary>
+        internal static int TheftAt(Clip work) { return work.Size > TheftWorkPx ? TheftBurstAt : TheftWorkAt; }
         /// <summary>Workers this close together (px) go without cover and sack; the pet stands clear of yours given this much room.</summary>
         const float TheftCrowded = 150f, TheftPetRoom = 94f, TheftSackRoom = 38f;
         bool Theft { get { return strip != null && workClip != null && node != null && node.Theft != null; } }
@@ -189,8 +200,8 @@ namespace Lemrov.Unity.UI
         internal const float CookEmpty = 0.35f;
         bool Craft { get { return strip != null && workClip != null && node != null && IsCraft(node); } }
         /// <summary>Whether a node is worked by the clock with its piece in <see cref="CraftParts"/> parts and a crate beside it: at
-        /// Crafting's bench, in Smithing's forge, over Inscription's altar, or in Cooking's kitchen.</summary>
-        internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal) || IsForge(n) || IsScribe(n) || IsCook(n); }
+        /// Crafting's bench, in Smithing's forge, over Inscription's altar, in Cooking's kitchen, or in Construction's yard.</summary>
+        internal static bool IsCraft(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("craft_", StringComparison.Ordinal) || IsForge(n) || IsScribe(n) || IsCook(n) || IsBuild(n); }
         static bool IsForge(NodeDef n) { return n.Id.StartsWith("smelt_", StringComparison.Ordinal) || n.Id.StartsWith("smith_", StringComparison.Ordinal); }
         /// <summary>Whether a node is worked over Inscription's altar (scribe_altar.py).</summary>
         internal static bool IsScribe(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("scribe_", StringComparison.Ordinal); }
@@ -200,6 +211,11 @@ namespace Lemrov.Unity.UI
         bool Scribe { get { return spellClip != null; } }
         /// <summary>Whether a node is cooked at one of the kitchen's stations (Cooking's strip).</summary>
         internal static bool IsCook(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("cook_", StringComparison.Ordinal); }
+        /// <summary>Whether a node is worked in the builder's yard (Construction's strip). Its pile or cart is wider than a crate: a lane needs
+        /// BuildRoom units for it, and when they don't all fit, nobody has one (build_bench.py PILE, at CraftCrateAt).</summary>
+        internal static bool IsBuild(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("build_", StringComparison.Ordinal); }
+        const int BuildRoom = 94;
+        bool Build { get { return strip != null && workClip != null && node != null && IsBuild(node); } }
         /// <summary>Whether a node is worked at the bowyer's bench (Fletching's strip). Its rack stands where Crafting's crate does; a
         /// finished piece's flight starts FletchHopAt units into the worker's frame, and FletchRoom holds it all (fletch_bench.py HOP_AT).</summary>
         internal static bool IsFletch(NodeDef n) { return n.SceneVerb != null && n.SceneVerb.StartsWith("fletch_", StringComparison.Ordinal); }
@@ -210,9 +226,13 @@ namespace Lemrov.Unity.UI
         /// <summary>A barn chore's or a spell's job (barn_poses.py FRAMES, COLS): frames per go, and a sheet's frames to a row.</summary>
         const int JobFrames = 40, JobCols = 20;
         /// <summary>Where a job's frame starts in the worker's, and how wide it is, in units (48 high): AT and WIDE in barn_poses.py,
-        /// and in arcana_poses.py for a spell's, which starts left of the worker.</summary>
-        internal static int JobAt(NodeDef n) { return n.SkillId == Wells.SkillId ? -2 : 8; }
-        internal static int JobWide(NodeDef n) { return n.SkillId == Wells.SkillId ? 104 : 90; }
+        /// in arcana_poses.py for a spell's, which starts left of the worker, and in hunt_poses.py for a trap and its beast.</summary>
+        internal static int JobAt(NodeDef n) { return n.SkillId == Wells.SkillId ? -2 : Hunt(n) ? 34 : 8; }
+        internal static int JobWide(NodeDef n) { return n.SkillId == Wells.SkillId ? 104 : Hunt(n) ? 106 : 90; }
+        static bool Hunt(NodeDef n) { return n != null && n.SkillId == Bait.SkillId; }
+        /// <summary>What shows of a hunter's lane, in units: from the bush's leaves to the back of a beast at the trap. A phone is just wide
+        /// enough for it (PlaceHunt).</summary>
+        const int HuntFrom = 10, HuntTo = 127;
         /// <summary>The lane a job likes to have (its last few units are only shadow and sparks).</summary>
         static int JobRoom(NodeDef n) { return JobAt(n) + JobWide(n) - 6; }
         /// <summary>A brew (Herblore's strip, brew_poses.py): the cauldron is the worked clip, the rack of five potions the creel. Where
@@ -225,6 +245,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Devotion's strip: a pyre or an incense.</summary>
         bool Rite { get { return strip != null && jobClip != null && RiteFx.Is(node); } }
         string shrine; // the god whose shrine is shown
+        int house; // the stage of the house behind Construction's yard
         /// <summary>A lane's width in units: a job and a potion rack are wider than other targets, and get the room when there is some.</summary>
         int laneUnits = LaneUnits;
 
@@ -248,10 +269,16 @@ namespace Lemrov.Unity.UI
         /// <summary>A plant's toss: where its frame starts in the worker's, and its size (forage_plants.py TOSS, TALL); and
         /// the plant's right edge, in units.</summary>
         internal const int TossAt = -24, TossPx = 96, PlantRight = 74;
-        /// <summary>Plants that give their own light: the hour's tint only half reaches them (forage_plants.py GLOW).</summary>
-        static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade" };
+        /// <summary>Plants, and molten glass, that give their own light: the hour's tint only half reaches them (forage_plants.py GLOW).</summary>
+        static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade", "build_window_pane" };
+        /// <summary>Quest steps where it's always night: what's worked is drawn in that light already (quest_work.py).</summary>
+        static readonly HashSet<string> Nights = new HashSet<string> { "quest_wade_reeds", "quest_slip_past", "quest_stake_out", "quest_mine_starstone" };
         /// <summary>The hour's tint on what's worked (a spell's gives its own light too).</summary>
-        internal static Color TargetTint(NodeDef n, Color hour) { return Glowing.Contains(n.Id) || n.SkillId == Wells.SkillId ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
+        internal static Color TargetTint(NodeDef n, Color hour) { return Nights.Contains(n.Id) ? Color.white : Glowing.Contains(n.Id) || n.SkillId == Wells.SkillId ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
+        /// <summary>The shown node is the fallen starstone: rock as tall as a tree, whose own clips throw the splinters.</summary>
+        bool Starstone { get { return mine != null && tallClip != null; } }
+        /// <summary>The side of the target's frame, in units.</summary>
+        int TargetPx { get { return tallClip != null ? tallClip.Size : Theft ? workClip.Size : 48; } }
         /// <summary>The shown node is a plant to pick: as tall as a tree's, with a basket to toss it into.</summary>
         bool Plant { get { return tallClip != null && creelClip != null; } }
         // A worker's plate width and its middle in the lane (units).
@@ -268,7 +295,9 @@ namespace Lemrov.Unity.UI
         const float PetOverhang = 30f;
 
         NodeDef node;
+        NodeDef usual; // the last ordinary node shown: a quest step's place goes with the work
         string material = "?", laneVerb;
+        int laneTarget; // the target's frame the lanes were last laid out for
         // Sailing's own boats (Boat.cs): what the shown node is sailed in (null: nothing of yours), and your ship.
         Boat.Kind boatKind;
         Boat ship;
@@ -306,7 +335,7 @@ namespace Lemrov.Unity.UI
             Available = bg != null && verb != null && Clip.Load("player_" + verb) != null && FirstNodeWithArt() != null;
             if (!Available) return;
 
-            if (skill.HasPlots || FarmStripSky.HasLand(LandId(FirstNodeWithArt(), null)))
+            if (skill.HasPlots || FarmStripSky.HasLand(LandId(FirstNodeWithArt(), null, 0)))
             {
                 var back = Ui.Div("scene-daynight");
                 back.pickingMode = PickingMode.Ignore;
@@ -341,15 +370,6 @@ namespace Lemrov.Unity.UI
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
             Root.Add(stage);
-            if (strip != null)
-            {
-                var plank = Ui.Div("scene-caption", "farm-caption");
-                plank.pickingMode = PickingMode.Ignore;
-                plank.Add(Banner.Gem());
-                caption = Ui.Text("", "farm-caption-text", "chore-caption-text");
-                plank.Add(caption);
-                Root.Add(plank);
-            }
 
             foreach (var p in game.Content.PetList) if (p.SkillId == skill.Id) pet = p;
             if (pet != null)
@@ -374,8 +394,6 @@ namespace Lemrov.Unity.UI
             game.ForemanCompleted += OnForeman;
             game.LevelUp += OnLevelUp;
             game.PetFound += OnPetFound;
-            game.ProficiencyLevelUp += OnProficiency;
-            game.AchievementUnlocked += OnAchievement;
             game.ActiveClicked += OnActiveClicked;
         }
 
@@ -385,15 +403,15 @@ namespace Lemrov.Unity.UI
             game.ForemanCompleted -= OnForeman;
             game.LevelUp -= OnLevelUp;
             game.PetFound -= OnPetFound;
-            game.ProficiencyLevelUp -= OnProficiency;
-            game.AchievementUnlocked -= OnAchievement;
             game.ActiveClicked -= OnActiveClicked;
         }
 
-        /// <summary>Strip mode: a node's own place behind the scene; Devotion's is the patron god's (null: no patron yet).</summary>
-        internal static string LandId(NodeDef n, string patron)
+        /// <summary>Strip mode: a node's own place behind the scene; Devotion's is the patron god's (null: no patron yet), Construction's
+        /// the yard with the house at this stage (Home.BuildStage), a beast's the land it lives in (its group).</summary>
+        internal static string LandId(NodeDef n, string patron, int house)
         {
-            return IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsForge(n) ? FarmStripSky.Forge : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none") : "farmstrip_" + n.Id;
+            return IsBuild(n) ? "farmstrip_yard" + house : IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsForge(n) ? FarmStripSky.Forge : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none")
+                : Hunt(n) ? "farmstrip_hunt_" + n.Group.ToLowerInvariant() : "farmstrip_" + n.Id;
         }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
@@ -517,7 +535,9 @@ namespace Lemrov.Unity.UI
             lanesMaterial = mat;
             string v = SceneVerb();
             bool sails = boatKind != null;
-            if (lanes.Count == b.Crew && mat == material && v == laneVerb && !sails && !sailed) return;
+            int target = TargetPx; // the same motion can work something bigger: a Lightkeeper, the fallen starstone
+            if (lanes.Count == b.Crew && mat == material && v == laneVerb && target == laneTarget && !sails && !sailed) return;
+            laneTarget = target;
             sailed = sails;
             material = mat;
             laneVerb = v;
@@ -546,8 +566,8 @@ namespace Lemrov.Unity.UI
                 // Mining, woodcutting and smithing land the tool on the front of the target, so the worker is drawn over it (target first,
                 // then the worker pulled back over it); other verbs keep the target in front.
                 // A tall tree's frame is bigger, its trunk standing where the axe lands.
-                int at = (tallClip != null ? TrunkAt - TallTrunk : Theft ? TheftWorkAt : jobClip != null ? JobAt(node) : l.TargetAt) * l.Scale;
-                int treePx = (tallClip != null ? tallClip.Size : Theft ? workClip.Size : 48) * l.Scale;
+                int at = (tallClip != null ? TrunkAt - TallTrunk : Theft ? TheftAt(workClip) : jobClip != null ? JobAt(node) : l.TargetAt) * l.Scale;
+                int treePx = target * l.Scale;
                 int treeWide = jobClip != null ? JobWide(node) * l.Scale : treePx;
                 l.Tree.style.width = treeWide;
                 l.Tree.style.height = treePx;
@@ -685,7 +705,7 @@ namespace Lemrov.Unity.UI
             if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", false);
         }
 
-        /// <summary>Thieving's sack, Crafting's and Smithing's crate, Cooking's table, Herblore's or Fletching's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
+        /// <summary>Thieving's sack, Crafting's and Smithing's crate, Cooking's table, Construction's pile, Herblore's or Fletching's rack, or what flies off, over the target's frame; in the strip they are as big as their clip, from ownAt.</summary>
         void PlaceExtra(Lane l, AnimSprite s, Clip clip, int ownAt)
         {
             bool own = (Theft || Craft || Brew || Fletch) && clip != null;
@@ -810,21 +830,30 @@ namespace Lemrov.Unity.UI
             if (Theft) petRoom = Mathf.Max(petRoom, TheftSackRoom); // your sack stands left of your lane
             float total = 0;
             laneUnits = LaneUnits;
-            // Portrait: a crew that doesn't fit is you (or the foreman) and the first worker; a tag counts the others.
-            if (shown.Count > 2 && Portrait())
+            // Portrait: a crew that doesn't fit is you (or the foreman) and the first worker; a tag counts the others. A trap and
+            // its beast leave no room for a worker beside you.
+            int keep = Hunt(node) && !foremanMode ? 1 : 2;
+            if (shown.Count > keep && Portrait())
             {
+                if (Hunt(node)) laneUnits = JobRoom(node);
                 foreach (var l in shown) total += LaneWidth(l);
-                if (w - total < (Theft ? petRoom * (shown.Count + 1) : 0)) shown.RemoveRange(2, shown.Count - 2);
+                laneUnits = LaneUnits;
+                if (w - total < (Theft ? petRoom * (shown.Count + 1) : 0)) shown.RemoveRange(keep, shown.Count - keep);
                 total = 0;
             }
             ShowLanes(shown.Count);
             int n = shown.Count;
-            int room = Skiff ? SkiffRoom : jobClip != null ? JobRoom(node) : Brew ? RackRoom : 0;
+            int room = Skiff ? SkiffRoom : jobClip != null ? JobRoom(node) : Brew ? RackRoom : Build ? BuildRoom : 0;
             if (room > 0)
             {
-                foreach (var l in shown) total += room * l.Scale;
-                if (total <= w) laneUnits = room;
-                total = 0;
+                int scales = 0;
+                foreach (var l in shown) scales += l.Scale;
+                if (room * scales <= w) laneUnits = room;
+                else if (Hunt(node)) // a beast's back may go behind the next hunter's bush, no more than it has to
+                {
+                    if (PlaceHunt(shown, w)) return;
+                    laneUnits = Math.Max(LaneUnits, (int)(w / scales));
+                }
             }
             foreach (var l in shown) total += LaneWidth(l);
             float spare = w - total;
@@ -838,7 +867,8 @@ namespace Lemrov.Unity.UI
                 {
                     float step = n == 1 ? w : LaneWidth(l) + gap - PlateMiddle * (l.Scale - HelperScale);
                     PlacePlate(l, step);
-                    bool bare = l != lanes[0] && ((Theft || Craft || Fletch) && step < TheftCrowded || Brew && laneUnits < RackRoom);
+                    bool bare = Build ? n > 1 && laneUnits < BuildRoom
+                        : l != lanes[0] && ((Theft || Craft || Fletch) && step < TheftCrowded || Brew && laneUnits < RackRoom);
                     if (bare != l.Bare) { l.Bare = bare; FillCreel(l); }
                 }
                 if (petSprite != null) petSprite.EnableInClassList("scene-pet-clear", Theft && x >= TheftPetRoom);
@@ -853,6 +883,22 @@ namespace Lemrov.Unity.UI
                 if (shrink < 1f) l.Root.style.scale = new Scale(new Vector2(shrink, shrink));
                 x += LaneWidth(l) + gap;
             }
+        }
+
+        /// <summary>A phone's hunt: you alone at the stage's width (a little smaller if it's narrower than that), or the foreman with the
+        /// first worker at the right. False: more of them than that, which spread out as anywhere.</summary>
+        bool PlaceHunt(List<Lane> shown, float w)
+        {
+            if (shown.Count > 2 || shown.Count == 2 && !foremanMode) return false;
+            var l = shown[shown.Count - 1];
+            float need = (HuntTo - HuntFrom) * l.Scale;
+            float shrink = w >= need - 6 * l.Scale ? 1f : w / need; // a few leaves may be cut off
+            foreach (var each in lanes) each.Root.style.scale = new Scale(Vector2.one);
+            if (shown.Count == 2) shown[0].Root.style.left = 0f;
+            l.Root.style.scale = new Scale(new Vector2(shrink, shrink));
+            l.Root.style.left = w - HuntTo * l.Scale * shrink - Mathf.Max(0, (w - need) / 2f);
+            PlacePlate(l, w);
+            return true;
         }
 
         /// <summary>Strip mode and Mining: a worker's plate (you have none), as wide as the space to the next one allows.</summary>
@@ -909,7 +955,7 @@ namespace Lemrov.Unity.UI
             l.Tree = new AnimSprite(frame, "scene-tree");
             // Hovering a target (tree, rock, spot, anvil, fire, NPC) shows the node's card.
             var hover = l.Tree as VisualElement;
-            if (strip != null)
+            if (Plates)
             {
                 l.Hover = hover = Ui.Div("chore-target");
                 hover.style.left = (48 - 26) * scale;
@@ -1002,6 +1048,7 @@ namespace Lemrov.Unity.UI
         {
             if (l.BarIcon == null || node == null) return;
             if (node.Outputs.Count > 0) Art.Set(l.BarIcon, Art.Item(node.Outputs[0].ItemId));
+            else if (node.Repair > 0) Art.Set(l.BarIcon, Art.Node(node));
             else if (node.Inputs.Count > 0) Art.Set(l.BarIcon, Art.Item(node.Inputs[0].ItemId)); // a well makes no item: the glyph it takes
         }
 
@@ -1035,7 +1082,7 @@ namespace Lemrov.Unity.UI
         }
 
         // Level-up burst around the player: the scene flashes gold, a ring and sparks burst out, "LEVEL n" floats up.
-        // Motion is USS transitions (".level-*" in Lemrov.uss) started a frame after each piece is added.
+        // Motion is USS transitions (".level-*") started a frame after each piece is added.
         static readonly Vector2[] SparkDirs =
         {
             new Vector2(0, -1), new Vector2(0.7f, -0.7f), new Vector2(1, 0), new Vector2(0.7f, 0.7f), new Vector2(0, 1),
@@ -1061,52 +1108,36 @@ namespace Lemrov.Unity.UI
             Ui.FloatUp(layer, Ui.Text("LEVEL " + level, "level-pop"), "level-pop-rise", 1.8f);
         }
 
-        // ---------------- Pet and achievements ----------------
+        // ---------------- Pet and proficiency ----------------
 
         void OnPetFound(PetDef found)
         {
             if (game.IsSimulating || found.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
             SyncPet();
-            petHop = 0;
-            Announce(Art.Load("Pets", found.Id), found.Name, "Pet found", null, "scene-banner-pet");
+            petHop = 0; // it hops in; the game screen announces it (RareFindFx, or a toast)
         }
 
-        /// <summary>A proficiency milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives.</summary>
-        void OnProficiency(string skillId, string nodeId, int level)
+        /// <summary>A proficiency milestone (25, 50, 75, 99) on one of this skill's nodes: a banner with what it gives. False
+        /// when the scene can't show it now (not on screen, or the last banner is still up): the game screen shows a toast.</summary>
+        public bool ShowMilestone(string nodeId, int level)
         {
-            if (game.IsSimulating || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
-            if (Array.IndexOf(Proficiency.Milestones, level) < 0) return;
-            var n = game.Content.Node(skillId, nodeId);
-            if (n == null) return;
+            if (lanes.Count == 0 || !FxPaint.Visible(Root) || Time.unscaledTime < bannerFreeAt) return false;
+            var n = game.Content.Node(skill.Id, nodeId);
+            if (n == null) return false;
             string gives = null;
             foreach (var step in Proficiency.Tree(n)) if (step.Level == level && step.Lines.Count > 0) gives = step.Lines[0];
-            Announce(Art.Node(n), n.Name, "Proficiency " + level, gives, "scene-banner-proficiency");
+            bannerFreeAt = Time.unscaledTime + BannerTurn;
+            ShowBanner(Art.Node(n), n.Name, "Proficiency " + level, gives, "scene-banner-proficiency");
+            return true;
         }
 
-        void OnAchievement(AchievementDef a)
-        {
-            if (game.IsSimulating || a.SkillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
-            Announce(Art.Skill(a.SkillId), a.Name, "Achievement", null, "scene-banner-achievement");
-        }
-
-        /// <summary>When the banner showing now has risen out of the way: the next one waits until then, so they
-        /// take turns instead of piling up on the same spot.</summary>
+        /// <summary>When the banner showing now has risen out of the way, so two never pile up on the same spot.</summary>
         float bannerFreeAt;
-        const float BannerTurn = 2.9f, MaxBannerWait = 4 * BannerTurn;
+        const float BannerTurn = 2.9f;
 
         /// <summary>A banner across the top of the scene, in the banner kit: the icon in a frame, the heading in small caps
         /// between ◆ gems, the name on a small plank and an optional detail line (what a proficiency step gives); rises and
-        /// fades. Several at once (achievement + proficiency + pet) play one after another.</summary>
-        void Announce(Texture2D icon, string name, string heading, string detail, string tone)
-        {
-            float now = Time.unscaledTime;
-            float wait = Mathf.Max(0f, bannerFreeAt - now);
-            if (wait > MaxBannerWait) return; // a flood: the toasts and the achievements list still have them
-            bannerFreeAt = now + wait + BannerTurn;
-            if (wait <= 0f) ShowBanner(icon, name, heading, detail, tone);
-            else UiRoot.After(wait, () => { if (Root.panel != null) ShowBanner(icon, name, heading, detail, tone); });
-        }
-
+        /// fades.</summary>
         void ShowBanner(Texture2D icon, string name, string heading, string detail, string tone)
         {
             var b = Banner.Card("scene-banner", tone);
@@ -1152,7 +1183,7 @@ namespace Lemrov.Unity.UI
             if (PopLane(lane) == lane) // not over a worker who wasn't
                 lane.Pops.Text("Caught!" + (damage > 0 ? "  −" + damage + " Stature" : ""), "scene-popup-text", "scene-popup-danger", null,
                     lane.TargetAt * lane.Scale, 1.2f);
-            if (Clip.Load(node.Id + "_alert") != null) SetTree(lane, TreeState.Alert);
+            if (Clip.Load(node.Id + (Theft ? "_caught" : "_alert")) != null) SetTree(lane, TreeState.Alert);
         }
 
         void Land(Lane lane, ActionCompletedInfo info)
@@ -1170,20 +1201,22 @@ namespace Lemrov.Unity.UI
             else if (laneVerb == "smith") { hitX = 13; hitY = 27; }
             else if (laneVerb == "smelt") { hitX = 8; hitY = 38; } // the metal splashing into the mould (art/forge.py MOULD)
             bool junk = node.Forage != null && info.Gained.Count > 0 && info.Gained[0].ItemId == node.Forage.JunkItemId;
-            if (info.Gained.Count > 0 && !junk && !info.Burnt) lane.Kept++;
-            if (strip == null) particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale);
+            // A quest step's coins aren't what its basket is for: they fly in, and it's no fuller.
+            bool coins = info.Gained.Count > 0 && node.Outputs.Count > 0 && info.Gained[0].ItemId != node.Outputs[0].ItemId && Clip.Load(node.Id + "_coins") != null;
+            if (info.Gained.Count > 0 && !junk && !coins && !info.Burnt) lane.Kept++;
+            if (strip == null) { if (!Starstone) particles.Hit(lane.Popups, skill.Id, frameLeft + hitX * s, hitY * s, frameLeft, 46 * s, lane.Scale); }
             else if (Skiff) lane.Boat.Land(info.Gained.Count > 0);
             else if (Ship) ship.Land(info.Gained.Count > 0);
             else if (Brew || Fletch) Shelve(lane);
-            else if (jobClip == null) BurstOff(lane, info.Burnt ? "_burnt" : junk ? "_weed" : info.Gained.Count > 0 ? "_find" : "_burst"); // (a job's own frames show the go landing)
+            else if (jobClip == null) BurstOff(lane, info.Burnt ? "_burnt" : junk ? "_weed" : coins ? "_coins" : info.Gained.Count > 0 ? "_find" : "_burst"); // (a job's own frames show the go landing)
             // A rare find flies to the Bank (the node's own drops only: bird nests and wish orbs have their own fanfare).
             var drops = node.Forage != null ? ForageDef.Loot(node, 1) : node.Outputs;
             foreach (var g in info.Gained)
                 if (!node.SiftsSeeds && Rarity.IsRare(Rarity.OfItem(drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), PopLane(lane).Popups);
             if (boatKind != null || workClip != null || jobClip != null || lane.State != TreeState.Idle && lane.State != TreeState.Hit) return;
-            bool deplete = lane.Logs % FellEvery == 0 && (Plant || Clip.Load(node.Id + "_deplete") != null);
+            bool deplete = lane.Logs % FellEvery == 0 && (Plant || Starstone || Clip.Load(node.Id + "_deplete") != null);
             SetTree(lane, deplete ? TreeState.Deplete : TreeState.Hit);
-            if (deplete && !Plant)
+            if (deplete && !Plant && !Starstone)
             {
                 // Dust rolls out as it comes down (the deplete clip lands about half a second in; a tall tree takes longer
                 // and lies further out).
@@ -1194,7 +1227,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode: what flies off as the action lands ("_find" when a sift turned up a seed, a fish bit or a
-        /// pick came off, "_weed" for a weed; "_burst" when nothing did, or there's no such clip; "_burnt": any burnt dish's smoke).</summary>
+        /// pick came off, "_weed" for a weed, "_coins" for a quest step's coins; "_burst" when nothing did, or there's no such clip; "_burnt": any burnt dish's smoke).</summary>
         void BurstOff(Lane l, string what)
         {
             var clip = Clip.Load(what == "_burnt" ? "cook_burnt" : node.Id + what) ?? Clip.Load(node.Id + "_burst");
@@ -1204,7 +1237,7 @@ namespace Lemrov.Unity.UI
             l.Burst.Play(clip, TargetHitFps, false, l.BurstDone);
         }
 
-        /// <summary>Fishing, Foraging, Thieving, Crafting, Smithing, Fletching, Cooking, Inscription and Herblore: the catches, picks, hauls, pieces, dishes or potions so far in the creel, basket, sack, crate, table, case or rack, five to a load (then a fresh one).</summary>
+        /// <summary>Fishing, Foraging, Thieving, Crafting, Smithing, Fletching, Cooking, Construction, Inscription and Herblore: the catches, picks, hauls, pieces, dishes or potions so far in the creel, basket, sack, crate, table, case or rack, five to a load (then a fresh one).</summary>
         void FillCreel(Lane l)
         {
             if (l.Creel == null) return;
@@ -1274,17 +1307,27 @@ namespace Lemrov.Unity.UI
         {
             if (!RiteFx.Is(node) || game.State.Patron == shrine) return;
             shrine = game.State.Patron;
-            strip.ShowLand(LandId(node, shrine));
+            strip.ShowLand(LandId(node, shrine, house));
             foreach (var l in lanes) { l.Logs = 0; SetTree(l, TreeState.Idle); if (l.Rite != null) l.Rite.Show(node, shrine); }
+        }
+
+        /// <summary>Construction: a level that takes the house to its next stage.</summary>
+        void SyncHouse()
+        {
+            if (!IsBuild(node)) return;
+            int now = Home.BuildStage(game.State.Level(skill.Id));
+            if (now == house) return;
+            house = now;
+            strip.ShowLand(LandId(node, shrine, house));
         }
 
         /// <summary>Crafting, Smithing: the hands' frame this many seconds into their loop.</summary>
         internal static int CraftHand(float seconds) { return (int)(seconds * CraftFps) % CraftSteps; }
 
-        /// <summary>The worker's frame: a crafter's hands are one loop, a smith's a loop per part of the work.</summary>
+        /// <summary>The worker's frame: a crafter's hands are one loop, a smith's or builder's a loop per part of the work.</summary>
         internal static int CraftWorker(Clip clip, double progress, int hand) { return clip.Count > CraftSteps ? CraftPart(clip, progress, hand) : hand; }
 
-        /// <summary>Crafting, Smithing, Inscription: the piece's frame at this progress; clay, a furnace and the altar have a few per part, moving with the hands.</summary>
+        /// <summary>Crafting, Smithing, Inscription, Construction: the piece's frame at this progress; clay, a furnace, the altar, glass and paint have a few per part, moving with the hands.</summary>
         internal static int CraftPart(Clip clip, double progress, int hand)
         {
             int spin = Math.Max(1, clip.Count / CraftParts), part = Math.Max(0, Math.Min(CraftParts - 1, (int)(progress * CraftParts)));
@@ -1386,7 +1429,7 @@ namespace Lemrov.Unity.UI
                 case TreeState.Idle:
                     if (Craft || Fletch) l.Tree.Show(Clip.Load(node.Id + "_rest") ?? workClip, 0); // the raw piece, waiting on the bench or stove (a cold bar on the anvil)
                     else if (jobClip != null) l.Tree.Show(jobClip, JobFrame(node, l.Logs, 99f, 0));
-                    else if (Plant) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
+                    else if (Plant || Starstone) l.Tree.Play(TreeClip("sway" + l.Logs % FellEvery), TargetIdleFps, true);
                     else if (tallClip != null) l.Tree.Show(tallClip, l.Logs % FellEvery);
                     else if (creelClip != null && !Theft && !Brew) l.Tree.Drop(); // nobody fishing: the line is reeled in
                     else l.Tree.Play(IdleClip(), Theft ? TheftIdleFps : TargetIdleFps, true);
@@ -1428,7 +1471,8 @@ namespace Lemrov.Unity.UI
             SetForemanMode(fm);
 
             // Show the active tree (or the foreman's), else keep the last one (or the first tree with art).
-            var want = active != null && HasArt(active) ? active : fm ? fnode : (node ?? FirstNodeWithArt());
+            var want = active != null && HasArt(active) ? active : fm ? fnode : (usual ?? FirstNodeWithArt());
+            if (want != null && want.QuestId == null) usual = want;
             if (want != node)
             {
                 node = want;
@@ -1436,7 +1480,7 @@ namespace Lemrov.Unity.UI
                 if (nodeBg != null) SetBackground(nodeBg, node.Id); else SetBackground(skillBg, skill.Id); // not ??: Unity's null check
                 SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
                 hits = sessionLogs = 0;
-                if (mine != null && node != null) mine.Show(node.Id);
+                if (mine != null && node != null) { mine.Show(node.Id); tallClip = Clip.Load(node.Id + "_tall"); }
                 if (strip != null && node != null)
                 {
                     boatKind = Boat.Of(node);
@@ -1448,13 +1492,13 @@ namespace Lemrov.Unity.UI
                     tallClip = Clip.Load(node.Id + "_tall");
                     creelClip = Clip.Load(node.Id + "_creel");
                     shrine = game.State.Patron;
-                    strip.ShowLand(LandId(node, shrine));
-                    Ui.SetText(caption, node.Name.ToUpperInvariant());
+                    house = Home.BuildStage(game.State.Level(skill.Id));
+                    strip.ShowLand(LandId(node, shrine, house));
                 }
                 tintedSprites = -1; // a glowing plant takes less of the hour's tint
                 foreach (var l in lanes) { l.Logs = l.Kept = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); FillCreel(l); if (l.Rite != null) l.Rite.Show(node, shrine); }
             }
-            else if (strip != null) SyncShrine();
+            else if (strip != null) { SyncShrine(); SyncHouse(); }
             if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
             if (working != (active != null || fm))
             {
@@ -1529,7 +1573,7 @@ namespace Lemrov.Unity.UI
             if (mine != null)
             {
                 mine.Tick(dt);
-                TintSprites(MineStrip.Tint);
+                TintSprites(mine.Tint);
                 return;
             }
             var dn = DayNightFor();
@@ -1583,7 +1627,7 @@ namespace Lemrov.Unity.UI
             {
                 l.Worker.style.unityBackgroundImageTintColor = tint;
                 if (l.Boat != null) l.Boat.Tint(tint);
-                l.Tree.style.unityBackgroundImageTintColor = Scribe ? Color.white : strip != null && node != null ? TargetTint(node, tint) : tint;
+                l.Tree.style.unityBackgroundImageTintColor = Scribe ? Color.white : Plates && node != null ? TargetTint(node, tint) : tint;
                 var own = Brew ? Color.white : tint; // potions keep their colour at night
                 if (l.Burst != null) l.Burst.style.unityBackgroundImageTintColor = Scribe ? Color.white : own;
                 if (l.Creel != null) l.Creel.style.unityBackgroundImageTintColor = own;

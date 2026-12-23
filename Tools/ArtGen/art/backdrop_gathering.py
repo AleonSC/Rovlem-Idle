@@ -11,7 +11,7 @@ FX = {}
 
 def woodcutting(rng):
     """A forest: two layers of pines and round trees with lit edges, light shafts, ferns, grass and mushrooms
-    (tree_scenes.py, which also draws each tree's own forest)."""
+    (tree_scenes.py, which also draws each tree's profile strip)."""
     return tree_scenes.backdrop("woodcutting")
 
 
@@ -146,7 +146,7 @@ def fishing(rng):
 
 def foraging(rng):
     """Inside the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk,
-    and baskets heaped with the skill's finds (forage_tent.py). Each plant has its own scene too (forage_scenes.py)."""
+    and baskets heaped with the skill's finds (forage_tent.py). Each plant has its own scene too (living_forage.py)."""
     return forage_tent.wide(rng)
 
 

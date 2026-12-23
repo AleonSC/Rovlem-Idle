@@ -207,7 +207,7 @@ namespace Lemrov.Unity
         void OnArea(AreaDef area) { if (!Quiet) Play("area", 0.8f); }
         /// <summary>An action stopped with a reason (out of inputs, ammo, food...).</summary>
         void OnStopped(string stopReason) { if (!Quiet && stopReason != null) Play("deny", 0.6f); }
-        void OnDailyRolled() { if (!Quiet) Play("notify", 0.7f); }
+        void OnDailyRolled(long paid) { if (!Quiet) Play("notify", 0.7f); }
         void OnDailyDone(DailyTask t) { if (!Quiet) Play("notify", 0.7f); }
         void OnKill(string monsterId) { if (!Quiet) Play("kill", 0.7f, 0.08f); }
         void OnEquip() { if (!Quiet) Play("equip", 0.6f, 0.08f); }
@@ -216,7 +216,8 @@ namespace Lemrov.Unity
 
         // ---------------- playback ----------------
 
-        /// <summary>Play a UI sound if the audio is up (windows opening, claims). Same rate limit and mute as events.</summary>
+        /// <summary>Play a sound if the audio is up (claims, reveals). Same rate limit and mute as events. The menus' own
+        /// sounds go through <see cref="UI.UiSound"/>.</summary>
         public static void Sfx(string name, float volume = 1f)
         {
             if (Instance != null) Instance.Play(name, volume);
@@ -249,7 +250,7 @@ namespace Lemrov.Unity
         }
         static readonly int[] TalkSteps = { 0, 2, 4, 2, -1, 0, 3 };
 
-        /// <summary>Play a sound effect by name (also used by the UI for button clicks). <paramref name="pitch"/> 0 =
+        /// <summary>Play a sound effect by name (the menus': <see cref="UI.UiSound"/>). <paramref name="pitch"/> 0 =
         /// the clip's own (<see cref="Pitch"/>).</summary>
         public void Play(string name, float volume = 1f, float pitchJitter = 0.03f, float pitch = 0f)
         {

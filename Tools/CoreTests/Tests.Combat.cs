@@ -133,6 +133,8 @@ static partial class Tests
         return g;
     }
 
+    static bool IsBoss(MonsterDef m) { var d = content.DungeonOf(m.Id); return d != null && d.BossId == m.Id; }
+
     static void MonsterLevelMatchesPlayer()
     {
         // At its own combat level: armour of its suggested tier keeps it Fair at most; one tier behind costs more food
@@ -150,8 +152,8 @@ static partial class Tests
             if (t == ArmourTiers.None) continue;
             var on = Fighter(m.CombatLevel, t);
             Check(ArmourTiers.Of(content, on.State) == t, m.Id + ": the set is tier " + t);
-            Check(!CombatFormulas.IsDangerous(content, on.State, m) && CombatFormulas.ThreatOf(content, on.State, m) <= Threat.Fair,
-                m.Id + ": its tier's set makes it Fair at most: " + CombatFormulas.ThreatOf(content, on.State, m));
+            Check(!CombatFormulas.IsDangerous(content, on.State, m) && CombatFormulas.ThreatOf(content, on.State, m) <= (IsBoss(m) ? Threat.Hard : Threat.Fair),
+                m.Id + ": its tier's set makes it Fair at most (a dungeon's boss Hard): " + CombatFormulas.ThreatOf(content, on.State, m));
             if (t < 2) continue;
             var behind = Fighter(m.CombatLevel, t - 1);
             Check(CombatFormulas.ThreatOf(content, behind.State, m) != Threat.Deadly, m.Id + ": one tier behind isn't Deadly");
@@ -171,7 +173,7 @@ static partial class Tests
         int[] cook = { 1, 10, 20, 30, 40, 45, 50, 55, 60, 70, 80, 90 };
         foreach (var m in content.MonsterList)
         {
-            if (m.ArmourTier < 2) continue;
+            if (m.ArmourTier < 2 || content.DungeonOf(m.Id) != null) continue; // dungeons: DungeonHour
             string food = fish[0];
             for (int i = 0; i < fish.Length; i++) if (cook[i] <= m.CombatLevel) food = fish[i];
             foreach (bool armour in new[] { true, false })
@@ -849,7 +851,7 @@ static partial class Tests
 
     static void BowArrows()
     {
-        Check(content.ArrowList.Count == 9 && content.ArrowList[0].Id == "arrow_training" && content.ArrowList[1].Id == "arrow_wooden" && content.ArrowList[1].Arrow.Level == 1, "9 arrows from Training, then Wooden");
+        Check(content.ArrowList.Count == 12 && content.ArrowList[0].Id == "arrow_training" && content.ArrowList[1].Id == "arrow_wooden" && content.ArrowList[1].Arrow.Level == 1, "12 arrows from Training, then Wooden");
         foreach (var a in content.ArrowList)
         {
             Check(content.IsMaterial(a.Id), a.Id + " counts as a material (Sell all keeps it)");
@@ -938,8 +940,8 @@ static partial class Tests
         // Wiki: Archery lists the arrows; an arrow's page says what it does.
         var w = new Wiki(content);
         bool listed = false;
-        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Ranged), g).Sections) if (sec.Title.StartsWith("Arrows")) listed = sec.Lines.Count == 9;
-        Check(listed, "Archery wiki lists 9 arrows");
+        foreach (var sec in w.Page(w.Find(WikiKind.Skill, SkillIds.Ranged), g).Sections) if (sec.Title.StartsWith("Arrows")) listed = sec.Lines.Count == 12;
+        Check(listed, "Archery wiki lists 12 arrows");
     }
 
     static void StyleWeapons()
@@ -1018,7 +1020,7 @@ static partial class Tests
             Check(content.PetForSkill(id) != null && content.Achievement("lvl_" + id + "_99") != null, id + " has a pet and achievements");
             var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Skill, id), g);
             bool tree = false, weapons = false;
-            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 10; } // tier 0 + crude + one per wood + astral
+            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 13; } // tier 0 + crude + one per wood + astral + 3 horn
             Check(tree && weapons, id + " wiki page lists its weapons and skill tree");
         }
         Check(Totems.KindFor(content, SkillIds.Magic) == TotemKind.Combat, "bone totems boost the new styles");
@@ -1240,6 +1242,39 @@ static partial class Tests
         Die(g2);
         g2.Unequip(EquipSlot.Head);
         Check(g2.GiveToReaper("copper_helmet") == null && g2.State.Bank.Count("copper_helmet") == 0, "taken from the bank");
+
+        // Starting a skill puts the combat gear away in its own set: he still wants it.
+        var g3 = DeathGame();
+        foreach (var id in new[] { "copper_sword", "copper_helmet" }) { g3.State.Bank.Add(id, 1); g3.Equip(id); }
+        Die(g3);
+        Check(g3.StartSkill("woodcutting", "tree_normal", out why) && Gear.Worn(g3.State, EquipSlot.Head) == null, "chopping, combat gear put away: " + why);
+        Check(g3.ReaperChoices().Count == 2 && g3.AcceptReaperMark() != null, "he still wants a piece: " + g3.ReaperChoices().Count);
+        Check(g3.GiveToReaper("copper_helmet") == null && g3.OwnedCount("copper_helmet") == 0 && g3.State.Reaper.Keep["copper_helmet"] == 1, "taken out of the loadout");
+        Check(g3.OwnedCount("copper_sword") == 1, "the sword stays yours");
+        Check(g3.StartCombat("dragon", out why) && Gear.Worn(g3.State, EquipSlot.Weapon) == "copper_sword" && Gear.Worn(g3.State, EquipSlot.Head) == null, "back in what's left: " + why);
+    }
+
+    /// <summary>A fight that can't start (no arrows) leaves the skill's gear on.</summary>
+    static void FailedFightKeepsGear()
+    {
+        var g = NewGame();
+        string why, bow = null, outfit = null;
+        foreach (var it in content.ItemList)
+        {
+            if (it.Equip == null) continue;
+            if (bow == null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == SkillIds.Ranged && it.Id != "slingshot") bow = it.Id;
+            if (outfit == null && it.Equip.Covers != null && Outfits.WrongSet(content, it.Id, "woodcutting") == null && Outfits.WrongSet(content, it.Id, SkillIds.Melee) != null) outfit = it.Id;
+        }
+        g.DevSetAllLevels(99);
+        g.State.CombatStyle = SkillIds.Ranged;
+        g.State.Bank.Add(bow, 1);
+        g.State.Bank.Add(outfit, 1);
+        Check(g.EquipTo(SkillIds.Ranged, 0, bow, out why), "a bow in the Archery set: " + why);
+        Check(g.StartSkill("woodcutting", "tree_normal", out why) && g.EquipTo("woodcutting", 0, outfit, out why), "chopping in " + outfit + ": " + why);
+        string worn = g.WornGearSet;
+        Check(!g.StartCombat(content.MonsterList[0].Id, out why) && why != null, "no arrows, no fight: " + why);
+        Check(g.CurrentAction is SkillAction && g.WornGearSet == worn && Gear.Worn(g.State, content.Item(outfit).Equip.Slot) == outfit, "still chopping in the outfit");
+        Check(g.OwnedCount(bow) == 1, "the bow is still in its set");
     }
 
     static void ReaperKeepToll()

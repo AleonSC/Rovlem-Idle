@@ -146,7 +146,7 @@ namespace Lemrov
             new Var("--well", .084, 1), new Var("--border", .206, 1), new Var("--border-dark", .14, 1),
             new Var("--border-light", .294, 1), new Var("--btn-hover", .198, 1), new Var("--silhouette", .027, 1, .92),
             new Var("--scrim", .016, 1, .75), new Var("--scrim-panel", .063, 1, .7), new Var("--tooltip-bg", .08, 1, .97),
-            new Var("--scene-sky", .18, 1), new Var("--hero-wall-tint", .21, .6),
+            new Var("--scene-sky", .18, 1), new Var("--door-wall-tint", .40, .6),
             // A node card's art area over its blurred backdrop (".themed" in skills.uss).
             new Var("--well-glass", .084, 1, .35),
             // A card over a skill backdrop that should let it show through a little (the combat style pages).
@@ -167,7 +167,7 @@ namespace Lemrov
             new Var("--gold", .59, .85), new Var("--gold-bright", .71, 1), new Var("--gold-dark", .36, .65),
             new Var("--gold-pale", .88, 1), new Var("--on-gold", .07, .6), new Var("--on-gold-dark", .94, .6),
             new Var("--on-tone", .06, .6, .85), new Var("--brand-shadow", .22, .65),
-            new Var("--hero-glow", .59, .85, .18), new Var("--chart-cross", .71, 1, .55), new Var("--shine", .88, 1, .18),
+            new Var("--hero-glow", .59, .85, .18), new Var("--shine", .88, 1, .18),
         };
 
         /// <summary>The most saturation a part reaches at the bar's last step (the outer ring).</summary>

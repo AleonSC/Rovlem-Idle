@@ -17,9 +17,601 @@ Entry format:
 - Why: the owner wanted "to tie arcana into sorcery and inscription", asked "could arcana be used to enchant objects?", then picked this option ("Mock up slot enchants"). Reasoning not given.
 - Rejected: enchanted versions of items (jewellery only), enchanting each item type.
 
+## 2026-12-23: Hunter goes in the game, part 1 first (mockups/hunter)
+- Decision: "Build Hunter part 1". The design and the page's look are approved; part 1 is the skill itself: beasts, bait, materials, shop, ranks,
+  pet, horn weapons and barbed arrows.
+- Why: not given beyond the go-ahead.
+- Later, on the owner's word: part 2 (the rare drops, capes, boots and gloves), part 3 (the three sets).
+- Details (Claude's choice, not yet approved): the horn weapons are the Horn, Titanhorn and Starhorn Bow and Staff (Crafting 42 to 76). Trapper's Gloves
+  make a beast's chance drops 25% more likely, as the rare drops they were meant for come in part 2. The page has no rare-drop line until then. On a phone only
+  you show in the scene, as a trap and its beast fill it; the tag counts the crew. The places behind the cards are
+  borrowed from Combat and Foraging, as in the mockup.
+
+## 2026-12-23: Hunter keeps bait: the right one makes catches quicker (mockups/hunter)
+- Decision: Hunter has a bait system. You need a specific bait for quicker catch times. A check box next to the bait turns it off, and
+  it is off by default.
+- Why: "i do like the idea of a bait system. you need a specific bait for quicker catch times"; "add a check box next to the bait to disable it, and
+  keep it disabled by default".
+- Details (Claude's choice, not yet approved): one bait per beast, all items the game already has (Raw Salmon for the Great Bear, Willow
+  Logs for the River Beaver). 20% less time a catch; one bait lasts 5 catches; each beast remembers its own
+  box. A slot top right of the scene is the same switch for the beast being hunted.
+
+## 2026-12-23: Hunter gear is made from lots of materials, not trophies (mockups/hunter)
+- Decision: Hunter's gear takes a significant amount of certain materials, and maybe a rare drop from specific animals. No trophies.
+- Why: "i dont want gear to be made with trophies, i wanted it to be made with a significant amount of materials of certain types, and
+  maybe a rare drop from specific animals". The trails that led to trophies weren't clear either ("i dont get the trail stuff").
+- Rejected: a guaranteed trophy from two hours on one beast (the alpha) as the way to make each piece.
+- Details (Claude's choice, not yet approved): trails, alphas and trophies are gone altogether (bait came back: the entry above). Pieces cost about half an hour of
+  hunting (wear 10) to 2.5 hours (wear 60 and up). Six beasts from level 55 have a rare drop, about one every 3-5 hours, each used in
+  one piece; sets need it for the body only.
+
+## 2026-12-23: Hunter's design is the base for its page (mockups/hunter)
+- Decision: go on from the written design (13 beasts, trails and alphas, trophies, new materials and gear) to a mockup of the page.
+  The page's look isn't approved yet and nothing is built.
+- Why: not given ("Mock up Hunter page").
+- Details (Claude's choice): beasts are grouped by place. The first pictures had trails and trophies; see the entry above.
+
+## 2026-12-23: Hunter (planned skill): no rate rule on feathers or hides, normal tool upgrades
+- Decision: three rules for the Hunter skill being planned (nothing built yet). Monsters keep their hide drops when Hunter gives hides
+  too, with no side-rate rule on hides. Feathers have no side-rate rule from any skill or monster. Hunter gets the five shop tool
+  upgrades like every other skill. Its gear may sit at the same tier as other gear and differ by its effects.
+- Why: "monsters can have hides, feathers dont have a true "source" so theres no rule for it. hunter shouldnt skip the upgrades";
+  "im completely okay with having gear as certain tiers as others and just having cool effects".
+- Rejected: Claude's suggestion that Hunter skip the tool upgrades to save starsteel bars.
+- Details (Claude's choice): no drop rate changes; the tests stop holding feathers and hides (`NoSideRule`), and a monster that drops
+  feathers needs no other signature material.
+
+## 2026-12-23: Five new hidden places (mockups/hidden-nodes)
+- Decision: build ideas 1, 3, 4, 5 and 10: Wild Hive, Smuggler's Stash, Driftwood Cove, Crystal Geode, The Dragon's Hoard.
+- Why: not given.
+- Rejected: for now, 2 Cold Forge, 6 Wild Herd, 7 Forgotten Garden, 8 Ghost Ship, 9 Ice Hole.
+- Details (Claude's choice): which tile each is on (README "Hidden nodes"); the numbers; honeycomb sells for 9 and heals 62; the cove also
+  gives basic bark, as every log tree does; the Hoard's rare find is 2-4 starsteel bars; the stash pays about half a guarded strongbox and
+  stealth adds nothing; a foreman's crew gets none of the hive's extra speed.
+
+## 2026-12-23: Charted-land nodes become hidden surprises, one tile each
+- Decision: the six nodes Cartography opens in other skills are each found by charting one exact tile, which takes 25% longer. That is
+  the only sign that the tile is special.
+- Why: "make it so theyre specific hidden surprises that a single tile exploration gives. make those ones take 25% longer as the only
+  'indicator' that theyre 'special'".
+- Rejected: the old rule (chart 2 to 12 tiles of a land), which the locked card spelled out.
+- Details (Claude's choice): which tile each is on (README "Hidden nodes"); longer means 25% more surveys, not slower ones; no list, wiki
+  page or log names one before it's found; they don't count toward a skill's 100% proficiency, only add to it; saves that had already
+  opened one keep it.
+
+## 2026-12-23: Trading Post: the merchant stands where the other shops' keepers do (mockups/trading-post-clerk)
+- Decision: keep the page mostly as built, but move the clerk to the Shop's and the Reaper's shop's spot: top right behind a counter, over the
+  card; on phones, between the stall and the card. Built the same day ("Build it").
+- Why: "keep mostly how we have it but adjust the clerk to be in the same spot as the reaper shop and the basic shop as well".
+- Details (Claude's choice, in the mockup): the signs hang over the stall only, so on narrower screens just the picked one is named; the
+  stall on phones is about a third lower to make room for him, and short phones leave him out. Built: he moves without Living light too, as
+  part of the stall (Reduce motion holds him still).
+
+## 2026-12-23: Quest steps get the strip over the list too (mockups/quest-strip)
+- Decision: build all five mocked-up strips: the five steps with a place of their own show it, and their own thing to work, in the animated
+  strip at the top as well.
+- Why: not given ("Mock up the top strip", then "Build all five strips").
+- Rejected: nothing.
+- Details (Claude's choice, in the mockup): four are always at night, as on their pages; the feather trail follows the hour. Each tells a small
+  story over five goes. In the build: coins from the reeds fly to you without filling the basket, and when you stop, the strip goes back to
+  the last ordinary node.
+
+## 2026-12-23: Quest steps get places of their own (mockups/quest-backdrops)
+- Decision: build all five mocked-up backgrounds: Wade the Hollow Reeds, Slip past the Lightkeepers, Follow the Feathers, Stake out the
+  Coop and Dig up Fallen Starstone each show their own place behind the skill page while you work them.
+- Why: not given ("can you mockup a background change for some of the nodes in quests?", then "Build all five").
+- Rejected: nothing. The other five steps weren't mocked up: four are done at your own bench, and Chart the Rift's Edge is on
+  Cartography's map.
+- Details (Claude's choice): as bright as the plants' and jobs' places (45%); a still with Living light off; no upright versions for phones,
+  as with the plants and jobs.
+
+## 2026-12-23: The Reaper's Hall becomes a sinister shop (mockups/reaper-shop)
+- Decision: his Hall is laid out like the Shop and the Trading Post, but looks more sinister. Built as the mockup shows ("Build the Reaper's shop").
+- Why: "make it similar to the shop and trading post but make it more of a sinister looking shop".
+- Rejected: today's page with solid cards (A), and tiles with a card beside them (B), both in mockups/reaper-solid.
+- Details (Claude's choice, in the mockup): the Reaper as shopkeeper with a raven, a torn black and blood-red awning, black wood with bones and
+  teeth, toe tags for prices, his Keep as a barred shelf. In the build: with living light off, a still picture of his counter hangs over the
+  card; a full Keep goes on to more barred shelves.
+
+## 2026-12-23: The Shop is a store: cabinet, counter and shopkeeper (mockups/shop-rework)
+- Decision: build the mockup as shown, shopkeeper included: one layout for all four tabs, goods on a cabinet's shelves with price tags, the
+  picked thing on the counter with its card under it, and the store behind it redrawn.
+- Why: "can you mockup a rework for the shops background and UI?", then "Build the shop".
+- Replaces: Supplies starting folded (2026-12-22): everything stands on two shelves now, with a button per skill. The Skills tab's tiles
+  and the phone's folding lists (2026-12-22) are shelves too.
+- Details (Claude's choice): without living light the cabinet and card stay, on the plain page, and the card shows the picture. On upright
+  phones the counter sits between the shelves and a shorter card, a short phone drops the counter, and the search box opens from a
+  magnifier. "Sell all unlocked" no longer repeats the coins, which stand beside it.
+
+## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
+- Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of
+  boxes, two numbers, the ribbon). Your items stand on the shelf with hanging paper tags, as in the Shop rework's Sell tab; what's for sale stays
+  in crates. Built the same day ("Build it"), with a new Sell all button and without the line under the title.
+- Why: "the blurry boxes are starting to not fit the ui design well in many areas but theyre necessary for the node design"; then, with a
+  picture of the Skills card, "make it look like this and make "your items" look like items"; then, with a picture of the Shop rework, "mockup the
+  sell icons to look like this (the buy is fine since its a trading post they should be in crates)".
+- Rejected: option B, the trader's ledger (an open book); the deal card as frosted glass, a wooden board or a paper slip; your items as the
+  bank's tiles.
+- Details (Claude's choice): the strip's boxes are the amounts, as growing piles; a tag shows what the stall pays for all you have of it.
+
+## 2026-12-23: Tip boxes as pinned notes (mockups/tip-boxes)
+- Decision: build look B: each "New to you" tip is a pinned parchment note with a brown ink drawing of the moment. The line under
+  GOT IT ("Each tip shows once. Turn tips off in Settings, Help.") goes.
+- Why: not given ("build b, remove the text under the "got it" button though").
+- Rejected: A, a wooden plank over a colour scene; C, three pictures in a row; D, a small card in the corner.
+- Details (Claude's choice): the words are unchanged, with the key ones in red ink; the notifications question keeps its old look.
+
+## 2026-12-23: Combat headers and route on solid bars, tabs centred (mockups/combat-headers)
+- Decision: build option A: the route from town and the area's name on solid bars, as the group headers on skill pages, with the
+  Areas / Dungeons tabs centred.
+- Why: "the headers are hard to see in combat and the area selection as well"; "make the "area/dungeon" buttons centered and clean up the
+  ui in minor ways".
+- Rejected: option B, titles on wooden planks and a dark plate under each area.
+- Details (Claude's choice, in the mockup): "kills" after a locked area's count with a small bar once it's started; the flavour line (and
+  why it's locked) under the area's name; "+ Queue" beside Fight; the Slayer task at the right of the tabs, shortened with "..." when
+  there's no room (4:3 screens); Gear a little wider so its three chips fit on one line.
+
+## 2026-12-23: Slayer, and dungeons found with Cartography (mockups/slayer)
+- Decision: build both together: Slayer as a board of wanted posters, and the Troll Cave as the first dungeon, on a Dungeons tab of the
+  Combat page.
+- Why: not given ("Build both"). Earlier: "i want to add the "slayer" skill, but im not sure how to go aboutit", "what if we added
+  dungeons that can be found in the cartography skill".
+- Rejected: Slayer tasks first, the dungeon later.
+- Details (Claude's choice, told to the owner): a Swap button on each poster, torn posters go back up free, a smaller chest below Slayer
+  35, a WANTED tag on monster cards, dungeon steps in the queue. Lakeheart Cave and Whitepeak Summit, in the mockup's list, aren't
+  built or shown yet. All numbers are first guesses from the kill rates. The cave's three monsters are drawn in the new enemy style, with moves of their own.
+
+## 2026-12-23: Slayer bounty points, and why they're wanted
+- Decision: Slayer's points are called "Slayer bounty points", and a Slayer task has a chance of a random line saying why its target is
+  wanted, "most funny, some serious".
+- Why: not given.
+- Details (Claude's choice): half the posters have one; five lines per monster and dungeon (four funny, one serious) and eight that
+  fit any monster. The full name shows on the page's total and in messages; prices and headings on the Slayer page say "bounty points".
+
+## 2026-12-23: All 19 enemies redrawn, bigger, with real moves (mockups/enemies-redraw)
+- Decision: build all 19 as mocked up, and draw the player smaller in fights to make room.
+- Why: "can you upgrade the combat enemies visuals"; on size: "if the player needs to "shrink" to make room for bigger enemies, thats fine";
+  then "Build all 19".
+- Details (Claude's choice, in the mockup): fighters are drawn at 2x in place of 3x, the size of the living backdrop's pixels; the
+  icons are head-and-shoulders portraits; the drake and the Hollow Star strike from a distance.
+
+## 2026-12-23: The areas behind the Combat page redrawn, at 45% (mockups/combat-areas-fancy)
+- Decision: build the eleven redrawn areas, at 45% strength like the other redrawn pages (option B). The same places as before.
+- Why: the owner asked for "the same thing but fancier and upgraded", then picked the brightness ("Build at 45%"). Claude had
+  recommended 45%.
+- Rejected: showing them at 20% (option A); a drake circling over Drake's Spire: "i want the dragon to stand on the volcano like
+  the original, not fly back and forth"; redrawing the strip you fight in, at the top of the page, to match ("Leave the strip").
+- Details (Claude's choice): the people, beasts and buildings added to each area, as listed with the mockup, and the upright
+  scenes for phones, drawn with the build.
+
+## 2026-12-23: Mix and match outfits, in four parts (mockups/outfit-parts)
+- Decision: build the mockup: an outfit is a head, a body, legs with boots and hands, each picked on its own.
+- Why: the owner asked for parts "so players can mix and match", then "Build mix and match".
+- Rejected: feet as a fifth part (too few pixels to notice).
+- Details (Claude's choice): owning an outfit gives all its parts, prices and level 99 unlocks unchanged; a robe covers the legs, so it gives
+  none; a mastery outfit's golden tool is offered while any part of it is worn; colours stay shared (one tunic colour for every cloth part).
+
+## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
+- Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's
+  skills beside it.
+- Why: not given ("Build with bottom B"). Earlier: "i want the bottom ones to accomodate for new skills in the future".
+- Rejected: A (every icon in one bar, which Claude recommended).
+- Details (Claude's choice): one line of skills while everything fits, a second line once it doesn't, sideways scrolling only past that,
+  worked out from the content list so a new skill needs no layout work.
+
+## 2026-12-23: Fishing's waters redrawn, at 45% (mockups/fishing-fancy)
+- Decision: build the redrawn waters, shown at 45% (option B). Only with living light on, as the other redrawn skills.
+- Why: "make the fishing backgrounds the same thing but fancier and upgraded"; why B over A: not given ("Build B at 45%").
+- Rejected: A, the new art at the old 20%.
+- Details (Claude's choice, told to the owner): Leviathan's Pool gets a water of its own (it shared the Abyssal Trench's). The waters
+  still take all of the time of day's light, so they are darker and bluer at night. The stills with living light off are unchanged.
+
+## 2026-12-23: Achievements leads the Collection section
+- Decision: Achievements is the first entry under Collection in the sidebar, above Pets and Completion log.
+- Why: not given.
+
+## 2026-12-23: No black bar under the feet at work
+- Decision: remove the black bar under the characters' feet in the work scenes too, as fights already had.
+- Why: not given ("Remove the black bar").
+- Rejected: leaving it, which would have saved redrawing about 100 MB of outfit pictures.
+- Details (Claude's choice): a soft shadow takes its place, as in fights, so nobody floats. The solid black strips under dock jobs,
+  barn jobs, farm chores, spells and rites became soft shadows too: beside the new feet they read as the same bar.
+
+## 2026-12-23: Worn gear redrawn, and shown wherever you wear it (mockups/worn-gear)
+- Decision: build the whole mockup: a shape of its own for every tier of armour and weapon, matching icons, gear that never showed
+  (skilling outfits, skill gloves, stealth gear, capes, boots) drawn on you, and you in the Gear window.
+- Why: not given ("Build all of it").
+- Rejected: building only the gear shown in fights.
+- Details (Claude's choice): while you work, your skilling outfit shows over the default Adventurer look only; an outfit picked in
+  Appearance wins (proposed to the owner, who didn't change it). Jewellery stays undrawn: at this size it would be a pixel or two. The
+  Cutpurse's Knife and Shuttered Lantern don't show at work, as your hands hold the job's tools.
+
+## 2026-12-23: Menu sounds are parchment, with a bell on hover (mockups/ui-nav-sounds)
+- Decision: build set B (Parchment) for every menu sound, but with set C's (Chime) hover sound.
+- Why: not given ("build parchment everything but chimes hover sound"). The hover sound was open to change too ("you can change
+  the hover sound too").
+- Rejected: A (Timber: wooden knocks and latches); C (Chime: small gold bells) for the rest.
+- Details (Claude's choice): one press makes one sound, so these replace the click and never add to it. Ordinary buttons keep
+  the click. Tabs, filter chips and entries in a book's list share the tab tick; links and Back in a book turn the page.
+  The mockup's tabs rose very slightly in pitch from left to right; the game's don't: on paper it
+  is hardly a pitch.
+
+## 2026-12-23: The bank card's lists are centred and start folded
+- Decision: in the bank only, an item's "Where to get it" and "Used for" are centred, fold up, and start closed.
+- Why: not given.
+- Details (Claude's choice): every item you pick starts closed, so nothing is remembered between items. Hover cards stay as they were.
+
+## 2026-12-23: Settings centred, with a search box
+- Decision: the settings tabs and cards sit centred under the "Settings" header, and the page gets a search bar.
+- Why: not given ("can you center the settings box and tabs under the "Settings" header. and add a search bar").
+- Details (Claude's choice): the box sits right of the header, as the Shop's does. It searches every tab at once and shows
+  the matches together, so you don't need to know which tab a setting is on.
+
+## 2026-12-23: No node name on the animation bars
+- Decision: the chip at the top right of a skill's animation bar that named the node you're using is gone, in every skill.
+- Why: not given ("remove the chip that says what node youre using on the top right of the animation bars").
+- Details (Claude's choice): Farming's and Husbandry's chips stay: they show the time to the next harvest or baby, not a node.
+
+## 2026-12-23: Statistics as a record book
+- Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
+- Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik
+  window rework".
+- Rejected: B, parchment sheets pinned up like the quests (`mockups/statistics-book`).
+- Details (Claude's choice): green leather like the completion log's album (the wiki's book is brown). XP, coins and total level show at the same
+  time. Each skill has a second, darker colour for paper. Hitpoints is left out of the shares of your time: it trains
+  along with your combat style, so fighting would count twice. "Paid out" is everything ever paid; what isn't counted by name is one
+  line, "Shop and fees".
+## 2026-12-23: Food in Cooking's scene is in proportion to the cook
+- Decision: food being cooked is drawn small (about two thirds of the old size, shrimp half) and never leaves the bar.
+- Why: "make it so the cooking food isnt so big in the animation bar. the shrimp is massive and cuts off".
+
+## 2026-12-23: The completion log is a collector's album (mockups/completion-rework)
+- Decision: build look A: the wiki's open book in green leather, finds mounted on the left page, the picked one on the right.
+- Why: the owner wanted it to match "recent things like the quest window ui rework and wik window rework". Why A over the others:
+  not given ("Build A, the album").
+- Rejected: B (a pinned notice per chapter, like the quest log) and C (a curio cabinet with a drawer per chapter).
+- Details (Claude's choice): ten chapters instead of Items / Pets / Monsters, pages that turn, a "Missing only" button, and a contents
+  page behind the red ribbon. As before, items and pets not found yet stay "???" but say where to get them.
+
+## 2026-12-23: Combat areas on the Cartography map are looks only (mockups/combat-areas-map)
+- Decision: the Cartography map shows the base combat areas in the order you reach them, as scenery. It doesn't open areas or start fights.
+- Why: the owner: "i wanted the cartography map to only visually match the combat area progression for base combat". The two didn't line up before (Hollow Marsh was next to town on the map, five areas weren't on it).
+- Rejected: pins on the map with each area's monsters and a Fight button (Claude's suggestion).
+- Decision: built with the trail (option A, "Build with trail"): a dotted line to each area once it's open. Why: not given.
+- Rejected: the places without a trail (option B).
+- Details (Claude's choice): the landmarks are always on the map, under the fog; an area's name and its trail show once it's open in
+  Combat. Names hide when zoomed far out, where they would pile up.
+
+## 2026-12-23: Achievements as a hall of banners
+- Decision: build option B: a banner per skill on the keep's wall, monsters as trophies, the picked one's steps and Next up at the right.
+  The rolled-up end of a banner is always right behind the step being worked on, never between two steps.
+- Why: "build B, but make sure the rolled up portion is always behind the current one theyre working for, some of them look like the
+  rolls are randomly in the middle between tiers". (The mockup had moved the roll along with progress inside a step.)
+- Rejected: option A (a row per skill with diamonds and squares, `mockups/achievements-layout`).
+- Details (Claude's choice, told to the owner): Collection and Wealth have two big banners each; what is neither a step nor a
+  monster is a small "feat" tile under the wall; progress inside a step shows as a bar in the card, not on the banner.
+
+## 2026-12-23: Thieving's marks match the player's style
+- Decision: the ten people you pickpocket are redrawn like the player characters: pixel by pixel, with floating hands.
+- Why: not given ("update the thieving NPCS to look like the modern character designs"). Replaces "Townsfolk keep their look" in the
+  2026-12-22 floating hands entries.
+- Details (Claude's choice): each keeps their hat, colours and what they carry, so they are still known at a glance. Quest
+  portraits and the Bandit monster are not part of this.
+
+## 2026-12-23: Quests on parchment, as pinned notices (mockups/quest-parchment)
+- Decision: build look A: the quest log as parchment slips on pins, the picked quest on a big pinned sheet.
+- Why: "i want the quest descriptions to show up on parchment and the quest list to show up as something that matches". Why A over
+  the others: not given.
+- Rejected: B (rolled scrolls with ribbons and seals) and C (one ruled guild ledger with a charter).
+- Details (Claude's choice): it shows with living light on or off, and the ink colours don't follow the player's own colours.
+
+## 2026-12-23: Rare babies at 15%
+- Decision: a plain pair's baby is a rare 15% of the time, up from 3%.
+- Why: the owner took Claude's suggestion ("Raise rares to 15%"). With babies taking 4 to 12 hours, 3% meant about 5 to 17 days for
+  a kind's first rare; 15% makes it about 1 to 3 days.
+- Rejected: keeping 3%.
+- Unchanged: 25% with one rare parent, always with two.
+
+## 2026-12-23: Breeding takes 4 to 12 hours a baby
+- Decision: a pair has a baby every 4 to 12 hours, instead of a chance at every 10-minute harvest (about 2 an hour at best).
+- Why: "breeding should be good income but take longer than normal harvests. like 4-12 hours to get a breed". An audit had found a
+  tended White Bison pair making about 277K coins an hour.
+- Rejected: cutting what bred animals sell for (Claude's suggestion).
+- Details (Claude's choice, told to the owner): the wait is a sure one that fills up, not a dice roll, so it always lands in the
+  range; happiness and maxed needs decide where in it (12h neglected, 5h happy, 4h happy and maxed), for every animal alike;
+  taking a parent out starts over, so rares can't be swapped in at the last moment.
+
+## 2026-12-23: Audit fixes: crew XP, farm time, queue estimates; the Thieving pet waits
+- Decision: fix three bugs from the gameplay audit: workers cutting your XP (clicking, Thieving knockouts), Farming time and pet
+  rolls counting twice during a chore, and queue estimates for Thieving crews. Leave the Thieving pet alone for now (stunned time
+  doesn't count towards it, so it takes longer than other pets).
+- Why: "fix 1. fix 2. fix 3. leave 4 alone for now."; no reason given for leaving the pet.
+- Rejected: none.
+
+## 2026-12-23: Devotion's living light temple redrawn, at 45% (mockups/devotion-fancy)
+- Decision: build the redrawn temple into the living light setting, for no patron and all seven gods, wide and upright, at 45%
+  strength (option B: the cards' own frosted glass stays at 20%). Same scene as before.
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting" and "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): arches, stained glass, the god's sign carved round the walls, altar
+  offerings and candles, and extra things for each god. Korrath's sword, Varkhul's hammer and Meridane's trident sit lower so the
+  top edge doesn't cut them off; Solenne also holds a sickle, Pellwick a hand of cards, Meridane a pearl. The still temple
+  (setting off) is unchanged.
+
+## 2026-12-23: The title screen's keep hall (mockups/menu-bricks)
+- Decision: build option B, the keep hall: castle stone, two leaded windows the light comes from and a flagstone floor, for adventurers with no scene of their own.
+- Why: the owner asked for "a better visual for the background brick texture and the rays of light", then picked it ("build the keep hall"); no
+  reason given for B over A. Claude had recommended B, as the light then has somewhere to come from.
+- Rejected: A, the same bricks redrawn with light that falls on them.
+- Details (Claude's choice, told to the owner): the adventurer is about 7% smaller so their pixels line up with the wall's; the hall keeps its own colours
+  whatever the background colour theme (the keep doors, now the same stone, still take it); no gold bar under the feet.
+
+## 2026-12-23: Inscription's living light library redrawn, at 45% (mockups/inscription-fancy)
+- Decision: build the redrawn library into the living light setting, wide and upright, at dawn, day, dusk and night, at 45%
+  strength (option B).
+- Why: the owner asked for it "as detailed as sailing and woodcutting", "basically the same scene, just better details", then
+  picked the brightness ("Build it at 45%"). Claude had recommended 45%, as the detail gets lost at 20% and the other redrawn
+  skills show at 45%.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): the windows share one valley, so there is one sun or moon and not three; rune
+  glass in the windows; glyphs, scrolls and crystals on the shelves; a desk with a quill that writes by itself, a basket of scrolls,
+  a pile of tomes and an owl; a book that puts itself back; runes rising off the rug. The still library is unchanged.
+
+## 2026-12-23: Questing's living light guild hall redrawn, at 45% (mockups/questing-fancy)
+- Decision: build the redrawn guild hall into the living light setting, wide and upright, at 45% strength (option B).
+- Why: the owner asked for "the same thing but fancier", then picked the brightness ("Build it at 45%"). Claude had recommended
+  45%, as the detail gets lost at 20% and the other redrawn rooms show at 45%.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): a shelf with a keepsake from each quest, a stained-glass guild star, banners
+  and shields, red thread between the notices, a chest and a carpet; a dragon circles the castle. Always day, and no hearth in the
+  upright room (its glow only), both as before.
+
+## 2026-12-23: Thieving's ten job places redrawn, at 45% (mockups/thieving-places-fancy)
+- Decision: build the ten redrawn job places into the living light setting, at 45% strength like the alley (the cards' own
+  frosted glass stays at 20%). The same ten places as before, wide only.
+- Why: the owner asked for the mockup after the alley was built ("Mock up job places"), then picked the brightness ("Build
+  them at 45%"). Claude had recommended 45%: at 20% the background went nearly dark whenever a job started.
+- Rejected: showing them at 20% (option A).
+- Details (Claude's choice): the people, animals and buildings added to each place, as listed with the mockup. With the
+  setting off, jobs still keep the still alley.
+
+## 2026-12-23: Thieving's living light alley redrawn, at 45% (mockups/thieving-fancy)
+- Decision: build the redrawn alley into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%). Same scene as before.
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting" and "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the clock tower, the lookout with a rope, the WANTED bills, the ivy and the loot sacks are new,
+  pointed out in the mockup. The still alley (setting off) is unchanged.
+
+## 2026-12-23: Foraging's 13 plant scenes in detail, at 45% (mockups/forage-scenes-detailed)
+- Decision: build the 13 redrawn plant scenes as shown, at 45% strength (option B: the cards' own frosted glass stays at 20%).
+- Why: the owner asked for "the 13 plant scenes in the same detail" as the tent, then picked the brightness ("Build at 45%").
+  Claude had recommended 45%, the same as Woodcutting's trees, as 20% hides most of the detail.
+- Rejected: showing them at 20% (option A).
+- Details (Claude's choice, shown in the mockup): landmarks added to the same places (a cottage, a village spire, a barn and
+  cart, a windmill, a cock, a hare, a lighthouse, sailing boat and puffins, willows, a stag), and the marsh warmer. As with the trees, they
+  replace the stills too, so living light off shows the same picture still, and they take half of the hour's tint.
+
+## 2026-12-23: Farming's living light farm redrawn, at 45% (mockups/farming-fancy)
+- Decision: build the redrawn farm into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 28%).
+- Why: the owner asked for the background to be "as detailed as sailing and woodcutting" and "basically be the same scene,
+  just better details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 28% hides most of
+  the detail.
+- Rejected: showing it at 28% (option A).
+- Details (Claude's choice): the cards' glass stays the farm by day but takes the time of day's light, as over the still
+  farm (a little greyer at dusk than the mockup's, which used the dusk farm). The still farm (setting off) is unchanged.
+
+## 2026-12-23: Husbandry's living light barn redrawn, at 45% (mockups/husbandry-fancy)
+- Decision: build the redrawn barn into the living light setting, wide and upright, at 45% strength (option B: the cards' own
+  frosted glass stays at 20%). The same barn with everything in its place, still following the time of day.
+- Why: the owner asked for it "as detailed as sailing and woodcutting", and "basically be the same scene, just better details",
+  then picked the brightness ("Build B at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the cat keeps its round but is solid, as the owner asked of Crafting's, and walks at that cat's pace,
+  so the round takes 77 seconds instead of 24. The upright barn gains door leaves, a window, the rope, a dozing cat and a hen,
+  as shown in the mockup. The still barn (setting off) is unchanged.
+
+## 2026-12-23: Foraging's living light tent as detailed as Woodcutting and Sailing (mockups/forage-tent-detailed)
+- Decision: build the detailed tent into the living light setting, wide and upright, in place of the plainer one of the day
+  before. Every prop stays where it was, and so do the 45% strength and half of the hour's tint.
+- Why: the owner asked to "make it as detailed as sailing and woodcutting", as "basically the same scene, just better
+  details", then approved the mockup ("Build it in game"). This replaces "something like arcana" (below) for the tent.
+- Rejected before, still so: 11 baskets and props overlapping. The room between the props stays.
+- Details (Claude's choice): three small additions, a potted ivy, a patch on the canvas and birds outside. The still tent
+  (setting off) and each plant's own place are unchanged.
+
+## 2026-12-23: Smithing's living light lava works redrawn, at 45% (mockups/smithing-fancy)
+- Decision: build the redrawn lava works into the living light setting, wide and upright, at 45% strength (option B: the
+  cards' own frosted glass stays at 20%). Same scene and layout as before.
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting" and "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the river now flows left, so the wheel turns the right way to lift full buckets; the quay,
+  lanterns, obsidian and salamander are small additions, listed with the mockup. The still lava works (setting off) are unchanged.
+
+## 2026-12-22: Fletching's living light workshop redrawn, at 45% (mockups/fletching-fancy)
+- Decision: build the redrawn workshop into the living light setting, wide and upright, at 45% strength (option B: the
+  cards' own frosted glass stays at 20%). The same room with the same props.
+- Why: the owner asked for it "as detailed as sailing and woodcutting" and to "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): a few props moved so none overlap; small additions, pointed out in the mockup as easy to drop
+  (a log pile, a bow's drawing, a hank of strings, a shelf under the bench, green lower panels, an archery range and a robin
+  outside). The still workshop (setting off) is unchanged.
+
+## 2026-12-22: Mining's living light is a crystal cavern, at 45% (mockups/mining-cavern)
+- Decision: build the mockup into the living light setting, wide and upright, at 45% strength (option B), in place of the
+  lantern-lit wall. The cards' own frosted glass stays at 20%.
+- Why: the owner asked for "an upgrade to the mining skills background live light image", "as detailed as sailing and
+  woodcutting", then approved it ("Build it at 45%").
+- Rejected: showing it at 20%, as the wall was (option A).
+- Details (Claude's choice): what stands in the cavern, and that it looks the same at every hour, as it is underground. The still
+  tunnel (setting off) is unchanged.
+
+## 2026-12-22: Cooking's living light pantry redrawn, at 45% (mockups/cooking-fancy)
+- Decision: build the redrawn pantry into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%).
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting" and "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): a garden view in the window, tiles behind the counter, a lantern in each
+  dresser and a copper pan on the rail; upright, three copper pans and no lanterns. The still pantry (setting off) is unchanged.
+
+## 2026-12-22: Crafting's living light workshop redrawn, at 45% (mockups/crafting-fancy)
+- Decision: build the redrawn workshop into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%).
+- Why: the owner asked for it "as detailed as sailing and woodcutting", "basically ... the same scene, just better details",
+  then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): props added to fill bare spots (wall timbers, dyed yarn, an apron, a rope coil, a trunk, bench
+  drawers, a cushion for the cat), pointed out in the mockup with the offer to take any out. The cat shows at 55% over the
+  brighter room (30% over the still one), so it is still easy to spot. The still workshop (setting off) is unchanged.
+
+## 2026-12-22: Herblore's living light cellar redrawn, at 45% (mockups/herblore-fancy)
+- Decision: build the redrawn cellar into the living light setting, idle and brewing, wide and upright, at 45% strength
+  (option B: the cards' own frosted glass stays at 20%).
+- Why: the owner asked to "make it as detailed as sailing and woodcutting", then picked the brightness ("Build it at 45%").
+  Claude had recommended 45%, as most of the new detail is lost at 20%.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the still room (setting off) is unchanged. On a PC the cards still cover most of the cauldron,
+  as before, which the mockup pointed out.
+
+## 2026-12-22: Arcana's living light sanctum redrawn, at 45% (mockups/arcana-fancy)
+- Decision: build the redrawn sanctum into the living light setting, wide and upright, at 45% strength (option B: the
+  cards' own frosted glass stays at 20%).
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting", then picked the brightness ("Build it at
+  45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): always night, as before. The upright one leaves out the brazier, globe, candelabra and telescope,
+  for room. The still sanctum (setting off) is unchanged.
+
+## 2026-12-22: Foraging's living light tent redrawn at Arcana's level of detail, at 45% (mockups/forage-tent-fancy)
+- Decision: build a redrawn forager's tent into the living light setting, wide and upright, at 45% strength (option B: the
+  cards' own frosted glass stays at 20%), with the detail lowered from the approved mockup to "something like arcana".
+- Why: the owner first asked for "a more detailed base foraging live light background behind the nodes", then, while it was
+  being built, "can you lower the detail so its something like arcana". Claude took that to mean a calm wall,
+  a few big plain props with room between them and one glowing centre.
+- Rejected: the busy first version (every surface textured, 11 baskets, props overlapping); showing it at 20% (option A).
+- Details (Claude's choice): the still tent (setting off) and each plant's own place are unchanged, and the tent takes half
+  the hour's tint, as the trees' places do, since it has a sunset of its own.
+
+## 2026-12-22: Construction's living light house redrawn, at 45% (mockups/construction-fancy)
+- Decision: build the redrawn house into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%). Same eight builds at the same levels.
+- Why: the owner asked for the background to be "as detailed as sailing and woodcutting", then picked the brightness
+  ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the time of day moves on with each build (dawn at the ruin, dusk at the manor), pointed out in
+  the mockup with the offer to keep it all daytime. The still workshop (setting off) is unchanged.
+
+## 2026-12-22: Construction's scene is one living builder's yard (mockups/construction-strip)
+- Decision: build the mockup: one open-air yard for every recipe, following the time of day, with the player's own house going up behind at the skill backdrop's eight levels. Six kinds of work, every piece made from the item's own sprite, a pile or hand cart that fills over five.
+- Why: the owner asked for "a rework of the construction animation bar that matches the new live light standard", then approved the mockup ("Build it in game").
+- Details (Claude's choice): low pieces are built on a table, so one hammer motion fits every size. The Potted Fern is potted (with the bricks' motion) and the Red Rug is dyed on an easel. On a phone with a crew nobody has a pile, for want of room.
+
+## 2026-12-22: Woodcutting's own forest as detailed as its trees' places
+- Decision: the living light forest behind the tree list (shown while you chop nothing) is redrawn to the detail of the 11
+  tree places below, and the great oak's foot is redrawn as part of its trunk.
+- Why: the owner asked to "update the base woodcutting living light background to match the detail of the new ones", and
+  said the oak's base "doesnt fit with the tree".
+- Details (Claude's choice): a waterfall, a felled pine and a sleeping fox; 45% strength like the tree places, as 20% hid
+  most of the detail. Still pines only, with no bare trunks in front (the 2026-12-21 rule).
+
+## 2026-12-22: Shop Skills tab is shelves of tiles with a card (mockups/shop-skills-fit)
+- Decision: build option B: a shelf of small tiles per group (Upgrades, Crew, Gear) and the picked one's card at the right, like the Sell tab.
+- Why: the owner asked for a layout "so it doesnt have to scroll down", then picked B ("this one"); no reason given for B over A.
+- Rejected: A, a grid of same-size cards that keeps every Buy button on the page. Claude had suggested A, as B takes two clicks to buy.
+- Details (Claude's choice): it opens on the first thing you can buy, and training gear keeps its amounts (×1 to ×500) on the card. Upright phones keep the folding list.
+
+## 2026-12-22: Shop Supplies start folded
+- Decision: every header on the shop's Supplies tab starts collapsed.
+- Why: not given ("make supplies start with every header collapsed").
+- Details (Claude's choice): one you open stays open next time, like the game's other folds; open or closed choices from before are dropped, so everyone starts folded.
+
+## 2026-12-22: Title screen and loading screen redrawn (mockups/menu-rework)
+- Decision: build the mockup: the title screen keeps its parts and places but shows more of the scene on one pixel size, and each slot shows its adventurer's place and skill; the loading screen is the city's gate at the time of day.
+- Why: the owner asked for "a visual rework of the existing main menu and loading screen that is mostly just a better looking version of what already exists", had the loading screen's gates redrawn to "look more like city gates from the outside instead", then approved it ("Build it in game").
+- Rejected: the first loading screen, which looked at the gates from inside the keep.
+- Details (Claude's choice): the planks, ribbon and settings gear are the ones built since the mockup. An idle or fighting adventurer stands in front of the keep's bricks, as before. Paved places, rooms and boats get no grass in front.
+
+## 2026-12-22: Settings rearranged, with new options (mockups/settings-layout)
+- Decision: build the whole mockup: six tabs (General, Graphics, Sound, Alerts, Saves, Help) with explanations always showing, a gear on the title screen, and the new settings (text size, graphics preset, reduce motion, battery saver, proficiency, daily and area alerts, import from a file, sharing the save file on phones). The preset only sets the scene switches. Text size scales the whole UI, not just the text. Android gets its own "save to" screen where iOS gets the share sheet.
+- Why: the owner asked to "see what can be improved, reorganized, added", then approved the mockup ("Build all of it"). The preset, text size and Android details were Claude's choices while building.
+- Rejected: none given.
+
+## 2026-12-22: The audit's three design questions
+- Decision: finished daily tasks not claimed by midnight pay out automatically ("pay auto"); an animal taken out of a pen and put back keeps its needs ("keep stats"); short actions' daily amounts stay as they are ("leave be").
+- Why: not given.
+- Details (Claude's choice): the bonus pays too when all three were finished. In the bank animals are only a count, so one that lived in a pen goes back in before a new one, and is the last to be sold or butchered.
+
+## 2026-12-22: Store the graphs as changes, and fix the audit's clear bugs
+- Decision: the statistics graphs save only the skills whose XP moved between samples, with old saves still loading, and the clear bugs from the code audit are fixed. The audit's three design questions (unclaimed daily rewards at midnight, needs of an animal taken out and put back, daily amounts for short actions) are still open.
+- Why: the owner asked "the graphs take that much info?" (two thirds of a save), then: "yes, fix the graph storage and the clear bugs".
+
+## 2026-12-22: Hewn oak title planks and rolled banner buttons (mockups/plank-ribbon)
+- Decision: build plank A (one hewn oak board, rough sawn ends, nails) and ribbon B (a banner whose ends curl into rolls, no tails) for every plank and ribbon in the game.
+- Why: not given. The owner asked for mockups of the plank title bar and the ribbon button, then picked "plank a ribbon b".
+- Rejected: planks B (iron-bound) and C (walnut guild sign, gold rim), ribbons A (folded satin, tails) and C (pointed pennant). Claude had suggested plank C with ribbon A.
+- Details (Claude's choice): sizes stay as they were (the mockup's ribbons were a little taller).
+
+## 2026-12-22: First Day plays out in scenes, dawn to night (mockups/first-day-living)
+- Decision: build the mockup: every step's dialog is set in its own place at its own hour, with Hale and you in it, one talk box, and a trail of nine pictures in place of "STEP 1 OF 9". The offer is at his camp at dawn, the farewell there at night under the tear, and the sidebar card shows the step's place. Words, goals and rewards unchanged.
+- Why: the owner asked for "a visual rework for the intro quest", then approved the mockup ("Build it in game").
+
+## 2026-12-22: Sailing's backdrop redrawn in living light (mockups/sailing-backdrop)
+- Decision: the harbour and every voyage get a redrawn place of their own, with new vessels, pier and mirrored water; portrait shows each voyage's place. The moving clouds, sun and moon, casting off and the slide between places stay. With the setting off the same places show, held still, since the redrawn vessels wouldn't match the old scenes.
+- Why: the owner asked for "background art rework in living light style for sailing as well", then approved the mockup ("Build it in game").
+- Rejected: none given.
+
+## 2026-12-22: Achievements, pets and proficiency milestones are announced once
+- Decision: no "Achievement" or "Pet found" banner over the skill scene. Achievements keep the plaque at the bottom; pets keep the full-screen moment (or the toast with it off). The scene banner (2026-12-21) now only shows proficiency milestones, and a milestone is a toast only when that scene isn't on screen.
+- Why: the owner noticed achievements popping up twice in two different ways, then chose to remove the pet banner and to show milestones once too.
+
+## 2026-12-22: Crafting's cat is solid and livelier, its rug redrawn
+- Decision: the workshop cat must not be see-through, must look better as it moves and walk a little faster; the red rug on the floor is redrawn. Built as a grey tabby on its own solid layer, walking 14 px a second instead of 9, with a patterned, fringed rug; the scene above the recipes matches.
+- Why: the owner: the cat "is semi transparent", "needs to look better during its animations and it needs to walk a little faster", and the red carpet "looks bad".
+
+## 2026-12-22: A more detailed Cartography map (mockups/detailed-map)
+- Decision: build the mockup: the same world painted at 32 px a tile instead of 10. Points of interest are drawn as places, with a small corner sign while open and none once explored, and show only once their tile is charted. The ice wall and the sky keep their old art.
+- Why: the owner asked for "a more detailed version of the current cartography map", then approved the mockup ("Build detailed map").
+
+## 2026-12-22: Woodcutting's trees each get a fancy place, at 45%
+- Decision: build the 11 redrawn scenes behind the tree list (`mockups/tree-scenes-fancy`) as shown, at 45% strength
+  (option B: the cards' own frosted glass stays at 20%).
+- Why: the owner asked for the tree backgrounds to be made fancy; no reason given for the brightness (Claude had
+  recommended 45%, as 20% hid most of the new detail).
+- Rejected: keeping them at 20% (option A).
+
+## 2026-12-22: A mastery outfit for level 99 in each skill (mockups/mastery-outfits)
+- Decision: build the mockup: 23 outfits, one per skill, free and unlocked at 99 (skills already there count). Look only. Colours are fixed except the skin, gold trim is the shared 99 mark, and the trade's tool is an extra weapon choice while the outfit is worn.
+- Why: the owner asked for "a character cosmetic for 99 in each skill as an unlock", "an outfit", then approved the mockup ("Build it in game").
+- Details (Claude's choice): called "mastery outfits" because the shop's "skilling outfits" (+5% XP gear) already exist. Several earned at once share one pop-up.
+
+## 2026-12-22: The Home is a map-sized window with a side window (mockups/home-window)
+- Decision: build the mockup: the house cut open in a window the size of the Cartography map, rooms with 6 wall and 7 floor rows, and a side window like the map's for picking, placing and building furniture. It replaces the strip rooms and Edit mode.
+- Why: the owner asked for "a larger window to work with "the size of the cartography map"" where the player "places furniture with a side window similar to the nodes", then approved the mockup ("Build it in game").
+
+## 2026-12-22: The Reaper's Hall and the Trading Post get living light backdrops at 60% (mockups/hall-post-living)
+- Decision: build both mockups at 60% strength with frosted cards (skill pages show theirs at 20%). The Hall has one scene; the Trading Post one per time of day. Part of the Living light backdrops setting.
+- Why: the owner asked for "a living light background design for the reapers hall and trading post", then approved the mockup ("Build both at 60%"). Claude's reason for 60%: the cards cover most of both pages, so 20% would barely show.
+
 ## 2026-12-22: The Bank is a vault and the Shop a general store (mockups/bank-shop-living)
 - Decision: build both mockups: living light rooms behind the two pages, which keep their layouts. The bank's grid stands in an iron rack with gold and chests below it; the shop's tabs hang from an awning, its sections sit on shelves, and a counter runs along the bottom. Shown only with living light backdrops on.
 - Why: the owner asked for "nice backgrounds" for the bank and shop that "make sense and mostly keep their forms", then approved the mockup ("Build both in game").
+
+## 2026-12-22: Backgrounds are full scenes, and replace the skill backdrops (mockups/backgrounds)
+- Decision: build all 12 redrawn backgrounds. While one is worn, the pages' own backdrops (skills and the like) are off.
+- Why: the owner asked to "redo the background options", approved the mockup ("Build all 12"), and added "make it so selecting a background disabled skill backgrounds".
+- Details (Claude's choice): same names and prices, so owned ones carry over. It covers the Combat, Daily tasks, Quests, Bank, Shop, Trading Post and Reaper's Hall backdrops too; Plain stone brings them back. The work scenes and fights at the top of a page stay. Upright phones show a third of the scene. Previews in the shop are still pictures.
+
+## 2026-12-22: No button cosmetics; outfits and look weapons are bought
+- Decision: the ability to change how buttons look is removed. The character's outfits and weapons, free until now, become cosmetics sold for coins.
+- Why: not given ("can you remove the ability to change the button cosmetics?"; "add the current character outfits and weapons as purchasable cosmetics").
+- Details (Claude's choice): bought button looks are refunded at their price; the outfit and weapon worn now stay owned; the default outfit and weapon, empty hands and colours stay free; Gravecloth stays the Reaper's Hall's. Outfits 75K-300K, weapons 50K-250K.
+- With mastery outfits (added the same day): those stay free at level 99, with whatever they hold.
 
 ## 2026-12-22: Fletching's scene is one bowyer's workshop (mockups/fletch-strip)
 - Decision: build the mockup: one workshop for every recipe, open onto an archery range and following the time of day. Bows are strung, arrows shaved, feathered and tipped, and a rack or barrel fills over five. As close up as the other scenes.

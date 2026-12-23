@@ -40,6 +40,9 @@ namespace Lemrov.Unity.UI
             Ui.SetText(time, Format.Seconds(seconds));
             Ui.SetText(xp, "+" + Format.Whole(xpGain) + " xp");
         }
+
+        /// <summary>Something you set out makes it quicker (Hunter's bait): the time turns green.</summary>
+        public void SetQuick(bool on) { time.EnableInClassList("quick", on); }
     }
 
     public class Bar : VisualElement

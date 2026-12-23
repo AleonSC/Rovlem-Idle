@@ -108,6 +108,7 @@ namespace Lemrov
             Item(c, "flax", "Flax", ItemCategory.Resource, 2);
             Item(c, "bowstring", "Bowstring", ItemCategory.Resource, 5);
             Item(c, "wild_berries", "Wild Berries", ItemCategory.Food, 5).Heal = 38;
+            Item(c, "honeycomb", "Honeycomb", ItemCategory.Food, 9).Heal = 62;
             Item(c, "mushroom", "Forest Mushroom", ItemCategory.Food, 15).Heal = 98;
             Item(c, "sunfruit", "Sunfruit", ItemCategory.Food, 30).Heal = 150;
             Item(c, "glowcap", "Glowcap", ItemCategory.Food, 55).Heal = 230;
@@ -130,6 +131,8 @@ namespace Lemrov
             // Hides: dropped by monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
             foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
 
+            HunterMaterials(c);
+
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
             Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, null, 30, 3);
@@ -139,6 +142,10 @@ namespace Lemrov
             Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Melee, 65);
             Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, null, 75, 7);
             Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Melee, 85);
+            // The Troll Cave's chest only (rare): hits hardest of the amulets worn at 40, but it's no truer.
+            Wear(Item(c, "mossback_tusk", "Mossback's Tusk", ItemCategory.Equipment, 900), EquipSlot.Amulet, 7, 9, 0, null, 40);
+            // Slayer points only (the Slayer page): a pocket charm against what your poster wants.
+            Wear(Item(c, Slayer.Charm, "Slayer's Charm", ItemCategory.Equipment, 100), EquipSlot.Pocket, 0, 0, 0, null, 1).Equip.SlayerDamage = GameRules.SlayerCharmDamage;
             // The Astral Rift's rare jewellery (any style, worn at 90): a ring and an amulet a tier above the crafted ones.
             Wear(Item(c, "rift_ring", "Riftwalker's Ring", ItemCategory.Equipment, 12000), EquipSlot.Ring, 10, 10, 18, null, 90);
             Wear(Item(c, "titan_heart", "Titan's Heart", ItemCategory.Equipment, 16000), EquipSlot.Amulet, 18, 12, 0, null, 90);
@@ -189,7 +196,7 @@ namespace Lemrov
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver
         /// and a gold band (speed) and pendant (XP) per gem; Silver/Gold are the Crafting levels.</summary>
         public static readonly JewelGem[] JewelGems = {
-            new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching", Devotion.SkillId } },
+            new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching", Bait.SkillId, Devotion.SkillId } },
             new JewelGem { Gem = "sapphire", Silver = 35, Gold = 60, Skills = new[] { "fishing", "cooking", "sailing", "cartography" } },
             new JewelGem { Gem = "emerald", Silver = 50, Gold = 70, Skills = new[] { "foraging", "farming", "herblore", "husbandry" } },
             new JewelGem { Gem = "ruby", Silver = 65, Gold = 80, Skills = new[] { "mining", "smithing", Home.SkillId } },

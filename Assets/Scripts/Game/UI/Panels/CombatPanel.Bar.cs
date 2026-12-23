@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// The Combat panel's loadout bar under the scene: four buttons (Rotation, Style, Food, Gear), each an icon, a gold
     /// kicker over what's set, value chips on the right and a chevron. Each opens its popup: the ability rotation, the
     /// style / stance / spell picker with the skill tree, the food picker, the style's loadouts. Also the centred fold
-    /// headers ("◆ ROUTE FROM TOWN ◆", the area's name) that hide the route or the monster cards.
+    /// headers ("◆ ROUTE FROM TOWN ◆", the area's name), each on a solid card, that hide the route or the monster cards.
     /// </summary>
     public sealed partial class CombatPanel
     {
@@ -40,6 +40,7 @@ namespace Lemrov.Unity.UI
             barFood = BarBtn(bar, "FOOD", "The food you eat in combat", () => foodBox.OpenPicker(barFood.Root));
             barGear = BarBtn(bar, "GEAR", "Your combat gear: the style's " + GearSets.PresetCount + " loadouts", () => OpenGear(barGear.Root));
             barGear.Chips.AddToClassList("wrap");
+            barGear.Root.AddToClassList("gear"); // a little wider: three chips
             barStyle.Root.AddToClassList("second"); // portrait: two buttons per row
             Ui.MarkEnds(bar);
             return bar;
@@ -161,7 +162,8 @@ namespace Lemrov.Unity.UI
         string gearBarSpeed = "";
 
         /// <summary>"── ◆ TITLE ◆ ──" across the panel with a chevron box at the far right; clicking it hides or shows
-        /// <paramref name="body"/> (saved under <paramref name="key"/>). <paramref name="sub"/>, if not null, is a dim line
+        /// <paramref name="body"/> (saved under <paramref name="key"/>). Put it on a card: its words don't read
+        /// straight on the area's scene. <paramref name="sub"/>, if not null, is a dim line
         /// under the title (set it with Ui.SetText). <paramref name="title"/> is the label to set.</summary>
         VisualElement FoldHeader(string text, string key, VisualElement body, out Label title, out Label sub, bool withSub, params string[] classes)
         {
@@ -191,6 +193,7 @@ namespace Lemrov.Unity.UI
                 bool open = head.ClassListContains("folded");
                 apply(open);
                 Settings.SetOpen(key, open);
+                UiSound.Fold(open);
             });
             HoverCard.Hint(head, "Fold or unfold");
             apply(Settings.IsOpen(key, true));

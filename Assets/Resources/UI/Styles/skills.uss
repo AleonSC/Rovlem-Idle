@@ -117,9 +117,9 @@
    space left of the player frame. Its hop is set in code (translate). */
 .scene-pet { position: absolute; left: -34px; bottom: 2px; width: 64px; height: 64px; scale: -1 1; }
 .scene-pet.scene-pet-clear { left: -94px; } /* Thieving: past your loot sack */
-/* Pet found / achievement / proficiency banner across the top of the scene (WorkScene.ShowBanner, mockups/scene-banner):
+/* Proficiency milestone banner across the top of the scene (WorkScene.ShowBanner, mockups/scene-banner):
    a banner card (square, tone edge) with the icon in a frame, "◆ HEADING ◆" in small caps, the name on a small plank
-   and a detail line. The tone (gold, pet, steel) colours the edge, the frame and the heading. */
+   and a detail line. The tone (gold, or steel for proficiency) colours the edge, the frame and the heading. */
 .scene-banner {
     position: absolute; left: 50%; top: 8px; translate: -50% 0;
     flex-direction: row; align-items: center; padding: 7px 14px 7px 7px;
@@ -134,9 +134,6 @@
 .scene-banner-head-text { margin: 0; padding: 0; font-size: 10px; -unity-font-style: bold; letter-spacing: 2.5px; color: var(--gold); }
 .scene-banner-plank { min-width: 140px; }
 .scene-banner-detail { margin: 3px 0 0 0; padding: 0; font-size: 11px; color: var(--text); white-space: nowrap; }
-.scene-banner-pet, .scene-banner-pet > .scene-banner-frame { border-color: var(--pet); }
-.scene-banner-pet .scene-banner-head-text { color: var(--pet); }
-.scene-banner-pet .scene-banner-gem { background-color: var(--pet); }
 /* A proficiency milestone (WorkScene.OnProficiency): steel, like the proficiency bar. */
 .scene-banner-proficiency, .scene-banner-proficiency > .scene-banner-frame { border-color: var(--steel); }
 .scene-banner-proficiency .scene-banner-head-text { color: var(--steel-light); }
@@ -144,6 +141,12 @@
 
 .portrait .scene-stage { left: 4px; right: 4px; }
 .portrait .scene-caption { left: 8px; right: auto; }
+/* Hunter's scene (BaitSlot.cs): the beast's name beside its bait slot, "◆ GREAT BEAR". */
+.bait-caption { align-items: center; }
+.bait-caption-gem { margin: 0 8px 0 0; }
+.bait-caption-text { padding: 0; margin: 0; font-size: 11px; -unity-font-style: bold; letter-spacing: 1.2px; color: var(--gold-bright); }
+.portrait .bait-scene .scene-more { right: 60px; }
+.portrait .bait-scene .scene-pet { left: 30px; } /* beside your head: a phone has no room left of the bush */
 /* Portrait: the workers there's no room to show (WorkScene.ShowLanes), "+3 WORKERS" in the top right corner. */
 .scene-more { position: absolute; right: 8px; top: 8px; }
 
@@ -175,11 +178,27 @@
 .map-bar { display: none; position: absolute; left: 12%; right: 12%; bottom: 8%; height: 4px; background-color: var(--scrim-panel); border-width: 1px; border-color: var(--gold-dark); }
 .map-tile.surveyed .map-bar { display: flex; }
 .map-bar-fill { height: 100%; width: 0; background-color: var(--gold-bright); }
-.map-poi { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
+.map-sites { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.map-site { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
+/* An open point of interest's sign: small, in the tile's corner, so the place shows. */
+.map-poi { position: absolute; right: -8%; top: -8%; width: 40%; height: 40%; min-width: 12px; min-height: 12px; -unity-background-scale-mode: stretch-to-fill; }
 .map-poi.locked { opacity: 0.55; }
 .map-tile.poi-open { border-color: var(--gold-bright); }
 .map-tile.poi-open:hover { background-color: var(--map-target); }
 .map-marker { position: absolute; translate: -50% -100%; }
+/* Combat's areas (MapScene.Areas.cs): the trail's dots (drawn: colour on land, left border's over water, right border's for
+   their edge) and the names of the open ones. */
+.map-trail {
+    position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+    color: var(--map-trail); border-left-color: var(--map-trail-sea); border-right-color: var(--map-trail-edge);
+}
+.map-areas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.map-area-name {
+    position: absolute; translate: -50% 0; margin: 0; padding: 2px 8px; white-space: nowrap;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
+    font-size: 11px; -unity-font-style: bold; color: var(--gold-bright);
+}
+.map-area-name.above { translate: -50% -100%; }
 /* The bigger world (MapScene.View.cs): drag / scroll / pinch; fog over what isn't known; sea that Sailing charts. */
 .map-fog { position: absolute; left: 0; top: 0; width: 100%; height: 100%; -unity-background-scale-mode: stretch-to-fill; }
 .map-tile.sea.charted { background-color: var(--map-sea-charted); }
@@ -254,7 +273,7 @@
     background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
 }
 .map-legend-item { align-items: center; margin-left: 12px; }
-.map-legend-item:first-child { margin-left: 0; }
+.map-legend-item.first { margin-left: 0; }
 .map-legend-text { font-size: 11px; color: var(--text-dim); }
 .map-legend-swatch { width: 11px; height: 11px; margin-right: 5px; border-width: 1px; border-color: var(--border-light); }
 .map-legend-charted { background-color: var(--good); }
@@ -649,7 +668,7 @@
     overflow: hidden; /* BackdropFx sprites past the scene's cropped sides */
 }
 /* Fishing: bubbles from a tap on the water (Scenes/TapBubbles.cs), over the scene and under the cards. Brighter than
-   the scene (.node-backdrop's 0.2) so they read; shown only with the scene (a themed area). */
+   the scene (.node-backdrop's 0.2, living light's 0.45) so they read; shown only with the scene (a themed area). */
 .tap-bubbles { position: absolute; left: 0; right: 0; top: 0; bottom: 14px; overflow: hidden; opacity: 0.6; display: none; }
 .themed > .tap-bubbles { display: flex; }
 .tap-bubble { position: absolute; background-size: 100% 100%; }
@@ -681,17 +700,25 @@
 }
 /* Living light (SkillPanel.Living): the tall loop's host inside the tall backdrop, filling it. */
 .living-tall-host { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
-.living-look { position: absolute; left: 0; right: 0; top: 0; bottom: 0; } /* LivingLooks: one per time of day */
+.living-look { position: absolute; left: 0; right: 0; top: 0; bottom: 0; } /* a loop's box (LivingLooks: one per time of day), its strength set in C# */
 /* BackdropFx: a twinkle or the mine cart, placed in scene pixels over the backdrop (sized in C#). */
 .backdrop-fx { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
 /* A scene built from layers (FarmBackdrop, SailingBackdrop): UI Toolkit fades each child by its parent's opacity on its
    own, so stacked layers at 0.2 would show through each other. Those scenes set their backdrop to 1 and end with this
    veil of the background colour, which gives the same 20% look as a one-picture backdrop. */
 .backdrop-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg); opacity: 0.8; }
+/* A backdrop's cat (Scenes/RoomCat.cs: Crafting's and Husbandry's): its layer is at full strength, with the cat's shape filled
+   in the page's colour under the cat itself at the scene's strength, so it is as calm as the room but nothing shows through it. */
+.room-cat { opacity: 1; }
+.room-cat-solid { -unity-background-image-tint-color: var(--bg); }
+.room-cat-coat { opacity: 0.3; } /* a little over the room's 0.2, so it's easy to spot */
+.barn-cat .room-cat-coat { opacity: 0.5; } /* over the living barn's 0.45 */
+.craft-cat.bright .room-cat-coat { opacity: 0.55; } /* the living workshop shows at 0.45 (RoomCat.Bright) */
 /* Sailing's scene shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
 .bright-backdrop .backdrop-veil { opacity: 0.55; }
 .bright-backdrop .node-blur { opacity: 0.45; }
-/* Farming's living farm: a little brighter than most (28%), under a stronger veil than Sailing's. */
+/* Farming's still farm: a little brighter than most (28%), under a stronger veil than Sailing's. With living light on the
+   farm shows at 45% (SkillPanel.LivingStrength) and the cards' blurs stay at this 28%. */
 .farm-backdrop .backdrop-veil { opacity: 0.72; }
 .farm-backdrop .node-blur { opacity: 0.28; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
@@ -702,6 +729,13 @@
     opacity: 0.2; /* as .node-backdrop's */
 }
 .themed .node-blur { display: flex; }
+/* A page's living light scene (PageScene.cs), its strength set in C#: the Trading Post's, placed as a skill's is from behind the
+   page's head down (the head's text gets a shadow to read over it); the Reaper's Hall's (.room), over all of the page's margins. */
+.page-scene { position: absolute; left: 0; right: 0; top: -20px; bottom: 14px; overflow: hidden; }
+.portrait .page-scene { top: -12px; }
+.page-scene.room { left: -24px; right: -24px; bottom: 0; }
+.portrait .page-scene.room { left: -10px; right: -10px; }
+.page-living .banner-head-col > .dim { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 /* Group headers: a dark veil over their blur so the title reads (SkillPanel.AddBlur). */
 .node-head-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg-deep); opacity: 0.6; }
 /* The eye (SkillPanel.EyeButton): bottom right over the scene; "nodes-hidden" hides the list (kept in place, so
@@ -989,6 +1023,34 @@
 .node-card .action-timer > .bar-fill { border-radius: 0; opacity: 0.3; }
 .node-card .action-timer-sep { color: var(--text-dim); margin: 0 6px; }
 .node-card .action-timer-xp { color: var(--text); }
+.node-card .action-timer-time.quick { color: var(--good); } /* bait in the trap (BaitLine) */
+/* Hunter's bait line (BaitLine.cs): a check box, off until ticked, with what the beast likes and how many you hold. */
+.bait-row {
+    height: 26px; margin-top: 6px; padding: 0 7px 0 5px; align-items: center;
+    border-width: 1px; border-color: var(--border); background-color: var(--bg-deep);
+}
+.bait-row:hover { background-color: var(--panel-3); }
+.bait-check {
+    width: 18px; height: 18px; flex-shrink: 0; margin-right: 7px; align-items: center; justify-content: center;
+    border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel-3);
+}
+.bait-tick { width: 14px; height: 14px; }
+.bait-kicker { font-size: 9px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); flex-shrink: 0; }
+.bait-icon { width: 20px; height: 20px; margin: 0 5px 0 6px; flex-shrink: 0; opacity: 0.5; }
+.bait-name { font-size: 12px; color: var(--text-dim); flex-shrink: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bait-count { margin-left: auto; padding-left: 6px; font-size: 12px; -unity-font-style: bold; color: var(--text-dim); flex-shrink: 0; }
+.bait-row.on { border-color: var(--gold-dark); }
+.bait-row.on > .bait-check { border-color: var(--gold); }
+.bait-row.on > .bait-icon { opacity: 1; }
+.bait-row.on > .bait-name { color: var(--text); }
+.bait-row.on > .bait-count { color: var(--gold-bright); }
+.bait-row.none > .bait-count { color: var(--danger-light); }
+.portrait .bait-row { height: 34px; }
+.portrait .bait-check { width: 20px; height: 20px; }
+/* A beast is wide: it stands right of the level tag and "+ Queue" (portrait has room), and "HUNTING" has a plate over it. */
+.app .beast-card .node-sprite { left: 30px; }
+.app.portrait .beast-card .node-sprite, .app .beast-card.folded .node-sprite { left: 0; }
+.beast-card .node-status { padding: 1px 6px 1px 4px; border-width: 1px; border-color: var(--gold-dark); background-color: var(--bg-deep); }
 /* Needs box (inputs), collapsible like Loot and open by default; between the time / xp box and the Loot header. */
 .node-needs {
     margin-top: 6px; background-color: var(--bg-deep);
@@ -1240,8 +1302,6 @@
 .rank-hint { flex-grow: 1; flex-shrink: 1; margin-right: 12px; font-size: 13px; color: var(--text-dim); white-space: normal; }
 .rank-hint.ready { color: var(--gold-bright); -unity-font-style: bold; }
 .rank-ribbon.ribbon.small { width: 230px; }
-.rank-ribbon .ribbon-tail { display: none; }
-.rank-ribbon.ready .ribbon-tail { display: flex; }
 
 /* Combat styles' skill tree: a banner card with a section title. */
 
@@ -1306,7 +1366,7 @@
 .devotion-gods .devotion-god { flex-shrink: 0; align-self: flex-start; }
 /* Centred while the gods fit; scrolls sideways once they don't. */
 .devotion-gods.horizontal > .carousel-track { min-width: 100%; justify-content: center; }
-.devotion-gods .devotion-god:last-child { margin-right: 0; }
+.devotion-gods .devotion-god.last { margin-right: 0; }
 .devotion-gods-title > .line-start { margin-left: 0; margin-right: 8px; background-image: resource("Art/Ui/fade_right"); }
 .devotion-god { width: 118px; align-items: center; padding: 10px 8px 8px 8px; margin-right: 8px; }
 .devotion-god-well { width: 64px; height: 64px; }
@@ -1576,10 +1636,7 @@
 .node-card.rank-item, .node-card.rank-item:hover, .node-card.rank-item.active { border-width: 2px; border-color: var(--gold); }
 .node-card.rank-item > .banner-card-frame { border-color: var(--gold-dark); }
 .ribbon.small.rank-item-ribbon { position: absolute; bottom: 2px; left: 45px; width: 110px; height: 24px; }
-.ribbon.small.rank-item-ribbon > .ribbon-tail { top: 5px; width: 16px; height: 18px; }
-.ribbon.small.rank-item-ribbon > .ribbon-tail.left { left: -4px; }
-.ribbon.small.rank-item-ribbon > .ribbon-tail.right { right: -4px; }
-.app .ribbon.small.rank-item-ribbon > .ribbon-face { left: 8px; right: 8px; bottom: 5px; font-size: 10px; letter-spacing: 2px; }
+.app .ribbon.small.rank-item-ribbon > .ribbon-face { font-size: 10px; letter-spacing: 2px; }
 .node-card.rank-item .node-status { bottom: 28px; }
 .rank-item-seal {
     position: absolute; right: 9px; top: 40px; width: 28px; height: 28px; rotate: 45deg;

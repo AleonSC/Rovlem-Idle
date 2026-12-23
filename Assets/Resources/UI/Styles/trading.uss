@@ -1,5 +1,7 @@
-/* The Trading Post (TradingPostPanel.cs, mockups/trading-post): a stall list at the left, the picked stall's card
-   at the right (what it pays, today's stock to buy, your goods to sell). Banner look: square corners, gold edges. */
+/* The Trading Post (TradingPostPanel.cs, mockups/trading-post-rework option A, trading-post-clerk): signs hung from a beam over a market
+   stall, and beside it the merchant's booth with the picked good's card as its counter's front;
+   upright, under the stall. Art: ArtGen stall.py and living_booth.py, at 3x.
+   What is drawn over what follows the order in C#: wall, goods, posts, lanterns, counter, awning, name. */
 .trade-panel { flex-grow: 1; }
 .trade-coins { flex-direction: row; align-items: center; padding: 6px 12px; }
 .trade-coins-icon { width: 22px; height: 22px; margin-right: 6px; }
@@ -11,67 +13,353 @@
 .trade-restock-time { font-size: 14px; -unity-font-style: bold; }
 .trade-restock-line { display: none; }
 
-.trade-body { flex-direction: row; flex-grow: 1; min-height: 0; }
-.trade-stalls { width: 250px; flex-shrink: 0; margin-right: 14px; padding: 12px 10px; flex-direction: column; }
-.trade-stall-scroll { flex-grow: 1; flex-shrink: 1; min-height: 0; }
-.trade-stall-rows { flex-direction: column; }
-.trade-stall-row {
-    flex-direction: row; align-items: center; height: 44px; padding: 0 8px; margin-bottom: 2px; flex-shrink: 0;
-    border-width: 1px; border-color: rgba(0, 0, 0, 0); border-left-width: 3px;
+.trade-body { flex-grow: 1; flex-shrink: 1; min-height: 0; flex-direction: row; align-items: stretch; padding-bottom: 26px; }
+/* The stall comes first in the tree and the signs after it, so their tags hang over its awning. */
+.trade-main { flex-grow: 1; flex-shrink: 1; min-width: 0; min-height: 0; flex-direction: column-reverse; }
+
+/* ---------------- Signs ---------------- */
+.trade-signs { height: 84px; flex-shrink: 0; }
+.trade-beam {
+    position: absolute; left: 0; right: 0; top: 0; height: 9px;
+    background-image: resource("Art/Ui/stall_beam"); background-size: 114px 9px; background-repeat: repeat-x; background-position: left top;
 }
-.trade-stall-row:hover { background-color: var(--panel-hover); }
-.trade-stall-row.selected { background-color: var(--panel-3); border-color: var(--gold-dark); border-left-color: var(--gold); }
-.trade-stall-row.selected .trade-stall-name { color: var(--gold-bright); }
-.trade-stall-well { width: 32px; height: 32px; margin-right: 9px; flex-shrink: 0; }
-.trade-stall-text { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.trade-stall-name { font-size: 13px; -unity-font-style: bold; }
-.trade-stalls-note { white-space: normal; border-top-width: 1px; border-color: var(--border); padding-top: 8px; margin-top: 8px; flex-shrink: 0; }
+/* Past its box at the foot, so the clipping list doesn't cut the tags. */
+.trade-sign-scroll { position: absolute; left: 0; right: 5px; top: 6px; height: 88px; }
+.carousel.horizontal.trade-sign-scroll > .carousel-track { min-width: 100%; align-items: flex-start; }
+.carousel.trade-sign-scroll > .carousel-fade { width: 0; }
+.trade-sign { flex-grow: 1; flex-shrink: 0; flex-basis: 0; min-width: 60px; margin-right: 4px; align-items: center; }
+.trade-sign.last { margin-right: 0; }
+.trade-sign-chains { width: 60%; height: 9px; flex-direction: row; justify-content: space-between; }
+.trade-sign-chain {
+    width: 6px; height: 100%;
+    background-image: resource("Art/Ui/stall_chain"); background-size: 6px 12px; background-repeat: repeat-y; background-position: left top;
+}
+.trade-sign-board {
+    align-self: stretch; height: 60px; align-items: center; justify-content: center;
+    background-image: resource("Art/Ui/stall_sign");
+    -unity-slice-left: 4; -unity-slice-top: 2; -unity-slice-right: 4; -unity-slice-bottom: 2; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.trade-sign-icon { width: 32px; height: 32px; flex-shrink: 0; opacity: 0.85; }
+.trade-sign-name { font-size: 10px; letter-spacing: -0.2px; -unity-font-style: bold; color: var(--parchment-light); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.9); white-space: nowrap; }
+.gold-tag.small.trade-sign-tag { margin-top: -7px; font-size: 9px; }
+.trade-sign:hover .trade-sign-icon, .trade-sign.selected .trade-sign-icon { opacity: 1; }
+.trade-sign:hover .trade-sign-name, .trade-sign.selected .trade-sign-name { color: var(--gold-pale); }
+.trade-sign.selected > .trade-sign-chains { height: 12px; }
+.trade-sign.selected > .trade-sign-board { background-image: resource("Art/Ui/stall_sign_on"); }
+/* Narrower screens: icons, and the picked one's name (more than fit scroll). */
+.bare-signs .trade-sign { min-width: 40px; }
+.bare-signs .trade-sign.selected { flex-grow: 1.7; min-width: 76px; }
+.bare-signs .trade-sign-name { display: none; }
+.bare-signs .trade-sign.selected .trade-sign-name { display: flex; }
 
-.trade-scroll { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.trade-stall { padding: 16px 20px; flex-direction: column; }
-.trade-stall-head { flex-direction: row; align-items: center; margin-bottom: 14px; }
-.trade-stall-frame { width: 64px; height: 64px; margin-right: 14px; flex-shrink: 0; }
-.trade-stall-title { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.trade-stall-tags { margin-top: 5px; }
-.trade-stall-tag-item { margin-right: 6px; }
-.trade-pays { width: 300px; flex-shrink: 0; padding: 10px 14px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
-.trade-pays.earning { border-color: var(--gold-dark); }
-.trade-pays-top { justify-content: space-between; align-items: center; }
-.trade-pays-label { font-size: 10px; letter-spacing: 1.5px; color: var(--text-dim); -unity-font-style: bold; }
-.trade-pays-value { font-size: 20px; -unity-font-style: bold; color: var(--good); }
-.trade-pays-none { font-size: 18px; -unity-font-style: bold; color: var(--text-dim); }
-.trade-pays-next { justify-content: space-between; margin: 6px 0 3px 0; }
-.trade-pays-have { -unity-font-style: bold; }
-.trade-pays-bar { height: 6px; }
+/* ---------------- The stall ---------------- */
+.trade-stall { flex-grow: 1; flex-shrink: 1; min-width: 0; min-height: 0; }
+.trade-shadow {
+    position: absolute; left: -20px; right: -20px; bottom: -16px; height: 32px;
+    background-image: resource("Art/Ui/stall_glow"); background-size: 100% 100%; -unity-background-image-tint-color: rgba(0, 0, 0, 0.75);
+}
+.trade-wall {
+    position: absolute; left: 9px; right: 9px; top: 18px; bottom: 9px;
+    background-image: resource("Art/Ui/stall_wall"); background-size: 360px 288px; background-repeat: repeat repeat; background-position: left top;
+}
+.trade-post {
+    position: absolute; top: 24px; bottom: 0; width: 15px;
+    background-image: resource("Art/Ui/stall_post"); background-size: 15px 138px; background-repeat: repeat-y; background-position: left top;
+}
+.trade-post.left { left: 0; }
+.trade-post.right { right: 0; }
+.trade-awning { position: absolute; left: -12px; right: -12px; top: 0; height: 96px; }
+.trade-awning-dye, .trade-awning-cloth {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: resource("Art/Ui/stall_awning");
+    background-size: 72px 96px; background-repeat: repeat-x; background-position-x: center; background-position-y: top;
+}
+.trade-awning-dye { background-image: resource("Art/Ui/stall_awning_dye"); }
+.trade-nameplate { position: absolute; left: 0; right: 0; top: 16px; align-items: center; }
+.wood-plank.trade-name { height: 44px; min-width: 280px; background-image: resource("Art/Ui/plank_wood_mid"); }
+.trade-name > .wood-plank-text { font-size: 18px; letter-spacing: 2.5px; }
+.trade-lantern { position: absolute; top: 81px; width: 27px; height: 48px; }
+.trade-lantern.left { left: 66px; }
+.trade-lantern.right { right: 75px; }
+.trade-lantern-lamp { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: resource("Art/Ui/stall_lantern"); background-size: 100% 100%; }
+.trade-lantern-glow {
+    position: absolute; left: -100px; right: -100px; top: -82px; height: 227px;
+    background-image: resource("Art/Ui/stall_glow"); background-size: 100% 100%; -unity-background-image-tint-color: var(--stall-lantern);
+}
 
-.trade-buys { flex-direction: row; flex-wrap: wrap; margin-bottom: 14px; }
-.trade-buy-stock { width: 100%; justify-content: space-between; margin-bottom: 3px; }
-.trade-buy-label { font-size: 9px; letter-spacing: 1.5px; color: var(--text-dim); -unity-font-style: bold; }
-.trade-stock-bar { width: 100%; height: 6px; margin: 0; }
-.trade-buy.sold-out { opacity: 0.7; }
+.trade-counter { position: absolute; left: -6px; right: -6px; bottom: 0; height: 75px; padding: 16px 24px 0 24px; justify-content: center; }
+.trade-counter-front {
+    position: absolute; left: 3px; right: 3px; top: 15px; bottom: 0;
+    background-image: resource("Art/Ui/stall_counter_front"); background-size: 252px 60px; background-repeat: repeat-x; background-position: left top;
+}
+.trade-counter-top {
+    position: absolute; left: 0; right: 0; top: 0; height: 18px;
+    background-image: resource("Art/Ui/stall_counter"); background-size: 324px 18px; background-repeat: repeat-x; background-position: left top;
+}
+.trade-pennant { position: absolute; left: 62%; top: 15px; width: 93px; height: 60px; margin-left: -46px; }
+.trade-pennant-dye, .trade-pennant-trim { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: resource("Art/Ui/stall_pennant"); background-size: 100% 100%; }
+.trade-pennant-dye { background-image: resource("Art/Ui/stall_pennant_dye"); }
+.banner-card.trade-rank { flex-direction: row; align-items: center; width: 400px; padding: 7px 14px 7px 10px; }
+.banner-frame.trade-rank-icon { width: 36px; height: 36px; margin-right: 10px; flex-shrink: 0; border-width: 1px; }
+.trade-rank-icon > .banner-frame-sprite { width: 32px; height: 32px; }
+.trade-rank-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.trade-rank-line { align-items: center; }
+.trade-rank-name { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); }
+.trade-rank-level { flex-grow: 1; margin-left: 6px; font-size: 11px; color: var(--text-dim); }
+.trade-rank-pays { font-size: 13px; -unity-font-style: bold; color: var(--text-dim); }
+.trade-rank-pays.good { color: var(--good-bright); }
+.bar.trade-rank-bar { height: 6px; margin: 4px 0 3px 0; border-radius: 0; }
+.bar.trade-rank-bar > .bar-fill { border-radius: 0; }
+.trade-rank-next { font-size: 11px; color: var(--text-dim); }
 
-.trade-sells { flex-direction: column; }
-.trade-sells-empty { padding: 8px 10px; }
-.trade-sell-row { flex-direction: row; align-items: center; min-height: 46px; padding: 4px 10px; border-top-width: 1px; border-color: var(--border); }
-.trade-sell-well { width: 34px; height: 34px; margin-right: 12px; flex-shrink: 0; }
-.trade-sell-name { width: 140px; flex-shrink: 0; font-size: 14px; -unity-font-style: bold; }
-.trade-sell-count { width: 90px; flex-shrink: 0; -unity-font-style: bold; }
-.trade-sell-each { width: 150px; flex-shrink: 0; }
-.trade-sell-each.raised { color: var(--good); }
-.trade-sell-total { width: 100px; flex-shrink: 0; -unity-text-align: middle-right; }
-.trade-sell-extra { width: 110px; flex-shrink: 0; margin-left: 10px; }
-.trade-sell-side { flex-grow: 1; justify-content: flex-end; align-items: center; flex-shrink: 0; }
-.trade-sell-btn { margin-left: 6px; border-radius: 0; }
+/* ---------------- The merchant's booth ---------------- */
+/* His counter is the booth's foot: the taller the page, the more wall over his head. Its art is drawn at 3 px a pixel (living_booth.py). */
+.trade-side { width: 366px; flex-shrink: 0; }
+.slim .trade-side { width: 300px; }
+.trade-booth { flex-grow: 0; flex-shrink: 1; flex-basis: 264px; min-height: 228px; overflow: hidden; }
+.trade-booth-scene { position: absolute; left: 0; bottom: 0; width: 366px; height: 354px; }
+.trade-booth-scene.narrow { width: 300px; }
+.trade-booth-scene.tall { left: 50%; bottom: -12px; width: 540px; height: 228px; margin-left: -270px; }
+.trade-booth > .trade-post { top: 6px; bottom: 36px; }
+/* The stall's awning, the foot of it. */
+.trade-booth-awning { position: absolute; left: 0; right: 0; top: 9px; height: 42px; overflow: hidden; }
+.trade-booth-awning > .trade-awning-dye, .trade-booth-awning > .trade-awning-cloth { top: auto; height: 96px; }
+.trade-stand { position: absolute; left: 27px; bottom: 18px; width: 96px; height: 96px; }
+.slim .trade-stand { left: 15px; }
+.trade-stand-icon { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.trade-stand-icon.shadow { left: 6px; right: -6px; top: 4px; bottom: -4px; -unity-background-image-tint-color: rgba(0, 0, 0, 0.45); }
+.trade-stand-glow {
+    position: absolute; left: -50px; right: -50px; top: -50px; bottom: -50px;
+    background-image: resource("Art/Ui/stall_glow"); background-size: 100% 100%; -unity-background-image-tint-color: var(--stall-stand);
+}
+.trade-side-foot { flex-grow: 1; flex-shrink: 0; }
+.trade-front {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    background-size: 366px 600px; background-repeat: no-repeat; background-position-x: left; background-position-y: bottom;
+}
+.trade-front-lip { position: absolute; left: 0; right: 0; top: 0; height: 36px; background-image: resource("Art/Ui/stall_lip"); background-size: 100% 100%; }
 
-/* Portrait: the stall list stacks over the stall; sell rows wrap. */
-.portrait .trade-body { flex-direction: column; }
+/* Slides under the awning and behind the counter, so it needs no fade at the top. */
+.trade-goods { position: absolute; left: 15px; right: 15px; top: 60px; bottom: 69px; }
+.trade-goods > .carousel-track { padding: 40px 0 12px 0; }
+.trade-goods > .carousel-fade { -unity-background-image-tint-color: var(--stall-wall); }
+.trade-goods > .fade-start { top: 24px; }
+.trade-goods > .chevron-start { top: 40px; }
+.trade-goods > .chevron-end { bottom: 8px; }
+
+/* ---------------- Shelves ---------------- */
+.trade-shelf-head { flex-direction: row; align-items: center; justify-content: center; height: 26px; padding: 0 16px; flex-shrink: 0; }
+.trade-shelf-head.second { margin-top: 8px; }
+.trade-shelf-title { font-size: 14px; -unity-font-style: bold; letter-spacing: 2.5px; color: var(--gold-bright); text-shadow: 0 2px 0 rgba(0, 0, 0, 1); white-space: nowrap; }
+.trade-shelf-note { margin-left: 12px; font-size: 12px; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); white-space: nowrap; }
+.trade-shelf-note.good { -unity-font-style: bold; color: var(--good-bright); }
+.app .btn.btn-danger.btn-small.trade-sell-all { position: absolute; right: 16px; top: 0; height: 26px; margin: 0; border-radius: 0; }
+.app .btn.btn-danger.btn-small.trade-sell-all.confirming { background-color: var(--danger); color: var(--text); }
+.trade-shelf { flex-shrink: 0; padding-bottom: 18px; }
+.trade-board {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 18px;
+    background-image: resource("Art/Ui/stall_shelf"); background-size: 228px 18px; background-repeat: repeat-x; background-position: left top;
+}
+.trade-on-shelf { flex-direction: row; align-items: flex-end; padding: 0 10px; }
+.trade-none { margin: 20px 16px; font-size: 13px; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); -unity-text-align: middle-center; white-space: normal; }
+
+/* For sale: the heap behind the crate's front (one, two or three of it as the stock falls), its price on paper. */
+.trade-crate { height: 102px; padding-top: 60px; align-items: center; flex-shrink: 0; }
+.trade-heap { position: absolute; left: 0; right: 0; top: 4px; height: 64px; }
+.trade-heap-item { position: absolute; left: 50%; top: 0; width: 64px; height: 64px; margin-left: -32px; }
+.trade-heap-item.left { top: 3px; margin-left: -57px; -unity-background-image-tint-color: rgb(158, 158, 158); }
+.trade-heap-item.right { top: 5px; margin-left: -7px; -unity-background-image-tint-color: rgb(158, 158, 158); }
+.trade-crate.half .trade-heap-item.left, .trade-crate.low .trade-heap-item.left, .trade-crate.low .trade-heap-item.right,
+.trade-crate.sold-out .trade-heap-item { display: none; }
+.trade-sold-out {
+    position: absolute; left: 0; right: 0; top: 22px; display: none;
+    font-size: 11px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0, 0, 0, 1);
+}
+.trade-crate.sold-out .trade-sold-out { display: flex; }
+.trade-crate-front {
+    height: 42px; width: 94%; max-width: 132px; align-items: center; justify-content: center;
+    background-image: resource("Art/Ui/stall_crate_small");
+    -unity-slice-left: 5; -unity-slice-top: 0; -unity-slice-right: 5; -unity-slice-bottom: 0; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.trade-crate-name { font-size: 11px; -unity-font-style: bold; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); white-space: nowrap; }
+.trade-crate-left { font-size: 11px; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); white-space: nowrap; }
+.trade-crate-edge { position: absolute; left: -2px; right: -2px; top: -2px; bottom: -2px; border-width: 2px; border-color: rgba(0, 0, 0, 0); }
+.trade-crate:hover > .trade-crate-front, .trade-crate.selected > .trade-crate-front { background-image: resource("Art/Ui/stall_crate_small_on"); }
+.trade-crate.selected > .trade-crate-front > .trade-crate-edge { border-color: var(--gold-bright); }
+/* The small crate's price is pinned on the shelf's edge under it. */
+.trade-price-row { position: absolute; left: 0; right: 0; bottom: -21px; flex-direction: row; justify-content: center; }
+.trade-price {
+    height: 24px; min-width: 39px; padding: 0 9px; align-items: center; justify-content: center;
+    background-image: resource("Art/Ui/stall_price_small");
+    -unity-slice-left: 2; -unity-slice-top: 2; -unity-slice-right: 2; -unity-slice-bottom: 2; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.trade-price-text { font-size: 12px; -unity-font-style: bold; color: var(--book-ink); white-space: nowrap; }
+
+.big > .trade-on-shelf > .trade-crate { height: 126px; padding-top: 78px; }
+.big .trade-heap { top: 0; height: 90px; }
+.big .trade-heap-item { width: 96px; height: 96px; margin-left: -48px; }
+.big .trade-heap-item.left { margin-left: -90px; }
+.big .trade-heap-item.right { margin-left: -6px; }
+.big .trade-sold-out { top: 40px; }
+.big .trade-crate-front {
+    height: 48px; max-width: 168px; background-image: resource("Art/Ui/stall_crate");
+}
+.big .trade-crate:hover > .trade-crate-front, .big .trade-crate.selected > .trade-crate-front { background-image: resource("Art/Ui/stall_crate_on"); }
+.big .trade-crate-name { font-size: 12px; }
+.big .trade-price-row { left: 50%; right: auto; width: 98px; margin-left: 0; bottom: 38px; justify-content: flex-end; }
+.big .trade-price {
+    height: 33px; min-width: 54px; padding: 0 8px 0 18px; rotate: 4deg; background-image: resource("Art/Ui/stall_price");
+    -unity-slice-left: 6; -unity-slice-top: 0; -unity-slice-right: 3; -unity-slice-bottom: 0;
+}
+.big .trade-price-text { font-size: 14px; }
+
+/* Yours: standing on the shelf, how many over it, the name and what they pay for all of it on a paper tag hung from the board. */
+.trade-shelf.tagged { margin-bottom: 48px; }
+.tagged > .trade-on-shelf { padding-top: 12px; }
+.trade-item { width: 102px; height: 64px; align-items: center; flex-shrink: 0; }
+.trade-item-art { width: 64px; height: 64px; margin-bottom: -3px; }
+.trade-item-icon, .trade-item-shadow { position: absolute; left: 0; top: 3px; width: 64px; height: 64px; }
+.trade-item-shadow { left: 5px; top: 5px; -unity-background-image-tint-color: rgba(0, 0, 0, 0.4); }
+.trade-item-glow {
+    position: absolute; left: -43px; top: -43px; width: 150px; height: 150px; display: none;
+    background-image: resource("Art/Ui/stall_glow"); background-size: 100% 100%; -unity-background-image-tint-color: var(--stall-pick);
+}
+.trade-item.selected .trade-item-glow { display: flex; }
+.trade-item:hover .trade-item-icon { translate: 0 -2px; }
+.trade-item-count { position: absolute; left: 6px; top: -7px; font-size: 12px; -unity-font-style: bold; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); -unity-text-outline-width: 0.5px; -unity-text-outline-color: rgb(0, 0, 0); }
+.trade-item-lock { position: absolute; right: 8px; bottom: 0; width: 18px; height: 18px; }
+.trade-tag { position: absolute; left: 3px; right: 3px; bottom: -63px; height: 53px; padding-top: 11px; align-items: center; justify-content: center; }
+.trade-tag-paper {
+    position: absolute; left: 0; right: 0; top: 8px; bottom: 0; background-image: resource("Art/Ui/stall_tag");
+    -unity-slice-left: 9; -unity-slice-top: 5; -unity-slice-right: 9; -unity-slice-bottom: 5; -unity-slice-scale: 3px;
+}
+.trade-item.selected .trade-tag-paper { background-image: resource("Art/Ui/stall_tag_on"); }
+.trade-tag-pin { position: absolute; left: 50%; top: -3px; width: 15px; height: 15px; margin-left: -8px; background-image: resource("Art/Ui/stall_pin"); background-size: 100% 100%; }
+.trade-tag-name { max-width: 100%; padding: 0 5px; font-size: 11px; -unity-font-style: bold; letter-spacing: -0.2px; color: var(--book-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trade-tag-worth { align-items: center; margin-top: 1px; }
+.trade-tag-coin { width: 14px; height: 14px; }
+.trade-tag-num { margin-left: 3px; font-size: 12px; -unity-font-style: bold; color: var(--note-pay); white-space: nowrap; }
+
+/* ---------------- The deal ---------------- */
+.trade-deal {
+    min-height: 396px; flex-grow: 1; flex-shrink: 0; margin: 0 12px 15px 12px; padding: 18px 20px 16px 20px;
+    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill; -unity-background-image-tint-color: var(--panel-2);
+}
+.trade-deal-body { flex-grow: 1; flex-shrink: 0; align-items: center; }
+.trade-deal-kicker { margin-top: 0; }
+.trade-deal-name { margin-top: 2px; font-size: 20px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; white-space: normal; }
+.trade-deal-text { margin-top: 4px; font-size: 12px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+.trade-deal-rule { align-self: stretch; margin-top: 12px; }
+.trade-lots { align-self: stretch; flex-direction: row; align-items: flex-start; justify-content: space-between; margin-top: 10px; }
+.trade-lot { flex-shrink: 0; align-items: center; }
+.trade-lot.locked { opacity: 0.75; }
+.trade-lot.locked .trade-pile-icon { opacity: 0.35; }
+.trade-lot-well {
+    width: 50px; height: 50px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.trade-lot:hover > .trade-lot-well { border-color: var(--gold); }
+.trade-lot.next > .trade-lot-well { border-width: 2px; border-color: var(--gold-bright); }
+.trade-lot-label { margin-top: 6px; font-size: 11px; -unity-font-style: bold; color: var(--text-dim); }
+.trade-lot.next > .trade-lot-label { color: var(--gold-bright); }
+.trade-pile-icon { position: absolute; left: 50%; top: 50%; }
+.trade-pile-1 > .trade-pile-icon { width: 36px; height: 36px; margin: -18px 0 0 -18px; }
+.trade-pile-2 > .trade-pile-icon { width: 28px; height: 28px; margin: -18px 0 0 -20px; }
+.trade-pile-2 > .at-1 { margin: -10px 0 0 -8px; }
+.trade-pile-3 > .trade-pile-icon { width: 26px; height: 26px; margin: -20px 0 0 -13px; }
+.trade-pile-3 > .at-1 { margin: -8px 0 0 -21px; }
+.trade-pile-3 > .at-2 { margin: -8px 0 0 -5px; }
+.trade-pile-4 > .trade-pile-icon { width: 24px; height: 24px; margin: -19px 0 0 -20px; }
+.trade-pile-4 > .at-1 { margin: -19px 0 0 -4px; }
+.trade-pile-4 > .at-2 { margin: -6px 0 0 -20px; }
+.trade-pile-4 > .at-3 { margin: -6px 0 0 -4px; }
+.trade-pile-5 > .trade-pile-icon { width: 22px; height: 22px; margin: -19px 0 0 -20px; }
+.trade-pile-5 > .at-1 { margin: -19px 0 0 -2px; }
+.trade-pile-5 > .at-2 { margin: -11px 0 0 -11px; }
+.trade-pile-5 > .at-3 { margin: -3px 0 0 -20px; }
+.trade-pile-5 > .at-4 { margin: -3px 0 0 -2px; }
+.app .btn.btn-ghost.btn-small.trade-custom { align-self: stretch; height: 26px; margin: 10px 0 0 0; border-radius: 0; -unity-text-align: middle-center; }
+.buy-card-amount.trade-custom-amount { align-self: stretch; height: 26px; margin: 10px 0 0 0; }
+.trade-deal-line { align-items: center; margin-top: 12px; }
+.trade-deal-coin { width: 20px; height: 20px; margin-right: 6px; }
+.trade-deal-num { font-size: 13px; }
+.trade-deal-each { margin-left: 4px; font-size: 13px; color: var(--text); }
+.trade-pair { flex-direction: row; align-self: stretch; margin-top: 12px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark); }
+.trade-pair-cell { flex-grow: 1; flex-basis: 0; align-items: center; padding: 6px 0 7px 0; border-left-width: 1px; border-color: var(--gold-dark); }
+.trade-pair-cell.first { border-left-width: 0; }
+.trade-pair-label { font-size: 9px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); }
+.trade-pair-num { margin-top: 1px; font-size: 16px; -unity-font-style: bold; color: var(--text); }
+.trade-pair-cell.last > .trade-pair-num { color: var(--gold-bright); }
+.trade-deal-spacer { flex-grow: 1; min-height: 10px; }
+.ribbon.trade-buy { width: 100%; height: 46px; }
+.ribbon.trade-buy > .btn { font-size: 16px; letter-spacing: 2px; padding: 0 6px; white-space: nowrap; }
+.app .btn.btn-danger.trade-sell { align-self: stretch; height: 46px; margin: 0; border-radius: 0; font-size: 15px; -unity-font-style: bold; letter-spacing: 1.5px; flex-shrink: 0; }
+.trade-locked { font-size: 13px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
+
+/* 4:3 screens: a slimmer card. */
+.slim .trade-lot-well { width: 44px; height: 44px; }
+.slim .trade-pennant { display: none; }
+.slim .trade-lantern.left { left: 24px; } /* clear of the shelf's title */
+.slim .trade-lantern.right { right: 24px; }
+
+/* ---------------- Portrait ---------------- */
 .portrait .trade-coins, .portrait .trade-restock { display: none; }
 .portrait .trade-restock-line { display: flex; margin-top: 2px; }
-/* A fixed height gives the stall list's carousel room to scroll (a max-height alone left it at 0). */
-.portrait .trade-stalls { width: auto; height: 210px; margin: 0 0 10px 0; padding: 8px 10px; }
-.portrait .trade-stalls-note { display: none; }
-.portrait .trade-stall-head { flex-wrap: wrap; }
-.portrait .trade-pays { width: 100%; margin-top: 10px; }
-.portrait .buy-card.trade-buy { width: 46%; margin-right: 8px; }
-.portrait .trade-sell-row { flex-wrap: wrap; }
-.portrait .trade-sell-each, .portrait .trade-sell-extra { width: auto; }
+.portrait .trade-panel > .banner-head { margin-bottom: 8px; }
+.portrait .trade-body { flex-direction: column; padding-bottom: 6px; }
+.portrait .trade-side { width: auto; }
+.portrait .trade-booth, .portrait .trade-front, .portrait .trade-front-lip { display: none; }
+.portrait .trade-side-foot { flex-grow: 0; }
+.portrait .trade-signs { margin-right: -10px; }
+.portrait .trade-sign-scroll { right: 0; }
+.portrait .trade-sign { flex-grow: 0; flex-basis: auto; width: 63px; min-width: 0; margin-right: 6px; }
+.portrait .trade-sign.last { margin-right: 10px; }
+.portrait .trade-sign.selected { width: 114px; }
+.portrait .trade-sign > .trade-sign-board > .trade-sign-name { display: none; }
+.portrait .trade-sign.selected > .trade-sign-board > .trade-sign-name { display: flex; }
+.portrait .trade-sign-name { font-size: 11px; letter-spacing: 0; }
+.portrait .trade-lantern, .portrait .trade-pennant, .portrait .trade-sale-note, .portrait .trade-rank-next { display: none; }
+.portrait .wood-plank.trade-name { height: 36px; min-width: 200px; }
+.portrait .trade-name > .wood-plank-text { font-size: 16px; }
+.portrait .trade-counter { height: 60px; padding: 10px 14px 0 14px; }
+.portrait .banner-card.trade-rank { width: 100%; padding: 5px 10px; }
+.portrait .trade-goods { bottom: 54px; }
+.portrait .trade-goods > .carousel-track { padding-top: 34px; }
+.portrait .trade-shelf-head { height: 34px; padding: 0 8px; }
+.portrait .trade-shelf-head.second { justify-content: flex-start; margin-top: 4px; }
+.portrait .trade-shelf-title { font-size: 13px; letter-spacing: 1.5px; }
+.app.portrait .btn.btn-danger.btn-small.trade-sell-all { right: 8px; top: 1px; height: 32px; padding: 0 10px; }
+.portrait .trade-on-shelf { padding: 0 6px; }
+.portrait .tagged > .trade-on-shelf { padding-top: 12px; }
+.portrait .trade-item { height: 56px; }
+.portrait .trade-item-art { width: 56px; height: 56px; }
+.portrait .trade-item-icon, .portrait .trade-item-shadow { width: 56px; height: 56px; }
+.portrait .trade-item-glow { left: -47px; top: -47px; }
+.portrait .trade-tag { left: 1px; right: 1px; }
+.portrait .trade-tag-name { font-size: 10px; padding: 0 4px; }
+.portrait .trade-deal { min-height: 0; margin: 10px 0 0 0; padding: 12px 14px; align-self: stretch; }
+.portrait .trade-deal-kicker, .portrait .trade-deal-text, .portrait .trade-deal-rule, .portrait .trade-custom, .portrait .trade-pair,
+.portrait .trade-deal-spacer { display: none; }
+.portrait .trade-deal-top { flex-direction: row; align-items: center; justify-content: space-between; align-self: stretch; }
+.portrait .trade-deal-name-slot { flex-shrink: 1; min-width: 0; }
+.portrait .trade-deal-name { margin: 0; font-size: 16px; -unity-text-align: middle-left; }
+.portrait .trade-deal-line { margin: 0; flex-shrink: 0; }
+.portrait .trade-lots { margin: 8px 0 10px 0; }
+.portrait .trade-lot-label { margin-top: 3px; }
+.portrait .trade-lot-well { width: 44px; height: 44px; }
+/* A page high enough for the merchant: he stands between the stall and the card. The awning and the rank's strip give up some height. */
+.manned .trade-booth { display: flex; flex-shrink: 0; flex-basis: 174px; min-height: 0; margin: 0 -10px; }
+.manned .trade-booth > .trade-post, .manned .trade-booth-awning, .manned .trade-booth > .trade-beam { display: none; }
+.manned .trade-stand { left: 50%; bottom: 6px; width: 80px; height: 80px; margin-left: -184px; }
+.portrait .manned .trade-deal { margin-top: 0; }
+.manned .trade-awning { height: 72px; overflow: hidden; }
+.manned .trade-awning > .trade-awning-dye, .manned .trade-awning > .trade-awning-cloth { top: auto; height: 96px; }
+.manned .trade-nameplate { top: 9px; }
+.manned .trade-goods { top: 40px; bottom: 40px; }
+.portrait .manned .trade-goods > .carousel-track { padding-top: 30px; }
+.portrait .manned .trade-counter { height: 45px; padding: 9px 10px 0 10px; }
+.portrait .manned .banner-card.trade-rank { padding: 2px 10px 2px 6px; }
+.manned .banner-frame.trade-rank-icon { width: 24px; height: 24px; margin-right: 8px; }
+.manned .trade-rank-icon > .banner-frame-sprite { width: 20px; height: 20px; }
+.manned .trade-rank-col { flex-direction: row; align-items: center; }
+.manned .trade-rank-level { flex-grow: 0; margin-right: 12px; }
+.manned .bar.trade-rank-bar { flex-grow: 1; margin: 0 0 0 12px; }

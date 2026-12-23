@@ -107,11 +107,11 @@ namespace Lemrov.Util
         /// <summary>A countdown given in tenths of a second, always with its decimal so it doesn't jump about: "2.0s".</summary>
         public static string Tenths(int tenths) { return (tenths / 10.0).ToString("0.0", Inv) + "s"; }
 
-        /// <summary>An item name for a count: "1 Bronze Bar", "10 Bronze Bars" (names already ending in s stay).</summary>
+        /// <summary>An item name for a count: "1 Bronze Bar", "10 Bronze Bars", "2 Potatoes" (names already ending in s stay).</summary>
         public static string Plural(string name, long n)
         {
             if (n == 1 || string.IsNullOrEmpty(name) || name.EndsWith("s", StringComparison.Ordinal)) return name;
-            return name + "s";
+            return name + (name.EndsWith("o", StringComparison.Ordinal) ? "es" : "s");
         }
 
         /// <summary>A 0..1 chance as a percent: "30%", "2.5%", "0.25%".</summary>

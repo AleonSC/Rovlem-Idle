@@ -14,11 +14,11 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bgglow_<node> (1)                            a pulsing backdrop's bright state, laid over bg_<node> at a varying opacity (the fallen star)
   bglight_<skill>_<nn> (1)                     a scene every half hour of the day (Inscription's and Cooking's windows: 00..47, BAR_LIGHT), WindowLight.cs
   player_look_none (2), player_walk (4)    the Home's hero standing and walking (empty-handed, facing right)
-  player_fight_body/_<style>_arm, gear_<item>, <monster>_idle/attack/hit/death   combat clips (see build_combat)
+  player_fight_body/_<style>_arm, gear_<item>, glove_<item>, <monster>_idle/attack/hit/death   combat clips (build_fights, art/beasts)
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and strip mode's bigger clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
-Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat|gear]   (artgen.py build also runs this)
+Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat|gear|fights|workgear|parts]   (artgen.py build also runs this; fights, workgear: only what you wear in fights, at work; parts: the outfits' parts)
 """
 import math
 import os
@@ -28,9 +28,9 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arcana_poses, arms, barn_poses, brew_poses, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
-from art.fight_gear import FIGHT_LOOKS, melee_elbow, melee_grip
-from artgen import Canvas, hexc, shade, render, STYLES, OUTLINE
+from art import arcana, arcana_poses, arms, barn_poses, beasts, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, hunt_poses, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, quest_work, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art.worn import at_work, looks
+from artgen import hexc, shade, render, STYLES, OUTLINE
 
 F = 48  # frame size
 ANIM = os.path.join(artgen.ART, "Anim")
@@ -48,6 +48,7 @@ TREES = {
     "tree_silverbark": ("#a8c8e0", "#c8d0dc"),
     "tree_ironwood": ("#5f7f8a", "#a8aeb8"),
     "tree_elderwood": ("#9a72c4", "#c8a8e0"),
+    "tree_driftwood_cove": ("#4f9a3a", "#e6cc98"),
 }
 
 # Where the tree's trunk base sits inside a 48x48 frame (left of centre so a fall to the right fits).
@@ -170,6 +171,11 @@ def item_small(item_id, px):
     return render(artgen.SUBJECTS[item_id][1], STYLES["pixel"]).resize((px, px), Image.NEAREST)
 
 
+def item_drawn(item_id, px):
+    """An item drawn afresh at px, its lines still 1 px (item_small squeezes the 32 px art)."""
+    return render(artgen.SUBJECTS[item_id][1], artgen.Style("item", px, 1, 1, False))
+
+
 def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
     """Particles flying out from (cx, cy) at step t (1..)."""
     rnd = random.Random(seed)
@@ -188,7 +194,7 @@ def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
 ROCKS = {"rock_copper": "#d0844a", "rock_tin": "#c9ccd2", "rock_iron": "#a5624d", "rock_silver": "#d4dae2", "rock_coal": "#3a3634", "rock_gold": "#f0c848",
          "rock_duskite": "#8a68c0", "rock_starsteel": "#7fe3e0", "rock_aurorite": "#8ff0b0", "rock_skyshard": "#3f9fd8", "rock_rift_vein": "#c9c4ff", "rock_copper_seam": "#d0844a", "rock_starfall_seam": "#ffd27a", "rock_titanium": "#e4e0d8",
          "rock_clay": "#9a8a82", "rock_sand": "#e0c27a", "rock_deep_coal": "#2a2624", "rock_starsteel_vein": "#7fe3e0", "rock_fallen_star": "#ffd27a",
-         **{"rock_" + g: col for g, col in artgen.GEMS.items()}}
+         **{"rock_" + g: col for g, col in artgen.GEMS.items()}, "rock_crystal_geode": "#c8a0f0"}
 
 
 def star_pulse(f, pulse):
@@ -666,13 +672,14 @@ PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c238
           "sunfruit_bush": ("#3f7a3a", "#f0a030"), "cliffside_nests": ("#8a6237", "#efe8da"),
           "glowcap_hollow": ("#2f4a3a", "#7fe3e0"), "silverbark_thicket": ("#a8c8e0", "#c8d0dc"),
           "starbloom_glade": ("#4f8a4a", "#e8e4ff"), "henhouse": ("#8a5a32", "#efe8da"),
-          "marsh_herb_beds": ("#3f6a4a", "#a080d0")}
+          "marsh_herb_beds": ("#3f6a4a", "#a080d0"), "wild_hive": ("#8a5c34", "#ffc83c")}
 
 
 # What each gives (its first output in ContentDb), tossed into the basket in the work scene.
 PLANT_GIVES = {"flax_patch": "flax", "berry_bush": "wild_berries", "nesting_hedge": "feather", "mushroom_ring": "mushroom", "flax_field": "flax",
                "cotton_bush": "cotton", "sunfruit_bush": "sunfruit", "cliffside_nests": "bird_nest", "glowcap_hollow": "glowcap",
-               "silverbark_thicket": "bark_silver", "starbloom_glade": "starbloom", "henhouse": "feather", "marsh_herb_beds": "mint"}
+               "silverbark_thicket": "bark_silver", "starbloom_glade": "starbloom", "henhouse": "feather", "marsh_herb_beds": "mint",
+               "wild_hive": "honeycomb"}
 
 
 def plant_clips(plant_id):
@@ -901,6 +908,8 @@ def bow_clips(node_id):
 
 def target_clips(skill, node_id):
     """Every clip for one node of a skill's work scene."""
+    if node_id in quest_work.NODES:  # a quest step at a place of its own
+        return quest_work.clips(node_id, item_small)
     if skill == "woodcutting":
         return dict(tree_clips(node_id), **wood_strip.clips(node_id))  # small (the fallback), and tall for the work scene and the title screen
     if skill == "mining":
@@ -915,7 +924,7 @@ def target_clips(skill, node_id):
             small = forge.anvil_clips(item_small(RECIPE_OUTPUT[node_id], 14))
         return dict(small, **forge_bench.node_clips(node_id, item_small(RECIPE_OUTPUT[node_id], 32), item_small(forge_bench.raw(node_id), 32)))  # small (the fallback), and the work scene's
     if skill == "cooking":  # the cast-iron range (art/pantry.py: the fallback), and the work scene's
-        return dict(pantry.range_clips(frame), **cook_station.node_clips(node_id, lambda item: item_small(item, 32)))
+        return dict(pantry.range_clips(frame), **cook_station.node_clips(node_id, item_drawn))
     if skill == "crafting":
         item = CRAFT_SHOW.get(node_id, node_id[len("craft_"):])
         return dict(bench_clips(item), **craft_bench.node_clips(node_id, item_small(item, 32)))  # small (the fallback), and the work scene's
@@ -950,7 +959,10 @@ def target_clips(skill, node_id):
         small = arcana.circle_clips(frame, burst, PIVOT, item_small(two[1] if two else node_id, 14 if two else 16), arcana.SPELL_GLOW.get(node_id, arcana.RUNE), item_small(two[0], 14) if two else None)
         return dict(small, burst=arcana_poses.burst_clip(node_id, TREE_OFFSET))  # and "_job" (_skill_clips)
     if skill == "construction":
-        return sawhorse_clips(node_id if node_id in artgen.REPAIRS else node_id[len("build_"):])
+        item = build_bench.item_of(node_id)
+        return dict(sawhorse_clips(item), **build_bench.node_clips(node_id, item_small(item, 32)))  # small (the fallback), and the work scene's
+    if skill == "hunter":  # small (the fallback), and the work scene's: "_job" (_skill_clips)
+        return dict(hunt_poses.small_clips(node_id, TREE_OFFSET), burst=hunt_poses.burst_clip(node_id, TREE_OFFSET))
     if skill == "sailing":
         if node_id in artgen.DOCK_CHORES:  # on the quay: the job itself, like a farmhand's chore
             return dict(chore_clips(node_id), burst=sail_poses.burst_clip(node_id, TREE_OFFSET))
@@ -973,21 +985,22 @@ SMITH_NAILS = ["nails_copper", "nails_bronze", "nails_iron", "nails_steel"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
+BOW_WOODS = TOTEM_LOGS + ["astral"] + artgen.HORNS  # what bows and staves are made of
 CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone) for w in TOTEM_LOGS for bone in (False, True)]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite")] + ["craft_gold_ring"] + ["craft_%s_ring" % g for g in artgen.GEMS]
                + ["craft_%s_%s_%s" % (m, g, k) for g in artgen.JEWEL_GEMS for m in artgen.JEWEL_METALS for k in ("band", "pendant")]
-               + ["craft_%s%s" % (k, w) for w in TOTEM_LOGS + ["astral"] for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
+               + ["craft_%s%s" % (k, w) for w in BOW_WOODS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench"]
+                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench", "craft_hunting_blind"]
                + ["craft_cooking_dish", "craft_molten_glass", "craft_vial"])
 CRAFT_SHOW = {}
 
 # Nodes per skill (must match ContentDb.cs; the CoreTests "content art" check catches a miss).
 SCENE_NODES = {
     "woodcutting": list(TREES),
-    "mining": list(ROCKS),
+    "mining": list(ROCKS) + quest_work.of("mining"),
     "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_pike", "spot_sea_bass",
                 "spot_catfish", "spot_mirror_deeps", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
@@ -999,9 +1012,10 @@ SCENE_NODES = {
                   "cook_omelette", "cook_custard", "cook_cheese", "cook_fish_pie", "cook_truffle_pie"]
                + ["butcher_" + a for a in artgen.ANIMALS] + ["cook_" + d for d in artgen.MEAT_DISHES],
     "crafting": CRAFT_NODES,
-    "inscription": ["inscribe_parchment"] + ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in TOTEM_LOGS + ["astral"]],
-    "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in TOTEM_LOGS + ["astral"]] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
-    "foraging": list(PLANTS),
+    "inscription": ["inscribe_parchment"] + ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in BOW_WOODS],
+    "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in BOW_WOODS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
+    "foraging": list(PLANTS) + quest_work.of("foraging"),
+    "hunter": list(hunt_poses.NODES),
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "husbandry": list(artgen.BARN_CHORES) + list(artgen.ANIMALS) + list(artgen.RARE_ANIMALS),
     "sailing": list(artgen.DOCK_CHORES) + list(VOYAGES),
@@ -1012,7 +1026,8 @@ SCENE_NODES = {
     "thieving": ["npc_farmer", "npc_fisherman", "npc_guard", "npc_merchant", "npc_noble", "npc_knight", "npc_archmage", "npc_treasurer",
                  "npc_courier", "npc_banker", "chest_farmhouse", "chest_tackle_box", "chest_guardhouse", "chest_strongbox",
                  "chest_noble_coffer", "chest_footlocker", "chest_royal_strongbox", "breakin_townhouse", "breakin_warehouse",
-                 "breakin_jeweller", "breakin_barracks", "breakin_estate", "heist_bank_vault", "heist_wizard_tower", "heist_royal_treasury"],
+                 "breakin_jeweller", "breakin_barracks", "breakin_estate", "heist_bank_vault", "heist_wizard_tower", "heist_royal_treasury",
+                 "breakin_smugglers_stash", "heist_dragons_hoard"] + quest_work.of("thieving"),
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
@@ -1038,46 +1053,27 @@ LOOKS = {
 AXE_METALS = {None: "#8c8a86", "bronze": "#c58a45", "iron": "#9aa0a8", "steel": "#c9d6e4", "duskite": "#8a68c0", "starsteel": "#7fe3e0"}
 
 
-def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True, covered="", idle=False):
+def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True, idle=False):
     """Worker facing right, holding the skill's tool. axe_deg: 0 = straight forward, 90 = straight up.
     idle: not working (a fishing rod is held up with its line reeled in).
-    arm=False: the body alone (the fight scene draws the arm as its own layer, fighter_arm).
-    covered: the parts worn gear hides ("h" head, "b" body, "l" legs): drawn plain (a plain tunic and legs, a bare
-    head) so nothing of the outfit pokes out from under the gear."""
+    arm=False: the body alone."""
     look = LOOKS[who]
     hat, cloth, skin = hexc(look["hat"]), hexc(look["cloth"]), hexc(look["skin"])
     steel = hexc(AXE_METALS[metal])
     b = bob / F
 
     def draw(c):
-        c.ellipse(0.10, 0.90, 0.52, 0.98, (0, 0, 0, 70))
-        dressed = False
-        if who == "player":  # the picked outfit (art/outfit_art.py), plain where gear covers it
-            outfit = wardrobe.CURRENT[0]
-            try:
-                plain = "l" in covered or ("b" in covered and wardrobe.robed())  # a robe under armour shows trousers
-                wardrobe.CURRENT[0] = wardrobe.IDS[0] if plain else outfit
-                wardrobe.side_legs(c, hexc("#4a3423"), b, toes="l" not in covered)
-            finally:
-                wardrobe.CURRENT[0] = outfit
-            dy = round(bob)
-            if "b" in covered:
-                wardrobe.plain_body(c, cloth, b)
-            else:
-                outfit_art.side_body(c, 0, dy)
-            if "h" not in covered:  # down onto the plain body's lower shoulders
-                outfit_art.side_head(c, 0, dy + (2 if "b" in covered else 0))
-                dressed = True
+        c.stand()
+        if who == "player":  # the picked outfit (art/outfit_art.py), its head and headgear too
+            wardrobe.side_legs(c, hexc("#4a3423"), b)
+            outfit_art.side_body(c, 0, round(bob))
+            outfit_art.side_head(c, 0, round(bob))
         else:
             wardrobe.side_legs(c, hexc("#4a3423"), b)
             wardrobe.plain_body(c, cloth, b)
-        if not dressed:  # else the outfit drew the head and its headgear
             c.circle(0.31, 0.46 + b, 0.10, skin)  # head
-            if "h" in covered:
-                pass  # bare under the worn helmet
-            else:
-                c.poly([(0.21, 0.42 + b), (0.24, 0.34 + b), (0.31, 0.31 + b), (0.38, 0.34 + b), (0.41, 0.42 + b)], hat)  # cap
-                c.rect(0.20, 0.41 + b, 0.47, 0.44 + b, shade(hat, 0.75))  # brim
+            c.poly([(0.21, 0.42 + b), (0.24, 0.34 + b), (0.31, 0.31 + b), (0.38, 0.34 + b), (0.41, 0.42 + b)], hat)  # cap
+            c.rect(0.20, 0.41 + b, 0.47, 0.44 + b, shade(hat, 0.75))  # brim
             c.circle(0.36, 0.48 + b, 0.015, (20, 14, 10, 255))
         if not arm:
             return
@@ -1182,7 +1178,7 @@ VERB_IDLE = {"chop": -28, "mine": -28, "smith": -40, "steal": -75, "forage": -55
 VERB_GRIP = {"chop": 0.12, "mine": 0.12, "smith": 0.04, "harvest": 0.10, "tend": 0.12, "build": 0.03}
 REST_FLOOR = 44  # the lowest row a resting tool's metal may reach (its outline is one lower; the feet end at 47)
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build", "arcana": "cast"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "hunter": "hunt", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build", "arcana": "cast"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -1282,7 +1278,7 @@ def steer_clips(who="player", metal=None):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "smithing": forge_bench.VERBS, "cooking": cook_station.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS), "sailing": list(sail_poses.VERBS)}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"hunter": [hunt_poses.VERB], "husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "smithing": forge_bench.VERBS, "construction": build_bench.VERBS, "cooking": cook_station.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS), "sailing": list(sail_poses.VERBS), "foraging": [quest_work.WADE]}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1339,6 +1335,9 @@ def player_clips(who="player", metal=None, verb="chop"):
             return {}
         body, skin = bare_body(who), hexc(LOOKS[who]["skin"])
         return {verb: sail_poses.frames(verb, body, skin), verb + "_idle": sail_poses.idle(verb, body, skin)}
+    if verb in (hunt_poses.SMALL, hunt_poses.VERB):  # behind a bush, the trap's rope in hand: the peg has tiers
+        look = LOOKS[who]
+        return hunt_poses.clips(verb, bare_body(who), hexc(look["skin"]), hexc(AXE_METALS[metal]))
     if verb == arcana_poses.VERB:  # strip mode's caster
         look, body = LOOKS[who], bare_body(who)
         pose = lambda f, bob=0, idle=False: arcana_poses.worker(f, lambda dy: body(dy, False), hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
@@ -1370,6 +1369,12 @@ def player_clips(who="player", metal=None, verb="chop"):
         body = lambda dy: player_pose(0, dy, who, None, "chop", arm=False)
         pose = lambda s, f, bob=0, idle=False: forge_bench.worker(verb, s, f, body, hexc(LOOKS[who]["skin"]), hexc(AXE_METALS[metal]), render48, bob, idle)
         return {verb: [pose(s, f) for s in range(forge_bench.PARTS) for f in range(forge_bench.STEPS)], verb + "_idle": [pose(0, 0, bob, True) for bob in (0, 1)]}
+    if verb in build_bench.VERBS:  # strip mode's builder: a loop of the hands per part too, tiers for the saw, hammer and trowel
+        if metal is not None and verb[len("build_"):] not in build_bench.TIERED:
+            return {}
+        body = lambda dy: player_pose(0, dy, who, None, "harvest", arm=False)
+        pose = lambda s, f, bob=0, idle=False: build_bench.worker(verb, s, f, body, hexc(LOOKS[who]["skin"]), hexc(AXE_METALS[metal]), render48, bob, idle)
+        return {verb: [pose(s, f) for s in range(build_bench.PARTS) for f in range(build_bench.STEPS)], verb + "_idle": [pose(0, 0, bob, True) for bob in (0, 1)]}
     if verb in cook_station.VERBS:  # strip mode's cook: the kettle has no tiers
         if metal is not None and verb[len("cook_"):] not in cook_station.TIERED:
             return {}
@@ -1396,6 +1401,8 @@ def player_clips(who="player", metal=None, verb="chop"):
             verb: [render48(forage_pose.pose(player_pose, i, 0, who, metal, steel=steel, look=look)) for i in range(7)],
             verb + "_idle": [render48(forage_pose.pose(player_pose, 0, bob, who, metal, idle=True, steel=steel, look=look)) for bob in (0, 1)],
         }
+    if verb == quest_work.WADE:  # the same forager, in over the knees
+        return {verb + name[len("forage"):]: [quest_work.wading(f) for f in frames] for name, frames in player_clips(who, metal, "forage").items()}
     if verb == "smelt":  # long tongs holding the crucible (art/forge.py)
         look, steel = LOOKS[who], hexc(AXE_METALS[metal])
         pose = lambda i, bob=0, idle=False: render48(forge.smelt_pose(player_pose, i, bob, who, metal, idle, hexc(look["skin"]), steel))
@@ -1443,7 +1450,7 @@ def foreman_pose(point_deg=None, bob=0, bare=False):
     b = bob / F
 
     def draw(c):
-        c.ellipse(0.10, 0.90, 0.52, 0.98, (0, 0, 0, 70))
+        c.stand()
         c.rect(0.22, 0.80, 0.29, 0.94, hexc("#3a3a42"))  # legs
         c.rect(0.33, 0.80, 0.40, 0.94, shade(hexc("#3a3a42"), 0.8))
         c.poly([(0.16, 0.82 + b), (0.20, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b)], cloth)
@@ -1489,229 +1496,58 @@ def worker_clip_name(who, clip, metal):
 
 # ---------------------------------------------------------------- combat (CombatScene.cs)
 
-# Clips, all 48x48 frames (layers stacked by CombatScene.cs; frame layouts at fighter_layers):
-#   player_fight_body (5)  player_fight_<style>_arm (12)  gear_<item> (5 or 12, art/fight_gear.py)
+# Clips, all 48x48 frames. You are layers in one frame, stacked by Game/UI/Scenes/Fighter.cs (art/worn/looks.py has the
+# frame layouts and everything worn):
+#   player_fight_body[_<covered>] (5)  player_fight_<style>_arm (12, bare hands or the outfit's)
+#   gear_<item> (5 or 12)  glove_<item> (3 x 12)
 #   <monster>_idle (2)  <monster>_attack (7: ready, raise, raise, high, swing, impact, recover)  <monster>_hit (3)  <monster>_death (6)
-FIGHT_STYLES = ("melee", "ranged", "magic")
-# Blade colours: the tool metals plus Aurorite (a gear-only metal, no shop tool).
-SWORD_COLOURS = {**AXE_METALS, "copper": "#d06a3c", "titanium": "#b8b2a6", "starforged": "#3f9fd8", "aurorite": "#8ff0b0", "astralite": "#5a5ab8"}
-FIGHT_ARM = {  # arm angle per attack frame (0 = forward, 90 = up)
-    "melee": (-20, 30, 80, 120, 40, -20, -32),
-    "ranged": (4, 4, 4, 4, 4, 4, 2),
-    "magic": (55, 65, 80, 100, 35, 10, 30),
-}
-BOW_PULL = (0.0, 0.3, 0.6, 0.85, 1.0, 0.0, 0.0)
-FIGHT_IDLE = {"melee": -45, "ranged": -50, "magic": 70}
+COVERS = ("", "h", "b", "l", "hb", "hl", "bl", "hbl")  # what worn gear hides: "h" head, "b" body, "l" legs
 
 
-# The fight scene's layers (art/fight_gear.py; CombatScene.cs stacks them): two frame layouts.
-#   body layout (5): idle bob 0 (also every attack frame), idle bob 1, hurt 0-2: player_fight_body[_<covered>], worn head/body/legs
-#   (player_fight_body_<covered>: the outfit plain where gear hides it, COVERS: "h" head, "b" body, "l" legs, in that order)
-#   arm layout (12): attack 0-6, idle 7-8, hurt 9-11: player_fight_<style>_arm, the worn weapon and shield
-HURT = ((-2, 8), (-3, 12), (-1, 4))  # knocked back: shift, then tilt about the feet
-
-
-def hurt_frames(f0):
-    out = []
-    for dx, ang in HURT:
-        f = frame()
-        f.alpha_composite(f0, (dx, 0))
-        out.append(f.rotate(ang, resample=Image.NEAREST, center=(17 + dx, 45)))
-    return out
-
-
-def body_layout(draw_at):
-    """draw_at(bob) -> draw fn: the 5 body-layout frames."""
-    still = render48(draw_at(0))
-    return [still, render48(draw_at(1))] + hurt_frames(still)
-
-
-def pose_layout(draw_at):
-    """draw_at(bob, frame) -> draw fn: the 12 arm-layout frames (frame 9 is drawn once, then knocked back)."""
-    frames = [render48(draw_at(0, i)) for i in range(7)] + [render48(draw_at(bob, 7 + bob)) for bob in (0, 1)]
-    return frames + hurt_frames(render48(draw_at(0, 9)))
-
-
-def arm_layout(style, draw_at):
-    """draw_at(arm_deg, bob, frame) -> draw fn: the 12 arm-layout frames."""
-    return pose_layout(lambda bob, i: draw_at(FIGHT_ARM[style][i] if i < 7 else FIGHT_IDLE[style], bob, i))
-
-
-def melee_arm(c, frame, b, skin):
-    """The sword arm bent at the elbow (art/fight_gear.py MELEE_GRIP): upper arm in the sleeve, forearm, fist."""
-    sx, sy, _, _, hx, hy = melee_grip(frame, b)
-    ex, ey = melee_elbow(sx, sy, hx, hy)
-    arms.arm(c, [(sx, sy), (ex, ey), (hx, hy)], skin)
-
-
-def fighter_arm(style, arm_deg, bob=0, frame=0):
-    """The weapon arm, drawn over the gear: upper arm, hand and sleeve; Ranged's drawing hand while the bow is pulled."""
-    look = LOOKS["player"]
-    skin = hexc(look["skin"])
-    b = bob / F
-    pull = BOW_PULL[frame] if style == "ranged" and frame < 7 else 0.0
-
+def fight_body(bob, covered=""):
+    """You from the side without hands, standing in a soft shadow: the picked outfit where no gear covers it, and under
+    gear only a core (neck, chest, hips) no gap shows through."""
     def draw(c):
-        if style == "melee":
-            melee_arm(c, frame, b, skin)
-            return
-        sx, sy = 0.36, 0.60 + b
-        a = math.radians(arm_deg)
-        ca, sa = math.cos(a), math.sin(a)
-        hx, hy = sx + ca * 0.20, sy - sa * 0.20
-        arms.arm(c, [(sx, sy), (hx, hy)], skin)
-        if pull > 0:
-            nx = hx + 0.03 - pull * 0.20
-            arms.arm(c, [(sx - 0.02, sy), (nx, hy)], skin)
+        core, robe = hexc("#2a201a"), "l" not in covered and "b" in covered and wardrobe.robed()
+        if "l" not in covered:
+            outfit = wardrobe.CURRENT[0]
+            try:  # a robe under armour shows trousers
+                wardrobe.CURRENT[0] = wardrobe.IDS[0] if robe else outfit
+                wardrobe.side_legs(c, hexc("#4a3423"), 0)
+            finally:
+                wardrobe.CURRENT[0] = outfit
+        if "h" in covered or "b" in covered:
+            c.d.rectangle([12, 24 + bob, 17, 38], fill=core)
+        if "b" not in covered:
+            outfit_art.side_body(c, 0, bob)
+            if "l" in covered and wardrobe.robed():  # worn legs: the robe ends at the hips
+                c.d.rectangle([0, 40, F - 1, F - 1], fill=(0, 0, 0, 0))
+        if "h" not in covered:
+            outfit_art.side_head(c, 0, bob)
     return draw
 
 
-COVERS = ("", "h", "b", "l", "hb", "hl", "bl", "hbl")
-
-
 def fighter_layers():
-    """name -> frames: the body (no arm) for each set of covered parts, and each style's weapon arm."""
-    clips = {}
+    """name -> frames: the body for each set of covered parts, and each style's hands (the outfit's gloves)."""
+    clips, shadow = {}, looks.ground()
     for cov in COVERS:
-        clips["player_fight_body" + ("_" + cov if cov else "")] = body_layout(
-            lambda bob, cov=cov: player_pose(0, bob, "player", None, "steal", arm=False, covered=cov))
-    for style in FIGHT_STYLES:
-        clips["player_fight_%s_arm" % style] = arm_layout(style, lambda a, bob, i, s=style: fighter_arm(s, a, bob, i))
+        frames = looks.body_layout(lambda dy, cov=cov: render48(fight_body(dy, cov)))
+        clips["player_fight_body" + ("_" + cov if cov else "")] = [looks.over(shadow, f) for f in frames]
+    pair = tuple(arms.tone(p) for p in arms.glove(hexc(LOOKS["player"]["skin"])))
+    for style in looks.STYLES:
+        clips["player_fight_%s_arm" % style] = looks.hand_frames(style, pair)
     return clips
 
 
-def gear_layer(item_id):
-    """Anim/gear_<id>: how a worn item looks in the fight (body layout, or arm layout for a weapon)."""
-    look = FIGHT_LOOKS[item_id]
-    if look[0] == "weapon":
-        style, fn = look[1], look[2]
-        return arm_layout(style, lambda a, bob, i: (lambda c: fn(c, a, bob / F, i)))
-    fn = look[1]
-    if look[0] == "shield":  # held out, it follows the swing
-        return pose_layout(lambda bob, i: (lambda c: fn(c, bob / F, i)))
-    return body_layout(lambda bob: (lambda c: fn(c, bob / F)))
-
-
-# ---- monsters: frames made from the monster's own sprite (artgen.SUBJECTS), so every monster gets them.
-
-MON_POS = (8, 14)  # the 32px sprite in the 48px frame: feet on the same line as the player's
-
-
-def monster_ids():
-    return [k for k, (folder, _) in artgen.SUBJECTS.items() if folder == "Monsters"]
-
-
-def monster_sprite(mid):
-    return render(artgen.SUBJECTS[mid][1], STYLES["pixel"])
-
-
-def pose_frame(spr, dx=0, dy=0, angle=0.0, sx=1.0, sy=1.0, pivot=(24, 45)):
-    """The sprite in a 48px frame: scaled about its feet, then turned about `pivot` (degrees, + = lean left)."""
-    f = frame()
-    w, h = spr.size
-    if sx != 1.0 or sy != 1.0:
-        nw, nh = max(1, round(w * sx)), max(1, round(h * sy))
-        spr2 = spr.resize((nw, nh), Image.NEAREST)
-        f.alpha_composite(spr2, (MON_POS[0] + (w - nw) // 2 + dx, MON_POS[1] + (h - nh) + dy))
-    else:
-        f.alpha_composite(spr, (MON_POS[0] + dx, MON_POS[1] + dy))
-    if angle:
-        f = f.rotate(angle, resample=Image.NEAREST, center=(pivot[0] + dx, pivot[1]))
-    return f
-
-
-def whiten(f, amount=1.0):
-    px = f.load()
-    for y in range(f.height):
-        for x in range(f.width):
-            r, g, b, a = px[x, y]
-            if a:
-                px[x, y] = (int(r + (255 - r) * amount), int(g + (255 - g) * amount), int(b + (255 - b) * amount), a)
-    return f
-
-
-def dissolve(f, p, seed, darken=1.0):
-    rnd = random.Random(seed)
-    px = f.load()
-    for y in range(f.height):
-        for x in range(f.width):
-            r, g, b, a = px[x, y]
-            if a:
-                if rnd.random() < p:
-                    px[x, y] = (0, 0, 0, 0)
-                else:
-                    px[x, y] = (int(r * darken), int(g * darken), int(b * darken), a)
-    return f
-
-
-def puff(f, t, cx=24, cy=40, seed=3):
-    """Grey smoke rising from where the monster fell."""
-    d = ImageDraw.Draw(f)
-    rnd = random.Random(seed)
-    for k in range(7):
-        x = cx + rnd.uniform(-12, 12)
-        y = cy - t * rnd.uniform(2, 4)
-        r = 2 + t * 0.8
-        alpha = max(0, 200 - t * 40)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(170, 165, 160, int(alpha)))
-
-
-def swipe(f, strength=1.0):
-    """A claw/strike arc in front of the monster (it attacks to the left)."""
-    d = ImageDraw.Draw(f)
-    for k, off in enumerate((0, 3, 6)):
-        d.arc([-4 + off, 14, 22 + off, 44], 120, 240, fill=(255, 240, 200, int(230 * strength) - k * 50), width=1)
-
-
-def monster_clips(mid):
-    spr = monster_sprite(mid)
-    idle = [pose_frame(spr), pose_frame(spr, sy=0.96, sx=1.02)]
-    attack = [
-        pose_frame(spr),
-        pose_frame(spr, angle=-5, dx=1),
-        pose_frame(spr, angle=-9, dx=2, sx=1.04, sy=0.96),
-        pose_frame(spr, angle=-13, dx=3, sx=1.07, sy=0.93),  # coiled
-        pose_frame(spr, angle=10, dx=-3, sx=0.94, sy=1.05),  # lunge
-        pose_frame(spr, angle=14, dx=-4, sx=0.94, sy=1.05),  # impact
-        pose_frame(spr, angle=4, dx=-1),
-    ]
-    swipe(attack[5])
-    swipe(attack[4], 0.5)
-    hit = [
-        whiten(pose_frame(spr, dx=2)),
-        pose_frame(spr, angle=-8, dx=3, sx=1.08, sy=0.92),
-        pose_frame(spr, angle=-3, dx=1),
-    ]
-    burst(hit[1], 14, 26, 2, [hexc("#fff2b8"), hexc("#ffffff")], n=6, speed=2.5, seed=sum(map(ord, mid)) % 97)
-    pv = (16, 45)
-    death = [
-        whiten(pose_frame(spr, dx=2), 0.8),
-        pose_frame(spr, angle=-18, dx=3, pivot=pv),
-        dissolve(pose_frame(spr, angle=-42, dx=4, pivot=pv), 0.12, 1, 0.85),
-        dissolve(pose_frame(spr, angle=-64, dx=4, pivot=pv), 0.35, 2, 0.7),
-        dissolve(pose_frame(spr, angle=-75, dx=4, pivot=pv), 0.65, 3, 0.55),
-        frame(),
-    ]
-    for i, t in ((3, 1), (4, 2), (5, 3)):
-        puff(death[i], t, seed=4 + i)
-    return {"idle": idle, "attack": attack, "hit": hit, "death": death}
-
-
-def player_strips():
-    """Every clip that shows the player (name -> frames): the work verbs per tool metal, the fights and the hurt."""
-    seen = set()
+def player_draws():
+    """Every group of clips that shows the player, each a function giving {name: frames}: the work verbs per tool metal,
+    the fights and the hurt, the look."""
+    def work(verb, metal):
+        return lambda: {worker_clip_name("player", name, metal): frames for name, frames in player_clips("player", metal, verb).items()}
+    verbs = []
     for skill, nodes in SCENE_NODES.items():
-        for verb in scene_verbs(skill, nodes):
-            for metal in AXE_METALS:
-                for name, frames in player_clips("player", metal, verb).items():
-                    full = worker_clip_name("player", name, metal)
-                    if full not in seen:
-                        seen.add(full)
-                        yield full, frames
-    for name, frames in fighter_layers().items():
-        yield name, frames
-    for name, frames in look_clips().items():
-        yield name, frames
+        verbs += [v for v in scene_verbs(skill, nodes) if v not in verbs]
+    return [work(verb, metal) for verb in verbs for metal in AXE_METALS] + [fighter_layers, look_clips]
 
 
 def resting_pose(bob, swing=0.0):
@@ -1748,81 +1584,109 @@ def walk_clips():
     return {"player_walk": frames}
 
 
-OUTFITS = os.path.join(artgen.ART, "Outfits")
+PARTS = os.path.join(artgen.ART, "Parts")
 
 
-def build_outfits():
-    """Each outfit but the default redraws the player's clips into Art/Outfits/<id>/Anim; every outfit draws its portrait
-    per look weapon into Art/Outfits/<id>/Characters/player[_<weapon>] (art/outfit_art.py, art/look_weapons.py)."""
+def _turned(name):
+    """The hurt frames of the fighter's body are its first frame, knocked back (mix_parts.read)."""
+    if not name.startswith("player_fight_body"):
+        return None
+    return {2 + k: (0, lambda f0, k=k: looks.hurt(f0)[k]) for k in range(len(looks.HURT))}
+
+
+def build_parts():
+    """The player's outfits as parts the game mixes, into Art/Parts (art/mix_parts.py). Also `anim.py parts`."""
     import shutil
-    clash = outfit_art.check(dict(look_weapons.PAL, **dict(craft_bench.FIXED, **dict(cook_station.FIXED, **forge_bench.FIXED))))
+    clash = outfit_art.check(dict(look_weapons.PAL, **dict(craft_bench.FIXED, **dict(cook_station.FIXED, **dict(forge_bench.FIXED, **dict(build_bench.FIXED, **quest_work.FIXED))))))
     assert not clash, "fixed colours the customizer would recolour: %s" % clash
-    if os.path.isdir(OUTFITS):
-        shutil.rmtree(OUTFITS)
-    return sum(jobs.run([(_outfit, oid) for oid in wardrobe.IDS]))
+    if os.path.isdir(PARTS):
+        shutil.rmtree(PARTS)
+    folders = [os.path.join(PARTS, f) for f in ("Outfits", "Look", "Anim")]
+    for f in folders:
+        os.makedirs(f)
+    for oid in wardrobe.IDS:
+        mix_parts.atlas(oid).save(os.path.join(folders[0], oid + ".png"))
+    player = artgen.SUBJECTS["player"][1]
+    lines = ["outfit %s %d %d" % (o, mix_parts.CUTS[o]["neck"], mix_parts.CUTS[o]["hem"] or -1) for o in wardrobe.IDS]
+    calls = [(mix_parts.save_clips, folders[1], lambda look=look: mix_parts.look(*look, player=player), sheet_of) for look in mix_parts.looks()]
+    calls += [(mix_parts.save_clips, folders[2], draw, sheet_of, _turned) for draw in player_draws()]
+    clips = [x for made in jobs.run(calls) for x in made]
+    assert len(set(x.split()[0] for x in clips)) == len(clips), "two poses draw the same clip"
+    with open(os.path.join(PARTS, "parts.txt"), "w", newline="\n") as f:
+        f.write("\n".join(lines + ["clip " + x for x in clips]) + "\n")
+    return len(wardrobe.IDS) + len(clips)
 
 
-def _outfit(oid):
-    n = 0
-    try:
-        wardrobe.CURRENT[0] = oid
-        anim_dir, char_dir = os.path.join(OUTFITS, oid, "Anim"), os.path.join(OUTFITS, oid, "Characters")
-        os.makedirs(char_dir)
-        if oid != wardrobe.IDS[0]:  # the default outfit's clips are Art/Anim itself
-            os.makedirs(anim_dir)
-            for name, frames in player_strips():
-                sheet_of(name, frames).save(os.path.join(anim_dir, name + ".png"))
-                n += 1
-        for w in wardrobe.WEAPONS:  # the portrait per look weapon (the default outfit's sword is Characters/player)
-            if oid == wardrobe.IDS[0] and w == wardrobe.WEAPONS[0]:
-                continue
-            wardrobe.WEAPON[0] = w
-            name = "player" if w == wardrobe.WEAPONS[0] else "player_" + w
-            render(artgen.SUBJECTS["player"][1], STYLES["pixel"]).save(os.path.join(char_dir, name + ".png"))
-    finally:
-        wardrobe.CURRENT[0] = wardrobe.IDS[0]
-        wardrobe.WEAPON[0] = wardrobe.WEAPONS[0]
-    return n
-
-
-def build_combat():
-    n = 0
-    for name, frames in fighter_layers().items():
+def build_fights():
+    """You in a fight: your body and hands, and everything worn (art/worn). Also `anim.py fights`."""
+    clash = looks.check()
+    assert not clash, "worn colours the skin colour would recolour: %s" % clash
+    for old in os.listdir(ANIM):
+        if old.startswith(("gear_", "glove_")):
+            os.remove(os.path.join(ANIM, old))
+    layers = fighter_layers()
+    for name, frames in layers.items():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
-        n += 1
-    for item_id in FIGHT_LOOKS:
-        strip(gear_layer(item_id)).save(os.path.join(ANIM, "gear_" + item_id + ".png"))
-        n += 1
-    for mid in monster_ids():
-        for name, frames in monster_clips(mid).items():
-            strip(frames).save(os.path.join(ANIM, "%s_%s.png" % (mid, name)))
+    return len(layers) + sum(jobs.run([(_fight_gear, k) for k in range(4)]))
+
+
+def _fight_gear(k):
+    """A quarter of the worn gear's strips."""
+    todo = [("gear_" + i, looks.frames, i) for i in looks.LOOKS] + [("glove_" + i, looks.glove_frames, i) for i in looks.GLOVES]
+    for name, fn, i in todo[k::4]:
+        strip(fn(i)).save(os.path.join(ANIM, name + ".png"))
+    return len(todo[k::4])
+
+
+WORK_GEAR = os.path.join(artgen.ART, "WorkGear")
+
+
+def work_strips(skill):
+    """The player's clips for a skill's work (name -> picture), in what wardrobe says."""
+    return {worker_clip_name("player", name, metal): sheet_of("player_" + name, frames) for verb in scene_verbs(skill, SCENE_NODES[skill])
+            for metal in AXE_METALS for name, frames in player_clips("player", metal, verb).items()}
+
+
+def build_work_gear():
+    """What you wear for a skill while you work at it (art/worn/at_work.py). Also `anim.py workgear`."""
+    import shutil
+    if os.path.isdir(WORK_GEAR):
+        shutil.rmtree(WORK_GEAR)
+    return sum(jobs.run([(_work_gear, skill) for skill in SCENE_NODES]))
+
+
+def _work_gear(skill):
+    plain, n = work_strips(skill), 0
+    for item in at_work.items(skill):
+        with at_work.wearing(item):
+            worn = work_strips(skill)
+        os.makedirs(os.path.join(WORK_GEAR, item))
+        for name, img in worn.items():
+            (img if item in wardrobe.WORK_OUTFITS else at_work.changed(plain[name], img)).save(os.path.join(WORK_GEAR, item, name + ".png"))
             n += 1
     return n
 
 
-FIGHT_ORDER = ("legs", "body", "head", "shield")  # gear layers between the body and the weapon (CombatScene.cs)
+def monster_ids():
+    return [k for k, (folder, _) in artgen.SUBJECTS.items() if folder == "Monsters"]
+
+
+FIGHT_ORDER = ("cape", None, "legs", "boots", "outfit", "body", "head", "shield", "weapon")  # back to front (Fighter.cs); None: your own body
 
 
 def fight_kit(kit):
-    """The 12 arm-layout frames of the player wearing these item ids (the layers composed as CombatScene.cs does)."""
+    """The 12 arm-layout frames of the player wearing these item ids (the layers composed as Fighter.cs does)."""
     layers = fighter_layers()
-    weapon = next((i for i in kit if FIGHT_LOOKS[i][0] == "weapon"), None)
-    style = FIGHT_LOOKS[weapon][1] if weapon else "melee"
-    shield = next((i for i in kit if FIGHT_LOOKS[i][0] == "shield"), None)
-    worn = sorted((i for i in kit if i not in (weapon, shield)), key=lambda i: FIGHT_ORDER.index(FIGHT_LOOKS[i][0]))
-    cov = "".join(k for k, part in (("h", "head"), ("b", "body"), ("l", "legs")) if any(FIGHT_LOOKS[i][0] == part for i in worn))
-    body_frames = [layers["player_fight_body" + ("_" + cov if cov else "")]] + [gear_layer(i) for i in worn]
-    arm_frames = [gear_layer(i) for i in (shield, weapon) if i] + [layers["player_fight_%s_arm" % style]]
-    out = []
-    for j in range(12):
-        bi = 0 if j < 7 else j - 7  # attack frames show the still body; idle 7-8 and hurt 9-11 map to 0-1 and 2-4
-        f = frame()
-        for fr in body_frames:
-            f.alpha_composite(fr[bi])
-        for fr in arm_frames:
-            f.alpha_composite(fr[j])
-        out.append(f)
-    return out
+    kind = lambda i: "weapon" if looks.LOOKS[i].kind in looks.STYLES else looks.LOOKS[i].kind
+    by = {kind(i): i for i in kit if i in looks.LOOKS}
+    style = looks.LOOKS[by["weapon"]].kind if "weapon" in by else "melee"
+    cov = "hbl" if "outfit" in by else "".join(k for k, part in (("h", "head"), ("b", "body"), ("l", "legs")) if part in by)
+    gloves = next((i for i in kit if i in looks.GLOVES and i not in looks.LOOKS), None) or by.get("body") or by.get("outfit")
+    stack = [layers["player_fight_body" + ("_" + cov if cov else "")] if k is None else looks.frames(by[k]) for k in FIGHT_ORDER if k is None or k in by]
+    n = looks.STYLES.index(style) * 12
+    stack.append(looks.glove_frames(gloves)[n:n + 12] if gloves in looks.GLOVES else layers["player_fight_%s_arm" % style])
+    # attack frames show the still body; idle 7-8 and hurt 9-11 map to 0-1 and 2-4
+    return [looks.over(*[fr[j] if len(fr) == 12 else fr[0 if j < 7 else j - 7] for fr in stack]) for j in range(12)]
 
 
 PREVIEW_KITS = [
@@ -1840,21 +1704,6 @@ PREVIEW_KITS = [
     ("staff_maple", "adept_hat", "adept_robe_top", "adept_robe_bottom"),
     ("staff_astral", "astral_hat", "astral_robe_top", "astral_robe_bottom"),
 ]
-
-
-def combat_preview(out_name="combat_preview.png", scale=3):
-    """The player in sample kits (attack, idle, hurt frames; one row each), then each monster's idle/attack/hit/death."""
-    rows = [(",".join(k) or "bare", fight_kit(k)) for k in PREVIEW_KITS]
-    for mid in monster_ids():
-        c = monster_clips(mid)
-        rows.append((mid, c["idle"][:1] + c["attack"] + c["hit"] + c["death"]))
-    width = max(len(fr) for _, fr in rows) * F
-    sheet = Image.new("RGBA", (width * scale, len(rows) * (F * scale + 4)), (40, 36, 44, 255))
-    for i, (_, fr) in enumerate(rows):
-        sheet.alpha_composite(strip(fr).resize((len(fr) * F * scale, F * scale), Image.NEAREST), (0, i * (F * scale + 4)))
-    path = os.path.join(artgen.OUT, out_name)
-    sheet.save(path)
-    print(path)
 
 
 def gear_preview(out_name="fight_gear_preview.png", scale=4, outfit=None):
@@ -2344,11 +2193,33 @@ def area_astral_rift(w=128, h=48):
     return img
 
 
+def area_troll_cave(w=128, h=48):
+    """The Troll Cave: heaped stones, a cook fire in the mouth of a passage, a lantern each side."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#241e20", "#2c2526", "#342b2a", "#3a302c"])
+    rnd = random.Random(14)
+    for y in range(-2, h - 8, 6):  # stones in rows, their joints dark
+        for x in range(-6 + (y // 6 % 2) * 5, w, 10):
+            c = rnd.choice(["#4e4440", "#574b45", "#463c3a", "#5e5149"])
+            d.ellipse([x + rnd.randint(-1, 1), y, x + 9, y + 5], fill=hexc(c))
+    d.ellipse([52, 14, 76, 66], fill=hexc("#120e12"))
+    for x in (52, 76):  # propped timber
+        d.line([(x, h - 8), (x, 15)], fill=hexc("#7a5130"), width=2)
+    d.line([(49, 14), (79, 14)], fill=hexc("#8a5e38"), width=2)
+    for k, (c, r) in enumerate((("#e8602a", 6), ("#ffb040", 4), ("#fff0b0", 2))):
+        d.polygon([(64 - r, h - 8), (64, h - 10 - r * 2), (64 + r, h - 8)], fill=hexc(c))
+    for x in (22, 106):
+        d.line([(x, 0), (x, 12)], fill=hexc("#6a5030"))
+        d.rectangle([x - 2, 12, x + 2, 17], fill=hexc("#ffd478"))
+    _ground(d, w, h, "#5a4c42", "#7a6a5c", "#241c1c", "#8e7c6a", 9)
+    return img
+
+
 AREA_BACKGROUNDS = {
     "training_yard": area_training_yard, "town_outskirts": area_town_outskirts, "forest_road": area_forest_road,
     "old_barrow": area_old_barrow, "troll_hills": area_troll_hills, "wyvern_crags": area_wyvern_crags,
     "deep_quarry": area_deep_quarry, "hollow_marsh": area_hollow_marsh, "frostreach": area_frostreach,
-    "drakes_spire": area_drakes_spire, "astral_rift": area_astral_rift,
+    "drakes_spire": area_drakes_spire, "astral_rift": area_astral_rift, "troll_cave": area_troll_cave,
 }
 
 
@@ -2373,6 +2244,32 @@ def background_foraging(w=128, h=48):
     for _ in range(14):  # wildflowers
         x, y = rnd.randrange(0, w), rnd.randrange(h - 12, h - 5)
         d.point((x, y), fill=hexc(rnd.choice(["#f2d23c", "#e8e8f0", "#c97aa0", "#7f9fe8"])))
+    return img
+
+
+def background_hunter(w=128, h=48):
+    """A trail through the wild at first light: far fells, firs, tall grass, and tracks on the path (the fallback bar)."""
+    img = Image.new("RGBA", (w, h))
+    d = _sky(img, ["#3c4a5e", "#50606e", "#6c7c7c", "#8c9886"])
+    tau = 2 * math.pi / w
+    for x in range(w):  # fells
+        y = int(19 + 4 * abs(math.sin(x * tau * 1.5)) + 1.5 * math.sin(x * tau * 5 + 1))
+        d.line([(x, y), (x, h)], fill=hexc("#4a5f5c"))
+    rnd = random.Random(23)
+    for base in range(0, w, 13):  # firs
+        x0, top = base + rnd.randint(0, 5), rnd.randint(13, 20)
+        for k in range(4):
+            for xx in (x0, x0 - w, x0 + w):
+                d.polygon([(xx, top + k * 4), (xx - 3 - k, top + 7 + k * 5), (xx + 3 + k, top + 7 + k * 5)], fill=hexc("#2c4a3c" if base % 2 else "#34564a"))
+    d.rectangle([0, h - 12, w, h], fill=hexc("#4a7040"))
+    for x in range(0, w, 2):
+        d.line([(x, h - 12), (x + (x % 3) - 1, h - 14 - (x * 5) % 4)], fill=hexc("#5f8a4a" if x % 4 else "#7ca45a"))
+    d.rectangle([0, h - 7, w, h], fill=hexc("#6b5236"))  # the trail
+    d.rectangle([0, h - 7, w, h - 7], fill=hexc("#86683f"))
+    for x in range(3, w, 16):  # paw prints along it
+        y = h - 4 + (x // 16) % 2
+        d.rectangle([x, y, x + 2, y + 1], fill=hexc("#483422"))
+        d.point([(x, y - 1), (x + 2, y - 1), (x + 3, y)], fill=hexc("#483422"))
     return img
 
 
@@ -2655,7 +2552,7 @@ def check_sea_daylight(path):
 BAR_LIGHT = {"inscription": (library.bar, background_inscription_base), "cooking": (pantry.bar, pantry.bar_base)}
 
 BACKGROUNDS = {
-    "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing,
+    "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing, "hunter": background_hunter,
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
     "sailing": background_sailing, "farming": background_farming, "cartography": background_cartography,
@@ -2694,7 +2591,7 @@ def _skill_clips(skill, nodes):
     """A skill's targets, ships and backgrounds. Returns the clips written."""
     names = [_save("%s_%s" % (node_id, name), frames) for node_id in nodes for name, frames in target_clips(skill, node_id).items()]
     for node_id in nodes:
-        poses = next((m for m in (barn_poses, arcana_poses) if node_id in m.NODES), None)
+        poses = next((m for m in (barn_poses, arcana_poses, hunt_poses) if node_id in m.NODES), None)
         if poses is not None:  # a sheet, not a strip: five stages of a job
             poses.job(node_id).save(os.path.join(ANIM, node_id + "_job.png"))
     if skill == "sailing":
@@ -2708,7 +2605,7 @@ def _skill_clips(skill, nodes):
     if skill == "herblore":
         names.append(_save("brew_rack", [brew_poses.rack()]))
     if skill == "cooking":
-        names.append(_save("cook_burnt", cook_station.burnt(item_small("burnt_food", 32))))
+        names.append(_save("cook_burnt", cook_station.burnt(item_drawn("burnt_food", cook_station.FOOD))))
     BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
     if skill in BAR_LIGHT:  # its window every half hour (WindowLight.cs cross-fades them)
         base = BAR_LIGHT[skill][1]()
@@ -2750,11 +2647,11 @@ def build():
     for name, frames in foreman_clips().items():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1
-    n += build_combat()
+    n += beasts.build(monster_ids(), ANIM)
     for name, frames in look_clips().items():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1
-    n += build_outfits()
+    n += build_parts() + build_fights() + build_work_gear()
     for area, fn in AREA_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_area_%s.png" % area))
     pen_strip.build()  # Husbandry's animals at large in their paddocks (Art/PenStrip, from their idle clips)
@@ -2909,17 +2806,24 @@ def areas_preview(out_name="areas_preview.png", scale=3):
     first = {"training_yard": "straw_dummy", "town_outskirts": "chicken", "forest_road": "bandit", "old_barrow": "skeleton",
              "troll_hills": "troll", "wyvern_crags": "wyvern", "deep_quarry": "stone_golem", "hollow_marsh": "wraith",
              "frostreach": "frost_giant", "drakes_spire": "elder_drake",
-             "astral_rift": "rift_stalker"}
-    player = Image.open(os.path.join(artgen.ART, "Characters", "player.png")).convert("RGBA")
+             "astral_rift": "rift_stalker", "troll_cave": "cave_hound"}
+    you = Image.open(os.path.join(artgen.ART, "Characters", "player.png")).convert("RGBA")
+    stands = {}
+    for line in open(os.path.join(ANIM, "monsters.txt")):  # id, half width, then the idle clip's left, top, width, height
+        p = line.split()
+        if p[0] in first.values():
+            stands[p[0]] = [int(v) for v in p[2:6]]
     rows = []
     for area, fn in AREA_BACKGROUNDS.items():
-        bg = fn()
-        img = Image.new("RGBA", (256, 48))
+        bg = fn().resize((128 * scale, 48 * scale), Image.NEAREST)
+        img = Image.new("RGBA", (256 * scale, 48 * scale))
         img.alpha_composite(bg, (0, 0))
-        img.alpha_composite(bg, (128, 0))
-        img.alpha_composite(player, (36, 10))
-        img.alpha_composite(Image.open(os.path.join(artgen.ART, "Monsters", first[area] + ".png")).convert("RGBA"), (188, 10))
-        rows.append(img.resize((256 * scale, 48 * scale), Image.NEAREST))
+        img.alpha_composite(bg, (128 * scale, 0))
+        img.alpha_composite(you.resize((64, 64), Image.NEAREST), (120, 138 - 62))  # fighters at 2x, their feet on row 138
+        left, top, w, h = stands[first[area]]
+        foe = Image.open(os.path.join(ANIM, first[area] + "_idle.png")).convert("RGBA").crop((0, 0, w, h)).resize((w * 2, h * 2), Image.NEAREST)
+        img.alpha_composite(foe, (img.width - 250 + left * 2, 138 + top * 2))
+        rows.append(img)
     sheet = Image.new("RGBA", (rows[0].width, sum(r.height + 6 for r in rows)), (18, 16, 14, 255))
     y = 0
     for r in rows:
@@ -2934,7 +2838,14 @@ if __name__ == "__main__":
     if len(sys.argv) > 1 and sys.argv[1] == "preview":
         preview()
     elif len(sys.argv) > 1 and sys.argv[1] == "combat":
-        combat_preview()
+        gear_preview()
+        beasts.sheet(monster_ids(), os.path.join(artgen.OUT, "monsters_preview.png"))
+    elif len(sys.argv) > 1 and sys.argv[1] == "fights":
+        print("built %d fight strips" % build_fights())
+    elif len(sys.argv) > 1 and sys.argv[1] == "workgear":
+        print("built %d work gear strips" % build_work_gear())
+    elif len(sys.argv) > 1 and sys.argv[1] == "parts":
+        print("built %d outfit parts" % build_parts())
     elif len(sys.argv) > 1 and sys.argv[1] == "gear":
         gear_preview(*(("fight_gear_%s.png" % sys.argv[2], 4, sys.argv[2]) if len(sys.argv) > 2 else ()))
     elif len(sys.argv) > 1 and sys.argv[1] == "areas":

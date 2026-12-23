@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Colours keyed by content (skills, item categories). The fixed palette (gold, danger, good, steel)
-    /// lives only in Lemrov.uss: use the tone-* classes for it.
+    /// lives only in the USS: use the tone-* classes for it.
     /// </summary>
     public static class Theme
     {
@@ -25,6 +25,9 @@ namespace Lemrov.Unity.UI
             if (skill != null) skillColors[skillId] = c;
             return c;
         }
+
+        /// <summary>A skill's colour on paper (<see cref="SkillDef.Ink"/>): graph areas and XP bars in a book.</summary>
+        public static Color Ink(SkillDef skill) { return Hex(skill.Ink); }
 
         /// <summary>USS tone class for an item category ("tone-cat-food"): the tile behind an item without art.</summary>
         public static string Category(ItemCategory cat)

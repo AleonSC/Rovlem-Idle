@@ -37,10 +37,7 @@ namespace Lemrov
         /// (what you wear while it's on, else its active loadout, which is put on when you start thieving).</summary>
         public static string InThievingGear(GameState s, EquipSlot slot)
         {
-            if (!GearSets.InSet(slot) || s.GearSetWorn == SkillId) return Gear.Worn(s, slot);
-            GearSet set;
-            string id;
-            return s.GearSets.TryGetValue(SkillId, out set) && set.Presets[set.Active].TryGetValue(slot, out id) ? id : null;
+            return GearSets.Holds(s, SkillId, slot);
         }
 
         /// <summary>True if this stealth item is in your thieving gear (<see cref="InThievingGear"/>).</summary>
@@ -98,14 +95,14 @@ namespace Lemrov
         /// stealth above its perception, up to <see cref="GameRules.StealthDoubleMax"/>.</summary>
         public static double DoubleBonus(NodeDef node, int stealth)
         {
-            if (node.Theft == null) return 0;
+            if (node.Theft == null || node.Theft.Unguarded) return 0;
             return Math.Max(0, Math.Min(GameRules.StealthDoubleMax, (stealth - node.Theft.Perception) * GameRules.StealthDoublePerPoint));
         }
 
         /// <summary>The stealth item drop's chance is multiplied by this: (100 + stealth) / (100 + perception), at least 1.</summary>
         public static double ItemFactor(NodeDef node, int stealth)
         {
-            if (node.Theft == null) return 1;
+            if (node.Theft == null || node.Theft.Unguarded) return 1;
             return Math.Max(1, (GameRules.StealthBase + stealth) / (GameRules.StealthBase + node.Theft.Perception));
         }
 

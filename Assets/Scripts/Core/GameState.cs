@@ -21,11 +21,24 @@ namespace Lemrov
         public double MonsterTimer = -1;
         /// <summary>Combat only: seconds until the monster respawns (0 = alive).</summary>
         public double RespawnTimer;
+        /// <summary>Combat only: the dungeon this fight is part of (null: none), which fight of the run it is (-1 = between
+        /// two runs), and whether the Slayer page started it (the fight then follows the posters).</summary>
+        public string DungeonId;
+        public int Fight;
+        public bool Slayer;
         /// <summary>Husbandry tending (a skill action on an animal): the pen slot (-1 = not tending) and the care (CareKind).</summary>
         public int PenSlot = -1;
         public int Care;
         /// <summary>Skill only: seconds into each worker's own swing (hired, then temp), below zero while stunned. Null = none.</summary>
         public List<double> CrewTimers;
+        /// <summary>Skill only: seconds of this unbroken stretch at a node that settles (Settling.cs).</summary>
+        public double Stayed;
+
+        /// <summary>What to go back to when it's resumed: the action without its timers.</summary>
+        public ActionSave Again()
+        {
+            return new ActionSave { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, PenSlot = PenSlot, Care = Care, DungeonId = DungeonId, Slayer = Slayer };
+        }
     }
 
     /// <summary>A skill's foreman: the node they work and how far into the current trip (Game.Foreman.cs).</summary>
@@ -75,6 +88,8 @@ namespace Lemrov
         public readonly CosmeticState Cosmetics = new CosmeticState();
         /// <summary>The character customizer's colours (Appearance → Character).</summary>
         public readonly CharacterLook Look = new CharacterLook();
+        /// <summary>Skills whose mastery outfit was announced (<see cref="MasteryOutfits.Unseen"/>).</summary>
+        public readonly HashSet<string> MasterySeen = new HashSet<string>();
 
         public int UpgradeLevel(string upgradeId)
         {
@@ -96,6 +111,11 @@ namespace Lemrov
 
         /// <summary>Recipes with a material choice (NodeDef.Materials): node id -> the material picked. No entry = first option.</summary>
         public readonly Dictionary<string, string> NodeMaterials = new Dictionary<string, string>();
+
+        /// <summary>Hunter: beasts whose bait the player ticked (node ids; Bait.cs). None to start with.</summary>
+        public readonly HashSet<string> BaitOn = new HashSet<string>();
+        /// <summary>Hunter: catches left on the bait in each beast's trap. No entry = none set out.</summary>
+        public readonly Dictionary<string, int> BaitLeft = new Dictionary<string, int>();
 
         /// <summary>Devotion: favor per god (0..Devotion.MaxFavor). No entry = none.</summary>
         public readonly Dictionary<string, double> Favor = new Dictionary<string, double>();
@@ -123,6 +143,9 @@ namespace Lemrov
         public readonly List<int> MapQueue = new List<int>();
         /// <summary>Cartography: points of interest explored (PoiDef ids).</summary>
         public readonly HashSet<string> PoisExplored = new HashSet<string>();
+        /// <summary>Hidden nodes (NodeDef.HiddenTile) this save opened before they were hidden, when charting enough of their
+        /// land did it (save v29): they stay open. Finds since are read off <see cref="MapCharted"/> (Cartography.Known).</summary>
+        public readonly HashSet<string> HiddenKept = new HashSet<string>();
         /// <summary>Cartography: surveys done on points of interest not yet explored, by id.</summary>
         public readonly Dictionary<string, int> PoiProgress = new Dictionary<string, int>();
 
@@ -163,6 +186,8 @@ namespace Lemrov
         public string FoodItemId;
         /// <summary>Spell the Sorcery style casts (<see cref="Spells"/>); null for none.</summary>
         public string SpellId;
+        /// <summary>Arrow the player picked for the bow (<see cref="Arrows.Picked"/>); null: always the best one held.</summary>
+        public string ArrowId;
         /// <summary>The player switched scouting reports off: kills keep them in the bank (Combat panel toggle).</summary>
         public bool ScoutingReportsOff;
         /// <summary>Stance picked per combat style (Stances.cs): style skill id → stance id. Missing = plain attacks.</summary>
@@ -173,6 +198,8 @@ namespace Lemrov
         public readonly ReaperState Reaper = new ReaperState();
         /// <summary>The Reaper's Hall: souls, boons held, relics bought (ReaperHall.cs).</summary>
         public readonly SoulState Hall = new SoulState();
+        /// <summary>Slayer's posters, points and what they bought (Slayer.cs).</summary>
+        public readonly SlayerState Slayer = new SlayerState();
         /// <summary>The Trading Post: what was bought from its stalls today (TradingPost.cs).</summary>
         public readonly TradeState Trade = new TradeState();
         /// <summary>Arcana's well stores (Wells.cs): store id ("water") -> amount held. No entry = empty.</summary>
@@ -220,8 +247,13 @@ namespace Lemrov
         public bool AutoCompost = true;
         /// <summary>Husbandry's pen slots (Game.Pens.cs), <see cref="GameRules.PenSlotCount"/> of them in pen order.</summary>
         public readonly PenSlot[] Pens = PenSlot.NewPens();
+        /// <summary>The needs of animals taken out of a pen, by stock item, oldest first: the next one put in gets the last.</summary>
+        public readonly StockedAnimals Stocked;
         /// <summary>Husbandry: seconds since the pens were last harvested (0..GameRules.PenHarvestSeconds).</summary>
         public double PenClock;
+        /// <summary>Husbandry: how far the breeding pen's pair is to its next baby (0..1, moved at each harvest). Starts over
+        /// when a parent is taken out.</summary>
+        public double BreedProgress;
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
         /// <summary>Temp worker time paid for, by skill id: seconds left (Game.BuyTempWorker).</summary>
@@ -272,6 +304,8 @@ namespace Lemrov
             foreach (var s in content.SkillList) total += Level(s.Id);
             return total;
         }
+
+        public GameState() { Stocked = new StockedAnimals(Bank); }
 
         public static GameState CreateNew(string profileId, string name, DateTime nowUtc)
         {
@@ -331,6 +365,69 @@ namespace Lemrov
             for (int i = 0; i < a.Length; i++) a[i] = new PenSlot();
             a[0].Open = true;
             return a;
+        }
+    }
+
+    /// <summary>One animal's needs while it waits in the bank (they don't fall there), and which are maxed.</summary>
+    public sealed class AnimalNeeds
+    {
+        public readonly double[] Needs = new double[3];
+        public readonly bool[] Maxed = new bool[3];
+    }
+
+    /// <summary>
+    /// The needs animals had when they were taken out of a pen (<see cref="Game.RemoveAnimal"/>). In the bank animals of
+    /// a kind are only a count, so the ones with needs kept here are the first to go back in and the last to be sold or
+    /// used: more entries than animals left drops the oldest.
+    /// </summary>
+    public sealed class StockedAnimals
+    {
+        readonly Bank bank;
+        public readonly Dictionary<string, List<AnimalNeeds>> ByItem = new Dictionary<string, List<AnimalNeeds>>();
+
+        public StockedAnimals(Bank bank)
+        {
+            this.bank = bank;
+            bank.Changed += (id, delta) => { if (delta < 0) Trim(id); };
+        }
+
+        /// <summary>Remember an animal's needs; call once it is in the bank.</summary>
+        public void Keep(string itemId, double[] needs, bool[] maxed)
+        {
+            var a = new AnimalNeeds();
+            for (int k = 0; k < 3; k++) { a.Needs[k] = needs[k]; a.Maxed[k] = maxed[k]; }
+            List<AnimalNeeds> list;
+            if (!ByItem.TryGetValue(itemId, out list)) ByItem[itemId] = list = new List<AnimalNeeds>();
+            list.Add(a);
+            Trim(itemId);
+        }
+
+        /// <summary>The needs of the animal that goes into a pen next, forgotten here; null for one that never lived in a
+        /// pen. Call before it leaves the bank.</summary>
+        public AnimalNeeds TakeOut(string itemId)
+        {
+            List<AnimalNeeds> list;
+            if (!ByItem.TryGetValue(itemId, out list)) return null;
+            var a = list[list.Count - 1];
+            list.RemoveAt(list.Count - 1);
+            if (list.Count == 0) ByItem.Remove(itemId);
+            return a;
+        }
+
+        /// <summary>A harvest ends every maxed need, in a pen or not.</summary>
+        public void EndMaxed()
+        {
+            foreach (var list in ByItem.Values)
+                foreach (var a in list) for (int k = 0; k < 3; k++) a.Maxed[k] = false;
+        }
+
+        void Trim(string itemId)
+        {
+            List<AnimalNeeds> list;
+            if (itemId == null || !ByItem.TryGetValue(itemId, out list)) return;
+            long have = bank.Count(itemId);
+            while (list.Count > have) list.RemoveAt(0);
+            if (list.Count == 0) ByItem.Remove(itemId);
         }
     }
 

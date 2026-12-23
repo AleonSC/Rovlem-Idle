@@ -26,7 +26,7 @@ namespace Lemrov
             e.OnlyNew = false;
             switch (e.Limit)
             {
-                case QueueLimit.Actions: e.Amount = e.IsCombat ? 50 : 100; break;
+                case QueueLimit.Actions: e.Amount = e.DefaultCount; break;
                 case QueueLimit.Level: e.Amount = Math.Min(XpTable.MaxLevel, State.Level(e.SkillId) + 5); break;
                 case QueueLimit.Gained: case QueueLimit.Used: e.Amount = 100; break;
                 case QueueLimit.Found: e.Amount = 1; e.OnlyNew = IsUnique(e.ItemId); break;
@@ -72,14 +72,15 @@ namespace Lemrov
 
         bool IsUnique(string itemId) { var it = itemId != null ? Content.Item(itemId) : null; return it != null && it.Unique; }
 
-        /// <summary>The item a new goal starts on: Gained, the node's or monster's first output; Used, its first input;
+        /// <summary>The item a new goal starts on: Gained, the node's or monster's first output; Used, its first input
+        /// (the picked material);
         /// Found, its rarest drop (a Thieving job's stealth gear piece).</summary>
         string DefaultGoalItem(QueueEntry e)
         {
             if (e.Limit == QueueLimit.Used)
             {
                 var n = QueueNode(e);
-                return n != null && n.Inputs.Count > 0 ? n.Inputs[0].ItemId : null;
+                return n != null && n.Inputs.Count > 0 ? Input(n, 0).ItemId : null;
             }
             var drops = QueueDrops(e);
             if (drops == null || drops.Count == 0) return null;
@@ -101,6 +102,11 @@ namespace Lemrov
         public List<Drop> QueueDrops(QueueEntry e)
         {
             IList<Drop> drops;
+            if (e.DungeonId != null)
+            {
+                var d = Content.Dungeon(e.DungeonId);
+                return d == null ? null : Dungeons.RunDrops(Content, State, d);
+            }
             if (e.IsCombat)
             {
                 var m = Content.Monster(e.MonsterId);
@@ -124,9 +130,38 @@ namespace Lemrov
             return n != null ? Inputs(n) : new List<ItemStack>();
         }
 
-        /// <summary>Seconds per action (theft: per attempt, stuns included) or per kill at today's speed; -1 when unknown.</summary>
+        /// <summary>
+        /// Seconds crew member i (0 = you) takes per action at today's speed. Theft: per attempt, the average stun for getting
+        /// caught included, and the average knockout for whoever drinks no tea (workers; you without any left).
+        /// </summary>
+        double MemberActionSeconds(NodeDef n, int i)
+        {
+            var b = Boosts(n.SkillId);
+            double swing = ActionSeconds(n) * (Crewed(n) ? b.WorkerPower / b.MemberPower(i) : 1);
+            if (i == 0 && Baited(n)) swing /= OwnPace(true); // Hunter: your own bait
+            if (n.Settles) swing /= 1 + GameRules.SettleMax; // a step is long enough to settle in
+            if (n.Theft == null) return swing;
+            double stun = n.Theft.StunSeconds;
+            var tea = Content.Item(State.TeaItemId);
+            if (i > 0 || tea == null || tea.Stature <= 0 || !State.Bank.Has(tea.Id))
+            {
+                // One catch in this many takes the last of their Stature (half a hit goes to waste on average).
+                double catches = Math.Max(1, PlayerStature.Max(State) / n.Theft.AverageHit(State.Skill(n.SkillId).ProficiencyLevel(n.Id)) + 0.5);
+                stun += (PlayerHealth.KnockoutSeconds(Content, State) - stun) / catches;
+            }
+            return swing + (1 - TheftChanceWorn(n)) * stun;
+        }
+
+        /// <summary>Seconds per action of the whole crew (theft: per attempt, stuns included) or per kill at today's speed; -1
+        /// when unknown.</summary>
         public double QueueSecondsPerAction(QueueEntry e)
         {
+            if (e.DungeonId != null)
+            {
+                var d = Content.Dungeon(e.DungeonId);
+                double run = d == null ? -1 : Dungeons.RunSeconds(Content, State, d);
+                return double.IsInfinity(run) || double.IsNaN(run) ? -1 : run;
+            }
             if (e.IsCombat)
             {
                 var m = Content.Monster(e.MonsterId);
@@ -136,16 +171,18 @@ namespace Lemrov
             }
             var n = QueueNode(e);
             if (n == null) return -1;
-            double t = ActionSeconds(n);
-            if (n.Theft != null) t += (1 - TheftChance(n)) * n.Theft.StunSeconds;
-            return t;
+            if (n.Theft == null) return CrewSeconds(n) / (n.Settles ? 1 + GameRules.SettleMax : 1);
+            // A caught thief is stunned alone, so each member keeps their own pace and the paces add up.
+            double rate = 0;
+            for (int i = 0, crew = Crewed(n) ? Boosts(n.SkillId).Crew : 1; i < crew; i++) rate += 1 / MemberActionSeconds(n, i);
+            return 1 / rate;
         }
 
         /// <summary>Chance an attempt succeeds and gives loot (thieving; 1 otherwise).</summary>
         double QueueWin(QueueEntry e)
         {
             var n = QueueNode(e);
-            return n != null && n.Theft != null ? TheftChance(n) : 1;
+            return n != null && n.Theft != null ? TheftChanceWorn(n) : 1;
         }
 
         /// <summary>Found: chance one action or kill gives at least one counted item (0 when it can't).</summary>
@@ -203,8 +240,9 @@ namespace Lemrov
             double need = XpTable.XpForLevel(e.Amount) - State.Skill(e.SkillId).Xp;
             if (need <= 0) return 0;
             double win = QueueWin(e);
-            double xp = XpPerAction(n) * (win + (1 - win) * GameRules.TheftFailXp) * PetXpMultiplier(e.SkillId) * (1 + Outfits.Bonus(Content, State, e.SkillId)) * (1 + Jewellery.Bonus(Content, State, e.SkillId, JewelKind.Xp));
-            return xp > 0 ? need / xp * per : -1;
+            // Only your own actions give XP, at your own pace.
+            double xp = n.Xp * (win + (1 - win) * GameRules.TheftFailXp) * PetXpMultiplier(e.SkillId) * (1 + Outfits.Bonus(Content, State, e.SkillId)) * (1 + Jewellery.Bonus(Content, State, e.SkillId, JewelKind.Xp));
+            return xp > 0 ? need / xp * MemberActionSeconds(n, 0) : -1;
         }
 
         /// <summary>Found: chance to find what is still needed within <paramref name="seconds"/> (Poisson). -1 when unknown.</summary>

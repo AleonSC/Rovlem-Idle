@@ -3,305 +3,51 @@
    Frames are next to .card (above).
    Add a cosmetic: ContentDb.Cosmetic(...) + rules here (a core test checks they exist). */
 
-/* Button cosmetics: 9-sliced pixel sprites (Art/Buttons/<id>_<primary|plain>[_hover|_pressed], ArtGen buttons(),
-   slices as in its BUTTONS table) drawn at 2x. ".button_x .btn" is every button, ".btn-primary" the main one;
-   ".btn-swatch.button_x" is the Appearance preview (not a .btn, so the equipped look never reaches it). Greyscale
-   sprites are tinted so they follow the theme; for those the plain face is the element's background colour.
-   Danger and toggle buttons are re-asserted after this block. Moving parts (glow, trail, shine, glitch): CosmeticFx. */
-.button_gilded .btn, .btn-swatch.button_gilded {
-    background-image: resource("Art/Buttons/button_gilded_plain");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
-    background-color: var(--panel-3); border-width: 0; border-radius: 4px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--gold-bright); -unity-background-image-tint-color: var(--gold);
-}
-.button_gilded .btn:hover { background-image: resource("Art/Buttons/button_gilded_plain_hover"); }
-.button_gilded .btn:active { background-image: resource("Art/Buttons/button_gilded_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
-.button_gilded .btn-primary, .btn-swatch.primary.button_gilded {
-    background-image: resource("Art/Buttons/button_gilded_primary");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 4px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--on-gold); -unity-background-image-tint-color: var(--gold);
-}
-.button_gilded .btn-primary:hover { background-image: resource("Art/Buttons/button_gilded_primary_hover"); }
-.button_gilded .btn-primary:active { background-image: resource("Art/Buttons/button_gilded_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
-
-.button_wax_seal .btn, .btn-swatch.button_wax_seal {
-    background-image: resource("Art/Buttons/button_wax_seal_plain");
-    -unity-slice-left: 7; -unity-slice-top: 5; -unity-slice-right: 7; -unity-slice-bottom: 7; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 8px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--wax-light);
-}
-.button_wax_seal .btn:hover { background-image: resource("Art/Buttons/button_wax_seal_plain_hover"); }
-.button_wax_seal .btn:active { background-image: resource("Art/Buttons/button_wax_seal_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
-.button_wax_seal .btn-primary, .btn-swatch.primary.button_wax_seal {
-    background-image: resource("Art/Buttons/button_wax_seal_primary");
-    -unity-slice-left: 7; -unity-slice-top: 5; -unity-slice-right: 7; -unity-slice-bottom: 7; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 8px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--danger-text); -unity-font-style: bold-and-italic;
-}
-.button_wax_seal .btn-primary:hover { background-image: resource("Art/Buttons/button_wax_seal_primary_hover"); }
-.button_wax_seal .btn-primary:active { background-image: resource("Art/Buttons/button_wax_seal_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
-
-.button_stone .btn, .btn-swatch.button_stone {
-    background-image: resource("Art/Buttons/button_stone_plain");
-    -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 2px; scale: 1 1;
-    padding: 5px 18px 11px 18px; color: var(--text); -unity-background-image-tint-color: var(--text-dim);
-}
-.button_stone .btn:hover { background-image: resource("Art/Buttons/button_stone_plain_hover"); }
-.button_stone .btn:active { background-image: resource("Art/Buttons/button_stone_plain_pressed"); padding-top: 7px; padding-bottom: 9px; }
-.button_stone .btn-primary, .btn-swatch.primary.button_stone {
-    background-image: resource("Art/Buttons/button_stone_primary");
-    -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 2px; scale: 1 1;
-    padding: 5px 18px 11px 18px; color: var(--bg-deep); -unity-background-image-tint-color: var(--text);
-}
-.button_stone .btn-primary:hover { background-image: resource("Art/Buttons/button_stone_primary_hover"); }
-.button_stone .btn-primary:active { background-image: resource("Art/Buttons/button_stone_primary_pressed"); padding-top: 7px; padding-bottom: 9px; }
-
-.button_scroll .btn, .btn-swatch.button_scroll {
-    background-color: rgba(0, 0, 0, 0); color: var(--gold); border-radius: 0; border-width: 0 0 1px 0; border-color: var(--gold-dark);
-    -unity-font-style: italic; scale: 1 1;
-}
-.button_scroll .btn:hover { color: var(--gold-bright); border-color: var(--gold); background-color: rgba(0, 0, 0, 0); }
-.button_scroll .btn-primary, .btn-swatch.primary.button_scroll {
-    background-image: resource("Art/Buttons/button_scroll_primary");
-    -unity-slice-left: 7; -unity-slice-top: 4; -unity-slice-right: 7; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--parchment-ink); -unity-font-style: bold-and-italic;
-}
-.button_scroll .btn-primary:hover { background-image: resource("Art/Buttons/button_scroll_primary_hover"); }
-.button_scroll .btn-primary:active { background-image: resource("Art/Buttons/button_scroll_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
-
-.button_iron .btn, .btn-swatch.button_iron {
-    background-image: resource("Art/Buttons/button_iron_plain");
-    -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--steel-light);
-}
-.button_iron .btn:hover { background-image: resource("Art/Buttons/button_iron_plain_hover"); }
-.button_iron .btn:active { background-image: resource("Art/Buttons/button_iron_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
-.button_iron .btn-primary, .btn-swatch.primary.button_iron {
-    background-image: resource("Art/Buttons/button_iron_primary");
-    -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--iron-text);
-}
-.button_iron .btn-primary:hover { background-image: resource("Art/Buttons/button_iron_primary_hover"); }
-.button_iron .btn-primary:active { background-image: resource("Art/Buttons/button_iron_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
-
-.button_rune .btn, .btn-swatch.button_rune {
-    background-image: resource("Art/Buttons/button_rune_plain");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 4px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--neon-violet-pale);
-    letter-spacing: 2px; text-shadow: 0 0 6px var(--neon-violet);
-}
-.button_rune .btn:hover { background-image: resource("Art/Buttons/button_rune_plain_hover"); }
-.button_rune .btn:active { background-image: resource("Art/Buttons/button_rune_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
-.button_rune .btn-primary, .btn-swatch.primary.button_rune {
-    background-image: resource("Art/Buttons/button_rune_primary");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 4px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--neon-violet-pale);
-}
-.button_rune .btn-primary:hover { background-image: resource("Art/Buttons/button_rune_primary_hover"); }
-.button_rune .btn-primary:active { background-image: resource("Art/Buttons/button_rune_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
-
-.button_neon_outline .btn, .btn-swatch.button_neon_outline {
-    background-image: resource("Art/Buttons/button_neon_outline_plain");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--neon-pink-pale);
-    text-shadow: 0 0 6px var(--neon-pink);
-}
-.button_neon_outline .btn:hover { background-image: resource("Art/Buttons/button_neon_outline_plain_hover"); }
-.button_neon_outline .btn:active { background-image: resource("Art/Buttons/button_neon_outline_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
-.button_neon_outline .btn-primary, .btn-swatch.primary.button_neon_outline {
-    background-image: resource("Art/Buttons/button_neon_outline_primary");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--neon-cyan-pale); text-shadow: 0 0 6px var(--neon-cyan);
-}
-.button_neon_outline .btn-primary:hover { background-image: resource("Art/Buttons/button_neon_outline_primary_hover"); }
-.button_neon_outline .btn-primary:active { background-image: resource("Art/Buttons/button_neon_outline_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
-
-.button_neon_fill .btn, .btn-swatch.button_neon_fill {
-    background-image: resource("Art/Buttons/button_neon_fill_plain");
-    -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 10px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--neon-pink-soft);
-    text-shadow: 0 0 6px var(--neon-pink);
-}
-.button_neon_fill .btn:hover { background-image: resource("Art/Buttons/button_neon_fill_plain_hover"); }
-.button_neon_fill .btn:active { background-image: resource("Art/Buttons/button_neon_fill_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
-.button_neon_fill .btn-primary, .btn-swatch.primary.button_neon_fill {
-    background-image: resource("Art/Buttons/button_neon_fill_primary");
-    -unity-slice-left: 6; -unity-slice-top: 5; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 10px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--neon-on-pink); text-shadow: 0 0 0 rgba(0, 0, 0, 0);
-}
-.button_neon_fill .btn-primary:hover { background-image: resource("Art/Buttons/button_neon_fill_primary_hover"); }
-.button_neon_fill .btn-primary:active { background-image: resource("Art/Buttons/button_neon_fill_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
-
-.button_neon_trail .btn, .btn-swatch.button_neon_trail {
-    background-image: resource("Art/Buttons/button_neon_trail_plain");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--neon-cyan-pale);
-}
-.button_neon_trail .btn:hover { background-image: resource("Art/Buttons/button_neon_trail_plain_hover"); }
-.button_neon_trail .btn:active { background-image: resource("Art/Buttons/button_neon_trail_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
-.button_neon_trail .btn-primary, .btn-swatch.primary.button_neon_trail {
-    background-image: resource("Art/Buttons/button_neon_trail_primary");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--gold-pale);
-}
-.button_neon_trail .btn-primary:hover { background-image: resource("Art/Buttons/button_neon_trail_primary_hover"); }
-.button_neon_trail .btn-primary:active { background-image: resource("Art/Buttons/button_neon_trail_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
-
-.button_glitch .btn, .btn-swatch.button_glitch {
-    background-image: resource("Art/Buttons/button_glitch_plain");
-    -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 4; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--text);
-    letter-spacing: 1px; text-shadow: 2px 0 0 var(--neon-pink);
-}
-.button_glitch .btn:hover { background-image: resource("Art/Buttons/button_glitch_plain_hover"); }
-.button_glitch .btn:active { background-image: resource("Art/Buttons/button_glitch_plain_pressed"); padding-top: 10px; padding-bottom: 6px; }
-.button_glitch .btn-primary, .btn-swatch.primary.button_glitch {
-    background-image: resource("Art/Buttons/button_glitch_primary");
-    -unity-slice-left: 5; -unity-slice-top: 4; -unity-slice-right: 5; -unity-slice-bottom: 4; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
-    padding: 8px 18px 8px 18px; color: var(--text);
-}
-.button_glitch .btn-primary:hover { background-image: resource("Art/Buttons/button_glitch_primary_hover"); }
-.button_glitch .btn-primary:active { background-image: resource("Art/Buttons/button_glitch_primary_pressed"); padding-top: 10px; padding-bottom: 6px; }
-
-.button_pixel .btn, .btn-swatch.button_pixel {
-    background-image: resource("Art/Buttons/button_pixel_plain");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--pixel-ink-blue);
-}
-.button_pixel .btn:hover { background-image: resource("Art/Buttons/button_pixel_plain_hover"); }
-.button_pixel .btn:active { background-image: resource("Art/Buttons/button_pixel_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
-.button_pixel .btn-primary, .btn-swatch.primary.button_pixel {
-    background-image: resource("Art/Buttons/button_pixel_primary");
-    -unity-slice-left: 5; -unity-slice-top: 5; -unity-slice-right: 5; -unity-slice-bottom: 6; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 0px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--pixel-ink);
-}
-.button_pixel .btn-primary:hover { background-image: resource("Art/Buttons/button_pixel_primary_hover"); }
-.button_pixel .btn-primary:active { background-image: resource("Art/Buttons/button_pixel_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
-
-.button_shine .btn, .btn-swatch.button_shine {
-    background-image: resource("Art/Buttons/button_shine_plain");
-    -unity-slice-left: 6; -unity-slice-top: 8; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: var(--panel-3); border-width: 0; border-radius: 6px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--gold-bright); -unity-background-image-tint-color: var(--gold);
-}
-.button_shine .btn:hover { background-image: resource("Art/Buttons/button_shine_plain_hover"); }
-.button_shine .btn:active { background-image: resource("Art/Buttons/button_shine_plain_pressed"); padding-top: 8px; padding-bottom: 8px; }
-.button_shine .btn-primary, .btn-swatch.primary.button_shine {
-    background-image: resource("Art/Buttons/button_shine_primary");
-    -unity-slice-left: 6; -unity-slice-top: 8; -unity-slice-right: 6; -unity-slice-bottom: 5; -unity-slice-scale: 2px;
-    background-color: rgba(0, 0, 0, 0); border-width: 0; border-radius: 6px; scale: 1 1;
-    padding: 6px 18px 10px 18px; color: var(--on-gold); -unity-background-image-tint-color: var(--gold);
-}
-.button_shine .btn-primary:hover { background-image: resource("Art/Buttons/button_shine_primary_hover"); }
-.button_shine .btn-primary:active { background-image: resource("Art/Buttons/button_shine_primary_pressed"); padding-top: 8px; padding-bottom: 8px; }
-
-.fx-glitch.button_glitch .btn, .fx-glitch .btn-swatch.button_glitch { translate: 2px 0; text-shadow: -3px 1px 0 var(--neon-cyan); }
-/* Small buttons keep their size under every button cosmetic. */
+/* Small buttons keep their size over a screen's own button padding. */
 .app .btn.btn-small { padding: 4px 11px; }
 /* Phones: small buttons still need a finger-sized target. */
 .portrait .btn-small, .portrait.app .btn.btn-small { min-height: 36px; min-width: 36px; padding-top: 8px; padding-bottom: 8px; }
 
-/* Danger and toggle buttons mean something: they keep their colours under every button cosmetic. */
+/* Danger and toggle buttons mean something: they keep their colours over a screen's own button look. */
 .app .btn.btn-danger { background-image: none; border-width: 1px; border-radius: 8px; background-color: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
 .app .btn.btn-danger:hover { background-color: var(--danger-bg-hover); border-color: var(--danger-light); }
-/* Selected tabs/chips and the sell-all confirm are states too: they win over every button cosmetic. */
+/* Selected tabs/chips and the sell-all confirm are states too: they win over a screen's own button look. */
 .app .btn.tab.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); -unity-font-style: bold; }
 .app .btn.chip.selected { background-color: var(--gold-dark); border-color: var(--gold); color: var(--on-gold-dark); }
 .app .btn.btn-danger.sell-all.confirming { background-color: var(--danger); color: var(--text); }
-/* Small buttons under a sprite cosmetic: clear the sprite's 2x corner slices (so text doesn't sit on the rim) and
-   keep its bevel offset and press shift. Scroll's plain look is an underline, so only its primary needs room. */
-.button_gilded .btn.btn-small { padding: 3px 14px 7px 14px; }
-.button_gilded .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
-.button_wax_seal .btn.btn-small { padding: 3px 18px 7px 18px; }
-.button_wax_seal .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
-.button_stone .btn.btn-small { padding: 3px 14px 7px 14px; }
-.button_stone .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
-.button_iron .btn.btn-small { padding: 3px 16px 7px 16px; }
-.button_iron .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
-.button_rune .btn.btn-small { padding: 5px 14px 5px 14px; }
-.button_rune .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
-.button_neon_outline .btn.btn-small { padding: 5px 14px 5px 14px; }
-.button_neon_outline .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
-.button_neon_fill .btn.btn-small { padding: 5px 18px 5px 18px; }
-.button_neon_fill .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
-.button_neon_trail .btn.btn-small { padding: 5px 14px 5px 14px; }
-.button_neon_trail .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
-.button_glitch .btn.btn-small { padding: 5px 14px 5px 14px; }
-.button_glitch .btn.btn-small:active { padding-top: 7px; padding-bottom: 3px; }
-.button_pixel .btn.btn-small { padding: 3px 14px 7px 14px; }
-.button_pixel .btn.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
-.button_shine .btn.btn-small { padding: 4px 16px 8px 16px; }
-.button_shine .btn.btn-small:active { padding-top: 6px; padding-bottom: 6px; }
-.button_scroll .btn.btn-primary.btn-small { padding: 3px 18px 7px 18px; }
-.button_scroll .btn.btn-primary.btn-small:active { padding-top: 5px; padding-bottom: 5px; }
-/* Danger and toggled-on buttons drop the sprite, so they keep the plain small padding. */
 .app .btn.btn-danger.btn-small { padding: 4px 11px; }
-/* Iron's wide padding is for normal buttons: compact ones keep their own (it would otherwise beat them). */
-.button_iron .queue-add { padding-left: 8px; padding-right: 8px; }
-.button_iron .tab { padding-left: 16px; padding-right: 16px; }
-.button_iron .chip { padding-left: 4px; padding-right: 12px; }
-.button_iron .bank-sort .chip { padding-left: 10px; padding-right: 10px; }
-.button_iron .away-collect { padding-left: 40px; padding-right: 40px; }
-
-/* Background cosmetics: a pixel tile (Art/Backgrounds/<id>, ArtGen) behind the content area, drawn at 2x.
-   ".bg-swatch.<id>" is the Appearance preview. Moving layers (embers, stars, grid, sweep, rain): CosmeticFx. */
-.bg_cobble .content, .bg-swatch.bg_cobble { background-image: resource("Art/Backgrounds/bg_cobble"); }
-.bg_parchment .content, .bg-swatch.bg_parchment { background-image: resource("Art/Backgrounds/bg_parchment"); }
-.bg_planks .content, .bg-swatch.bg_planks { background-image: resource("Art/Backgrounds/bg_planks"); }
-.bg_scales .content, .bg-swatch.bg_scales { background-image: resource("Art/Backgrounds/bg_scales"); }
-.bg_keep_wall .content, .bg-swatch.bg_keep_wall { background-image: resource("Art/Backgrounds/bg_keep_wall"); background-size: 64px 32px; }
-.bg_leather .content, .bg-swatch.bg_leather { background-image: resource("Art/Backgrounds/bg_leather"); }
-.bg_runes .content, .bg-swatch.bg_runes { background-image: resource("Art/Backgrounds/bg_runes"); }
-.bg_embers .content, .bg-swatch.bg_embers { background-image: resource("Art/Backgrounds/bg_embers"); background-color: var(--bg-ember); }
-.bg_night_sky .content, .bg-swatch.bg_night_sky { background-image: resource("Art/Backgrounds/bg_night_sky"); background-color: var(--bg-night); }
-.bg_synthwave .content, .bg-swatch.bg_synthwave { background-image: resource("Art/Backgrounds/bg_synthwave"); background-color: var(--bg-synth); }
-.bg_hex .content, .bg-swatch.bg_hex { background-image: resource("Art/Backgrounds/bg_hex"); background-color: var(--bg-hex); background-size: 64px 112px; }
-.bg_neon_rain .content, .bg-swatch.bg_neon_rain { background-image: resource("Art/Backgrounds/bg_neon_rain"); background-color: var(--bg-rain); }
-.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_keep_wall .content, .bg_leather .content,
-.bg_runes .content, .bg_embers .content, .bg_night_sky .content, .bg_synthwave .content, .bg_hex .content, .bg_neon_rain .content,
-.bg-swatch { background-repeat: repeat repeat; }
-.bg-swatch { width: 150px; height: 72px; border-radius: 8px; border-width: 1px; border-color: var(--border); background-color: var(--bg); background-size: 64px 64px; overflow: hidden; }
-
-/* Readability on background cosmetics: busy/light tiles are darkened (preview too), and text that sits straight on
-   the background gets a soft black shadow. */
-.bg_cobble .content, .bg-swatch.bg_cobble,
-.bg_keep_wall .content, .bg-swatch.bg_keep_wall,
-.bg_leather .content, .bg-swatch.bg_leather,
-.bg_parchment .content, .bg-swatch.bg_parchment,
-.bg_planks .content, .bg-swatch.bg_planks,
-.bg_scales .content, .bg-swatch.bg_scales { -unity-background-image-tint-color: var(--bg-tile-dim); }
-.bg_cobble .content .dim, .bg_cobble .content .hint, .bg_cobble .content .section-title, .bg_cobble .content .h1,
-.bg_parchment .content .dim, .bg_parchment .content .hint, .bg_parchment .content .section-title, .bg_parchment .content .h1,
-.bg_planks .content .dim, .bg_planks .content .hint, .bg_planks .content .section-title, .bg_planks .content .h1,
-.bg_scales .content .dim, .bg_scales .content .hint, .bg_scales .content .section-title, .bg_scales .content .h1,
-.bg_keep_wall .content .dim, .bg_keep_wall .content .hint, .bg_keep_wall .content .section-title, .bg_keep_wall .content .h1,
-.bg_leather .content .dim, .bg_leather .content .hint, .bg_leather .content .section-title, .bg_leather .content .h1,
-.bg_runes .content .dim, .bg_runes .content .hint, .bg_runes .content .section-title, .bg_runes .content .h1,
-.bg_embers .content .dim, .bg_embers .content .hint, .bg_embers .content .section-title, .bg_embers .content .h1,
-.bg_night_sky .content .dim, .bg_night_sky .content .hint, .bg_night_sky .content .section-title, .bg_night_sky .content .h1,
-.bg_synthwave .content .dim, .bg_synthwave .content .hint, .bg_synthwave .content .section-title, .bg_synthwave .content .h1,
-.bg_hex .content .dim, .bg_hex .content .hint, .bg_hex .content .section-title, .bg_hex .content .h1,
-.bg_neon_rain .content .dim, .bg_neon_rain .content .hint, .bg_neon_rain .content .section-title, .bg_neon_rain .content .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
-.bg_cobble .content, .bg_parchment .content, .bg_planks .content, .bg_scales .content, .bg_leather .content, .bg_runes .content,
-.bg_embers .content, .bg_night_sky .content, .bg_synthwave .content, .bg_neon_rain .content { background-size: 64px 64px; }
+/* Background cosmetics (BackgroundScene.cs): a drawn scene behind the content area (Art/Backgrounds/<id>, its loop in
+   Art/BackdropFx; Tools/ArtGen backgrounds.py), loaded in C# as only the worn one is needed. The box clips the scene. */
+.bg-scene-box { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; }
+.bg-scene {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 100%;
+    background-size: cover; background-repeat: no-repeat; background-position-x: center; background-position-y: bottom;
+}
+/* Portrait shows a third of the scene: the middle, or the side with the most to see (the torch, the moon, the compass). */
+.portrait .bg-scene { width: 300%; left: -100%; }
+.portrait.bg_cobble .bg-scene, .portrait.bg_scales .bg-scene, .portrait.bg_keep_wall .bg-scene, .portrait.bg_leather .bg-scene,
+.portrait.bg_runes .bg-scene, .portrait.bg_hex .bg-scene, .portrait.bg_neon_rain .bg-scene { left: 0; }
+.portrait.bg_parchment .bg-scene, .portrait.bg_planks .bg-scene, .portrait.bg_night_sky .bg-scene { left: -200%; }
+/* Text that sits straight on the scene gets a soft black shadow. */
+.has-scene .dim, .has-scene .hint, .has-scene .section-title, .has-scene .h1 { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.has-scene .parchment .dim { text-shadow: 0 0 0 rgba(0, 0, 0, 0); } /* ink on paper */
+/* ".bg-swatch.<id>": the preview in Appearance and the shop, a small smooth copy of the scene. */
+.bg-swatch.bg_cobble { background-image: resource("Art/Backgrounds/Thumbs/bg_cobble"); }
+.bg-swatch.bg_parchment { background-image: resource("Art/Backgrounds/Thumbs/bg_parchment"); }
+.bg-swatch.bg_planks { background-image: resource("Art/Backgrounds/Thumbs/bg_planks"); }
+.bg-swatch.bg_scales { background-image: resource("Art/Backgrounds/Thumbs/bg_scales"); }
+.bg-swatch.bg_keep_wall { background-image: resource("Art/Backgrounds/Thumbs/bg_keep_wall"); }
+.bg-swatch.bg_leather { background-image: resource("Art/Backgrounds/Thumbs/bg_leather"); }
+.bg-swatch.bg_runes { background-image: resource("Art/Backgrounds/Thumbs/bg_runes"); }
+.bg-swatch.bg_embers { background-image: resource("Art/Backgrounds/Thumbs/bg_embers"); }
+.bg-swatch.bg_night_sky { background-image: resource("Art/Backgrounds/Thumbs/bg_night_sky"); }
+.bg-swatch.bg_synthwave { background-image: resource("Art/Backgrounds/Thumbs/bg_synthwave"); }
+.bg-swatch.bg_hex { background-image: resource("Art/Backgrounds/Thumbs/bg_hex"); }
+.bg-swatch.bg_neon_rain { background-image: resource("Art/Backgrounds/Thumbs/bg_neon_rain"); }
+.bg-swatch {
+    width: 150px; height: 72px; border-radius: 8px; border-width: 1px; border-color: var(--border); background-color: var(--bg); overflow: hidden;
+    background-size: cover; background-repeat: no-repeat; background-position-x: center; background-position-y: center;
+}
 
 /* CosmeticFx effects: drawn in C# (Painter2D, FxPaint), coloured here. "color" is the main colour, "border-left-color" the
    second and "border-right-color" the third (no border is drawn). */
@@ -317,15 +63,6 @@
 .fx-frame_scanline { color: var(--neon-violet-pale); }
 .fx-frame_double_tube { color: var(--neon-pink); border-left-color: var(--neon-cyan); }
 .fx-frame_gilded_trail { color: var(--gold); border-left-color: var(--gold-pale); }
-.fx-button_rune { color: var(--neon-violet); }
-.fx-button_neon_fill { color: var(--neon-pink); }
-.fx-button_neon_trail { color: var(--neon-cyan); border-left-color: var(--neon-cyan-pale); }
-.fx-button_shine { color: var(--sheen); }
-.fx-bg_embers { color: var(--neon-amber); border-left-color: var(--flame); border-right-color: var(--gold-pale); }
-.fx-bg_night_sky { color: var(--text); border-left-color: var(--steel-light); }
-.fx-bg_synthwave { color: var(--neon-pink); border-left-color: var(--bg-synth-sun); }
-.fx-bg_hex { color: var(--neon-cyan); }
-.fx-bg_neon_rain { color: var(--neon-cyan); border-left-color: var(--neon-violet); }
 
 /* Cursor cosmetics: the sprite is the hardware cursor (CursorSkin); this is its effect overlay over everything.
    "color" and "border-left-color" colour the trail and click puffs. */
@@ -377,15 +114,13 @@
 .appear-detail-art .frame-swatch-line { height: 4px; margin-bottom: 5px; }
 .appear-detail-art .bg-swatch { width: 88px; height: 52px; }
 .appear-detail-art .cursor-swatch { width: 40px; height: 40px; }
-.appear-detail-art .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 6px; font-size: 11px; }
 .appear-detail-text { flex-grow: 1; flex-shrink: 1; min-width: 0; margin-right: 16px; }
 .appear-detail-name { font-size: 16px; }
 .appear-detail-desc { white-space: normal; margin-top: 2px; }
 .appear-detail-tag { margin: 0; }
-/* The main action (Buy / Equip) as a ribbon; .off = can't buy yet (the button is btn-secondary, tails go grey). */
+/* The main action (Buy / Equip) as a ribbon; .off = can't buy yet (the button is btn-secondary, rolls go brown). */
 .appear-ribbon { width: 200px; height: 46px; }
 .appear-ribbon > .btn { font-size: 15px; letter-spacing: 3px; }
-.appear-ribbon.off .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
 
 /* A cosmetic tile: its preview (the same elements as the full previews, shrunk), name and EQUIPPED / OWNED / price.
    The gold edge is the picked tile, the ◆ the equipped one. */
@@ -416,18 +151,15 @@
 }
 .frame-swatch-line { height: 6px; margin-bottom: 8px; border-radius: 3px; background-color: var(--panel-3); }
 .frame-swatch-line.short { width: 60%; background-color: var(--gold-dark); }
-.cosmetic-buttons { flex-direction: row; align-items: center; }
 .cursor-swatch { width: 64px; height: 64px; }
-.cosmetic-buttons .btn-swatch { margin: 0 6px; }
 .cosmetic-tile .cosmetic-preview { height: 58px; padding: 6px; margin: 4px 4px 0 4px; }
 .cosmetic-tile .frame-swatch { width: 92px; height: 40px; padding: 6px; border-radius: 8px; }
 .cosmetic-tile .frame-swatch-line { height: 4px; margin-bottom: 5px; }
 .cosmetic-tile .bg-swatch { width: 108px; height: 44px; border-radius: 0; }
 .cosmetic-tile .cursor-swatch { width: 40px; height: 40px; }
-.cosmetic-tile .cosmetic-buttons .btn-swatch { margin: 0 2px; padding: 3px 8px; font-size: 11px; }
 
-/* Character page (AppearancePanel.CharacterEditor): the hero (a 256 px portrait = the art at 8x, the name on a plank,
-   Random and Reset) left, the sections right: colour rows two across, outfit tiles (art at 3x), weapon icons (2x). */
+/* Character page (AppearancePanel.CharacterEditor): the hero (a 256 px portrait = the art at 8x, the name on a plank, a
+   box per part worn, Random and Reset) left, the sections right: colour rows two across, outfit tiles, weapon icons (2x). */
 .char-editor { flex-direction: row; align-items: flex-start; }
 .char-hero { width: 280px; margin-right: 28px; flex-shrink: 0; align-items: center; }
 .char-portrait { width: 268px; height: 268px; background-color: var(--bg-deep); }
@@ -446,18 +178,70 @@
 }
 .char-swatch:hover { border-color: var(--border-light); }
 .char-swatch.picked { border-width: 2px; border-color: var(--gold-bright); }
-/* Outfits: a tile per shape, the portrait wearing it. */
-.char-outfits { flex-direction: row; flex-wrap: wrap; }
-.char-outfit {
-    padding: 4px; margin: 0 8px 8px 0; align-items: center;
+/* What each part is, two by two: the part alone (30x20 art at 2x; boots and gloves at 3x, past the box's empty edge),
+   PART, the outfit's name. Click = that part's tab. */
+.char-slots { flex-direction: row; flex-wrap: wrap; justify-content: space-between; width: 268px; margin-top: 16px; }
+.char-slot {
+    width: 130px; margin-bottom: 8px; padding: 7px 4px; align-items: center;
     background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
 }
-.char-outfit-art { width: 96px; height: 96px; }
-.char-outfit:hover { border-color: var(--border-light); }
-.char-outfit.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.char-slot-art { width: 60px; height: 40px; margin-bottom: 4px; flex-shrink: 0; }
+.char-slot-art.small-part { width: 90px; height: 60px; margin-top: -10px; margin-bottom: -6px; }
+.char-slot-text { align-items: center; }
+.char-slot-title { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); padding: 0; }
+.char-slot-name { font-size: 12px; padding: 0; margin-top: 1px; white-space: nowrap; }
+.char-slot:hover { border-color: var(--border-light); }
+.char-slot.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.char-slot.picked .char-slot-name { color: var(--gold-bright); }
+.char-slot.off > .char-slot-art { opacity: 0.35; }
+.char-slot.off .char-slot-name { color: var(--text-dim); }
+/* Outfits, eight across: the full set (the portrait wearing it, 2x) or one part of it (3x), then the name, or the price,
+   or the level so far and a bar. */
+.char-outfit-seg { margin-left: 10px; }
+.char-outfit-seg > .seg-btn { height: 26px; padding: 0 14px; font-size: 12px; }
+.char-view-tabs { flex-direction: row; justify-content: space-between; margin-bottom: 10px; }
+.char-view-tab {
+    width: 19.5%; height: 34px; margin: 0; padding: 0; border-radius: 0;
+    font-size: 13px; -unity-font-style: bold; -unity-text-align: middle-center;
+}
+.char-outfits { flex-direction: row; flex-wrap: wrap; }
+.char-tile {
+    width: 11.6%; height: 98px; margin: 0 0.8% 8px 0; padding: 4px 0 0 0; align-items: center;
+    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+}
+.char-tile:hover { border-color: var(--border-light); }
+.char-tile.picked { border-color: var(--gold); background-color: var(--panel-active); }
+.char-tile-art { width: 64px; height: 64px; flex-shrink: 0; }
+.char-tile-art.part { width: 90px; height: 60px; margin: 2px 0; }
+.char-tile.locked > .char-tile-art { -unity-background-image-tint-color: var(--mastery-locked); }
+.char-tile-text { padding: 0; margin-top: 5px; font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); white-space: nowrap; }
+.char-tile.locked > .char-tile-text { color: var(--text-dim); }
+.char-tile.locked:hover > .char-tile-text { color: var(--gold-bright); }
+.banner-well.char-tile-skill { position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-color: var(--border); }
+.char-tile-skill > .banner-well-sprite { width: 16px; height: 16px; }
+.bar.char-tile-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-width: 0; border-radius: 0; }
+.char-tile-bar > .bar-fill { border-radius: 0; }
 /* Look weapon: a .seg toggle of icons (Art/Ui/look_weapon_*) on one line. */
 .char-weapon { flex-grow: 1; flex-basis: 0; padding: 4px 2px; align-items: center; justify-content: center; }
 .char-weapon-art { width: 64px; height: 64px; }
+/* Not bought yet: dimmed art under its price (a click opens it in the shop). */
+.look-locked > .char-weapon-art { opacity: 0.35; }
+.char-price {
+    position: absolute; left: 0; right: 0; bottom: 3px; -unity-text-align: middle-center;
+    font-size: 11px; -unity-font-style: bold; color: var(--gold); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+}
+.char-weapon.look-locked:hover > .char-price { color: var(--gold-bright); }
+
+/* Level 99 pop-up (MasteryUnlock.cs): the new outfit's portrait at 8x. */
+.popup.mastery-popup { width: 460px; max-width: 96%; }
+.mastery-body { align-items: center; }
+.mastery-portrait { width: 268px; height: 268px; margin-top: 4px; }
+.mastery-portrait > .framed-portrait-sprite { width: 256px; height: 256px; }
+.mastery-name { margin-top: 12px; color: var(--gold-bright); -unity-text-align: middle-center; }
+.mastery-line { font-size: 13px; -unity-text-align: middle-center; white-space: normal; }
+.mastery-rule { align-self: stretch; margin: 12px 0; }
+.mastery-foot { flex-direction: row; align-items: center; justify-content: center; }
+.ribbon.mastery-ribbon { width: 220px; margin: 0 18px 4px 8px; flex-shrink: 1; }
 
 /* Colour scheme (AppearancePanel.ColorsCard): a box per part (title, state tag, the wheel; ColorWheel.cs draws the
    cells, `color` is its marker), then preset tiles (a strip of their four colours) with Default. */
@@ -504,22 +288,27 @@
 .portrait .char-color-row { width: 100%; }
 .portrait .char-swatch { width: 30px; height: 30px; margin: 0 7px 7px 0; }
 .portrait .char-row { margin-bottom: 12px; }
-.portrait .char-outfit { margin: 0 2% 8px 0; width: 23%; padding: 0; }
-.portrait .char-outfit-art { width: 64px; height: 64px; }
+.portrait .char-slots { width: 100%; margin-top: 12px; }
+.portrait .char-slot { width: 49%; flex-direction: row; justify-content: flex-start; padding: 4px 6px; }
+.portrait .char-slot-art { margin: 0 6px 0 0; }
+.portrait .char-slot-art.small-part { width: 60px; height: 40px; margin: 0 6px 0 0; }
+.portrait .char-slot-text { align-items: flex-start; flex-shrink: 1; min-width: 0; }
+.portrait .char-outfit-seg > .seg-btn { height: 32px; padding: 0 10px; }
+.portrait .char-view-tab { height: 36px; font-size: 12px; }
+.portrait .char-tile { width: 23%; margin: 0 2% 8px 0; }
+.portrait .char-tile-art.part { width: 60px; height: 40px; margin: 12px 0; }
 .portrait .char-weapon { padding: 6px 2px; }
 .portrait .char-weapon-art { width: 32px; height: 32px; }
 .portrait .char-buttons .btn { padding: 8px 18px; font-size: 14px; }
 .portrait .cosmetic-tile { width: 31%; margin-right: 2%; }
 .portrait .cosmetic-tile .bg-swatch { width: 90%; }
 .portrait .cosmetic-tile .frame-swatch { width: 85%; }
-.portrait .cosmetic-tile .cosmetic-buttons .btn-swatch { padding: 3px 5px; }
 /* The detail bar wraps: preview and text on top, the ribbon (or tag) full width under them. */
 .portrait .appear-detail { flex-wrap: wrap; padding: 10px; }
 .portrait .appear-detail-art { width: 64px; height: 48px; margin-right: 10px; }
 .portrait .appear-detail-art .cosmetic-preview { height: 48px; }
 .portrait .appear-detail-art .frame-swatch { width: 56px; height: 34px; }
 .portrait .appear-detail-art .bg-swatch { width: 60px; height: 40px; }
-.portrait .appear-detail-art .cosmetic-buttons .btn-swatch { padding: 2px 3px; font-size: 10px; }
 .portrait .appear-detail-text { margin-right: 0; flex-basis: 60%; }
 .portrait .appear-detail-tag { margin: 10px auto 0 auto; }
 .portrait .appear-ribbon { width: 100%; margin-top: 10px; }
@@ -603,7 +392,18 @@
 /* The picked loadout: --panel-3 with a gold edge and gold-bright text (the gear mockup's square seg). */
 .gear-preset-chip { padding: 5px 14px; font-size: 12px; letter-spacing: 1px; border-width: 1px; border-color: rgba(0, 0, 0, 0); }
 .gear-preset-chip.selected { background-color: var(--panel-3); border-color: var(--gold); color: var(--gold-bright); }
-.gear-window .loadout-doll { align-self: stretch; margin-bottom: 12px; }
+/* You beside the slots, in one deep well: the area's backdrop at 2x, you at 6x (4x in portrait). */
+.loadout-window.gear-window { width: 690px; }
+.gear-main {
+    flex-direction: row; justify-content: center; margin-bottom: 12px; padding: 14px;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+}
+.gear-stage { width: 290px; flex-shrink: 1; margin-right: 12px; overflow: hidden; border-width: 1px; border-color: var(--gold-dark); }
+.gear-stage-area { position: absolute; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
+.gear-stage-area.tall { left: 0; width: 288px; height: 512px; }
+.gear-stage-area.wide { display: none; left: 50%; width: 864px; height: 300px; margin-left: -432px; }
+.gear-you { position: absolute; left: 16px; bottom: 14px; transform-origin: left bottom; }
+.gear-window .loadout-doll { flex-shrink: 0; align-self: center; margin-bottom: 0; padding: 0; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .gear-totals { align-items: stretch; margin: 0 0 14px 0; }
 .gear-stat {
     flex-grow: 1; flex-basis: 0; margin-right: 6px; padding: 5px 2px; align-items: center; justify-content: center;
@@ -680,6 +480,11 @@
 
 /* Portrait: the totals wrap, the set note under the loadout control. */
 .portrait .gear-loadout-row { flex-wrap: wrap; }
+.portrait .gear-main { flex-direction: column; align-items: center; padding: 10px; }
+.portrait .gear-stage { width: 100%; height: 196px; margin: 0 0 12px 0; }
+.portrait .gear-stage-area.tall { display: none; }
+.portrait .gear-stage-area.wide { display: flex; }
+.portrait .gear-you { left: 50%; margin-left: -96px; bottom: 8px; scale: 0.6667 0.6667; }
 .portrait .gear-totals { flex-wrap: wrap; }
 .portrait .gear-stat { margin-bottom: 6px; }
 .portrait .gear-set-chip { width: 42px; height: 34px; }
@@ -706,11 +511,8 @@
 .daily-reward { font-size: 11px; color: var(--gold-bright); }
 .daily-claim { min-width: 92px; margin: 0; border-radius: 0; }
 .daily-claim.done { color: var(--good); }
-.daily-ribbon { width: 112px; height: 36px; }
-.daily-ribbon .ribbon-tail { top: 6px; width: 24px; height: 30px; }
-.daily-ribbon .ribbon-tail.left { left: -4px; }
-.daily-ribbon .ribbon-tail.right { right: -4px; }
-.daily-ribbon > .btn { left: 10px; right: 10px; bottom: 6px; padding: 0 4px; font-size: 13px; letter-spacing: 3px; }
+.ribbon.small.daily-ribbon { width: 112px; height: 36px; }
+.ribbon.small.daily-ribbon > .btn { font-size: 13px; letter-spacing: 3px; }
 .daily-bonus {
     flex-direction: row; align-items: center; padding: 8px 12px; margin-top: 0;
     border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--panel-2);
@@ -727,8 +529,8 @@
 .daily-living .daily-reset { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 .portrait .daily-task { padding: 8px 10px; }
 .portrait .daily-well { width: 40px; height: 40px; }
-.portrait .daily-ribbon { width: 96px; }
-.portrait .daily-ribbon > .btn { font-size: 12px; letter-spacing: 1.5px; }
+.portrait .ribbon.small.daily-ribbon { width: 96px; }
+.portrait .ribbon.small.daily-ribbon > .btn { font-size: 12px; letter-spacing: 1.5px; }
 /* The tasks as parchments pinned to the guild's board (living light only; DailyPanel.PlaceNotes sizes .daily-body to the
    cork). Three classes where a frame or button cosmetic would win over two. Stacked strips first (portrait, small windows). */
 .daily-pin, .daily-seals { display: none; }
@@ -762,8 +564,8 @@
 /* The bonus: a plank with a wax seal per task claimed. */
 .daily-living .daily-bonus {
     height: 48px; padding: 0 14px; border-width: 0; background-color: rgba(0, 0, 0, 0);
-    background-image: resource("Art/Ui/plank_wood");
-    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 3px;
+    background-image: resource("Art/Ui/plank_wood_mid");
+    -unity-slice-left: 22; -unity-slice-top: 8; -unity-slice-right: 22; -unity-slice-bottom: 9; -unity-slice-scale: 2px; -unity-slice-type: tiled;
 }
 .daily-living .daily-bonus-icon { display: none; }
 .daily-living .daily-seals { display: flex; flex-direction: row; flex-shrink: 0; }
@@ -790,106 +592,27 @@
 .daily-columns .daily-missing { -unity-text-align: middle-center; }
 .daily-columns .daily-pay { height: 36px; justify-content: center; }
 .daily-columns .daily-pay-text { font-size: 14px; }
-.daily-columns .daily-task > .daily-ribbon { width: 128px; margin-left: 0; }
+.daily-columns .daily-task > .ribbon.small.daily-ribbon { width: 128px; margin-left: 0; }
 .daily-columns .daily-stamp { margin: 0 0 4px 0; font-size: 22px; padding: 3px 14px; }
 .daily-columns .daily-bonus { width: 616px; height: 60px; padding: 0 20px; margin-top: 14px; align-self: center; }
 .daily-columns .daily-seal { width: 28px; height: 28px; }
 .daily-columns .daily-bonus-text, .daily-columns .daily-bonus-pay { font-size: 14px; }
 
-/* Stats graphs */
-.graphs-controls { justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
-.graphs-ranges .seg-btn { padding: 4px 9px; font-size: 12px; }
-.graphs-kpis { margin-bottom: 10px; }
-.graphs-kpi {
-    flex-grow: 1; flex-basis: 0; margin-right: 8px; padding: 7px 10px; border-radius: 8px;
-    background-color: var(--well); border-width: 1px; border-color: var(--border);
-}
-.graphs-kpi.last { margin-right: 0; }
-.graphs-kpi-value { font-size: 20px; -unity-font-style: bold; color: var(--gold-bright); }
-.graphs-kpi-name { font-size: 16px; color: var(--text); margin-top: 3px; margin-bottom: 1px; }
-.graphs-kpi-sub { align-items: center; flex-wrap: wrap; }
-.graphs-change { font-size: 11px; -unity-font-style: bold; margin-left: 6px; }
-.graphs-change.up { color: var(--good); }
-.graphs-change.down { color: var(--danger-light); }
-.graphs-frame {
-    height: 240px; padding: 8px 52px 22px 46px; border-radius: 8px;
-    background-color: var(--well); border-width: 1px; border-color: var(--border);
-}
-.line-chart { flex-grow: 1; }
-/* Never drawn: LineChart reads their background colours for the grid and offline bands. */
-.chart-probe { position: absolute; width: 0; height: 0; visibility: hidden; }
-.chart-grid { background-color: var(--chart-grid); }
-.chart-band { background-color: var(--chart-band); }
-.chart-cross { background-color: var(--chart-cross); }
-/* The hover line: a 1px element over the plot (below its 6px top margin), moved with translate by LineChart. */
-.chart-crosshair { position: absolute; left: 0; top: 6px; bottom: 0; width: 1px; }
-.chart-y { position: absolute; left: -44px; width: 38px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-right; }
-.chart-y-top { top: 0; }
-.chart-y-mid { top: 50%; }
-.chart-y-zero { bottom: -8px; }
-.chart-x { position: absolute; bottom: -20px; font-size: 11px; color: var(--text-dim); }
-.chart-x-left { left: 0; }
-.chart-x-right { right: 0; }
-.chart-tick { width: 40px; margin-left: -20px; -unity-text-align: upper-center; }
-.chart-band-label { position: absolute; top: 8px; width: 80px; margin-left: -40px; font-size: 10px; color: var(--steel-light); opacity: 0.8; -unity-text-align: upper-center; }
-.chart-end { position: absolute; left: 100%; margin-left: 6px; font-size: 11px; -unity-font-style: bold; }
-.chart-tip {
-    position: absolute; top: 10px; min-width: 150px; padding: 6px 9px; border-radius: 8px;
-    background-color: var(--tooltip-bg); border-width: 1px; border-color: var(--border-light);
-}
-.chart-tip-time { margin-bottom: 3px; }
-.chart-tip-row { align-items: center; margin: 1px 0; }
-.chart-tip-dot { width: 8px; height: 8px; border-radius: 4px; margin-right: 6px; }
-.chart-tip-name { flex-grow: 1; font-size: 12px; margin-right: 12px; }
-.chart-tip-value { font-size: 12px; -unity-font-style: bold; }
-.graphs-empty { position: absolute; left: 46px; right: 52px; top: 100px; -unity-text-align: middle-center; white-space: normal; }
-.graphs-foot { justify-content: space-between; align-items: center; margin: 6px 2px 8px 2px; }
-.graphs-offkey { align-items: center; }
-.graphs-offkey-swatch {
-    width: 14px; height: 9px; margin-right: 5px; border-radius: 2px;
-    background-color: var(--chart-band); border-width: 1px; border-color: var(--steel);
-}
-.graphs-row { align-items: center; padding: 5px 8px; border-radius: 8px; border-width: 1px; border-color: transparent; }
-.graphs-row:hover { background-color: var(--panel-2); border-color: var(--border); }
-.graphs-row.off { opacity: 0.4; }
-.graphs-row-icon { width: 28px; height: 28px; margin-right: 10px; }
-.graphs-row-mid { flex-grow: 1; margin-right: 12px; }
-.graphs-row-head { align-items: center; }
-.graphs-row-name { -unity-font-style: bold; margin-right: 6px; }
-.graphs-bar { height: 5px; margin-top: 4px; border-radius: 3px; background-color: var(--panel-3); overflow: hidden; }
-.graphs-bar-fill { height: 100%; border-radius: 4px; }
-.graphs-row-total { width: 64px; -unity-text-align: middle-right; }
-.graphs-row-rate { width: 56px; -unity-text-align: middle-right; }
-.graphs-legend { flex-direction: row; flex-wrap: wrap; }
-.legend-chip {
-    align-items: center; margin: 0 8px 6px 0; padding: 4px 10px; border-radius: 12px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
-}
-.legend-chip:hover { border-color: var(--gold-dark); }
-.legend-chip.off { opacity: 0.4; }
-.legend-static:hover { border-color: var(--border); }
-.legend-swatch { width: 10px; height: 10px; border-radius: 5px; margin-right: 6px; }
-.legend-name { margin-right: 8px; }
-
-/* Shop tool bar costs */
-.upgrade-mats { margin-top: 6px; flex-wrap: wrap; }
-.upgrade-mat { align-items: center; margin-right: 10px; }
-.upgrade-mat-icon { width: 24px; height: 24px; margin-right: 4px; }
 .daily-missing { margin-top: 2px; }
 
 /* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */
 .btn.locked { opacity: 0.45; }
 .quest-body { flex-direction: row; flex-grow: 1; min-height: 0; }
-/* Living light (QuestsPanel.Living): the guild hall behind the list and the quest, at the skill pages' strength. */
+/* Living light (QuestsPanel.Living): the guild hall behind the list and the quest, placed like a skill's and as bright as their redrawn rooms. */
 .quest-backdrop {
-    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
-    opacity: 0.2; /* as .node-backdrop's */
+    position: absolute; left: 0; right: 0; top: 0; bottom: 14px;
+    opacity: 0.45; /* as SkillPanel.PlaceOpacity */
     overflow: hidden;
 }
-.quest-list-scroll { width: 280px; flex-grow: 0; flex-shrink: 0; margin-right: 16px; }
+.quest-list-scroll { width: 290px; flex-grow: 0; flex-shrink: 0; margin-right: 6px; } /* a 282 px list and room for the picked slip to slide out */
 .quest-detail-scroll { flex-grow: 1; }
-.quest-list { padding-top: 6px; }
-/* The picked quest's card starts level with the first row: 6 (list) + 13 (its title) + 8 (the title's margin). */
+.quest-list { padding-top: 6px; padding-right: 8px; }
+/* The picked quest's sheet starts level with the first row: 6 (list) + 13 (its title) + 8 (the title's margin). */
 .quest-list-head { height: 13px; flex-shrink: 0; }
 /* Fold (FoldMotion toggles "open"), like the shop's groups. */
 .quest-list-body { flex-direction: column; display: none; }
@@ -909,69 +632,102 @@
 .quest-list-head:hover .quest-list-caret { -unity-background-image-tint-color: var(--gold-bright); }
 .portrait .quest-list-head { height: 28px; } /* a finger's height */
 .quest-detail-scroll .quest-detail { padding-top: 27px; }
-/* List rows: dim banner cards; the picked one gets a gold edge and its ◆ (Banner.Diamond). */
-.quest-row { flex-direction: row; align-items: center; padding: 10px; margin-bottom: 8px; }
-.quest-row:hover { border-color: var(--gold); }
-.quest-row.selected { border-color: var(--gold); background-color: var(--panel-2); }
-.quest-row.locked .quest-row-name { color: var(--text-dim); }
-.quest-row-well { width: 44px; height: 44px; margin-right: 10px; }
-.quest-row-name { white-space: normal; margin-bottom: 4px; }
-/* Detail, landscape: one banner card beside the list. */
-.quest-card { padding: 18px 22px 22px 22px; margin-bottom: 16px; }
-.app .btn.quest-close { position: absolute; top: 10px; right: 10px; margin: 0; }
-.quest-plank-row { flex-direction: row; justify-content: center; margin: 8px 0 4px 0; }
-.quest-plank { min-width: 280px; }
-.quest-meta { flex-direction: row; align-items: center; justify-content: center; }
+/* List rows: slips of parchment, one pin each; the picked one slides out, a locked one is on darker paper. */
+.quest-row {
+    flex-direction: row; align-items: center; min-height: 81px; margin-bottom: 3px; padding: 19px 22px 14px 13px; /* the top clears the pin */
+    transition-property: translate; transition-duration: 0.12s; transition-timing-function: ease-out;
+}
+.quest-row:hover { translate: 3px 0; }
+.quest-row.picked, .quest-row.picked:hover { translate: 7px 0; }
+.quest-row-well { width: 44px; height: 44px; }
+.quest-row-name { font-size: 15px; -unity-font-style: bold; white-space: normal; }
+.quest-row-status { align-self: flex-start; margin-top: 4px; font-size: 11px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--note-ink-soft); white-space: nowrap; }
+.quest-row.ready .quest-row-status { color: var(--book-good); }
+.quest-row.doing .quest-row-status { color: var(--book-red); }
+.quest-row.done .quest-row-status { /* a stamp, a little askew */
+    margin: 5px 0 0 2px; padding: 0 6px; letter-spacing: 2px; rotate: -4deg;
+    color: var(--wax); border-width: 2px; border-color: var(--wax);
+}
+.quest-row.worn .quest-row-name { color: var(--note-ink-soft); }
+.quest-row.worn .quest-row-icon { opacity: 0.75; }
+/* The quest: a big sheet beside the list (in portrait the popup is the sheet). */
+.quest-sheet { padding: 28px 40px 30px 30px; margin-bottom: 16px; }
+.app .btn.quest-close { position: absolute; top: 16px; right: 22px; width: 28px; min-width: 28px; height: 28px; min-height: 28px; margin: 0; padding: 0; background-color: var(--note-well); }
+.quest-head { flex-direction: row; align-items: center; flex-shrink: 0; padding-right: 32px; } /* clear of the close box */
+.quest-head-well { width: 76px; height: 76px; margin-right: 16px; }
+.quest-head-well > .banner-well-sprite { width: 64px; height: 64px; }
+.quest-head-col { flex-grow: 1; flex-shrink: 1; flex-basis: 0; align-items: flex-start; }
+.quest-title { font-size: 26px; -unity-font-style: bold; letter-spacing: 2.5px; white-space: normal; }
+.quest-meta { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 .quest-rule { margin: 12px 0 12px 0; }
-/* Detail, portrait: the list fills the page and a quest opens in a popup with its art and name in the head. */
-.portrait .quest-body { flex-direction: column; }
-.portrait .quest-list-scroll { width: auto; flex-grow: 1; margin: 0; }
-.popup.quest-popup { width: 96%; padding: 14px; }
-.popup.quest-popup .quest-rule { margin-top: 4px; }
-.quest-summary { color: var(--text); white-space: normal; margin-bottom: 4px; }
-.quest-section { margin: 14px 0 8px 0; }
-.quest-req { align-items: center; margin-bottom: 3px; }
-.quest-req-tick { width: 16px; height: 16px; margin-right: 4px; -unity-background-image-tint-color: var(--danger-light); }
-.quest-req.met .quest-req-tick { -unity-background-image-tint-color: white; }
-.quest-req-name { margin-right: 6px; color: var(--text); }
-.quest-rewards { margin-bottom: 4px; }
-.quest-reward { color: var(--gold-bright); margin-bottom: 2px; white-space: normal; }
-.quest-reward.quest-reward-prof { color: var(--steel); } /* blue like the proficiency bar */
-.quest-start { margin-top: 14px; }
-.quest-journal { padding: 8px 12px; background-color: var(--panel-2); border-width: 1px; border-color: var(--border); }
-.quest-journal-line { color: var(--text-dim); white-space: normal; margin-bottom: 4px; -unity-font-style: italic; }
+.quest-summary { white-space: normal; }
+.quest-section { margin: 16px 0 7px 0; }
+.quest-two { flex-direction: row; }
+.quest-half { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-right: 28px; }
+.quest-req { align-items: center; margin-bottom: 4px; }
+.quest-req-tick { width: 14px; height: 14px; margin-right: 7px; flex-shrink: 0; -unity-background-image-tint-color: var(--book-red); }
+.quest-req.met .quest-req-tick { -unity-background-image-tint-color: var(--note-tick); }
+.quest-req-name { margin-right: 6px; flex-shrink: 1; white-space: normal; }
+.quest-req .dim { color: var(--book-red); }
+.quest-reward { flex-direction: row; align-items: center; margin-bottom: 3px; }
+.quest-reward-icon { width: 20px; height: 20px; margin-right: 7px; flex-shrink: 0; }
+.quest-reward-text { flex-shrink: 1; -unity-font-style: bold; color: var(--note-pay); white-space: normal; }
+.quest-reward-prof > .quest-reward-text { color: var(--note-blue); } /* blue like the proficiency bar */
+.quest-journal { padding-left: 12px; border-left-width: 2px; border-color: var(--note-line); }
+.quest-journal-line { color: var(--note-ink-soft); white-space: normal; margin-bottom: 4px; -unity-font-style: italic; }
 .quest-keys { margin-top: 8px; }
-/* The current step: a dim card inside the quest card. */
-.quest-step { padding: 14px 16px; }
-.quest-objective { white-space: normal; margin-bottom: 4px; }
-.quest-line { align-items: flex-start; margin: 6px 0; }
-.quest-portrait-well { width: 40px; height: 40px; margin-right: 10px; }
-.quest-speaker { font-size: 11px; letter-spacing: 1.5px; color: var(--gold); -unity-font-style: bold; }
-.quest-line.you .quest-speaker { color: var(--steel-light); }
-.quest-text { color: var(--text); white-space: normal; }
+/* The current step, straight on the paper. */
+.quest-objective { font-size: 16px; -unity-font-style: bold; white-space: normal; margin-bottom: 2px; }
+.quest-line { align-items: center; margin: 6px 0; }
+.quest-portrait-well { width: 40px; height: 40px; }
+.quest-speaker { font-size: 11px; letter-spacing: 1.5px; color: var(--book-red); -unity-font-style: bold; }
+.quest-line.you .quest-speaker { color: var(--note-blue); }
+.quest-text { white-space: normal; }
+.quest-step .node-need { justify-content: flex-start; flex-wrap: wrap; }
+.quest-step .node-need-count, .quest-step .node-need-have, .quest-step .node-need > .dim { flex-shrink: 0; white-space: nowrap; }
+.quest-step .node-need > .dim { margin-left: 6px; }
 .quest-task {
-    align-items: flex-start; margin-top: 10px; padding: 10px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
+    align-items: center; margin-top: 10px; padding: 10px 14px 10px 10px;
+    background-color: var(--note-well); border-width: 1px; border-color: var(--note-line);
 }
 .quest-task-art {
-    width: 84px; height: 84px; margin-right: 12px; flex-shrink: 0; align-items: center; justify-content: center;
-    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold-dark);
+    width: 76px; height: 76px; flex-shrink: 0; align-items: center; justify-content: center;
+    background-color: var(--note-well); border-width: 1px; border-color: var(--note-line);
 }
-.quest-task-art > .level-badge { left: 4px; top: 4px; border-radius: 0; }
+.quest-task-art > .level-badge { left: 3px; top: 3px; border-radius: 0; }
 .quest-task-sprite { width: 64px; height: 64px; }
 .quest-task-title { align-items: center; margin-bottom: 6px; }
-.quest-task-name { flex-grow: 1; flex-shrink: 1; white-space: normal; }
-.quest-timer { margin: 0 0 4px 0; border-radius: 0; border-color: var(--gold-dark); background-color: var(--bg-deep); }
-.quest-timer > .bar-fill { border-radius: 0; opacity: 0.3; }
-.quest-task-bar { height: 8px; margin: 6px 0 4px 0; border-radius: 0; border-color: var(--border); }
+.quest-task-name { flex-grow: 1; flex-shrink: 1; font-size: 15px; -unity-font-style: bold; white-space: normal; }
+.quest-timer { height: 22px; margin: 0 0 4px 0; border-radius: 0; border-color: var(--note-line); background-color: var(--note-well); }
+.quest-timer > .bar-fill { border-radius: 0; opacity: 0.35; }
+.quest-timer .action-timer-time, .quest-timer .action-timer-xp { font-size: 12px; color: var(--book-ink); }
+.quest-timer .action-timer-sep { color: var(--note-ink-soft); }
+.quest-task-bar { height: 8px; margin: 6px 0 4px 0; border-radius: 0; border-color: var(--note-ink-soft); background-color: var(--note-well); }
 .quest-task-bar > .bar-fill { border-radius: 0; }
-.quest-buttons { margin-top: 16px; flex-wrap: wrap; align-items: flex-start; }
-.quest-buttons > .btn { margin: 0 0 0 14px; }
-.quest-ribbon { align-self: flex-start; width: 180px; margin-top: 12px; }
-.quest-buttons > .quest-ribbon { margin-top: 0; }
-.quest-choice { margin-top: 6px; }
+.quest-buttons { margin-top: 16px; flex-wrap: wrap; align-items: center; }
+.ribbon.small.quest-ribbon { align-self: flex-start; width: 200px; margin-top: 14px; }
+.ribbon.small.quest-start { margin-top: 18px; }
+.quest-buttons > .ribbon.small.quest-ribbon { margin-top: 0; }
+.quest-choice { margin-top: 10px; }
 .btn.quest-action { margin: 0; }
+.quest-buttons > .btn.quest-action { margin-left: 18px; }
 .quest-choice > .btn.quest-action { align-self: flex-start; margin-bottom: 2px; }
+/* Portrait: the list fills the page and a quest opens as a popup that is the sheet itself. */
+.portrait .quest-body { flex-direction: column; }
+.portrait .quest-list-scroll { width: auto; flex-grow: 1; margin: 0; }
+.portrait .quest-list { padding-right: 0; }
+.portrait .quest-row, .portrait .quest-row:hover, .portrait .quest-row.picked, .portrait .quest-row.picked:hover { translate: 0 0; }
+.popup.quest-popup { width: 96%; padding: 26px 28px 28px 22px; }
+.portrait .quest-head-well { width: 52px; height: 52px; margin-right: 12px; }
+.portrait .quest-head-well > .banner-well-sprite { width: 32px; height: 32px; }
+.portrait .quest-title { font-size: 18px; letter-spacing: 1.5px; }
+.portrait .quest-two { flex-direction: column; }
+.portrait .quest-half { flex-grow: 0; flex-basis: auto; margin-right: 0; }
+.portrait .ribbon.small.quest-ribbon { align-self: center; width: 184px; }
+.portrait .ribbon.small.quest-ribbon > .btn { font-size: 13px; letter-spacing: 1px; }
+.portrait .quest-buttons > .btn.quest-action { margin: 4px 0 4px 12px; }
+.portrait .quest-task-art { width: 66px; height: 66px; }
+.portrait .quest-buttons { justify-content: center; }
 .quest-nodes > .node-group-head { border-color: var(--gold); background-color: var(--panel-3); }
 .quest-nodes .node-group-title { color: var(--gold-bright); }
 

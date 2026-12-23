@@ -52,23 +52,37 @@
     --steel: #6489b3;
     --steel-light: #a9c3e0;
     --silhouette: rgba(8, 6, 5, 0.92);
+    --mastery-locked: rgb(70, 66, 62); /* a level 99 outfit not earned yet: dimmed, its shape still readable */
     --scrim: rgba(5, 4, 3, 0.75);
     --scrim-light: rgba(0, 0, 0, 0.45);
     --scrim-panel: rgba(18, 16, 14, 0.7);
-    --hero-wall-tint: #3a3330;
+    --door-wall-tint: #6f625c;
+    --hall-wall-tint: #4a423f; /* the achievements page's wall: calm behind the banners */
+    --trophy-dim: #a89f95; /* a monster still being hunted, on its shield */
     --hero-glow: rgba(217, 173, 85, 0.18);
     --queue-fill: rgba(217, 173, 85, 0.18); /* the sidebar Queue button's progress fill */
     --home-hover: #fff2c8; /* Home: a piece under the pointer */
     --home-picked: rgba(230, 190, 90, 0.18); /* Home: the piece picked to move */
-    --home-cell-line: rgba(255, 230, 160, 0.16); /* Home: Edit mode's column lines */
+    --home-cell-line: rgba(255, 230, 160, 0.16); /* Home: the grid while a piece is held */
     --home-fits: rgba(121, 168, 90, 0.25); /* Home: the spot fits */
     --home-blocked: rgba(194, 72, 63, 0.3); /* Home: the spot doesn't */
+    --home-shadow: rgba(0, 0, 0, 0.35); /* Home: under and behind furniture */
+    --home-dark: rgba(10, 8, 6, 0.82); /* Home: over a room that isn't open */
+    --home-unfound: #6e6860; /* Home: the picture before the shack is found */
     --brand-shadow: #5a3f14;
+    --outline: #0a0706; /* the dark line round the title screen's card and the loading bar */
+    --menu-shade: #0a0709; /* the title screen: dark behind the column, the wordmark and each slot's place */
+    --menu-row: #17120f; /* a slot's own dark, over which its place fades in */
+    --menu-free: rgba(13, 10, 9, 0.55); /* a free slot */
+    --menu-sepia: #8a6844; /* the light behind a portrait */
+    --fire-warmth: rgba(255, 160, 60, 0.32); /* fire light behind the wordmark */
+    --fire-glow: #ff9a3c; /* the city gate's braziers */
+    --gold-shadow: #a87c33; /* the loading bar's underside */
+    --ruby: #c44830; /* the stones at the loading bar's ends */
+    --mote-fly: #d8f08a; /* fireflies */
+    --mote-moon: #b4c8f4; /* dust in moonlight */
     --shine: rgba(255, 240, 196, 0.18);
     --tooltip-bg: rgba(24, 20, 17, 0.97);
-    --chart-grid: rgba(255, 255, 255, 0.08);
-    --chart-band: rgba(100, 137, 179, 0.14); /* offline time on the stats graphs */
-    --chart-cross: rgba(243, 205, 117, 0.55); /* hover crosshair */
     --scene-sky: #232b38;
     --arrow-shaft: #c9a36b; --arrow-head: #e6e6e6; /* CombatScene ranged shot */
 }
@@ -93,6 +107,7 @@
     --map-sea-charted: rgba(255, 255, 255, 0.06);
     --map-sea-tag: #1d4a5c; --map-sea-text: #bfeaf6;
     --map-ice-edge: #9fe0ff; --map-ice-tag: #1d3e52; --map-ice-text: #dff6ff; /* the edge of the world (MapScene.Edge.cs) */
+    --map-trail: #ffe08a; --map-trail-sea: #e6f4f8; --map-trail-edge: rgba(20, 14, 8, 0.7); /* combat's trail (MapScene.Areas.cs) */
     --map-unknown: #1e1a16; /* the fog's colour (the fog itself is a texture: MapScene.View.cs) */
     --map-plate: rgba(13, 11, 9, 0.9); /* the map's hint strip and Auto explore plate */
     --map-count-fill: rgba(217, 173, 85, 0.35); /* the side panel's surveys count */
@@ -109,7 +124,6 @@
     /* The veil behind a rare find (RareFindFx). */
     --rare-veil: rgba(5, 4, 3, 0.85);
     /* Background cosmetics: tint that darkens the busy tiles ~30% so small text on them stays readable. */
-    --bg-tile-dim: #b3b3b3;
     --pet: #e7a2a8;
     --pet-light: #ffd9de;
     --pet-bg: #3a2a2c;
@@ -122,57 +136,55 @@
     --cat-currency: #d9ad55;
     --cat-misc: #6f6475;
     --cat-unknown: #8c7c66;
-    /* Neon cosmetics (frames, buttons, backgrounds). */
+    /* Neon cosmetics (frames, backgrounds). */
     --neon-cyan: #22e4ff;
     --neon-cyan-pale: #cffbff;
     --neon-cyan-dim: #1d4a55;
-    --neon-cyan-wash: rgba(34, 228, 255, 0.16);
     --neon-pink: #ff3df0;
-    --neon-pink-pale: #ffd0fb;
     --neon-pink-soft: #ff8cf6;
     --neon-pink-dim: #4a2a4a;
-    --neon-pink-wash: rgba(255, 61, 240, 0.16);
     --neon-green: #39ff8a;
     --neon-green-dim: #1d6b40;
     --neon-amber: #ffb02e;
     --neon-violet: #8a5cff;
     --neon-violet-pale: #d6caff;
     --neon-yellow: #ffe14d;
-    --neon-ink: #0d0b09;
-    --neon-on-pink: #2a0026;
-    --sheen: rgba(255, 250, 230, 0.75);
-    /* Button cosmetics. */
+    /* Sealing wax and parchment. */
     --wax: #a8352d;
-    --wax-light: #e0675e;
-    --wax-dark: #6e211c;
-    --parchment: #e9d8b0;
     --parchment-light: #f4e6c4;
     --parchment-roll: #a8885a;
     --parchment-ink: #3a2c1b;
     /* Daily tasks' notices on the guild board: soft ink, the well and bar's sunk paper, the bar's fills. */
     --note-ink-soft: #5c4526; --note-well: rgba(110, 76, 34, 0.2); --note-bar: #8c6a1e; --note-bar-ready: #4f7a34;
-    /* The Bank's vault and the Shop's store (rooms.uss): the iron rack and its tabs; the shelves' wood, a dark board. */
+    /* Ink on the banner kit's parchment (.parchment, banner.uss), besides --book-ink, --book-red and --book-good: thin lines,
+       a reward, proficiency. Fixed, so a player's own colours never make it unreadable. */
+    --note-line: rgba(110, 76, 34, 0.45); --note-pay: #5e3f0c; --note-blue: #2f5670; --note-tick: #6fa35a; --note-roll-off: #9a7448;
+    /* The Slayer board's wooden frame (slayer.uss). */
+    --slayer-wood: #6e4526; --slayer-wood-light: #8f5f36; --slayer-wood-dark: #4a2c17; --slayer-shade: rgba(10, 6, 3, 0.55);
+    /* The Bank's vault (rooms.uss): the iron rack and its tabs. */
     --vault-rack: rgba(17, 16, 21, 0.93); --vault-tab: #1c1a20; --vault-steel: #6a6e7e; --vault-steel-dark: #4c4e5c; --vault-steel-inner: #2c2e38;
-    --store-wood: #9a6236; --store-wood-light: #d0905a; --store-wood-dark: #4a2a14; --store-shade: rgba(24, 14, 8, 0.88);
-    /* The wiki's open book (wiki.uss): page and ink, faint rules, a lighter patch, red headings and links, green for
-       good; then a cloth colour per bookmark tab. */
+    /* The Shop's cabinet (shop.uss). The price tags' ink (name, price, a count, what you own) and a locked one's; the shelves'
+       labels; the words on the base (caps, a value, a note); a locked thing's shade; the gilt of a painting's frame. */
+    --store-ink: #3a2614; --store-ink-price: #6b3f10; --store-ink-soft: #7d5f3b; --store-ink-own: #3f6b26;
+    --store-off: #2c2218; --store-off-price: #3c3024; --store-off-soft: #50412f; --store-label: #e0b45c;
+    --store-caps: #e8cf9c; --store-value: #ffe39a; --store-note: #f0d8a8; --store-gem: #f0c878;
+    --store-shaded: #857c78; --store-glow: rgba(255, 206, 110, 0.62); --store-gilt: #ffe39a; --store-gilt-mid: #d9a03c;
+    --store-gilt-dark: #7a5418; --store-gilt-line: #2a1a08; --store-shade: rgba(24, 14, 8, 0.88);
+    /* The Trading Post's stall (trading.uss): its back wall's shade, the lanterns' light, the picked item's and, on the counter, its. */
+    --stall-wall: #1e130c; --stall-lantern: rgba(255, 190, 86, 0.5); --stall-pick: rgba(255, 206, 108, 0.6); --stall-stand: rgba(255, 206, 108, 0.28);
+    /* The Reaper's shop (hall.uss): the dark behind his shelves, the light behind a thing and behind the picked one, a thing out
+       of reach, the cabinet's small caps; ink on a toe tag, its price, its count, and what's yours. */
+    --hall-dark: #120a10; --hall-glow: #dbccf1; --hall-pick: #95eee3; --hall-off: #cfcbd2; --hall-caps: #cbbde0;
+    --hall-ink: #241a20; --hall-ink-price: #0f4a4a; --hall-ink-count: #7a1f28; --hall-ink-own: #35601f;
+    /* The open books (book.uss: the wiki, the completion log, Statistics): page and ink, faint rules, a lighter patch, a sunk
+       one (bars), a plain bar's fill, red headings and links, green for good, a hover card, a missing thing's faint shape and
+       its stamp's paper; then a cloth colour per bookmark tab. */
     --book-paper: #e6d2a6; --book-ink: #3a2614; --book-ink-soft: #6d5136; --book-line: #b99a68; --book-rule: rgba(150, 115, 65, 0.3);
     --book-light: rgba(255, 246, 218, 0.45); --book-red: #8c2f24; --book-good: #3f6b26; --book-picture: #16110d;
+    --book-sunk: rgba(110, 76, 34, 0.2); --book-bar: #8c6a1e; --book-card: #f3e3ba; --book-caption: rgba(22, 17, 13, 0.82);
+    --book-ghost: rgba(26, 15, 8, 0.24); --book-stamp: rgba(240, 226, 190, 0.75); --book-coins: #96500f; --book-earned: #1f74ad;
     --book-tab-edge: #1a0f08; --book-tab-text: #f3e4c4; --book-tab-all: #5b3a22; --book-tab-item: #7a5a24; --book-tab-skill: #41602f;
     --book-tab-node: #885555; --book-tab-monster: #7a2f27; --book-tab-pet: #5b4279; --book-tab-upgrade: #2f5670;
-    --book-tab-quest: #80602a; --book-tab-topic: #4a4a46;
-    --iron: #565f69;
-    --iron-light: #8a949f;
-    --iron-dark: #1b1f24;
-    --iron-text: #eef3f8;
-    --rune-bg: #1a1630;
-    --pixel-ink: #0f1a08;
-    --pixel-ink-blue: #0a1422;
+    --book-tab-quest: #80602a; --book-tab-topic: #4a4a46; --book-tab-teal: #3f5f5c; --book-tab-wine: #6b2c3a;
     /* Background cosmetics: the colour under each tile (shows while it loads). */
-    --bg-night: #0a0e1a;
-    --bg-synth: #0b0716;
-    --bg-synth-sun: #2a0b3a;
-    --bg-rain: #060b14;
-    --bg-ember: #1a0f0b;
-    --bg-hex: #0b1418;
 }

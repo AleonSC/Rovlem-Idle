@@ -37,6 +37,8 @@ pass. Finish the content instead.
 - [ ] A Cooking meal (the "Meals" group) sells for about 3x its ingredients' sell values, at least 2.5x
       (`CookingMealsProfit` test; `LEMROV_MEAL_PRICES=1 Tools/CoreTests/run.sh` prints each).
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
+- [ ] **A chapter in the completion log:** food, gear, materials and the like sort themselves (`LogChapters.Of`); one it can't place
+      (mostly `Misc` items) gets a row in `LogChapters.Placed` (`ContentWiredIn` test checks).
 - [ ] Sprite: `Items/<id>`.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
       (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
@@ -46,9 +48,14 @@ pass. Finish the content instead.
       same accuracy/max hit for every style (`ContentDb.ArmourAcc`/`ArmourStr`); only defence differs (plate > leather
       > robes). Any style's level wears armour. A new smithed piece or metal goes in
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
-- [ ] A weapon, helmet, body, legs or shield (not a skilling outfit) needs a fight-scene look: an entry in
-      `FIGHT_LOOKS` in `Tools/ArtGen/art/fight_gear.py` (new tiers in the metal/leather/robe/wood tables get one
-      automatically). The art test checks `Anim/gear_<id>`.
+- [ ] Anything worn on the weapon, head, body, legs, shield, cape or boots slot is drawn on you: its pixels in the matching module of
+      `Tools/ArtGen/art/worn/` (`plate`, `leather`, `robes`, `held`, `extras`, `practice`; a body or legs also a front view in
+      `fronts.py` for the icon), found by `looks.LOOKS`. **Every tier has its own shape**, not only its own colour. Gloves and
+      bodies also give your hands (`looks.GLOVES`: hand and rim colour). Only the skin may use the skin's exact shades
+      (`looks.check()`). The icon comes from the same pixels (`icons.WORN_ICONS`). The `WornGearArt` test checks `Anim/gear_<id>`
+      and `Anim/glove_<id>`.
+- [ ] Gear that only goes in one skill's set (an outfit, gloves, stealth gear) also shows while you work: `at_work.items(skill)` lists
+      it, and `python3 anim.py workgear` draws it into `Art/WorkGear/<id>/`. Same test.
 - [ ] Armour (a helmet, body or legs piece with defence) has an armour tier: the last argument of `Wear(...)`, 1 to 10
       (`ArmourTiers.cs`; `Validate` checks, and that nothing else has one). It's set on the item, not worked out from
       its level, so a drop or a quest reward can give any tier. Guideline: the tier of the plate worn at about its
@@ -64,6 +71,8 @@ pass. Finish the content instead.
       A staff is two recipes too: Crafting carves `blank_<staff>` (sprite: `blank_staff(col)`), and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
+- [ ] A bow or staff that sometimes uses no ammo has `EquipStats.FreeAmmo` (at most 50%; `Validate()` checks): keep its stats level with the
+      others worn at its level. Horn ones are rows in `ContentDb.HornWeapons` and `HORNS` (`art/ranged_magic.py`).
 - [ ] A tier 0 weapon (`EquipStats.NoAmmo`: never uses arrows or glyphs, gets no ammo bonus) is a `Unique` level 1
       weapon, a monster drop, never crafted (`Validate()` and the `TierZeroWeapons` test check). `GameContent.IsMaterial`
       keeps it from Sell all.
@@ -81,10 +90,12 @@ pass. Finish the content instead.
       description. Its work scene needs a place in `PLACES` and `SPELLS` (`art/arcana_strip.py`), and in `art/arcana_poses.py` a row in
       `SPELLS` and the job's five stages in `TARGET` (an alchemy recipe: a row in `ALCHEMY` (`art/arcana.py`), `SPELLS` and `COUNT`). `Validate()` and the `ArcanaContent` test check.
 - [ ] A shop supply (`ItemDef.ShopPrice` > 0) names the skill whose shop page sells it (`ShopSkill`) and costs more
-      than it sells for. It counts as obtainable (`Completion`), and gloves with `GlovePerk.Spare` can give it back.
+      than it sells for. Its shop card says what it is for: `Supplies.Describe` covers food, animals, arrows, glyphs, compost
+      and recipe ingredients; anything else needs a line there (`Validate` checks). It counts as obtainable (`Completion`), and
+      gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
-      body and legs (`Validate` checks); the shop is its source. Sprite: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`.
+      body and legs (`Validate` checks); the shop is its source. Icon: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`; worn: its hat and tunic in `art/worn/extras.py`.
 - [ ] Skill gloves (`ItemDef.Glove`: skill, `GlovePerk`, `Value`, `Cost`) go in `ContentDb.SkillGloves` (one pair per
       gathering/processing skill, id `gloves_<skill>`), sold in the skill's shop page at level 99 (`Gloves.Level`). Gear in
       the gloves slot with no combat bonus; **every pair has its own perk** (`Validate` checks). A new perk is a new
@@ -111,8 +122,13 @@ pass. Finish the content instead.
       `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `art/outfits.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
-- [ ] A node behind charted land (`NodeDef.RequiresCharted` + `RequiresChartedTiles`) goes in
-      `ContentDb.CartographyLinks`, in another skill than Cartography, at no more tiles than its terrain has (`Validate`).
+- [ ] A hidden node (`NodeDef.HiddenTile`, set in `ContentDb.CartographyLinks` with `Hide`, or `HideAt` past Homeland) is in another skill than
+      Cartography, on a land tile of its own with no point of interest (`Validate`). Nothing may name it before it's found: its
+      item texts, how-tos, quests and CHANGELOG.md (the game shows it) don't mention it, and a new screen that lists nodes skips what `Cartography.Known` says
+      isn't known (`CartographyHidden` test checks the wiki and the log).
+- [ ] A node that gets faster while you stay (`NodeDef.Settles`) is a plain gathering node with no inputs. A theft nobody guards
+      (`TheftDef.Unguarded`) has no perception, hits or stun, drops no stealth gear, and pays well under a guarded one of its
+      level. `Validate` checks all but the pay.
 - [ ] A supply a node uses up for an extra roll (`NodeDef.Supply`, like Sailing's sea charts) is an item made somewhere,
       on a node with no inputs (`Validate`). Only Cartography's Map table may give a gathering skill recipes with inputs.
 - [ ] A Farming crop another skill also makes (mint: Foraging) stays under 75% of that skill's rate with all of its tier's
@@ -122,12 +138,14 @@ pass. Finish the content instead.
 - [ ] A gathering node's drop of another skill's material (Woodcutting's bird nests, a sapphire on a fishing spot) stays
       under 75% of that skill's rate at the node's level, and at 50-75% if it is the node's main output (Foraging's
       silverbark). The `GatheringSideRates` test checks.
-- [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, feathers, gems, bird nests...) comes in
+- [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, gems, bird nests...) comes in
       at 50-75% of the per-hour rate of that skill's best node open at the same level (every node of the skill that
       drops it counts: Mining's Starsteel Rock for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
       cargo is `Drop.AsCargo` (a sea chart doesn't roll it again). Thieving pays the value a change takes away (or
       adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it, and gems only keep the
-      under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). The
+      under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). **No side-rate rule at all, from
+      any skill or monster, on bones, feathers (no one true source) and hides (monsters keep theirs, whatever skill gives
+      them too): owner's call, `NoSideRule` in the tests.** The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
@@ -138,8 +156,10 @@ pass. Finish the content instead.
       price; `Validate()` checks every animal has one and only animals do).
 
 ## Skill (gathering or processing)
-- [ ] `ContentDb.Skill(c, id, name, kind, color, verb, phrase, sound)`:
+- [ ] `ContentDb.Skill(c, id, name, kind, color, ink, verb, phrase, sound)`:
   - `color`: `"#rrggbb"`. Used for badges, bars and card edges.
+  - `ink`: the same hue, darker, for paper (the graph and XP bars in Statistics' book). At least 3:1 against the page: the
+    "Skill inks" test checks it.
   - `verb`: the work-scene clip verb. Must also be added to `SKILL_VERB` in `Tools/ArtGen/anim.py`.
   - `phrase`: the scene caption prefix, as in "Click to *chop the* Oak Tree".
   - `sound`: the effect played on each action. Add it to `SFX` in `Tools/SoundGen/soundgen.py`.
@@ -152,6 +172,10 @@ pass. Finish the content instead.
 - [ ] At least one node, and at least one node at level 1.
 - [ ] One pet: `ContentDb.Pet(...)` plus a sprite at `Pets/pet_<skill>`.
 - [ ] A skilling outfit and a pair of level 99 skill gloves with a perk no other skill has (see Item).
+- [ ] A mastery outfit (the level 99 look): a `Mastery(...)` line in `CharacterLooks.Outfits`, its pixels in `OUTFITS`
+      (and its tool in `TOOLS`) in `Tools/ArtGen/art/mastery_art.py`, same order, gold trim as the 99 mark, and
+      its neck and hem rows in `CUTS` in `art/mix_parts.py` (its parts are worn alone too).
+      `Validate()` checks every skill has one, a core test its sprites. Combat skills and Questing need one too.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
       know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
       `Upgrades/<upgradeId>`. A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
@@ -175,8 +199,8 @@ pass. Finish the content instead.
   - A Sailing node's work scene: its sea, deck or quay in `SEAS`, `far()` and `on()` (`art/sail_strip.py`; `QUAYS` or `DECKS` for a job
     ashore or on someone's deck). Then in `art/sail_poses.py`: a voyage's colours in `SKIFFS` or `SHIPS` (its cargo from `VOYAGES` in
     `anim.py`), or a job in `JOBS` with its width, `HOLD` (the worker), `WORK` (what stays put) and `PUFF` (the `ContentArt` test checks).
-  - A Sailing node: its vessel and far horizon in `SailingBackdrop.Voyages` (a new horizon: `SCENERY` in
-    `art/voyage.py`), and a node with its own bar (`NODE_BACKGROUNDS`) a `Sea` spec in `DayLight.Seas` listing its sky
+  - A Sailing node: its vessel and a scene of its own in `SailingBackdrop.Voyages` (the scene: `back_<id>`, `front_<id>` and a row in
+    `P` in `art/sail_places.py`; a new vessel: `KINDS` in `art/sail_vessels.py` and `voyage.py`; the `ContentArt` test checks), and a node with its own bar (`NODE_BACKGROUNDS`) a `Sea` spec in `DayLight.Seas` listing its sky
     bands and water colours (the build checks the sky).
 - [ ] Sound: `Audio/Sfx/<sound>.wav`. Run `python3 Tools/SoundGen/soundgen.py`.
 - [ ] Scene particles: what flies off on each hit, a row in `Kits` in `Game/UI/Scenes/SceneParticles.cs`
@@ -204,7 +228,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
   or foreman → Master).
 
 ## Combat skill
-- [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color)` with `About`, `Flavor` and `HowTo` set (see above). No nodes, verb or sound.
+- [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color, ink)` with `About`, `Flavor` and `HowTo` set (see above). No nodes, verb or sound.
 - [ ] One pet and a skill icon. Hook it into the combat formulas in `CombatAction` and add tests.
 - [ ] A new **combat style** (like Archery or Sorcery): add its id to `CombatStyle.Skills` with an attack speed and
       damage multiplier, a level 1 weapon, and a skill tree in `ContentDb.SkillTrees` (`Validate` checks both). Add a
@@ -262,21 +286,31 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       add it to `raw()` (`Tools/ArtGen/art/forge_bench.py`), the bar it starts as; if its sprite has a painted shadow, add it to `SHADOWED` there.
 - [ ] Cooking recipe: its work scene is made from the items' sprites. If it isn't fried in a pan, name its station in both
       `ContentDb.CookVerb` and `recipe()` (`Tools/ArtGen/art/cook_station.py`); a pan dish that isn't made from `raw_<dish>` goes in `RAW` there.
+- [ ] Construction recipe: its work scene is made from the item's sprite. If it isn't joined from boards with a hammer, name its kind of work in both
+      `ContentDb.BuildVerb` and `kind()` (`Tools/ArtGen/art/build_bench.py`); if its frame isn't plain planks, its wood goes in `WOOD` there, or its metal in `BARE` (a core test checks the art is there).
 - [ ] Inscription recipe: its work scene is made from the item's sprite; add the light it is made in to `LIGHT` and the glyphs it uses to `USES`
       (`Tools/ArtGen/art/scribe_altar.py`). A new kind of thing written needs a kind in both `ContentDb.ScribeVerb` and `kind()` there (a core test checks).
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
       each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
+      A new water, or a scene of its own, also needs its living light loop: a scene in `WATERS` and a line in `SCENES`
+      (`Tools/ArtGen/art/living_spots.py`; the same test checks).
       For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`).
-- [ ] Tree (Woodcutting): a theme in `THEMES` (`Tools/ArtGen/art/tree_scenes.py`) and a row in `TREES` (`anim.py`). That
-      draws its own forest behind the node list (`TreeBackdrops/<id>` + blur) and in the profile (`Anim/bg_<id>`). For the
+- [ ] Tree (Woodcutting): a theme in `THEMES` (`Tools/ArtGen/art/tree_scenes.py`) and a row in `TREES` (`anim.py`):
+      its forest in the profile (`Anim/bg_<id>`). A place of its own behind the node list (`TreeBackdrops/<id>`, its loop
+      and blurs): a scene in `SCENES` (`Tools/ArtGen/art/living_trees.py`; the art build stops without one). For the
       work scene, a row in `TREES` and a place of its own in `place()` (`Tools/ArtGen/art/wood_strip.py`).
       Its bar's sky bands and moon also go in `DayLight.Trees` (`DayLight.cs`) so day and night work on it: the art
       build fails if the two differ, and a core test checks the art.
+- [ ] Beast (Hunter): a `Beast(...)` row in `ContentDb.Hunter.cs`: its land (`Group`), one `Bait` (an item something gives, best a food or crop with few
+      uses; `Validate()` checks) and loot. Aim for Foraging's XP per hour at its level; a hide comes at about 4x its monster's rate.
+      Art: a row in `BEASTS` in both `Tools/ArtGen/art/wild_beasts.py` (the beast) and `art/hunt_poses.py` (what lands in the pack). A new land needs a row in
+      `PLACES` and `SHOWS` (`art/hunt_strip.py`) and in `LANDS` (`art/hunt_backdrops.py`). A core test checks the art.
+      It has no inputs, junk or scene verb. Show its time with `Game.CrewSeconds`, which counts the bait.
 - [ ] Rock (Mining): its ore in the wall in `WALLS` or `ORE` (`Tools/ArtGen/art/mine_walls.py`). That draws its wall
       (`Anim/bg_<id>`) and its mine behind the work scene (`MineStrip/<id>`, `mine_strip.py`; if it shines, also a row in
       `GLOW` there). A core test checks the art.
-- [ ] Foraging plants: a scene in `NODES` (`Tools/ArtGen/art/forage_scenes.py`), drawn behind the node list while you
-      forage it (`ForageBackdrops/<id>` + blur), and a strip in `BARS` (`forage_bars.py`) for the
+- [ ] Foraging plants: a place of its own in `SCENES` (`Tools/ArtGen/art/living_forage.py`), shown behind the node list while you
+      forage it (`ForageBackdrops/<id>`, its loop and blurs), and a strip in `BARS` (`forage_bars.py`) for the
       profile (`Anim/bg_<id>`). For the work scene, a row in `PLANTS` and a place of its own in `place()`
       (`Tools/ArtGen/art/forage_strip.py`), the plant in five parts in `plant()` (`forage_plants.py`) and what it gives in
       `PLANT_GIVES` (`anim.py`); one that gives its own light also goes in `GLOW` and `WorkScene.Glowing`. Its strip's sky bands and lift also go in `DayLight.Plants` (`DayLight.cs`): the art build fails
@@ -317,7 +351,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `art/cartography.py` (sprite and scene clips).
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items
-      (`Validate()` checks). The map draws them with `Ui/map_poi`; no sprite of their own.
+      (`Validate()` checks). Each is a place on the map: its
+      tile in `SITES` and its drawing (`clearings`) in `Tools/ArtGen/art/worldland.py`, which makes `Art/Sites/<id>`
+      (a core test checks both). It shows once its tile is charted.
 - [ ] A Construction repair of the Abandoned Shack (`NodeDef.Repair`, `Shack.RepairIds`) is the only node allowed no
       outputs (`Validate()`); it needs a sprite in `REPAIRS` (`art/construction.py`) and a stage of `room_shack`.
 - Automatic: a node's main output (a Resource, Bar or Food with a value) shows at its skill's Trading Post stall, for
@@ -329,6 +365,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A new pickpocket mark gets its own stealth item: a row in `ContentDb.StealthItems` (Unique Misc, `Stealth` > 0,
       rising up the chain), a description, and a draw function in `STEALTH_ITEMS` (`Tools/ArtGen/art/thieving.py`).
       `Validate()` checks it's dropped by a mark.
+- [ ] A new pickpocket mark's look: a row in `FOLK` (`Tools/ArtGen/art/townsfolk.py`, the player's style, a purse at the left
+      hip) and `person("<name>")` in `subjects.py`.
 - [ ] A thieving job's work scene: put its id under its place in `JOBS` (`Tools/ArtGen/art/living_thieving.py`; a new place also
       needs a function in `PLACES`, `thief_strip.py`, and a cover in `COVERS`, `thief_poses.py`). A break-in needs a row in `FRONTS`, a heist
       one in `VAULTS` (`thief_poses.py`). A core test checks its place at all four times of day and its clips.
@@ -355,26 +393,50 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Ribbon: automatic (`Ribbons(c)` in `ContentDb.Construction.cs` gives every monster `ribbon_<id>`), but it needs a
       sprite (`Items/ribbon_<id>`, drawn in its colours by artgen) and a description is made for it. `ValidateHome` checks.
-- [ ] Sprite: `Monsters/<id>`. Rebuild art: the fight-scene clips (`Anim/<id>_idle/attack/hit/death`) are made from it.
+- [ ] Sprite and fight clips: a draw function and its `Creature(...)` in `Tools/ArtGen/art/beasts/` (poses at rest, winding up, striking
+      and hurt; no taller than 69 px standing, `scale` shrinks it), and `"<id>": ("Monsters", beast("<id>"))` in `subjects.py`. The build makes the
+      portrait `Monsters/<id>`, the clips `Anim/<id>_idle/attack/hit/death` and its line in `Anim/monsters.txt` (the art test checks).
 - [ ] Add it in toughness order (more HP, Attack at least the one before): the combat list is shown in that order.
-- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters), in the same order as the monster list. A new
+- [ ] `TaskKills`: the kills its Slayer task asks for, about an hour in plate of its level (`Tools/Balance` prints kills an
+      hour), a round number. Not for dummies or a dungeon's monsters (`Validate` checks).
+- [ ] Its reasons to be wanted (`SlayerReasons`): five lines of at most 72 letters, four funny and the last serious. New ones go at
+      a list's end, as posters are saved with their line's place (`Validate` checks there are 3 or more, and their length).
+- [ ] Put it in an area (`Area(...)` in `ContentDb`, after the monsters) or in one dungeon, never both (`Validate` checks), in the same order as the monster list. A new
       area goes further out (`Leagues` higher), has flavour text, and opens on `UnlockKills` kills of any monsters in the
       previous area (`Validate` checks). Its route-map icon is its first monster's sprite. Run `--update-shipped` (area ids
       are saved).
+- [ ] A new area also has a place on the world map (`AreaDef.MapTile`, the column and row in `Area(...)`): a land tile of its
+      own (`Validate()` checks), with the same tile in `AREAS`, room in `ROOM`, a landmark in `PIECES` and the way there in `TRAIL`
+      (`Tools/ArtGen/art/worldareas.py`; a core test checks the tile and the trail).
 - [ ] A new area also needs a fight-scene backdrop: add `area_<id>` to `AREA_BACKGROUNDS` in `Tools/ArtGen/anim.py`
       (writes `Anim/bg_area_<id>`; the art test checks).
-- [ ] ...and its living light: a `Scene` class and its `AREAS` line in `Tools/ArtGen/art/living_combat_scenes.py` (one clear
-      light, everything wraps sideways and in 4 s). It draws the fight's loop and the scene behind the Combat page, wide
-      and tall (`CENTRE` / `TALL_CENTRE` put its landmark in the middle). The art test checks.
+- [ ] ...and its living light, both in `Tools/ArtGen/art/` and looping in 4 s: the fight's strip, a `Scene` class and its `AREAS`
+      line in `living_combat_scenes.py` (one clear light, wraps sideways), and the place behind the Combat page, an `Area`
+      class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
-- [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
+- [ ] Another skill's material in its drops (ore, logs, fish, gems, bark; not bones, feathers or hides) is `Drop.AsCargo` (a scouting report
       doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
       are its signature materials at 50-75% (aim ~62%), the rest small extras. Gems never count as signature
-      materials (a monster whose only one was a gem may have none). The Training Yard's dummies need no signature
+      materials (a monster whose only one was a gem may have none), and a monster that drops feathers needs none. The Training Yard's dummies need no signature
       material (their low-level swings are slow; owner's call). Coins carry the value a change moves.
       The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
+
+## Dungeon
+- [ ] `c.AddDungeon(...)` in `ContentDb.DungeonsContent` (`ContentDb.Monsters.cs`), easiest first: an id no monster has, `Name`, `Flavour`,
+      `ArmourTier` and `PoiId`, a point of interest on the world map with no other job (exploring it opens the dungeon).
+- [ ] Its monsters are its own: added like any monster (above; toughness order, drops, sprite, ribbon), with no area and no
+      `TaskKills`. 10 `Fights` in order (mix them), then `BossId` with `BossSlayerLevel` (35 in the first; plan 55 and 75 next).
+      Vary the weaknesses so no one style has it easiest.
+- [ ] Both chests: `Chest` (after the boss: coins, a signature material, one rare piece of gear at about 1 in 60 runs) and a clearly
+      smaller `SmallChest` without the rare. Another skill's material is `Drop.AsCargo` and stays under 75% of its home rate over
+      a whole run, fights and chest together (the `CombatSideRates` test checks). The Tusk's rule: the rare hits harder than
+      shop or crafted gear of its level but isn't truer, so nobody has to have it.
+- [ ] `TaskRuns`: the runs a Slayer task asks for, about an hour. And its reasons to be wanted, as a monster's (`SlayerReasons`).
+- [ ] Art by its id, as a new area's: `area_<id>` in `anim.py`, the fight's strip (a `Scene` in
+      `living_combat_scenes.py`) and the place behind the page, wide and tall (an `Area` in `living_areas_dungeons.py`). Its middle is
+      also its picture on Slayer posters, so put the landmark there. `Validate()` and the art test check.
 
 ## Spell
 - [ ] `ContentDb.MagicSpells`: id (lower_snake_case), name, `Level` (in order), `MaxHit > 0`, `Accuracy`, and at
@@ -384,10 +446,11 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 
 ## Arrow
 - [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Archery, in order),
-      `MaxHit > 0`, `Accuracy`, and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
+      `MaxHit > 0`, `Accuracy`, a barbed one's `Bleed` (at most 25%), and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
       Arrows are the exception: shop-only, added first by `ContentDb.TrainingArrow`, sprite in `art/training.py`. Keep bonuses near
       the spell of the same level so Archery and Sorcery stay level (`Tools/Balance` Styles table). Archery can't attack
-      without arrows, so keep one at level 1 (`Validate()` checks).
+      without arrows, so keep one at level 1 (`Validate()` checks). A barbed arrow comes before the metal one of its level in the list, so a bow
+      fires the metal one until the player picks another.
 - [ ] An arrow is a `Misc` item with `ItemDef.Arrow`, in `GameContent.ArrowList` (`Validate()` checks); never gear,
       food or a totem. Its selling price mustn't beat its inputs (the `BowArrows` test checks).
 - [ ] Sprite: add the tier to `ARROWS` in `Tools/ArtGen/art/ranged_magic.py` (`Items/arrow_<id>`; `SCENE_NODES["fletching"]`
@@ -400,6 +463,12 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Node steps use `QuestNode(...)` (`SkillDef.AddQuestNode`): id starts with `quest_`, in a gathering or processing
       skill, `QuestId` set, sprite `Nodes/<id>`. Never in `Nodes`. XP like a normal node of its level, and a little loot
       (about a third of a normal node's: its skill's own material, coins, or for a one-action step a coin purse; `Validate`).
+- [ ] A node step that happens somewhere of its own (not at your bench): a place in `SCENES` (`Tools/ArtGen/art/living_quests.py`),
+      shown behind the node list while you work it (`QuestBackdrops/<id>`, its loop and blurs; a core test checks). Without one
+      the skill's own scene stays.
+- [ ] ...and that place over the list as well: a row in `STEPS` (`Tools/ArtGen/art/quest_strip.py`) and what you work there in `NODES` and `MAKE`
+      (`quest_work.py`), in its skill's clips. If it's always night there: `FarmStripSky.Nights` (Mining: `MineStrip.Open`), `WorkScene.Nights` and
+      `MenuScene.Bare`. The core test's `QuestStrip` checks the clips.
 - [ ] Boss steps use `c.AddQuestBoss(monster, areaId)`: sprite `Monsters/<id>` plus its `Anim` clips. Not in `MonsterList`.
 - [ ] A node gated by `RequiresQuest` must be that quest's `Reward.NodeId`.
 - [ ] Every step has an objective and journal text; choices have ids, labels and a reward. Each quest gets a
@@ -435,13 +504,16 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `ContentDb.TutorialContent`: steps via `TStep(...)` (id, objective, button, the sidebar key it opens, coins,
       Hale's lines); goals via `Goal(...)` (a `Stat` key, a count, a label, and the item, node or monster it shows:
       `Validate()` checks they exist). The last step is a Talk step (no goals).
+- [ ] Each step's `Stage(...)`: its scene (a row in `SCENES`, `Tools/ArtGen/art/first_day.py`; rebuild the art), the place and
+      hour on its tag, and its picture on the trail (`ContentWiredIn` checks the art).
 - [ ] `Reveals` / `Start` use skill ids or `Tutorial.Keys` (`Validate()` checks). A new sidebar entry or top-bar button
       that should wait for the player needs a key in `Tutorial.Keys`, a rule in `Tutorial.Reached` and a line in
       `GameScreen.Tutorial.cs`; a new skill shows after the tutorial on its own.
 - [ ] **Shipped steps: never reorder or remove** (saves store the step index); add new ones before the farewell only
       with a save migration (bump `TutorialOrder` in `SaveSerializer.Tutorial.cs` and remap older indices there).
-- [ ] A new tip: a `TipDef` in `Tips.All`, its trigger in `Tips.Triggered` and its icon in `TipPopup.Icon`. The
-      `TutorialTips` test checks each has a title and text.
+- [ ] A new tip: a `TipDef` in `Tips.All` (its key words in `<b></b>`), its trigger in `Tips.Triggered` and its ink drawing: a row in
+      `SCENES` (`Tools/ArtGen/art/tips.py`; `artgen.py tips`). Words on the drawing are optional: `CAPTIONS` there, `TipPopup.Mark` and a
+      `.tip-mark-<id>` rule. The `TutorialTips` test checks the text, `ContentWiredIn` the drawing.
 
 ## Pet
 - [ ] `ContentDb.Pet(c, id, name, skillId, flavour)`: id starts with `pet_`, one per skill, and has flavour text.
@@ -474,35 +546,42 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A plain Misc item with `Furniture = new FurnitureDef { Kind, Width, Pegs, Opens }`, made by a Construction recipe
       (`BuildRows` in `ContentDb.Construction.cs`, in level order). `Width` 1-17 cells; `Pegs` only on Wall pieces
       (Displays that hold ribbons); a Door has `Opens` = a room whose `Door` is this item (`Home.Rooms`).
-- [ ] Sprite `Items/<id>`, drawn side-on and sized for its width (artgen); a description.
+- [ ] Sprite `Items/<id>`, drawn side-on and sized for its width (artgen); a description. A rug also needs
+      `Home/flat_<id>`, seen from above, 16 px a cell and 32 deep (`rug_flat` in `construction.py`).
 - [ ] A new room: add it to `Home.Rooms` (after the room its door stands in), a door piece, and its backdrop
-      `Home/room_<id>` (272x48). `ValidateHome` checks all of this.
+      `Home/room_<id>` (272x208), its place in the house (`house.py`'s `ROOM_AT`, `HomePanel.BuildRoomView`). `ValidateHome` checks all of this.
 
 ## Achievement
 - [ ] Add it in `Achievements.AddDefaults` with a unique id, `Target > 0` and a `Value` function.
 - [ ] Its icon is the skill's icon, or a `Skills/<IconId>` sprite.
+- [ ] Its place on the page: one of a series is a step of a banner (`Step(ladder, unit, mark, step, def)`, targets going up, a `Mark` of at
+      most 4 characters such as "50" or "10K"); a monster's sets `MonsterId` (a trophy); anything else is a feat. `Unit` ("kill", "level")
+      when it counts something, so it can say "12 kills" left. A new banner that isn't a skill's needs a `.cloth-<id>` colour in
+      `achievements.uss`; a new category needs a tab (`AchievementBoard.Categories`). `Validate()` checks the steps and the tab.
 
 ## Cosmetic
 - [ ] Not a theme: colours are the player's own (free wheels, `ThemeColors`); only `theme_stone` (the default) exists.
       A new palette variable that should follow the player's colours goes in a part's list in `ThemeColors`, then
       `Tools/CoreTests/run.sh --update-theme`. A new preset goes in `ThemeColors.Presets`.
 - [ ] `ContentDb.Cosmetic(c, id, name, slot, cost, description)`: id like `frame_<name>` /
-      `bg_<name>` / `button_<name>`. Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked
+      `bg_<name>` / `cursor_<name>` / `outfit_<id>` / `weapon_<id>`. Each slot has exactly one default (cost 0). Cost 0 and not default = unlocked
       only by `Game.UnlockCosmetic`. A price puts it in the shop's Cosmetics tab by itself.
 - [ ] Its rules in USS, `Assets/Resources/UI/Styles/cosmetics.uss` unless noted (the id is the USS class on `.app`), including its Appearance preview:
   - Frame: `.frame_<name> .card, .frame-swatch.frame_<name>` next to `.card` (`Styles/base.uss`).
-  - Background: `.bg_<name> .content, .bg-swatch.bg_<name>` with `resource("Art/Backgrounds/bg_<name>")`, plus a
-    tile in `BACKGROUNDS` in `Tools/ArtGen/art/backgrounds.py`.
-  - Button: 9-sliced sprites drawn in `BUTTONS` in `art/buttons.py` (`Art/Buttons/<id>_<primary|plain>[_hover|_pressed]`;
-    hover and pressed are made from the base). In USS, `.button_<name> .btn` and `.button_<name> .btn-primary`
-    (each paired with `.btn-swatch.button_<name>` / `.btn-swatch.primary.button_<name>`) use them with the same
-    `-unity-slice-*` borders at `-unity-slice-scale: 2px`, plus `:hover` and `:active`. Greyscale sprites take
-    `-unity-background-image-tint-color` so they follow the theme. Danger and toggle buttons are re-asserted after
-    the block: keep that.
+  - Background: a 640x420 scene in `SCENES` in `Tools/ArtGen/art/background_scenes.py` (frames a second for its loop, 0:
+    still; dark in the middle, `finish()`), then `artgen.py backgrounds`. In USS `.bg-swatch.bg_<name>` with
+    `resource("Art/Backgrounds/Thumbs/bg_<name>")`, and `.portrait.bg_<name> .bg-scene { left: 0 / -200% }` if its left
+    or right third is the one to show upright.
+  - Outfit, Weapon: no USS class. The cosmetic's id is `outfit_` / `weapon_` + the id in `CharacterLooks` (`Validate`
+    checks both ways; not mastery outfits and their tools, which level 99 unlocks); the art rules are in README "Outfits" and "Look weapon".
+    An outfit is worn part by part too: give its cut (`CUTS` in `art/mix_parts.py`) and, in `CharacterLooks.Outfits`, the colours each part shows
+    (a core test compares them with the art), then run `Tools/ArtGen/mixcheck.py`.
   - Cursor: no USS class. A 32x32 sprite in `_cursor_frames()` in `art/cursors.py` (`Art/Cursors/<id>`, extra frames
     `<id>_f1…`, optional `<id>_hover`), and a `Look` (hotspot, fps, click/trail effect) in `CursorSkin.looks`
     (`Game/UI/Fx/CursorSkin.cs`). Effect colours: `.cursor-fx-<id>` in USS.
-- [ ] If it moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
+- [ ] A look sold for something other than coins (`HallOnly` for souls, `SlayerOnly` for Slayer bounty points) costs 0 and needs an offer on
+      that page (`Validate` checks).
+- [ ] A frame that moves or glows: map its id to an `FxKind` in `CosmeticFx.kinds` (`Game/UI/Fx/CosmeticFx.cs`) and colour
       it with `.fx-<id> { color; border-left-color; border-right-color }` in `Styles/cosmetics.uss`. A new kind of motion is a
       new `FxKind` and a case in `FxDraw.Paint`.
 - [ ] New USS uses palette variables, never hex (the tests check), so every theme reaches it.
@@ -510,7 +589,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## New system or stat (not content)
 - [ ] Game rules go in Core, and time moves only through `Game.Tick`, so the system also works offline.
 - [ ] New saved state goes in `GameState` and `SaveSerializer`, with a migration if old saves need one.
-- [ ] Counters go in `Stat`. Show them in `StatisticsPanel`.
+- [ ] Counters go in `Stat`. Show them in `StatisticsPanel.Pages.cs`: one `Row` on the page they belong to.
 - [ ] If it touches content, add its rule here **and** a check in `Validate()` or `ContentWiredIn`.
 
 ## Before committing

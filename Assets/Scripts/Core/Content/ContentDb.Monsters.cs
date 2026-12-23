@@ -27,7 +27,7 @@ namespace Lemrov
             armoured.Drops.Add(new Drop("bar_bronze", 1, 1, 0.04));
             armoured.Drops.Add(new Drop("simple_wand", 1, 1, 0.02));
 
-            var chicken = c.AddMonster(new MonsterDef { Id = "chicken", Weakness = SkillIds.Ranged, Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
+            var chicken = c.AddMonster(new MonsterDef { Id = "chicken", TaskKills = 150, Weakness = SkillIds.Ranged, Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
             chicken.Drops.Add(Drop.AsCargo("feather", 5, 15, 0.72));
             chicken.Drops.Add(new Drop("bones"));
             chicken.Drops.Add(new Drop("coins", 3, 16, 0.5));
@@ -37,7 +37,7 @@ namespace Lemrov
             chicken.Drops.Add(Drop.AsCargo("log_normal", 1, 3, 0.25));
             chicken.Drops.Add(new Drop("potato_seed", 1, 2, 0.15));
 
-            var goblin = c.AddMonster(new MonsterDef { Id = "goblin", ArmourTier = 1, Weakness = SkillIds.Melee, Name = "Goblin", Hitpoints = 70, MaxHit = 22, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
+            var goblin = c.AddMonster(new MonsterDef { Id = "goblin", TaskKills = 140, ArmourTier = 1, Weakness = SkillIds.Melee, Name = "Goblin", Hitpoints = 70, MaxHit = 22, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
             goblin.Drops.Add(new Drop("bones"));
             goblin.Drops.Add(new Drop("coins", 4, 15, 0.8));
             goblin.Drops.Add(Drop.AsCargo("ore_copper", 4, 10, 0.665));
@@ -59,7 +59,7 @@ namespace Lemrov
             // From the Goblin on each suggests an armour tier (ArmourTier, ArmourTiers.cs: a label). Max hits are set so
             // that at the monster's level a full plate set of its tier takes about 9% of your HP a hit on average; food
             // eaten one bite every GameRules.EatSeconds makes up the rest, and with no armour it can't.
-            var bandit = c.AddMonster(new MonsterDef { Id = "bandit", ArmourTier = 2, Weakness = SkillIds.Magic, Name = "Bandit", Hitpoints = 120, MaxHit = 97, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
+            var bandit = c.AddMonster(new MonsterDef { Id = "bandit", TaskKills = 120, ArmourTier = 2, Weakness = SkillIds.Magic, Name = "Bandit", Hitpoints = 120, MaxHit = 97, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
             bandit.Drops.Add(new Drop("bones"));
             bandit.Drops.Add(new Drop("coins", 4, 12, 0.8));
             bandit.Drops.Add(new Drop("bread", 1, 2, 0.3));
@@ -75,7 +75,7 @@ namespace Lemrov
             bandit.Drops.Add(new Drop("cabbage_seed", 1, 2, 0.10));
             bandit.Drops.Add(new Drop("wheat_seed", 1, 2, 0.06));
 
-            var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", ArmourTier = 3, Weakness = SkillIds.Melee, Name = "Skeleton", Hitpoints = 220, MaxHit = 135, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
+            var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", TaskKills = 130, ArmourTier = 3, Weakness = SkillIds.Melee, Name = "Skeleton", Hitpoints = 220, MaxHit = 135, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
             skeleton.Drops.Add(new Drop("coins", 24, 71, 0.6));
             skeleton.Drops.Add(new Drop("coal", 2, 5, 0.208));
@@ -86,7 +86,7 @@ namespace Lemrov
             skeleton.Drops.Add(new Drop("wheat_seed", 1, 2, 0.08));
             skeleton.Drops.Add(new Drop("pumpkin_seed", 1, 1, 0.04));
 
-            var troll = c.AddMonster(new MonsterDef { Id = "troll", ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Troll", Hitpoints = 400, MaxHit = 137, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
+            var troll = c.AddMonster(new MonsterDef { Id = "troll", TaskKills = 90, ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Troll", Hitpoints = 400, MaxHit = 137, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
             troll.Drops.Add(new Drop("bones", 2, 3));
             troll.Drops.Add(new Drop("coins", 26, 77, 0.8));
             troll.Drops.Add(Drop.AsCargo("log_willow", 3, 8, 0.595));
@@ -101,7 +101,9 @@ namespace Lemrov
             troll.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.03));
             troll.Drops.Add(new Drop("mint_seed", 1, 2, 0.06));
 
-            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", ArmourTier = 5, Weakness = SkillIds.Ranged, Name = "Wyvern", Hitpoints = 650, MaxHit = 174, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
+            CaveMonsters(c); // the Troll Cave's, between trolls and wyverns
+
+            var wyvern = c.AddMonster(new MonsterDef { Id = "wyvern", TaskKills = 80, ArmourTier = 5, Weakness = SkillIds.Ranged, Name = "Wyvern", Hitpoints = 650, MaxHit = 174, AttackLevel = 50, DefenceLevel = 48, AttackSeconds = 2.8 });
             wyvern.Drops.Add(new Drop("bones", 3, 5));
             wyvern.Drops.Add(Drop.AsCargo("feather", 10, 20, 0.6));
             wyvern.Drops.Add(Drop.AsCargo("raw_sea_bass", 1, 3, 0.2)); // carried up to the nests
@@ -120,11 +122,59 @@ namespace Lemrov
             wyvern.Drops.Add(new Drop("apple_sapling", 1, 1, 0.015));
         }
 
+        /// <summary>The Troll Cave's own (combat 38-46): met only on its runs (<see cref="DungeonsContent"/>).</summary>
+        static void CaveMonsters(GameContent c)
+        {
+            var hound = c.AddMonster(new MonsterDef { Id = "cave_hound", ArmourTier = 4, Weakness = SkillIds.Ranged, Name = "Cave Hound", Hitpoints = 430, MaxHit = 126, AttackLevel = 40, DefenceLevel = 36, AttackSeconds = 2.4 });
+            hound.Drops.Add(new Drop("bones", 2, 3));
+            hound.Drops.Add(new Drop("coins", 26, 77, 0.7));
+            hound.Drops.Add(new Drop("hide_bog", 1, 1, 0.25));
+            hound.Drops.Add(new Drop("mint_seed", 1, 2, 0.05));
+
+            var digger = c.AddMonster(new MonsterDef { Id = "troll_digger", ArmourTier = 4, Weakness = SkillIds.Magic, Name = "Troll Digger", Hitpoints = 520, MaxHit = 150, AttackLevel = 43, DefenceLevel = 41, AttackSeconds = 3.0 });
+            digger.Drops.Add(new Drop("bones", 2, 3));
+            digger.Drops.Add(new Drop("coins", 40, 110, 0.8));
+            digger.Drops.Add(Drop.AsCargo("coal", 6, 12, 0.87)); // what the digging is for
+            digger.Drops.Add(Drop.AsCargo("ore_titanium", 1, 2, 0.1));
+            digger.Drops.Add(new Drop("bar_steel", 1, 2, 0.08));
+            digger.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
+            digger.Drops.Add(new Drop("troll_club", 1, 1, 0.006));
+
+            var mossback = c.AddMonster(new MonsterDef { Id = "old_mossback", ArmourTier = 4, Weakness = SkillIds.Melee, Name = "Old Mossback", Hitpoints = 2000, MaxHit = 170, AttackLevel = 47, DefenceLevel = 45, AttackSeconds = 3.4 });
+            mossback.Drops.Add(new Drop("bones", 4, 8));
+            mossback.Drops.Add(new Drop("coins", 250, 500));
+            mossback.Drops.Add(new Drop("hide_bog", 2, 4));
+            mossback.Drops.Add(new Drop("hide_troll", 2, 3, 0.6));
+            mossback.Drops.Add(new Drop("moonmelon_seed", 1, 2, 0.15));
+        }
+
+        /// <summary>
+        /// Dungeons (Dungeons.cs): places Cartography finds, cleared fight by fight for a chest. The run's fights, the boss
+        /// (behind a Slayer level), what the chests hold, and how many runs a Slayer task asks for (about an hour).
+        /// </summary>
+        static void DungeonsContent(GameContent c)
+        {
+            var cave = new DungeonDef
+            {
+                Id = "troll_cave", Name = "Troll Cave", PoiId = "poi_troll_cave", ArmourTier = 4, BossId = "old_mossback", BossSlayerLevel = 35, TaskRuns = 6,
+                Flavour = "Dug by trolls, guarded by hounds, and older than both at the bottom.",
+            };
+            foreach (var h in "HHDHDHDHDD") cave.Fights.Add(h == 'H' ? "cave_hound" : "troll_digger");
+            cave.Chest.Add(new Drop("coins", 600, 1200));
+            cave.Chest.Add(Drop.AsCargo("ore_duskite", 3, 6));
+            cave.Chest.Add(new Drop("hide_bog", 2, 4));
+            cave.Chest.Add(new Drop("mossback_tusk", 1, 1, 1 / 60.0));
+            cave.SmallChest.Add(new Drop("coins", 250, 500));
+            cave.SmallChest.Add(Drop.AsCargo("ore_duskite", 1, 3));
+            cave.SmallChest.Add(new Drop("hide_bog", 1, 2));
+            c.AddDungeon(cave);
+        }
+
         /// <summary>Combat 60-90: golems to the elder drake.</summary>
         static void LateMonsters(GameContent c)
         {
             // Late monsters (combat 60-90): need starsteel/aurorite gear and good food. Each has one rare piece of gear.
-            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 223, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
+            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", TaskKills = 90, ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 223, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
             golem.Drops.Add(new Drop("coins", 308, 748, 0.8));
             golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.422));
             golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.495));
@@ -136,7 +186,7 @@ namespace Lemrov
             golem.Drops.Add(new Drop("thyme_seed", 1, 2, 0.06));
             golem.Drops.Add(new Drop("pear_sapling", 1, 1, 0.012));
 
-            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Wraith", Hitpoints = 1100, MaxHit = 224, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
+            var wraith = c.AddMonster(new MonsterDef { Id = "wraith", TaskKills = 80, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Wraith", Hitpoints = 1100, MaxHit = 224, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
             wraith.Drops.Add(new Drop("coins", 412, 964, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
             wraith.Drops.Add(Drop.AsCargo("raw_glimmerfin", 4, 10, 0.582));
@@ -147,7 +197,7 @@ namespace Lemrov
             wraith.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
             wraith.Drops.Add(new Drop("plum_sapling", 1, 1, 0.01));
 
-            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 237, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", TaskKills = 70, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 237, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 574, 1361, 0.85));
             giant.Drops.Add(Drop.AsCargo("ore_starsteel", 8, 16, 0.408));
@@ -161,7 +211,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
             giant.Drops.Add(new Drop("hide_frost", 1, 2, 0.3));
 
-            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", ArmourTier = 9, Weakness = SkillIds.Ranged, Name = "Elder Drake", Hitpoints = 2200, MaxHit = 274, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
+            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", TaskKills = 60, ArmourTier = 9, Weakness = SkillIds.Ranged, Name = "Elder Drake", Hitpoints = 2200, MaxHit = 274, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
             drake.Drops.Add(new Drop("bones", 4, 8));
             drake.Drops.Add(Drop.AsCargo("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 1141, 2729, 0.9));
@@ -180,7 +230,7 @@ namespace Lemrov
         {
             // Endgame (combat 90+, the Astral Rift): astralite armour; starsteel is two tiers behind and dies. The only source of astralite ore and rift hides, the 90 tier's
             // plate, leather and astral weapons. Each has one rare piece of jewellery worn at 90.
-            var stalker = c.AddMonster(new MonsterDef { Id = "rift_stalker", ArmourTier = 10, Weakness = SkillIds.Ranged, Name = "Rift Stalker", Hitpoints = 3400, MaxHit = 319, AttackLevel = 94, DefenceLevel = 92, AttackSeconds = 2.6 });
+            var stalker = c.AddMonster(new MonsterDef { Id = "rift_stalker", TaskKills = 40, ArmourTier = 10, Weakness = SkillIds.Ranged, Name = "Rift Stalker", Hitpoints = 3400, MaxHit = 319, AttackLevel = 94, DefenceLevel = 92, AttackSeconds = 2.6 });
             stalker.Drops.Add(new Drop("bones", 3, 6));
             stalker.Drops.Add(new Drop("coins", 1018, 2374, 0.9));
             stalker.Drops.Add(Drop.AsCargo("ore_astralite", 1, 2, 0.289));
@@ -191,7 +241,7 @@ namespace Lemrov
             stalker.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
             stalker.Drops.Add(new Drop("rift_ring", 1, 1, 0.005));
 
-            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 350, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
+            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", TaskKills = 40, ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 350, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
             titan.Drops.Add(new Drop("bones", 5, 10));
             titan.Drops.Add(new Drop("coins", 1839, 4179, 0.9));
             titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.462));
@@ -206,18 +256,19 @@ namespace Lemrov
         /// <summary>The combat areas, nearest to town first.</summary>
         static void CombatAreas(GameContent c)
         {
-            // ---- Areas: further from town as you go. Each opens after kills of any foe in the one before. ----
-            Area(c, "training_yard", "Training Yard", 0, 0, "Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
-            Area(c, "town_outskirts", "Lemrov Outskirts", 1, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
-            Area(c, "forest_road", "Forest Road", 3, 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
-            Area(c, "old_barrow", "Old Barrow", 6, 25, "A burial mound the dead don't stay in.", "skeleton");
-            Area(c, "troll_hills", "Troll Hills", 10, 25, "Boulders that sometimes stand up.", "troll");
-            Area(c, "wyvern_crags", "Wyvern Crags", 15, 25, "Cliffs, nests and a lot of screeching.", "wyvern");
-            Area(c, "deep_quarry", "Deep Quarry", 22, 25, "Abandoned when the rock started moving.", "stone_golem");
-            Area(c, "hollow_marsh", "Hollow Marsh", 30, 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
-            Area(c, "frostreach", "Frostreach", 40, 25, "Snowfields where the footprints are too big.", "frost_giant");
-            Area(c, "drakes_spire", "Drake's Spire", 55, 25, "The mountain at the edge of every map.", "elder_drake");
-            Area(c, "astral_rift", "Astral Rift", 75, 25, "A tear in the sky above the Spire. Things keep climbing down.", "rift_stalker", "astral_titan");
+            // ---- Areas: further from town as you go. Each opens after kills of any foe in the one before.
+            // The two numbers after the leagues: its tile on the world map (its landmark: ArtGen art/worldareas.py). ----
+            Area(c, "training_yard", "Training Yard", 0, 31, 27, 0, "Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
+            Area(c, "town_outskirts", "Lemrov Outskirts", 1, 26, 25, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
+            Area(c, "forest_road", "Forest Road", 3, 33, 24, 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
+            Area(c, "old_barrow", "Old Barrow", 6, 38, 23, 25, "A burial mound the dead don't stay in.", "skeleton");
+            Area(c, "troll_hills", "Troll Hills", 10, 29, 19, 25, "Boulders that sometimes stand up.", "troll");
+            Area(c, "wyvern_crags", "Wyvern Crags", 15, 34, 17, 25, "Cliffs, nests and a lot of screeching.", "wyvern");
+            Area(c, "deep_quarry", "Deep Quarry", 22, 8, 26, 25, "Abandoned when the rock started moving.", "stone_golem");
+            Area(c, "hollow_marsh", "Hollow Marsh", 30, 4, 20, 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
+            Area(c, "frostreach", "Frostreach", 40, 23, 8, 25, "Snowfields where the footprints are too big.", "frost_giant");
+            Area(c, "drakes_spire", "Drake's Spire", 55, 41, 5, 25, "The mountain at the edge of every map.", "elder_drake");
+            Area(c, "astral_rift", "Astral Rift", 75, 41, 2, 25, "A tear in the sky above the Spire. Things keep climbing down.", "rift_stalker", "astral_titan");
         }
     }
 }

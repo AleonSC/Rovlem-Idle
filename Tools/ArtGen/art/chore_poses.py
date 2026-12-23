@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import arms
+from .core import ground
 
 WIND, IMPACT, RECOVER, FRAMES = 24, 24, 25, 26
 AT, CW = 22, 70
@@ -148,7 +149,7 @@ def worker(verb, f, body, skin, bob=0, idle=False):
 # ---------------------------------------------------------------- what they work
 
 def shadow(im, x0, x1):
-    ImageDraw.Draw(im).rectangle((x0, 46, x1, 47), fill=(20, 24, 14, 255))
+    ground(im, (x0 + x1) / 2, (x1 - x0) / 2)
 
 
 def soil(d, x0, x1, c=SOIL):

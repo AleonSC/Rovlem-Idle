@@ -7,6 +7,17 @@ using Lemrov.Util;
 
 static partial class Tests
 {
+    static void WordSearchFindsWordStarts()
+    {
+        const string text = "Sound audio Volume  Music \"Sell all\" pop-ups";
+        Check(WordSearch.Matches(text, "") && WordSearch.Matches(text, null) && WordSearch.Matches(text, "  "), "no query matches everything");
+        Check(WordSearch.Matches(text, "mus vol") && WordSearch.Matches(text, "SOUND"), "any order, any case, words half typed");
+        Check(WordSearch.Matches(text, "sell all") && WordSearch.Matches(text, "ups") && WordSearch.Matches(text, "pop-up"), "quotes and dashes start a word");
+        Check(!WordSearch.Matches(text, "music level"), "every word has to be there");
+        Check(!WordSearch.Matches("Small", "all") && WordSearch.Matches("Small all", "all"), "the middle of a word doesn't count, a later word does");
+        Check(!WordSearch.Matches(null, "a") && !WordSearch.Matches("", "a") && !WordSearch.Matches("ba", "a"), "nothing to find it in");
+    }
+
     static void PlayerTextStripsTags()
     {
         Check(Format.PlayerText("<size=200>Bob</size>") == "size=200Bob/size", "tags lose their brackets");
@@ -17,6 +28,47 @@ static partial class Tests
         var st = GameState.CreateNew("x", "X", T0);
         st.ProfileName = "<color=red>Al";
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(st)).ProfileName == "color=redAl", "loaded profile name stripped");
+    }
+
+    static void SkillBarFits()
+    {
+        // 1166: the room for entries on a 16:9 screen at normal text size.
+        var f = SkillBarFit.For(1166, 9, 7);
+        Check(f.Lines == 1 && f.Columns == 7 && f.Width == 162, "one line while the fullest section fits, filling the room");
+        Check(SkillBarFit.For(1166, 9, 2).Width == SkillBarFit.Max, "a few entries don't stretch across the screen");
+        f = SkillBarFit.For(1166, 10, 7);
+        Check(f.Lines == 2, "one entry too many in any section gives every section two lines, so the bar keeps its height");
+        Check(f.Columns == 5 && f.Total <= 1166, "the second line starts under the first");
+        f = SkillBarFit.For(1166, 30, 30);
+        Check(f.Lines == 2 && f.Columns == 15 && f.Width == SkillBarFit.MinRow && f.Total > 1166, "past two lines it scrolls instead of shrinking");
+        for (int n = 1; n <= 40; n++)
+            for (int view = 600; view <= 1700; view += 37)
+            {
+                f = SkillBarFit.For(view, n, n);
+                if (f.Columns * f.Lines < n || f.Width < SkillBarFit.MinCard || f.Width > SkillBarFit.Max)
+                    Check(false, n + " entries in " + view + " px: " + f.Lines + " x " + f.Columns + " x " + f.Width);
+            }
+        f = SkillBarFit.For(1166, 0, 0);
+        Check(f.Lines == 1 && f.Columns == 1, "nothing opened yet");
+    }
+
+    static void TextSizeCanvas()
+    {
+        var c = UiScale.For(1920, 1080, UiScale.Normal);
+        Check(!c.Portrait && c.Side == 900 && !c.Narrow && !c.Short, "16:9 at normal size is 900 px tall");
+        c = UiScale.For(1024, 768, UiScale.Normal);
+        Check(c.Side == 900 && c.Narrow, "4:3 at normal size keeps 900 px and slims the top bar");
+        c = UiScale.For(1080, 2340, UiScale.Normal);
+        Check(c.Portrait && c.Side == 480 && !c.Short, "an upright phone is 480 px wide");
+        Check(UiScale.For(1536, 2048, UiScale.Normal).Short, "an upright 3:4 tablet is short");
+
+        Check(UiScale.For(1920, 1080, 2).Side < 900 && UiScale.For(1920, 1080, 0).Side > 900, "Large shrinks the canvas, Small grows it");
+        Check(UiScale.For(1080, 2340, 2).Side == 436 && UiScale.For(1080, 2340, 0).Side == 533, "upright too");
+        c = UiScale.For(1024, 768, 2);
+        Check(c.Side < 900 && c.Side * 1024 / 768 >= UiScale.MinWidth - 1, "Large on 4:3 stops at the narrowest landscape canvas");
+        Check(UiScale.For(1000, 990, 2).Side == 900, "Large never ends up smaller than Normal");
+        Check(UiScale.For(1920, 1080, 9).Side == UiScale.For(1920, 1080, 2).Side, "an unknown size is clamped");
+        Check(UiScale.For(0, 0, 1).Side == 900, "no screen yet: the normal canvas");
     }
 
     static void JsonRoundTrip()
@@ -174,6 +226,17 @@ static partial class Tests
         Check(pm6.List()[0].ActivityGod == "korrath" && pm6.List()[0].ActivityOffering == "iron_sword", "old index: the god read from the profile");
         pm6.Save(s);
         Check(new ProfileManager(store, content, new FakeClock(T0)).List()[0].ActivityOffering == "iron_sword", "god and offering persisted in index");
+
+        // Construction: the skill's level, so the title screen's yard has the house as far as it has got; an older index is filled in.
+        s.CurrentAction = new ActionSave { Kind = ActionSave.KindSkill, SkillId = Home.SkillId, NodeId = "build_plank" };
+        s.Skill(Home.SkillId).Xp = XpTable.XpForLevel(35);
+        pm6.Save(s);
+        Check(pm6.List()[0].ActivityLevel == 35 && Home.BuildStage(35) == 3, "the house's stage for the title screen");
+        store.Files["profiles"] = store.Files["profiles"].Replace("\"alevel\"", "\"old_alevel\"");
+        Check(new ProfileManager(store, content, new FakeClock(T0)).List()[0].ActivityLevel == 35, "old index: the level read from the profile");
+        pm6.Save(s);
+        Check(new ProfileManager(store, content, new FakeClock(T0)).List()[0].ActivityLevel == 35, "the level persisted in index");
+        Check(Home.BuildStage(1) == 0 && Home.BuildStage(9) == 0 && Home.BuildStage(10) == 1 && Home.BuildStage(98) == 6 && Home.BuildStage(99) == 7, "the house's stages by level");
     }
 
     static void ProfileLooks()

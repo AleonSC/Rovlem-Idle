@@ -82,6 +82,20 @@ namespace Lemrov
             return null;
         }
 
+        /// <summary>Pick the arrow bows fire while you hold it (null = always the best one). Null if done, else why not.</summary>
+        public string SetArrow(string itemId)
+        {
+            if (itemId != null)
+            {
+                var it = Content.Item(itemId);
+                if (it == null || it.Arrow == null) return "Unknown arrow";
+                if (State.Level(SkillIds.Ranged) < it.Arrow.Level) return it.Name + " needs Archery level " + it.Arrow.Level;
+            }
+            State.ArrowId = itemId;
+            InvalidateStats();
+            return null;
+        }
+
         /// <summary>Pick a stance for a style (null = plain attacks). Null if done, else why not.</summary>
         public string SetStance(string style, string stanceId)
         {
@@ -401,15 +415,13 @@ namespace Lemrov
         /// <summary>Raised when a totem stack is pocketed or taken out, or a pocketed totem runs out (UI refresh).</summary>
         public event Action TotemsChanged;
 
-        /// <summary>One successful action (skilling) or kill (combat): the active totem of that kind loses a charge. When
-        /// it runs out the next one in its stack starts; an emptied pocket frees up and the other pocket's totem of that
-        /// kind takes over. share (0-1] is how much of the action was yours (<see cref="XpShare"/>): with hired workers a
-        /// charge is spent with that chance, so a totem lasts as many of your own actions whatever the crew.</summary>
-        internal void SpendTotem(TotemKind kind, double share = 1)
+        /// <summary>One successful action of yours (skilling; a hired worker's uses none) or kill (combat): the active totem
+        /// of that kind loses a charge. When it runs out the next one in its stack starts; an emptied pocket frees up and
+        /// the other pocket's totem of that kind takes over.</summary>
+        internal void SpendTotem(TotemKind kind)
         {
             var slot = Totems.ActiveSlot(Content, State, kind);
             if (slot == null) return;
-            if (share < 1 && Rng.NextDouble() >= share) return;
             var t = Totems.Stack(State, slot.Value);
             var def = Totems.Def(Content, State, slot.Value);
             if (t.Charges >= def.Charges) State.Stats.Add(Stat.TotemsUsed, 1); // a fresh one starts

@@ -8,16 +8,13 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The fight at the top of the Combat panel, drawn like a skill's <see cref="WorkScene"/>: the area's backdrop
-    /// ("bg_area_&lt;areaId&gt;") tiled at 3x (or its living light loop, <see cref="CombatLight"/>), you on the left and the monster on the right, both 48px clips at 3x
-    /// (Tools/ArtGen/anim.py <c>build_combat</c>). The enemy's nameplate (a small banner card, top right) carries its HP
-    /// and swing bars (yours are in the Combat panel's bar under the scene), the kill streak is a gold tag at the top centre; damage splats float over each fighter.
+    /// ("bg_area_&lt;areaId&gt;", a dungeon's id for its cave) tiled at 3x (or its living light loop, <see cref="CombatLight"/>), you on the left and the monster on the right, both at
+    /// 2x, the living loop's pixel size, so the big monsters have room. The enemy's nameplate (a small banner card, top right) carries its HP
+    /// and swing bars (yours are in the Combat panel's bar under the scene), the kill streak is a gold tag at the top centre (in a dungeon the run's <see cref="DungeonTrack"/>); damage splats float over each fighter.
     ///
-    /// You are drawn in layers that share one frame (Tools/ArtGen art/fight_gear.py): "player_fight_body[_&lt;covered&gt;]"
-    /// (the outfit drawn plain where gear hides it: "h" head, "b" body, "l" legs, in that order), the worn
-    /// legs, body and head ("gear_&lt;id&gt;", body layout: idle 0-1 (0 also while attacking), hurt 2-4), the
-    /// worn shield and weapon ("gear_&lt;id&gt;", held: they follow the swing) and "player_fight_&lt;style&gt;_arm" on top (arm layout: attack 0-6 = ready, raise,
-    /// raise, high, swing, impact, recover; idle 7-8; hurt 9-11). Per monster: "&lt;id&gt;_idle", "_attack" (the same 7
-    /// attack frames), "_hit" and "_death".
+    /// You are a <see cref="Fighter"/>: layers of what you wear. The monster is a <see cref="Beast"/>: idle, attack, hit and
+    /// death clips, each its own size, placed by the ground between its feet. It walks up to you to strike, but only as near
+    /// as its blow needs (the drake's fire and the Hollow Star's beam reach you from where they stand).
     ///
     /// Timing follows the rules, never leads them: each side winds up with its swing bar (frames 0-4), and on
     /// <see cref="Game.CombatHit"/> lunges in (Melee and monsters) or looses an arrow / spell orb (Archery, Sorcery).
@@ -27,13 +24,23 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class CombatScene : Panel
     {
-        const int FramePx = 48 * 3;
-        /// <summary>Where each body's centre sits in its frame (anim.py: player at x 0.31, monster sprite centred).</summary>
-        const float PlayerBody = 45f, MonsterBody = 72f;
+        const int FramePx = 48 * Beast.Scale;
+        /// <summary>Where each one's feet are in its box: yours in the 48px frame (column 15), the monster's in the middle
+        /// (combat.uss .combat-monster). The boxes stand so that both pairs are on the same row.</summary>
+        const float PlayerBody = 15f * Beast.Scale, MonsterBody = 72f;
+        /// <summary>The enemy's nameplate and its gap to the scene's right edge (combat.uss): big monsters stand clear of it.</summary>
+        const float PlateRoom = 220f + 13f;
+        /// <summary>From your centre to your sword's far end, less a little so it bites; and where a shot leaves your hands.</summary>
+        const float SwordReach = 34f, HandReach = 34f;
+        /// <summary>How high arrows and spells leave your hands, above the ground (combat.uss .combat-shot).</summary>
+        const float ArrowHeight = 35f, SpellHeight = 50f;
         const float DashSeconds = 0.09f, HoldSeconds = 0.06f, BackSeconds = 0.22f;
         const float ShotSeconds = 0.16f, KnockSeconds = 0.16f, ImpactSeconds = 0.12f, RecoverSeconds = 0.14f, HurtSeconds = 0.26f;
+        const float IdleFps = 8f;
         /// <summary>The monster starts its wind-up frames once its swing bar is this full.</summary>
         const double WindUpFrom = 0.55;
+        /// <summary>From the last fall of a dungeon run to its chest.</summary>
+        const float ChestSeconds = 0.5f;
         /// <summary>A critical hit freezes the fight this long, then shakes the stage (<see cref="Settings.ScreenShake"/>).</summary>
         const float CritFreezeSeconds = 0.07f, ShakeSeconds = 0.25f, ShakePixels = 5f;
 
@@ -43,13 +50,10 @@ namespace Lemrov.Unity.UI
         readonly List<VisualElement> tiles = new List<VisualElement>();
         readonly VisualElement stage, player, monster, playerSplats, monsterSplats, popups, shot;
         readonly PopLayer playerSplatPops, monsterSplatPops, lootPops;
-        readonly AnimSprite playerSprite, monsterSprite, armSprite;
-        /// <summary>The worn gear's layers between the body and the arm, in <see cref="GearOrder"/>.</summary>
-        readonly AnimSprite[] gearSprites = new AnimSprite[GearOrder.Length];
-        readonly Clip[] gearClips = new Clip[GearOrder.Length];
-        readonly string[] gearWorn = new string[GearOrder.Length];
-        static readonly EquipSlot[] GearOrder = { EquipSlot.Legs, EquipSlot.Body, EquipSlot.Head, EquipSlot.Shield, EquipSlot.Weapon };
+        readonly Fighter you;
+        readonly Beast beast;
         readonly Bar monsterHp, monsterSwing;
+        readonly DungeonTrack track;
         readonly Label monsterName, monsterHpText, caption, streak;
         /// <summary>Kill counts where the streak badge steps up a tier (bigger, warmer): "streak-1" from the first, and so on.</summary>
         static readonly int[] StreakTiers = { 2, 10, 25, 50, 100 };
@@ -57,31 +61,24 @@ namespace Lemrov.Unity.UI
         readonly List<ItemStack> gained = new List<ItemStack>();
         readonly System.Random rand = new System.Random();
 
-        /// <summary>The area to show when not fighting (the route map's selection).</summary>
-        public AreaDef IdleArea;
+        /// <summary>What to show when not fighting: the picked area or dungeon and its first monster (ids).</summary>
+        public string IdlePlace, IdleMonster;
 
-        AreaDef shownArea;
+        string shownPlace;
         bool shownBg, shownLiving;
         /// <summary>The area in living light, in place of the still strip while the setting is on; it lights the fighters.</summary>
         readonly CombatLight light = new CombatLight();
         readonly VisualElement still;
         Color youLit = Color.white, monsterLit = Color.white;
         long monsterStamp, captionStamp;
-        string monsterId;
-        Clip mIdle, mAttack, mHit, mDeath;
         MonsterState mState;
         // Seconds since each motion started; large = not playing. pTravel: how long your last blow took to arrive.
         float pAtk = 99f, mAtk = 99f, pKnock = 99f, mKnock = 99f, pHurt = 99f, shotT = 99f;
         float pTravel = DashSeconds;
         float freeze, shakeT = 99f, shownShake;
-        bool pDashes, shotMagic;
+        bool pDashes, shotMagic, portrait;
         Action fall;
-        // The body and the style's arm (looked up again when the style changes); the idle bob's clock.
-        string armStyle;
-        int bodyCovered = -1;
-        /// <summary>Body clip suffix by covered parts (bit 1 head, 2 body, 4 legs); anim.py COVERS.</summary>
-        static readonly string[] CoveredSuffix = { "", "_h", "_b", "_hb", "_l", "_hl", "_bl", "_hbl" };
-        Clip bodyClip, armClip;
+        /// <summary>The idle bob's clock.</summary>
         float idleT;
 
         /// <summary>The enemy's nameplate (top right). CombatPanel moves it into its plates strip beside yours.</summary>
@@ -97,31 +94,23 @@ namespace Lemrov.Unity.UI
             stage = Ui.Div("scene-stage", "combat-stage");
             Root.Add(stage);
 
-            player = Motion.Dynamic(Ui.Div("combat-fighter"));
-            playerSprite = new AnimSprite(FramePx, "combat-sprite", "combat-layer");
-            player.Add(playerSprite);
-            for (int i = 0; i < gearSprites.Length; i++)
-            {
-                gearSprites[i] = new AnimSprite(FramePx, "combat-sprite", "combat-layer");
-                Ui.Show(gearSprites[i], false);
-                player.Add(gearSprites[i]);
-            }
-            armSprite = new AnimSprite(FramePx, "combat-sprite", "combat-layer");
-            player.Add(armSprite);
+            player = Motion.Dynamic(Ui.Div("combat-fighter", "combat-fighter-you"));
+            you = new Fighter(FramePx);
+            player.Add(you);
             playerSplats = Ui.Div("splats");
             playerSplatPops = new PopLayer(playerSplats, game, true);
             player.Add(playerSplats);
             stage.Add(player);
 
             monster = Motion.Dynamic(Ui.Div("combat-fighter", "combat-monster"));
-            monsterSprite = new AnimSprite(FramePx, "combat-sprite");
-            monsterSprite.pickingMode = PickingMode.Position; // for its hover card
-            HoverCard.Attach(monsterSprite, () =>
+            beast = new Beast();
+            beast.Sprite.pickingMode = PickingMode.Position; // for its hover card
+            HoverCard.Attach(beast.Sprite, () =>
             {
                 var fight = game.CurrentAction as CombatAction;
                 return fight != null ? new HoverRef(WikiKind.Monster, fight.Monster.Id) : new HoverRef();
             });
-            monster.Add(monsterSprite);
+            monster.Add(beast);
             monsterSplats = Ui.Div("splats");
             monsterSplatPops = new PopLayer(monsterSplats, game, true);
             monster.Add(monsterSplats);
@@ -149,6 +138,9 @@ namespace Lemrov.Unity.UI
             caption = Ui.Text("", "combat-caption");
             caption.pickingMode = PickingMode.Ignore;
             Root.Add(caption);
+
+            track = new DungeonTrack(game);
+            Root.Add(track.Root);
 
             streak = Banner.Tag("", "combat-streak");
             streak.pickingMode = PickingMode.Ignore;
@@ -274,14 +266,32 @@ namespace Lemrov.Unity.UI
             // The killing blow is still travelling: fall once it lands.
             if (fall == null) fall = () => { if (Root.panel != null) SetMonster(MonsterState.Death); };
             UiRoot.After(pTravel, fall);
-            if (ca != null) ShowStreak(ca.Kills, true);
+            if (ca != null && ca.Dungeon == null) ShowStreak(ca.Kills, true);
             // Rare drops fly to the Bank.
             if (ca != null)
                 foreach (var g in gained)
                     if (Rarity.IsRare(Rarity.OfItem(ca.Monster.Drops, g.ItemId))) LootFlight.Fly(Art.Item(g.ItemId), monster);
+            // The last fight of a dungeon run: the chest's loot after it.
+            if (ca != null && ca.OpenedChest != null)
+            {
+                var chest = ca.OpenedChest;
+                UiRoot.After(pTravel + ChestSeconds, () => { if (Root.panel != null) PopChest(chest); });
+            }
             for (int i = 0; i < gained.Count && i < 3; i++)
-                lootPops.Loot(gained[i], MonsterX() + MonsterBody - 40 + i * 34, 1.2f, false, "combat-loot", 30 + i * 6);
+                lootPops.Loot(gained[i], MonsterX() - 40 + i * 34, 1.2f, false, "combat-loot", 30 + i * 6);
             gained.Clear();
+        }
+
+        /// <summary>The chest at a run's end: its loot pops up between the fighters, and anything rare flies to the Bank.</summary>
+        void PopChest(DungeonRun run)
+        {
+            track.OpenChest();
+            var drops = run.Boss ? run.Dungeon.Chest : run.Dungeon.SmallChest;
+            for (int i = 0; i < run.Loot.Count; i++)
+            {
+                lootPops.Loot(run.Loot[i], Width() * 0.5f - 60 + i * 34, 1.6f, false, "combat-loot", 30 + i * 6);
+                if (Rarity.IsRare(Rarity.OfItem(drops, run.Loot[i].ItemId))) LootFlight.Fly(Art.Item(run.Loot[i].ItemId), track.Root);
+            }
         }
 
         /// <summary>"×12" kills this fight, top centre: from the 2nd kill, a tier bigger and warmer at each of
@@ -315,26 +325,14 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Monster clips ----------------
 
-        void LoadMonster(string id)
-        {
-            if (id == monsterId) return;
-            monsterId = id;
-            mIdle = id != null ? Clip.Load(id + "_idle") : null;
-            mAttack = id != null ? Clip.Load(id + "_attack") : null;
-            mHit = id != null ? Clip.Load(id + "_hit") : null;
-            mDeath = id != null ? Clip.Load(id + "_death") : null;
-            if (mIdle == null) monsterSprite.style.backgroundImage = new StyleBackground(StyleKeyword.None);
-            SetMonster(MonsterState.Idle);
-        }
-
         void SetMonster(MonsterState s)
         {
             mState = s;
             switch (s)
             {
-                case MonsterState.Idle: monsterSprite.Play(mIdle, 3f, true); break;
-                case MonsterState.Hit: monsterSprite.Play(mHit ?? mIdle, 16f, false, () => SetMonster(MonsterState.Idle)); break;
-                case MonsterState.Death: monsterSprite.Play(mDeath ?? mIdle, 11f, false, () => mState = MonsterState.Gone); break;
+                case MonsterState.Idle: beast.Play(Beast.Part.Idle, IdleFps, true); break;
+                case MonsterState.Hit: beast.Play(Beast.Part.Hit, 16f, false, () => SetMonster(MonsterState.Idle)); break;
+                case MonsterState.Death: beast.Play(Beast.Part.Death, 11f, false, () => mState = MonsterState.Gone); break;
                 default: break; // Attack: frames follow the swing (Refresh). Gone: the death clip's last (empty) frame.
             }
         }
@@ -347,20 +345,31 @@ namespace Lemrov.Unity.UI
             return float.IsNaN(w) || w <= 0 ? 600 : w;
         }
 
-        float PlayerX() { return Width() * 0.2f - PlayerBody; }
-        float MonsterX() { return Width() * 0.8f - MonsterBody; }
+        /// <summary>The nameplates are under the scene then, not over it (portrait.uss).</summary>
+        public override void SetPortrait(bool on) { portrait = on; }
 
-        void ShowArea(AreaDef area)
+        /// <summary>Where each of you stands (the feet's middle). A big monster stands further in: clear of its nameplate, or
+        /// on a phone so that no more than about half of a long tail or wing is cut off; but never on top of you.</summary>
+        float PlayerX() { return Width() * 0.2f; }
+        float MonsterX()
+        {
+            float w = Width(), right = beast.Right;
+            float x = Math.Min(w * 0.8f, portrait ? w - right * 0.55f : w - PlateRoom - right);
+            return Math.Max(x, PlayerX() + beast.Half + SwordReach);
+        }
+
+        /// <summary>Shows an area's or a dungeon's backdrop, by its id.</summary>
+        void ShowPlace(string place)
         {
             bool living = Settings.LivingBackdrops;
-            if (area == shownArea && shownBg && living == shownLiving) return;
-            shownArea = area;
+            if (place == shownPlace && shownBg && living == shownLiving) return;
+            shownPlace = place;
             shownBg = true;
             shownLiving = living;
-            bool lit = light.Show(living && area != null ? area.Id : null);
+            bool lit = light.Show(living ? place : null);
             Ui.Show(still, !lit);
             if (lit) return;
-            var tex = (area != null ? Art.Load("Anim", "bg_area_" + area.Id) : null) ?? Art.Load("Anim", "bg_woodcutting");
+            var tex = (place != null ? Art.Load("Anim", "bg_area_" + place) : null) ?? Art.Load("Anim", "bg_woodcutting");
             SceneKit.SetTiles(tiles, tex);
         }
 
@@ -370,47 +379,13 @@ namespace Lemrov.Unity.UI
             if (light.You != youLit)
             {
                 youLit = light.You;
-                playerSprite.style.unityBackgroundImageTintColor = youLit;
-                armSprite.style.unityBackgroundImageTintColor = youLit;
-                foreach (var g in gearSprites) g.style.unityBackgroundImageTintColor = youLit;
+                you.Light(youLit);
             }
             if (light.Monster != monsterLit)
             {
                 monsterLit = light.Monster;
-                monsterSprite.style.unityBackgroundImageTintColor = monsterLit;
+                beast.Light(monsterLit);
             }
-        }
-
-        /// <summary>Look the layers up again when the worn gear (or the style) changes. Gear with no fight look shows nothing.</summary>
-        void SyncFightClips()
-        {
-            for (int i = 0; i < GearOrder.Length; i++)
-            {
-                var id = Gear.Worn(game.State, GearOrder[i]);
-                if ((object)id == (object)gearWorn[i]) continue;
-                gearWorn[i] = id;
-                gearClips[i] = id != null ? Clip.Load("gear_" + id) : null;
-                Ui.Show(gearSprites[i], gearClips[i] != null);
-            }
-            string style = CombatStyle.Of(game.Content, game.State);
-            // The outfit hides under a worn helmet, body or legs (only gear with a fight look covers it).
-            int covered = (gearClips[2] != null ? 1 : 0) | (gearClips[1] != null ? 2 : 0) | (gearClips[0] != null ? 4 : 0);
-            if (covered != bodyCovered || bodyClip == null)
-            {
-                bodyCovered = covered;
-                bodyClip = Clip.Load("player_fight_body" + CoveredSuffix[covered]) ?? Clip.Load("player_fight_body");
-            }
-            if (style != armStyle) { armStyle = style; armClip = Clip.Load("player_fight_" + style + "_arm"); }
-        }
-
-        /// <summary>Every layer at one moment: <paramref name="arm"/> in the arm layout, the rest follow (body layout).</summary>
-        void ShowPlayer(int arm)
-        {
-            int body = arm < 7 ? 0 : arm - 7;
-            playerSprite.Show(bodyClip, body);
-            armSprite.Show(armClip, arm);
-            for (int i = 0; i < GearOrder.Length; i++)
-                if (gearClips[i] != null) gearSprites[i].Show(gearClips[i], GearOrder[i] == EquipSlot.Weapon || GearOrder[i] == EquipSlot.Shield ? arm : body);
         }
 
         /// <summary>Attack frames: wind up with the swing (0-4), impact when the blow lands, then recover.</summary>
@@ -440,51 +415,57 @@ namespace Lemrov.Unity.UI
 
             var c = game.Content;
             var ca = game.CurrentAction as CombatAction;
-            ShowArea(ca != null ? c.AreaOf(ca.Monster.Id) ?? IdleArea : IdleArea);
+            var area = ca != null && ca.Dungeon == null ? c.AreaOf(ca.Monster.Id) : null;
+            ShowPlace(ca != null && ca.Dungeon != null ? ca.Dungeon.Id : area != null ? area.Id : IdlePlace);
             light.Tick(Time.unscaledDeltaTime); // runs on through a crit's freeze
             LightFighters();
             Root.EnableInClassList("idle", ca == null);
             bool alive = ca != null && ca.MonsterAlive;
 
+            if (beast.Load(ca != null ? ca.Monster.Id : IdleMonster))
+                SetMonster(MonsterState.Idle);
             float px = PlayerX(), mx = MonsterX();
-            float reach = Math.Max(0, (mx + MonsterBody) - (px + PlayerBody) - 80f);
-            SyncFightClips();
+            // How far each goes to strike: you until your sword bites, it until its blow lands on you.
+            float reach = Math.Max(0, mx - px - beast.Half - SwordReach);
+            float itsReach = Math.Max(0, mx - px - Math.Max(40f, beast.StrikeReach * 0.85f));
+            you.Sync(game);
 
             // You: wind up with the swing bar, dash in on a melee blow, flinch when hit; bob at 2 frames a second between fights.
             idleT = (idleT + dt) % 1f;
-            if (pHurt < HurtSeconds) ShowPlayer(9 + Math.Min(2, (int)(pHurt / HurtSeconds * 3)));
-            else if (ca == null) ShowPlayer(7 + (int)(idleT * 2f) % 2);
-            else ShowPlayer(AttackFrame(pAtk, pTravel, alive ? ca.PlayerSwing01 : 0));
+            if (pHurt < HurtSeconds) you.Show(Fighter.Hurt + Math.Min(2, (int)(pHurt / HurtSeconds * 3)));
+            else if (ca == null) you.Show(Fighter.Idle + (int)(idleT * 2f) % 2);
+            else you.Show(AttackFrame(pAtk, pTravel, alive ? ca.PlayerSwing01 : 0));
             float pOff = (pDashes ? Lunge(pAtk, reach) : 0) - Knock(pKnock, 10f);
-            Motion.Move(player, px + pOff, 0); // by translate (USS left 0): no layout pass
+            Motion.Move(player, px - PlayerBody + pOff, 0); // by translate (USS left 0): no layout pass
 
             // Monster: idle, wind up with its swing and lunge, hit, death, then fade back in on respawn.
-            LoadMonster(ca != null ? ca.Monster.Id : IdleArea != null && IdleArea.MonsterIds.Count > 0 ? IdleArea.MonsterIds[0] : null);
-            if (alive && (mState == MonsterState.Gone || mState == MonsterState.Death && monsterSprite.Current != mDeath)) SetMonster(MonsterState.Idle);
-            if (mState == MonsterState.Idle && alive && ca.MonsterSwing01 > WindUpFrom && mAttack != null) SetMonster(MonsterState.Attack);
+            if (alive && (mState == MonsterState.Gone || mState == MonsterState.Death && !beast.Shows(Beast.Part.Death))) SetMonster(MonsterState.Idle);
+            if (mState == MonsterState.Idle && alive && ca.MonsterSwing01 > WindUpFrom && beast.Has(Beast.Part.Attack)) SetMonster(MonsterState.Attack);
             if (mState == MonsterState.Attack)
             {
                 // Back to idle once the blow has landed and the next swing hasn't built up yet.
-                if (!alive || mAttack == null || mAtk > DashSeconds + ImpactSeconds + RecoverSeconds && ca.MonsterSwing01 < WindUpFrom)
+                if (!alive || !beast.Has(Beast.Part.Attack) || mAtk > DashSeconds + ImpactSeconds + RecoverSeconds && ca.MonsterSwing01 < WindUpFrom)
                     SetMonster(MonsterState.Idle);
-                else monsterSprite.Show(mAttack, AttackFrame(mAtk, DashSeconds, ca.MonsterSwing01));
+                else beast.Show(Beast.Part.Attack, AttackFrame(mAtk, DashSeconds, ca.MonsterSwing01));
             }
-            if (mState == MonsterState.Gone && alive == false && ca != null && ca.Respawn01 > 0.6 && monsterSprite.Current != mIdle)
-                monsterSprite.Play(mIdle, 3f, true);
-            monsterSprite.Tick(dt);
-            float mOff = -Lunge(mAtk, reach) + Knock(mKnock, 12f);
-            Motion.Move(monster, mx + mOff, 0);
+            if (mState == MonsterState.Gone && alive == false && ca != null && ca.Respawn01 > 0.6 && !beast.Shows(Beast.Part.Idle))
+                beast.Play(Beast.Part.Idle, IdleFps, true);
+            beast.Sprite.Tick(dt);
+            float mOff = -Lunge(mAtk, itsReach) + Knock(mKnock, 12f);
+            Motion.Move(monster, mx - MonsterBody + mOff, 0);
             monster.style.opacity = ca == null ? 0.35f
                 : mState == MonsterState.Gone && !alive ? Smooth(((float)ca.Respawn01 - 0.6f) / 0.4f) * 0.6f : 1f;
 
-            // Projectile: from the bow or staff to the monster.
+            // Projectile: from the bow or staff to the monster's body (down to the small ones, up to the tall ones).
             bool flying = shotT < ShotSeconds;
             Ui.Show(shot, flying);
             if (flying)
             {
                 shot.EnableInClassList("combat-shot-magic", shotMagic);
-                float from = px + PlayerBody + 50f, to = mx + MonsterBody - 20f;
-                Motion.Move(shot, from + (to - from) * (shotT / ShotSeconds), 0);
+                float from = px + HandReach, to = mx - beast.Half * 0.6f - 10f, along = shotT / ShotSeconds;
+                float high = shotMagic ? SpellHeight : ArrowHeight;
+                float aim = Mathf.Clamp(high, beast.Height * 0.3f, beast.Height * 0.7f);
+                Motion.Move(shot, from + (to - from) * along, (high - aim) * along);
             }
 
             // The enemy's nameplate (yours is the Combat panel's bar).
@@ -509,9 +490,10 @@ namespace Lemrov.Unity.UI
             }
 
             RefreshCooldowns(ca, dt);
-            ShowStreak(ca != null ? ca.Kills : 0, false); // a new fight (or none) resets it without a pop
-            if (new Stamp().Add(ca != null).Add(ca != null ? ca.Kills : 0).Add(ca != null ? ca.Monster : null).Changed(ref captionStamp))
-                Ui.SetText(caption, ca == null ? "Pick a foe on the route below"
+            track.Refresh(ca);
+            ShowStreak(ca != null && ca.Dungeon == null ? ca.Kills : 0, false); // a new fight (or none) resets it without a pop; a run has its track there
+            if (new Stamp().Add(ca != null).Add(ca != null ? ca.Kills : 0).Add(ca != null ? ca.Monster : null).Add(IdlePlace).Changed(ref captionStamp))
+                Ui.SetText(caption, ca == null ? (c.Dungeon(IdlePlace) != null ? "Enter the dungeon below" : "Pick a foe on the route below")
                     : (ca.Kills > 0 ? ca.Kills + " kill" + (ca.Kills == 1 ? "" : "s") + "  ·  " : "") + "click to attack sooner");
         }
 

@@ -267,7 +267,7 @@ namespace Lemrov.Unity.UI
             switch (q.Limit)
             {
                 case QueueLimit.Level: return "Level " + game.State.Level(q.SkillId) + " / " + q.Amount;
-                case QueueLimit.Actions: return Format.Whole(q.Done) + " / " + Format.Whole(q.Amount) + (q.IsCombat ? " kills" : " actions");
+                case QueueLimit.Actions: return Format.Whole(q.Done) + " / " + Format.Whole(q.Amount) + " " + q.Unit + "s";
                 default: return Format.Whole(q.Done) + " / " + Format.Whole(q.Amount) + " " + q.ItemName(game.Content);
             }
         }
@@ -436,7 +436,7 @@ namespace Lemrov.Unity.UI
             acts.Add(Ui.Btn(open ? "Done" : "Edit", () => { editing = open ? null : e; dirty = true; }, open ? "btn-ghost" : "queue-edit-btn", "btn-small", "first"));
             acts.Add(Ui.IconBtn("chevron_up", () => { game.MoveQueued(i, -1); }, "Move up"));
             acts.Add(Ui.IconBtn("chevron_down", () => { game.MoveQueued(i, +1); }, "Move down"));
-            acts.Add(Ui.CloseBtn(() => { game.RemoveQueued(i); }, "Remove from queue"));
+            acts.Add(Ui.CloseBtn(() => { game.RemoveQueued(game.State.Queue.IndexOf(e)); }, "Remove from queue"));
             row.Add(acts);
             if (open) row.Add(Editor(i, e));
             return row;
@@ -489,7 +489,7 @@ namespace Lemrov.Unity.UI
                 double p = game.QueueFindChance(e), odds = game.QueueFindOdds(e, e.Minutes * 60.0);
                 if (p <= 0 || odds < 0) return "";
                 late = odds < 0.5;
-                return ChanceText(p) + (e.IsCombat ? " a kill" : " an attempt") + " · " + Format.Percent(odds) + " within cap";
+                return ChanceText(p) + (e.DungeonId != null ? " a run" : e.IsCombat ? " a kill" : " an attempt") + " · " + Format.Percent(odds) + " within cap";
             }
             double sec = game.QueueStopSeconds(e);
             if (sec < 0) return "";
@@ -511,6 +511,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The step's art (sized in USS by <paramref name="cls"/>), with its wiki hover card.</summary>
         VisualElement Icon(QueueEntry e, string cls)
         {
+            if (e.DungeonId != null) return Art.Sprite(Art.DungeonIcon, 0, e.What(game.Content), cls);
             var tex = e.IsCombat ? Art.ForWiki(game.Content, WikiKind.Monster, e.MonsterId) : Art.ForWiki(game.Content, WikiKind.Node, e.NodeId);
             var icon = Art.Sprite(tex, 0, e.What(game.Content), cls);
             return e.IsCombat ? HoverCard.Attach(icon, WikiKind.Monster, e.MonsterId) : HoverCard.Attach(icon, WikiKind.Node, e.NodeId);

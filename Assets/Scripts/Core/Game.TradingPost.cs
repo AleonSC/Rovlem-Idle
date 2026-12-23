@@ -155,6 +155,27 @@ namespace Lemrov
             return coins;
         }
 
+        /// <summary>Coins <see cref="TradeSellAll"/> would earn at a stall.</summary>
+        public long ValueOfTradeSellAll(string skillId)
+        {
+            long v = 0;
+            var stall = Stall(skillId);
+            if (stall == null || !TradingPost.Open(State)) return 0;
+            foreach (var g in stall.Goods) if (SellsWithAll(g.ItemId)) v += TradeSellPrice(g.ItemId, State.Bank.Count(g.ItemId));
+            return v;
+        }
+
+        /// <summary>Sell a stall all you have of its goods, except what every "Sell all" keeps (<see cref="SellsWithAll(string)"/>: locked
+        /// items, your combat food and tea). Returns coins gained.</summary>
+        public long TradeSellAll(string skillId)
+        {
+            long coins = 0;
+            var stall = Stall(skillId);
+            if (stall == null) return 0;
+            foreach (var g in stall.Goods) if (SellsWithAll(g.ItemId)) coins += TradeSell(g.ItemId, State.Bank.Count(g.ItemId));
+            return coins;
+        }
+
         /// <summary>Dev tool: chart the Trading Post's tile and explore its site (no reward or XP), so it opens.</summary>
         public void DevOpenTradingPost()
         {

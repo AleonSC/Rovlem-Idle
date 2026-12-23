@@ -1,11 +1,9 @@
 """Combat's "living light" (Settings -> Living light backdrops; mockups/combat-areas-living): every area lit per pixel by its
-own light and ordered-dithered (14 levels), as 4 s loops. The scenes are in living_combat_scenes.py, in scene units
-(576x72, wrapping in x and in t); this is their kit (canvas, periodic noise, terrain, lighting) and the three views:
-- bar: the fight's backdrop (CombatScene, CombatAreaLight.cs), 576x72 at 2x, tiled sideways:
-  "living_combat_bar_<area>", with the light falling on each fighter per frame ("combat_bar_<area>" spec, light lines);
-- wide and tall: the area behind the Combat page (CombatBackdrop.cs), redrawn twice as large round its landmark,
-  432x150 "combat_living_<area>" and 144x256 "..._portrait", edges feathered; their stills (the setting off) are
-  Art/CombatBackdrops "<area>" and "<area>_tall".
+own light and ordered-dithered (14 levels), as 4 s loops: the fight's backdrop (CombatScene, CombatAreaLight.cs), 576x72 at
+2x, tiled sideways, "living_combat_bar_<area>", with the light falling on each fighter per frame ("combat_bar_<area>" spec,
+light lines). The scenes are in living_combat_scenes.py, in scene units (576x72, wrapping in x and in t); this is their kit
+(canvas, periodic noise, terrain, lighting), which other pages' scenes draw with too. The areas behind the Combat page are
+their own art (living_areas.py).
 Only + - * / sqrt floor on numpy arrays, so the art check matches on any CPU.
 """
 
@@ -15,7 +13,6 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from .backdrop_kit import FEATHER
 from .backdrop_styles import BAYER, datan2, dcos, dsin  # noqa: F401 (the scenes' maths)
 from . import jobs
 from .core import hexc
@@ -23,7 +20,6 @@ from .core import hexc
 N, FPS, TAU = 48, 12, math.tau
 W, H, G = 576, 72, 60            # scene units; G: the ground line the fighters stand on (24 px up in the fight, at 2x)
 LEVELS = 14
-STILL = 16                       # the frame shown as a still
 
 
 class _View:
@@ -181,7 +177,7 @@ class Pen:
     def dot(self, x, y, col, em=0, lit=1):
         x, y = int(x) % W, int(y)
         if V.s == 1:
-            self._do("point", [(x, y)], col, em, lit)
+            self._do("point", [(x - V.x0, y - V.y0)], col, em, lit)
         else:
             self._do("rectangle", V.box(x, y, x, y), col, em, lit)
 
@@ -313,7 +309,7 @@ class Scene:
     def air(self, rgb, L, t): return rgb    # mist, rays, snow: over the lit scene
     def post(self, d, t): pass              # exact-colour sparks on top
 
-    def frame(self, t, wraps=True):
+    def frame(self, t):
         """The finished frame, and the light falling on you (left) and the monster (right) in the fight."""
         p = self.p.copy()
         self.dyn(p, t)
@@ -333,7 +329,7 @@ class Scene:
         rgb = np.where((ca > 0) | (em > 0), lit, sky)
         src = np.clip(a * em, 0, 255).astype(np.uint8)          # bloom: glowing pixels bleed into the air
         m = 24 * V.s
-        wide = Image.fromarray(np.pad(src, ((0, 0), (m, m), (0, 0)), "wrap" if wraps else "edge"))
+        wide = Image.fromarray(np.pad(src, ((0, 0), (m, m), (0, 0)), "wrap"))
         for r, k in ((1.6, 0.5), (6, 1.1)):
             rgb = rgb + np.asarray(wide.filter(ImageFilter.GaussianBlur(r * V.s))).astype(np.float64)[:, m:-m] * k * self.bloom * (1 - em * 0.7)
         rgb = self.air(rgb + glow, fL, t)
@@ -341,15 +337,14 @@ class Scene:
         out = Image.fromarray((np.clip(np.floor(x + 0.5), 0, LEVELS) * 255 / LEVELS).astype(np.uint8))
         self.post(Over(out), t)
         tint = []
-        if wraps:
-            for fx in (0.2, 0.8):
-                x = int(W * fx)
-                box = fL[30:G, x - 14:x + 14].mean((0, 1))
-                tint.append("#%02x%02x%02x" % tuple(int(v) for v in np.clip(0.62 + 0.4 * box, 0, 1) * 255))
+        for fx in (0.2, 0.8):
+            x = int(W * fx)
+            box = fL[30:G, x - 14:x + 14].mean((0, 1))
+            tint.append("#%02x%02x%02x" % tuple(int(v) for v in np.clip(0.62 + 0.4 * box, 0, 1) * 255))
         return out, tint
 
 
-# ---------------------------------------------------------------------------------------- the views, for backdrops.py
+# ---------------------------------------------------------------------------------------- for backdrops.py
 
 def bar(area):
     """The fight's N frames (576x72, opaque) and the tints of you and the monster in each."""
@@ -360,31 +355,7 @@ def bar(area):
     return [f.convert("RGBA") for f in frames], list(tints)
 
 
-def page(area, tall=False):
-    """The area behind the Combat page: N frames, twice as large round its landmark, edges feathered."""
-    from .living_combat_scenes import AREAS, CENTRE, TALL_CENTRE
-    w, h = (144, 256) if tall else (432, 150)
-    V.use(2, w, h, (TALL_CENTRE if tall else CENTRE).get(area, 288) - w // 4, H - h // 2)
-    try:
-        s = AREAS[area](area)
-        yy, xx = np.mgrid[0:h, 0:w].astype(np.float64)
-        e = np.clip(np.minimum(np.minimum(xx, yy), np.minimum(w - 1 - xx, h - 1 - yy)) / FEATHER, 0, 1)
-        alpha = Image.fromarray(((e * e * (3 - 2 * e)) * 255).astype(np.uint8))
-        out = []
-        for i in range(N):
-            f = s.frame(i / N, False)[0].convert("RGBA")
-            f.putalpha(alpha)
-            out.append(f)
-        return out
-    finally:
-        V.use()
-
-
-def _one(area):
-    return area, bar(area), page(area), page(area, True)
-
-
 def build():
-    """(area, (bar frames, tints), wide frames, tall frames) for every area, drawn side by side on the machine's cores."""
+    """(area, (bar frames, tints)) for every area, drawn side by side on the machine's cores."""
     from .living_combat_scenes import AREAS
-    return jobs.run([(_one, area) for area in AREAS])
+    return list(zip(AREAS, jobs.run([(bar, area) for area in AREAS])))

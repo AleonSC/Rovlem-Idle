@@ -204,7 +204,7 @@ namespace Lemrov.Unity.UI
                 var last = game.PlotCrop(i);
                 if (!replant && game.PlotEmpty(i) && last != null && game.CanPlantNow(i, last.Id)) replant = true;
             }
-            // Harvest all: a gold ribbon while something is ripe, else a plain disabled one with grey tails.
+            // Harvest all: a gold ribbon while something is ripe, else a dark disabled one.
             harvestAll.SetEnabled(ripe);
             harvestAll.EnableInClassList("btn-primary", ripe);
             harvestAll.EnableInClassList("btn-secondary", !ripe);
@@ -284,6 +284,7 @@ namespace Lemrov.Unity.UI
                     bool fold = !Root.ClassListContains("folded");
                     Root.EnableInClassList("folded", fold);
                     Settings.SetOpen(foldKey, !fold);
+                    UiSound.Fold(!fold);
                 });
 
                 // The art: a node card's little scene (sky and hills in the skill's colour over the soil strip), the plot's

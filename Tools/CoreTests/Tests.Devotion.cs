@@ -108,7 +108,7 @@ static partial class Tests
         Check(Devotion.Bonus(content, g.State, BlessingKind.Loot, null) == 0, "no loot blessing from Korrath");
         foreach (var god in content.GodList)
             Check(!string.IsNullOrEmpty(Devotion.Describe(content, god, god.Value)), god.Id + " blessing described");
-        Check(Devotion.Describe(content, content.God("solenne"), 0.1) == "+10% extra resource chance in Farming & Foraging", Devotion.Describe(content, content.God("solenne"), 0.1));
+        Check(Devotion.Describe(content, content.God("solenne"), 0.1) == "+10% extra resource chance in Farming & Foraging & Hunter", Devotion.Describe(content, content.God("solenne"), 0.1));
     }
 
     /// <summary>Aurel: a second level 1 god, Woodcutting & Mining yield, and a second blessing: more coins when selling.</summary>

@@ -282,8 +282,19 @@ namespace Lemrov
         /// <summary>Surveys to chart a tile of a terrain whose node needs this level: 20 at 1, ~80 at 25, ~190 at 40,
         /// ~610 at 60, ~2600 at 85. XP per survey is unchanged; only the map (and the land it opens) takes longer.</summary>
         public static int SurveysAt(int level) { return (int)System.Math.Round(BaseSurveys * System.Math.Pow(SurveyGrowth, level - 1)); }
-        /// <summary>Surveys to chart this tile (or explore the point of interest on it): its terrain node's count.</summary>
+        /// <summary>A tile with a hidden node on it (<see cref="NodeDef.HiddenTile"/>) takes this many times the surveys: the
+        /// only sign, before it's charted, that something is there.</summary>
+        public const double HiddenSurveys = 1.25;
+        /// <summary>Surveys to chart this tile (or explore the point of interest on it): its terrain node's count, more on
+        /// a tile with a hidden node (<see cref="HiddenSurveys"/>).</summary>
         public static int SurveysToChart(GameContent c, int tile)
+        {
+            int n = PlainSurveys(c, tile);
+            return c.HiddenAt(tile) != null ? (int)System.Math.Ceiling(n * HiddenSurveys) : n;
+        }
+
+        /// <summary>Surveys to chart a tile with nothing hidden on it.</summary>
+        static int PlainSurveys(GameContent c, int tile)
         {
             var node = WorldMap.InRange(tile) ? NodeFor(c, WorldMap.At(tile)) : null;
             if (node == null) return BaseSurveys;
@@ -323,7 +334,9 @@ namespace Lemrov
         {
             if (WorldMap.InRange(tile) && WorldMap.IsSea(tile)) return SurveysToChart(c, tile); // Sailing's: no spyglass
             var t = HeldTools.Worn(c, s, SkillId);
-            return Cut(SurveysToChart(c, tile), t != null ? t.SurveyCut : 0);
+            var hidden = c.HiddenAt(tile);
+            int n = hidden != null && s.HiddenKept.Contains(hidden.Id) ? PlainSurveys(c, tile) : SurveysToChart(c, tile); // had it already: nothing left to find
+            return Cut(n, t != null ? t.SurveyCut : 0);
         }
 
         static int Cut(int n, double cut) { return System.Math.Max(1, (int)System.Math.Round(n * (1 - System.Math.Min(0.9, cut)))); }
@@ -340,6 +353,21 @@ namespace Lemrov
         {
             int n;
             return s.MapSurveys.TryGetValue(tile, out n) ? n : 0;
+        }
+
+        /// <summary>False for a hidden node (<see cref="NodeDef.HiddenTile"/>) not found yet: nothing may show or name it (skill
+        /// page, wiki, completion log, proficiency, foreman). True for every other node.</summary>
+        public static bool Known(GameState s, NodeDef node)
+        {
+            return !node.Hidden || s.MapCharted.Contains(node.HiddenTile) || s.HiddenKept.Contains(node.Id);
+        }
+
+        /// <summary>How many hidden nodes the player knows (<see cref="Known"/>): lists of nodes rebuild when it moves.</summary>
+        public static int KnownHidden(GameContent c, GameState s)
+        {
+            int n = 0;
+            foreach (var h in c.HiddenNodes) if (Known(s, h)) n++;
+            return n;
         }
 
         /// <summary>The survey node that charts this terrain (Sailing's for the sea), or null (town).</summary>
@@ -362,17 +390,17 @@ namespace Lemrov
         public static bool InReach(GameContent c, GameState s, int tile)
         {
             if (!WorldMap.InRange(tile) || WorldMap.At(tile) == WorldMap.Town || Charted(s, tile)) return false;
+            // Next to charted land (town counts) or charted sea: sea charting brings you to islands (a landfall). Checked
+            // first because it's cheap and rules out most tiles (Target asks for many, on every survey).
+            bool near = NextToCharted(s, tile);
+            if (!near && WorldMap.Distance[tile] != WorldMap.Unreachable) return false;
             var node = NodeFor(c, WorldMap.At(tile));
             if (node == null || !CanReach(s, node.Survey)) return false;
             // Past Homeland and out on the deep sea a tile needs more than its node: a higher level, and a ship.
             int lvl = TileLevel(c, tile);
             if (lvl > node.LevelRequired && s.Level(node.SkillId) < lvl) return false;
             if (WorldMap.DeepSea(tile) && Ranks.Of(s, SeaSkillId) < Ranks.Master) return false;
-            if (WorldMap.Distance[tile] == WorldMap.Unreachable && node.Survey.NeedsSkill != null) return true; // by sea
-            // Next to charted land (town counts) or charted sea: sea charting brings you to islands (a landfall).
-            var next = WorldMap.Neighbours(tile);
-            for (int i = 0; i < next.Length; i++) if (Charted(s, next[i])) return true;
-            return false;
+            return near || node.Survey.NeedsSkill != null; // not next to charted land: only by sea
         }
 
         /// <summary>Why a survey node can't run (on top of level and rank), or null. Normal nodes: always null.</summary>
@@ -387,20 +415,7 @@ namespace Lemrov
         internal static bool CheckLock(GameContent c, GameState s, NodeDef node, bool explain, out string reason)
         {
             reason = null;
-            if (node.RequiresCharted != '\0')
-            {
-                int have = ChartedCount(s, node.RequiresCharted);
-                if (have < node.RequiresChartedTiles)
-                {
-                    if (explain)
-                    {
-                        var land = NodeFor(c, node.RequiresCharted);
-                        reason = "Chart " + node.RequiresChartedTiles + " tiles of " + (land != null ? land.Name : "its land") + " first ("
-                            + have + "/" + node.RequiresChartedTiles + ")";
-                    }
-                    return false;
-                }
-            }
+            if (!Known(s, node)) { if (explain) reason = "Not found yet"; return false; } // says nothing about where or how
             if (node.Edge != EdgeSite.None && !WorldEdge.Reached(s, node.Edge))
             {
                 if (explain) reason = WorldEdge.Lock(s, node.Edge);
@@ -434,10 +449,9 @@ namespace Lemrov
             int picked;
             if (s.SurveyTargets.TryGetValue(node.Id, out picked) && Works(node.Survey, picked)
                 && (InReach(c, s, picked) || PoiOpen(c, s, c.PoiAt(picked)))) return picked;
-            int best = NoTile;
-            foreach (int t in TilesFor(node.Survey))
-                if (InReach(c, s, t) && (best == NoTile || Nearness(t) < Nearness(best))) best = t;
-            if (best != NoTile) return best;
+            List<int> tiles;
+            if (nearestFirst.TryGetValue(node.Survey.Terrain, out tiles))
+                for (int i = 0; i < tiles.Count; i++) if (InReach(c, s, tiles[i])) return tiles[i];
             // Nothing left to chart: explore a point of interest found on this land (the first in the list).
             foreach (var p in c.PoiList) if (WorldMap.At(p.Tile) == node.Survey.Terrain && PoiOpen(c, s, p)) return p.Tile;
             return NoTile;
@@ -446,7 +460,8 @@ namespace Lemrov
         /// <summary>Next to charted land (town counts) or charted sea: the edge of what's known.</summary>
         public static bool NextToCharted(GameState s, int tile)
         {
-            foreach (int n in WorldMap.Neighbours(tile)) if (Charted(s, n)) return true;
+            var next = WorldMap.Neighbours(tile);
+            for (int i = 0; i < next.Length; i++) if (Charted(s, next[i])) return true;
             return false;
         }
 
@@ -461,6 +476,25 @@ namespace Lemrov
             var sk = c.Skill(node.SkillId);
             if (lvl > node.LevelRequired && s.Level(node.SkillId) < lvl) return "Needs " + (sk != null ? sk.Name : node.SkillId) + " level " + lvl;
             return null;
+        }
+
+        /// <summary>Each survey terrain's tiles, nearest town first (ties: map order), worked out once: the first in reach
+        /// is the target.</summary>
+        static readonly Dictionary<char, List<int>> nearestFirst = BuildNearest();
+
+        static Dictionary<char, List<int>> BuildNearest()
+        {
+            var d = new Dictionary<char, List<int>>();
+            for (int t = 0; t < WorldMap.Tiles; t++)
+            {
+                char terrain = WorldMap.IsSea(t) ? SeaTerrain : WorldMap.At(t);
+                List<int> list;
+                if (!d.TryGetValue(terrain, out list)) d[terrain] = list = new List<int>();
+                list.Add(t);
+            }
+            foreach (var list in d.Values)
+                list.Sort((a, b) => Nearness(a) != Nearness(b) ? Nearness(a).CompareTo(Nearness(b)) : a.CompareTo(b));
+            return d;
         }
 
         /// <summary>How near town a tile is, for picking targets: on foot, else over land and sea.</summary>

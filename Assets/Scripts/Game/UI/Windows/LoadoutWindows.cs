@@ -19,9 +19,9 @@ namespace Lemrov.Unity.UI
 
     /// <summary>
     /// Gear window (top-bar breastplate): square chips per gear set (Combat and each skill, <see cref="GearSets"/>; a gold ◆
-    /// on the worn one), a segmented control for its 3 loadouts, the slots laid out like a body in a deep well
-    /// (<see cref="GearDoll"/>), four stat boxes, and for the picked slot what the loadout has there
-    /// (a dim banner row with WORN / IN LOADOUT / POCKETED, Take off / Remove, and "You have a better X"); an empty slot
+    /// on the worn one), a segmented control for its 3 loadouts, a deep well with you in the shown loadout
+    /// (<see cref="Fighter"/>, in the area you fight in) beside the slots laid out like a body (<see cref="GearDoll"/>; under
+    /// you in portrait), four stat boxes, and for the picked slot what the loadout has there (a dim banner row with WORN / IN LOADOUT / POCKETED, Take off / Remove, and "You have a better X"); an empty slot
     /// also lists every bank item that fits it (best first) with Equip. It opens on the shown skill's set, else the last skill visited or equipped into (GameScreen.OpenGear).
     /// Rules are in <see cref="Game.Equip"/>, <see cref="Game.SetLoadoutItem"/> and <see cref="Gear"/>.
     /// </summary>
@@ -30,7 +30,10 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly GearDoll doll;
-        readonly VisualElement list, setRow;
+        readonly Fighter you;
+        readonly VisualElement list, setRow, areaWide, areaTall;
+        string shownArea;
+        int bob;
         readonly Dictionary<string, VisualElement> setChips = new Dictionary<string, VisualElement>();
         readonly Button[] presetChips = new Button[GearSets.PresetCount];
 
@@ -81,7 +84,18 @@ namespace Lemrov.Unity.UI
             Body.Add(presetRow);
 
             doll = new GearDoll(pick => { slot = pick; Rebuild(); });
-            Body.Add(doll.Root);
+            // You in the shown loadout, in front of the area's still backdrop (its tall one beside the slots, its wide one above them).
+            var stage = Ui.Div("gear-stage");
+            stage.pickingMode = PickingMode.Ignore;
+            stage.Add(areaTall = Ui.Div("gear-stage-area", "tall"));
+            stage.Add(areaWide = Ui.Div("gear-stage-area", "wide"));
+            you = new Fighter(48 * 6);
+            you.AddToClassList("gear-you");
+            stage.Add(you);
+            var main = Ui.Div("gear-main");
+            main.Add(stage);
+            main.Add(doll.Root);
+            Body.Add(main);
 
             // Totals: four stat boxes.
             var totals = Ui.Div("row", "gear-totals");
@@ -144,7 +158,10 @@ namespace Lemrov.Unity.UI
 
         public override void Refresh()
         {
-            if (!IsOpen || Time.unscaledTime < nextCheck) return;
+            if (!IsOpen) return;
+            int frame = (int)(Time.unscaledTime * 2f) % 2; // the fight scene's idle bob
+            if (frame != bob) you.Show(Fighter.Idle + (bob = frame));
+            if (Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 0.5f;
             var st = game.State;
             var s = new Stamp().Add((long)slot).Add(st.TotalLevel(game.Content)).Add(Key).Add(game.WornGearSet).Add(Preset);
@@ -156,8 +173,30 @@ namespace Lemrov.Unity.UI
                 var it = game.Content.Item(stack.ItemId);
                 if (it != null && (it.Equip != null || it.Totem != null)) s = s.Add(it.Id).Add(stack.Count);
             }
+            ShowArea();
             if (!s.Changed(ref stamp)) return;
             Build();
+        }
+
+        /// <summary>Behind you: the area or dungeon you're fighting in, else the furthest one you can travel to.</summary>
+        void ShowArea()
+        {
+            var c = game.Content;
+            var fight = game.CurrentAction as CombatAction;
+            var area = fight != null ? c.AreaOf(fight.Monster.Id) : null;
+            if (area == null)
+                foreach (var a in c.AreaList) if (area == null || Areas.IsOpen(game.State, a)) area = a;
+            string place = fight != null && fight.Dungeon != null ? fight.Dungeon.Id : area != null ? area.Id : null;
+            if (place == null || place == shownArea) return;
+            shownArea = place;
+            Backdrop(areaWide, shownArea);
+            Backdrop(areaTall, shownArea + "_tall");
+        }
+
+        static void Backdrop(VisualElement e, string id)
+        {
+            var tex = Art.Load("CombatBackdrops", id);
+            e.style.backgroundImage = tex != null ? new StyleBackground(tex) : new StyleBackground(StyleKeyword.None);
         }
 
         void Build()
@@ -199,6 +238,8 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(accuracy, "+" + t.Accuracy);
                 Ui.SetText(defence, "+" + t.Defence);
                 doll.Fill(game, slot, null);
+                you.Sync(game);
+                you.Show(Fighter.Idle + bob);
                 var best = game.BestFor(slot);
                 var now = c.Item(Gear.Worn(st, slot));
                 if (best != null && (now == null || best.Id != now.Id)) upgrade = best;

@@ -10,3 +10,4 @@ loop farmstrip_palace_dusk_5 552 7 6 24 24
 loop farmstrip_palace_dusk_6 721 7 6 24 24
 loop farmstrip_palace_dusk_7 781 1 6 24 24
 loop farmstrip_palace_dusk_8 886 7 6 24 24
+top top_heist_royal_treasury_dusk 280 -48 1 1 1

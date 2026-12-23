@@ -2,9 +2,9 @@
 outfit_art.py, their hands in arms.py, the look weapons in look_weapons.py (Appearance -> Outfit; Core
 CharacterLooks.Outfits has the same ids, in the same order).
 
-The first is the default: the art in Art/Anim and Art/Characters. anim.build_outfits redraws every player clip and the
-portrait once per other outfit into Art/Outfits/<id>/<Folder>/, same names and sizes, so the game swaps the pixels in
-place (Game/UI/Fx/PlayerLook.cs). Every outfit colour is a shade (0.50-1.00) of a part's default colour, so the
+The first is the default: the art in Art/Anim and Art/Characters. mix_parts.py cuts
+every outfit into a head, body, legs and hands (Art/Parts, anim.build_parts), which the game puts together over each clip
+in any mix (Core/Cosmetics/LookPainter.cs, Game/UI/Fx/PlayerLook.cs). Every outfit colour is a shade (0.50-1.00) of a part's default colour, so the
 customizer still recolours it: hoods, robes, coats and bandanas take the tunic's colour; hats and the knight's armour the
 helm's; legs the trousers'. Fixed colours (gold, leather, beards, masks) are never shades of those, so they stay as drawn.
 
@@ -14,15 +14,17 @@ by core.render on every pixel sprite) gives every GLOW / BLADE pixel a soft halo
 alpha over the background only: the outline stays dark so the silhouette stays crisp, and the halo recolours with it.
 """
 
+from . import mastery_art
 from .core import hexc, shade
 
-IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit", "gravecloth", "circuit", "sentinel")
-CURRENT = ["adventurer"]  # the outfit being drawn now (anim.build_outfits sets it)
+IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit", "gravecloth", "bounty_hunter", "circuit", "sentinel") + tuple(
+    mastery_art.PREFIX + s for s in mastery_art.OUTFITS)
+CURRENT = ["adventurer"]  # the outfit being drawn now (mix_parts.py sets it)
 
 # The weapon the character shows (Appearance -> Weapon; Core CharacterLooks.Weapons, same ids and order). Look only:
-# it changes the portrait (Art/Outfits/<outfit>/Characters/player_<weapon>, the default sword in the usual place), which
-# the Appearance page shows; combat still shows the real gear.
-WEAPONS = ("sword", "axe", "spear", "staff", "bow", "blade", "none")
+# it changes the portrait (Art/Parts/Look/<weapon>, "tool_<skill>" for a mastery outfit's own), which
+# the Appearance page shows; combat still shows the real gear. "tool" is a mastery outfit's own (mastery_art.TOOLS).
+WEAPONS = ("sword", "axe", "spear", "staff", "bow", "blade", "none", "tool")
 WEAPON = ["sword"]  # the weapon being drawn now
 
 CLOTH, HAT, TROUSERS = hexc("#7a2f2a"), hexc("#a9b0ba"), hexc("#4a3423")
@@ -39,7 +41,19 @@ def current():
 
 
 def robed():
-    return CURRENT[0] in ("robe", "wizard", "gravecloth")
+    m = mastery()
+    return m.robed if m else CURRENT[0] in ("robe", "wizard", "gravecloth")
+
+
+# What you wear for a skill, drawn over the default outfit while you work (art/worn/at_work.py sets these): whole outfits
+# by wardrobe id (drawn as a mastery outfit is), single pieces by kind ("head", "body", "legs", "boots", "cape": an
+# at_work.Piece), and the gloves' (hand, rim).
+WORK_OUTFITS, PIECES, WORK_GLOVES = {}, {}, [None]
+
+
+def mastery():
+    """The level 99 outfit being drawn (mastery_art.Mastery) or a skilling outfit, or None."""
+    return WORK_OUTFITS.get(CURRENT[0]) or mastery_art.of(CURRENT[0])
 
 
 def circuit():
@@ -69,11 +83,12 @@ def _leg(c, x0, y0, x1, y1, col):
     c.poly([(x0 + t, y0), (x1 + t, y0), (x1 + d, y1), (x0 + d, y1)], col)
 
 
-def side_legs(c, legs, b, toes=True):
+def side_legs(c, legs, b):
     """Trousers in boots, or under a robe just the boot toes at the hem; the knight wears greaves, the pirate tall boots.
-    Mid-step (STRIDE) the back leg swings back and the front one forward (_leg). toes False: the front boot keeps to the
-    leg, so nothing pokes out from under worn leg armour."""
-    o = CURRENT[0]
+    Mid-step (STRIDE) the back leg swings back and the front one forward (_leg)."""
+    o, m = CURRENT[0], mastery()
+    if m:
+        legs = m.legs
     if robed():
         _leg(c, 0.22, 0.92, 0.30, 0.95, legs)
         _leg(c, 0.33, 0.92, 0.41, 0.95, shade(legs, 0.8))
@@ -85,12 +100,33 @@ def side_legs(c, legs, b, toes=True):
         near, far, boot, boot2 = shade(HAT, 0.85), shade(HAT, 0.65), shade(HAT, 0.6), shade(HAT, 0.5)
     elif o == "pirate":
         boot, boot2 = MASK, shade(MASK, 0.8)
+    elif m:
+        boot, boot2 = m.boot, shade(m.boot, 0.72)
+    if "legs" in PIECES:
+        near, far = PIECES["legs"].pal["2"], PIECES["legs"].pal["3"]
+    if "boots" in PIECES:
+        boot, boot2 = PIECES["boots"].pal["2"], PIECES["boots"].pal["3"]
     _leg(c, 0.215, 0.77, 0.29, 0.94, near)
     _leg(c, 0.325, 0.77, 0.405, 0.94, far)
     _leg(c, 0.215, 0.87, 0.295, 0.94, boot)
-    _leg(c, 0.325, 0.87, 0.425 if toes else 0.405, 0.94, boot2)
+    _leg(c, 0.325, 0.87, 0.425, 0.94, boot2)
     if circuit():
         _leg(c, 0.375, 0.77, 0.395, 0.87, GLOW)
+    elif m and m.cuff:
+        _leg(c, 0.215, 0.86, 0.29, 0.875, m.cuff)
+        _leg(c, 0.325, 0.86, 0.40, 0.875, shade(m.cuff, 0.66))
+
+
+def knee(outfit, cloth):
+    """(leg, foot) of a kneeling worker's front leg (forage_pose.knee): the outfit's, or a plain one's (outfit False)."""
+    leg = TROUSERS
+    if outfit and circuit():
+        leg = SUIT
+    elif outfit and mastery():
+        leg = mastery().skirt()
+    elif outfit and robed():
+        leg = cloth
+    return leg, shade(leg, 0.6)
 
 
 def plain_body(c, cloth, b):

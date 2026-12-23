@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 26;
+        public const int CurrentVersion = 29;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -75,12 +75,15 @@ namespace Lemrov.Save
                     { "monsterTimer", a.MonsterTimer }, { "respawn", a.RespawnTimer },
                 };
                 if (a.PenSlot >= 0) { ((Dictionary<string, object>)d["action"])["pen"] = (long)a.PenSlot; ((Dictionary<string, object>)d["action"])["care"] = (long)a.Care; }
+                if (a.DungeonId != null) { ((Dictionary<string, object>)d["action"])["dungeon"] = a.DungeonId; ((Dictionary<string, object>)d["action"])["fight"] = (long)a.Fight; }
+                if (a.Slayer) ((Dictionary<string, object>)d["action"])["slayer"] = true;
                 if (a.CrewTimers != null && a.CrewTimers.Count > 0)
                 {
                     var crew = new List<object>();
                     foreach (var t in a.CrewTimers) crew.Add(t);
                     ((Dictionary<string, object>)d["action"])["crew"] = crew;
                 }
+                if (a.Stayed > 0) ((Dictionary<string, object>)d["action"])["stayed"] = a.Stayed;
             }
 
             if (s.LastAction != null)
@@ -88,6 +91,8 @@ namespace Lemrov.Save
                 var l = s.LastAction;
                 var last = new Dictionary<string, object> { { "kind", l.Kind }, { "skill", l.SkillId }, { "node", l.NodeId }, { "monster", l.MonsterId } };
                 if (l.PenSlot >= 0) { last["pen"] = (long)l.PenSlot; last["care"] = (long)l.Care; }
+                if (l.DungeonId != null) last["dungeon"] = l.DungeonId;
+                if (l.Slayer) last["slayer"] = true;
                 d["lastAction"] = last;
             }
 
@@ -122,6 +127,13 @@ namespace Lemrov.Save
             var mats = new Dictionary<string, object>();
             foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
             d["materials"] = mats;
+            // Hunter's bait. Additive: saves without it load with every box unticked, so no version bump.
+            if (s.BaitOn.Count > 0 || s.BaitLeft.Count > 0)
+            {
+                var left = new Dictionary<string, object>();
+                foreach (var kv in s.BaitLeft) left[kv.Key] = (long)kv.Value;
+                d["bait"] = new Dictionary<string, object> { { "on", new List<object>(s.BaitOn) }, { "left", left } };
+            }
         }
 
         /// <summary>Devotion, the world map, achievements, history, daily tasks and the queue.</summary>
@@ -157,10 +169,14 @@ namespace Lemrov.Save
             foreach (var id in poiIds) pois.Add(id);
             var poiSurveys = new Dictionary<string, object>();
             foreach (var kv in s.PoiProgress) poiSurveys[kv.Key] = (long)kv.Value;
+            var keptIds = new List<string>(s.HiddenKept);
+            keptIds.Sort(System.StringComparer.Ordinal);
+            var kept = new List<object>();
+            foreach (var id in keptIds) kept.Add(id);
             var mapQueue = new List<object>();
             foreach (int t in s.MapQueue) mapQueue.Add((long)t);
             d["map"] = new Dictionary<string, object> { { "charted", charted }, { "surveys", surveys }, { "targets", targets },
-                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue }, { "sea", sea } };
+                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue }, { "sea", sea }, { "kept", kept } };
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -176,10 +192,11 @@ namespace Lemrov.Save
                 });
             var h = s.History;
             var samples = new List<object>();
+            var last = new List<double>();
             foreach (var smp in h.Samples)
             {
                 var row = new List<object> { Math.Round(smp.T, 1), smp.Coins, smp.Earned, (long)smp.TotalLevel };
-                foreach (var x in smp.Xp) row.Add(Math.Round(x, 1));
+                for (int i = 0; i < smp.Xp.Length; i++) AddIfChanged(row, last, i, Math.Round(smp.Xp[i], 1));
                 samples.Add(row);
             }
             var offline = new List<object>();
@@ -203,6 +220,18 @@ namespace Lemrov.Save
             if (s.QueueRunDone > 0) { d["queueRunDone"] = (long)s.QueueRunDone; d["queueRunSeconds"] = s.QueueRunSeconds; }
         }
 
+        /// <summary>A history sample keeps only the skills whose XP moved since the sample before it, as (column, xp)
+        /// pairs after its first four numbers: most skills stand still, and all of them in every sample was two thirds
+        /// of a save. <paramref name="last"/> holds each column's last value (0 before the first).</summary>
+        static void AddIfChanged(List<object> row, List<double> last, int column, double xp)
+        {
+            while (last.Count <= column) last.Add(0);
+            if (last[column] == xp) return;
+            last[column] = xp;
+            row.Add((long)column);
+            row.Add(xp);
+        }
+
         /// <summary>Cosmetics, theme colours and the player's look.</summary>
         static void WriteLook(GameState s, Dictionary<string, object> d)
         {
@@ -222,7 +251,11 @@ namespace Lemrov.Save
             foreach (var kv in s.Look.Picked) look[kv.Key.ToString()] = kv.Value;
             if (look.Count > 0) d["look"] = look;
             if (s.Look.Outfit != null) d["outfit"] = s.Look.Outfit; // additive: none = the default outfit
+            if (s.Look.Mixed.Count > 0) d["outfitMix"] = s.Look.MixToJson(); // additive: none = the whole outfit
+            if (s.Look.Held != null) d["lookHeld"] = s.Look.Held; // additive: none = a mix shows the everyday weapon
             if (s.Look.Weapon != null) d["lookWeapon"] = s.Look.Weapon; // additive: none = the default weapon
+            if (s.Look.OwnWeapon) d["ownWeapon"] = true; // additive: none = a mastery outfit shows its own
+            if (s.MasterySeen.Count > 0) d["masterySeen"] = new List<object>(s.MasterySeen); // additive: none = none announced yet
         }
 
         /// <summary>Combat, thieving, stances, worn gear and gear sets, talents, areas and the Reaper.</summary>
@@ -232,6 +265,7 @@ namespace Lemrov.Save
             {
                 { "food", s.FoodItemId }, { "hp", s.PlayerHp }, { "spell", s.SpellId },
             };
+            if (s.ArrowId != null) ((Dictionary<string, object>)d["combat"])["arrow"] = s.ArrowId; // additive: none = always the best held
             // Additive: saves without it load with reports on, so no version bump.
             if (s.ScoutingReportsOff) ((Dictionary<string, object>)d["combat"])["reportsOff"] = true;
             // Additive: saves without it fight with Melee's set (old saves pick it when their Combat set is split).
@@ -338,7 +372,18 @@ namespace Lemrov.Save
                 }
                 pens.Add(e);
             }
-            d["pens"] = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) } };
+            // "breed" is additive: a pair from before breeding took time starts at 0.
+            var pensOut = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) }, { "breed", Math.Max(0, s.BreedProgress) } };
+            // Additive: none = every animal in the bank is new. Each animal is its three needs, then which are maxed.
+            var stocked = new Dictionary<string, object>();
+            foreach (var kv in s.Stocked.ByItem)
+            {
+                var list = new List<object>();
+                foreach (var a in kv.Value) list.Add(new List<object> { a.Needs[0], a.Needs[1], a.Needs[2], a.Maxed[0], a.Maxed[1], a.Maxed[2] });
+                stocked[kv.Key] = list;
+            }
+            if (stocked.Count > 0) pensOut["stocked"] = stocked;
+            d["pens"] = pensOut;
             // Additive: saves without it load with no foreman sent anywhere.
             var foremen = new Dictionary<string, object>();
             foreach (var kv in s.Foremen)
@@ -370,6 +415,7 @@ namespace Lemrov.Save
             d["exchangeTaken"] = taken;
             WriteTutorial(s, d);
             WriteHall(s, d);
+            WriteSlayer(s, d);
             WriteTrading(s, d);
             WriteWells(s, d);
             WriteHome(s, d);
@@ -457,6 +503,8 @@ namespace Lemrov.Save
                     MonsterId = Json.GetString(la, "monster"),
                     PenSlot = (int)Json.GetDouble(la, "pen", -1),
                     Care = (int)Json.GetDouble(la, "care", 0),
+                    DungeonId = Json.GetString(la, "dungeon"),
+                    Slayer = Json.GetBool(la, "slayer"),
                 };
 
             var a = Json.GetObject(d, "action");
@@ -475,14 +523,17 @@ namespace Lemrov.Save
                     // Additive: Husbandry tending (a pen slot and a care); older saves weren't tending.
                     PenSlot = (int)Json.GetDouble(a, "pen", -1),
                     Care = (int)Json.GetDouble(a, "care", 0),
+                    // Additive: a dungeon run (which fight of it) and a hunt started from the Slayer page.
+                    DungeonId = Json.GetString(a, "dungeon"),
+                    Fight = Json.GetInt(a, "fight"),
+                    Slayer = Json.GetBool(a, "slayer"),
                     // Additive: each worker's own swing; older saves start the workers' swings afresh.
                     CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
+                    // Additive: how long you've stayed at a node that settles; older saves start it over.
+                    Stayed = Json.GetDouble(a, "stayed", 0),
                 };
             if (s.LastAction == null && s.CurrentAction != null)
-            {
-                var c = s.CurrentAction; // older saves: what was running is the last action
-                s.LastAction = new ActionSave { Kind = c.Kind, SkillId = c.SkillId, NodeId = c.NodeId, MonsterId = c.MonsterId, PenSlot = c.PenSlot, Care = c.Care };
-            }
+                s.LastAction = s.CurrentAction.Again(); // older saves: what was running is the last action
 
             var stats = Json.GetObject(d, "stats");
             if (stats != null)
@@ -544,7 +595,12 @@ namespace Lemrov.Save
                         s.Look.Picked[part] = (string)kv.Value;
                 }
             s.Look.Outfit = Json.GetString(d, "outfit"); // an unknown id reads as the default (Game.OutfitOf)
+            s.Look.MixFromJson(Json.GetObject(d, "outfitMix"));
+            s.Look.Held = Json.GetString(d, "lookHeld");
             s.Look.Weapon = Json.GetString(d, "lookWeapon"); // likewise (Game.WeaponOf)
+            s.Look.OwnWeapon = Json.GetBool(d, "ownWeapon");
+            var mastery = Json.GetArray(d, "masterySeen");
+            if (mastery != null) foreach (var o in mastery) if (o is string) s.MasterySeen.Add((string)o);
         }
 
         /// <summary>Locked items, bank tabs and order, placeholders, what's been seen, and node materials. Needs the bank read first.</summary>
@@ -592,6 +648,14 @@ namespace Lemrov.Save
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
+            var bait = Json.GetObject(d, "bait"); // checked against the content by Bait.Normalize when the Game is made
+            if (bait != null)
+            {
+                var on = Json.GetArray(bait, "on");
+                if (on != null) foreach (var o in on) if (o is string) s.BaitOn.Add((string)o);
+                var left = Json.GetObject(bait, "left");
+                if (left != null) foreach (var kv in left) s.BaitLeft[kv.Key] = Json.GetInt(left, kv.Key);
+            }
         }
 
         /// <summary>Devotion, the world map, achievements, history, daily tasks and the queue.</summary>
@@ -656,6 +720,8 @@ namespace Lemrov.Save
                             s.MapQueue.Add((int)(long)o);
                 var pois = Json.GetArray(map, "pois");
                 if (pois != null) foreach (var o in pois) if (o is string) s.PoisExplored.Add((string)o);
+                var kept = Json.GetArray(map, "kept"); // v29
+                if (kept != null) foreach (var o in kept) if (o is string) s.HiddenKept.Add((string)o);
                 var poiSurveys = Json.GetObject(map, "poiSurveys");
                 if (poiSurveys != null)
                     foreach (var kv in poiSurveys)
@@ -675,13 +741,18 @@ namespace Lemrov.Save
                 var ids = Json.GetArray(hist, "skills");
                 if (ids != null) foreach (var o in ids) if (o is string) s.History.SkillIds.Add((string)o);
                 var rows = Json.GetArray(hist, "samples");
+                var last = new double[s.History.SkillIds.Count]; // a sample lists only what moved (AddIfChanged)
                 if (rows != null)
                     foreach (var o in rows)
                     {
                         var r = o as List<object>;
                         if (r == null || r.Count < 4) continue;
-                        var xp = new double[s.History.SkillIds.Count];
-                        for (int i = 0; i < xp.Length && 4 + i < r.Count; i++) xp[i] = Num(r[4 + i]);
+                        for (int i = 4; i + 1 < r.Count; i += 2)
+                        {
+                            double column = Num(r[i]);
+                            if (column >= 0 && column < last.Length) last[(int)column] = Num(r[i + 1]);
+                        }
+                        var xp = (double[])last.Clone();
                         s.History.Samples.Add(new HistorySample { T = Num(r[0]), Coins = (long)Num(r[1]), Earned = (long)Num(r[2]), TotalLevel = (int)Num(r[3]), Xp = xp });
                     }
                 var spans = Json.GetArray(hist, "offline"); // absent in older saves: no offline marks
@@ -755,6 +826,7 @@ namespace Lemrov.Save
                 s.FoodItemId = Json.GetString(c, "food");
                 s.PlayerHp = Json.GetDouble(c, "hp", -1);
                 s.SpellId = Json.GetString(c, "spell");
+                s.ArrowId = Json.GetString(c, "arrow");
                 s.ScoutingReportsOff = Json.GetBool(c, "reportsOff");
                 s.CombatStyle = Json.GetString(c, "style");
                 var stances = Json.GetObject(c, "stances");
@@ -841,6 +913,7 @@ namespace Lemrov.Save
         {
             ReadTutorial(d, s);
             ReadHall(d, s);
+            ReadSlayer(d, s);
             ReadTrading(d, s);
             ReadWells(d, s);
             ReadHome(d, s);
@@ -908,6 +981,8 @@ namespace Lemrov.Save
             {
                 double clock = Json.GetDouble(pensObj, "clock");
                 s.PenClock = clock >= 0 && clock <= GameRules.PenHarvestSeconds ? clock : 0;
+                double breed = Json.GetDouble(pensObj, "breed");
+                s.BreedProgress = breed >= 0 && breed <= 1 ? breed : 0;
                 var ps = Json.GetArray(pensObj, "slots");
                 for (int i = 0; ps != null && i < ps.Count && i < s.Pens.Length; i++)
                 {
@@ -929,6 +1004,27 @@ namespace Lemrov.Save
                         if (p.Maxed[k]) p.Needs[k] = 100;
                     }
                 }
+                var stocked = Json.GetObject(pensObj, "stocked");
+                if (stocked != null)
+                    foreach (var kv in stocked)
+                    {
+                        var list = kv.Value as List<object>;
+                        if (list == null) continue;
+                        foreach (var o in list)
+                        {
+                            var e = o as List<object>;
+                            if (e == null || e.Count < 6) continue;
+                            var needs = new double[3];
+                            var maxed = new bool[3];
+                            for (int k = 0; k < 3; k++)
+                            {
+                                maxed[k] = e[3 + k] is bool && (bool)e[3 + k];
+                                double v = Num(e[k]);
+                                needs[k] = maxed[k] ? 100 : v >= 0 && v <= 100 ? v : 0;
+                            }
+                            s.Stocked.Keep(kv.Key, needs, maxed); // never more than the bank holds
+                        }
+                    }
             }
             var ex = Json.GetObject(d, "exchange");
             if (ex != null)
@@ -983,6 +1079,7 @@ namespace Lemrov.Save
                 { "minutes", (long)e.Minutes }, { "elapsed", e.Elapsed },
                 { "limit", e.Limit.ToString() }, { "amount", (long)e.Amount }, { "done", e.Done },
             };
+            if (e.DungeonId != null) d["dungeon"] = e.DungeonId;
             if (e.ItemId != null) d["item"] = e.ItemId;
             if (e.OnlyNew) d["onlyNew"] = true;
             return d;
@@ -996,7 +1093,7 @@ namespace Lemrov.Save
             return new QueueEntry
             {
                 Kind = Json.GetString(o, "kind", ActionSave.KindSkill), SkillId = Json.GetString(o, "skill"),
-                NodeId = Json.GetString(o, "node"), MonsterId = Json.GetString(o, "monster"),
+                NodeId = Json.GetString(o, "node"), MonsterId = Json.GetString(o, "monster"), DungeonId = Json.GetString(o, "dungeon"),
                 Minutes = Json.GetInt(o, "minutes"), Elapsed = Json.GetDouble(o, "elapsed"),
                 Limit = limit, Amount = Json.GetInt(o, "amount"), Done = Json.GetDouble(o, "done"),
                 ItemId = Json.GetString(o, "item"), OnlyNew = Json.GetBool(o, "onlyNew"),

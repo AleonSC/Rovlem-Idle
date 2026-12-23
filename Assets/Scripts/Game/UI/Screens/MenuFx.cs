@@ -10,9 +10,10 @@ namespace Lemrov.Unity.UI
     /// <list type="bullet">
     /// <item>Intro: the wordmark's glyphs drop in one by one, then the slots rise in turn. Waits for the launch splash.</item>
     /// <item>Wordmark glint: a pale wave runs along the glyphs every <see cref="GlintEvery"/> seconds.</item>
-    /// <item>Backdrop drift: the scene pans a few px back and forth.</item>
-    /// <item>Motes (Settings.SceneParticles): gold specks float up through the scene.</item>
-    /// <item>Light rays from the top right breathe in and out.</item>
+    /// <item>Backdrop drift: a still scene pans a few px back and forth. A living place or the keep's hall (<see cref="OnGrid"/>)
+    /// moves by itself and stays on its pixel grid.</item>
+    /// <item>Motes (Settings.SceneParticles): specks of light, fireflies or sparks (<see cref="MoteLook"/>) float up through the scene; in the hall
+    /// they hang in the windows' light (<see cref="Dust"/>).</item>
     /// <item>Continue shine: a streak crosses the ribbon now and then. Portrait bob: the hero sprite bobs one art pixel.</item>
     /// <item>Switch (another adventurer picked): the old adventurer steps out to the right, then the old scene fades out over the new one, which settles from a slight
     /// zoom; a gold frame grows from the picked row to the new card (with a flash), the other rows slide to their places
@@ -26,11 +27,11 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class MenuFx
     {
-        public const int Glyphs = 7; // Art/Ui/title_glyph_0..6: L E M R O V and the seal
+        const int Glyphs = Wordmark.Glyphs;
         const float GlintEvery = 7f, GlintStep = 0.08f, GlintLength = 0.56f, GlintMax = 0.55f;
         const float DriftPixels = 28f, DriftSeconds = 40f, DriftScale = 1.04f;
-        const float MoteSeconds = 9f, MoteDrift = 36f, MoteRise = 0.55f;
-        const float RaySeconds = 8f;
+        const int MoteCount = 24;
+        const float MoteSway = 40f;
         const float ShineEvery = 5f, ShineLength = 1.5f;
         const float PulseSeconds = 1.6f;
         const float PushScale = 0.08f, PushSeconds = 0.8f, ColumnOut = 0.35f, ColumnSlide = 24f;
@@ -43,18 +44,10 @@ namespace Lemrov.Unity.UI
         const float DustDelay = DropDelay + DropSeconds * DropLand, DustSeconds = 0.5f, DustRise = 34f;
         static readonly float[] DustStart = { -35f, 0f, 35f }, DustSpread = { -40f, 4f, 44f };
 
-        // Where each mote starts in its layer (0..1) and how far into its 9 s loop it begins.
-        static readonly float[,] MoteSeeds =
-        {
-            { 0.10f, 0.95f, 0.0f }, { 0.22f, 0.80f, 2.0f }, { 0.36f, 1.00f, 4.5f }, { 0.50f, 0.88f, 6.0f },
-            { 0.62f, 0.72f, 1.2f }, { 0.74f, 0.98f, 3.4f }, { 0.86f, 0.84f, 7.5f }, { 0.96f, 0.62f, 5.2f },
-            { 0.02f, 0.78f, 8.1f }, { 0.44f, 0.55f, 2.7f }, { 0.66f, 0.45f, 6.8f }, { 0.28f, 0.40f, 4.0f },
-        };
-
         readonly VisualElement column, stage;
         readonly VisualElement[] backdrops;
-        readonly VisualElement[] glyphs = new VisualElement[Glyphs], glints = new VisualElement[Glyphs];
-        readonly VisualElement slots, motesLayer, rays;
+        readonly VisualElement[] glyphs, glints;
+        readonly VisualElement slots, motesLayer;
         readonly List<VisualElement> motes = new List<VisualElement>();
         readonly Func<bool> splashCovering;
 
@@ -84,10 +77,30 @@ namespace Lemrov.Unity.UI
         bool introWaiting;   // shown under the splash: hold the first frame until it starts to fade
         float leaveT = -1;   // -1 = not leaving
         bool pulseOn;
+        string moteLook;
+
+        /// <summary>The scene is a living place or the keep's hall: no drift.</summary>
+        public bool OnGrid;
+
+        /// <summary>Where a mote (its number, two shares of its own, how far through its life it is: 0..1) hangs in the hall's light, in the
+        /// scene's box; false when the hall isn't up (<see cref="MenuScene.Dust"/>).</summary>
+        public delegate bool DustAt(int i, float a, float b, float p, out float x, out float y);
+        public DustAt Dust;
+
+        /// <summary>What floats about ("menu-motes" classes, <see cref="MenuScene.Motes"/>).</summary>
+        public string MoteLook
+        {
+            set
+            {
+                if (value == moteLook) return;
+                if (moteLook != null) motesLayer.RemoveFromClassList(moteLook);
+                motesLayer.AddToClassList(moteLook = value);
+            }
+        }
 
         /// <param name="splashCovering">True while the launch splash still hides the screen.</param>
         public MenuFx(VisualElement column, VisualElement stage, VisualElement[] backdrops,
-            VisualElement brandTitle, VisualElement slots, Func<bool> splashCovering)
+            Wordmark brand, VisualElement slots, Func<bool> splashCovering)
         {
             this.column = column;
             this.stage = stage;
@@ -99,21 +112,8 @@ namespace Lemrov.Unity.UI
             Motion.Dynamic(stage);
             Motion.Dynamic(column);
 
-            for (int i = 0; i < Glyphs; i++)
-            {
-                var g = Motion.Dynamic(Ui.Div("brand-glyph", "title-g" + i));
-                var glint = Ui.Div("brand-glint", "title-g" + i);
-                glint.pickingMode = PickingMode.Ignore;
-                g.Add(glint);
-                brandTitle.Add(g);
-                glyphs[i] = g;
-                glints[i] = glint;
-            }
-
-            // Light rays: a tilted layer of soft bars from the top right, under the column and the adventurer.
-            rays = Ui.Div("menu-rays");
-            rays.pickingMode = PickingMode.Ignore;
-            for (int i = 0; i < 4; i++) rays.Add(Ui.Div("menu-ray", "menu-ray-" + i));
+            glyphs = brand.Letters;
+            glints = brand.Glints;
 
             for (int i = 0; i < dust.Length; i++)
             {
@@ -124,16 +124,13 @@ namespace Lemrov.Unity.UI
 
             motesLayer = Ui.Div("menu-motes");
             motesLayer.pickingMode = PickingMode.Ignore;
-            for (int i = 0; i < MoteSeeds.GetLength(0); i++)
-                {
+            for (int i = 0; i < MoteCount; i++)
+            {
                 var m = Motion.Dynamic(Ui.Div("menu-mote", "mote-" + (i % 3)));
                 motesLayer.Add(m);
                 motes.Add(m);
             }
         }
-
-        /// <summary>The ray layer: ProfileScreen puts it over the backdrop, under the adventurer.</summary>
-        public VisualElement Rays { get { return rays; } }
 
         /// <summary>The mote layer: over the backdrop, under the scrim, the adventurer and the column.</summary>
         public VisualElement Motes { get { return motesLayer; } }
@@ -241,8 +238,6 @@ namespace Lemrov.Unity.UI
             Glint();
             Drift();
             TickMotes();
-            float breathe = 0.5f - 0.5f * Mathf.Cos(time * 2f * Mathf.PI / RaySeconds);
-            rays.style.opacity = 0.35f + 0.45f * breathe;
             SwitchTick(dt);
             Shine();
             if (heroSprite != null)
@@ -307,13 +302,13 @@ namespace Lemrov.Unity.UI
 
         void Drift()
         {
-            float wave = -Mathf.Cos(time * Mathf.PI / DriftSeconds);
-            float s = DriftScale + Push + Settle;
+            float wave = Settings.ReduceMotion ? 0f : -Mathf.Cos(time * Mathf.PI / DriftSeconds);
+            float s = (OnGrid ? 1f : DriftScale) + Push + Settle;
             foreach (var b in backdrops)
             {
                 // Never past the overscan the scale gives (a narrow portrait screen has only a few px each side).
                 float w = b.resolvedStyle.width;
-                float room = float.IsNaN(w) ? 0 : Mathf.Max(0, w * (DriftScale - 1) * 0.5f - 1);
+                float room = float.IsNaN(w) || OnGrid ? 0 : Mathf.Max(0, w * (DriftScale - 1) * 0.5f - 1);
                 b.style.translate = new Translate(wave * Mathf.Min(DriftPixels, room), 0);
                 b.style.scale = new Scale(new Vector2(s, s));
             }
@@ -326,14 +321,23 @@ namespace Lemrov.Unity.UI
             if (!show) return;
             float w = motesLayer.resolvedStyle.width, h = motesLayer.resolvedStyle.height;
             if (float.IsNaN(w) || float.IsNaN(h) || w <= 0 || h <= 0) return;
+            float px = Mathf.Max(1f, motes[0].resolvedStyle.width); // they step by their own size, like everything on the scene's grid
             for (int i = 0; i < motes.Count; i++)
             {
-                float p = ((time + MoteSeeds[i, 2]) % MoteSeconds) / MoteSeconds;
-                float a = p < 0.15f ? p / 0.15f * 0.85f : p > 0.85f ? (1 - p) / 0.15f * 0.6f : 0.85f - (p - 0.15f) / 0.7f * 0.25f;
-                motes[i].style.opacity = a;
-                Motion.Move(motes[i], MoteSeeds[i, 0] * w + MoteDrift * p, MoteSeeds[i, 1] * h - MoteRise * h * p);
+                float a = Spread(i, 0.618f), b = Spread(i, 0.377f), seconds = 7f + 5f * Spread(i, 0.73f), p = (time / seconds + b) % 1f;
+                motes[i].style.opacity = Mathf.Max(0f, Mathf.Sin(p * Mathf.PI) * (0.55f + 0.45f * Mathf.Sin(time * 2f + i * 2f)));
+                float x, y;
+                if (Dust == null || !Dust(i, a, b, p, out x, out y))
+                {
+                    x = a * w + MoteSway * Mathf.Sin(time * 0.6f + i);
+                    y = h * (1f - p);
+                }
+                Motion.Move(motes[i], Mathf.Round(x / px) * px, Mathf.Round(y / px) * px);
             }
         }
+
+        /// <summary>0..1, evenly spread over the motes (steps of an irrational share).</summary>
+        static float Spread(int i, float step) { return (i * step + 0.13f) % 1f; }
 
         void Shine()
         {

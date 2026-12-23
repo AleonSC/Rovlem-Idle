@@ -35,6 +35,7 @@ namespace Lemrov
         {
             var r = Piece(id, name, level, FurnitureKind.Door, 2, inputs);
             r.Furniture.Opens = opens;
+            r.Furniture.Lies = id == "trapdoor";
             return r;
         }
 
@@ -91,11 +92,11 @@ namespace Lemrov
             Recipe(c.Skill("crafting"), "craft_" + ConstructionWorkplace, Item(c, ConstructionWorkplace, "Carpenter's Bench", ItemCategory.Misc, 200).Name, 20, 10.0, 90,
                 ConstructionWorkplace, new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
 
-            var con = Skill(c, Home.SkillId, "Construction", SkillKind.Processing, "#c2804a", "build", "build ", "build");
+            var con = Skill(c, Home.SkillId, "Construction", SkillKind.Processing, "#c2804a", "#8f5424", "build", "build ", "build");
             con.HowTo = "Learn it by exploring the Abandoned Shack on the Cartography map (Cartography " + ShackLevel + ", in the fields north-west of camp): it becomes your house. "
                 + "Its first four recipes repair the shack, once each and in order (floor, walls, roof, door); furniture opens when it's fixed up. "
                 + "Saw logs into planks, and turn clay into bricks and glass into panes. Then build furniture with them, and with nails from Smithing. "
-                + "Open your house from Home in the sidebar (Activity): drag furniture onto the wall and floor of a room, and place a door to open the next room "
+                + "Open your house from Home in the skill bar (Activity): press Furnish, pick a piece in the side window and click a spot on the wall or floor of a room (or drag it there), and place a door to open the next room "
                 + "(Oak Door: the Workshop; Trapdoor: the Cellar; Staircase: Upstairs). Placing is free, and pieces go back to the bank when you take them down. "
                 + "Most furniture is for looks. A Ribbon Board (3 pegs) or Grand Ribbon Board (6 pegs) holds ribbons: every monster drops its own ribbon now and then "
                 + "(1 in " + Math.Round(1 / GameRules.RibbonChance) + " kills, one each), and while it hangs at home you deal "
@@ -129,6 +130,19 @@ namespace Lemrov
                 n.Group = r.Furniture == null ? "Materials" : r.Furniture.Opens != null ? "Doors" : r.Furniture.Pegs > 0 ? "Displays"
                     : r.Furniture.Kind == FurnitureKind.Wall ? "Wall" : "Furniture";
             }
+        }
+
+        /// <summary>How each recipe is worked in Construction's yard (NodeDef.SceneVerb; Tools/ArtGen art/build_bench.py kind() says the
+        /// same): a log sawn, clay or earth filled in, glass rolled, a hearth laid, colour painted on, else joined with a hammer.</summary>
+        static string BuildVerb(NodeDef n)
+        {
+            string i = n.Repair > 0 ? n.Id : n.Id.Substring("build_".Length);
+            if (i.StartsWith("plank", StringComparison.Ordinal)) return "build_saw";
+            if (i == "brick" || i == "potted_fern") return "build_mould";
+            if (i == "window_pane") return "build_glass";
+            if (i.EndsWith("_hearth", StringComparison.Ordinal)) return "build_lay";
+            if (i == "hill_painting" || i == "golden_statue" || i == "red_rug") return "build_paint";
+            return "build_join";
         }
 
         /// <summary>Every monster's ribbon: a rare, one-of-a-kind drop that is hung on a Display at home (Home.RibbonBonus).

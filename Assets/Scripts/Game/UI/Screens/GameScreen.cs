@@ -36,6 +36,8 @@ namespace Lemrov.Unity.UI
         int seenCatchUps = -1;
         /// <summary>His popup opened by itself for this wait (once; after that, Combat's "Face the Reaper").</summary>
         bool reaperOpened;
+        /// <summary>A level went up (or a profile opened): look for new mastery outfits once nothing is in the way.</summary>
+        bool masteryDue;
         string shownSaveError;
         long totalStamp, totemStamp;
         int lastClaim = -1;
@@ -49,6 +51,7 @@ namespace Lemrov.Unity.UI
         Carousel carousel;
         readonly Dictionary<string, NavItem> navByKey = new Dictionary<string, NavItem>();
         VisualElement content;
+        BackgroundScene background;
         readonly List<NavItem> navItems = new List<NavItem>();
         readonly Dictionary<string, Panel> panels = new Dictionary<string, Panel>();
         Panel shown;
@@ -115,6 +118,7 @@ namespace Lemrov.Unity.UI
             BuildBody();
             BuildOverlays(runner);
             BuildTutorial();
+            RefreshBar();
         }
 
         /// <summary>The top bar: wordmark, icons, coins, the action box, totem chips, the portrait menu and the wiki search.</summary>
@@ -275,34 +279,40 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>The body: the sidebar (profile, collapse, nav), the portrait tab bar and the content area.</summary>
+        /// <summary>The body: the sidebar (profile, collapse, nav; GameScreen.Bar puts it on the side picked in Settings), the
+        /// portrait tab bar and the content area.</summary>
         void BuildBody()
         {
             var body = Ui.Div("body");
             sidebar = Ui.Div("sidebar");
             sidebar.Add(InnerRule("rule-right")); // the gold right edge's inner line
+            navLead = Ui.Div("nav-lead");
             sidebarHead = Ui.Div("sidebar-head");
             profileBox = BuildProfileBox();
             sidebarHead.Add(profileBox);
-            var collapse = Ui.Btn("", () => SetSidebarOpen(false), "btn-ghost", "sidebar-toggle", "sidebar-collapse");
-            var collapseIcon = Ui.Div("sidebar-toggle-icon");
-            Art.Set(collapseIcon, Art.Load("Ui", "chevron_left"));
-            collapse.Add(collapseIcon);
-            HoverCard.Hint(collapse, "Hide the sidebar");
-            sidebarHead.Add(collapse);
-            sidebar.Add(sidebarHead);
+            collapseButton = Ui.Btn("", () => SetSidebarOpen(false), "btn-ghost", "sidebar-toggle", "sidebar-collapse");
+            collapseIcon = Ui.Div("sidebar-toggle-icon"); // PlaceBar points both toggles' icons and places them
+            collapseButton.Add(collapseIcon);
+            HoverCard.Hint(collapseButton, "Hide the skill bar");
+            navLead.Add(sidebarHead);
             // Shown only while collapsed (USS): atop the thin rail of nav icons.
             sidebarExpand = Ui.Btn("", () => SetSidebarOpen(true), "btn-ghost", "sidebar-toggle", "sidebar-expand");
-            var expandIcon = Ui.Div("sidebar-toggle-icon");
-            Art.Set(expandIcon, Art.Load("Ui", "chevron_right"));
+            expandIcon = Ui.Div("sidebar-toggle-icon");
             sidebarExpand.Add(expandIcon);
-            HoverCard.Hint(sidebarExpand, "Show the sidebar");
-            sidebar.Add(sidebarExpand);
-            sidebar.Add(BuildQueueButton());
+            HoverCard.Hint(sidebarExpand, "Show the skill bar");
+            navLead.Add(BuildQueueButton());
+            sidebar.Add(navLead);
+            navMain = Ui.Div("nav-main");
+            navTabs = Ui.Div("nav-tabs"); // at the bottom only (USS): a tab per section
+            navMain.Add(navTabs);
             carousel = new Carousel("nav-carousel");
-            sidebar.Add(carousel);
+            navMain.Add(carousel);
+            sidebar.Add(navMain);
+            navDock = Ui.Div("nav-dock"); // the Gains tray's place
+            sidebar.Add(navDock);
             sidebar.EnableInClassList("collapsed", !Settings.IsOpen(SidebarKey, true));
             content = Ui.Div("content");
+            background = new BackgroundScene(content);
             body.Add(sidebar);
             // Portrait only (USS). The body is column-reversed there, so this sits under the content.
             var tabbar = Ui.Div("tabbar");
@@ -340,7 +350,7 @@ namespace Lemrov.Unity.UI
             Root.Add(gainFeed.Root);
             modal = new OfflineModal(runner);
             Root.Add(modal.Root);
-            gainTray = new GainTray(sidebar, Root, modal.Root); // floats over the toasts, under the modal and windows
+            gainTray = new GainTray(navDock, Root, modal.Root); // floats over the toasts, under the modal and windows
             windowHost = Ui.Div("window-host");
             windowHost.pickingMode = PickingMode.Ignore;
             Root.Add(windowHost);
@@ -382,6 +392,9 @@ namespace Lemrov.Unity.UI
         {
             Settings.SetOpen(SidebarKey, open);
             sidebar.EnableInClassList("collapsed", !open);
+            UiSound.Fold(open);
+            carousel.ScrollToStart();
+            RefreshBarLook();
             UpdateNavHints();
         }
 
@@ -409,7 +422,12 @@ namespace Lemrov.Unity.UI
             Art.Set(caret, Art.Load("Ui", "chevron_down"));
             head.Add(caret);
             HoverCard.Hint(head, "Profile menu");
-            Ui.OnClick(head, e => box.EnableInClassList("open", !box.ClassListContains("open")));
+            Ui.OnClick(head, e =>
+            {
+                bool open = !box.ClassListContains("open");
+                box.EnableInClassList("open", open);
+                UiSound.Fold(open);
+            });
             box.Add(head);
 
             var menu = Banner.DimCard("profile-menu");
@@ -421,6 +439,7 @@ namespace Lemrov.Unity.UI
                 // Still here: the save failed. The runner lets a second press leave without saving.
                 if (runner.Game != null) toasts.Show("Not saved, so the profile stayed open. Press Profiles again to leave without saving.", "toast-danger", null, null, 10f);
             }, "btn-small", "profile-menu-btn"));
+            Ui.MarkEnds(row);
             menu.Add(row);
             box.Add(menu);
             return box;
@@ -466,7 +485,7 @@ namespace Lemrov.Unity.UI
         {
             foreach (var w in new Window[] { potionWindow, gearWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
-            return false;
+            return shown != null && shown.Back();
         }
 
         /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on the last set visited or
@@ -528,6 +547,7 @@ namespace Lemrov.Unity.UI
                 game.PetFound -= OnPetFound;
                 game.ActionCompleted -= OnAnimalBorn;
                 game.ActionCompleted -= OnShack;
+                game.ActionCompleted -= OnDungeonFound;
                 game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
                 game.RankClaimed -= OnRankClaimed;
@@ -535,6 +555,7 @@ namespace Lemrov.Unity.UI
                 game.TempWorkerEnded -= OnTempWorkerEnded;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
+                game.SlayerTaskDone -= OnSlayerTaskDone;
                 game.DailyRolled -= OnDailyRolled;
                 game.DailyTaskDone -= OnDailyTaskDone;
                 game.QuestStepDone -= OnQuestStepDone;
@@ -583,6 +604,7 @@ namespace Lemrov.Unity.UI
             game.PetFound += OnPetFound;
             game.ActionCompleted += OnAnimalBorn;
             game.ActionCompleted += OnShack;
+            game.ActionCompleted += OnDungeonFound;
             game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
             game.RankClaimed += OnRankClaimed;
@@ -590,6 +612,7 @@ namespace Lemrov.Unity.UI
             game.TempWorkerEnded += OnTempWorkerEnded;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
+            game.SlayerTaskDone += OnSlayerTaskDone;
             game.DailyRolled += OnDailyRolled;
             game.DailyTaskDone += OnDailyTaskDone;
             game.QuestStepDone += OnQuestStepDone;
@@ -610,7 +633,7 @@ namespace Lemrov.Unity.UI
             if (warning != null) { runner.Profiles.LoadWarning = null; toasts.Show(warning, "toast-danger", null, null, 10f); }
             // Saves live on one device: nudge now and then to keep a copy somewhere else.
             else if (Lemrov.Save.Backups.ShouldRemind(game.State, System.DateTime.UtcNow))
-                toasts.Show("Keep a copy of your progress: Settings, Data, Save to a file.", "toast-info", null, null, 8f);
+                toasts.Show("Keep a copy of your progress: Settings, Saves.", "toast-info", null, null, 8f);
         }
 
         /// <summary>Portrait moves the right-hand top icons (Appearance, Settings) and the profile box into the ☰ menu (Gear
@@ -619,7 +642,8 @@ namespace Lemrov.Unity.UI
         public override void SetPortrait(bool on)
         {
             portrait = on;
-            if (tracker != null) PlaceTracker(on);
+            RefreshBar();
+            if (tracker != null) PlaceTracker();
             if (shownCoins >= 0) { long c = shownCoins; shownCoins = -1; rolledText = -1; RefreshCoins(c); } // re-format, no pop
             FinishSwap(); // it was being laid out for the other orientation
             foreach (var p in panels.Values) p.SetPortrait(on);
@@ -760,10 +784,12 @@ namespace Lemrov.Unity.UI
             achievementFx.Tick();
             rareFindFx.Tick();
             lootFlight.Refresh();
-            // Landscape: the Gains tray (in the sidebar, or wherever it was dragged). Portrait: the corner from Settings,
+            // Landscape: the Gains tray (in the skill bar, or wherever it was dragged). Portrait: the corner from Settings,
             // the same on every panel.
+            try { background.Tick(game); } catch (System.Exception e) { UiRoot.Report(e); }
+            RefreshBar();
             gainFeed.Dock(!portrait ? gainTray.Body : null);
-            gainFeed.MaxShown = portrait ? GainFeed.CornerRows : GainTray.RowsNow;
+            gainFeed.MaxShown = portrait ? GainFeed.CornerRows : gainTray.RowsNow;
             gainTray.Refresh(portrait, gainFeed.Shown);
             toasts.Avoid(achievementFx.Covers, Time.unscaledDeltaTime); // above the achievement plaque, not under it
             gainFeed.Avoid(toasts.Root, Time.unscaledDeltaTime); // sits on top of the toasts, rising and falling with them
@@ -777,6 +803,7 @@ namespace Lemrov.Unity.UI
             if (new Stamp().Add(total).Changed(ref totalStamp))
             {
                 Ui.SetText(totalLevel, "Total level " + total);
+                masteryDue = true;
                 int max = game.Content.SkillList.Count * XpTable.MaxLevel;
                 totalBar.Set(max > 0 ? (double)total / max : 0);
             }
@@ -785,6 +812,7 @@ namespace Lemrov.Unity.UI
             RefreshCoins(st.Coins);
             RefreshTotems(st);
             RefreshReaper();
+            RefreshMastery();
             RefreshTutorial();
             if (runner.SaveError != shownSaveError)
             {
@@ -852,6 +880,7 @@ namespace Lemrov.Unity.UI
                     n.SetClass("untrained", ss.Xp <= 0 && !locked);
                     active = skillAction != null && (skillAction.Skill.Id == n.SkillId
                         || n.SkillId == SkillIds.Questing && skillAction.Node.QuestId != null);
+                    if (n.SkillId == SkillIds.Slayer) active = game.OnSlayerTask;
                 }
                 else if (n.Key == BankKey) { int d = st.Bank.DistinctItems; if (n.Changed(d)) n.SetLevel(d.ToString()); }
                 else if (n.Key == ShopKey)

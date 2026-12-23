@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// What counts as clickable, for the click sound and hover tick (<see cref="UiRoot"/>) and the cursor's hover
+    /// What counts as clickable, for the click and hover sounds (<see cref="UiSound"/>) and the cursor's hover
     /// sprite (<see cref="CursorSkin"/>): Buttons, elements wired with <see cref="Ui.OnClick"/> (class "clickable"),
     /// and a few control classes. One check per element, so finding the nearest one walks the ancestors once.
     /// </summary>
@@ -12,13 +12,15 @@ namespace Lemrov.Unity.UI
         /// <summary>Controls that aren't Buttons but click like one (click sound).</summary>
         static readonly string[] Controls = { "chip", "switch", "set-row", "volume-seg" };
 
+        /// <summary>Pick-one-of-N controls and filters: a press ticks like a page's corner instead of clicking.</summary>
+        static readonly string[] Tabs = { "tab", "bank-tab", "loadout-tab", "book-tab", "seg-btn", "book-seg-btn", "chip", "banner-chip" };
+
         /// <summary>Clicked through their own ClickEvent handlers (not Ui.OnClick), so not marked "clickable": the
         /// cursor's hover sprite shows over these too.</summary>
         static readonly string[] CursorExtras =
         {
-            "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "top-icon",
-            "legend-chip", "loot-head", "proficiency-tree-btn", "wiki-name", "wiki-result", "wiki-link", "work-scene", "carousel-chevron",
-            "stats-fold-head",
+            "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "combat-monster", "action-box", "top-icon",
+            "loot-head", "proficiency-tree-btn", "wiki-name", "wiki-result", "wiki-link", "work-scene", "carousel-chevron",
         };
 
         /// <summary>A Button or a control class (the click sound plays for these).</summary>
@@ -26,6 +28,14 @@ namespace Lemrov.Unity.UI
         {
             if (ve is Button) return true;
             foreach (var c in Controls) if (ve.ClassListContains(c)) return true;
+            return false;
+        }
+
+        /// <summary>A tab, segment or filter chip (null: no).</summary>
+        public static bool IsTab(VisualElement ve)
+        {
+            if (ve == null) return false;
+            foreach (var c in Tabs) if (ve.ClassListContains(c)) return true;
             return false;
         }
 

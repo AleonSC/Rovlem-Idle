@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/sailing_living_firmament_dusk.
+loop living_sailing_firmament_dusk 0 0 8 32 4

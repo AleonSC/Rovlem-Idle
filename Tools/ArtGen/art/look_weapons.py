@@ -2,7 +2,8 @@
 and on their own as the picker's icons. Approved in mockups/floating-hands. Fights show the real gear instead.
 """
 from .core import hexc, shade
-from .wardrobe import BLADE, CORE, WEAPON, WEAPONS
+from . import mastery_art
+from .wardrobe import BLADE, CORE, WEAPON, WEAPONS, current
 
 STEEL, GOLD = hexc("#b9c2cf"), hexc("#d6a83c")
 PAL = {
@@ -39,7 +40,7 @@ ART = {
 FRONT = {"sword": (27, 22), "axe": (26, 21), "spear": (26, 21), "staff": (26, 20), "bow": (28, 19), "blade": (27, 22)}
 
 
-def _put(c, k, at, colours=PAL):
+def put(c, k, at, colours=PAL):
     """Weapon k with its grip on pixel at."""
     rows, grip = ART[k]
     for y, row in enumerate(rows):
@@ -72,8 +73,19 @@ def front(c):
     k = WEAPON[0]
     if k == "sword":
         _shield(c)
-    if k != "none":
-        _put(c, k, FRONT[k])
+    if k == "tool":
+        mastery_art.put_tool(c, _skill())
+    elif k != "none":
+        put(c, k, FRONT[k])
+
+
+def grip():
+    """The pixel of the portrait the weapon hand closes on."""
+    return mastery_art.TOOLS[_skill()][2] if WEAPON[0] == "tool" else FRONT[WEAPON[0]]
+
+
+def _skill():
+    return current()[len(mastery_art.PREFIX):]
 
 
 # ---- the Weapon picker's icons (Ui/look_weapon_<id>)
@@ -95,8 +107,9 @@ def icon(k):
         mid = 21 if k == "sword" else 16
         if k == "sword":
             _shield(c, 10, 16)
-        _put(c, k, (mid - 4 + grip[0], (32 - len(rows)) // 2 + grip[1]), ICON)
+        put(c, k, (mid - 4 + grip[0], (32 - len(rows)) // 2 + grip[1]), ICON)
     return draw
 
 
-ICONS = {"look_weapon_" + k: icon(k) for k in WEAPONS}
+ICONS = {"look_weapon_" + k: icon(k) for k in WEAPONS if k != "tool"}
+ICONS.update(mastery_art.ICONS)  # look_tool_<skill>

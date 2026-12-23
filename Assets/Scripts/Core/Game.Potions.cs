@@ -81,12 +81,11 @@ namespace Lemrov
         }
 
         /// <summary>One attack (combat) or action of yours (skilling): the open potion loses a dose. When it runs out the
-        /// next one is drunk if Auto-drink is on. share (0-1] is how much of a skilling action was yours (as totems).</summary>
-        internal void SpendPotion(PotionKind kind, double share = 1)
+        /// next one is drunk if Auto-drink is on. A hired worker's action uses none (as totems).</summary>
+        internal void SpendPotion(PotionKind kind)
         {
             var p = Potions.Slot(State, kind);
             if (p == null || p.Doses <= 0) return;
-            if (share < 1 && Rng.NextDouble() >= share) return;
             State.Stats.Add(Stat.PotionDoses, 1);
             if (--p.Doses > 0) return;
             if (!p.Auto || !Drink(p)) InvalidateStats(); // the bonus ends

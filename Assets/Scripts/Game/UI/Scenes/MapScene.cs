@@ -16,12 +16,13 @@ namespace Lemrov.Unity.UI
     /// the map moves left to make room, or up in portrait); a tile in reach is also made its terrain's survey target, and
     /// a second click surveys it (clicking the tile already being surveyed works faster). The drawer's close box unpicks.
     ///
-    /// Points of interest (PoiDef) show a gold sign on their tile once it's charted (a faded one when explored);
-    /// clicking an open one sends its terrain's node to explore it.
+    /// Points of interest (PoiDef) are places of their own on the map (Art/Sites/&lt;id&gt;), shown once their tile is
+    /// charted, with a gold sign in the tile's corner until they're explored; clicking an open one sends its terrain's
+    /// node to explore it. Combat's areas are painted on the map; their trail and names show as they open (MapScene.Areas.cs).
     /// </summary>
     public sealed partial class MapScene : Panel
     {
-        const int TilePx = 10; // world_map.png: 10 px a tile
+        const int TilePx = 10; // map units a tile (the camera's; the rim, sky and pennant art are 1:1, world_map.png has 32 px a tile)
         const int DrawerWidth = 354, CardPad = 5; // USS: .map-drawer width, the card's inner line
         const float PortraitDrawer = 0.55f; // USS: .portrait .map-drawer height
 
@@ -32,7 +33,9 @@ namespace Lemrov.Unity.UI
         readonly VisualElement[] tiles = new VisualElement[WorldMap.Tiles];
         readonly VisualElement[] bars = new VisualElement[WorldMap.Tiles];
         readonly VisualElement[] poiSigns = new VisualElement[WorldMap.Tiles];
-        readonly Texture2D poiArt, poiDoneArt;
+        readonly VisualElement sites; // the points of interest's own art, under every tile's overlay
+        readonly Dictionary<string, VisualElement> siteArt = new Dictionary<string, VisualElement>();
+        readonly Texture2D poiArt;
         readonly string[] hints = new string[WorldMap.Tiles];
         readonly Label caption;
         readonly Button autoOff, autoOn;
@@ -57,7 +60,6 @@ namespace Lemrov.Unity.UI
             if (!Available) return;
             Banner.Card(Root); // gold edge and inner line (the map sits 5 px in, USS)
             poiArt = Art.Load("Ui", "map_poi");
-            poiDoneArt = Art.Load("Ui", "map_poi_done");
 
             view = Ui.Div("map-view");
             canvas = Ui.Div("map-canvas");
@@ -65,10 +67,18 @@ namespace Lemrov.Unity.UI
             view.Add(canvas);
             marker = Art.Sprite(Art.Load("Ui", "map_marker"), 0, "You", "map-marker");
             Ui.NoPicking(marker);
+            areaNames = Ui.Div("map-areas"); // over the tiles, under the pennant and the fog
+            Ui.NoPicking(areaNames);
+            canvas.Add(areaNames);
             canvas.Add(marker);
             Root.Add(view);
             BuildView(); // zoom, fog and minimap (MapScene.View.cs); tile overlays come as the fog lifts (MakeTile)
             BuildEdge(); // the rim past the map: the ice wall and the firmament (MapScene.Edge.cs)
+            sites = Ui.Div("map-sites");
+            Ui.NoPicking(sites);
+            canvas.Insert(0, sites);
+            BuildAreas(); // combat's areas: the trail and the names (MapScene.Areas.cs)
+            foreach (var p in game.Content.PoiList) AddSite(p);
 
             // The hint: a dark plate at the top of the map.
             var capRow = Ui.Div("row", "map-caption");
@@ -115,6 +125,23 @@ namespace Lemrov.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
+        /// <summary>A point of interest's own art, two tiles each way with its tile in the middle; hidden until found.</summary>
+        void AddSite(PoiDef p)
+        {
+            var tex = Art.Load("Sites", p.Id);
+            if (tex == null) return;
+            var el = Ui.Div("map-site");
+            Ui.NoPicking(el);
+            el.style.backgroundImage = new StyleBackground(tex);
+            el.style.left = Length.Percent(100f * (WorldMap.Col(p.Tile) - 0.5f) / WorldMap.Cols);
+            el.style.top = Length.Percent(100f * (WorldMap.Row(p.Tile) - 0.5f) / WorldMap.Rows);
+            el.style.width = Length.Percent(200f / WorldMap.Cols);
+            el.style.height = Length.Percent(200f / WorldMap.Rows);
+            Ui.Show(el, false);
+            sites.Add(el);
+            siteArt[p.Id] = el;
+        }
+
         /// <summary>A tile's overlay (charted / in reach / fog tint, survey bar, queue number, point of interest sign),
         /// made once the tile is out of the fog. Under the pennant and the fog.</summary>
         void MakeTile(int t)
@@ -143,11 +170,12 @@ namespace Lemrov.Unity.UI
             if (game.Content.PoiAt(t) != null && poiArt != null)
             {
                 poiSigns[t] = Ui.Div("map-poi");
+                poiSigns[t].style.backgroundImage = new StyleBackground(poiArt);
                 Ui.NoPicking(poiSigns[t]);
                 el.Insert(0, poiSigns[t]);
             }
             tiles[t] = el;
-            canvas.Insert(0, el);
+            canvas.Insert(1, el); // over the sites
         }
 
         /// <summary>Land Cartography charts, or sea Sailing charts.</summary>
@@ -380,7 +408,8 @@ namespace Lemrov.Unity.UI
                 foreach (var n in skill.Nodes) openNodes = openNodes * 3 + (game.NodeLocked(n) ? 0 : 1);
             }
             RefreshFog();
-            if (new Stamp().Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)openNodes)
+            RefreshAreas();
+            if (new Stamp().Add(st.Areas.Count).Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(surveyed).Add(target).Add(picked).Add((long)openNodes)
                 .Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Add((long)edgePick).Add(wallCol).Add(wallRow).Add(skyCol).Add(skyRow).Add(ActiveEdge()).Add(Active()).Changed(ref mapStamp))
                 RedrawTiles(target);
             RefreshCaption(target);
@@ -421,8 +450,7 @@ namespace Lemrov.Unity.UI
                 if (poi != null && !explored) done = Cartography.PoiProgress(st, poi);
                 if (poiSigns[t] != null)
                 {
-                    Ui.Show(poiSigns[t], poi != null);
-                    if (poi != null) poiSigns[t].style.backgroundImage = new StyleBackground(explored ? poiDoneArt : poiArt);
+                    Ui.Show(poiSigns[t], poi != null && !explored);
                     poiSigns[t].EnableInClassList("locked", poi != null && !explored && Cartography.PoiLock(game.Content, st, poi) != null);
                 }
                 el.EnableInClassList("poi-open", poi != null && Cartography.PoiOpen(game.Content, st, poi));
@@ -432,9 +460,17 @@ namespace Lemrov.Unity.UI
                 string hint = Hint(t, s);
                 if (hint != hints[t]) { hints[t] = hint; HoverCard.Hint(el, hint); }
             }
-            // The pennant stands on the tile being surveyed, else the picked one.
+            foreach (var p in game.Content.PoiList)
+            {
+                VisualElement site;
+                if (siteArt.TryGetValue(p.Id, out site)) Ui.Show(site, Cartography.PoiFound(st, p));
+            }
+            // The pennant stands on the tile being surveyed, else the picked one. On a found point of interest it keeps
+            // to the tile's left edge while exploring and stays away when idle, so the place itself shows.
             int at = target != Cartography.NoTile ? target : Rest();
-            marker.style.left = Length.Percent(100f * (WorldMap.Col(at) + 0.5f) / WorldMap.Cols);
+            bool place = FoundPoi(at) != null;
+            Ui.Show(marker, target != Cartography.NoTile || !place);
+            marker.style.left = Length.Percent(100f * (WorldMap.Col(at) + (place ? 0.1f : 0.5f)) / WorldMap.Cols);
             marker.style.top = Length.Percent(100f * (WorldMap.Row(at) + 0.6f) / WorldMap.Rows);
             marker.EnableInClassList("idle", target == Cartography.NoTile);
             RedrawEdge(); // the pennant goes to the rim while the wall or the sky is picked or tried
@@ -442,7 +478,8 @@ namespace Lemrov.Unity.UI
 
         string Hint(int t, TileState s)
         {
-            string name = PlaceName(t) + " (" + Coord(t) + ")";
+            string area = AreaName(t);
+            string name = (area != null ? area + ", " : "") + PlaceName(t) + " (" + Coord(t) + ")";
             var n = Mappable(t) ? NodeAt(t) : null;
             var poi = s == TileState.Charted ? FoundPoi(t) : null;
             int lvl = n != null ? Cartography.TileLevel(game.Content, t) : 0;

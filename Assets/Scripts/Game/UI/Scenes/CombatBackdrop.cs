@@ -6,14 +6,14 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The scene behind the Combat page's list, as a skill page has (".node-backdrop" in skills.uss): the area picked on
-    /// the route, cross-fading to the next one picked. Settings.LivingBackdrops on: the area as a loop (Art/BackdropFx
-    /// "combat_living_&lt;area&gt;", upright "..._portrait"; Tools/ArtGen art/living_combat.py); off: its still
-    /// (Art/CombatBackdrops "&lt;area&gt;", "&lt;area&gt;_tall"). Settings.SkillBackdrops off: the plain page. Only what shows
+    /// the route or the dungeon picked, cross-fading to the next one picked. The Slayer page has one too (the place its task is in). Settings.LivingBackdrops on: the area as a loop (Art/BackdropFx
+    /// "combat_living_&lt;area&gt;", upright "..._portrait"; Tools/ArtGen art/living_areas.py); off: its still
+    /// (Art/CombatBackdrops "&lt;area&gt;", "&lt;area&gt;_tall"). Settings.SkillBackdrops off or a Background cosmetic worn (PageBackdrops): no scene. Only what shows
     /// is loaded: the picked area, wide or tall. Display only.
     /// </summary>
     public sealed class CombatBackdrop
     {
-        const float FadeSeconds = 0.9f, Opacity = 0.2f; // as SkillPanel's scenes
+        const float FadeSeconds = 0.9f, Opacity = 0.45f; // as SkillPanel's scenes and its PlaceOpacity (the owner's pick)
 
         sealed class Layer
         {
@@ -51,7 +51,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Per frame: shows <paramref name="picked"/>'s scene (null: none), fading over from the last one.</summary>
         public void Refresh(string picked, float dt)
         {
-            bool show = Settings.SkillBackdrops && picked != null;
+            bool show = PageBackdrops.On && picked != null;
             if (show != on)
             {
                 on = show;

@@ -5,8 +5,8 @@ Four motions (VERBS; WorkScene.TheftVerb picks by TheftKind), 40 frames each lik
 the impact, the recovery, then 14 by the clock.
   creep_strip  a pocket: hide, creep out, freeze when they look round, reach, and away with the purse; over the progress
   pick_strip   a chest: kneel at the lock, a click for each pin
-  pry_strip    a break-in: a crowbar on the shutters
-  wheel_strip  a heist: heave the wheel round
+  pry_strip    a break-in: a crowbar on the shutters (the smugglers' stash: on a crate)
+  wheel_strip  a heist: heave the wheel round (the dragon's hoard: a chest out of the gold)
 The last three can take a minute, so their wind-up is a 2 s loop played by the clock (WorkScene.Pose), not by the progress.
 Per job: "work" has the same frames as the worker's; "rest" nobody at it; "caught" they noticed; "find" the loot on its way to
 the sack; "burst" a glint (a click); "creel" what the thief hides behind, and the sack with 0-5 hauls in it.
@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw
 from . import arms
 from .chore_poses import outline, shade
 from .living_thieving import JOBS
+from .townsfolk import EYE
 
 WIND, IMPACT, RECOVER, CAST = 24, 24, 25, 14
 FRAMES = WIND + 2 + CAST
@@ -36,7 +37,8 @@ TAU = math.tau
 INK, GOLD, PALE = (24, 16, 12), (250, 208, 96), (255, 250, 220)
 VIOLET, AQUA = (190, 120, 240), (120, 226, 240)
 COVERS = {"farmstead": "hay", "docks": "barrel", "guardhouse": "crate", "market": "barrel", "warehouses": "crate", "estate": "bush",
-          "bank": "urn", "barracks": "barrel", "tower": "books", "palace": "urn"}
+          "bank": "urn", "barracks": "barrel", "tower": "books", "palace": "urn",
+          "cove": "barrel", "lair": "gold"}
 # A break-in's front: wall, roof, shutters, what's inside. A heist's: wall, trim, door, the wheel's hub.
 FRONTS = {
     "breakin_townhouse": ((232, 206, 168), (176, 82, 58), (74, 116, 122), (230, 236, 244)),
@@ -198,14 +200,12 @@ def _shouts(im, x, y):
 
 
 def _turned(spr):
-    """Their eyes go to the thief: the dark pixels with face on both sides, one px left."""
+    """Their eyes go to the thief, one px left. The knight's are behind his visor."""
     im = spr.copy()
     p = im.load()
-    face = lambda c: c[3] > 0 and sum(c[:3]) > 430 and c[0] > c[2] + 30
-    for y in range(12, 32):
-        eyes = [x for x in range(9, 32) if p[x, y][3] and sum(p[x, y][:3]) < 170 and sum(p[x, y - 1][:3]) > 300 and (face(p[x - 1, y]) or face(p[x + 1, y]))]
-        for x in eyes if len(eyes) < 4 else ():
-            if face(p[x - 1, y]):
+    for y in range(1, 32):
+        for x in range(9, 32):
+            if p[x, y] == EYE and p[x - 1, y][3]:
                 p[x - 1, y], p[x, y] = p[x, y], p[x - 1, y]
     return im
 
@@ -355,6 +355,122 @@ def _vault(im, job, k, turn):
     d.ellipse((q - max(1, w * .2), cy - 2, q + max(1, w * .2), cy + 2), fill=hub, outline=INK)
 
 
+def _stash(im, k, rattle):
+    """A smugglers' crate on the sand, kegs behind it: nailed shut, its lid working loose, or open k frames."""
+    X, top = OX + 40, OY + 25
+    op = 0 if k is None else (.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, .85, .6, .35, .15)[k]
+    wood = (176, 128, 78)
+
+    def kegs(d):
+        for q, b in ((22, FLOOR - 1), (17, FLOOR - 12)):
+            d.ellipse((X + q, b - 13, X + q + 13, b), fill=(134, 88, 54))
+            d.ellipse((X + q + 2, b - 11, X + q + 11, b - 2), fill=(158, 106, 64))
+            d.line((X + q + 5, b - 10, X + q + 5, b - 3), fill=(112, 72, 46))
+            d.line((X + q + 8, b - 10, X + q + 8, b - 3), fill=(112, 72, 46))
+            d.point((X + q + 7, b - 6), fill=(238, 196, 120))
+    _outlined(im, kegs)
+    if op:  # the lamp's light on what is inside
+        glow = _blank()
+        d = ImageDraw.Draw(glow)
+        for w, a in ((13, 44), (9, 70), (5, 104)):
+            d.polygon([(X + 3, top + 1), (X + 24, top + 1), (X + 24 + w * .5, top - 6 - w), (X + 3 - w * .5, top - 6 - w)], fill=(255, 226, 130, int(a * op)))
+        im.alpha_composite(glow)
+
+    def goods(d):
+        r = random.Random(4)
+        for i in range(8):
+            q = X + 3 + i * 2.6
+            d.rectangle((q, top - r.randint(0, 2), q + 2, top + 3), fill=GOLD if i % 3 else PALE)
+        d.rectangle((X + 5, top - 4, X + 12, top - 1), fill=(172, 52, 62))  # a bolt of cloth, a sapphire
+        d.line((X + 5, top - 4, X + 12, top - 4), fill=(224, 104, 96))
+        d.rectangle((X + 17, top - 3, X + 19, top - 1), fill=(84, 144, 240))
+        d.point((X + 17, top - 3), fill=(224, 240, 255))
+    if op:
+        _outlined(im, goods)
+
+    def box(d):
+        d.rectangle((X, top, X + 26, FLOOR), fill=wood)
+        for y in range(top + 4, FLOOR, 5):
+            d.line((X, y, X + 26, y), fill=shade(wood, .72))
+            d.line((X, y + 1, X + 26, y + 1), fill=shade(wood, 1.16))
+        for q in (X, X + 23):
+            d.rectangle((q, top, q + 3, FLOOR), fill=shade(wood, 1.12))
+            d.line((q + 3, top, q + 3, FLOOR), fill=shade(wood, .66))
+            for y in (top + 3, FLOOR - 3):
+                d.point((q + 1, y), fill=(86, 88, 100))
+        d.line((X + 5, FLOOR - 2, X + 21, top + 5), fill=shade(wood, .8), width=2)
+        d.rectangle((X + 9, top + 8, X + 17, top + 13), fill=(70, 48, 40))  # their mark, burned in: an anchor
+        d.line((X + 13, top + 9, X + 13, top + 12), fill=(222, 186, 128))
+        d.line((X + 11, top + 12, X + 15, top + 12), fill=(222, 186, 128))
+    _outlined(im, box)
+
+    def lid(d):
+        c = shade(wood, 1.08)
+        if op > .6:  # thrown back against the kegs
+            d.polygon([(X + 24, top + 1), (X + 27, top + 2), (X + 34, top - 15), (X + 31, top - 16)], fill=c)
+            d.line((X + 24, top + 1, X + 31, top - 16), fill=shade(wood, 1.3))
+        else:
+            z = 6 if op else 1 + rattle * 2
+            d.polygon([(X - 2, top - z), (X + 28, top), (X + 28, top - 4), (X - 2, top - 4 - z)], fill=c)
+            d.line((X - 2, top - 4 - z, X + 28, top - 4), fill=shade(wood, 1.32))
+            for q in (3, 23):
+                d.point((X + q, top - 3 - round(z * (1 - q / 28))), fill=(86, 88, 100))
+    _outlined(im, lid)
+
+
+def _hoard(im, k, s, red):
+    """A drift of gold with a king's chest stuck fast in it: heaved at (s: how far over), or out and away for k frames."""
+    X, r = OX + 34, random.Random(6)
+    gone = 0 if k is None else (.3, .8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, .7, .4, .15)[k]
+    ramp = [shade(c, .9) if red else c for c in ((122, 70, 24), (190, 126, 34), (238, 184, 58), (255, 224, 122), (255, 248, 206))]
+    crest = lambda q: FLOOR - (26 * math.sin(min(1, (q + 5) / 30) * math.pi * .5) - .012 * max(0, q - 22) ** 2 * 1.4 + 1.2 * math.sin(q * .9))
+
+    def chest(d):
+        x, y, tilt = X + 3 + round(1.6 * s), FLOOR - 20 - abs(round(1.4 * s)), round(1.5 * s)
+        for i in range(21):  # its lid, then its box, leaning as it is rocked
+            z = round(tilt * (i - 10) / 10)
+            h = round(5 * math.sqrt(max(0, 1 - ((i - 10) / 11) ** 2)))
+            d.line((x + i, y - h + z, x + i, y + 3 + z), fill=(150, 44, 52) if i % 5 else (108, 28, 40))
+            d.point((x + i, y - h + z), fill=(226, 96, 84))
+            d.line((x + i, y + 4 + z, x + i, y + 17 + z), fill=(124, 36, 46) if i % 5 else (92, 24, 36))
+            d.line((x + i, y + 3 + z, x + i, y + 4 + z), fill=GOLD)
+            if i in (0, 1, 19, 20):
+                d.line((x + i, y - h + z, x + i, y + 17 + z), fill=GOLD if i in (0, 19) else (200, 142, 50))
+        d.rectangle((x + 8, y + 2, x + 12, y + 8), fill=GOLD)
+        d.point((x + 10, y + 5), fill=INK)
+        for q, c in ((4, AQUA), (16, VIOLET)):
+            d.rectangle((x + q, y + 8, x + q + 1, y + 9), fill=c)
+    if gone < .5:
+        _outlined(im, chest)
+
+    def gold(d):
+        for q in range(0, 40):
+            y0 = crest(q)
+            if 2 < q < 26:  # the hollow it sits in, running in once it is out
+                y0 += 13 * math.sin((q - 2) / 24 * math.pi) * (.75 if gone < .5 else .75 * (1 - min(1, (k or 0) / 7)))
+            for y in range(int(y0), FLOOR + 1):
+                v = 1.2 + 2.3 * (((q * 7 + y * 13 + (q // 3) * (y // 2) * 5) % 17) / 17) + (1.1 if y < y0 + 1 else 0)
+                d.point((X + q, y), fill=ramp[max(0, min(4, int(v)))])
+        for i in range(9):
+            q, y = r.randint(2, 37), FLOOR - r.randint(1, 9)
+            d.rectangle((X + q, y, X + q + 1, y + 1), fill=((255, 90, 110), (90, 226, 140), (110, 186, 255))[i % 3])
+        d.line((X + 33, FLOOR - 6, X + 37, FLOOR - 31), fill=(214, 224, 240))  # a sword someone left
+        d.line((X + 34, FLOOR - 6, X + 38, FLOOR - 31), fill=(130, 140, 166))
+        d.line((X + 32, FLOOR - 27, X + 40, FLOOR - 25), fill=GOLD)
+        d.rectangle((X + 27, FLOOR - 25, X + 33, FLOOR - 21), fill=GOLD)  # a cup
+        d.line((X + 27, FLOOR - 25, X + 33, FLOOR - 25), fill=PALE)
+        d.line((X + 30, FLOOR - 20, X + 30, FLOOR - 17), fill=(200, 142, 50))
+    _outlined(im, gold)
+    d = ImageDraw.Draw(im)
+    if k is None and abs(s) > .6:  # coins shaken loose
+        for i in range(3):
+            d.rectangle((X + 1 + i * 11, crest(1 + i * 11) - 3 - i % 2 * 2, X + 2 + i * 11, crest(1 + i * 11) - 2 - i % 2 * 2), fill=GOLD)
+    if red:  # its breath, over the gold
+        for i in range(9):
+            q = 1 + i % 4
+            d.ellipse((X + 38 - i * 4 - q, OY + 13 + i * 5 % 7 - q, X + 38 - i * 4 + q, OY + 13 + i * 5 % 7 + q), fill=((255, 96, 40), (255, 176, 60), (255, 236, 150))[i % 3])
+
+
 def target(job, spr, f, up=0):
     """The mark, chest or front on the canvas: f a frame of "work", or "rest" (0, 1) or "caught"."""
     im, v = _blank(), verb(job)
@@ -375,6 +491,12 @@ def target(job, spr, f, up=0):
         _chest(im, spr, k)
         for at in (3, 11, 19) if moving else ():  # a click for each pin
             _glint(ImageDraw.Draw(im), MARK + 17, 34, f - at)
+    elif job == "breakin_smugglers_stash":
+        _stash(im, k, 1 if moving and k is None and _wave(f, 2) > .3 else 0)
+        if moving and k is None:
+            _glint(ImageDraw.Draw(im), 43, 23, f % 12 - 3)
+    elif job == "heist_dragons_hoard":
+        _hoard(im, k, _wave(f, 2) if moving and k is None else 0, f == "caught")
     elif v == VERBS[2]:
         _front(im, job, k, 1 if moving and k is None and f % 6 == 3 else 0)
         if moving and k is None:
@@ -416,7 +538,7 @@ def _find(job, k):
             _purse(d, round(h[0] + (SACK_X - h[0]) * u), round(h[1] + (36 - h[1]) * u - 9 * math.sin(math.pi * u)))
         return im
     x0, y0 = (MARK + 16, 30) if verb(job) == VERBS[1] else (49, 28)
-    cols = [GOLD, VIOLET, AQUA] if "royal" in job or "wizard" in job or "noble" in job or "jewel" in job else [GOLD, (236, 176, 70), (214, 222, 234)]
+    cols = [GOLD, VIOLET, AQUA] if "royal" in job or "wizard" in job or "noble" in job or "jewel" in job or "dragon" in job else [GOLD, (236, 176, 70), (214, 222, 234)]
     for i in range(6):
         u = (k - i) / 7
         if 0 <= u < 1:
@@ -460,6 +582,12 @@ def _cover(im, kind):
                 y = b - i * 3
                 d.rectangle((x - w + o, y - 2, x + w + o, y), fill=c)
                 d.line((x - w + o + 1, y - 1, x + w + o - 2, y - 1), fill=(240, 230, 204))
+        elif kind == "gold":
+            for q in range(-9, 10):
+                h = 12 * math.sqrt(max(0, 1 - (q / 10) ** 2))
+                for y in range(int(b - h), b + 1):
+                    z = ((q * 7 + y * 13) % 17) / 17
+                    d.point((x + q, y), fill=((190, 126, 34), (238, 184, 58), (255, 224, 122), PALE)[min(3, int(z * 3.2 + (y < b - h + 1)))])
         else:  # an urn of flowers
             d.polygon([(x - 7, b - 10), (x + 7, b - 10), (x + 4, b), (x - 4, b)], fill=(206, 200, 206))
             d.polygon([(x + 2, b - 10), (x + 7, b - 10), (x + 4, b), (x + 1, b)], fill=(164, 156, 170))
@@ -493,12 +621,16 @@ def _tap(job, k):
     return im
 
 
+def loot_clips(job):
+    """What flies off the job, and its cover and sack (a quest step borrows them: quest_work.py)."""
+    return {"find": [cut(_find(job, k), BURST) for k in range(FIND)], "burst": [cut(_tap(job, k), BURST) for k in range(5)],
+            "creel": [_sack(job, n) for n in range(6)]}
+
+
 def job_clips(job, spr):
     """The job's clips in strip mode. spr: its own 48 px sprite (anim.py npc_clips)."""
     low = Image.new("RGBA", (48, 48))
     low.paste(spr, (0, 1))
     calm = [spr, low if verb(job) == VERBS[0] else spr]
-    return {"work": [target(job, spr, f) for f in range(FRAMES)], "rest": [target(job, s, "rest") for s in calm],
-            "caught": [target(job, spr, "caught", up if verb(job) in VERBS[:2] else 0) for up in (3, 4, 3, 1, 0, 0, 0, 0, 0)],
-            "find": [cut(_find(job, k), BURST) for k in range(FIND)], "burst": [cut(_tap(job, k), BURST) for k in range(5)],
-            "creel": [_sack(job, n) for n in range(6)]}
+    return dict({"work": [target(job, spr, f) for f in range(FRAMES)], "rest": [target(job, s, "rest") for s in calm],
+                 "caught": [target(job, spr, "caught", up if verb(job) in VERBS[:2] else 0) for up in (3, 4, 3, 1, 0, 0, 0, 0, 0)]}, **loot_clips(job))

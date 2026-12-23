@@ -132,7 +132,7 @@ static partial class Tests
         string sk = TipText(skillTip);
         Check(skillTip.Subtitle == "Gathering skill" && skillTip.Summary == null, "skill card subtitle/summary: " + skillTip.Subtitle);
         Check(FindStat(skillTip, "level").Value == "1" && HasStat(skillTip, "xp to next") && skillTip.Notice != null && skillTip.Notice.Label.StartsWith("Rank: "), "skill stats and rank");
-        Check(sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Ranks") && SectionLines(skillTip, "Nodes") == content.Skill("mining").Nodes.Count, "skill lists: " + sk);
+        Check(sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Ranks") && SectionLines(skillTip, "Nodes") == content.Skill("mining").Nodes.FindAll(x => !x.Hidden).Count, "skill lists (not the hidden seams): " + sk);
         Check(wiki.Tip(WikiKind.Monster, "nope", g) == null && wiki.Tip(WikiKind.Skill, "nope", g) == null, "no tip for unknowns");
         foreach (var e in wiki.Entries)
         {
@@ -209,6 +209,39 @@ static partial class Tests
         Check(Dailies.Nice(137) == 140 && Dailies.Nice(412) == 410 && Dailies.Nice(2380) == 2400 && Dailies.Nice(3) == 3, "friendly numbers");
     }
 
+    /// <summary>Finished tasks you didn't claim are paid when the day ends, live and away; unfinished ones aren't.</summary>
+    static void DailyPaidAtMidnight()
+    {
+        for (int finished = 0; finished <= Dailies.TaskCount; finished++)
+            foreach (bool away in new[] { false, true })
+            {
+                var g = new Game(content, GameState.CreateNew("dailypay", "D", T0), new SystemRng(3));
+                var now = T0;
+                g.Now = () => now;
+                g.CheckDailies();
+                var d = g.State.Daily;
+                long expect = 0;
+                for (int i = 0; i < finished; i++) { g.State.Stats.Add(d.Tasks[i].StatKey, d.Tasks[i].Amount); expect += d.Tasks[i].RewardCoins; }
+                g.CheckDailies();
+                if (finished > 0) { expect -= d.Tasks[0].RewardCoins; Dailies.Claim(g, 0); } // claimed by hand: not paid twice
+                if (finished == Dailies.TaskCount) expect += d.BonusCoins;
+                long before = g.State.Coins, told = 0;
+                string what = finished + " finished, " + (away ? "away" : "playing") + ": ";
+                g.DailyRolled += paid => told += paid;
+                now = T0.AddHours(20);
+                if (away)
+                {
+                    var r = OfflineProgress.Apply(g, 20 * 3600);
+                    Check(r.DailyCoins == expect, what + "in the report: " + r.DailyCoins);
+                }
+                else g.CheckDailies();
+                Check(g.State.Coins - before == expect && told == expect, what + "paid " + (g.State.Coins - before) + ", expected " + expect);
+                Check(d.Day == Dailies.DayOf(now) && !d.BonusClaimed && Dailies.Claimable(g.State) == 0, what + "then new tasks");
+                g.CheckDailies();
+                Check(g.State.Coins - before == expect, what + "paid once");
+            }
+    }
+
     static void DailyClockBack()
     {
         var g = new Game(content, GameState.CreateNew("daily2", "D", T0), new SystemRng(3));
@@ -222,7 +255,7 @@ static partial class Tests
         // Back three days, then forward again: same day, same tasks. Nothing to farm.
         now = T0.AddDays(2);
         int rolled = 0;
-        g.DailyRolled += () => rolled++;
+        g.DailyRolled += paid => rolled++;
         g.CheckDailies();
         Check(d.Day == day && d.Tasks[0].Claimed && d.Tasks[0].Describe(content) == first, "clock back: tasks stay");
         now = T0.AddDays(5);
@@ -267,6 +300,51 @@ static partial class Tests
         Check(Math.Abs(lastBack.Xp[wc] - last.Xp[wc]) < 1 && lastBack.Coins == last.Coins && lastBack.TotalLevel == last.TotalLevel, "sample values saved");
     }
 
+    /// <summary>Samples are saved as what changed since the one before: nothing is lost, idle skills cost nothing, and
+    /// saves from before (v27, every skill in every sample) read the same.</summary>
+    static void HistoryPacked()
+    {
+        var g = new Game(content, GameState.CreateNew("h", "H", T0), new SystemRng(4));
+        g.Now = () => T0;
+        g.DevSetAllLevels(60);
+        string why;
+        for (int i = 0; i < 40; i++)
+        {
+            if (i == 0) g.StartSkill("woodcutting", "tree_normal", out why);
+            if (i == 15) g.StopAction();
+            if (i == 25) g.StartSkill("mining", "rock_copper", out why);
+            g.Tick(600);
+        }
+        var h = g.State.History;
+        var json = SaveSerializer.ToJson(g.State);
+        Func<History, string> same = back =>
+        {
+            if (back.Samples.Count != h.Samples.Count) return "count " + back.Samples.Count;
+            for (int n = 0; n < h.Samples.Count; n++)
+                for (int i = 0; i < h.SkillIds.Count; i++)
+                    if (Math.Abs(back.Samples[n].Xp[i] - h.Samples[n].Xp[i]) > 0.06) return "sample " + n + " " + h.SkillIds[i];
+            return null;
+        };
+        Check(same(SaveSerializer.FromJson(json).History) == null, "every value back: " + same(SaveSerializer.FromJson(json).History));
+        var d = Json.ParseObject(json);
+        var rows = Json.GetArray(Json.GetObject(d, "history"), "samples");
+        Check(((List<object>)rows[0]).Count == 4 + 2 * h.SkillIds.Count, "the first sample has every skill");
+        Check(((List<object>)rows[5]).Count == 6 && ((List<object>)rows[20]).Count == 4, "then only the one trained, or none when idle");
+
+        // The same save as v27 wrote it.
+        rows.Clear();
+        foreach (var smp in h.Samples)
+        {
+            var row = new List<object> { smp.T, smp.Coins, smp.Earned, (long)smp.TotalLevel };
+            foreach (var x in smp.Xp) row.Add(Math.Round(x, 1));
+            rows.Add(row);
+        }
+        d["version"] = 27L;
+        var old = Json.Write(d);
+        Check(same(SaveSerializer.FromJson(old).History) == null, "a v27 save reads the same: " + same(SaveSerializer.FromJson(old).History));
+        Check(SaveSerializer.ToJson(SaveSerializer.FromJson(old)).Length < old.Length, "and is written smaller");
+    }
+
     static void StatsCounting()
     {
         var g = NewGame();
@@ -294,6 +372,61 @@ static partial class Tests
         Check(cs.Get(Stat.DamageDealt) > 0 && Math.Abs(cs.Get(Stat.CombatSeconds) - 300) < 1e-6, "damage + time");
     }
 
+    static void RecordBookNumbers()
+    {
+        var g = NewGame();
+        var s = g.State.Stats;
+        Check(RecordBook.MostFought(content, g.State) == null, "no fights yet");
+        s.Add(Stat.Kills("goblin"), 5);
+        s.Add(Stat.Kills("chicken"), 5);
+        var first = content.MonsterList.Find(m => m.Id == "goblin" || m.Id == "chicken");
+        Check(RecordBook.MostFought(content, g.State) == first, "a tie: the first in the list");
+        s.Add(Stat.Kills("troll"), 6);
+        Check(RecordBook.MostFought(content, g.State).Id == "troll", "the most killed");
+
+        var none = RecordBook.PaidFor(g.State);
+        Check(none.Count == 6 && none[5].StatKey == null && none.TrueForAll(x => x.Coins == 0), "nothing paid yet: every kind at 0");
+        s.Add(Stat.CoinsSpent, 1000);
+        s.Add(Stat.DecorCoins, 300);
+        s.Add(Stat.QueueHourCoins, 450);
+        s.Add(Stat.TradeCoinsSpent, 70);
+        s.Add(Stat.ReaperCoins, 5);
+        var paid = RecordBook.PaidFor(g.State);
+        Check(paid[0].StatKey == Stat.QueueHourCoins && paid[1].StatKey == Stat.DecorCoins, "most first");
+        Check(paid[5].StatKey == null && paid[5].Coins == 325, "the rest, last: " + paid[5].Coins);
+        double sum = 0;
+        foreach (var p in paid) sum += p.Coins;
+        Check(sum == 1075, "adds up to everything paid: " + sum);
+        s.Add(Stat.OvertimeCoins, 5000); // more than the total ever counted (a save from before the total)
+        Check(RecordBook.PaidFor(g.State)[5].Coins == 0, "the rest never goes below 0");
+
+        var fresh = NewGame();
+        s = fresh.State.Stats;
+        s.Add(Stat.SkillSeconds("mining"), 60);
+        s.Add(Stat.SkillSeconds("melee"), 90);
+        s.Add(Stat.SkillSeconds(SkillIds.Hitpoints), 90);
+        fresh.State.Skill("fishing").Xp = 10;
+        var by = RecordBook.SkillsByTime(content, fresh.State);
+        Check(by.Count == content.SkillList.Count && by[2].Id == "mining" && by[3].Id == "fishing", "time, then XP");
+        var idle = by.GetRange(4, by.Count - 4).ConvertAll(x => content.SkillList.IndexOf(x));
+        for (int i = 1; i < idle.Count; i++) Check(idle[i - 1] < idle[i], "the untrained keep their order");
+        double own = 0;
+        foreach (var sk in content.SkillList) own += RecordBook.OwnSeconds(fresh.State, sk.Id);
+        Check(own == 150, "fighting time counts once: " + own);
+    }
+
+    /// <summary>The book page (palette.uss --book-paper) as Contrast wants it.</summary>
+    static void SkillInks()
+    {
+        Func<string, int, float> ch = (hex, i) => Convert.ToInt32(hex.Substring(1 + i * 2, 2), 16) / 255f;
+        const string paper = "#e6d2a6";
+        foreach (var sk in content.SkillList)
+        {
+            double k = Contrast(ch(sk.Ink, 0), ch(sk.Ink, 1), ch(sk.Ink, 2), ch(paper, 0), ch(paper, 1), ch(paper, 2));
+            Check(k >= 3, sk.Id + ": Ink " + sk.Ink + " is too pale on paper (" + k.ToString("0.00") + ":1, needs 3:1)");
+        }
+    }
+
     static void CompletionLog()
     {
         var g = NewGame();
@@ -310,7 +443,76 @@ static partial class Tests
         g.StartCombat("chicken", out why);
         g.Tick(120);
         Check(Completion.HasKilled(g.State, "chicken") && Completion.Of(content, g.State).Monsters.Found == 1, "chicken logged");
-        Check(Completion.Sources(content, "ore_copper").Count == 5, "copper: mining (rock and Copper Hills Seam) + armoured dummy + goblin + guard");
+        Check(Completion.Sources(content, "ore_copper").Count == 6, "copper: mining (rock and Copper Hills Seam) + a voyage's mixed cargo + armoured dummy + goblin + guard");
+        Check(Completion.Sources(content, "ore_copper", n => Cartography.Known(g.State, n)).Count == 5, "the hidden seam isn't named before it's found");
+    }
+
+    static void CompletionChapters()
+    {
+        // Every entry is in one chapter, and the chapters add up to the whole log, found and total.
+        var g = NewGame();
+        var c = Completion.Of(content, g.State);
+        int items = 0, total = 0;
+        for (int i = 0; i < LogChapters.Count; i++)
+        {
+            var ch = (LogChapter)i;
+            Check(c.Chapter(ch).Total > 0 && c.Chapter(ch).Found == 0, ch + " has entries, none found on a fresh profile");
+            total += c.Chapter(ch).Total;
+            items += LogChapters.Items(content, ch).Count;
+        }
+        Check(total == c.Overall.Total && items == content.ItemList.Count, "chapters cover the log once: " + total + " / " + c.Overall.Total);
+        foreach (var p in new[] { "ore_gold=Materials", "sapphire=Materials", "apple=Food", "nettle_draught=Food", "arrow_bronze=Weapons",
+            "unstrung_bow_oak=Weapons", "outfit_woodcutting=Skilling", "lockpick_iron=Skilling", "crowbar=Skilling", "glyph_air=Magic",
+            "relic_sun_disc=Magic", "wish_orb_1=Magic", "totem_oak=Magic", "altar=Home", "wooden_stool=Home", "coins=Curios", "ribbon_goblin=Curios", "hen=Curios" })
+        {
+            var kv = p.Split('=');
+            Check(LogChapters.Of(content, content.Item(kv[0])).ToString() == kv[1], kv[0] + " is in " + kv[1] + ": " + LogChapters.Of(content, content.Item(kv[0])));
+        }
+        foreach (var it in LogChapters.Items(content, LogChapter.Weapons))
+            Check(it.Equip == null || it.Equip.Slot == EquipSlot.Weapon || it.Equip.Slot == EquipSlot.Shield, it.Id + " is a weapon");
+
+        g.GainItem("sapphire", 2);
+        g.State.Stats.Add(Stat.Kills("goblin"), 3);
+        g.DevSetPet(content.PetList[0].Id, true);
+        c = Completion.Of(content, g.State);
+        Check(c.Chapter(LogChapter.Materials).Found == 1 && c.Chapter(LogChapter.Monsters).Found == 1 && c.Chapter(LogChapter.Pets).Found == 1
+            && c.Chapter(LogChapter.Food).Found == 0, "a find counts in its own chapter");
+        Check(c.Chapter(LogChapter.Materials).Found + 2 == c.Overall.Found, "and in the total");
+    }
+
+    /// <summary>The completion log's page: where each entry comes from, and the numbers under its name.</summary>
+    static void CompletionLogPages()
+    {
+        var g = NewGame();
+        var w = new Wiki(content);
+        foreach (var it in content.ItemList) Check(w.LogWays(WikiKind.Item, it.Id, g).Count > 0, it.Id + " says where to get it");
+        foreach (var m in content.MonsterList) Check(w.LogWays(WikiKind.Monster, m.Id, g).Count > 0, m.Id + " says where to find it");
+        foreach (var p in content.PetList) Check(w.LogWays(WikiKind.Pet, p.Id, g).Count > 0, p.Id + " says how to find it");
+
+        var ways = w.LogWays(WikiKind.Item, "sapphire", g);
+        var links = new HashSet<WikiEntry>();
+        foreach (var x in ways) Check(x.Link == null || links.Add(x.Link), "each place once: " + x.Name);
+        var rock = ways.Find(x => x.Name == "Sapphire Rock");
+        Check(rock != null && rock.Note == "Mining Lv " + content.Node("mining", "rock_sapphire").LevelRequired && rock.Link.Kind == WikiKind.Node, "a rock: its name, skill and level");
+        for (int i = 1; i < ways.Count; i++) Check(ways[i - 1].Level <= ways[i].Level, "easiest first: " + ways[i - 1].Name + ", " + ways[i].Name);
+        var shop = w.LogWays(WikiKind.Item, "training_sword", g);
+        Check(shop.Count == 1 && shop[0].Link != null && shop[0].Link.Id == "melee", "shop supplies link their skill");
+        var fresh = new Game(content, GameState.CreateNew("p2", "Fresh", T0)); // NewGame opens every area
+        var goblin = w.LogWays(WikiKind.Monster, "goblin", fresh);
+        Check(goblin.Count == 2 && goblin[0].Note == "1 league from town" && goblin[1].Name.StartsWith("Defeat 20"), "a monster: its area, and what opens it");
+        Check(w.LogWays(WikiKind.Monster, "goblin", g).Count == 1, "an open area needs nothing");
+
+        g.GainItem("sapphire", 5);
+        g.SellItem("sapphire", 2);
+        var facts = w.LogFacts(WikiKind.Item, "sapphire", g);
+        Check(facts.Count == 3 && facts[0].Value == "5" && facts[1].Value == "3" && facts[2].Value == content.Item("sapphire").SellValue + "g", "found 5, 3 in the bank, sells for");
+        Check(w.LogFacts(WikiKind.Item, "coins", g).Count == 2, "coins have no price");
+        g.State.Stats.Add(Stat.Kills("goblin"), 7);
+        Check(w.LogFacts(WikiKind.Monster, "goblin", g)[0].Value == "7", "a monster's kills");
+        var pet = content.PetForSkill("mining").Id;
+        Check(w.LogFacts(WikiKind.Pet, pet, g).Count == 1, "a pet not found: only its bonus");
+        g.DevSetPet(pet, true);
+        Check(w.LogFacts(WikiKind.Pet, pet, g).Count == 3, "a pet found: when, and after how long");
     }
 
     static void PetTrainingBuys()
@@ -527,6 +729,61 @@ static partial class Tests
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.Achievements.ContainsKey("lvl_mining_25") && s.Achievements["lvl_mining_25"] == T0, "saved with date");
         foreach (var a in content.AchievementList) Check(a.Target > 0 && a.Value(g.State) >= 0, a.Id + " evaluates");
+    }
+
+    static void AchievementsBoard()
+    {
+        // Every achievement hangs in exactly one place, on its category's tab.
+        var seen = new Dictionary<string, int>();
+        Action<AchievementDef, string> on = (a, tab) =>
+        {
+            int n;
+            seen.TryGetValue(a.Id, out n);
+            seen[a.Id] = n + 1;
+            Check(a.Category == tab, a.Id + " is on the " + tab + " tab");
+        };
+        foreach (var tab in AchievementBoard.Categories)
+        {
+            var p = AchievementBoard.Page(content, tab);
+            foreach (var l in p.Ladders) { foreach (var a in l.Steps) on(a, tab); foreach (var a in l.Counts) on(a, tab); }
+            foreach (var a in p.Trophies) { on(a, tab); Check(content.Monster(a.MonsterId) != null, a.Id + ": a monster to mount"); }
+            foreach (var a in p.Feats) on(a, tab);
+        }
+        foreach (var a in content.AchievementList) Check(seen.ContainsKey(a.Id) && seen[a.Id] == 1, a.Id + " hangs once on the achievements page");
+        Check(AchievementBoard.Page(content, "Skills").Ladders.Count == content.SkillList.Count + 1, "a banner per skill, and total level");
+        Check(AchievementBoard.Page(content, "Combat").Trophies.Count == content.MonsterList.Count, "a trophy per monster");
+
+        // The rolled-up end hangs behind the step being worked on: the first one not unlocked, however far along it is.
+        var g = NewGame();
+        g.Now = () => T0;
+        var mining = content.Achievement("lvl_mining_10").Ladder;
+        Check(mining.Steps.Count == 5 && mining.Counts.Count == 3 && mining.Next(g.State) == 0 && mining.NextCount(g.State) == 0, "a new skill's banner is rolled up to its first step");
+        foreach (var at in new[] { new[] { 9, 0 }, new[] { 10, 1 }, new[] { 11, 1 }, new[] { 24, 1 }, new[] { 25, 2 }, new[] { 38, 2 }, new[] { 49, 2 }, new[] { 98, 4 }, new[] { 99, 5 } })
+        {
+            g.State.Skill("mining").Xp = XpTable.XpForLevel(at[0]);
+            g.CheckAchievements();
+            int next = mining.Next(g.State);
+            Check(next == at[1], "level " + at[0] + " works on step " + at[1] + ", not " + next);
+            for (int i = 0; i < mining.Steps.Count; i++)
+                Check(g.State.Achievements.ContainsKey(mining.Steps[i].Id) == i < next, "level " + at[0] + ": the banner shows what's unlocked, step " + i);
+        }
+        foreach (var l in content.AchievementLadders) Check(l.Next(NewGame().State) == 0, l.Id + ": starts rolled up");
+
+        // Next up: closest first, never an unlocked one.
+        var h = NewGame();
+        h.State.Skill("sailing").Xp = XpTable.XpForLevel(24);
+        h.State.Stats.Add(Stat.SkillActions("sailing"), 931);
+        h.CheckAchievements();
+        var up = AchievementBoard.NextUp(content, h.State, a => a.Value(h.State), 4);
+        Check(up.Count == 4 && up[0].Id == "lvl_sailing_25" && up[1].Id == "total_50" && up[2].Id == "act_sailing_1000", "closest first: " + string.Join(",", up.ConvertAll(a => a.Id).ToArray()));
+        Check(up.TrueForAll(a => !h.State.Achievements.ContainsKey(a.Id)), "only unfinished ones");
+        Check(AchievementBoard.Left(up[0], 24) == "1 level" && AchievementBoard.Left(up[2], 931) == "69 actions", "what's left: " + AchievementBoard.Left(up[2], 931));
+        Check(AchievementBoard.Amount(up[0], 24) == "24 / 25" && AchievementBoard.Amount(content.Achievement("items_50"), 31.7) == "31% / 50%", "how far along");
+        Check(AchievementBoard.Left(content.Achievement("items_50"), 31.7) == "19%" && AchievementBoard.Left(content.Achievement("deaths_1"), 0) == "", "percent, and a yes or no");
+
+        // Rows as even as they can be.
+        Check(AchievementBoard.PerRow(24, 12) == 12 && AchievementBoard.PerRow(24, 16) == 12 && AchievementBoard.PerRow(24, 10) == 8 && AchievementBoard.PerRow(24, 5) == 5
+            && AchievementBoard.PerRow(2, 12) == 2 && AchievementBoard.PerRow(0, 12) == 1 && AchievementBoard.PerRow(3, 0) == 1, "banners per row");
     }
 
     /// <summary>Idle the current quest node until its step is done (or give up after the time it should take x3).</summary>
@@ -773,6 +1030,38 @@ static partial class Tests
         Check(string.Join(",", MusicTracks.For(g)) == "skill_woodcutting,gameplay", "skill track, then gameplay");
         Check(g.StartCombat("chicken", out why), "start combat: " + why);
         Check(string.Join(",", MusicTracks.For(g)) == "combat,gameplay", "combat track, then gameplay");
+    }
+
+    static void MenuSounds()
+    {
+        foreach (var s in UiSounds.All)
+        {
+            Check(SfxExists(s), "Sfx/" + s + " (soundgen.py)");
+            Check(UiSounds.Volume(s) > 0 && UiSounds.Volume(s) <= 1, s + " has a volume");
+        }
+        var p = new PressSound();
+        Check(!p.Active && p.End() == null, "no press, no sound");
+        p.Begin(UiSounds.Click);
+        Check(p.Active && p.End() == UiSounds.Click && !p.Active, "a plain button clicks");
+        p.Begin(null);
+        Check(p.End() == null, "a press on nothing is silent");
+        p.Begin(null);
+        Check(!p.Offer(UiSounds.Unfold), "it waits for the rest of the press");
+        Check(p.End() == UiSounds.Unfold, "a header isn't a button, but its fold sounds");
+        p.Begin(UiSounds.Click);
+        p.Offer(UiSounds.Close);
+        p.Offer(UiSounds.Open);
+        p.Offer(UiSounds.Close);
+        Check(p.End() == UiSounds.Open, "a window that takes another's place: only the opening");
+        p.Begin(UiSounds.Tab);
+        p.Offer(UiSounds.Close);
+        Check(p.Offer(UiSounds.Nav), "a menu that closes on the page it opens: the page, at once");
+        Check(!p.Offer(UiSounds.Nav) && !p.Offer(UiSounds.Open) && p.End() == null, "and nothing after it");
+        p.Begin(UiSounds.Click);
+        p.Offer(UiSounds.On);
+        Check(p.End() == UiSounds.On, "a switch replaces the click");
+        p.Begin(UiSounds.Tab);
+        Check(p.End() == UiSounds.Tab, "nothing is left over from the press before");
     }
 
     static void CompletionMissedChoice()

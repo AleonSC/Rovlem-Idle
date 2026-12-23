@@ -7,8 +7,8 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The Questing page: the quest list, with the picked quest beside it in landscape; in portrait a click opens the
-    /// quest in a popup instead (Popup.Open, see SetPortrait). A quest shows its requirements
+    /// The Questing page: the quest log as slips of parchment, with the picked quest on a sheet beside it in landscape; in
+    /// portrait a click opens the sheet as a popup instead (Popup.OpenCard, see SetPortrait). A quest shows its requirements
     /// (with ticks) and rewards until started; then the journal so far and the current step, told as dialogue with
     /// what it needs: a button to talk, a node to idle, items to hand in, a boss to fight or a choice to make.
     /// The detail rebuilds when the quest moves on; progress, bank counts and ticks update in place.
@@ -72,16 +72,13 @@ namespace Lemrov.Unity.UI
             foreach (var q in game.Content.QuestList)
             {
                 var quest = q;
-                // Banner row: the quest's art in a well, its name and a status tag; the picked one has a gold edge and a ◆.
-                var row = Banner.Card("dim", "quest-row");
-                row.Add(Banner.Diamond());
+                // A pinned slip: the quest's art in a well, its name and status (DONE as a stamp); the picked one slides out.
+                var row = Banner.Parchment(rows.Count, "slip", "quest-row");
                 row.Add(Banner.Well(Art.Sprite(Art.Load("Quests", q.Id), Art.Px1, q.Name, "quest-row-icon"), "quest-row-well"));
                 var rc = Ui.Div("header-col");
-                rc.Add(Ui.Text(q.Name, "h2", "quest-row-name"));
-                var statusRow = Ui.Div("row");
-                var status = Banner.Tag("", "small", "quest-row-status");
-                statusRow.Add(status);
-                rc.Add(statusRow);
+                rc.Add(Ui.Text(q.Name, "quest-row-name"));
+                var status = Ui.Text("", "quest-row-status");
+                rc.Add(status);
                 row.Add(rc);
                 Ui.OnClick(row, e => Pick(quest));
                 rows[q] = row;
@@ -110,8 +107,8 @@ namespace Lemrov.Unity.UI
             listStamp = 0;
         }
 
-        /// <summary>Show this quest: beside the list in landscape; in portrait in a popup with the quest's art and name
-        /// in the head and giver ◆ area under it. The panel keeps refreshing it while it's open.</summary>
+        /// <summary>Show this quest: beside the list in landscape; in portrait as a popup that is the parchment itself, its
+        /// head above the part that scrolls. The panel keeps refreshing it while it's open.</summary>
         public void Pick(QuestDef q)
         {
             if (!portrait) { picked = q; detailStamp = 0; listStamp = 0; return; }
@@ -122,10 +119,16 @@ namespace Lemrov.Unity.UI
             DetailStamp().Changed(ref detailStamp);
             BuildDetail();
             foreach (var a in live) a();
-            layer = Popup.Open(Root, Art.Load("Quests", q.Id), q.Name, Meta(q), detail, "quest-popup");
+            var sheet = Banner.Parchment(0, "modal", "popup", "quest-popup");
+            sheet.Add(Head(q));
+            var scroll = new Carousel("modal-scroll") { FitContent = true };
+            scroll.Add(detail);
+            sheet.Add(scroll);
+            sheet.Add(Ui.CloseBtn(ClosePopup, "Close", "quest-close"));
+            layer = Popup.OpenCard(Root, sheet);
         }
 
-        /// <summary>Landscape: close the picked quest's card, leaving the side empty again.</summary>
+        /// <summary>Landscape: take the picked quest's sheet down, leaving the side empty again.</summary>
         void Unpick()
         {
             picked = null;
@@ -145,6 +148,20 @@ namespace Lemrov.Unity.UI
             picked = null;
             live.Clear();
             listStamp = 0;
+        }
+
+        /// <summary>The sheet's head: the quest's art in a well, its name in ink and giver ◆ area under it.</summary>
+        VisualElement Head(QuestDef q)
+        {
+            var head = Ui.Div("quest-head");
+            head.Add(Banner.Well(Art.Sprite(Art.Load("Quests", q.Id), 0, q.Name), "quest-head-well"));
+            var col = Ui.Div("quest-head-col");
+            var title = Ui.Text(q.Name.ToUpperInvariant(), "quest-title");
+            if (!portrait) HoverCard.Attach(title, WikiKind.Quest, q.Id);
+            col.Add(title);
+            col.Add(Meta(q));
+            head.Add(col);
+            return head;
         }
 
         /// <summary>"giver, title ◆ area".</summary>
@@ -194,12 +211,12 @@ namespace Lemrov.Unity.UI
                 {
                     var s = Quests.Status(c, st, q);
                     Ui.SetText(rowStatus[q], StatusText(s));
-                    rows[q].EnableInClassList("selected", q == picked);
                     rows[q].EnableInClassList("picked", q == picked);
-                    rowStatus[q].EnableInClassList("off", s == QuestStatus.Locked);
-                    rowStatus[q].EnableInClassList("soft", s == QuestStatus.Done);
+                    rows[q].EnableInClassList("ready", s == QuestStatus.Ready);
+                    rows[q].EnableInClassList("doing", s == QuestStatus.InProgress);
                     rows[q].EnableInClassList("done", s == QuestStatus.Done);
                     rows[q].EnableInClassList("locked", s == QuestStatus.Locked);
+                    rows[q].EnableInClassList("worn", s == QuestStatus.Locked && q != picked); // darker paper
                 }
             if (picked == null || detail == null) return;
             if (DetailStamp().Changed(ref detailStamp)) BuildDetail();
@@ -216,30 +233,32 @@ namespace Lemrov.Unity.UI
             var st = game.State;
             var q = picked;
             var status = Quests.Status(c, st, q);
-            // Landscape: a banner card with a QUEST kicker, the name on a plank and giver ◆ area. Portrait: the popup's
-            // head holds those. Then a rule and the story so far.
+            // Landscape: a sheet of parchment with its head. Portrait: the popup is the sheet and has the head already.
+            // Then a rule and the story so far.
             var card = detail;
             if (!portrait)
             {
-                card = Banner.Card("quest-card");
+                card = Banner.Parchment(0, "quest-sheet");
                 detail.Add(card);
+                card.Add(Head(q));
                 card.Add(Ui.CloseBtn(Unpick, "Close", "quest-close"));
-                Label kickerText;
-                card.Add(Banner.Kicker("QUEST", out kickerText, "quest-kicker"));
-                var plankRow = Ui.Div("quest-plank-row");
-                plankRow.Add(HoverCard.Attach(Banner.Plank(q.Name.ToUpperInvariant(), false, "quest-plank"), WikiKind.Quest, q.Id));
-                card.Add(plankRow);
-                card.Add(Meta(q));
             }
             card.Add(Banner.Rule("quest-rule"));
             card.Add(Ui.Text(q.Summary, "quest-summary"));
 
             if (status == QuestStatus.Locked || status == QuestStatus.Ready)
             {
-                card.Add(Banner.Section("Requirements", null, "quest-section"));
-                foreach (var r in q.Requires) card.Add(RequirementLine(r));
-                card.Add(Banner.Section("Rewards", null, "quest-section"));
-                card.Add(RewardList(q));
+                // Side by side; one under the other in portrait.
+                var two = Ui.Div("quest-two");
+                var need = Ui.Div("quest-half");
+                need.Add(Banner.Section("Requirements", null, "quest-section"));
+                foreach (var r in q.Requires) need.Add(RequirementLine(r));
+                two.Add(need);
+                var pay = Ui.Div("quest-half");
+                pay.Add(Banner.Section("Rewards", null, "quest-section"));
+                pay.Add(RewardList(q));
+                two.Add(pay);
+                card.Add(two);
                 var start = Ui.Btn("START QUEST", () =>
                 {
                     string why = game.StartQuest(q.Id);
@@ -308,22 +327,37 @@ namespace Lemrov.Unity.UI
         {
             var c = game.Content;
             var box = Ui.Div("quest-rewards");
-            box.Add(Ui.Text(Format.Whole(q.TotalXp) + " Questing XP", "quest-reward"));
-            box.Add(Ui.Text("+" + q.Proficiency + "% Questing proficiency", "quest-reward", "quest-reward-prof"));
-            foreach (var line in q.Reward.Describe(c)) box.Add(Ui.Text(line, "quest-reward"));
+            box.Add(RewardLine(Art.Load("Ui", "icon_xp"), Format.Whole(q.TotalXp) + " Questing XP"));
+            box.Add(RewardLine(Art.Load("Ui", "icon_proficiency"), "+" + q.Proficiency + "% Questing proficiency", "quest-reward-prof"));
+            foreach (var line in q.Reward.Lines(c)) box.Add(RewardLine(line));
             var p = Quests.Progress(game.State, q.Id);
             var picked = p != null ? Quests.Choice(q, p.Choice) : null;
-            if (picked != null) foreach (var line in picked.Reward.Describe(c)) box.Add(Ui.Text(line, "quest-reward"));
+            if (picked != null) foreach (var line in picked.Reward.Lines(c)) box.Add(RewardLine(line));
             else
                 foreach (var s in q.Steps)
                     if (s.Kind == QuestStepKind.Choice) box.Add(Ui.Text("+ more, depending on a choice you make", "dim", "small"));
             return box;
         }
 
+        static VisualElement RewardLine(QuestRewardLine l)
+        {
+            return RewardLine(l.Node != null ? Art.Node(l.Node) : l.SkillId != null ? Art.Skill(l.SkillId) : Art.Item(l.ItemId), l.Text);
+        }
+
+        /// <summary>A reward: its icon and text.</summary>
+        static VisualElement RewardLine(Texture2D icon, string text, params string[] classes)
+        {
+            var row = Ui.Div(classes);
+            row.AddToClassList("quest-reward");
+            row.Add(Art.Sprite(icon, 0, text, "quest-reward-icon"));
+            row.Add(Ui.Text(text, "quest-reward-text"));
+            return row;
+        }
+
         VisualElement StepBox(QuestDef q, QuestStep step)
         {
-            var box = Banner.Card("dim", "quest-step");
-            box.Add(Ui.Text(step.Objective, "h2", "quest-objective"));
+            var box = Ui.Div("quest-step");
+            box.Add(Ui.Text(step.Objective, "quest-objective"));
             // The step's lines write themselves out one after another the first time this step shows (Typewriter).
             var typing = new List<Typewriter>();
             foreach (var l in Quests.Lines(game.State, q, step)) box.Add(Line(l, typing));
@@ -424,7 +458,7 @@ namespace Lemrov.Unity.UI
                 bar.Set((double)done / step.Goal);
                 Ui.SetText(count, Format.Whole(done) + " / " + Format.Whole(step.Goal) + (working ? "  ·  working" : ""));
                 Ui.SetText(go, working ? "WORKING…" : "START");
-                // Can't start (already working, or too low a level): btn-secondary on grey tails. It stays clickable, so
+                // Can't start (already working, or too low a level): btn-secondary on brown rolls. It stays clickable, so
                 // a too-low level still says why.
                 go.EnableInClassList("btn-primary", !working && !tooLow);
                 go.EnableInClassList("btn-secondary", working || tooLow);

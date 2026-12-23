@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Puts the equipped cosmetics on the app root as USS classes (the cosmetic id is the class), so
-    /// Lemrov.uss does all the restyling. The player's own colours are classes too, one per picked wheel cell
+    /// The USS (Styles/cosmetics.uss, theme-colors.uss) does all the restyling. The player's own colours are classes too, one per picked wheel cell
     /// (<see cref="ThemeColors.ClassFor"/>, Styles/theme-colors.uss). Change-only: classes are swapped only when an
     /// equip or a colour changes. With no profile loaded (profile screen) everything shows its default look.
     /// </summary>
@@ -27,6 +27,7 @@ namespace Lemrov.Unity.UI
         {
             foreach (var slot in slots)
             {
+                if (CosmeticDef.IsLook(slot)) continue; // outfits and weapons dress the character (PlayerLook)
                 var def = game != null ? game.EquippedCosmetic(slot) : null;
                 string id = def != null ? def.Id : null;
                 string old;

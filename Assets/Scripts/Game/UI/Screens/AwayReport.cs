@@ -364,6 +364,14 @@ namespace Lemrov.Unity.UI
                 AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
                 sec.Add(h);
             }
+            foreach (var n in r.NodesFound)
+            {
+                var icon = Art.Sprite(Art.Node(n), 0, n.Name, "away-icon");
+                if (live) HoverCard.Attach(icon, WikiKind.Node, n.Id);
+                var h = Highlight("tone-gold", icon, "HIDDEN PLACE FOUND", n.Name, c.Skill(n.SkillId).Name + " level " + n.LevelRequired);
+                AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
+                sec.Add(h);
+            }
             foreach (var a in r.Achievements)
             {
                 var h = Highlight("tone-good", Art.Sprite(Art.Skill("achievements"), 0, a.Name, "away-icon"), "ACHIEVEMENT",
@@ -608,7 +616,11 @@ namespace Lemrov.Unity.UI
             if (sa != null && sa.Node.SiftsSeeds) return false; // a sifted seed is routine, not a rare find
             if (sa != null) drops = sa.Node.Forage != null ? ForageDef.Loot(sa.Node, 1) : sa.Node.Outputs;
             var ca = game.CurrentAction as CombatAction;
-            if (ca != null) drops = ca.Monster.Drops;
+            if (ca != null)
+            {
+                drops = ca.Monster.Drops;
+                if (ca.Dungeon != null) drops = new List<Drop>(ca.Dungeon.Chest).Exists(d => d.ItemId == itemId) ? ca.Dungeon.Chest : drops;
+            }
             return Rarity.IsRare(Rarity.OfItem(drops, itemId));
         }
 
@@ -616,6 +628,9 @@ namespace Lemrov.Unity.UI
         {
             var chips = Ui.Div("away-chips", "away-extras");
             if (r.DailyTasks.Count > 0) chips.Add(Extra("daily", r.DailyTasks.Count + (r.DailyTasks.Count == 1 ? " daily task done" : " daily tasks done")));
+            if (r.DailyCoins > 0) chips.Add(Extra("daily", "Daily tasks paid " + Format.Whole(r.DailyCoins) + " coins"));
+            if (r.SlayerTasks > 0) chips.Add(Extra(SkillIds.Slayer, r.SlayerTasks + (r.SlayerTasks == 1 ? " Slayer task done" : " Slayer tasks done") + ", +" + Format.Whole(r.SlayerPoints) + " " + Slayer.PointsShort));
+            if (r.DungeonRuns > 0) chips.Add(Extra("dungeon", Format.Whole(r.DungeonRuns) + (r.DungeonRuns == 1 ? " dungeon run cleared" : " dungeon runs cleared")));
             if (r.Kills > 0) chips.Add(Extra("combat", Format.Whole(r.Kills) + (r.Kills == 1 ? " monster defeated" : " monsters defeated")));
             foreach (var chip in chips.Children()) AddBeat(chip);
             return chips.childCount > 0 ? chips : null;

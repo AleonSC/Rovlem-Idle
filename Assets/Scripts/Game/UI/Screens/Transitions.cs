@@ -9,7 +9,8 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Full-screen transitions drawn over the app (last child of <c>.app</c>, so themes reach it):
     /// <list type="bullet">
-    /// <item>Launch splash: embers, the "LEMROV." wordmark dropping in glyph by glyph, a blocky loading bar, then a fade to the profile screen.</item>
+    /// <item>Launch splash: the city gate at the hour (<see cref="CityGate"/>), the "LEMROV." wordmark dropping in letter by letter over it, a
+    /// notched loading bar, then a fade to the profile screen.</item>
     /// <item>Keep doors: on Continue / Begin the two halves of a stone wall close (grinding, then a thud and a small
     /// shake; an iron-banded seam where they meet), the profile loads behind them, a seal and "Welcome back" show
     /// (with the offline report, if there is one), then the doors open on the game (latch clank, grind).</item>
@@ -17,7 +18,7 @@ namespace Lemrov.Unity.UI
     /// Touches on the doors: grit puffs out of the seam on the slam (Settings.SceneParticles), a glint crosses the seal,
     /// and as the doors part the screen behind them (<see cref="Behind"/>) settles from a little too large and dim.
     /// Purely visual: the profile still loads through <see cref="GameRunner.LoadProfile"/>. Motion is set per frame
-    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Lemrov.uss ("Transitions"). Click fast-forwards the splash.
+    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Styles/transitions.uss. Click fast-forwards the splash.
     /// </summary>
     public sealed class Transitions
     {
@@ -26,8 +27,10 @@ namespace Lemrov.Unity.UI
 
         // Splash
         const float SplashLength = 2.9f;
-        readonly VisualElement splash, splashBar, splashBarFill;
-        readonly List<VisualElement> letters = new List<VisualElement>();
+        const int BarSteps = 24;
+        readonly VisualElement splash, splashBg, splashBar, splashBarFill;
+        readonly VisualElement[] letters;
+        CityGate gate; // only while the splash is up
         const float SplashSkipSpeed = 6f; // a click plays the rest this much faster (a jump to the end looked frozen)
         float splashT = -1, splashSpeed = 1, splashLast;
 
@@ -75,24 +78,34 @@ namespace Lemrov.Unity.UI
             // ---- Splash ----
             splash = Ui.Div("splash");
             // The backdrop reaches past the safe-area insets, so the screen behind never shows in the bars.
-            var splashBg = Ui.Div("splash-bg");
+            splashBg = Ui.Div("splash-bg");
             UiRoot.Bleed(splashBg);
-            var embers = Ui.Div("splash-embers");
-            CosmeticFx.Pin(embers, "bg_embers");
-            splashBg.Add(embers);
             splash.Add(splashBg);
             var center = Ui.Div("splash-center");
-            var word = Ui.Div("splash-title");
-            for (int i = 0; i < 7; i++) // Art/Ui/title_glyph_0..6: L E M R O V and the seal
-            {
-                var l = Ui.Div("splash-letter", "splash-glyph-" + i);
-                letters.Add(l);
-                word.Add(l);
-            }
-            center.Add(word);
+            center.Add(Ui.Div("splash-shade")); // the wall darkened behind the letters, and the fires' warmth on it
+            center.Add(Ui.Div("splash-warmth"));
+            var word = new Wordmark("splash-title");
+            letters = word.Letters;
+            center.Add(word.Root);
+            // The bar: a gold frame with a diamond at each end; its fill steps from notch to notch, bright at the head.
             splashBar = Ui.Div("splash-bar");
+            var track = Ui.Div("splash-bar-track");
             splashBarFill = Ui.Div("splash-bar-fill");
-            splashBar.Add(splashBarFill);
+            foreach (var part in new[] { "splash-bar-light", "splash-bar-dark", "splash-bar-glow", "splash-bar-head" }) splashBarFill.Add(Ui.Div(part));
+            track.Add(splashBarFill);
+            for (int i = 1; i < BarSteps; i++)
+            {
+                var notch = Ui.Div("splash-bar-notch");
+                notch.style.left = Length.Percent(100f * i / BarSteps);
+                track.Add(notch);
+            }
+            splashBar.Add(track);
+            foreach (var side in new[] { "left", "right" })
+            {
+                var end = Ui.Div("splash-bar-end", side);
+                end.Add(Ui.Div("splash-bar-stone"));
+                splashBar.Add(end);
+            }
             center.Add(splashBar);
             splash.Add(center);
             splash.RegisterCallback<PointerDownEvent>(e => { if (splashT >= 0) splashSpeed = SplashSkipSpeed; });
@@ -170,7 +183,9 @@ namespace Lemrov.Unity.UI
 
         void TickSplash(float t)
         {
-            for (int i = 0; i < letters.Count; i++)
+            if (gate == null || !gate.Fits) gate = new CityGate(splashBg);
+            gate.Tick(Time.unscaledDeltaTime);
+            for (int i = 0; i < letters.Length; i++)
             {
                 float k = Clamp01((t - 0.25f - 0.1f * i) / 0.45f);
                 letters[i].style.opacity = k;
@@ -178,12 +193,14 @@ namespace Lemrov.Unity.UI
             }
             float bar = Clamp01((t - 0.9f) / 1.5f);
             splashBar.style.opacity = Clamp01((t - 0.8f) / 0.2f);
-            splashBarFill.style.width = Length.Percent(Mathf.Floor(bar * 12f) / 12f * 100f); // 12 blocky steps
+            splashBarFill.style.width = Length.Percent(Mathf.Floor(bar * BarSteps) / BarSteps * 100f);
             splash.style.opacity = 1f - Clamp01((t - (SplashLength - 0.4f)) / 0.4f);
             if (t >= SplashLength)
             {
                 splashT = -1;
                 Ui.Show(splash, false);
+                splashBg.Clear(); // the gate's pictures go once nothing shows them
+                gate = null;
                 if (doors == Doors.Idle) Root.pickingMode = PickingMode.Ignore;
             }
         }
@@ -226,7 +243,7 @@ namespace Lemrov.Unity.UI
                     TickDust(t);
                     float g = Mathf.Clamp01((t - 0.35f) / 0.6f);
                     Motion.Move(sealGlint, -40f + 180f * Motion.EaseInOut(g), 0);
-                    float shake = t < ShakeSeconds ? Mathf.Sin(t * 70f) * ShakePixels * (1f - t / ShakeSeconds) : 0f;
+                    float shake = t < ShakeSeconds && !Settings.ReduceMotion ? Mathf.Sin(t * 70f) * ShakePixels * (1f - t / ShakeSeconds) : 0f;
                     doorLeft.style.translate = new Translate(shake, 0);
                     doorRight.style.translate = new Translate(shake, 0);
                     float pop = Clamp01(t / 0.25f);
@@ -311,15 +328,19 @@ namespace Lemrov.Unity.UI
         {
             if (doors != Doors.Shut) return;
             SetPhase(Doors.Opening);
-            settleT = 0;
+            settleT = Settings.ReduceMotion ? -1 : 0;
             Sound("shutter_open");
         }
 
         static void Sound(string name) { if (AudioManager.Instance != null) AudioManager.Instance.Play(name, 0.9f, 0.02f); }
 
-        /// <summary>0 = open (each half off its side), 1 = shut.</summary>
+        /// <summary>0 = open (each half off its side), 1 = shut. Reduce motion: they fade in and out where they stand.</summary>
         void SetDoors(float k)
         {
+            bool still = Settings.ReduceMotion;
+            doorLeft.style.opacity = still ? k : 1f;
+            doorRight.style.opacity = still ? k : 1f;
+            if (still) k = 1f;
             doorLeft.style.translate = new Translate(Length.Percent(-100f * (1 - k)), 0);
             doorRight.style.translate = new Translate(Length.Percent(100f * (1 - k)), 0);
         }
@@ -356,7 +377,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The slam: grit puffs out of the seam and falls away.</summary>
         void TickDust(float t)
         {
-            bool show = Settings.SceneParticles && t < DustSeconds;
+            bool show = Settings.SceneParticles && !Settings.ReduceMotion && t < DustSeconds;
             float w = Root.resolvedStyle.width, h = Root.resolvedStyle.height;
             for (int i = 0; i < dust.Count; i++)
             {

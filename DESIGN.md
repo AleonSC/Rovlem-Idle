@@ -14,18 +14,18 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **Fair XP.** Hired help brings items, not XP. Pets and rare finds roll on time spent, so buying speed doesn't make
   them come faster.
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
-  own skill's rate: enough to get by, slower than training it.
+  own skill's rate: enough to get by, slower than training it. Bones, feathers and hides have no such limit.
 
-## Skills (23)
+## Skills (25)
 | Kind | Skills |
 |---|---|
-| Gathering (9) | Woodcutting, Mining, Fishing, Foraging, Farming, Husbandry, Sailing, Thieving, Cartography |
+| Gathering (10) | Woodcutting, Mining, Fishing, Foraging, Hunter, Farming, Husbandry, Sailing, Thieving, Cartography |
 | Processing (9) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction, Arcana |
-| Combat (4) | Melee, Archery, Sorcery, Hitpoints |
+| Combat (5) | Melee, Archery, Sorcery, Hitpoints, Slayer |
 | Other (1) | Questing (quests only) |
 
 Levels go to 99. Every skill drops a pet. Each gathering and processing skill also has a skilling outfit (+5% XP)
-and, at 99, gloves with a perk of their own.
+and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks its mastery outfit, a free look (see Looks).
 
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
@@ -35,7 +35,8 @@ and, at 99, gloves with a perk of their own.
   items on gathering nodes (+0.1% a level, +9.8% at 99) or a chance to keep the materials on recipes (+0.1% a level
   from 50, 5% at 99). The skill's level gives no extra items. A skill's overall proficiency (0-100%) is the
   proficiency earned on its nodes, each counting up to an even share of 400 hours of work, so 100% takes about 400 hours
-  (less with speed boosts) in every skill, however many nodes it has, and needs every node; a node's own level goes on
+  (less with speed boosts) in every skill, however many nodes it has, and needs every node
+  (hidden places aside: one you find adds to it, up to 100%); a node's own level goes on
   to 99 past its share. It unlocks bonuses for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
   Questing's comes from quests instead: each one you finish adds a fixed amount by its length and requirements (The Hen
   Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%), and every unlock is Questing XP (+2% at
@@ -58,10 +59,10 @@ and, at 99, gloves with a perk of their own.
   (after Encyclopedia or Training 20): +2% speed a level, from 1M, ×1.18 a level. Crew drills (after the fifth
   worker; not Farming): each hired worker makes +5% items a level (no XP), from 2M, ×1.25. Abundance (processing,
   after Surplus 10): +1% double output a level, from 2M, ×1.2. A first level costs about 1-5 hours of late earnings.
-- **Crew**: up to 4 extra workers (each adds 1× items, no XP; each swings on their own, so a thieving worker who
+- **Crew**: up to 4 extra workers (each adds 1× items, no XP: your own actions give their full XP, so a crew never changes your XP per hour, clicking and thieving included; each swings on their own, so a thieving worker who
   gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
   keeps gathering at 25% speed on one node while you do something else (wells and skilling potions don't help a foreman: a trip uses none). On a phone held upright the scene shows
-  you and one worker, and a "+3 WORKERS" tag counts the rest (they still work).
+  you and one worker (Hunter: you alone), and a "+3 WORKERS" tag counts the rest (they still work).
 - **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
@@ -90,26 +91,45 @@ and, at 99, gloves with a perk of their own.
 - **Meat**: Husbandry animals from the bank → raw meat (Cooking's Butchery) → meat dishes, each healing a little more
   than the fish of the same level (Roast Chicken 32 to Bison Roast 335).
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
-- **Archery**: logs + feathers (+ bars from bronze up) → arrows (Fletching); Crafting carves bows, Fletching strings them.
-- **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves, Inscription finishes them.
-- **Armour**: plate (Smithing, Melee), leather from monster hides (Crafting, Archery), robes from cloth and glyphs
+- **Archery**: logs + feathers (+ bars from bronze up, or a Hunter's fang) → arrows (Fletching); Crafting carves bows from logs or horn, Fletching strings them.
+- **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves from logs or horn, Inscription finishes them.
+- **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from cloth and glyphs
   (Crafting, Sorcery).
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
-- **Arcana**: glyphs (Inscription) → wells that other skills drink from, and alchemy that turns cheap materials into rarer ones. With Settings → Effects → Living light backdrops on, the sanctum is redrawn and comes alive: a rose window pours a pillar of light onto a turning rune circle with a golden orrery floating over it, glyph stones orbit the light and sparks spiral up it, stained glass throws moonlight across the floor, floating candles bob, a grimoire's page turns, a great crystal pulses and violet fire dances in a brazier. Each well is cast at its own living place, close up like Farming's chores (water gardens, a fire mountain, an elder grove, a windy cape, an observatory above the clouds), and alchemy in an open laboratory; every fifth cast finishes a job: the bed is in flower, the fire roars, the tree bears fruit, the sail is full, the orb is clear, the crate is full.
+- **Arcana**: glyphs (Inscription) → wells that other skills drink from, and alchemy that turns cheap materials into rarer ones. With Settings → Graphics → Living light on, the backdrop is a vaulted hall at the top of a tower, always at night, as bright as Woodcutting's places (45%): a great window with a rose in its head looks out on the moon, an aurora and floating isles, over a turning rune circle whose pillar of light has a golden orrery and the five wells' glyph stones round it. A library on galleries stands to the left, a stillroom with a telescope to the right, and the marble floor mirrors it all. Books fly about, a quill writes by itself, the scrying basin shows a turning world, a great crystal pulses, violet fire dances in a brazier, an owl looks about and a cat flicks its tail. Each well is cast at its own living place, close up like Farming's chores (water gardens, a fire mountain, an elder grove, a windy cape, an observatory above the clouds), and alchemy in an open laboratory; every fifth cast finishes a job: the bed is in flower, the fire roars, the tree bears fruit, the sail is full, the orb is clear, the crate is full.
 
 ## Gathering skills
 The scenes described for each skill are the landscape view. On a phone held upright, each skill page shows a simple
 tall picture behind its list instead, on purpose: the layered, animated scenes (Farming's farm, Sailing's harbour and
 the rest) stay landscape-only.
-- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene, in the farm scenes' style, shows each tree's own place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, a ruined chapel, rune stones...) seen close up (you large in the middle, workers smaller and further back as they join), with the tree towering over you: every cut deepens the notch and shakes it, and on the 5th it falls and regrows. A plate under each hired worker fills with their own progress (you have none). It follows the time of day (dawn, day, dusk, night): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest; each tree has its own forest there (white birches, drooping willows, autumn maples, dark yews, steel-grey ironwood, a violet elderwood grove...), which fades in while you chop it. Both follow the time of day. With Settings → Effects → Living light backdrops on, each tree's forest comes alive too: the trees and grass sway with gusts, light beams breathe over dappled ground, specks glint in the light, and the tree's own touches move (mist in the willow and yews, fireflies in the royal oak, silverbark, old growth yew and elderwood, falling leaves in the oak and maple); the birch and silverbark trunks sit under their leaves.
+- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene, in the farm scenes' style, shows each tree's own place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, a ruined chapel, rune stones...) seen close up (you large in the middle, workers smaller and further back as they join), with the tree towering over you: every cut deepens the notch and shakes it, and on the 5th it falls and regrows. A plate under each hired worker fills with their own progress (you have none). It follows the time of day (dawn, day, dusk, night): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest (with Living light on, a clearing in the pines with a waterfall and a fox asleep by a felled log, as bright as the trees' places); while you chop a tree, that tree's own place fades in there, brighter than other skills' scenes (the cards stay as dark): a woodcutter's cabin at sunrise, a birch brook with deer, a great oak with an owl and a swing, a bannered avenue to a castle, a dusk lake with a boat and swans, silverbarks under a full moon, a stair of red gates, a chapel with a lit window, giant old yews with a white stag, metal trees in a lightning storm, an elder in a rune circle under an aurora. The forest follows the time of day; the trees' places have their own hour and take a lighter tint of it. With Settings → Graphics → Living light on, they all move (smoke, water, falling leaves, lanterns, lightning, wind in the trees); off, they are stills. The birch and silverbark trunks sit under their leaves. Phones held upright keep the simple forest.
 - **Mining** (the scene above shows a lantern-lit mine with the ore in the wall and a cart rolling past; a plate under each hired worker shows their seconds left): ores, coal, clay, sand, gem rocks and a few rich late rocks; a swing takes 2.9s (Copper) to 13s (Fallen Star). Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
   Gem rocks give a gem every swing: amethyst 4.35s, sapphire 5.05s, emerald 5.8s, ruby 6.5s, diamond 7.2s.
-  Coal isn't an ore: the Coal Rock is quick (2.9s) and cheap (3 coins) and gives the least XP per hour at its level. With Settings → Effects → Living light backdrops on, the tunnel comes alive: each lantern's warm light flickers and sways, timber props frame the rock, ore glints in the light, smoke curls from the lanterns, dust drifts, water drips into a rippling puddle; the ore cart still rolls past.
-- **Fishing**: 12 fish by water (coast, river, lake); a cast takes 3.95s (Shrimp) to 13.7s (Leviathan's Pool). In its close-up scene each spot is a living water of its own that mirrors its shore and follows the time of day (Perch Pond's willows and ducks, Salmon Run's rapids and bear, Sea Bass Rocks' lighthouse, Sturgeon Falls' rainbow...). You and your workers cast, wait on the float, and when it bites the rod bends and the fish swings into a basket, full after five (then a fresh one); at the Shrimp Spot you haul up a pot. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day. With Settings → Effects → Living light backdrops on, the open water comes alive: the surface ripples, sun rays sway, light plays over the bed, bubbles rise, a far shoal circles and seagrass sways. Each spot's own water then fades in, alive too: the coast's kelp and rippling light on the sand, the lake's swaying reeds and light round the lily pads, the river's current and fluttering weed, the deep's glowing life, jellyfish and marine snow; its fish swim over it. Tap the water (not a card) and bubbles come out there, wobble up and pop at the surface.
-- **Foraging**: flax, cotton, feathers, raw food; a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its close-up scene each plant has a living place of its own (a weaver's cottage by the flax, Odda's coop, fairy rings in deep woods, a sea cliff, a white stag among silverbarks...) that follows the time of day like Woodcutting's (Mining doesn't: it's underground; Starbloom Glade is always starry). You kneel at the plant with a basket on your back and a sickle. Every pick strips a fifth of the plant and flies over your shoulder into the basket, full after five (then a fresh one); weeds are thrown away past it. After five picks the plant is bare and grows back. Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, which fades in while you forage it: a flax meadow, a country lane of berry, cotton or sunfruit bushes, a blossoming hedge, the henhouse yard, a mushroom ring in old woods, a sea of flax, a sea cliff of nests, a reedy marsh of herbs, a glowing hollow at night, a misty silver thicket and a starlit glade. Both follow the time of day. Settings → Effects → Living light backdrops makes Woodcutting's forest and this tent come alive (light and fog, wind in the pines and grass, a swinging lantern, drifting dust and fireflies); off by default. It brings each plant's place alive too: flax and grass ripple in the wind, hedges stir, butterflies flutter, birds flap and glide, fireflies blink, mist drifts, the sun's light breathes with a gust of light over the ground; hens peck about the henhouse yard, motes drift down the mushroom ring's shaft of light, the sea glints below the cliff, glowcaps pulse as their spores rise, silver leaves fall through the thicket's fog and a shooting star crosses the starbloom glade.
+  Coal isn't an ore: the Coal Rock is quick (2.9s) and cheap (3 coins) and gives the least XP per hour at its level. With Settings → Graphics → Living light on, the tunnel behind the rock list opens into a great cavern, as bright as Woodcutting's forest and the same at every hour: a pale shaft of light falls through the roof onto giant crystals in a lake that mirrors them, ore carts cross a trestle, a hoist hauls its bucket up, tiny miners work the far galleries, a canary hops in its cage, a mole looks out by the track and bats wheel in the light; the ore cart still rolls past in front.
+- **Fishing**: 12 fish by water (coast, river, lake); a cast takes 3.95s (Shrimp) to 13.7s (Leviathan's Pool). In its close-up scene each spot is a living water of its own that mirrors its shore and follows the time of day (Perch Pond's willows and ducks, Salmon Run's rapids and bear, Sea Bass Rocks' lighthouse, Sturgeon Falls' rainbow...). You and your workers cast, wait on the float, and when it bites the rod bends and the fish swings into a basket, full after five (then a fresh one); at the Shrimp Spot you haul up a pot. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day. With Settings → Graphics → Living light on, the waters are alive, drawn in full detail and as bright as Woodcutting's places (45%): in the open water sun rays fall through the ripples past a whale and her calf, a rowing boat with a baited line and a chest of gold (on phones held upright too). Each spot's own water then fades in: the coast's reef, wreck, turtle and giant clam between the kelp; the lake's lily pads, reeds, duck and frog; the river's plunging fall, otter, willow roots and autumn leaves; the Abyssal Trench's smoking vents, whale bones, jellyfish and an anglerfish that shows when its lure lights; and Leviathan's Pool, a drowned temple with the Leviathan winding through it. Its fish swim over it. Tap the water (not a card) and bubbles come out there, wobble up and pop at the surface.
+- **Foraging**: flax, cotton, feathers, raw food; a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its close-up scene each plant has a living place of its own (a weaver's cottage by the flax, Odda's coop, fairy rings in deep woods, a sea cliff, a white stag among silverbarks...) that follows the time of day like Woodcutting's (Mining doesn't: it's underground; Starbloom Glade is always starry). You kneel at the plant with a basket on your back and a sickle. Every pick strips a fifth of the plant and flies over your shoulder into the basket, full after five (then a fresh one); weeds are thrown away past it. After five picks the plant is bare and grows back. Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, as detailed and as bright as Woodcutting's trees have (45%), which fades in while you forage it: a flax meadow by a thatched cottage, country lanes of berry bushes (a village spire behind), cotton (a barn and a loaded cart) and sunfruit at sunset, a blossoming hedge of nests, the henhouse yard with its cock on the roof, a mushroom ring in old woods with a hare in it, a sea of flax under a windmill, a sea cliff of nests across from a lighthouse, a marsh of pools and herbs at golden evening with a heron, a glowing hollow at night, a misty silver thicket with a stag and a starlit glade. Both follow the time of day. Settings → Graphics → Living light makes Woodcutting's forest come alive (light and fog, wind in the pines and grass, drifting dust and fireflies) and swaps this tent for one as detailed as Woodcutting's forest, brighter than other skills' scenes (the cards stay as dark) and with a lighter tint of the hour: stitched canvas lashed to log beams, the flap open on a low sun over pines and a path, sunbeams across the boards and a patterned round rug, a few baskets of finds with room between them, a shelf of jars and books and glowing glowcaps on a stump, while a lantern swings and flickers, herbs sway, spores rise, a robin sits on the berries, a butterfly drifts by and birds cross the sky; off by default. It brings each plant's place alive too: flax and grass ripple in the wind, bushes stir, clouds and mist drift, butterflies flutter, birds cross the sky and sunbeams breathe; the windmill turns, hens peck about the yard, lights dance round the mushroom ring as motes sink through its shaft of light, gulls wheel over the surf, glowcaps pulse as their spores rise, the heron dips to the water and dragonflies dart, silver leaves fall through the thicket's fog and a shooting star crosses the starbloom glade.
+- **Hunter**: 13 beasts caught in traps, filed under the land they live in. A catch takes 5.5s (Wood Pigeon) to 31s (Snow Leopard):
+  slower than other gathering, but each one gives something good.
+  - Meadow: Wood Pigeon 1 (feathers), Wild Hare 6 (leather hide), Red Fox 12 (tanned hide).
+  - Woods: Wild Boar 22 (thick hide), Musk Deer 55 (horn, musk), Great Bear 66 (fur, fangs).
+  - Highlands: Mountain Ram 30 (horn), Dire Wolf 60 (fangs, fur), White Stag 99 (horn, musk, fur).
+  - Marsh: Mire Crocodile 36 (bog hide, fangs), River Beaver 45 (fur).
+  - Frostwild: Snow Leopard 76 (frost pelt, fur), Sabrecat 88 (fangs, fur).
+  - Hides come at about 4x the rate of the monster that drops them; monsters keep theirs. Some beasts also give raw meat now and then.
+  - **Bait**: each beast likes one item the game already has (a Red Fox an egg, a Great Bear raw salmon). A check box on its card, off until
+    you tick it and remembered per beast, sets it out: your catches take 20% less time (the card's time turns green) and one bait lasts 5.
+    Hired trappers don't use it. The scene names the beast you hunt, with its bait as a slot top right: the same switch, with
+    how many you hold and a bar of catches left. When you run out, you hunt on at the normal speed. Sell all keeps a ticked beast's bait.
+  - **What it makes**: horn → bows and staves worn at 30, 50 and 70 (see Combat); fangs → barbed arrows; fur → cloth (two fur make three, where two cotton make
+    one; picked on Cloth's card); musk does for sage, thyme or lavender in potions and incense, one for one.
+  - Ranks: Trapper, Tracker (40 + a Hunting Blind, Crafting 17), Huntmaster (60 + the fee: hired trappers and a foreman). Pet: Tuft the Lynx.
+    Gloves: Trapper's Gloves (what a beast only sometimes gives comes 25% more often). Solenne's blessing (more items) covers Hunter.
+  - The scene, close up like the others: you kneel behind a bush with the trap's rope while the beast creeps up to the bait; the jaws snap, it's gone in
+    a puff and its hide lands in your pack, five to a pack. Each land has its own place (meadow, bear den, high crags, marsh, snowfield) that follows the
+    time of day, and the page behind the cards shows that land too (45%).
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
@@ -120,9 +140,9 @@ the rest) stay landscape-only.
   5 Weeds or 3 Burnt Food into 1 compost (the shop also sells it under Supplies, 15 coins each); with Auto-compost on, each planting uses one and its harvest gives 25% more.
   Sift Weeds (a chore from level 3): 5 Weeds a sift, 25% chance of a seed for a crop you can plant now (higher crops
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
-  1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring. With Settings → Effects → Living light backdrops on, the farm is redrawn in living light: lit by the sun or moon where it stands, cloud shadows sliding over the fields by day, a gust of light through the wheat, dawn mist, the windows and gate lantern lighting the land after dusk, pollen and butterflies by day and fireflies at night; it follows the time of day by blending dawn, day, dusk and night. The cow, crow and passing birds visit only the still farm.
+  1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring. With Settings → Graphics → Living light on, the farm is redrawn in fine detail and lit by the sun or moon: a stone windmill on its hill, gusts running through the wheat, the scarecrow among his pumpkins, a red barn with a hayloft and a rooster vane, a silo and a timbered farmhouse, with patchwork fields and grazing cows behind. Dawn brings mist, the day hens, butterflies and a crow by the scarecrow, dusk lights the windows and the gate lantern, night an owl and fireflies; it follows the time of day by blending dawn, day, dusk and night. It shows as bright as Woodcutting's places (45%). The still farm keeps its own visitors: a cow, a crow and passing birds.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). A breeding pen makes babies and, rarely, rare variants (never sold): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. The scene
+  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). An animal taken out and put back keeps its needs as they were; a new one starts at 75%. The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). In the breeding pen a pair of one kind has a baby every 4 to 12 hours: 12 when neglected, 5 when happy, 4 when happy with every need maxed at each harvest. Taking a parent out starts the wait over. 15 babies in 100 are rare variants (never sold; 25 in 100 with one rare parent, always with two): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. The scene
   above the pens is the pen whose tab is open, each slot a paddock with its animal living in it: the small pen is a farmyard with a duck pond,
   the medium a hill pasture, the large an open range under snowy mountains, the breeding pen a nursery among blossom with a nest. Animals wander, eat at
   their trough (as full as they are fed), get muddy and draw flies, hang their head with a bubble showing what they want when a need is under 35%, give off hearts when all three are
@@ -133,14 +153,16 @@ the rest) stay landscape-only.
   Behind the pens is the inside of a barn: cows at a hay rack, pigs in the mud, sheep, hens on a roost, all moving; hay
   lofts, the big door open on the yard (a dirt path, trees) and a ginger cat that dozes on one loft, crosses the shelf
   over the door to its bowl on the other (looks around, eats, licks a paw) and goes back; a swallow darts under the
-  rafters. It follows the time of day: the sky in the door and windows, the light through them, the lanterns lit at night. With Settings → Effects → Living light backdrops on, the barn is redrawn in living light: lit by the doorway, by window shafts that pool on the straw and by the lanterns from dusk to dawn, with dust glinting in the light and flies round the animals; it follows the time of day by blending dawn, day, dusk and night, and the cat and swallow carry on as before.
-- **Sailing**: start on the quay with dock chores for a wage (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4 (now and then a tip), Loading the Ship 6, Tarring the Hull 8; behind the list a merchant ship stays moored at a busy pier, a gangplank up to its deck, kegs and crates stacked, while a deckhand in a red cap does the chore: scrubbing on deck, coiling rope by a bollard, pouring ale into a keg, hauling a crate up on the yard's tackle, brushing tar along the hull), then crew other ships for a wage (Harbour Ferry 10, Fishing Boat 15, Merchant Ship 25), then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland). Start a voyage and it casts off, unfurls its sails and heads out; the harbour slides out as that voyage's open sea slides in (the harbour's far side, a fishing fleet, a sea lane, cliffs, palm islets, river banks, misty peaks, a storm at the Edge of the Map) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the one above the list both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster). With Settings → Effects → Living light backdrops on, the harbour and each sea are lit by the sun or moon at each time of day: the sun, moon and clouds still move across the sky on the day/night cycle, a glittering path on the water following them, the swell rolling in rows, the land reflected, the town's windows shimmering on the water after dark, the far isles' mist drifting and rain and lightning at the Edge of the Map; portrait shows a skiff sailing an open sea. The scene above the list is close up, each job in its own living place, and every job fills or finishes over five goes. On the quay you scrub grimy boards bright, coil rope into a stack, pour ale into kegs, hoist crates or tar a hull plank by plank. On someone else's deck you row the ferry past its passengers, haul nets into a crate or hoist a square sail. On a Skipper voyage you sit at the tiller of your own skiff and hired workers sail theirs beside you; on a Captain voyage you stand at your ship's wheel while hired sailors haul, stow, swab and keep lookout. The sails fill over the trip; when it lands a gust lifts the bow, spray flies and the real cargo piles up aboard (sea charts when charting). The shore slides past: harbour town, white cliffs, unmapped land with a whale, palm islets with dolphins, a river mill, a trade port with galleons, temple isles, a storm with tentacles, the star dome with its crack.
-- **Thieving**: pickpockets, chests, break-ins, heists. With Settings → Effects → Living light backdrops on, the alley
-  behind the job list is redrawn at night and comes alive (laundry swaying, a creaking sign, a flickering lantern, rippling
-  puddles, a cat on the wall), and each job fades in its own place while you work it: the farmstead, the docks, the
-  guardhouse, the market, the warehouses, a noble's estate, the bank, the barracks, the archmage's tower or the palace, each
-  lit by its own lamps and torches with things moving (a lighthouse beam, a pacing guard, a strutting peacock, circling
-  orbs...). With it off, the jobs keep the alley. The scene above the list is
+  rafters. It follows the time of day: the sky in the door and windows, the light through them, the lanterns lit at night. With Settings → Graphics → Living light on, the same barn is redrawn in as much detail as Woodcutting's places and as bright (45%): grained boards and beams, straw bales, red doors on strap hinges, tools with their shadows, the yard with hills, trees, a fenced path and drifting clouds. It is lit by the doorway, by window shafts that pool on the straw and by swinging lanterns from dusk to dawn, blending dawn, day, dusk and night with the hour. Cows chew at the rack, a pig roots at the trough while a piglet trots, sheep graze, hens peck and wander, with flies, dust and moths in the light. The cat stretches when it wakes, walks, leaps, eats and washes on the same round (about 77 seconds); held upright, the barn has the cat dozing on the loft instead.
+- **Sailing**: start on the quay with dock chores for a wage (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4 (now and then a tip), Loading the Ship 6, Tarring the Hull 8; behind the list a merchant ship stays moored at a busy pier, a gangplank up to its deck, kegs and crates stacked, while a deckhand in a red cap does the chore: scrubbing on deck, coiling rope by a bollard, pouring ale into a keg, hauling a crate up on the yard's tackle, brushing tar along the hull), then crew other ships for a wage (Harbour Ferry 10, Fishing Boat 15, Merchant Ship 25), then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland, a cat on the planks). Start a voyage and it casts off, unfurls its sails and heads out; the harbour slides out as that voyage's own sea slides in (a village shore for the ferry, bird cliffs and a fishing fleet, a sea lane under a customs fort, white cliffs with an arch, unmapped mountains with a whale, a volcano isle with dolphins, a river mill and bridge, a white trade city with its great light, misty isles with pagodas and floating lanterns, a storm with tentacles and a wreck at the Edge of the Map, the star dome with its glowing crack at The Firmament) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the one above the list both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster). With Settings → Graphics → Living light on, all of it moves: the swell and everything mirrored in it, the mill wheel, waterfalls, animals, mist, rain and lightning; off, the same places are held still. Either way the land and vessels are lit from the side the sun or moon is on, the sun, moon and clouds move across the sky on the day/night cycle with a glittering path on the water under them, and windows and lamps shimmer on the water after dark. Portrait shows the harbour or the place and vessel of the voyage you're on. The scene above the list is close up, each job in its own living place, and every job fills or finishes over five goes. On the quay you scrub grimy boards bright, coil rope into a stack, pour ale into kegs, hoist crates or tar a hull plank by plank. On someone else's deck you row the ferry past its passengers, haul nets into a crate or hoist a square sail. On a Skipper voyage you sit at the tiller of your own skiff and hired workers sail theirs beside you; on a Captain voyage you stand at your ship's wheel while hired sailors haul, stow, swab and keep lookout. The sails fill over the trip; when it lands a gust lifts the bow, spray flies and the real cargo piles up aboard (sea charts when charting). The shore slides past: harbour town, white cliffs, unmapped land with a whale, palm islets with dolphins, a river mill, a trade port with galleons, temple isles, a storm with tentacles, the star dome with its crack.
+- **Thieving**: pickpockets, chests, break-ins, heists. With Settings → Graphics → Living light on, the alley
+  behind the job list is redrawn at night in full detail and comes alive: washing and a purse sign sway, a lantern swings, a cat
+  pads along the eaves, a hooded lookout waits on the roof with a rope down to an open window, eyes look out of a door's
+  peephole, the watch passes at the foot of a clock tower and the wet cobbles mirror the lights. It shows as bright as
+  Woodcutting's places (45%). Each job fades in its own place while you work it (PC), as detailed and as bright: the farmstead,
+  the docks, the guardhouse, the market, the warehouses, a noble's estate, the bank, the barracks, the archmage's tower or the
+  palace, each at night by its own lamps and torches with a life of its own (a sweeping lighthouse, a pacing guard, couples
+  waltzing past a window, a gold coin turning over the bank, orbs circling the tower...). With it off, the jobs keep the alley. The scene above the list is
   its own close-up, living version of those ten places (you large in the middle, workers smaller behind), following the time of day (windows, lamps and fires light up at dusk). Pockets: you hide
   behind something, creep out, freeze when the mark looks round ("?"), lift the purse and toss it in your sack, which fills up over five
   hauls. Chests: you kneel and work the lock until the lid springs open. Break-ins: a crowbar on the shutters, each building with its own
@@ -165,16 +187,28 @@ the rest) stay landscape-only.
   goes on with no border: a tile there needs Cartography 40 + 2 per step from Homeland's edge (and at least its terrain's
   level), so it takes more surveys too. The map opens fitted to Homeland: drag to move, scroll or pinch to zoom, a
   button brings Homeland back; a minimap (bottom right) shows the whole world. The header counts land charted ("171 / ?":
-  how much there is stays a mystery) and sea charted. Charted land opens richer nodes in other skills; points of
+  how much there is stays a mystery) and sea charted. Eleven tiles hide a surprise: charting that
+  exact tile turns up a special place to work in another skill (three each in Woodcutting and Mining, two each in Foraging and
+  Thieving, one in Fishing). Nothing names it or hints at it before it's found; the tile just takes 25% more surveys than the land
+  around it. Five of them have a twist: the **Wild Hive** (Foraging 22: honeycomb, a food; its bees calm down, so it gets 5% faster
+  every minute you stay, up to 25%, and leaving starts that over), the **Smuggler's Stash** (Thieving 45: a break-in nobody guards, so
+  you're never caught, but it pays about half; stealth adds nothing), **Driftwood Cove** (Woodcutting 62: every tide brings 1-2 logs of
+  any kind up to Yew), the **Crystal Geode** (Mining 62: any of the five gems) and **the Dragon's Hoard** (Thieving 88, Gang Boss: a
+  heist that pays close to the Royal Treasury's rate, but being caught costs a full minute's stun and hits up to 310). Points of
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
-  camp, Homeland tile 12,11, Cartography 10). Draws treasure maps, scouting reports and sea charts.
-  The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
-  it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
+  camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
+  with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.
+  **Combat's areas** are on the map too, for looks only: a landmark each, further out as they get harder (the Training Yard
+  beside town, the Deep Quarry and Hollow Marsh in the far west, Frostreach, Drake's Spire and the Astral Rift on the northern
+  continent). Once an area is open in Combat, its name stands by it and a dotted trail leads there from the one before (gold on
+  land, white over water). The map never opens an area or starts a fight.
+  The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, any
+  hidden place found there and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting
   reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
   across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).
   **Shop**: the Spyglass is gear, not a tool upgrade: five tiers (Bronze 10, Iron 20, Steel 40, Duskite 60, Starsteel
-  80; the tools' coins and bars), sold in the Gear column and worn in the weapon slot of the Cartography gear set.
+  80; the tools' coins and bars), sold on the shop's Gear shelf and worn in the weapon slot of the Cartography gear set.
   Only the worn one counts: Bronze +10% speed and 3% fewer surveys to chart a tile, up to Starsteel +50% and 15%
   fewer. Buying a better one puts it straight on. Under Upgrades: Signal Flags (level 20, 5 levels, from 8K ×1.6:
   points of interest need 8% fewer surveys a level), Drafting Table (25, 10 levels, from 6K ×1.6: +2.5% a level that
@@ -196,8 +230,12 @@ the rest) stay landscape-only.
   Solid, Rude achievement. Either item also turns up now and then (1 in 200) on later tries.
 
 ## Processing skills
-- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. You work in one living forge that follows the time of day, over running lava: at a furnace the ore melts, is poured and the bar is stacked on a pallet; at an anvil a white-hot bar is beaten into the item's shape as it cools, then hops into a crate (five fill either). Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace. With Settings → Effects → Living light backdrops on, the lava works are redrawn lit by the lava itself: crust plates drift on the river and bubbles pop, the falls splash and steam, the lava's light ripples up the walls, veins in the rock throb, full buckets glow and drip as they climb, embers rise, heat shimmers over the river and smoke curls under the roof; it still slides under your furnace. In portrait the lava works stand upright.
-- **Cooking**: fish, crops, eggs and milk into food; herbs into teas. With Settings → Effects → Living light backdrops on, the pantry is relit through the day: candles flicker beside the round window, herbs, garlic and a ham sway on a rail, a pie steams on the counter under the window's beam (dust drifting in it) and a mouse scurries along a shelf. In portrait the pantry, the crafting workshop, the farm and the barn have their own upright living scenes, as the other living skills do. Meals (dishes of more than one thing) sell for
+- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. You work in one living forge that follows the time of day, over running lava: at a furnace the ore melts, is poured and the bar is stacked on a pallet; at an anvil a white-hot bar is beaten into the item's shape as it cools, then hops into a crate (five fill either). Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace. With Settings → Graphics → Living light on, the lava works are redrawn in full detail, lit by the lava itself:
+  every slab of rock is lit on the side facing it, two falls break over ledges and steam, dark crust drifts on the river, veins throb,
+  full buckets glow as they climb, embers rise and arches show a deeper cavern with falls far off. On the bank are a quay with metal bars,
+  a crucible, lanterns, obsidian and a basking salamander. It still slides under your furnace and shows as bright as Woodcutting's places
+  (45%). In portrait the lava works stand upright.
+- **Cooking**: fish, crops, eggs and milk into food; herbs into teas. With Settings → Graphics → Living light on, the pantry is redrawn close up and lit by the hour, from dawn to candlelit night: two walnut dressers of fruit in jars, cheeses, wine and bread, each lit from the window's or a candle's side. The round window looks out on a garden and a cottage, candles and lanterns flicker, herbs, garlic and a ham sway on a rail, a pie steams on the tiled counter under the window's beam (dust drifting in it) and a mouse runs out for a bite of cheese. It shows as bright as Woodcutting's places (45%), in portrait too. In portrait the pantry, the crafting workshop, the farm and the barn have their own upright living scenes, as the other living skills do. Meals (dishes of more than one thing) sell for
   about 3x their ingredients. Egg and milk dishes: Omelette 25, Custard 42, Cheese 48, Fish Pie 52; the Pig's truffles bake into Truffle Pie 57. Dishes can burn into Burnt Food (one item for every dish;
   half XP, ingredients lost): 30% at the recipe's level, gone 25 levels later or at recipe proficiency 51 (the two
   add up). Teas never burn. Burnt Food is a small offering to Morvaine and goes in Farming's compost bin. The Smoke
@@ -208,19 +246,20 @@ the rest) stay landscape-only.
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
   The scene above the recipes is one living inn kitchen for them all, following the time of day; only the station changes:
-  a pan on the range, a cauldron, a brick oven, a tea table or a butcher's block. The food cooks as the action runs, then
-  hops onto a serving table that five dishes fill; a burnt one goes up in black smoke. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
+  a pan on the range, a cauldron, a brick oven, a tea table or a butcher's block. The food, in
+  proportion to the cook (a dish is about a head and a half wide), cooks as the action runs, then hops onto a serving table that five dishes fill; a burnt one goes up in black smoke. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
   shelves of preserves, wine, cheese and bread either side of bare wallpaper, with only the window between them, kept
   as dark and calm as the forest and the mine so the cards read over it. One small round window high up follows the
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
   room dims a little at night.
 - **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
   The scene above the recipes is one living workshop for them all: the piece takes shape on the bench and hops into a crate.
-  Thread spins from flax, or two from each of Husbandry's wool. With Settings → Effects → Living light backdrops on, the
-  workshop is relit through the day: the lantern swings on its chain with its warm light, the candles flicker, the
-  spinning wheel turns, the windmill turns and clouds drift past the window, dust drifts in the window's light and a
-  moth circles the lantern after dark; the cat still wanders about.
-- **Fletching**: strings bows, makes 8 tiers of arrows. The scene above the recipes is one living bowyer's workshop, open onto an archery range: each bow is strung and bent, each arrow shaved, feathered and tipped, and a rack or barrel fills over five. With Settings → Effects → Living light backdrops on, the bowyer's workshop is redrawn and comes alive: sun slants through the window onto the floor with dust drifting in it, feathers sway on a drying line (one now and then drifts down), the glue pot steams over a flickering brazier and a lantern swings from the beam.
+  Thread spins from flax, or two from each of Husbandry's wool. With Settings → Graphics → Living light on, the
+  workshop is redrawn in full detail and follows the time of day, as bright as Woodcutting's places (45%): the lantern swings
+  on its chain and the shadows swing with it, the candles flicker, the spinning wheel turns with its treadle, herbs sway and
+  dust hangs in the window's beams. Outside are fields, a cottage and a turning windmill under drifting clouds, with stars at
+  night; a moth circles the lantern after dark. The cat still wanders about, and naps on its own cushion.
+- **Fletching**: strings bows, makes 8 tiers of arrows and, from a Hunter's fangs, barbed ones (60, 75, 90). The scene above the recipes is one living bowyer's workshop, open onto an archery range: each bow is strung and bent, each arrow shaved, feathered and tipped, and a rack or barrel fills over five. With Settings → Graphics → Living light on, the page's backdrop is a bowyer's workshop on a bright afternoon, whatever the game's hour, as bright as Woodcutting's places (45%): sun slants through a window onto the floor with dust drifting in it, trees sway and a robin looks about over the archery range outside, bows of five woods hang on a rack, feathers sway on a drying line (one now and then drifts down), a copper glue pot steams over glowing coals and a lantern swings from the beam.
 - **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
   finishes staves. Its scene, in the farm scenes' style, is one tower library for every recipe that follows the
   time of day: a star gate with a galaxy turning in it, a rune circle glowing in the floor, floating candles and crystals,
@@ -229,22 +268,28 @@ the rest) stay landscape-only.
   Done, a pillar of light takes it into a case that five fill. Behind the list is a mystical library: bookshelves floor
   to ceiling, tall windows, books flying across. There only the windows follow the time of day: their sky, the sun or moon
   arcing across them, and the light rays they cast, which swing with it.
-  With Settings → Effects → Living light backdrops on, the library is lit by its own lights through the day: the
-  window shafts lean with the sun or moon and dust drifts down them, books flap across the room, an open grimoire floats
-  over the rug turning its pages with letters of light rising off it, the rug's rune ring turns, floating candles bob
-  and light the room at night, motes of magic drift and rune-marked spines twinkle; portrait has its own upright one.
-- **Herblore**: 14 potions, brewed at six living places that follow the time of day (cottage, charcoal burners, deep wood, physic garden, sun terraces, moon circle): the recipe's herbs go in, you stir, dip a flask and set it on a rack that five fill; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out. With Settings → Effects → Living light backdrops on, the apothecary cellar is redrawn and comes alive: the cauldron bubbles green over a crackling fire under a stone hearth, steam curls, herbs sway on the beam, potions glow on the shelves, the alembic drips, dust drifts in the moonbeam and Bubbles the toad blinks. While you brew, the brew comes alive: it swirls from green to violet to gold, a ring of runes turns round the cauldron, sparkles spiral up, a herb drops in with a splash and the brew's light rises and tints the room.
+  With Settings → Graphics → Living light on, the library is redrawn in full detail and follows the time of day, as bright as
+  Woodcutting's places (45%): every book is drawn on carved shelves among glyphs, scrolls, crystals and globes, and the windows,
+  the floating candles and the grimoire light them and throw their shadows. The windows, each with a rune in coloured glass, look
+  out on one valley (a waterfall, a castle over a lake, a town), so one sun or moon crosses them. Books flap across the room, one
+  leaves its shelf, flies a round and puts itself back, the grimoire floats over the rug turning its pages while runes rise off
+  the turning ring, a quill writes by itself at a desk, and an owl looks about. Upright phones get their own room with one window
+  (no desk).
+- **Herblore**: 14 potions, brewed at six living places that follow the time of day (cottage, charcoal burners, deep wood, physic garden, sun terraces, moon circle): the recipe's herbs go in, you stir, dip a flask and set it on a rack that five fill; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out. With Settings → Graphics → Living light on, the backdrop is an apothecary's cellar under a stone vault, as bright as Woodcutting's places (45%): the cauldron bubbles green over a crackling fire under a copper hood, steam curls, herbs sway, potions glow on the shelves, the still drips, clouds cross the moon over a garden and a lamplit glasshouse, spores drift out of a glowing mushroom grotto, the wet floor mirrors it all and Bubbles the toad blinks. While you brew, the ladle stirs itself, the brew turns green, violet and gold, five ingredients circle over the pot, a ring of runes turns round it, sparks wind up into the hood and the brew's light tints the room.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense (one stick in the censer, lasting 25-30 Devotion actions; making incense doesn't count), and an altar where Husbandry animals start a Rite
   (full blessing for hours). The temple behind the pyres is bare grey stone with a blank statue until you choose a
   patron; then it takes their colours and light, the window shows their sky, the statue becomes them (glowing softly
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles). The statues are
-  carved in detail (faces, hands, robes with folds, the things they hold). With Settings → Effects → Living light
-  backdrops on, the temple is lit by a shaft of the god's light from the window and the braziers' flickering fires:
-  dust drifts in the light, the hangings sway, smoke curls up, and each god adds their own (Solenne's drifting chaff,
-  Aurel's glinting coins, Meridane's rippling water light, Varkhul's glowing cracks and embers, Pellwick's lanterns
-  and fireflies, Korrath's streaming banners and sparks, Morvaine's cold candles and falling ash).
+  carved in detail (faces, hands, robes with folds, the things they hold). With Settings → Graphics → Living light
+  on, the temple is redrawn in full detail, as bright as Woodcutting's places (45%): arches between carved pillars,
+  stained glass round the window, offerings and candles on the altar, all lit by the window's light and the braziers'
+  flickering fires, which throw shadows and shine in the floor. Dust drifts, the hangings sway, smoke curls up, and
+  each god adds their own: Solenne's sunflowers, butterflies and drifting chaff; Aurel's treasure chest, glinting coins and
+  tipping scales; Meridane's coral, fish and rippling water light; Varkhul's tool racks, glowing cracks and embers;
+  Pellwick's masks, lanterns, spinning coin and black cat; Korrath's drums, helms and streaming banners; Morvaine's
+  urns, raven, cold candles and falling ash. With no patron there's ivy, rubble and a robin in a cold brazier.
   The scene above the list is your patron's living shrine at the time of day (a forgotten one in the woods before you choose). Five burns finish a rite: each lays a log and throws on the offering, which flashes in the god's colour, the fire grows, and on the fifth their sign rises from it before it burns down. Incense is made at a bench there, five to a bowl.
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
   LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
@@ -254,23 +299,33 @@ the rest) stay landscape-only.
   (holes in the floor, gaps in the walls, a hole in the roof, an empty doorway). Its first four recipes are one-time
   repairs, in order: Mend the floor (Lv 1, 6 Planks), Patch the walls (3, 10 Planks), Fix the roof (6, 8 Planks + 15
   Bronze Nails), Hang a new door (9, 12 Planks + 6 Bronze Nails); each shows on the shack when done, and the action
-  stops after it. Planks can be sawn meanwhile; furniture recipes, Edit and placing wait for all four, then the shack
+  stops after it. Planks can be sawn meanwhile; furniture recipes and furnishing wait for all four, then the shack
   is the Hall. Saves that already had Construction XP or furniture placed keep their house (claimed and repaired).
-  With Settings → Effects → Living light backdrops on, the backdrop is a building site that grows with your level, lit
-  by a low evening sun: ruins at 1, cleared with the foundation laid at 10, the timber frame at 20, walls at 35, the
-  roof timbers at 50, a finished cottage at 65, a new wing, fence and well at 80 and a manor with a flagged tower at 99.
-  Builders hammer and carry planks and the hoist swings while it's going up; then the chimney smokes, the flag waves
-  and the windows glow. Clouds and their shadows drift over it all.
+  With Settings → Graphics → Living light on, the backdrop is a building site that grows with your level, in a valley with
+  a lake, snowy peaks, a village and a windmill: an ivied ruin at 1, the footings at 10, the timber frame at 20, walls going in at
+  35, the roof at 50, the finished house and its garden at 65, a workshop wing, fence and well at 80 and a manor with a flagged
+  tower at 99. The time of day moves on with it, from a misty dawn over the ruin to a starry dusk at the manor, whatever the
+  game's hour. It shows as bright as Woodcutting's places (45%). Builders hammer and saw and a treadwheel crane lifts beams,
+  stone, then tiles while it's going up; then the chimney smokes, hens peck, a cat sleeps, the windows glow and the flag waves.
+  The scene above the list is one builder's yard in the open air at the time of day (a brick kiln, sawyers, a lumber rack, a tent
+  and fire, Mortar the Badger digging), with your own house going up behind you at those same eight levels. Planks are sawn off a log,
+  bricks moulded, glass rolled out as it cools, furniture and repairs framed and boarded, hearths laid course by course, paintings,
+  the statue and the rug coloured in; each takes shape in five steps from the item's own look, then hops onto a pile or a hand cart
+  (five fill either; a repair leaves none).
   Then it builds planks (from logs), bricks, glass
   panes and furniture (with Smithing's nails; Lv 1 Wooden Stool ... Lv 99 Golden Statue) from other skills' materials. Furniture goes in
-  your **Home** (top bar house icon; in portrait a More tile; open any time): four side-on rooms of 17 columns with a wall row, a floor row and
-  a rug row. Your character lives there: they walk in when you open a room, wander about, and stop to watch the
-  pointer while it's over the room; in Edit mode they hurry out of the way of the piece you're placing. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
-  Staircase (50) Upstairs. Edit mode: drag a piece from the bank into the room, or tap it and then a spot (green fits, red doesn't); tap a placed
-  piece to move or take it down (back to the bank, free). Displays give effects: a **Ribbon Board** (25, 3 pegs;
+  your **Home** (top bar house icon; in portrait a More tile; open any time): your house cut open on its hill, in a window as big as the
+  Cartography map. Drag to look around, scroll or pinch to zoom, from one room to the whole house. Its four rooms are 17
+  columns wide, with 6 rows of wall and 7 of floor, so pieces stand in front of and behind one another. Your character lives there: they walk in when you open a room, wander about, and stop to watch the
+  pointer while it's over the room; they also hurry out of the way of the piece you're placing. The Hall is open from the start; an Oak Door (16) opens the Workshop, a Trapdoor (30) the Cellar, a
+  Staircase (50) Upstairs. **Furnish** (or a click on any piece) opens a side window, like the map's: what's picked at the top, the
+  list of furniture below (yours first, then what you can build, then what needs a higher level). Drag a piece into a
+  room, or click it and then a spot (green fits, red doesn't); drag a placed piece to move it, or click it to move, flip
+  or take it down (back to the bank, free). Missing pieces are built from there too: it starts Construction, which
+  carries on until stopped. A locked room shows the door it needs. Displays give effects: a **Ribbon Board** (25, 3 pegs;
   Grand Ribbon Board 60, 6 pegs) holds monster ribbons. Every monster drops its own ribbon (1 in 500 kills, once);
   hung at home it gives +5% damage against that monster (the Carpenter's Gloves raise it by half). Workplace:
-  Carpenter's Bench (Crafting 20). **Decor** (Edit mode's Decor card): wallpapers (Whitewash 5,000, Green Stripes
+  Carpenter's Bench (Crafting 20). **Decor** (tabs in the same side window): wallpapers (Whitewash 5,000, Green Stripes
   15,000, Red Damask 40,000, Oak Panelling 80,000, Marble 200,000, Gilded 500,000) and floors (Flagstones 5,000,
   Checker Tiles 20,000, Parquet 60,000, Marble 150,000, Royal Carpet 300,000), bought once with coins, then used in any
   room for free (or the room's own put back). Looks only.
@@ -300,7 +355,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 - **Tier 0 weapons**: Oddly-Shaped Bow (a slingshot, Archery), The Stick You Found As A Kid (a wand, Sorcery), Undeniably Legendary Heroic Item (a wooden sword, Melee). Worn at 1, never crafted: rare
   drops (2%) from the Training Yard dummies (Wooden, Armoured and Straw Dummy), one of each at most. The bow and stick use no arrows or glyphs, and get no ammo bonus, so they hit weaker than the crude bow and staff with ammo.
 - **Training supplies** (shop only; bought with coins, never made or dropped; consumables in the Supplies tab, gear in
-  its style's Gear column on the Skills tab): rations in the Hitpoints
+  its style's Gear shelf on the Skills tab): rations in the Hitpoints
   section (Hardtack, Trail Biscuit, Trail Ration, Field Ration, Soldier's Ration: heal 10/20/30/40/50, 2/4/6/8/10
   coins); Training Arrows (Archery, max hit +2, accuracy +2, 2 coins) and Training Glyphs (Sorcery, 2 coins), cast as
   Training Bolt (level 1, max hit +2, accuracy +2), both below the first crafted tier, so wooden arrows and Air Bolt win
@@ -310,23 +365,34 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Archery), and a
   novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear starts at ×1, other supplies at ×10 (any amount can be picked).
 - **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
-  90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95), with the same bonuses
+  90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95) and, made of Hunter's horn, at 30/50/70, with the same bonuses
   as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
   style (Melee, Archery, Sorcery), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
   Archery, a sword or plate on Melee, a staff or robes on Sorcery). The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
-  your equipped weapon, helmet, body, legs and shield, your outfit hidden under them; with a sword you stand on guard,
+  your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; with a sword you stand on guard,
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
+  the enemy is drawn to its size, from a chicken or a goblin about as tall as you to giants and titans twice your height, with its own wind-up, blow,
+  flinch and death; the drake's fire and the Hollow Star's beam reach you from where they stand; your
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
-  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
-  town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
+  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the
+  Areas and Dungeons tabs, centred, with your Slayer task at the right; the route from town in one sideways row (a locked area
+  shows its kills, "14 / 20 kills", and a small bar once you've started) and the picked area's name with its flavour under it,
+  each on a solid bar whose centred header folds it away, then the area's monsters. Behind them
+  stands the picked area itself, as bright as Woodcutting's places (45%) and moving with Settings → Graphics → Living light on: recruits spar in
+  the Training Yard, an egg hatches at Wyvern Crags, a frost giant walks behind Frostreach's peaks (phones held upright see
+  each place in a tall scene of its own). Monster
   cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
-  then, as on a skill node, the Loot box across the card and a full-width Fight (Retreat while fighting). No time-per-kill estimate.
+  then the Loot box across the card, and Fight (Retreat while fighting) with "+ Queue" beside it. No time-per-kill estimate.
+- **Horn weapons** (Hunter): the Horn, Titanhorn and Starhorn Bow and Staff, worn at 30, 50 and 70, take 60, 150 and 300 horn. The same bonuses as
+  other weapons of their level; 10%, 15% or 20% of their attacks use no arrow or glyphs.
+- **Barbed arrows** (Hunter's fangs, 60, 75 and 90): hit softer than the metal arrow of their level, but each hit bleeds for 4% of its damage more over
+  3s. A bow fires the best arrow you hold; click one in the Gear popup to fire that one while it lasts, and again to go back.
 - **Combat style pages** (Melee, Archery, Sorcery): one window with Abilities / Skill tree tabs, on a slightly
   see-through card. The Abilities tab fits one screen: the rotation strip, then the **ability chain**, one sideways row
   (‹ › to slide it) of every unlock in proficiency order, the style's abilities and the rotation slots that open at 20,
@@ -365,7 +431,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   leather/adept 3 (20), steel/bogleather/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/scaleleather/sage 6
   (50), starsteel/wyvern hide/arcane 7 (60), starforged/frostfur/archmage 8 (70), aurorite/drakehide/void 9 (80),
   astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
-  (tier 1) on, each monster suggests a tier (a label only); none suggests 4, 6 or 8 yet. Your tier is the
+  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Troll Cave's, none suggests 6 or 8 yet. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
   level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
@@ -377,10 +443,33 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   robes ×1.6); with a shield they hold at the suggested tier. Robes without a shield are risky early (Bandit to Troll).
   The Deadly tag means an hour of it will likely knock you out.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next. The page shows the area you pick behind its
-  list, fading from one to the next. With Settings → Effects → Living light backdrops on, that scene and the fight's
+  list, fading from one to the next. With Settings → Graphics → Living light on, that scene and the fight's
   backdrop come alive, each area with its own light, which also falls on you and your foe: torches and a brazier in the
   yard, a low sun past the turning windmill, shafts through the pines, grave light, cloud shadows, storm light, swinging
   lanterns, drifting wisps, the aurora, lava and the rift.
+- **Slayer**: a combat skill trained by hunting what a wanted poster asks for. Its page is a wooden board of posters: the
+  big one is your task, up to three more hang beside it. HUNT starts it (WATCH and RETREAT while you're at it).
+  - A task takes about an hour: a number of kills of one monster from the areas you've opened (the five toughest up to 5
+    levels above you), or from Slayer 20 a number of runs of a dungeon you've found. The first poster comes by itself
+    once the Town Outskirts are open. Every kill the poster wants gives Slayer XP (0.2 per HP, whatever style you use), on top of combat XP.
+  - About half the posters say why the target is wanted: a line of its own (five each, four jokes and a serious one) or now
+    and then one that fits anyone. Only words. The line stays with its poster.
+  - A finished task pays Slayer bounty points (10, a dungeon's 15) and the poster marked NEXT takes its place: the one you picked, else
+    the first that isn't Deadly. A hunt started from the Slayer page goes straight on to it, offline too. Swap takes a poster
+    now instead; the old one goes back on the board with its count kept.
+  - Bounty points buy: fresh posters (5), tearing one down so it's never posted again (40, up to 3; putting it back up is
+    free), Slayer's Charm (150; a pocket item, +10% damage to what your poster wants) and the Bounty Hunter outfit (400, a look). No XP or drop
+    boosts: the Reaper sells those.
+  - Levels: dungeon posters at 20, each dungeon's boss at a level of its own (Old Mossback 35), the Dread Hunter mastery outfit at 99.
+    Pet: Snare the Bloodhound. A monster your poster wants wears a red WANTED tag on the Combat page.
+- **Dungeons**: places Cartography finds on the map; exploring one opens it (at once if you already had). They're the
+  Dungeons tab of the Combat page, beside Areas (the tabs show once Cartography does). A run is 10 fights, the boss, then
+  a chest, and runs repeat until you leave, offline too. Knocked out or gone: the run ends without the chest. Below the
+  boss's Slayer level a run ends after the 10 fights with a smaller chest. Over the fight, a gem per fight, the boss and the
+  chest show how far you are. Their monsters live nowhere else; no Slayer level is needed to go in. One so far, more to come:
+  - **Troll Cave** (Cartography 36, armour tier 4): Cave Hounds (combat 38, weak to Archery), Troll Diggers (42, Sorcery) and
+    Old Mossback (46, Melee, Slayer 35). About 9 minutes a run at its level. Chest: 600-1,200 coins, 3-6 duskite ore, 2-4 bog
+    hide, and 1 in 60 Mossback's Tusk, the hardest-hitting amulet worn at 40. The small one: 250-500 coins, 1-3 ore, 1-2 hide.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 - **The Reaper's Hall** (after the quest Beyond the Tear): every kill gives souls, one per armour tier of the monster
@@ -389,27 +478,46 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   fighting), Borrowed Time 250 (a killing blow leaves you at 1 HP; hold up to 3), Soul Ward 800 (the next death takes
   nothing), his Keep bought back for souls (the coin toll / 40). Relics, once each: Reaper's Scythe 20,000 (melee, 95),
   Gravecloth outfit 6,000, Grave Edges card frame 3,000, Lantern Shade pet 30,000 (+3% XP to every combat style).
-  Souls sell for 40 coins each.
+  Souls sell for 40 coins each. The page is his shop, laid out like the Shop but sinister: a cabinet of black wood and bone with boons and
+  protection, relics, and the gear he took behind bars. Prices hang on toe tags (teal edge = you can pay, grey = not yet, tick = yours). The
+  thing you pick lies on his counter, over a card with its price and what you'd have left. With Settings → Graphics → Living light on, the
+  whole page is his room: a torn awning, a window on the tear, souls drifting into jars, and the Reaper with his raven; off, a still
+  picture of the counter hangs over the card.
 
 ## Goals and collection
 - **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet
   can be trained with coins: three levels (10,000, 50,000, 250,000), each +1% XP, up to +6%. Training never makes
   pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
-- **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
-- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Rewards don't depend on playing every day (no login streak). With Settings → Effects → Living light backdrops on, the page shows the adventurers' guild hall, short of the sides and faded at the top and bottom like a skill's backdrop: the tasks are parchments pinned to its notice board (a ribbon when ready to claim, a DONE stamp after; the bonus on a plank with a wax seal per task claimed), between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger. Off, the page is plain.
-- **Bank and Shop rooms**: with Settings → Effects → Living light backdrops on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, goods on wooden shelves, a counter with a till, scales and a sleeping cat). Off: plain pages.
+- **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once. The page is a hall of banners: one per skill, unrolled down to the step being worked on (the rolled-up rest is right behind that step) and gold-fringed when all are done; monsters are trophies on shields (dark until the first kill, gold-edged at 100); one-off ones are small feats below. Picking one shows its steps, rewards and dates, beside the closest unfinished ones ("Next up").
+- **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Finished ones you didn't claim pay by themselves at midnight. Rewards don't depend on playing every day (no login streak). With Settings → Graphics → Living light on, the page shows the adventurers' guild hall, short of the sides and faded at the top and bottom like a skill's backdrop: the tasks are parchments pinned to its notice board (a ribbon when ready to claim, a DONE stamp after; the bonus on a plank with a wax seal per task claimed), between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger. Off, the page is plain.
+- **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, a window on the street, a lantern, and a shopkeeper with his sleeping cat behind the counter; what you pick lies on the counter in front of him). Off: plain pages; the Shop keeps its wooden cabinet.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
-  bonuses and new nodes. With Settings → Effects → Living light backdrops on, a guild hall comes alive behind the
-  quest log: a fire crackles under a steaming kettle, a lantern sways on its chain, notices flutter on the quest board,
-  dust drifts in the window's light as clouds pass outside, and a hound sleeps by the hearth. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
+  bonuses and new nodes. Five steps worked on a skill page show a place of their own behind the list instead of the skill's room, as
+  bright as the plants' (45%): the Hollow Reeds at night with green lanterns bobbing towards a drowned lighthouse, the lighthouse's
+  flooded stair with its lamp-headed Lightkeepers, the feather trail to the old mill, Odda's coop seen from the straw as Grubb creeps
+  out with his sack, and the Spire's slopes where glowing starstone leans towards the rift. They move with Living light on and stand
+  still with it off; phones held upright keep the skill's tall picture. The animated strip over the list goes there too, always moving: you
+  wade waist deep cutting reeds off a green lantern (every fifth go it floats away and the reeds close again), pick a Lightkeeper's bag from
+  behind a crate and freeze when its lamp swings round, gather feathers off a burrow until eyes open in it, lift coins off Grubb from the
+  straw, and break up glowing starstone whose light flies home to the rift before the next piece falls. The feather trail follows the time of
+  day; the other four are always at night. The quest log is a list of parchment notices on pins (darker while locked, stamped DONE when finished); the
+  picked one slides out and its quest is written in ink on a big sheet beside it (over the list on upright phones): requirements and
+  rewards side by side, then the journal and the current step. With Settings → Graphics → Living light on, a guild hall comes alive behind the
+  quest log, redrawn in full detail and as bright as the skills' rooms (45%): a fire crackles under a steaming kettle, a lantern
+  swings and the shadows swing with it, guild banners sway, and notices flutter on the quest board with red thread run between
+  their pins. A stained-glass window looks out on a castle with a dragon circling it, a shelf holds a keepsake from each quest, and
+  a hound sleeps and dreams by the hearth. It is always day there. Upright phones get their own room, lit by a hearth just out of
+  view. Four so far (start, mid, two endgame). Beyond the Tear is named by Hale at the end of the
   tutorial and waits in the log until the Astral Rift and combat 90: beat the Titan at the Threshold, meet the Reaper.
   Dialogue can quote your real combat level and max hit. Dialogue lines (quests and the tutorial) write themselves
   out letter by letter with a soft talking blip (lower for NPCs, higher for you) and a small bubble jiggle; a click
   finishes the line. A quest step's lines type once a session, then just show. A quest's train steps work a quest-only node: it gives
   its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
   material and/or coins).
-- **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
+- **Logs**: Statistics (everything is counted), a record book in green leather with a bookmark per chapter: Overview, Graphs (the last
+  7 days: XP by skill, coins, total level), Skills, Combat, Monsters, Work and Items. Completion (every item, monster and pet, in an
+  album of ten chapters: found ones are mounted, missing ones a faint shape with where to get them).
 
 ## Helpers
 - **Action queue** (a button under the profile: time left, step 3/5, filling as the run goes): line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for
@@ -432,33 +540,80 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   You collect only what a step needs: the job stops at the count (extra drops are cut) and that node can't be started
   again until you talk to Hale. The first shrimp always burns (so you meet burning) and the other nine never do. While
   the tutorial runs, Mining hides the Tin and Clay rocks and Smithing hides the Copper Sword except on the sword step.
+  It looks like a day passing: each step's dialog shows its place at its own hour, whatever the real time is, with Hale and
+  you standing in it: the offer at his camp at dawn, logs in the forest at dawn, ore in the mine and bars at the forge in the
+  morning, shrimp at the shore at noon, the sword at the forge in the afternoon, the dummies in the Training Yard and the
+  sale in the shop in the evening, the hen at your pen at dusk, the farewell at the camp at night under the tear. Whoever
+  speaks is lit; lines show one at a time in one box; at a hand-in what you made flies over to Hale. A trail of nine
+  pictures from sun to moon shows how far you are, and the sidebar card shows the step's place (Hale waves when he's waiting).
 - **UI tour**: once First Day is over (finished, skipped or declined), Hale asks "Want a tour? I'll make it
   quick, I promise." (No thanks / Sure). Three quick stops, each lighting up part of a skill page with the rest dimmed
   and a line from Hale (Skip, Next, Got it): the animation bar ("This animation bar. Character do thing here."), the
   nodes ("These are nodes. Player click to do thing."), then every spot a click speeds up: the animation bar, the node
-  being worked and the action bar ("Player click to speed up node tasks."). Settings → General → UI tour takes it again.
+  being worked and the action bar ("Player click to speed up node tasks."). Settings → Help → UI tour takes it again.
 - **Feedback** (test builds only): a speech-bubble button right of Settings (in the ☰ menu on phones in portrait)
   screenshots the page you're on and opens a box for a note. Send posts the note, the screenshot (its Attach chip
-  turns it off) and the error log, if it has any errors, to the developer's Discord. Settings → General → Feedback
+  turns it off) and the error log, if it has any errors, to the developer's Discord. Settings → Help → Feedback
   button hides or shows it. Builds made without a webhook file have neither the button nor the setting.
 - **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
   phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
   **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never
   notify). Yes turns all four on (and the phone asks for permission), No turns them off; closing it unanswered asks
-  again next visit. Settings → Notifications turns each one on or off, per profile. Times are worked out when you
+  again next visit. Settings → Alerts turns each one on or off, per profile. Times are worked out when you
   leave by running a copy of your profile forward with the same rules as offline progress, so a death time is a likely
   time; coming back cancels the rest.
+
+## Title screen and loading screen
+- **Loading**: the city's gate seen from the road outside, at the real time of day: two towers, a raised portcullis over oak doors, the
+  town and its castle behind, two guards and two burning braziers. The wordmark drops in over the doors and a bar fills under it.
+- **Title**: the adventurer you picked is at work in their own place, at the time of day (idle, in combat or surveying: standing in the
+  keep's hall, castle stone with two tall windows whose light falls across the wall and floor and changes with the hour). Their card shows that place, their level, name and what they were doing; the others show their place, skill and level. Up to 5
+  adventurers.
+
+## Settings
+Six tabs, each row saying what it does. The title screen's gear opens them too, without what needs an open profile.
+A search box in the header finds settings by any word (name, what they do, their choices or tab) and shows every tab's
+matches together.
+- **General**: full numbers, the skill bar's side in landscape (left, right, or along the bottom with a tab per section; hidden while the
+  screen is upright), text size (Small, Normal, Large: about 10% each way, and text, buttons and pictures grow
+  together), portrait mode (phones), and asking before "Sell all".
+- **Graphics**: a preset (Low: no scenes; Normal: the usual; Full: living light too) that sets the scene switches under
+  it: backdrops, living light, day and night, particles. Battery saver (phones) runs at 30 frames a second instead of
+  60. Reduce motion turns off shake, slides and living light, whatever their own switches say, and holds the pictures
+  behind pages still (backgrounds you bought too).
+- **Sound**: mute, master, music, effects. The menus sound like parchment: a sheet flicked over for a page, a scroll
+  for a window, a crinkle for a fold, two dull pats for a skill you haven't learned, and a tiny bell under the mouse.
+  One press makes one sound; ordinary buttons (Buy, Sell) click.
+- **Alerts**: which messages show while you play (level-ups, proficiency, daily tasks, new areas, queue steps, items,
+  xp), for every profile; and this profile's phone notifications.
+- **Saves**: save to a file (iPhones and iPads: the share sheet; Android: its own "save to" screen) or copy a code,
+  restore an automatic copy, and import a file or a code as a new profile. Every 3 days without a copy, a reminder.
+- **Help**: tips, the UI tour, the changelog, feedback, the error log, resetting the settings (never your saves).
+
+## Looks
+Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
+- **Worn gear shows on you**: all of it but jewellery and pocket items in fights and in the Gear window, where you stand in the area you
+  fight in. While you work a skill, its outfit, gloves and stealth gear (not the knife or lantern) show over the Adventurer look; if you
+  picked another outfit in Appearance, or any part of one, you see that instead.
+- **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
+- **Mix and match**: an outfit is four parts, head, body, legs (with boots) and hands, and each can come from a different outfit. Owning an
+  outfit gives you all its parts; Full set puts on all four. A robe covers the legs, so the 9 robes give a head, body and hands only.
+  Colours are shared: one tunic colour for every cloth part, and so on.
+- **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
+- **Mastery outfits**: 25, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
+  Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
+  tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
+  (Hitpoints) nothing. What an outfit holds is free while you wear any part of it; you can show another weapon you own instead. A pop-up tells you when you earn one.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
-The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, button style and cursor sold for coins;
-Appearance only equips them) and Sell items. One search box at the top right filters all four by name.
+The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
+Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. All four look alike: a wooden cabinet whose goods stand on shelves with a price tag each, and a card with the picked one in full and its Buy or Sell button. Tags have a gold edge when you can buy that upgrade or gear now, are grey with a lock and the level needed when you can't yet, and have a green tick when it's yours. The buttons over the shelves pick a skill (Skills, Supplies), a kind of cosmetic, or how to sort what you sell. An upgrade's card shows your speed now and with it. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
-Shop supplies and Trading Post goods are bought from the same card: the name on a wooden plank, the picture with the
-price (coin) at its left and how many you have (chest) at its right, ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
+Shop supplies are bought by the amount: the price (coin) and how many you have (chest), ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
 Custom bar that turns into a box to type any amount, and Buy at the bottom ("Buy - 150g") for the picked amount.
 
 ## Trading Post
@@ -472,6 +627,18 @@ belongs to the skill whose lowest-level node makes it):
   don't count as gathered.
 - **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
   a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
+
+Every stall is a hanging sign, tagged +25% or +50% once it pays you more; the one you pick is a market stall with an awning in the skill's
+colour. What's for sale stands in crates with a paper price tag, fuller or emptier as the stock runs down. Your own items stand on the
+shelf under them, each with how many you have and a hanging tag with its name and what the stall pays for all of it. Your rank in the
+skill and what it earns you are on the counter. Beside the stall, top right, the merchant stands behind a counter of his own (a parrot on his
+strongbox, an arch looking out on the bazaar at the hour it is). Pick anything and it lies on the counter beside him, with its card as the
+counter's front: five amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
+**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first. On upright phones
+the merchant and the card are under the stall; a phone too short for that (or Large text on many) leaves him out.
+
+With Settings → Graphics → Living light on, the market shows behind the page and follows the time of day: two
+striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.
 
 ## Paused
 - **Exchange**: a simulated market with moving prices; its panel is off while it's reworked.

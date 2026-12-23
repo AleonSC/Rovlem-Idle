@@ -34,7 +34,6 @@ namespace Lemrov.Unity.UI
 
         readonly PanelSettings main;
         readonly Transform parent;
-        readonly StyleSheet sheet;
         PanelSettings overlay;
         GameObject overlayGo;
         VisualElement layer, screen, outline, box, view, zoomed;
@@ -65,11 +64,10 @@ namespace Lemrov.Unity.UI
         Vector2 dragStart;
         Rect dragFrom;
 
-        public Magnifier(PanelSettings main, Transform parent, StyleSheet sheet)
+        public Magnifier(PanelSettings main, Transform parent)
         {
             this.main = main;
             this.parent = parent;
-            this.sheet = sheet;
             mainClear = main.clearColor;
             mainClearValue = main.colorClearValue;
             Current = this;
@@ -155,7 +153,7 @@ namespace Lemrov.Unity.UI
 
             var root = doc.rootVisualElement;
             root.pickingMode = PickingMode.Ignore; // taps outside the box go to the game panel below
-            if (sheet != null) root.styleSheets.Add(sheet);
+            UiStyles.AddTo(root);
             layer = Ui.Div("magnifier-layer");
             layer.pickingMode = PickingMode.Ignore;
             root.Add(layer);

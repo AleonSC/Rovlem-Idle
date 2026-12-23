@@ -108,7 +108,7 @@ namespace Lemrov
             }
             double need = QueueStopSeconds(e);
             if (need < 0 || need <= e.SecondsLeft) return null;
-            string goal = e.Limit == QueueLimit.Level ? "Level " + e.Amount : e.Limit == QueueLimit.Actions ? e.Amount + (e.IsCombat ? " kills" : " actions") : e.GoalText(Content);
+            string goal = e.Limit == QueueLimit.Level ? "Level " + e.Amount : e.Limit == QueueLimit.Actions ? e.Amount + " " + Util.Format.Plural(e.Unit, e.Amount) : e.GoalText(Content);
             return goal + " needs about " + Util.Format.Duration(need) + "; this step ends after " + Util.Format.Minutes(e.Minutes);
         }
 
@@ -117,6 +117,7 @@ namespace Lemrov
         /// the step starts.</summary>
         public string QueueProblem(QueueEntry e)
         {
+            if (e.DungeonId != null) { var d = Content.Dungeon(e.DungeonId); return d == null ? "Unknown dungeon" : Dungeons.Locked(State, d); }
             if (e.IsCombat) { var m = Content.Monster(e.MonsterId); return m == null ? "Unknown monster" : Areas.Locked(Content, State, m); }
             string why = CanStartSkill(e.SkillId, e.NodeId);
             if (why == null) return null;
@@ -238,7 +239,7 @@ namespace Lemrov
                 if (QueueAlreadyOwned(e)) { Say("Skipped " + e.What(Content) + ": you already have " + e.ItemName(Content)); continue; }
                 string why;
                 fromQueue = true;
-                bool ok = e.IsCombat ? StartCombat(e.MonsterId, out why) : StartSkill(e.SkillId, e.NodeId, out why);
+                bool ok = e.DungeonId != null ? StartDungeon(e.DungeonId, out why) : e.IsCombat ? StartCombat(e.MonsterId, out why) : StartSkill(e.SkillId, e.NodeId, out why);
                 fromQueue = false;
                 if (!ok) { Say("Skipped " + e.What(Content) + ": " + why); continue; }
                 State.QueueActive = e;

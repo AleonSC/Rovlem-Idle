@@ -6,7 +6,8 @@ floor pieces stand on the bottom edge, wall pieces sit in the upper part, the ru
 doors fill the height. The house shows a piece at max(2, width) x 16 room pixels square, centred on its cells, so
 width-1 pieces keep to the middle 16 px. Drawing is in whole pixels of the 32 px sprite (R, P below).
 
-Also the house's room backdrops (Art/Home/room_<id>.png, 272x48: rooms()), hooked into sheets.build."""
+Also the house's rooms, wallpapers and floors (Art/Home, 272x208 a room: rooms()), hooked into sheets.build. The house
+around them (sky, hill, roofs, timber) is house.py."""
 
 import math
 import os
@@ -235,6 +236,7 @@ def icon_home():
 
 # Every monster's ribbon (ContentDb.Ribbons: ribbon_<monster id>, in content.MonsterList order): rosette, ring, tails.
 RIBBONS = {
+    "cave_hound": ("#6f6257", "#ffb13d"), "troll_digger": ("#8b8a6a", "#b9bec6"), "old_mossback": ("#4a7a2e", "#c2483f"),
     "straw_dummy": ("#d8b860", "#f4e2a0"), "wooden_dummy": ("#a8784a", "#e0c090"), "armoured_dummy": ("#8a96a8", "#dde4ec"),
     "chicken": ("#e8e4dc", "#e06a4a"), "goblin": ("#5a9a3a", "#c8e07a"), "bandit": ("#3a3a48", "#c2384a"),
     "skeleton": ("#d8d4c4", "#6a6a74"), "troll": ("#6a7a4a", "#b8a070"), "wyvern": ("#3a7a6a", "#e8a040"),
@@ -728,16 +730,17 @@ MATERIALS = {
 # Construction's recipes (ContentDb.BuildRows): build_<id> makes <id>.
 BUILD_IDS = list(MATERIALS) + list(FURNITURE)
 
-# Furniture widths in grid cells (ContentDb.BuildRows) and wall pieces: only for the room preview.
+# Furniture widths in grid cells (ContentDb.BuildRows) and wall pieces: only for the preview (house.py).
 _WIDTH = {"plain_table": 2, "oak_bookshelf": 2, "oak_door": 2, "stone_hearth": 2, "red_rug": 3, "ribbon_board": 2,
           "window": 2, "trapdoor": 2, "hill_painting": 2, "four_poster_bed": 3, "staircase": 2, "grand_bookcase": 3,
           "grand_ribbon_board": 3, "chandelier": 2, "great_hearth": 3, "elder_wardrobe": 2}
+_WALL = {"wall_shelf", "ribbon_board", "window", "hill_painting", "chandelier", "grand_ribbon_board"}
 
 
 # ---------------------------------------------------------------- rooms (Art/Home)
 
-RW, RH = 272, 48  # 17 columns of 16
-WALL_H = 38  # wall rows; then the skirting and the floorboards
+RW, RH = 272, 208  # 17 columns and 13 rows of 16 (Home.Columns, Home.Rows)
+WALL_H = 95  # the wall's last row (Home.WallRows = 6 rows); the floor (7 rows) starts under it
 
 
 def _floorboards(d, rng, cols, y0=WALL_H + 1):
@@ -753,6 +756,15 @@ def _floorboards(d, rng, cols, y0=WALL_H + 1):
 def _skirting(d, col):
     d.rectangle([0, WALL_H - 2, RW, WALL_H], fill=hexc(col))
     d.line([0, WALL_H - 2, RW, WALL_H - 2], fill=shade(hexc(col), 1.3))
+
+
+def floor_shade(img, y0=0):
+    """The floor (from y0 down) is darker where it meets the wall, so it reads as lying flat."""
+    o = Image.new("RGBA", img.size)
+    d = ImageDraw.Draw(o)
+    for i, a in enumerate((110, 80, 60, 45, 32, 22, 14, 8)):
+        d.line([0, y0 + i, RW, y0 + i], fill=(10, 6, 4, a))
+    return Image.alpha_composite(img, o)
 
 
 def room_hall(rng):
@@ -913,72 +925,78 @@ def room_shack(repairs):
     img = room_hall(random.Random("room_hall"))
     d = ImageDraw.Draw(img)
     night, star = hexc("#1a2438"), hexc("#c8d4f0")
-    for _ in range(500):  # grime
+    for _ in range(1300):  # grime
         x, y = rng.randrange(RW), rng.randrange(WALL_H)
         d.point((x, y), fill=shade(img.getpixel((x, y)), 0.75))
-    if repairs < 2:
-        for x, top, bot in ((40, 6, 30), (48, 12, 26), (136, 4, 20), (192, 14, 34), (200, 8, 28), (232, 4, 16)):
+    gaps = ((40, 14, 70), (48, 28, 60), (136, 8, 46), (184, 34, 80), (192, 18, 66), (16, 40, 74))
+    for x, top, bot in gaps:
+        if repairs < 2:
             d.rectangle([x, top, x + 6, bot], fill=night)
-            d.polygon([(x, bot), (x + 6, bot), (x + 3, bot + 3)], fill=night)
-            for _ in range(2):
+            d.polygon([(x, bot), (x + 6, bot), (x + 3, bot + 5)], fill=night)
+            d.polygon([(x, top), (x + 6, top), (x + 4, top - 4)], fill=night)
+            for _ in range(4):
                 d.point((x + rng.randint(1, 5), rng.randint(top + 1, bot - 1)), fill=star)
-        d.line([(152, 6), (166, 30)], fill=hexc("#4e3626"), width=4)  # a plank hanging loose
-        d.line([(150, 6), (164, 30)], fill=hexc("#2a1c12"), width=1)
-    else:
-        for x, top, bot in ((40, 6, 30), (48, 12, 26), (136, 4, 20), (192, 14, 34), (200, 8, 28), (232, 4, 16)):
+        else:
             d.rectangle([x, 4, x + 6, WALL_H - 3], fill=hexc("#6a4a30"))  # fresh planks, paler than the old
             d.line([x + 7, 4, x + 7, WALL_H - 3], fill=hexc("#2a1c12"))
-            d.point((x + 3, 6), fill=IRON)
-            d.point((x + 3, WALL_H - 5), fill=IRON)
+            for y in (7, 48, WALL_H - 6):
+                d.point((x + 3, y), fill=IRON)
+    if repairs < 2:
+        d.line([(154, 12), (170, 72)], fill=hexc("#2a1c12"), width=7)  # a plank hanging loose
+        d.line([(155, 12), (171, 72)], fill=hexc("#4e3626"), width=5)
     if repairs < 3:
-        d.rectangle([96, 0, 118, 3], fill=night)
+        d.polygon([(92, 0), (124, 0), (118, 7), (111, 4), (104, 9), (97, 5)], fill=night)
+        for x, y in ((99, 2), (108, 1), (117, 3)):
+            d.point((x, y), fill=star)
         shaft = Image.new("RGBA", (RW, RH))
-        ImageDraw.Draw(shaft).polygon([(96, 0), (118, 0), (132, RH), (100, RH)], fill=(200, 215, 255, 38))
+        ImageDraw.Draw(shaft).polygon([(94, 0), (122, 0), (166, RH - 20), (96, RH - 20)], fill=(200, 215, 255, 34))
+        ImageDraw.Draw(shaft).ellipse([96, RH - 32, 166, RH - 8], fill=(200, 215, 255, 26))
         img.alpha_composite(shaft)
-    web = (200, 200, 210, 90)
+    d = ImageDraw.Draw(img)
+    web = Image.new("RGBA", (RW, RH))
+    wd = ImageDraw.Draw(web)
     for cx, sx in ((0, 1), (RW - 1, -1)):
-        for i in range(0, 14, 3):
-            d.line([(cx, 4 + i), (cx + sx * (14 - i), 4)], fill=web)
-        d.line([(cx, 4), (cx + sx * 12, 16)], fill=web)
-    if repairs < 1:
-        for x, w in ((60, 22), (176, 16), (220, 12)):
-            d.rectangle([x, WALL_H + 3, x + w, RH - 2], fill=hexc("#0e0a06"))
-            d.line([(x - 2, WALL_H + 2), (x + w // 2, WALL_H - 1)], fill=hexc("#6a4a32"), width=2)
-    else:
-        for x, w in ((60, 22), (176, 16), (220, 12)):
-            d.rectangle([x, WALL_H + 3, x + w, RH - 2], fill=hexc("#7a5a3a"))  # new boards
-            for y in range(WALL_H + 5, RH - 1, 3):
-                d.line([x, y, x + w, y], fill=hexc("#5a4030"))
+        for i in range(0, 26, 5):
+            wd.line([(cx, 4 + i), (cx + sx * (26 - i), 4)], fill=(200, 200, 210, 90))
+        wd.line([(cx, 4), (cx + sx * 22, 26)], fill=(200, 200, 210, 90))
+    img.alpha_composite(web)
+    d = ImageDraw.Draw(img)
+    for x, y, w, h in ((58, 120, 30, 11), (182, 150, 24, 14), (112, 180, 34, 11), (228, 114, 18, 8)):  # holes in the floor
+        if repairs < 1:
+            d.rectangle([x, y, x + w, y + h], fill=hexc("#0e0a06"))
+            d.line([x, y, x + w, y], fill=hexc("#241810"))
+            for k in range(0, w, 5):  # splintered ends
+                d.line([x + k, y + h, x + k + 1, y + h - rng.randint(1, 4)], fill=hexc("#5a4030"))
+            d.line([(x - 5, y + h + 2), (x + w // 2, y + 3)], fill=hexc("#2a1c12"), width=4)
+            d.line([(x - 5, y + h + 1), (x + w // 2, y + 2)], fill=hexc("#6a4a32"), width=2)
+        else:
+            d.rectangle([x, y, x + w, y + h], fill=hexc("#7a5a3a"))  # new boards
+            for yy in range(y + 2, y + h + 1, 3):
+                d.line([x, yy, x + w, yy], fill=hexc("#5a4030"))
+            for xx in (x + 2, x + w - 2):
+                d.point((xx, y + 1), fill=IRON)
+                d.point((xx, y + h - 1), fill=IRON)
     # the doorway at the right end: open onto the night until the door is hung (the Hall's own art after that)
-    d.rectangle([252, 8, 266, WALL_H], fill=night)
-    d.rectangle([251, 7, 267, 8], fill=hexc("#2a1c12"))
-    for _ in range(3):
-        d.point((rng.randint(253, 265), rng.randint(10, 30)), fill=star)
-    for _ in range(40):  # leaves and dirt on the floor
+    d.rectangle([232, 45, 259, WALL_H], fill=hexc("#2a1c12"))
+    d.rectangle([235, 48, 256, WALL_H], fill=night)
+    d.rectangle([235, WALL_H - 14, 256, WALL_H], fill=hexc("#1c2c22"))
+    for _ in range(7):
+        d.point((rng.randint(236, 255), rng.randint(49, 76)), fill=star)
+    for _ in range(170):  # leaves and dirt on the floor
         x = rng.randrange(RW)
-        d.point((x, RH - rng.randint(2, 7)), fill=rng.choice([hexc("#6a5a3a"), hexc("#7a6a4a"), hexc("#5a6a2a")]))
+        d.line([x, rng.randint(WALL_H + 4, RH - 3)] * 2, fill=rng.choice([hexc("#6a5a3a"), hexc("#7a6a4a"), hexc("#5a6a2a"), hexc("#3e2c20")]))
     return img
 
 
 ROOMS = {"room_hall": room_hall, "room_workshop": room_workshop, "room_cellar": room_cellar, "room_upstairs": room_upstairs}
 
-# A sample layout per room for the preview: (item id, column).
-_SAMPLE = {
-    "room_hall": [("oak_door", 0), ("window", 3), ("wall_shelf", 6), ("ribbon_board", 8), ("stone_hearth", 11),
-                  ("plain_table", 3), ("oak_chair", 6), ("red_rug", 2), ("potted_fern", 14), ("crate", 15), ("wooden_stool", 9)],
-    "room_workshop": [("trapdoor", 15), ("hill_painting", 2), ("grand_ribbon_board", 7), ("oak_bookshelf", 1),
-                      ("willow_chest", 5), ("armchair", 8), ("armour_stand", 10), ("great_hearth", 11)],
-    "room_cellar": [("staircase", 0), ("chandelier", 7), ("crate", 3), ("crate", 4), ("ironwood_throne", 8), ("golden_statue", 12)],
-    "room_upstairs": [("four_poster_bed", 1), ("grand_bookcase", 6), ("elder_wardrobe", 11), ("chandelier", 3), ("red_rug", 6)],
-}
-_WALL = {"wall_shelf", "ribbon_board", "window", "hill_painting", "chandelier", "grand_ribbon_board"}
-
-
 # ---------------------------------------------------------------- decor (Art/Home/decor_<id>.png, Decor.cs)
-# Bought with coins on the Home panel. A wall is 272x39 (the wall rows and the skirting), a floor 272x9 (the rows
-# under it); the house draws them over the room's own.
+# Bought with coins on the Home panel. A wall is 272x96 (the wall rows with the skirting), a floor 272x112 (the rows
+# under it); the house draws them over the room's own. A floor's painter draws a strip of 8 rows under a dark line; the
+# strip repeats down the floor.
 
 DW_H, DF_H = WALL_H + 1, RH - WALL_H - 1
+STRIP_H = 9
 
 
 def _wall(fn):
@@ -991,12 +1009,18 @@ def _wall(fn):
     return make
 
 
-def _floor(fn):
+def _floor(fn, slide=True):
+    """The strip repeated down the floor, slid sideways so the seams don't line up (not the ones that tile)."""
     def make(rng):
         img = Image.new("RGBA", (RW, DF_H))
-        d = ImageDraw.Draw(img)
-        fn(d, rng)
-        return img
+        for y in range(0, DF_H, STRIP_H - 1):
+            strip = Image.new("RGBA", (RW, STRIP_H))
+            fn(ImageDraw.Draw(strip), rng)
+            strip = strip.crop((0, 1, RW, STRIP_H))
+            off = rng.randrange(0, 24, 6) if slide else 0
+            img.paste(strip, (-off, y))
+            img.paste(strip.crop((0, 0, off, STRIP_H - 1)), (RW - off, y))
+        return floor_shade(img)
     return make
 
 
@@ -1035,8 +1059,8 @@ def _red_damask(d, rng):
 
 def _oak_panels(d, rng):
     d.rectangle([0, 0, RW, WALL_H], fill=hexc("#6a4a2a"))
-    for x in range(0, RW, 16):  # framed panels, two rows
-        for y0, y1 in ((3, 17), (20, WALL_H - 5)):
+    for x in range(0, RW, 16):  # framed panels, three rows
+        for y0, y1 in ((3, 26), (30, 53), (57, WALL_H - 6)):
             d.rectangle([x + 2, y0, x + 13, y1], fill=hexc("#7a5632"))
             d.line([x + 2, y0, x + 13, y0], fill=hexc("#8e6a40"))
             d.line([x + 2, y0, x + 2, y1], fill=hexc("#8e6a40"))
@@ -1066,10 +1090,11 @@ def _gilded(d, rng):
     for x in range(0, RW, 16):  # gold pilasters and lozenges
         d.rectangle([x, 0, x + 1, WALL_H], fill=GOLD_DK)
         d.line([x, 0, x, WALL_H], fill=GOLD)
-        cx, cy = x + 8, 16
-        d.polygon([(cx, cy - 5), (cx + 4, cy), (cx, cy + 5), (cx - 4, cy)], fill=GOLD_DK)
-        d.polygon([(cx, cy - 3), (cx + 2, cy), (cx, cy + 3), (cx - 2, cy)], fill=GOLD)
-        d.point((cx, cy - 2), fill=GOLD_LT)
+        cx = x + 8
+        for cy in (16, 38, 60, 80):
+            d.polygon([(cx, cy - 5), (cx + 4, cy), (cx, cy + 5), (cx - 4, cy)], fill=GOLD_DK)
+            d.polygon([(cx, cy - 3), (cx + 2, cy), (cx, cy + 3), (cx - 2, cy)], fill=GOLD)
+            d.point((cx, cy - 2), fill=GOLD_LT)
     d.rectangle([0, 0, RW, 2], fill=GOLD_DK)
     d.line([0, 1, RW, 1], fill=GOLD)
     d.rectangle([0, WALL_H - 6, RW, WALL_H - 5], fill=GOLD_DK)
@@ -1077,7 +1102,7 @@ def _gilded(d, rng):
 
 
 def _flagstone(d, rng):
-    d.rectangle([0, 0, RW, DF_H], fill=hexc("#5a5650"))
+    d.rectangle([0, 0, RW, STRIP_H], fill=hexc("#5a5650"))
     for y in (0, 4):
         off = rng.randint(0, 10)
         d.line([0, y + 4, RW, y + 4], fill=hexc("#3a3632"))
@@ -1089,15 +1114,15 @@ def _flagstone(d, rng):
 
 def _checker(d, rng):
     for i, x in enumerate(range(0, RW, 4)):
-        for j, y in enumerate(range(1, DF_H, 4)):
+        for j, y in enumerate(range(1, STRIP_H, 4)):
             d.rectangle([x, y, x + 3, y + 3], fill=hexc("#e4dccc" if (i + j) % 2 else "#2a2624"))
     d.line([0, 0, RW, 0], fill=hexc("#1a1612"))
 
 
 def _parquet(d, rng):
-    d.rectangle([0, 0, RW, DF_H], fill=hexc("#8a5a32"))
+    d.rectangle([0, 0, RW, STRIP_H], fill=hexc("#8a5a32"))
     for i, x in enumerate(range(0, RW, 6)):  # herringbone-ish blocks
-        for j, y in enumerate(range(1, DF_H, 4)):
+        for j, y in enumerate(range(1, STRIP_H, 4)):
             c = "#9a6a3a" if (i + j) % 2 else "#7a4e2a"
             if (i + j) % 2:
                 d.rectangle([x, y, x + 5, y + 1], fill=hexc(c))
@@ -1107,97 +1132,71 @@ def _parquet(d, rng):
 
 
 def _marble_floor(d, rng):
-    d.rectangle([0, 0, RW, DF_H], fill=hexc("#e8e4dc"))
+    d.rectangle([0, 0, RW, STRIP_H], fill=hexc("#e8e4dc"))
     for x in range(0, RW, 12):
-        d.line([x, 1, x, DF_H], fill=hexc("#b8b4ac"))
+        d.line([x, 1, x, STRIP_H], fill=hexc("#b8b4ac"))
     d.line([0, 5, RW, 5], fill=hexc("#b8b4ac"))
     for _ in range(30):
-        x, y = rng.randint(0, RW), rng.randint(1, DF_H - 1)
+        x, y = rng.randint(0, RW), rng.randint(1, STRIP_H - 1)
         d.line([x, y, x + rng.randint(1, 3), y], fill=hexc("#c8c4bc"))
     d.line([0, 0, RW, 0], fill=hexc("#6a6660"))
 
 
-def _royal_carpet(d, rng):
-    d.rectangle([0, 0, RW, DF_H], fill=hexc("#1e2a6a"))
-    d.line([0, 2, RW, 2], fill=GOLD_DK)
-    d.line([0, DF_H - 2, RW, DF_H - 2], fill=GOLD_DK)
-    for x in range(4, RW, 8):
-        d.point((x, 5), fill=GOLD)
-        d.point((x - 1, 5), fill=GOLD_DK); d.point((x + 1, 5), fill=GOLD_DK)
-    d.line([0, 0, RW, 0], fill=hexc("#0e1430"))
+def _royal_carpet(rng):
+    """One carpet over the whole floor: deep blue, small gold flowers, a gold border."""
+    img = Image.new("RGBA", (RW, DF_H), hexc("#1e2a6a"))
+    d = ImageDraw.Draw(img)
+    for y in range(0, DF_H, 8):
+        for x in range(4 + 4 * (y // 8 % 2), RW, 8):
+            d.point((x, y + 4), fill=hexc("#5a5a8a"))
+            d.point((x, y + 3), fill=hexc("#2e3c86"))
+            d.point((x, y + 5), fill=hexc("#2e3c86"))
+    for i, col in ((4, GOLD_DK), (6, GOLD), (9, GOLD_DK)):
+        d.rectangle([i, i, RW - 1 - i, DF_H - 1 - i], outline=col)
+    return floor_shade(img)
 
 
 DECOR = {
     "decor_wall_whitewash": _wall(_whitewash), "decor_wall_green_stripes": _wall(_green_stripes),
     "decor_wall_red_damask": _wall(_red_damask), "decor_wall_oak_panels": _wall(_oak_panels),
     "decor_wall_marble": _wall(_marble_wall), "decor_wall_gilded": _wall(_gilded),
-    "decor_floor_flagstone": _floor(_flagstone), "decor_floor_checker": _floor(_checker),
-    "decor_floor_parquet": _floor(_parquet), "decor_floor_marble": _floor(_marble_floor),
-    "decor_floor_royal_carpet": _floor(_royal_carpet),
+    "decor_floor_flagstone": _floor(_flagstone), "decor_floor_checker": _floor(_checker, False),
+    "decor_floor_parquet": _floor(_parquet, False), "decor_floor_marble": _floor(_marble_floor),
+    "decor_floor_royal_carpet": _royal_carpet,
 }
 
 
-def decor(dest):
-    """Art/Home/decor_<id>.png, plus out/home_decor.png: the Hall with each wall paired with a floor, at 3x."""
-    imgs = {}
-    for did, fn in DECOR.items():
-        img = fn(random.Random(did))
-        img.save(os.path.join(dest, did + ".png"))
-        imgs[did] = img
-    walls = [k for k in DECOR if k.startswith("decor_wall_")]
-    floors = [k for k in DECOR if k.startswith("decor_floor_")]
-    rows = []
-    for i, w in enumerate(walls):
-        f = floors[i % len(floors)]
-        img = ROOMS["room_hall"](random.Random("room_hall"))
-        img.alpha_composite(imgs[w], (0, 0))
-        img.alpha_composite(imgs[f], (0, DW_H))
-        rows.append((w[len("decor_wall_"):] + " + " + f[len("decor_floor_"):], img.resize((RW * 3, RH * 3), Image.NEAREST)))
-    sheet = Image.new("RGBA", (RW * 3 + 20, sum(r.height + 26 for _, r in rows) + 10), hexc("#12100e"))
-    dr = ImageDraw.Draw(sheet)
-    y = 10
-    for name, r in rows:
-        dr.text((10, y), name, font=font(13), fill=hexc("#a8977e"))
-        sheet.alpha_composite(r, (10, y + 18))
-        y += r.height + 26
-    path = os.path.join(OUT, "home_decor.png")
-    sheet.save(path)
-    print(path)
+def rug_flat():
+    """The red rug lying on the deep floor, 3 cells wide and 2 deep (its item sprite shows it side-on)."""
+    r = Image.new("RGBA", (48, 32))
+    d = ImageDraw.Draw(r)
+    red, thread = hexc("#8a2822"), hexc("#e8d8b0")
+    d.rectangle([1, 3, 46, 28], fill=hexc("#1c140e"))
+    d.rectangle([2, 4, 45, 27], fill=red)
+    for y in range(4, 28, 2):  # the fringe
+        for x, col in ((0, hexc("#c8b890")), (1, thread), (46, thread), (47, hexc("#c8b890"))):
+            d.point((x, y), fill=col)
+    d.rectangle([4, 6, 43, 25], outline=GOLD_DK)
+    d.rectangle([6, 8, 41, 23], fill=hexc("#a8342c"))
+    for cx in (13, 24, 35):
+        d.polygon([(cx, 11), (cx + 5, 15.5), (cx, 20), (cx - 5, 15.5)], fill=GOLD_DK)
+        d.polygon([(cx, 13), (cx + 3, 15.5), (cx, 18), (cx - 3, 15.5)], fill=red)
+        d.point((cx, 15), fill=GOLD)
+        d.point((cx, 16), fill=GOLD)
+    return r
 
 
 def rooms():
-    """Art/Home/room_<id>.png (the house's room backdrops), plus out/home_rooms.png: each room at 3x with sample
-    furniture placed (pieces at max(2, width) x 16 px square, centred on their cells)."""
+    """Art/Home: room_<id>.png, the shack before each repair (room_shack_<n>, Shack.Stage), decor_<id>.png, rugs lying flat
+    (flat_<item id>), then the house and its preview sheet (house.py)."""
     dest = os.path.join(ART, "Home")
     os.makedirs(dest, exist_ok=True)
-    style = STYLES["pixel"]
-    sprites = {}
-    rows = []
-    for k in range(4):  # the Abandoned Shack before each repair (Shack.Stage)
-        room_shack(k).save(os.path.join(dest, "room_shack_%d.png" % k))
+    for k in range(4):
+        floor_shade(room_shack(k), DW_H).save(os.path.join(dest, "room_shack_%d.png" % k))
     for rid, fn in ROOMS.items():
-        img = fn(random.Random(rid))
-        img.save(os.path.join(dest, rid + ".png"))
-        demo = img.copy()
-        for item, col in sorted(_SAMPLE[rid], key=lambda p: (p[0] not in _WALL, p[0] != "red_rug")):
-            if item not in sprites:
-                sprites[item] = render(FURNITURE[item](), style)
-            w = _WIDTH.get(item, 1)
-            size = max(2, w) * 16
-            spr = sprites[item].resize((size, size), Image.NEAREST)
-            x = col * 16 + w * 8 - size // 2
-            y = 1 if item in _WALL else (RH - size if item in ("red_rug",) or item in ("oak_door", "trapdoor", "staircase") else RH - 3 - size)
-            demo.alpha_composite(spr, (x, y))
-        rows.append(demo.resize((RW * 3, RH * 3), Image.NEAREST))
-    sheet = Image.new("RGBA", (RW * 3 + 20, sum(r.height + 26 for r in rows) + 10), hexc("#12100e"))
-    dr = ImageDraw.Draw(sheet)
-    y = 10
-    for rid, r in zip(ROOMS, rows):
-        dr.text((10, y), rid, font=font(13), fill=hexc("#a8977e"))
-        sheet.alpha_composite(r, (10, y + 18))
-        y += r.height + 26
-    os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, "home_rooms.png")
-    sheet.save(path)
-    print(path)
-    decor(dest)
+        floor_shade(fn(random.Random(rid)), DW_H).save(os.path.join(dest, rid + ".png"))
+    for did, fn in DECOR.items():
+        fn(random.Random(did)).save(os.path.join(dest, did + ".png"))
+    rug_flat().save(os.path.join(dest, "flat_red_rug.png"))
+    from . import house
+    house.build(dest)

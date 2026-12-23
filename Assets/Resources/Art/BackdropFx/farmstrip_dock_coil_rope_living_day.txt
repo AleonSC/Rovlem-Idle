@@ -10,3 +10,4 @@ loop farmstrip_dock_coil_rope_day_water_0 0 36 6 24 2
 loop farmstrip_dock_coil_rope_day_front_0 266 15 6 24 16
 loop farmstrip_dock_coil_rope_day_front_1 592 27 6 24 24
 loop farmstrip_dock_coil_rope_day_front 0 0 6 1 1
+top top_dock_coil_rope_day 280 -48 1 1 1

@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The fold animation (the owner's pick, "gold sweep"), used by the skill panel's node groups and node cards
-    /// Needs boxes and loot tables, the foreman bar (<see cref="Morph"/>), the farm field and pens, the Devotion shrine and altar, the Statistics and Settings folds, and the shop's groups and sections: toggling "open" slides the body's height between 0 and its content, eased out over
+    /// Needs boxes and loot tables, the foreman bar (<see cref="Morph"/>), the farm field and pens, the Devotion shrine and altar, the Statistics and Settings folds, the bank card's sections, and the shop's groups and sections: toggling "open" slides the body's height between 0 and its content, eased out over
     /// <see cref="Seconds"/>, while USS sweeps the header's gold line out (.node-group-rule, the shop group's
     /// .banner-section-line). UI Toolkit can't transition to an auto height, so the body runs on a px height measured
     /// from layout and goes back to auto when done. USS must keep the body shown while its box has "folding" (closing).
@@ -30,6 +30,7 @@ namespace Lemrov.Unity.UI
                 bool open = !box.ClassListContains("open");
                 Set(box, body, open);
                 Settings.SetOpen(key, open);
+                UiSound.Fold(open);
             });
         }
 
@@ -45,6 +46,7 @@ namespace Lemrov.Unity.UI
                     System.Action change = () => box.EnableInClassList("open", open);
                     Morph(box, change);
                     Settings.SetOpen(key, open);
+                    UiSound.Fold(open);
                 });
         }
 
@@ -54,7 +56,7 @@ namespace Lemrov.Unity.UI
             if (box.ClassListContains("open") == open) return;
             int run = ++nextRun;
             runs[body] = run;
-            bool onScreen = box.panel != null && box.layout.width > 0;
+            bool onScreen = box.panel != null && box.layout.width > 0 && !Settings.ReduceMotion;
             float from = body.layout.height; // where it is now (mid-fold or open); 0 when closed
             box.EnableInClassList("open", open);
             if (!onScreen) { End(box, body, run, false); return; }
@@ -87,7 +89,7 @@ namespace Lemrov.Unity.UI
         {
             int run = ++nextRun;
             runs[el] = run;
-            bool onScreen = el.panel != null && el.layout.width > 0;
+            bool onScreen = el.panel != null && el.layout.width > 0 && !Settings.ReduceMotion;
             float from = el.layout.height;
             change();
             el.style.height = StyleKeyword.Null;

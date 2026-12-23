@@ -180,7 +180,7 @@ static partial class Tests
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 25 more Bronze Bars", "tools need bars too: " + why);
-        Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks", "plurals");
+        Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks" && Format.Plural("Potato", 2) == "Potatoes", "plurals");
         g.State.Bank.Add("bar_bronze", 27);
         g.State.Bank.Add("bar_iron", 100);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
@@ -249,6 +249,37 @@ static partial class Tests
         Check(g.CanBuy("mining_worker5") == "Owned", "fifth worker is the last");
     }
 
+    /// <summary>What the shop's cards say: each supply's sentence, and "speed now / with it" as buying it then makes it.</summary>
+    static void ShopCards()
+    {
+        foreach (var it in content.ItemList)
+            if (Supplies.Is(it)) Check(Supplies.Describe(content, it).Length > 0, it.Id + " says what it is for");
+        Check(!Supplies.Is(content.Item("training_sword")) && !Supplies.Is(content.Item("bar_iron")), "supplies: sold in the shop, and not worn");
+        string hen = Supplies.Describe(content, content.Item("hen"));
+        Check(hen == "Lives in a small pen and eats potatoes. Gives 20 feathers and 4 eggs at each harvest.", "the hen's card: " + hen);
+        string sheep = Supplies.Describe(content, content.Item("sheep"));
+        Check(sheep.Contains(" wool") && !sheep.Contains("wools"), "wool isn't counted by the piece: " + sheep);
+
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 100000000);
+        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 800);
+        foreach (var skill in new[] { "woodcutting", "cooking", Cartography.SkillId })
+        {
+            g.State.Skill(skill).Xp = XpTable.XpForLevel(99);
+            foreach (var u in content.UpgradeList)
+            {
+                if (u.SkillId != skill || g.CanBuy(u.Id) != null) continue;
+                var with = g.Boosts(skill).With(u);
+                string why;
+                Check(g.Buy(u.Id, out why), "buy " + u.Id + ": " + why);
+                var now = g.Boosts(skill);
+                Check(Math.Abs(now.OwnSpeed - with.OwnSpeed) < 1e-9 && now.Workers == with.Workers && Math.Abs(now.KeepChance - with.KeepChance) < 1e-9
+                    && Math.Abs(now.ExtraChance - with.ExtraChance) < 1e-9 && Math.Abs(now.ExploreCut - with.ExploreCut) < 1e-9, u.Id + ": the card's \"with it\" is what buying it gives");
+            }
+        }
+        Check(Math.Abs(g.Boosts("cooking").OwnSpeed * g.Boosts("cooking").WorkerPower - g.Boosts("cooking").SpeedMultiplier) < 1e-9, "own speed x crew = the whole boost");
+    }
+
     /// <summary>Hired workers add items only: XP and proficiency per hour stay what you'd get alone, items grow with the crew.</summary>
     static void WorkersGiveNoXp()
     {
@@ -272,6 +303,21 @@ static partial class Tests
         Check(Math.Abs(crewM - soloM) <= node.ProficiencyXpPerAction * 2, "same proficiency XP per hour: " + soloM + " vs " + crewM);
         long soloLogs = solo.State.Bank.Count("log_normal"), crewLogs = crew.State.Bank.Count("log_normal");
         Check(crewLogs > soloLogs * 4.5, "five times the logs: " + soloLogs + " vs " + crewLogs);
+
+        // Your own swings give all of the node's XP, a worker's none.
+        crew.ActionCompleted += i => Check(i.Xp == (i.Member == 0 ? node.Xp : 0), "member " + i.Member + " gives " + i.Xp + " xp");
+        crew.Tick(60);
+
+        // Clicking pushes your own swing, so it's worth as much XP whatever the crew.
+        Func<int, double> clicked = workers =>
+        {
+            var g = run(workers);
+            double was = g.State.Skill("woodcutting").Xp;
+            for (int i = 0; i < 2400; i++) { g.ActiveClick(); g.Tick(0.25); }
+            return g.State.Skill("woodcutting").Xp - was;
+        };
+        double aloneClicks = clicked(1), crewClicks = clicked(5);
+        Check(aloneClicks > (soloXp / 6) * 2 && Math.Abs(crewClicks - aloneClicks) <= node.Xp * 2, "clicks give the same XP with a crew: " + aloneClicks + " vs " + crewClicks);
     }
 
     static void ShopProcessingUpgrades()
@@ -336,16 +382,14 @@ static partial class Tests
         Check(g.EquipCosmetic("frame_gilded") && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "equip granted");
         Check(changes == 4, "change events: " + changes);
         g.UnlockCosmetic("bg_night_sky");
-        g.UnlockCosmetic("button_neon_fill");
-        Check(g.EquipCosmetic("bg_night_sky") && g.EquipCosmetic("button_neon_fill"), "equip background and button");
-        Check(g.EquippedCosmetic(CosmeticSlot.Background).Id == "bg_night_sky" && g.EquippedCosmetic(CosmeticSlot.Button).Id == "button_neon_fill"
-              && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "each slot keeps its own");
+        Check(g.EquipCosmetic("bg_night_sky"), "equip a background");
+        Check(g.EquippedCosmetic(CosmeticSlot.Background).Id == "bg_night_sky" && g.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_gilded", "each slot keeps its own");
         Check(!g.EquipCosmetic("bg_embers"), "can't equip an unowned background");
         var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         g.UnlockCosmetic("cursor_comet");
         Check(g.EquipCosmetic("cursor_comet") && g.EquippedCosmetic(CosmeticSlot.Cursor).Id == "cursor_comet", "equip a cursor");
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Cosmetics.Equipped[CosmeticSlot.Cursor] == "cursor_comet", "cursor saved");
-        Check(back.Cosmetics.Equipped[CosmeticSlot.Background] == "bg_night_sky" && back.Cosmetics.Equipped[CosmeticSlot.Button] == "button_neon_fill", "new slots saved");
+        Check(back.Cosmetics.Equipped[CosmeticSlot.Background] == "bg_night_sky", "background saved");
     }
 
     static void CosmeticsSave()
@@ -461,13 +505,38 @@ static partial class Tests
         Check(v.State.Coins == 50000 && !v.ThemeColor(ThemePart.Accent, out pick), "owned but not worn: refund only");
     }
 
+    static void ButtonLooksMigration()
+    {
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 7);
+        var e = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        e["version"] = 26L;
+        e["cosmetics"] = new Dictionary<string, object> {
+            { "owned", new List<object> { "button_gilded", "button_neon_trail", "frame_iron" } },
+            { "equipped", new Dictionary<string, object> { { "Button", "button_gilded" }, { "Frame", "frame_iron" } } } };
+        var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+        Check(v.State.Coins == 250007, "each button look refunded at its price: " + v.State.Coins);
+        Check(v.State.Cosmetics.Owned.Count == 1 && v.EquippedCosmetic(CosmeticSlot.Frame).Id == "frame_iron", "other cosmetics stay");
+        Check(v.State.Cosmetics.Equipped.Count == 1, "no button look stays equipped");
+
+        // Outfits and look weapons were free until v27: what was worn stays yours, the rest is bought.
+        e = Json.ParseObject(SaveSerializer.ToJson(NewGame().State));
+        e["version"] = 26L;
+        e.Remove("cosmetics");
+        e["outfit"] = "pirate";
+        e["lookWeapon"] = "blade";
+        v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+        Check(v.OutfitOf().Id == "pirate" && v.WeaponOf().Id == "blade" && v.OwnsCosmetic("outfit_pirate") && v.OwnsCosmetic("weapon_blade"), "the worn outfit and weapon are kept");
+        Check(v.State.Cosmetics.Owned.Count == 2 && !v.OwnsCosmetic("outfit_knight"), "the others are locked");
+    }
+
     static void ThemeColorsUss()
     {
         string want = ThemeColors.Uss();
         if (updateTheme) File.WriteAllText(ThemeColors.UssFile, want);
         Check(File.Exists(ThemeColors.UssFile) && File.ReadAllText(ThemeColors.UssFile) == want,
             ThemeColors.UssFile + " is out of date: run Tools/CoreTests/run.sh --update-theme and commit it");
-        Check(File.ReadAllText("Assets/Resources/UI/Lemrov.uss").Contains("Styles/theme-colors.uss"), "imported by Lemrov.uss");
+        Check(StyleOrder().Contains("theme-colors"), "named in Styles/order.txt");
     }
 
     static void CharacterLookRules()
@@ -500,18 +569,31 @@ static partial class Tests
         g.ResetLook();
         Check(g.LookOf(LookPart.Tunic) == CharacterLooks.Default(LookPart.Tunic) && g.State.Look.Picked.Count == 0, "reset");
 
+        // Outfits and weapons are cosmetics: locked until bought in the shop (the defaults and empty hands are free).
+        Check(!g.SetOutfit("robe") && !g.SetWeapon("bow") && !g.EquipCosmetic("outfit_robe"), "outfits and weapons start locked");
+        string why;
+        var robe = content.Cosmetic("outfit_robe");
+        Check(!g.BuyCosmetic(robe.Id, out why), "not without coins");
+        g.State.Bank.Add(ItemIds.Coins, robe.Cost);
+        Check(g.BuyCosmetic(robe.Id, out why) && g.State.Coins == 0 && g.OutfitOf() == CharacterLooks.Outfits[0], "bought, not put on");
+        Check(g.EquipCosmetic(robe.Id) && g.OutfitOf().Id == "robe" && g.EquippedCosmetic(CosmeticSlot.Outfit) == robe && !g.State.Cosmetics.Equipped.ContainsKey(CosmeticSlot.Outfit), "worn through the look");
+        Check(g.EquipCosmetic("outfit_adventurer") && g.EquippedCosmetic(CosmeticSlot.Outfit).IsDefault, "back to the default");
+        Check(g.CanBuyCosmetic("weapon_none") == "Owned" && g.CanBuyCosmetic("outfit_gravecloth") != null, "empty hands are free, Gravecloth is the Hall's");
+        foreach (var c in content.CosmeticList)
+            if (CosmeticDef.IsLook(c.Slot)) { Check(c.IsDefault || c.Free || c.HallOnly || c.SlayerOnly || c.Cost > 0, c.Id + " has a price"); if (c.Cost > 0) g.UnlockCosmetic(c.Id); }
+
         // Outfits: unique ids, the first is the default, colours kept, saved, bad data falls back, Reset clears it.
         var outfitIds = new HashSet<string>();
         foreach (var o in CharacterLooks.Outfits)
-            Check(outfitIds.Add(o.Id) && (o.Uses(LookPart.Tunic) || o.Uses(LookPart.Glow)), "outfit " + o.Id + ": unique, shows a tunic (or glow)");
-        foreach (var id in new[] { "knight", "gravecloth", "circuit", "sentinel" }) // gauntlets, bone hands, gloves: no skin to colour
-            Check(!Array.Find(CharacterLooks.Outfits, o => o.Id == id).Uses(LookPart.Skin), "outfit " + id + " covers the skin");
-        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Uses(LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 4, "the others show their hands");
+            Check(outfitIds.Add(o.Id) && (o.IsMastery || Shows(o, LookPart.Tunic) || Shows(o, LookPart.Glow)), "outfit " + o.Id + ": unique, shows a tunic (or glow)");
+        foreach (var id in new[] { "knight", "gravecloth", "circuit", "sentinel", "mastery_arcana", "mastery_thieving", "mastery_melee", "mastery_slayer" }) // gauntlets, bone hands, gloves: no skin to colour
+            Check(!Shows(CharacterLooks.FindOutfit(id), LookPart.Skin), "outfit " + id + " covers the skin");
+        Check(Array.FindAll(CharacterLooks.Outfits, o => Shows(o, LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 8, "the others show some");
         Check(CharacterLooks.Outfits[0].Id == "adventurer", "the default outfit is the art as drawn");
         Check(g.OutfitOf() == CharacterLooks.Outfits[0], "starts in the default outfit");
         g.SetLook(LookPart.Skin, "umber");
         Check(g.SetOutfit("robe") && g.OutfitOf().Id == "robe" && g.LookOf(LookPart.Skin).Id == "umber", "wear a robe, colours kept");
-        Check(!g.OutfitOf().Uses(LookPart.Helm), "a hood hides the helm");
+        Check(!g.State.Look.Shows(LookPart.Helm), "a hood hides the helm");
         Check(!g.SetOutfit("nope") && g.OutfitOf().Id == "robe", "unknown outfit refused");
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look.Outfit == "robe", "outfit round trip");
         var od = Json.ParseObject(SaveSerializer.ToJson(g.State));
@@ -545,27 +627,255 @@ static partial class Tests
         var gs = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look;
         Check((gs.Outfit == "circuit" && gs.Of(LookPart.Glow).Id == "ember" && gs.Of(LookPart.Blade).Id == "crimson"), "glow and blade round trip");
         g.ResetLook();
+    }
 
-        // Every outfit but the default has its own copy of every player sprite (ArtGen art/wardrobe.py, same ids).
-        const string art = "Assets/Resources/Art/";
-        var playerArt = new List<string> { "Characters/player.png" };
-        foreach (var f in Directory.GetFiles(art + "Anim", "player_*.png")) playerArt.Add("Anim/" + Path.GetFileName(f));
-        for (int i = 1; i < CharacterLooks.Outfits.Length; i++)
-        {
-            int missing = 0;
-            foreach (var f in playerArt) if (!File.Exists(art + "Outfits/" + CharacterLooks.Outfits[i].Id + "/" + f)) missing++;
-            Check(missing == 0, "outfit " + CharacterLooks.Outfits[i].Id + " has all " + playerArt.Count + " player sprites (" + missing + " missing)");
-        }
-        Check(Directory.GetDirectories(art + "Outfits").Length == CharacterLooks.Outfits.Length, "no outfit art without an outfit");
-        // Every outfit has a portrait per look weapon (the Appearance page shows it).
+    /// <summary>Whether the character in this whole outfit shows a colour.</summary>
+    static bool Shows(Outfit o, LookPart part)
+    {
+        var look = new CharacterLook();
+        look.Wear(o);
+        return look.Shows(part);
+    }
+
+    static void OutfitMixRules()
+    {
+        var g = NewGame();
+        Func<OutfitPart, string> worn = p => g.OutfitOf(p).Id;
+        Check(!g.SetOutfit(OutfitPart.Head, "pirate") && !g.SetOutfit(OutfitPart.Head, "mastery_mining") && g.OutfitOf().Id == "adventurer", "a locked outfit's parts are locked too");
+        foreach (var id in new[] { "outfit_pirate", "outfit_robe", "outfit_wizard", "outfit_knight", "outfit_circuit", "weapon_bow" }) g.UnlockCosmetic(id);
+
+        // One part at a time over the rest; four of the same is that outfit, as if picked whole.
+        Check(g.SetOutfit(OutfitPart.Head, "pirate") && worn(OutfitPart.Head) == "pirate" && worn(OutfitPart.Body) == "adventurer", "one part worn over the rest");
+        Check(g.OutfitOf() == null && g.EquippedCosmetic(CosmeticSlot.Outfit) == null, "a mix is no outfit");
+        Check(!g.SetOutfit(OutfitPart.Body, "nope") && worn(OutfitPart.Body) == "adventurer", "unknown outfit refused");
+        foreach (var part in CharacterLooks.OutfitParts) Check(g.SetOutfit(part, "pirate"), part + " of the pirate");
+        Check(g.OutfitOf().Id == "pirate" && g.State.Look.Mixed.Count == 0 && g.State.Look.Outfit == "pirate", "all four parts are the outfit");
+        Check(CharacterLooks.OutfitParts.Length == Enum.GetValues(typeof(OutfitPart)).Length, "every part listed");
+
+        // Robes: they cover the legs, and have none to give.
+        Check(g.SetOutfit(OutfitPart.Body, "robe") && g.State.Look.Hidden(OutfitPart.Legs) && worn(OutfitPart.Legs) == "pirate", "a robe goes over the legs");
+        Check(!g.SetOutfit(OutfitPart.Legs, "robe") && !g.SetOutfit(OutfitPart.Legs, "wizard"), "a robe's legs can't be worn");
+        Check(g.SetOutfit(OutfitPart.Legs, "knight") && g.SetOutfit(OutfitPart.Body, "pirate") && worn(OutfitPart.Legs) == "knight", "legs picked under a robe show without it");
+        g.SetOutfit(OutfitPart.Body, "robe");
+        Check(g.SetOutfit(OutfitPart.Head, "robe") && g.SetOutfit(OutfitPart.Hands, "robe") && g.OutfitOf().Id == "robe", "head, body and hands of a robe are the robe");
+        Check(g.SetOutfit(OutfitPart.Body, "wizard") && g.OutfitOf() == null && worn(OutfitPart.Legs) == "knight", "another robe is a mix");
+        Check(g.SetOutfit("robe") && g.SetOutfit(OutfitPart.Body, "pirate") && worn(OutfitPart.Legs) == "adventurer", "a robe put on whole has the default trousers under it");
+        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Robed).Length == 9, "nine robes");
+
+        // A colour's row shows while a visible part has it.
+        g.SetOutfit("circuit");
+        Check(!g.State.Look.Shows(LookPart.Tunic) && g.SetOutfit(OutfitPart.Body, "robe") && g.State.Look.Shows(LookPart.Tunic) && g.State.Look.Shows(LookPart.Glow), "a robe with a glowing helmet: tunic and glow");
+        g.ResetLook();
+        Check(g.State.Look.Shows(LookPart.Trousers) && g.SetOutfit(OutfitPart.Body, "robe") && g.State.Look.Shows(LookPart.Trousers) == CharacterLooks.FindOutfit("robe").Uses(OutfitPart.Body, LookPart.Trousers), "legs under a robe show no colour");
+
+        // Saved, in the profile's portrait too; a gone outfit reads as the default.
+        g.ResetLook();
+        g.SetOutfit(OutfitPart.Head, "knight");
+        g.SetOutfit(OutfitPart.Legs, "pirate");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look;
+        Check(back.Signature() == g.State.Look.Signature() && back.Worn(OutfitPart.Head).Id == "knight" && back.Worn(OutfitPart.Legs).Id == "pirate" && back.Worn(OutfitPart.Hands).Id == "adventurer", "a mix is saved");
+        Check(CharacterLook.FromJson(g.State.Look.ToJson()).Signature() == back.Signature() && g.State.Look.Clone().Signature() == back.Signature(), "a profile's portrait copies it");
+        var copy = g.State.Look.Clone();
+        copy.Wear(OutfitPart.Head, CharacterLooks.Outfits[0]);
+        Check(worn(OutfitPart.Head) == "knight" && copy.Signature() != back.Signature(), "a copy is its own, and the key follows each part");
+        var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        d["outfitMix"] = new Dictionary<string, object> { { "Head", "gone" }, { "Tail", "pirate" }, { "Body", 5L }, { "Legs", "robe" } };
+        d["lookHeld"] = "gone";
+        var bad = SaveSerializer.FromJson(Json.Write(d)).Look;
+        Check(bad.OutfitWorn() == CharacterLooks.Outfits[0] && bad.WeaponShown() == CharacterLooks.Weapons[0], "bad data falls back, a robe's legs too");
+        Check(g.SetOutfit("knight") && g.OutfitOf().Id == "knight" && g.State.Look.Mixed.Count == 0, "a full set puts on all four");
+        g.SetOutfit(OutfitPart.Hands, "pirate");
+        g.ResetLook();
+        Check(g.OutfitOf() == CharacterLooks.Outfits[0], "reset takes a mix off");
+
+        // Weapons: a mastery outfit's tool while any part of it shows; putting on a part keeps the weapon in hand.
+        foreach (var id in new[] { "mining", "fishing", SkillIds.Magic }) g.DevSetLevel(id, 99);
+        g.SetWeapon("bow");
+        Check(g.SetOutfit(OutfitPart.Head, "mastery_mining") && g.WeaponOf().Id == "bow", "one mastery part leaves the weapon as it is");
+        Check(g.SetWeapon(CharacterLooks.ToolWeapon) && g.State.Look.WeaponName() == "Golden pickaxe" && g.State.Look.WeaponArt() == "tool_mining", "but its tool can be picked");
+        Check(g.SetOutfit(OutfitPart.Hands, "mastery_fishing") && g.State.Look.HeldFrom().Id == "mastery_mining", "the tool stays while its helmet does");
+        Check(g.State.Look.Bringing().Count == 2 && g.HoldFrom("mastery_fishing") && g.State.Look.WeaponName() == "Golden rod", "two outfits, two tools");
+        back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look;
+        Check(back.WeaponArt() == "tool_fishing" && CharacterLook.FromJson(g.State.Look.ToJson()).WeaponArt() == "tool_fishing", "the tool is saved");
+        Check(g.SetOutfit(OutfitPart.Hands, "pirate") && g.WeaponOf().Id == "bow" && !g.HoldFrom("mastery_fishing"), "a tool goes with its last part, the everyday weapon is back");
+        Check(!g.HoldFrom("pirate") && !g.HoldFrom("nope"), "an everyday outfit has no tool");
+        g.SetOutfit("mastery_mining");
+        Check(g.WeaponOf().Id == CharacterLooks.ToolWeapon && g.SetOutfit(OutfitPart.Body, "pirate") && g.WeaponOf().Id == CharacterLooks.ToolWeapon, "a set's tool stays in a mix");
+        Check(g.SetWeapon("bow") && g.SetOutfit(OutfitPart.Body, "mastery_mining") && g.OutfitOf().Id == "mastery_mining" && g.WeaponOf().Id == "bow", "and so does a weapon when the set is complete again");
+        Check(g.SetOutfit(OutfitPart.Legs, "pirate") && g.WeaponOf().Id == "bow", "and when it's broken up");
+
+        // What it comes with may be a weapon not bought: free while a part shows.
+        g.ResetLook();
+        Check(!g.SetWeapon("staff") && g.SetOutfit(OutfitPart.Head, "mastery_magic") && g.WeaponOf().Id == "sword", "Stormcaller's hat brings no staff by itself");
+        Check(g.SetWeapon("staff") && g.WeaponOf().Id == "staff" && !g.OwnsCosmetic("weapon_staff"), "but it can be picked, unbought");
+        Check(g.SetWeapon("sword") && g.WeaponOf().Id == "sword" && g.SetWeapon("staff") && g.SetOutfit(OutfitPart.Head, "pirate") && g.WeaponOf().Id == "sword", "and goes with the hat");
+        // Under a robe an outfit's legs don't show, so they bring nothing.
+        g.ResetLook();
+        g.SetOutfit(OutfitPart.Legs, "mastery_mining");
+        g.SetWeapon(CharacterLooks.ToolWeapon);
+        Check(g.SetOutfit(OutfitPart.Body, "robe") && g.WeaponOf().Id == "sword" && g.State.Look.Bringing().Count == 0, "covered legs bring no tool");
+    }
+
+    /// <summary>The outfits' art (Art/Parts, ArtGen art/mix_parts.py) has every outfit, clip and weapon, and LookPainter puts it
+    /// together right: the default outfit from its parts is the art as drawn (every mix: Tools/ArtGen/mixcheck.py).</summary>
+    static void OutfitPartArt()
+    {
+        const string art = "Assets/Resources/Art/", dir = art + "Parts/";
+        var parts = LookParts.Parse(File.ReadAllText(dir + "parts.txt"));
+        var pieces = new Dictionary<string, LookPieces>();
         foreach (var o in CharacterLooks.Outfits)
-            foreach (var w in CharacterLooks.Weapons)
+        {
+            int[] cut;
+            Check(parts.Cuts.TryGetValue(o.Id, out cut) && File.Exists(dir + "Outfits/" + o.Id + ".png"), "outfit " + o.Id + " has its parts");
+            var sheet = Png.Read(dir + "Outfits/" + o.Id + ".png");
+            var p = pieces[o.Id] = new LookPieces(sheet, cut[0], cut[1]);
+            Check(p.Robed == o.Robed, o.Id + ": a robe in the art too");
+            foreach (var part in CharacterLooks.OutfitParts)
             {
-                bool asDrawn = o == CharacterLooks.Outfits[0] && w == CharacterLooks.Weapons[0];
-                string file = asDrawn ? art + "Characters/player.png"
-                    : art + "Outfits/" + o.Id + "/Characters/player" + (w == CharacterLooks.Weapons[0] ? "" : "_" + w.Id) + ".png";
-                Check(File.Exists(file), o.Id + " portrait with " + w.Id);
+                if (part == OutfitPart.Legs && o.Robed) continue;
+                string want = "", has = ColoursIn(sheet, part, o.Robed);
+                foreach (var look in CharacterLooks.Parts) if (o.Uses(part, look)) want += look + " ";
+                Check(has == want, o.Id + "'s " + part + " shows " + has + "(CharacterLooks says " + want + ")");
             }
+        }
+        Check(Directory.GetFiles(dir + "Outfits", "*.png").Length == CharacterLooks.Outfits.Length && parts.Cuts.Count == CharacterLooks.Outfits.Length, "no outfit art without an outfit");
+
+        var none = Png.Read(dir + "Look/none.png");
+        foreach (var o in CharacterLooks.Outfits)
+            foreach (var part in CharacterLooks.OutfitParts)
+            {
+                if (part == OutfitPart.Legs && o.Robed) continue;
+                int solid = 0;
+                foreach (int c in LookPainter.Piece(part, pieces[o.Id], none).Px) if (((c >> 24) & 255) == 255) solid++;
+                Check(solid > 30, o.Id + "'s " + part + " has a picture (" + solid + " pixels)");
+            }
+
+        // A portrait per look weapon and tool.
+        var held = new List<string>();
+        foreach (var w in CharacterLooks.Weapons) if (w.Id != CharacterLooks.ToolWeapon) held.Add(w.Id);
+        foreach (var o in CharacterLooks.Outfits) if (o.ToolName != null) held.Add("tool_" + o.SkillId);
+        foreach (var w in held) Check(parts.Find(w) != null && File.Exists(dir + "Look/" + w + ".png"), "the portrait with " + w);
+        Check(Directory.GetFiles(dir + "Look", "*.png").Length == held.Count, "no portrait art without a weapon");
+
+        // Every sprite of the player, whole again from the default outfit's parts.
+        var first = pieces[CharacterLooks.Outfits[0].Id];
+        var mix = new LookMix(first, first, first, first);
+        int clips = 0;
+        foreach (var f in Directory.GetFiles(art + "Anim", "player_*.png"))
+        {
+            string name = Path.GetFileNameWithoutExtension(f);
+            var clip = parts.Find(name);
+            Check(clip != null && File.Exists(dir + "Anim/" + name + ".png"), name + " can be dressed");
+            Check(SamePicture(LookPainter.Paint(clip, Png.Read(dir + "Anim/" + name + ".png"), mix, false), Png.Read(f)), name + " put together is as drawn");
+            clips++;
+        }
+        Check(Directory.GetFiles(dir + "Anim", "*.png").Length == clips, "no clip that isn't in the game");
+        Check(SamePicture(LookPainter.Paint(parts.Find("sword"), Png.Read(dir + "Look/sword.png"), mix, true), Png.Read(art + "Characters/player.png")), "the portrait put together is as drawn");
+    }
+
+    static bool SamePicture(LookSheet a, LookSheet b)
+    {
+        if (a == null || a.W != b.W || a.H != b.H) return false;
+        for (int i = 0; i < a.Px.Length; i++)
+            if (a.Px[i] != b.Px[i] && ((a.Px[i] | b.Px[i]) >> 24 & 255) != 0) return false;
+        return true;
+    }
+
+    /// <summary>The colours a part's art has in it: the exact shades (f 0.50-1.00) of the default ones, as PlayerLook recolours them.</summary>
+    static string ColoursIn(LookSheet a, OutfitPart part, bool robed)
+    {
+        // The atlas: 64 px side cells (head, body, legs in three steps), 32 px portrait pieces (head, body, legs, slits, back),
+        // the palette (the hands first). What shows of the legs under a robe is part of its body.
+        const int C = LookPieces.Cell, F = LookPieces.Front;
+        var areas = part == OutfitPart.Head ? new[] { new[] { 0, 0, C, C }, new[] { 0, C, F, F } }
+            : part == OutfitPart.Body ? new[] { new[] { C, 0, robed ? 4 * C : C, C }, new[] { F, C, F, F }, new[] { 4 * F, C, F, F } }
+            : part == OutfitPart.Legs ? new[] { new[] { 2 * C, 0, 3 * C, C }, new[] { 2 * F, C, F, F } }
+            : new[] { new[] { 0, C + F, 6, 1 } };
+        string found = "";
+        foreach (var look in CharacterLooks.Parts)
+        {
+            if (look == LookPart.Blade) continue; // a weapon's
+            var shades = new HashSet<int>();
+            int rgb = Convert.ToInt32(CharacterLooks.Default(look).Hex.Substring(1), 16);
+            for (int f = 50; f <= 100; f++)
+                shades.Add((Shaded(rgb >> 16, f) << 16) | (Shaded(rgb >> 8, f) << 8) | Shaded(rgb, f));
+            bool any = false;
+            foreach (var r in areas)
+                for (int y = r[1]; y < r[1] + r[3]; y++)
+                    for (int x = r[0]; x < r[0] + r[2]; x++)
+                    {
+                        int c = a.Px[y * a.W + x];
+                        any |= ((c >> 24) & 255) == 255 && shades.Contains(c & 0xFFFFFF);
+                    }
+            if (any) found += look + " ";
+        }
+        return found;
+    }
+
+    static int Shaded(int c, int f) { return (int)((c & 255) * (f / 100.0)); }
+
+    static void MasteryOutfitRules()
+    {
+        // One per skill, each with a weapon that exists and (for a tool) a name and an icon.
+        Check(MasteryOutfits.All(content).Count == content.SkillList.Count, "a mastery outfit per skill");
+        int mastery = 0;
+        foreach (var o in CharacterLooks.Outfits)
+        {
+            if (!o.IsMastery) { Check(o.Holds == null, o.Id + ": an everyday outfit holds the picked weapon"); continue; }
+            mastery++;
+            Check(content.Skill(o.SkillId) != null && o.Id == CharacterLooks.MasteryPrefix + o.SkillId, o.Id + ": named after a skill");
+            Check(CharacterLooks.FindWeapon(o.Holds) != null, o.Id + " holds a known weapon");
+            Check((o.Holds == CharacterLooks.ToolWeapon) == (o.ToolName != null), o.Id + ": a tool has a name");
+            Check(o.ToolName == null || File.Exists("Assets/Resources/Art/Ui/look_tool_" + o.SkillId + ".png"), o.Id + ": the tool has an icon");
+        }
+        Check(mastery == content.SkillList.Count, "and no others");
+
+        // Locked below 99, announced once.
+        var g = NewGame();
+        Check(MasteryOutfits.Unlocked(g.State) == 0 && !g.SetOutfit("mastery_mining"), "locked in a new game");
+        g.DevSetLevel("mining", 98);
+        Check(!g.SetOutfit("mastery_mining") && MasteryOutfits.Unseen(g.State).Count == 0, "still locked at 98");
+        g.DevSetLevel("mining", 99);
+        Check(MasteryOutfits.Unlocked(g.State) == 1 && MasteryOutfits.Unseen(g.State).Count == 1, "unlocked at 99, not announced yet");
+        MasteryOutfits.MarkSeen(g.State);
+        Check(MasteryOutfits.Unseen(g.State).Count == 0, "announced once");
+        Check(!g.SetWeapon(CharacterLooks.ToolWeapon), "no mastery tool in an everyday outfit");
+
+        // It comes with its tool; another weapon you own can stand in; the everyday pick is kept.
+        Check(g.State.Cosmetics.Owned.Count == 0, "nothing bought");
+        foreach (var id in new[] { "weapon_bow", "weapon_staff", "outfit_robe" }) g.UnlockCosmetic(id);
+        g.SetWeapon("bow");
+        Check(g.SetOutfit("mastery_mining") && g.WeaponOf().Id == CharacterLooks.ToolWeapon && g.State.Look.WeaponName() == "Golden pickaxe", "worn with its pickaxe");
+        Check(g.State.Look.Shows(LookPart.Skin) && !g.State.Look.Shows(LookPart.Tunic), "only the skin can be recoloured");
+        Check(g.SetOutfit("robe") && g.WeaponOf().Id == "bow", "the everyday weapon is back in an everyday outfit");
+        g.SetOutfit("mastery_mining");
+        Check(g.SetWeapon("staff") && g.WeaponOf().Id == "staff", "another weapon in a mastery outfit");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
+        Check(back.Look.WeaponShown().Id == "staff" && back.Look.OutfitWorn().Id == "mastery_mining" && back.MasterySeen.Contains("mining"), "saved");
+        Check(CharacterLook.FromJson(g.State.Look.ToJson()).Signature() == g.State.Look.Signature() && g.State.Look.Clone().Signature() == g.State.Look.Signature(), "a profile's portrait copies it");
+        Check(g.SetOutfit("mastery_mining") && g.WeaponOf().Id == "staff", "picking the worn outfit again changes nothing");
+        Check(g.SetWeapon(CharacterLooks.ToolWeapon) && g.WeaponOf().Id == CharacterLooks.ToolWeapon, "and the tool again");
+        g.DevSetLevel(SkillIds.Melee, 99);
+        Check(g.SetOutfit("mastery_melee") && g.WeaponOf().Id == "sword" && !g.SetWeapon(CharacterLooks.ToolWeapon), "Warlord holds the sword, no tool");
+        g.ResetLook();
+        Check(g.OutfitOf() == CharacterLooks.Outfits[0] && g.WeaponOf() == CharacterLooks.Weapons[0] && !g.State.Look.OwnWeapon, "reset clears it all");
+
+        // With weapons for sale: what an outfit holds is free with it, and only with it.
+        var h = NewGame();
+        h.DevSetLevel(SkillIds.Magic, 99);
+        Check(h.SetOutfit("mastery_magic") && h.WeaponOf().Id == "staff" && !h.OwnsCosmetic("weapon_staff"), "Stormcaller's staff needs no buying");
+        Check(h.EquippedCosmetic(CosmeticSlot.Outfit) == null && h.EquippedCosmetic(CosmeticSlot.Weapon) == null, "the shop doesn't call them equipped");
+        Check(!h.SetWeapon("axe") && h.WeaponOf().Id == "staff", "another weapon must be bought");
+        Check(h.SetWeapon("sword") && h.WeaponOf().Id == "sword" && h.SetWeapon("staff") && h.WeaponOf().Id == "staff", "a free one and back");
+        Check(h.SetOutfit("adventurer") && h.WeaponOf().Id == "sword" && !h.SetWeapon("staff"), "the staff goes with the outfit");
+        h.SetOutfit("mastery_magic");
+        var e = Json.ParseObject(SaveSerializer.ToJson(h.State));
+        e["version"] = 26L;
+        e["lookWeapon"] = "bow"; // free when it was picked
+        var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
+        Check(v.OutfitOf().Id == "mastery_magic" && v.State.Cosmetics.Owned.Count == 1 && v.OwnsCosmetic("weapon_bow"), "an older save keeps the mastery outfit on, and owns only its everyday weapon");
+        var bad = new CharacterLook { Weapon = CharacterLooks.ToolWeapon };
+        Check(bad.WeaponShown() == CharacterLooks.Weapons[0], "a saved tool with no outfit for it reads as the default");
     }
 
     static void BankSkillingFilter()
@@ -1252,6 +1562,7 @@ static partial class Tests
                     double bestHome = 0;
                     foreach (var id in ids)
                     {
+                        if (NoSideRule(id)) continue;
                         double home = HomeRate(id, skillId, n.LevelRequired);
                         if (home <= 0 && d.Cargo) home = FirstHomeRate(id, skillId); // cargo carried before its own skill can make it (Sailing's sunfruit): against that skill's first node
                         if (home <= 0) continue;
@@ -1415,10 +1726,14 @@ static partial class Tests
     /// <summary>
     /// Combat's drops of other skills' materials (all cargo: a scouting report doesn't roll them again) stay at most at
     /// 75% of their own skill's rate at the monster's combat level, and each monster that drops any has one or two
-    /// signature materials at 50-75% (the Training Yard's dummies need none). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
+    /// signature materials at 50-75% (the Training Yard's dummies and feather droppers need none). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
     /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
     static bool IsGem(string itemId) { return Array.Exists(ContentDb.Gems, g => g.Id == itemId); }
+
+    /// <summary>Materials no side-rate test holds (owner, 2026-12-23): feathers have no one home skill, and monsters keep
+    /// their hides whatever skill gives them too. Bones have no home node, so they need no entry.</summary>
+    static bool NoSideRule(string itemId) { return itemId == "feather" || itemId.StartsWith("hide_"); }
 
     static void CombatSideRates()
     {
@@ -1428,10 +1743,11 @@ static partial class Tests
             int level = Math.Max(1, m.CombatLevel);
             double kills = KillsPerHour(m);
             int materials = 0, signature = 0;
-            bool gems = false;
+            bool gems = false, feathers = false;
             foreach (var d in m.Drops)
             {
-                if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                if (d.ItemId == "feather") feathers = true; // no rate rule, and enough on their own: no signature material needed
+                if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
                 double home = HomeRate(d.ItemId, "combat", level);
                 if (home <= 0) continue;
                 double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
@@ -1447,8 +1763,33 @@ static partial class Tests
             }
             // The Training Yard's dummies are exempt from the 50% floor (owner's call): at their low levels swings are slow.
             bool dummy = content.AreaOf(m.Id) != null && content.AreaOf(m.Id).Id == "training_yard";
-            Check(materials == 0 || (signature >= (gems || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
+            Check(materials == 0 || (signature >= (gems || feathers || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
+    }
+
+    /// <summary>Dungeon chests: another skill's material in one stays under 75% of that skill's rate at the dungeon's level,
+    /// at the pace a well-geared player of that level clears runs.</summary>
+    static void ChestSideRates()
+    {
+        bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        foreach (var dn in content.DungeonList)
+            foreach (bool boss in new[] { true, false })
+            {
+                double seconds = 0;
+                foreach (var id in dn.Fights) seconds += 3600 / KillsPerHour(content.Monster(id));
+                if (boss) seconds += 3600 / KillsPerHour(content.Monster(dn.BossId));
+                if (print) Console.WriteLine(string.Format("  {0,-22} {1:0.0} minutes a run{2}", dn.Id, seconds / 60, boss ? " with its boss" : ""));
+                foreach (var d in boss ? dn.Chest : dn.SmallChest)
+                {
+                    if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
+                    double home = HomeRate(d.ItemId, "combat", Dungeons.CombatLevel(content, dn));
+                    if (home <= 0) continue;
+                    double share = 3600 / seconds * d.Chance * (d.Min + d.Max) / 2.0 / home;
+                    if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", dn.Id + " chest", d.ItemId, share));
+                    Check(d.Cargo, dn.Id + " chest: " + d.ItemId + " is another skill's material: Drop.AsCargo");
+                    Check(share <= 0.75, dn.Id + " chest: " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                }
+            }
     }
 
     /// <summary>
@@ -1470,6 +1811,7 @@ static partial class Tests
                 {
                     foreach (var d in n.Outputs)
                     {
+                        if (NoSideRule(d.ItemId)) continue;
                         double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
                         if (home <= 0) continue;
                         double share = GameRules.PenSlotsPerTier * d.Min * 3600 / GameRules.PenHarvestSeconds / home;
@@ -1481,7 +1823,7 @@ static partial class Tests
                 for (int i = 0; i < n.Outputs.Count; i++)
                 {
                     var d = n.Outputs[i];
-                    if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                    if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
                     double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
                     if (home <= 0) continue;
                     double share = 3600 / n.ActionSeconds * d.Chance * (d.Min + d.Max) / 2.0 / home;
@@ -1511,7 +1853,7 @@ static partial class Tests
                     double boxes = 3600 / n.ActionSeconds * o.Chance * (o.Min + o.Max) / 2.0;
                     foreach (var d in box.Contents)
                     {
-                        if (d.ItemId == ItemIds.Coins || d.OneOf != null) continue;
+                        if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
                         double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
                         if (home <= 0) continue;
                         double share = boxes * d.Chance * (d.Min + d.Max) / 2.0 / home;

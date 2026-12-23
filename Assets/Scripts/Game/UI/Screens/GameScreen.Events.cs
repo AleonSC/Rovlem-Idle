@@ -17,12 +17,11 @@ namespace Lemrov.Unity.UI
             Panel open;
             bool looking = panels.TryGetValue(skillId, out open) && open == shown;
             if (!looking && UnlocksNode(skillId, level)) freshUnlocks.Add(skillId);
-            if (!Settings.LevelToasts) return;
             var skill = game.Content.Skill(skillId);
-            toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
+            if (Settings.LevelToasts) toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
                 (float)XpTable.ProgressToNext(game.State.Skill(skillId).Xp));
             if (Talents.HasTree(skillId) && Talents.PointsEarned(level) > Talents.PointsEarned(level - 1))
-                toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the sidebar", "toast-info", null, Art.Skill(skillId));
+                toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the skill bar", "toast-info", null, Art.Skill(skillId));
         }
 
         /// <summary>This level opened one of the skill's nodes (its level requirement met, and no rank still in the way).</summary>
@@ -41,12 +40,16 @@ namespace Lemrov.Unity.UI
             toasts.Show(GearSets.Name(game.Content, key) + " gear: " + GearWindow.MissingText(game, missing), "toast-danger", null, Art.Skill("gear"));
         }
 
+        /// <summary>A milestone shows once: as a banner over the skill's scene when you're looking at it, else as a toast.</summary>
         void OnProficiencyLevelUp(string skillId, string nodeId, int level)
         {
-            if (game.IsSimulating) return;
+            if (game.IsSimulating || !Settings.ProficiencyToasts || !Proficiency.WorthAnnouncing(level)) return;
+            var page = shown as SkillPanel;
+            Panel open;
+            bool looking = page != null && panels.TryGetValue(skillId, out open) && open == shown;
+            if (looking && System.Array.IndexOf(Proficiency.Milestones, level) >= 0 && page.ShowMilestone(nodeId, level)) return;
             var node = game.Content.Node(skillId, nodeId);
-            if (Proficiency.WorthAnnouncing(level))
-                toasts.Show((node != null ? node.Name : nodeId) + " proficiency " + level, "toast-proficiency", Theme.Skill(skillId));
+            toasts.Show((node != null ? node.Name : nodeId) + " proficiency " + level, "toast-proficiency", Theme.Skill(skillId));
         }
 
         /// <summary>A combat style's proficiency: a toast for each ability it unlocks and each rotation slot it opens.</summary>
@@ -86,6 +89,15 @@ namespace Lemrov.Unity.UI
             if (reaperOpened || runner.PendingOfflineReport != null || Transitions.Busy) return;
             reaperOpened = true;
             ReaperUi.Open(Root, game, toasts);
+        }
+
+        /// <summary>New mastery outfits (level 99 in a skill), told once: after the welcome-back report, the Reaper and any
+        /// open window. Goes by the state, not the level-up event, so offline levels count too.</summary>
+        void RefreshMastery()
+        {
+            if (!masteryDue || GuideBlocked()) return;
+            masteryDue = false;
+            MasteryUnlock.Open(Root, game);
         }
 
         void OnOvertimeEnded(string skillId)
@@ -135,6 +147,25 @@ namespace Lemrov.Unity.UI
             else toasts.Show(name + ": done (" + game.State.ShackRepairs + "/" + Shack.RepairCount + " repairs)", "toast-info", null, icon);
         }
 
+        /// <summary>Charting a tile turned up a hidden node of another skill (NodeDef.HiddenTile): the rare-find moment, and that
+        /// skill marked as having something new.</summary>
+        void OnNodeFound(ActionCompletedInfo info)
+        {
+            if (info.FoundNode == null || game.IsSimulating) return; // the welcome-back window covers time away
+            var node = info.FoundNode;
+            freshUnlocks.Add(node.SkillId);
+            string sub = "A new place for " + game.Content.Skill(node.SkillId).Name + "  ·  level " + node.LevelRequired;
+            if (Settings.RareMoments) rareFindFx.Play(new RareFindFx.Find { Icon = Art.Node(node), Heading = "HIDDEN PLACE FOUND!", Name = node.Name, Tone = "rare-orb", Sub = sub });
+            else toasts.Show("You found the " + node.Name + "! " + sub, "toast-accent", null, Art.Node(node), 8f);
+        }
+
+        /// <summary>A dungeon's place explored on the map: it opens under Combat.</summary>
+        void OnDungeonFound(ActionCompletedInfo info)
+        {
+            var d = info.PoiExplored && info.Poi != null && !game.IsSimulating ? game.Content.DungeonAt(info.Poi.Id) : null;
+            if (d != null) toasts.Show("New dungeon: the " + d.Name + " is open under Combat, Dungeons", "toast-accent", null, Art.Skill("dungeon"), 8f);
+        }
+
         /// <summary>Sailing charted water that reaches land across the sea: the fog lifts off it (Cartography.Landfall).</summary>
         void OnLandfall(ActionCompletedInfo info)
         {
@@ -168,6 +199,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Husbandry's breeding pen had a baby: a toast, or the rare-find moment for a rare variant.</summary>
         void OnAnimalBorn(ActionCompletedInfo info)
         {
+            OnNodeFound(info);
             OnLandfall(info);
             OnEdgeTry(info);
             if (!info.Bred || game.IsSimulating) return; // the welcome-back window lists offline babies with the loot
@@ -202,7 +234,7 @@ namespace Lemrov.Unity.UI
 
         void OnAreaOpened(AreaDef area)
         {
-            if (game.IsSimulating) return; // the route map shows it when you look
+            if (game.IsSimulating || !Settings.AreaToasts) return; // the route map shows it when you look
             var first = area.MonsterIds.Count > 0 ? Art.Monster(area.MonsterIds[0]) : null;
             toasts.Show("New area: " + area.Name + ", " + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town", "toast-info", null, first, 6f);
         }
@@ -224,31 +256,37 @@ namespace Lemrov.Unity.UI
         /// <summary>The sidebar's Achievements item, for the unlock animation (null on the profile picker).</summary>
         VisualElement AchievementsNavItem()
         {
-            NavItem item;
             if (portrait) return menuButton; // the sidebar is hidden: fly to the ☰ menu, which has Achievements
-            return navByKey.TryGetValue(AchievementsKey, out item) && item.Root.panel != null ? item.Root : null;
+            return NavSpot(AchievementsKey);
         }
 
         /// <summary>Where a rare find lands (<see cref="LootFlight"/>): the Bank or Pets entry; portrait, the Bank tab or the ☰ menu.</summary>
         VisualElement LootNavItem(bool pet)
         {
-            NavItem item;
             if (portrait) return pet ? menuButton : tabs[BankKey];
-            return navByKey.TryGetValue(pet ? PetsKey : BankKey, out item) && item.Root.panel != null ? item.Root : null;
+            return NavSpot(pet ? PetsKey : BankKey);
         }
 
-        void OnDailyRolled()
+        void OnDailyRolled(long paid)
         {
-            if (game.IsSimulating) return; // the badge shows it
-            toasts.Show("New daily tasks!", "toast-level", null, Art.Skill("daily"), 5f);
+            if (game.IsSimulating || !Settings.DailyToasts) return; // the badge shows it
+            toasts.Show(paid > 0 ? "New daily tasks! Yesterday's finished ones paid " + Format.Whole(paid) + " coins" : "New daily tasks!", "toast-level", null, Art.Skill("daily"), 5f);
         }
 
         void OnDailyTaskDone(DailyTask t)
         {
             if (game.IsSimulating) return; // the badge shows it
-            toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
-            NavItem daily;
-            if (navByKey.TryGetValue(DailyKey, out daily)) Ui.Pulse(daily.Root, "pulse", 0.3f);
+            if (Settings.DailyToasts) toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
+            var daily = NavSpot(DailyKey);
+            if (daily != null) Ui.Pulse(daily, "pulse", 0.3f);
+        }
+
+        /// <summary>A poster finished: what it paid and what's next (the hunt goes on by itself if it began on the Slayer page).</summary>
+        void OnSlayerTaskDone(SlayerTask t, int points)
+        {
+            if (game.IsSimulating) return; // the welcome-back window counts them
+            var next = game.State.Slayer.Current;
+            toasts.Show("Slayer task done: +" + points + " " + Slayer.PointsName + (next != null ? ". Next: " + Slayer.Describe(game.Content, next) : ""), "toast-level", null, Art.Skill(SkillIds.Slayer), 6f);
         }
 
         void OnQuestStepDone(QuestDef q, QuestStep step)

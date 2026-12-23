@@ -19,7 +19,7 @@ namespace Lemrov
             Recipe(crafting, "craft_altar", Item(c, "altar", "Altar", ItemCategory.Misc, 220).Name, 16, 10.0, 85, "altar",
                 new ItemStack("log_oak", 25), new ItemStack("cloth", 4)).Group = "Rank Items"; // the Priest rank's workplace
 
-            var dev = Skill(c, Devotion.SkillId, "Devotion", SkillKind.Processing, "#b8475e", "pray", "burn the ", "pyre");
+            var dev = Skill(c, Devotion.SkillId, "Devotion", SkillKind.Processing, "#b8475e", "#96304a", "pray", "burn the ", "pyre");
             dev.HowTo = "Burn logs on a pyre with an offering to win your patron god's favor. Favor brings their blessing to other skills or to Combat; it fades slowly, so keep the fires going. Roll herbs and Ash into incense and light it in the censer: each stick helps the pyres (more favor, spared offerings, faster burns, relics) for a number of burns, and Auto-light lights the next from your bank. From level " + Devotion.AltarLevel + ", dedicate a Husbandry animal on the Altar: a burst of favor for your patron and a Rite, their blessing at Tier III for a few hours whatever your favor (more animals add time, up to 12 hours; it only counts while that god is your patron).";
             var pyres = new[] {
                 new { Id = "pyre_normal", N = "Kindling Pyre", Log = "log_normal", Lvl = 1, Sec = 2.5, Xp = 10.0, Scale = 1.0 },
@@ -39,7 +39,7 @@ namespace Lemrov
             IncenseRecipes(c, dev);
             AltarDedications(c);
 
-            God(c, "solenne", "Solenne", "the Dawn Mother", "Harvest", 1, BlessingKind.Yield, 0.10, "relic_sun_disc", new[] { "farming", "foraging" },
+            God(c, "solenne", "Solenne", "the Dawn Mother", "Harvest", 1, BlessingKind.Yield, 0.10, "relic_sun_disc", new[] { "farming", "foraging", Bait.SkillId },
                 O("wheat", 2), O("potato", 2), O("cabbage", 3), O("wild_berries", 3), O("apple", 5), O("sunfruit", 8));
             God(c, "aurel", "Aurel", "the Gilded Scale", "Trade", 1, BlessingKind.Yield, 0.08, "relic_gilded_coin", new[] { "woodcutting", "mining" },
                 O("ore_copper", 1), O("ore_tin", 1), O("bar_bronze", 2), O("ore_silver", 3), O("bar_silver", 4), O("ore_gold", 5), O("bar_gold", 6))
@@ -75,6 +75,7 @@ namespace Lemrov
                 var inputs = r.Herb == null ? new[] { new ItemStack("ash", r.Ash) } : new[] { new ItemStack(r.Herb, 1), new ItemStack("ash", r.Ash) };
                 var n = Recipe(dev, "make_" + r.Id, r.N, r.Lvl, 3.0, r.Xp, r.Id, inputs);
                 n.Group = "Incense";
+                MuskFor(n);
                 n.SceneVerb = "incense";
             }
         }

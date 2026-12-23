@@ -211,6 +211,23 @@ def icon_chart():
     return draw
 
 
+def icon_medal():
+    """A gold medal with a star, on a blue ribbon: proficiency (its small version is Ui/icon_proficiency)."""
+    import math
+    blue, gold = hexc("#6489b3"), hexc("#e2b23f")
+    star = [(0.5 + r * math.sin(i * math.pi / 5), 0.65 - r * math.cos(i * math.pi / 5)) for i in range(10) for r in [0.17 if i % 2 == 0 else 0.075]]
+
+    def draw(c):
+        c.poly([(0.16, 0.06), (0.36, 0.06), (0.58, 0.42), (0.40, 0.46)], blue)
+        c.poly([(0.84, 0.06), (0.64, 0.06), (0.42, 0.42), (0.60, 0.46)], shade(blue, 0.8))
+        c.poly([(0.22, 0.06), (0.28, 0.06), (0.50, 0.42), (0.45, 0.44)], shade(blue, 1.35))
+        c.circle(0.5, 0.65, 0.30, shade(gold, 0.62))
+        c.circle(0.5, 0.65, 0.25, gold)
+        c.circle(0.46, 0.60, 0.16, shade(gold, 1.15))
+        c.poly(star, hexc("#fff0c4"))
+    return draw
+
+
 def icon_exchange():
     """Price board: a zig-zag price line over a gold coin."""
     board, line, gold = hexc("#2f3b45"), hexc("#79a85a"), hexc("#e2b23f")

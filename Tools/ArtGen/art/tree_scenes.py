@@ -1,5 +1,5 @@
-"""Woodcutting's scenes: the forest behind the node list (backdrops.py) and, for every tree, its own forest behind the
-node list (Art/TreeBackdrops/<tree>, shown while you chop it) and behind the work scene (Anim/bg_<tree>, anim.py).
+"""Woodcutting's scenes: the forest behind the node list (backdrops.py, "woodcutting") and, for every tree, its own
+forest in the profile (Anim/bg_<tree>, anim.py). A tree's place behind the node list while you chop it is living_trees.py.
 Each tree's look is a theme in THEMES; a new tree needs one (CONTENT_RULES.md) and a DayLight.SpecFor entry for its
 bar's sky (DayLight.cs)."""
 
@@ -98,8 +98,21 @@ def royal(d, x, base, h, col, rng):
     round_tree(d, x, base, h, col, rng)
 
 
+def palm(d, x, base, h, col, rng):
+    """A leaning trunk and a crown of drooping fronds."""
+    lean = rng.choice((-1, 1)) * h * 0.16
+    top = (x + lean, base - h + h // 5)
+    for i in range(int(h * 0.8)):
+        k = i / (h * 0.8)
+        xx = x + lean * k * k
+        d.line([xx, base - i, xx + (1 if k < 0.5 else 0), base - i], fill=col)
+    r = max(4, h // 3)
+    for a, b in ((-1, 0.45), (-0.8, -0.1), (-0.35, -0.42), (0.35, -0.42), (0.8, -0.1), (1, 0.45)):
+        d.line([top, (top[0] + a * r * 0.6, top[1] + b * r * 0.5 - 1), (top[0] + a * r, top[1] + b * r + 1)], fill=col)
+
+
 SHAPES = {"pine": lambda d, x, b, h, c, rng: pine(d, x, b, h, c), "round": round_tree, "willow": willow,
-          "birch": birch, "maple": maple, "yew": yew, "ironwood": ironwood, "elder": elder, "royal": royal}
+          "birch": birch, "maple": maple, "yew": yew, "ironwood": ironwood, "elder": elder, "royal": royal, "palm": palm}
 
 
 # ------------------------------------------------------------------ themes
@@ -189,6 +202,9 @@ THEMES = {
                                bar_sky=("#1a1428", "#221a34", "#2a2040", "#34284c"), bar_hill="#2e2446",
                                bar_tree="#221a36", bar_grass=("#3a2e58", "#5a4a84"), bar_soil="#1a1420",
                                bar_flower="#e0c8ff", moon="#e8d8ff")),
+    "tree_driftwood_cove": T(**dict(BASE, shapes=("palm",), bar_sky=("#4a80ac", "#669aba", "#8ab4c4", "#b0cac8"), bar_hill="#2f7690",
+                                    bar_tree="#3a6a3e", bar_grass=("#b89a68", "#dcc48e"), bar_soil="#8a6e48", bar_flower="#f4e6d2",
+                                    sea="#6cb0c0", logs=("#8a5a32", "#d0c4ac", "#7a3a2a", "#7a7444"))),
 }
 
 # Every tree with its own scenes (the woodcutting nodes; anim.TREES).
@@ -291,12 +307,19 @@ def bar(key, w=128, h=48):
     if t.moon:
         d.ellipse([92, 4, 98, 10], fill=hexc(t.moon))
     tau = 2 * math.pi / w
+    sea, logs = getattr(t, "sea", None), getattr(t, "logs", ())
     for x in range(w):
-        y = int(26 + 3 * math.sin(x * tau * 2) + 2 * math.sin(x * tau * 5 + 1))
+        y = 29 if sea else int(26 + 3 * math.sin(x * tau * 2) + 2 * math.sin(x * tau * 5 + 1))
         d.line([(x, y), (x, h)], fill=hexc(t.bar_hill))
     rnd = random.Random(4)
     shape = t.shapes[0]
-    for base in range(0, w, 16):
+    if sea:  # the open sea, its waves' light, foam where it runs up the sand
+        for i in range(34):
+            x, y = (i * 37) % w, 30 + (i * i * 5 + i * 3) % (h - 41)
+            d.line([(x, y), (min(w - 1, x + 3 + i % 4), y)], fill=hexc(sea))
+        for x in range(w):
+            d.line([(x, h - 10 + (1 if math.sin(x * tau * 4) > 0 else 0)), (x, h - 9)], fill=hexc("#dcecea"))
+    for base in range(0, w, 43 if sea else 16):
         x0 = base + rnd.randint(0, 8)
         top = rnd.randint(14, 22)
         hh = h - 8 - top + (6 if getattr(t, "tall", False) else 0)
@@ -321,6 +344,11 @@ def bar(key, w=128, h=48):
         d.line([(x, h - 8), (x, h - 8 - (1 + (x * 7) % 3))], fill=hexc(t.bar_grass[1]))
     for x in range(5, w, 19):
         d.point((x, h - 6), fill=hexc(t.bar_flower))
+    for i, c in enumerate(logs):  # what the tide left
+        x, y = 8 + i * 31, h - 7 - i % 2
+        d.rectangle([x, y - 2, x + 15, y], fill=hexc(c))
+        d.line([(x, y - 2), (x + 15, y - 2)], fill=mix(hexc(c), hexc("#ffffff"), 0.3))
+        d.rectangle([x, y - 2, x + 1, y], fill=hexc("#e6cc98"))
     if t.leaves:
         for x in range(9, w, 13):
             d.point((x, h - 4 - x % 2), fill=hexc(t.leaves[x % len(t.leaves)]))

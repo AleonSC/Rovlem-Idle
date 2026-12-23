@@ -19,7 +19,7 @@ namespace Lemrov
         /// (Game.Foreman.cs), at GameRules.ForemanRate of your speed. No XP.</summary>
         Foreman,
         /// <summary>Endless, opens with the last worker: each hired worker makes +Value more items per level (no XP:
-        /// XpShare divides by WorkerPower).</summary>
+        /// only your own actions give it).</summary>
         Drill,
         /// <summary>Cartography only, repeatable: points of interest need Value fewer surveys per level (Signal Flags).</summary>
         Explore,
@@ -158,9 +158,41 @@ namespace Lemrov
             get { return 1 + Hired * HiredPower + (Temp ? 1 : 0); }
         }
 
+        /// <summary>Crew member i's output: you (0) and a temp worker 1, a hired worker <see cref="HiredPower"/>.</summary>
+        public double MemberPower(int i) { return i >= 1 && i <= Hired ? HiredPower : 1; }
+
         public double SpeedMultiplier
         {
-            get { return WorkerPower * (1 + EfficiencyBonus) * (1 + ToolBonus); }
+            get { return WorkerPower * OwnSpeed; }
+        }
+
+        /// <summary>How much faster you work: tools and the encyclopedia. The crew adds items (<see cref="WorkerPower"/>), not speed.</summary>
+        public double OwnSpeed { get { return (1 + EfficiencyBonus) * (1 + ToolBonus); } }
+
+        /// <summary>These boosts with one more level of an upgrade: the shop's "with it".</summary>
+        public SkillBoosts With(UpgradeDef u)
+        {
+            var b = this;
+            switch (u.Kind)
+            {
+                case UpgradeKind.Tool: b.ToolBonus += u.Value; break;
+                case UpgradeKind.Efficiency: b.EfficiencyBonus += u.Value; break;
+                case UpgradeKind.Worker: b.Workers += (int)Math.Round(u.Value); b.Temp = false; break; // takes the temp worker's place
+                case UpgradeKind.Thrift: b.KeepChance += u.Value; break;
+                case UpgradeKind.Surplus: b.ExtraChance += u.Value; break;
+                case UpgradeKind.Drill: b.DrillBonus += u.Value; break;
+                case UpgradeKind.Explore: b.ExploreCut += u.Value; break;
+            }
+            return b;
+        }
+
+        /// <summary>These boosts with a held tool worn in place of the one worn now.</summary>
+        public SkillBoosts With(ItemDef heldTool)
+        {
+            var b = this;
+            b.ToolBonus += heldTool.HeldTool.Speed - (HeldTool != null ? HeldTool.HeldTool.Speed : 0);
+            b.HeldTool = heldTool;
+            return b;
         }
 
         public static SkillBoosts Of(GameContent content, GameState state, string skillId)

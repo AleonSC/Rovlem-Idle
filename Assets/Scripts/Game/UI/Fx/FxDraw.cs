@@ -55,11 +55,6 @@ namespace Lemrov.Unity.UI
                     break;
                 }
                 case FxKind.Aurora: Aurora(p, box, r, t, clipped); break;
-                case FxKind.Embers: Embers(p, box, t, a, b, c); break;
-                case FxKind.Stars: Stars(p, box, t, a, b); break;
-                case FxKind.Grid: Grid(p, box, t, a, b); break;
-                case FxKind.HexSweep: Sweep(p, box, t, a); break;
-                case FxKind.Rain: Rain(p, box, t, a, b); break;
             }
         }
 
@@ -268,120 +263,7 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        // ---------------------------------------------------------------- backgrounds
-
-        static void Embers(Painter2D p, Rect box, float t, Color a, Color b, Color c)
-        {
-            // Warm light along the bottom, in steps (pixel bands).
-            for (int i = 0; i < 6; i++)
-            {
-                float top = Mathf.Max(box.y, box.y + box.height - (i + 1) * 14f), h = box.y + box.height - i * 14f - top;
-                if (h > 0) Rect(p, box.x, top, box.width, h, Theme.With(b, 0.06f * (6 - i) / 6f));
-            }
-            int n = Mathf.Clamp((int)(box.width * box.height / 9000f), 12, 120);
-            for (int i = 0; i < n; i++)
-            {
-                float speed = 18f + H(i, 1) * 30f;
-                float y = box.y + box.height - ((t * speed + H(i, 2) * box.height) % (box.height + 10f));
-                float x = box.x + H(i, 3) * box.width + Mathf.Sin(t * (0.6f + H(i, 4)) + i) * 8f;
-                float life = Mathf.Clamp01((y - box.y) / box.height);
-                var col = i % 3 == 0 ? c : i % 3 == 1 ? a : b;
-                float size = H(i, 5) > 0.7f ? 3f : 2f;
-                if (x < box.x || y < box.y || x + size > box.xMax || y + size > box.yMax) continue;
-                Square(p, x, y, size, Theme.With(col, life * 0.9f));
-            }
-        }
-
-        static void Stars(Painter2D p, Rect box, float t, Color a, Color b)
-        {
-            int n = Mathf.Clamp((int)(box.width * box.height / 7000f), 10, 160);
-            for (int i = 0; i < n; i++)
-            {
-                float tw = 0.5f + 0.5f * Mathf.Sin(t * (0.8f + H(i, 6) * 2f) + H(i, 7) * 6.28f);
-                var col = H(i, 8) > 0.6f ? b : a;
-                float size = H(i, 9) > 0.85f ? 3f : 2f;
-                Square(p, box.x + H(i, 10) * (box.width - size), box.y + H(i, 11) * (box.height - size), size, Theme.With(col, 0.25f + 0.75f * tw));
-            }
-        }
-
-        /// <summary>Synthwave: a glowing horizon at 45% and a perspective grid rolling toward the viewer.</summary>
-        static void Grid(Painter2D p, Rect box, float t, Color line, Color sun)
-        {
-            float hz = box.y + box.height * 0.45f, bottom = box.y + box.height, mid = box.x + box.width / 2f;
-            Rect(p, box.x, hz, box.width, bottom - hz, Theme.With(sun, 0.6f));
-            for (int i = 0; i < 4; i++) Rect(p, box.x, hz - (i + 1) * 4f, box.width, 4f, Theme.With(line, 0.12f * (4 - i) / 4f));
-            p.lineWidth = 1.5f;
-            // Horizontal lines: depth z from far to near, moving toward the viewer.
-            float phase = (t * 0.8f) % 1f, depth = bottom - hz;
-            for (int k = 1; k < 24; k++)
-            {
-                float z = k - phase;
-                if (z < 0.15f) continue;
-                float y = hz + depth * 0.6f / z;
-                if (y > bottom) continue;
-                p.strokeColor = Theme.With(line, Mathf.Clamp01(0.9f / z) * 0.7f);
-                p.BeginPath(); p.MoveTo(new Vector2(box.x, y)); p.LineTo(new Vector2(box.x + box.width, y)); p.Stroke();
-            }
-            // Lines to the vanishing point.
-            float spread = box.width * 0.12f;
-            int m = (int)(box.width / spread) + 6;
-            p.strokeColor = Theme.With(line, 0.45f);
-            for (int i = -m; i <= m; i++)
-            {
-                // Stop each line where it leaves the box (the outer ones run off the sides).
-                float xa = mid + i * spread * 0.08f, xb = mid + i * spread, u = 1f;
-                if (xb < box.x) u = (box.x - xa) / (xb - xa);
-                else if (xb > box.xMax) u = (box.xMax - xa) / (xb - xa);
-                if (u <= 0f) continue;
-                p.BeginPath();
-                p.MoveTo(new Vector2(xa, hz));
-                p.LineTo(new Vector2(xa + (xb - xa) * u, hz + (bottom - hz) * u));
-                p.Stroke();
-            }
-            Rect(p, box.x, hz - 1f, box.width, 2f, Theme.With(line, 0.9f));
-        }
-
-        static void Sweep(Painter2D p, Rect box, float t, Color col)
-        {
-            float ph = (t % 6f) / 6f;
-            float w = Mathf.Max(120f, box.width * 0.3f);
-            float cx = box.x - w + (box.width + 2f * w) * ph;
-            const int n = 8;
-            for (int i = 0; i < n; i++)
-            {
-                float k = (i + 0.5f) / n;
-                float x = cx - w / 2f + w * i / n;
-                Quad(p, box, x, x + w / n, x, x + w / n, Theme.With(col, 0.1f * (1f - Mathf.Abs(k * 2f - 1f))));
-            }
-        }
-
-        static void Rain(Painter2D p, Rect box, float t, Color a, Color b)
-        {
-            int n = Mathf.Clamp((int)(box.width / 14f), 8, 200);
-            p.lineWidth = 1.5f;
-            for (int i = 0; i < n; i++)
-            {
-                float speed = 380f + H(i, 12) * 320f, len = 26f + H(i, 13) * 34f;
-                float y = box.y + ((t * speed + H(i, 14) * box.height) % (box.height + len)) - len;
-                float x = box.x + (i + H(i, 15)) * box.width / n;
-                var col = H(i, 16) > 0.7f ? b : a;
-                // Brighter at the leading (lower) end.
-                VLine(p, box, x, y, y + len * 0.6f, Theme.With(col, 0.15f));
-                VLine(p, box, x, y + len * 0.6f, y + len, Theme.With(col, 0.6f));
-            }
-        }
-
         // ---------------------------------------------------------------- helpers
-
-        /// <summary>A vertical stroke from y0 to y1, cut to the box (rain enters from above it).</summary>
-        static void VLine(Painter2D p, Rect box, float x, float y0, float y1, Color col)
-        {
-            y0 = Mathf.Max(y0, box.y);
-            y1 = Mathf.Min(y1, box.yMax);
-            if (y1 <= y0) return;
-            p.strokeColor = col;
-            p.BeginPath(); p.MoveTo(new Vector2(x, y0)); p.LineTo(new Vector2(x, y1)); p.Stroke();
-        }
 
         static void Rect(Painter2D p, float x, float y, float w, float h, Color col)
         {

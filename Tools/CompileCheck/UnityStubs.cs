@@ -23,6 +23,13 @@ namespace UnityEngine
     public class Component : Object { public GameObject gameObject; public Transform transform; }
     public class Transform : Component { public void SetParent(Transform t) { } }
     public class ScriptableObject : Object { public static T CreateInstance<T>() where T : ScriptableObject { return null; } }
+    public class AndroidJavaObject : IDisposable
+    {
+        public void Dispose() { }
+        public T GetStatic<T>(string field) { return default(T); }
+        public void CallStatic(string method, params object[] args) { }
+    }
+    public class AndroidJavaClass : AndroidJavaObject { public AndroidJavaClass(string name) { } }
     public class TextAsset : Object { public string text; }
     public static class Resources { public static T Load<T>(string path) where T : Object { return null; } public static void UnloadAsset(Object o) { } }
     public struct Color
@@ -72,7 +79,7 @@ namespace UnityEngine
     public static class ScreenCapture { public static Texture2D CaptureScreenshotAsTexture() { return null; } }
     public static class ImageConversion { public static byte[] EncodeToPNG(this Texture2D tex) { return null; } }
     public static class QualitySettings { public static int vSyncCount; }
-    public static class Application { public static string persistentDataPath; public static bool isFocused; public static bool isMobilePlatform; public static bool isEditor; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform; public static void OpenURL(string url) { }
+    public static class Application { public static string persistentDataPath, temporaryCachePath; public static bool isFocused; public static bool isMobilePlatform; public static bool isEditor; public static bool isBatchMode; public static int targetFrameRate; public static string version; public static RuntimePlatform platform; public static void OpenURL(string url) { }
         public delegate void LogCallback(string condition, string stackTrace, LogType type);
         public static event LogCallback logMessageReceivedThreaded; static void Unused() { logMessageReceivedThreaded(null, null, LogType.Log); lowMemory(); }
         public delegate void LowMemoryCallback(); public static event LowMemoryCallback lowMemory; }
@@ -251,6 +258,7 @@ namespace UnityEngine.UIElements
     {
         public float lineWidth; public Color strokeColor, fillColor; public LineJoin lineJoin;
         public void BeginPath() { } public void MoveTo(Vector2 p) { } public void LineTo(Vector2 p) { } public void Stroke() { } public void Fill() { } public void ClosePath() { }
+        public void Arc(Vector2 center, float radius, Angle startAngle, Angle endAngle) { }
     }
     public class MeshGenerationContext { public Painter2D painter2D; public MeshWriteData Allocate(int vertexCount, int indexCount, Texture texture = null) { return null; } }
     public struct Vertex { public static readonly float nearZ; public Vector3 position; public Color32 tint; public Vector2 uv; }
@@ -273,7 +281,7 @@ namespace UnityEngine.UIElements
     public class AttachToPanelEvent : EventBase<AttachToPanelEvent> { }
     public class DetachFromPanelEvent : EventBase<DetachFromPanelEvent> { }
     public class KeyDownEvent : EventBase<KeyDownEvent> { public KeyCode keyCode; }
-    public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { }
+    public class GeometryChangedEvent : EventBase<GeometryChangedEvent> { public Rect oldRect { get; } public Rect newRect { get; } }
     public class CustomStyleResolvedEvent : EventBase<CustomStyleResolvedEvent> { public ICustomStyle customStyle; }
     public struct CustomStyleProperty<T> { public CustomStyleProperty(string name) { } }
     public interface ICustomStyle { bool TryGetValue(CustomStyleProperty<Color> p, out Color c); }
@@ -313,6 +321,7 @@ namespace UnityEngine.UIElements
         public void SendToBack() { }
         public int IndexOf(VisualElement child) { return 0; }
         public void Insert(int index, VisualElement child) { }
+        public void RemoveAt(int index) { }
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
         public void RemoveFromHierarchy() { }
@@ -389,6 +398,11 @@ namespace UnityEditor
     }
 }
 
+namespace UnityEngine.Scripting
+{
+    [AttributeUsage(AttributeTargets.All)] public sealed class PreserveAttribute : Attribute { }
+}
+
 namespace UnityEngine.SceneManagement
 {
     public struct Scene { }
@@ -397,6 +411,7 @@ namespace UnityEngine.SceneManagement
 namespace UnityEditor
 {
     public sealed class MenuItem : System.Attribute { public MenuItem(string path) { } }
+    public static class EditorUtility { public static string OpenFilePanel(string title, string directory, string extension) { return null; } }
     public static class EditorApplication { public static void Exit(int code) { } public static System.Action delayCall; }
     public static class AssetDatabase { public static bool DeleteAsset(string path) { return false; } public static void ImportAsset(string path) { } }
     [System.AttributeUsage(System.AttributeTargets.Class)] public sealed class InitializeOnLoadAttribute : System.Attribute { }

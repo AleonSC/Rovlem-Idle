@@ -27,6 +27,18 @@
     border-width: 1px; border-color: var(--border-light);
 }
 
+/* Crowned card (Banner.Corners): a thicker gold edge with a dark line round it and a gold diamond on each corner. */
+.banner-card.banner-crowned { border-width: 2px; }
+.banner-outline { position: absolute; left: -4px; top: -4px; right: -4px; bottom: -4px; border-width: 2px; border-color: var(--outline); }
+.banner-corner {
+    position: absolute; width: 12px; height: 12px; rotate: 45deg;
+    background-color: var(--gold); border-width: 2px; border-color: var(--outline);
+}
+.banner-corner.tl { left: -8px; top: -8px; }
+.banner-corner.tr { right: -8px; top: -8px; }
+.banner-corner.bl { left: -8px; bottom: -8px; }
+.banner-corner.br { right: -8px; bottom: -8px; }
+
 /* Gold tag: "LV 217", "8m 46s away". Square, gold edge, bold small caps. */
 .gold-tag {
     flex-direction: row; align-items: center; padding: 2px 12px; flex-shrink: 0;
@@ -51,12 +63,14 @@
 .framed-portrait-tagged { margin-top: 14px; } /* one class: a screen's own margin-top (later file) wins */
 .framed-portrait-tag-row { position: absolute; left: -60px; right: -60px; top: -14px; flex-direction: row; justify-content: center; }
 
-/* Wooden plank (Art/Ui/plank_wood, 9-sliced at 4x; .small at 2x): a name. Grows with long names. */
+/* Wooden plank: a name on a hewn oak board (ArtGen signs.py, at 2x, 9-sliced with the grain tiled). Grows with long
+   names. One sprite per height: plank_wood for 52 px, plank_wood_mid for 36 to 48 px (.window-plank-head, .portrait,
+   .wiki-title: a rule that sets such a height sets the sprite too), plank_wood_small for .small (22 to 26 px). */
 .wood-plank {
     min-width: 300px; max-width: 100%; height: 52px; padding: 0 24px; flex-shrink: 0;
     align-items: center; justify-content: center;
     background-image: resource("Art/Ui/plank_wood");
-    -unity-slice-left: 4; -unity-slice-top: 4; -unity-slice-right: 4; -unity-slice-bottom: 3; -unity-slice-scale: 4px;
+    -unity-slice-left: 22; -unity-slice-top: 8; -unity-slice-right: 22; -unity-slice-bottom: 9; -unity-slice-scale: 2px; -unity-slice-type: tiled;
 }
 /* The label fills the plank (text centred): Unity measures letter-spaced text a little short, so a label sized to its
    text ellipsised even short names ("G..."). Only names longer than the plank are cut. */
@@ -65,30 +79,35 @@
     font-size: 26px; -unity-font-style: bold; letter-spacing: 3px; color: var(--gold-bright);
     text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;
 }
-.wood-plank.small { min-width: 140px; height: 26px; padding: 0 12px; flex-shrink: 1; -unity-slice-scale: 2px; }
+.wood-plank.small {
+    min-width: 140px; height: 26px; padding: 0 12px; flex-shrink: 1; background-image: resource("Art/Ui/plank_wood_small");
+    -unity-slice-left: 16; -unity-slice-top: 5; -unity-slice-right: 16; -unity-slice-bottom: 5;
+}
 .wood-plank.small .wood-plank-text { font-size: 15px; letter-spacing: 1.5px; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.8); }
 
-/* Ribbon: the main action (Continue, Collect). The button sits on two tails (Art/Ui/ribbon_tail, tinted, the right
-   one mirrored) that poke out behind its ends. Size the .ribbon; the button fills it less 8 px at the bottom. */
+/* Ribbon: the main action (Continue, Collect) as a banner whose ends curl into rolls (ArtGen signs.py, at 2x). The button
+   is the cloth between the rolls (Art/Ui/ribbon_roll, tinted, the right one mirrored). Its sprite is only light and
+   shade over the button's own colour, with the hem tiled. Size the .ribbon (even heights, 40 px or more; less takes
+   "small"). */
 .ribbon { width: 260px; max-width: 100%; height: 52px; flex-shrink: 0; }
-.ribbon-tail {
-    position: absolute; top: 8px; width: 40px; height: 48px; background-image: resource("Art/Ui/ribbon_tail");
-    -unity-background-image-tint-color: var(--gold-dark);
+.ribbon-roll {
+    position: absolute; top: 0; bottom: 0; width: 20px; background-image: resource("Art/Ui/ribbon_roll");
+    -unity-slice-left: 1; -unity-slice-top: 5; -unity-slice-right: 1; -unity-slice-bottom: 4; -unity-slice-scale: 2px;
+    -unity-background-image-tint-color: var(--gold-bright);
 }
-.ribbon-tail.left { left: -8px; }
-.ribbon-tail.right { right: -8px; scale: -1 1; }
-.ribbon > .btn {
-    position: absolute; left: 16px; right: 16px; top: 0; bottom: 8px; margin: 0; border-radius: 0;
-    font-size: 18px; letter-spacing: 4px;
+.ribbon-roll.left { left: -4px; }
+.ribbon-roll.right { right: -4px; scale: -1 1; }
+.ribbon:hover > .ribbon-roll { -unity-background-image-tint-color: var(--gold-pale); }
+.ribbon > .btn, .ribbon > .ribbon-face {
+    position: absolute; left: 16px; right: 16px; top: 4px; bottom: 6px; margin: 0; padding: 0 16px; border-width: 0; border-radius: 0;
+    font-size: 18px; letter-spacing: 4px; background-image: resource("Art/Ui/ribbon_face");
+    -unity-slice-left: 2; -unity-slice-top: 7; -unity-slice-right: 2; -unity-slice-bottom: 7; -unity-slice-scale: 2px; -unity-slice-type: tiled;
 }
-/* Pressed: the ribbon dips onto its tails. */
-.ribbon > .btn:active { translate: 0 2px; }
-/* A ribbon that only labels (RANK ITEM): the gold face of a primary button, without being one. */
-.ribbon > .ribbon-face {
-    position: absolute; left: 16px; right: 16px; top: 0; bottom: 8px; margin: 0;
-    border-width: 1px; background-color: var(--gold); border-color: var(--gold-bright); color: var(--on-gold);
-    -unity-font-style: bold; -unity-text-align: middle-center; font-size: 18px; letter-spacing: 4px;
-}
+.ribbon > .btn-secondary { background-image: resource("Art/Ui/ribbon_face_off"); }
+/* Pressed: the cloth dips between its rolls (no shrinking: that would tear it off them). */
+.ribbon > .btn:active { translate: 0 2px; scale: 1 1; }
+/* A ribbon that only labels (RANK ITEM): the gold cloth of a primary button, without being one. */
+.ribbon > .ribbon-face { background-color: var(--gold); color: var(--on-gold); -unity-font-style: bold; -unity-text-align: middle-center; }
 
 /* Kicker: a small gold heading between two fading lines ("── WELCOME BACK ──"). */
 .kicker { flex-direction: row; align-items: center; justify-content: center; }
@@ -103,6 +122,62 @@
 .banner-rule { flex-direction: row; align-items: center; flex-shrink: 0; }
 .banner-rule-line { flex-grow: 1; height: 2px; background-color: var(--gold-dark); }
 .banner-rule-diamond { width: 8px; height: 8px; margin: 0 8px; rotate: 45deg; background-color: var(--gold); }
+
+/* Crest (Banner.Crest): under a title, three diamonds between gold lines fading out to the sides. */
+.banner-crest { flex-direction: row; align-items: center; }
+.banner-crest-line {
+    flex-grow: 1; height: 2px; background-image: resource("Art/Ui/fade_right"); -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: var(--gold);
+}
+.banner-crest-line.right { background-image: resource("Art/Ui/fade_left"); }
+.banner-gem.banner-crest-gem { width: 10px; height: 10px; margin: 0 8px; border-width: 1px; border-color: var(--gold-pale); }
+.banner-gem.banner-crest-gem.small { width: 6px; height: 6px; margin: 0 2px; border-width: 0; background-color: var(--gold-dark); }
+
+/* Wordmark (Kit/Wordmark.cs): "LEMROV." on the title and launch screens, a letter each (Art/Ui/title_glyph_<i>, 16 px tall,
+   1 px apart), here at 6x; the screens' other sizes follow. The sprites carry their own colours. */
+.wordmark { flex-direction: row; align-items: flex-start; }
+.wordmark-letter { height: 96px; margin-right: 6px; flex-shrink: 0; }
+.wm-0, .wm-1 { width: 66px; }
+.wm-2 { width: 90px; }
+.wm-3, .wm-4, .wm-5 { width: 78px; }
+.wordmark-letter.wm-6 { width: 54px; margin-right: 0; }
+.wordmark-face, .wordmark-glint { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.wordmark-shade { position: absolute; left: 0; top: 6px; right: 0; bottom: -6px; -unity-background-image-tint-color: rgba(0, 0, 0, 0.5); }
+.wordmark-glint { opacity: 0; -unity-background-image-tint-color: var(--gold-pale); }
+.wm-art-0 { background-image: resource("Art/Ui/title_glyph_0"); }
+.wm-art-1 { background-image: resource("Art/Ui/title_glyph_1"); }
+.wm-art-2 { background-image: resource("Art/Ui/title_glyph_2"); }
+.wm-art-3 { background-image: resource("Art/Ui/title_glyph_3"); }
+.wm-art-4 { background-image: resource("Art/Ui/title_glyph_4"); }
+.wm-art-5 { background-image: resource("Art/Ui/title_glyph_5"); }
+.wm-art-6 { background-image: resource("Art/Ui/title_glyph_6"); }
+/* 5x: the title screen's slimmer column. */
+.narrow .brand-title .wordmark-letter { height: 80px; margin-right: 5px; }
+.narrow .brand-title .wm-0, .narrow .brand-title .wm-1 { width: 55px; }
+.narrow .brand-title .wm-2 { width: 75px; }
+.narrow .brand-title .wm-3, .narrow .brand-title .wm-4, .narrow .brand-title .wm-5 { width: 65px; }
+.narrow .brand-title .wm-6 { width: 45px; margin-right: 0; }
+/* 4x: an upright phone's title screen. */
+.portrait .brand-title .wordmark-letter { height: 64px; margin-right: 4px; }
+.portrait .brand-title .wm-0, .portrait .brand-title .wm-1 { width: 44px; }
+.portrait .brand-title .wm-2 { width: 60px; }
+.portrait .brand-title .wm-3, .portrait .brand-title .wm-4, .portrait .brand-title .wm-5 { width: 52px; }
+.portrait .brand-title .wm-6 { width: 36px; margin-right: 0; }
+.portrait .brand-title .wordmark-shade { top: 4px; bottom: -4px; }
+/* 3x: its launch screen. */
+.portrait .splash-title .wordmark-letter { height: 48px; margin-right: 3px; }
+.portrait .splash-title .wm-0, .portrait .splash-title .wm-1 { width: 33px; }
+.portrait .splash-title .wm-2 { width: 45px; }
+.portrait .splash-title .wm-3, .portrait .splash-title .wm-4, .portrait .splash-title .wm-5 { width: 39px; }
+.portrait .splash-title .wm-6 { width: 27px; margin-right: 0; }
+.portrait .splash-title .wordmark-shade { top: 3px; bottom: -3px; }
+/* 2x: the title screen on short upright screens. */
+.portrait.short-screen .brand-title .wordmark-letter { height: 32px; margin-right: 2px; }
+.portrait.short-screen .brand-title .wm-0, .portrait.short-screen .brand-title .wm-1 { width: 22px; }
+.portrait.short-screen .brand-title .wm-2 { width: 30px; }
+.portrait.short-screen .brand-title .wm-3, .portrait.short-screen .brand-title .wm-4, .portrait.short-screen .brand-title .wm-5 { width: 26px; }
+.portrait.short-screen .brand-title .wm-6 { width: 18px; margin-right: 0; }
+.portrait.short-screen .brand-title .wordmark-shade { top: 2px; bottom: -2px; }
 
 /* Section title: gold caps, an optional dim note, a line fading out to the right. */
 .banner-section { flex-direction: row; align-items: center; margin-bottom: 8px; }
@@ -146,14 +221,18 @@
 }
 .banner-well-sprite { width: 32px; height: 32px; }
 
-/* Small ribbon: a tile's or row's own main action (Buy on a shop tile); add "small" to Banner.Ribbon. .off: it can't
-   be done yet (the button is btn-secondary and disabled; the tails go grey). */
+/* Small ribbon: a tile's or row's own main action (Buy on a shop tile); add "small" to Banner.Ribbon. Its cloth has no
+   sheen or hem. .off: it can't be done yet (the button is btn-secondary and disabled; the rolls go brown). */
 .ribbon.small { width: 150px; height: 34px; }
-.ribbon.small > .ribbon-tail { top: 6px; width: 22px; height: 28px; }
-.ribbon.small > .ribbon-tail.left { left: -5px; }
-.ribbon.small > .ribbon-tail.right { right: -5px; }
-.ribbon.small > .btn, .ribbon.small > .ribbon-face { left: 9px; right: 9px; bottom: 6px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
-.ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
+.ribbon.small > .ribbon-roll {
+    width: 14px; background-image: resource("Art/Ui/ribbon_roll_small"); -unity-slice-top: 4; -unity-slice-bottom: 2;
+}
+.ribbon.small > .ribbon-roll.left { left: -5px; }
+.ribbon.small > .ribbon-roll.right { right: -5px; }
+.small > .btn, .small > .ribbon-face { background-image: resource("Art/Ui/ribbon_face_small"); -unity-slice-top: 2; -unity-slice-bottom: 3; }
+.small > .btn-secondary { background-image: resource("Art/Ui/ribbon_face_off_small"); }
+.ribbon.small > .btn, .ribbon.small > .ribbon-face { left: 9px; right: 9px; top: 2px; bottom: 4px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
+.ribbon.off > .ribbon-roll { -unity-background-image-tint-color: var(--border-light); }
 .gold-tag.soft { border-color: var(--gold-dark); color: var(--gold); }
 /* Gem (Banner.Gem): an inline gold ◆, as the font has none. */
 .banner-gem { width: 6px; height: 6px; margin: 0 6px; flex-shrink: 0; rotate: 45deg; background-color: var(--gold); }
@@ -235,3 +314,39 @@
 }
 .buy-card-spacer { flex-grow: 1; min-height: 8px; }
 .ribbon.small.buy-card-buy { width: auto; align-self: stretch; }
+
+/* Parchment (Banner.Parchment; ArtGen parchment.py at 3x, 9-sliced with the paper tiled): a sheet under a pin, its shadow in
+   the last 6 px at the right and bottom, so pad those sides 6 px more. Everything inside turns to ink. */
+.parchment {
+    color: var(--book-ink); background-image: resource("Art/Ui/parchment");
+    -unity-slice-left: 10; -unity-slice-top: 10; -unity-slice-right: 12; -unity-slice-bottom: 12; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.parchment.slip { background-image: resource("Art/Ui/parchment_slip"); }
+.parchment.slip.worn { background-image: resource("Art/Ui/parchment_slip_dim"); }
+.parchment-pin { position: absolute; left: 14px; top: 8px; width: 12px; height: 15px; }
+.slip > .parchment-pin { left: 50%; top: 3px; margin-left: -9px; }
+.parchment .dim { color: var(--note-ink-soft); }
+.parchment .danger-text, .parchment .node-need-have.short { color: var(--book-red); }
+.parchment .node-need-count { color: var(--book-ink); }
+.parchment .node-need-have { color: var(--book-good); }
+.parchment .wiki-name:hover { color: var(--book-red); border-color: var(--book-red); }
+.parchment .banner-well { background-color: var(--note-well); border-color: var(--note-line); }
+.parchment .banner-rule-line { background-color: var(--note-line); }
+.parchment .banner-rule-diamond, .parchment .banner-gem { background-color: var(--book-red); }
+.parchment .banner-section-title { color: var(--book-red); }
+.parchment .banner-section-note { color: var(--note-ink-soft); }
+.parchment .banner-section-line { display: none; }
+.parchment .gold-tag { background-color: rgba(0, 0, 0, 0); border-color: var(--book-good); color: var(--book-good); }
+.parchment .level-badge { background-color: var(--book-ink); border-color: var(--book-ink); color: var(--parchment-light); }
+/* Buttons in ink; a ribbon keeps its gold, and goes the paper's brown when it can't be done yet. */
+.parchment .btn { border-radius: 0; }
+.parchment .btn-ghost, .parchment .btn-secondary { background-color: rgba(0, 0, 0, 0); border-color: var(--note-line); color: var(--note-ink-soft); }
+.parchment .btn-secondary { background-color: var(--note-well); color: var(--book-ink); }
+.parchment .btn-ghost:hover, .parchment .btn-secondary:hover { background-color: var(--note-well); border-color: var(--book-red); color: var(--book-red); }
+.parchment .btn-icon-img, .parchment .btn-icon:hover .btn-icon-img { -unity-background-image-tint-color: var(--book-ink); }
+.parchment .ribbon.off > .btn { background-color: var(--book-line); color: var(--note-ink-soft); }
+.parchment .ribbon.off > .ribbon-roll { -unity-background-image-tint-color: var(--note-roll-off); }
+/* A list that scrolls on the paper (a popup's). */
+.parchment .carousel-fade { -unity-background-image-tint-color: var(--book-paper); }
+.parchment .carousel-chevron:hover { background-color: var(--book-paper); border-color: var(--book-red); }
+.parchment .chevron-icon { -unity-background-image-tint-color: var(--book-red); }

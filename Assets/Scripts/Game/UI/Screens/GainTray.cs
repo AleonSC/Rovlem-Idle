@@ -5,7 +5,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Landscape home of the item pop-ups (<see cref="GainFeed"/> docks into <see cref="Body"/>): a "Gains" strip at the
-    /// bottom of the sidebar, so the pop-ups never cover the panel. Minimize shows only the newest row and the sidebar
+    /// bottom of the sidebar (at the right end of a bottom skill bar), so the pop-ups never cover the panel. Minimize shows only the newest row and the sidebar
     /// menu grows into the space. Unlock takes it out of the sidebar (the menu goes back to full height) into a box the
     /// player drags anywhere by its title; lock puts it back. All three are device settings. Hidden in portrait, where
     /// the pop-ups use the corner from Settings.
@@ -17,18 +17,18 @@ namespace Lemrov.Unity.UI
         public readonly VisualElement Root;
         /// <summary>Where the feed's rows go.</summary>
         public readonly VisualElement Body;
-        readonly VisualElement sidebar, floatHost, floatBefore, empty, minIcon, lockIcon, grip;
+        readonly VisualElement dock, floatHost, floatBefore, empty, minIcon, lockIcon, grip;
         readonly Button minBtn, lockBtn;
         int dragId = -1;
         int applied = -1; // docked/min last shown, so icons and hints only change when they do
         Vector2 dragStart, dragFrom;
         float placedX = float.NaN, placedY = float.NaN;
 
-        /// <param name="sidebar">Where it docks (after the menu).</param>
+        /// <param name="dock">Where it docks (its place in the skill bar).</param>
         /// <param name="floatHost">Where it floats when unlocked, just under <paramref name="floatBefore"/>.</param>
-        public GainTray(VisualElement sidebar, VisualElement floatHost, VisualElement floatBefore)
+        public GainTray(VisualElement dock, VisualElement floatHost, VisualElement floatBefore)
         {
-            this.sidebar = sidebar;
+            this.dock = dock;
             this.floatHost = floatHost;
             this.floatBefore = floatBefore;
             Root = Banner.DimCard(Ui.Div("gain-tray")); // a dim banner card, docked or floating
@@ -36,7 +36,7 @@ namespace Lemrov.Unity.UI
             grip = Ui.Div("gain-tray-grip");
             grip.Add(Ui.Text("GAINS", "gain-tray-title"));
             head.Add(grip);
-            minBtn = Ui.Btn("", () => Settings.GainTrayMin = !Settings.GainTrayMin, "gain-tray-btn");
+            minBtn = Ui.Btn("", () => Settings.GainTrayMin = !Settings.GainTrayMin, "gain-tray-btn", "gain-tray-min-btn");
             minIcon = Ui.Div("gain-tray-chevron");
             minBtn.Add(minIcon);
             head.Add(minBtn);
@@ -64,16 +64,19 @@ namespace Lemrov.Unity.UI
             if (!Settings.GainTrayDocked && dragId < 0) Place(Settings.GainTrayX, Settings.GainTrayY);
         }
 
+        /// <summary>Rows that fit while docked in a bottom skill bar, whose height is fixed (there's nothing to minimize then); 0 at the sides.</summary>
+        public int BarRows;
+
         /// <summary>Rows the feed should keep for the tray as it is now.</summary>
-        public static int RowsNow { get { return Settings.GainTrayMin ? 1 : Rows; } }
+        public int RowsNow { get { return BarRows > 0 && Settings.GainTrayDocked ? BarRows : Settings.GainTrayMin ? 1 : Rows; } }
 
         void Apply()
         {
             bool docked = Settings.GainTrayDocked, min = Settings.GainTrayMin;
-            var want = docked ? sidebar : floatHost;
+            var want = docked ? dock : floatHost;
             if (Root.parent != want)
             {
-                if (docked) { sidebar.Add(Root); Root.style.left = StyleKeyword.Null; Root.style.top = StyleKeyword.Null; }
+                if (docked) { dock.Add(Root); Root.style.left = StyleKeyword.Null; Root.style.top = StyleKeyword.Null; }
                 else floatHost.Insert(floatHost.IndexOf(floatBefore), Root);
                 placedX = placedY = float.NaN;
             }
@@ -85,7 +88,7 @@ namespace Lemrov.Unity.UI
             Art.Set(minIcon, Art.Load("Ui", min ? "chevron_up" : "chevron_down"));
             Art.Set(lockIcon, Art.Load("Ui", docked ? "lock" : "unlock"));
             HoverCard.Hint(minBtn, min ? "Show more pop-ups" : "Show only the newest pop-up");
-            HoverCard.Hint(lockBtn, docked ? "Unlock: drag it anywhere" : "Lock back under the sidebar");
+            HoverCard.Hint(lockBtn, docked ? "Unlock: drag it anywhere" : "Lock back into the skill bar");
         }
 
         /// <summary>Unlocking keeps the tray where it is on screen; then it's dragged by its title.</summary>

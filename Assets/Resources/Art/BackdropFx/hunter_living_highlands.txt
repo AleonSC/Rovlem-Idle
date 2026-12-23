@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/hunter_living_highlands.
+loop living_forage_cliffside_nests 0 0 12 48 4

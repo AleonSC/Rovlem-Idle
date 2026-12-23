@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_heist_dragons_hoard_living_night.
+scene 960 72
+loop farmstrip_lair_night 0 0 6 1 1
+loop farmstrip_lair_night_0 1 0 6 24 21
+loop farmstrip_lair_night_1 123 50 6 24 24
+loop farmstrip_lair_night_2 154 57 6 24 24
+loop farmstrip_lair_night_3 173 51 6 24 24
+loop farmstrip_lair_night_4 188 0 6 24 7
+loop farmstrip_lair_night_5 502 47 6 24 24
+loop farmstrip_lair_night_6 528 52 6 24 24
+loop farmstrip_lair_night_7 570 0 6 24 23
+loop farmstrip_lair_night_8 684 45 6 24 24
+loop farmstrip_lair_night_9 707 47 6 24 24
+loop farmstrip_lair_night_10 732 44 6 24 24
+loop farmstrip_lair_night_11 760 0 6 24 24
+loop farmstrip_lair_night_12 871 45 6 24 24
+loop farmstrip_lair_night_13 904 0 6 24 24
+roof top_heist_dragons_hoard_night 280 -48 1 1 1

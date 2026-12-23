@@ -1,177 +1,213 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Lemrov.Save;
 using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Settings in the banner style: a tab per group (General, Pop-ups, Effects, Sound, Notifications, Data) opens that group's
-    /// banner card, one line per setting. Tapping a row toggles it and opens its one-line explanation. Data rows
-    /// (import, error log) open in place.
-    /// Everything except the save and Notifications lives in <see cref="Settings"/> (PlayerPrefs), so it's shared by every
-    /// profile; Notifications are the open profile's own (<see cref="NotifyPrefs"/>, in its save).
-    /// Export copies a one-line code to the clipboard; import adds it as a new profile and opens it.
+    /// Settings in the banner style: tabs (General, Graphics, Sound, Alerts, Saves, Help), each a page of banner cards
+    /// (<see cref="Group"/>) with one row per setting. A row says what it does under its name, so nothing has to be
+    /// tapped to be explained; a card's note says when it is for this profile only.
+    /// Everything except the save and the phone notifications lives in <see cref="Settings"/> (PlayerPrefs), so it's
+    /// shared by every profile; the notifications are the open profile's own (<see cref="NotifyPrefs"/>, in its save).
+    /// Also shown from the title screen (<see cref="SettingsPopup"/>), without what needs an open profile.
+    /// SettingsPanel.Saves.cs holds the Saves page and the error log, SettingsPanel.Search.cs the search box.
     /// </summary>
-    public sealed class SettingsPanel : Panel
+    public sealed partial class SettingsPanel : Panel
     {
         const int Segments = 10;
+        /// <summary>How long a "Sure?" button waits for its second press.</summary>
+        const float SureSeconds = 4f;
+
         readonly GameRunner runner;
         readonly Toasts toasts;
-        readonly TextField importField;
-        readonly Label importMsg;
-        /// <summary>A code taken by Paste. Long codes don't fit a text box, so the box only shows a preview of it.</summary>
-        string pastedCode, pastedPreview;
+        /// <summary>On the title screen: no profile is open.</summary>
+        readonly bool title;
         Action refreshAll = () => { };
-        readonly Label errorSummary, errorMeta, restoreMeta;
-        readonly VisualElement restoreList;
-        /// <summary>The backup whose Restore was pressed once (a second press restores).</summary>
-        string confirmRestore;
-        readonly VisualElement errorList;
-        readonly VisualElement skipTutorial, uiTour;
-        /// <summary>Settings → General → UI tour: GameScreen starts the tour (UiTourOverlay).</summary>
-        public System.Action TakeTour;
-        float skipAsked = -100f;
-        int errorVersion = -1;
-        const int ErrorRowsShown = 5;
-        /// <summary>The row whose explanation is open (one at a time).</summary>
-        VisualElement openHint;
-        readonly System.Collections.Generic.List<VisualElement> cards = new System.Collections.Generic.List<VisualElement>();
-        readonly System.Collections.Generic.List<VisualElement> pages = new System.Collections.Generic.List<VisualElement>();
-        readonly System.Collections.Generic.List<Button> tabs = new System.Collections.Generic.List<Button>();
-        readonly Carousel scroll, tabScroll;
-        /// <summary>The open tab, kept while the game runs.</summary>
-        static int tab;
+        VisualElement skipTutorial, uiTour;
+        /// <summary>Settings → Help → UI tour: GameScreen starts the tour (UiTourOverlay).</summary>
+        public Action TakeTour;
 
-        public SettingsPanel(GameRunner runner, Toasts toasts) : base("panel", "settings-panel")
+        /// <summary>The title screen: the search box over the line of tabs, for the popup's head. (In a page the search is in
+        /// the header and the tabs under it.)</summary>
+        public readonly VisualElement PopupHead;
+        readonly Carousel tabScroll, scroll;
+        readonly VisualElement pageHost;
+        readonly List<string> names = new List<string>();
+        readonly List<VisualElement> pages = new List<VisualElement>();
+        readonly List<Button> tabs = new List<Button>();
+        /// <summary>The tab last open, kept while the game runs (the title screen and every profile share it).</summary>
+        static string openTab = "General";
+
+        public SettingsPanel(GameRunner runner, Toasts toasts, bool title = false) : base(title ? "set-popup-body" : "panel", "settings-panel")
         {
             this.runner = runner;
             this.toasts = toasts;
+            this.title = title;
 
-            VisualElement headRight, headCol;
-            Root.Add(Banner.Head(Art.Sprite(Art.Skill("settings"), 0, "Settings"), "Settings", out headRight, out headCol));
-            headCol.Add(Ui.Text("Tap a setting to see what it does.", "dim", "small"));
-
-            // One line of tabs on a gold rule (sideways scroll if it doesn't fit); a tab opens its group's page.
+            // One line of tabs on a gold rule (sideways scroll if it doesn't fit); a tab opens its page.
             var tabRow = Ui.Div("set-tabs");
             tabScroll = new Carousel("set-tab-scroll");
             tabScroll.SetHorizontal(true);
             tabRow.Add(tabScroll);
-            Root.Add(tabRow);
-            scroll = new Carousel("panel-scroll", "set-scroll");
-            Root.Add(scroll);
+            BuildSearch();
+            if (title)
+            {
+                pageHost = Root; // the popup has the head, and scrolls
+                PopupHead = Ui.Div("set-popup-head");
+                PopupHead.Add(searchBox);
+                PopupHead.Add(tabRow);
+            }
+            else
+            {
+                Root.Add(Banner.Head(Art.Sprite(Art.Skill("settings"), 0, "Settings"), "Settings", out searchRight, out searchUnder));
+                searchRight.Add(searchBox); // SetPortrait moves it
+                Root.Add(tabRow);
+                scroll = new Carousel("panel-scroll", "set-scroll");
+                Root.Add(scroll);
+                pageHost = scroll;
+            }
 
-            var general = Section(scroll, "General");
-            Switch(general, "Full numbers", "Show 12,345,678 instead of 12.3M.", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
+            pageHost.Add(searchNote);
+            BuildGeneral(Page("General"));
+            BuildGraphics(Page("Graphics", "visuals performance"));
+            BuildSound(Page("Sound", "audio"));
+            if (!title) BuildAlerts(Page("Alerts", "notifications popups toasts"));
+            BuildSaves(Page("Saves", "backup export"));
+            BuildHelp(Page("Help"));
+            SetTab(names.Contains(openTab) ? openTab : names[0]);
+            refreshAll += ShowPages; // a setting can bring a row or take one away (Corner in portrait), also mid-search
+        }
+
+        // ---------------- Pages ----------------
+
+        void BuildGeneral(VisualElement page)
+        {
+            var game = Group(page, "Game", null);
+            Switch(game, "Full numbers", "12,345,678 instead of 12.3M", () => Settings.FullNumbers, v => Settings.FullNumbers = v);
+            Also(Choice(game, "Text size", "Text, buttons and pictures together", UiScale.Names, () => Settings.TextSize, v => Settings.TextSize = v), "font ui scale zoom");
+            Also(Choice(game, "Skill bar", "Which side it sits on. Landscape only", Settings.SkillBarSides, () => Settings.SkillBar, v => Settings.SkillBar = v, SidePicture), "sidebar menu navigation").AddToClassList("set-landscape");
             if (Device.IsPhone)
-                Switch(general, "Portrait mode", "Let the game turn upright when you rotate your phone. Off: it stays in landscape.", () => Settings.AllowPortrait, v => Settings.AllowPortrait = v);
-            Switch(general, "Confirm \"Sell all\"", "Click \"Sell all unlocked\" twice to sell everything that isn't locked.", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
-            // Only while this profile's tutorial runs (Refresh). Skipping opens every page in the sidebar.
-            skipTutorial = Link(general, "Skip tutorial", "First Day", SkipTutorial);
-            // Hidden while First Day runs (Refresh): Hale's guide does the showing then.
-            uiTour = Link(general, "UI tour", "take it again", () => { if (TakeTour != null) TakeTour(); });
-            if (Feedback.Available)
-                Switch(general, "Feedback button", "A speech-bubble button next to Settings: write a note and send it to the developer with a screenshot of the page.",
-                    () => Settings.ShowFeedback, v => Settings.ShowFeedback = v);
+                Switch(game, "Portrait mode", "Turns upright when you rotate your phone", () => Settings.AllowPortrait, v => Settings.AllowPortrait = v);
+            Switch(game, "Confirm \"Sell all\"", "Asks once before selling everything unlocked", () => Settings.ConfirmSellAll, v => Settings.ConfirmSellAll = v);
+        }
 
-            var popups = Section(scroll, "Pop-ups");
-            Switch(popups, "Tips", "A short tip the first time something new turns up (proficiency, pets, quests...). Each shows once.", () => Settings.Tips, v => Settings.Tips = v);
-            Switch(popups, "Level-up toasts", "A toast for each new skill level.", () => Settings.LevelToasts, v => Settings.LevelToasts = v);
-            Switch(popups, "Queue toasts", "A toast when the queue moves to the next step.", () => Settings.QueueToasts, v => Settings.QueueToasts = v);
-            var items = Switch(popups, "Item pop-ups", "Small +N pop-ups for items you gain. In landscape they sit in the Gains tray under the sidebar: unlock it to move it.",
-                () => Settings.LootPopups, v => Settings.LootPopups = v);
-            CornerPicker(items);
-            Switch(popups, "Xp pop-ups", "\"+7 xp\" rising over a skill's scene on each action.", () => Settings.XpPopups, v => Settings.XpPopups = v);
-            Switch(popups, "See-through pop-ups", "Pop-ups are faded and clicks pass through them. Off: click or swipe one to dismiss it.",
-                () => Settings.SeeThroughPopups, v => Settings.SeeThroughPopups = v);
+        void BuildGraphics(VisualElement page)
+        {
+            var quality = Group(page, "Quality", null);
+            Choice(quality, "Preset", "Sets the scenes below. Change anything after", Settings.Presets, () => Settings.Preset, v => Settings.Preset = v);
+            if (Application.isMobilePlatform)
+                Switch(quality, "Battery saver", "30 frames a second instead of 60", () => Settings.BatterySaver, v => Settings.BatterySaver = v);
 
-            var effects = Section(scroll, "Effects");
-            Switch(effects, "Screen shake", "Critical hits shake the fight and freeze it for a moment.", () => Settings.ScreenShake, v => Settings.ScreenShake = v);
-            Switch(effects, "Rare-find moments", "Pets and wish orbs get a full-screen fanfare. Off: a toast.", () => Settings.RareMoments, v => Settings.RareMoments = v);
-            Switch(effects, "Scene particles", "Wood chips, sparks, droplets and dust in skill scenes.", () => Settings.SceneParticles, v => Settings.SceneParticles = v);
-            Switch(effects, "Level tiers", "Skill pages turn bronze at level 40 and gold at 80. Off: always plain.", () => Settings.LevelTiers, v => Settings.LevelTiers = v);
-            Switch(effects, "Skill backdrops", "A themed scene behind each skill's list (a forest, a forge...) and the picked area's behind the Combat page. Off: a plain background.",
-                () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
-            Switch(effects, "Living light backdrops", "Woodcutting's forest and every tree's, Foraging's tent and every plant's place, Fishing's open water and every spot's water, Mining's tunnel, the fletcher's workshop, the arcanist's sanctum, every one of Sailing's harbours and seas, Construction's building site (built up as you level), your patron's temple, Smithing's lava works, the herbalist's cellar (its brew swirling with magic while you brew), Thieving's alley and every job's place, every combat area (behind the fight, lighting you and your foe, and behind the Combat page), the pantry, the crafting workshop, Inscription's library, the farm, the barn, the Daily tasks page's guild hall, the guild hall behind your quests, the Bank's vault and the Shop's general store come alive, lit by their own light through the day: light and fog, wind in the trees and grass, sun rays and bubbles under the water, flickering lanterns, drifting dust and fireflies. Off: the still scenes (Daily tasks, Quests, the Bank and the Shop: a plain page).",
-                () => Settings.LivingBackdrops, v => Settings.LivingBackdrops = v);
-            Choice(effects, "Day and night", "Woodcutting, Foraging, Fishing, Farming and Sailing follow the time of day: dawn, a sunny day, dusk, then stars and fireflies. Husbandry, Cooking, Crafting, Inscription, the guild hall, the Bank and the Shop light their windows and lamps to match. Real clock: your device's time. Game cycle: a day every 24 minutes. Off: always as drawn.",
-                Settings.DayNightModes, () => Settings.DayNight, v => Settings.DayNight = v);
+            var scenes = Group(page, "Scenes", null);
+            Switch(scenes, "Backdrops", "A scene behind each page. A background you wear shows instead", () => Settings.SkillBackdrops, v => Settings.SkillBackdrops = v);
+            Sub(Switch(scenes, "Living light", "Scenes move and glow. Uses more memory", () => Settings.LivingChoice, v => Settings.LivingChoice = v,
+                () => Settings.SkillBackdrops && !Settings.ReduceMotion));
+            Choice(scenes, "Day and night", "Real clock, or a day every 24 minutes", Settings.DayNightModes, () => Settings.DayNight, v => Settings.DayNight = v);
+            Switch(scenes, "Particles", "Wood chips, sparks and dust", () => Settings.SceneParticles, v => Settings.SceneParticles = v);
+            Switch(scenes, "Level tiers", "Skill pages turn bronze at 40, gold at 80", () => Settings.LevelTiers, v => Settings.LevelTiers = v);
 
-            var sound = Section(scroll, "Sound");
-            Switch(sound, "Mute", "Silence everything. The volumes below are kept for when you turn it back on.", () => Settings.Muted, v => Settings.Muted = v);
+            var motion = Group(page, "Motion", null);
+            Switch(motion, "Reduce motion", "Turns off shake, slides and moving scenes", () => Settings.ReduceMotion, v => Settings.ReduceMotion = v);
+            Switch(motion, "Screen shake", "On critical hits", () => Settings.ShakeChoice, v => Settings.ShakeChoice = v, () => !Settings.ReduceMotion);
+            Switch(motion, "Rare-find moments", "Full-screen fanfare for pets and wish orbs", () => Settings.RareMoments, v => Settings.RareMoments = v);
+        }
+
+        void BuildSound(VisualElement page)
+        {
+            var sound = Group(page, "Volume", null);
+            Switch(sound, "Mute", null, () => Settings.Muted, v => Settings.Muted = v);
             Volume(sound, "Master", () => Settings.MasterVolume, v => Settings.MasterVolume = v);
             Volume(sound, "Music", () => Settings.MusicVolume, v => Settings.MusicVolume = v);
             Volume(sound, "Effects", () => Settings.SfxVolume, v => Settings.SfxVolume = v);
+        }
 
-            var notify = Section(scroll, "Notifications");
+        void BuildAlerts(VisualElement page)
+        {
+            var play = Group(page, "While you play", "every profile");
+            Switch(play, "Level-ups", null, () => Settings.LevelToasts, v => Settings.LevelToasts = v);
+            Switch(play, "Proficiency", null, () => Settings.ProficiencyToasts, v => Settings.ProficiencyToasts = v);
+            Switch(play, "Daily tasks", null, () => Settings.DailyToasts, v => Settings.DailyToasts = v);
+            Switch(play, "New areas", null, () => Settings.AreaToasts, v => Settings.AreaToasts = v);
+            Switch(play, "Queue steps", null, () => Settings.QueueToasts, v => Settings.QueueToasts = v);
+            Switch(play, "Items gained", "+N in the Gains tray", () => Settings.LootPopups, v => Settings.LootPopups = v);
+            CornerPicker(play);
+            Switch(play, "Xp gained", "+7 xp over the scene", () => Settings.XpPopups, v => Settings.XpPopups = v);
+            Switch(play, "See-through", "Faded, and clicks pass through", () => Settings.SeeThroughPopups, v => Settings.SeeThroughPopups = v);
+
+            var away = Group(page, "While you're away", "this profile  ·  phones and tablets");
             foreach (var kind in NotifyPrefs.All)
             {
                 var k = kind;
-                Switch(notify, NotifyPrefs.Label(k), NotifyPrefs.Hint(k), () => runner.Game != null && runner.Game.State.Notify.On(k), v => SetNotify(k, v));
+                Switch(away, NotifyPrefs.Label(k), k == NotifyKind.OfflineCap ? "After " + GameRules.OfflineCapHours + " hours" : null,
+                    () => runner.Game != null && runner.Game.State.Notify.On(k), v => SetNotify(k, v));
             }
-            notify.Add(Ui.Text(Notifier.Supported
-                ? "For this profile only. Your phone sends them while the game is closed; if none arrive, allow Lemrov's notifications in your phone's settings."
-                : "For this profile only. Sent on phones and tablets while the game is closed.", "set-hint-text", "set-notify-note"));
-
-            var data = Section(scroll, "Data");
-            Link(data, "Save to a file", "backups folder", Download);
-            Link(data, "Copy save code", "", Export);
-
-            var restore = Fold(data, "Restore a backup", "", out restoreMeta);
-            restore.Add(Ui.Text("Automatic copies of this profile: the last few hours, one a day for a week, and the save before each update or restore. Restoring keeps what you have now as a backup too.", "set-hint-text"));
-            restoreList = Ui.Div("restore-list");
-            restore.Add(restoreList);
-
-            var import = Fold(data, "Import a save", "adds a profile");
-            import.Add(Ui.Text("Paste a save code. It's added as a new profile: it never overwrites one.", "set-hint-text"));
-            var importRow = Ui.Div("row", "set-actions");
-            importField = new TextField { value = "" };
-            importField.AddToClassList("settings-import");
-            importRow.Add(importField);
-            importRow.Add(Ui.Btn("Paste", Paste, "btn-ghost", "btn-small"));
-            importRow.Add(Ui.Btn("Import", Import, "btn-secondary", "btn-small"));
-            import.Add(importRow);
-            importMsg = Ui.Text("", "small", "settings-msg");
-            import.Add(importMsg);
-
-            var errors = Fold(data, "Error log", "", out errorMeta);
-            errors.Add(Ui.Text("Errors the game ran into on this device. If something breaks, copy the log and send it to us.", "set-hint-text"));
-            errorSummary = Ui.Text("", "small", "settings-msg");
-            errors.Add(errorSummary);
-            errorList = Ui.Div("error-log-list");
-            errors.Add(errorList);
-            var errorRow = Ui.Div("row", "set-actions");
-            errorRow.Add(Ui.Btn("Copy error log", CopyErrors, "btn-primary", "btn-small"));
-            errorRow.Add(Ui.Btn("Clear", () => { ErrorLog.Clear(); toasts.Show("Error log cleared", "toast-info"); }, "btn-ghost", "btn-small"));
-            errors.Add(errorRow);
-
-            var reset = Link(data, "Reset settings", "", () => { Settings.ResetAll(); refreshAll(); toasts.Show("Settings reset", "toast-info"); });
-            reset.AddToClassList("set-danger");
-            reset.Insert(0, Ui.Div("set-danger-diamond")); // destructive: a small red diamond
-
-            var foot = Ui.Div("set-foot");
-            foot.Add(Ui.Div("set-foot-diamond"));
-            foot.Add(Ui.Text("Shared by every profile on this device", "set-foot-text"));
-            foot.Add(Ui.Div("set-foot-diamond"));
-            scroll.Add(foot);
-            // No line above a card's first row (child 0 is the banner card's inner frame).
-            foreach (var c in cards) if (c.childCount > 1) c[1].AddToClassList("set-first");
-            SetTab(tab);
+            if (Notifier.Supported)
+                away.Add(Ui.Text("None arriving? Allow Lemrov's notifications in your phone's settings.", "set-note", "set-notify-note"));
         }
 
-        void SetTab(int t)
+        void BuildHelp(VisualElement page)
         {
-            tab = t < 0 || t >= pages.Count ? 0 : t;
-            for (int i = 0; i < pages.Count; i++)
+            var learn = Group(page, "Learn", null);
+            Switch(learn, "Tips", "Shown once, when something new turns up", () => Settings.Tips, v => Settings.Tips = v);
+            if (!title)
             {
-                Ui.Show(pages[i], i == tab);
-                tabs[i].EnableInClassList("selected", i == tab);
+                // Only while this profile's tutorial runs (Refresh). Skipping opens every page in the skill bar.
+                skipTutorial = Row(learn, "Skip tutorial", "Everything opens; its rewards are lost", Sure("Skip", "btn-secondary", SkipTutorial));
+                // Hidden while First Day runs (Refresh): Hale's guide does the showing then.
+                uiTour = Row(learn, "UI tour", "Three quick stops", Ui.Btn("Start", () => { if (TakeTour != null) TakeTour(); }, "btn-small"));
             }
-            scroll.ScrollToStart();
+            Row(learn, "Changelog", "What changed in each update", Ui.Btn("Open", () => ChangelogPopup.Open(Root), "btn-small"));
+
+            var wrong = Group(page, "Something wrong?", null);
+            if (Feedback.Available && !title)
+                Switch(wrong, "Feedback button", "Next to Settings. Sends a note and a screenshot", () => Settings.ShowFeedback, v => Settings.ShowFeedback = v);
+            BuildErrorLog(wrong);
+
+            var reset = Group(page, "Reset", null);
+            Row(reset, "Reset settings", "Back to defaults. Your saves are not touched", Sure("Reset", "btn-danger", () =>
+            {
+                Settings.ResetAll();
+                refreshAll();
+                toasts.Show("Settings reset", "toast-info");
+            }));
+            page.Add(Ui.Text("Lemrov v" + Application.version, "set-version"));
         }
 
-        public override void OnShow() { refreshAll(); Ui.SetText(importMsg, ""); errorVersion = -1; confirmRestore = null; BuildRestoreList(); Refresh(); }
+        /// <summary>Opens a tab, which also ends a search.</summary>
+        void SetTab(string name)
+        {
+            openTab = name;
+            search.value = "";
+            ShowPages();
+            ScrollToTop();
+        }
+
+        void ScrollToTop() { if (scroll != null) scroll.ScrollToStart(); }
+
+        public override void OnShow()
+        {
+            search.value = "";
+            refreshAll();
+            errorVersion = -1;
+            allBackups = false;
+            ResetImport();
+            BuildRestoreList();
+            Refresh();
+        }
+
+        public override void Refresh()
+        {
+            if (!title)
+            {
+                bool tutorial = runner.Game != null && Tutorial.Active(runner.Game.State);
+                Ui.Show(skipTutorial, tutorial);
+                Ui.Show(uiTour, runner.Game != null && !tutorial && TakeTour != null);
+            }
+            RefreshErrors();
+        }
 
         /// <summary>Turn one notification on or off for the open profile. Turning one on also counts as the first-launch
         /// answer and asks the phone for permission.</summary>
@@ -185,134 +221,178 @@ namespace Lemrov.Unity.UI
             if (on) Notifier.RequestPermission();
         }
 
-        /// <summary>Skip the rest of the tutorial: a second click within a few seconds confirms.</summary>
         void SkipTutorial()
         {
             var g = runner.Game;
             if (g == null || !Tutorial.Active(g.State)) return;
-            if (Time.unscaledTime - skipAsked > 4f)
-            {
-                skipAsked = Time.unscaledTime;
-                toasts.Show("Click Skip tutorial again to skip it. Everything opens; its rewards are lost.", "toast-info");
-                return;
-            }
             g.SkipTutorial();
-            toasts.Show("Tutorial skipped: everything is open in the sidebar", "toast-info");
+            Refresh();
+            ShowPages(); // its row is gone, also from a search
+            toasts.Show("Tutorial skipped: everything is open in the skill bar", "toast-info");
         }
 
-        public override void Refresh()
-        {
-            Ui.Show(skipTutorial, runner.Game != null && Tutorial.Active(runner.Game.State));
-            Ui.Show(uiTour, runner.Game != null && !Tutorial.Active(runner.Game.State) && TakeTour != null);
-            if (ErrorLog.Version == errorVersion) return;
-            errorVersion = ErrorLog.Version;
-            var list = ErrorLog.Snapshot();
-            Ui.SetText(errorMeta, list.Count == 0 ? "none" : Format.Whole(list.Count));
-            errorMeta.EnableInClassList("danger-text", list.Count > 0);
-            Ui.SetText(errorSummary, list.Count == 0 ? "No errors recorded."
-                : list.Count == 1 ? "1 error recorded." : list.Count + " errors recorded" + (list.Count > ErrorRowsShown ? " (newest " + ErrorRowsShown + " shown)." : "."));
-            errorSummary.EnableInClassList("danger-text", list.Count > 0);
-            errorList.Clear();
-            for (int i = 0; i < list.Count && i < ErrorRowsShown; i++)
-            {
-                var e = list[i];
-                var row = Ui.Div("error-log-row");
-                string when = e.Time.ToString(e.Time.Date == DateTime.Today ? "HH:mm:ss" : "MMM d HH:mm");
-                row.Add(Ui.Text(when + "  " + e.Type + (e.Count > 1 ? "  x" + e.Count : ""), "dim", "small", "error-log-head"));
-                string first = e.Message.Split('\n')[0];
-                if (first.Length > 160) first = first.Substring(0, 160) + "…";
-                row.Add(Ui.Text(first, "small", "error-log-msg"));
-                errorList.Add(row);
-            }
-        }
+        // ---------------- Parts ----------------
 
-        void CopyErrors()
+        /// <summary>A tab and its page. <paramref name="also"/>: more words that find everything on it.</summary>
+        VisualElement Page(string name, string also = null)
         {
-            GUIUtility.systemCopyBuffer = ErrorLog.Report();
-            toasts.Show(ErrorLog.Count == 0 ? "Copied (no errors recorded)" : "Error log copied to the clipboard", "toast-info");
-        }
-
-        /// <summary>A tab and its page: a banner card holding the group's rows. Returns the card.</summary>
-        VisualElement Section(VisualElement parent, string title)
-        {
-            int index = pages.Count;
-            var b = Ui.Btn(title, () => SetTab(index), "tab", "set-tab");
+            var b = Ui.Btn(name, () => SetTab(name), "tab", "set-tab");
             tabScroll.Add(b);
             tabs.Add(b);
+            names.Add(name);
             var page = Ui.Div("set-page");
-            var card = Banner.Card("set-card");
-            page.Add(card);
-            parent.Add(page);
+            page.userData = name + " " + also;
+            page.Add(Ui.Text(name.ToUpperInvariant(), "section-title", "set-page-title")); // while searching
+            pageHost.Add(page);
             pages.Add(page);
-            cards.Add(card);
+            return page;
+        }
+
+        /// <summary>A banner card with a gold caps title and an optional dim note.</summary>
+        static VisualElement Group(VisualElement page, string name, string note)
+        {
+            var card = Banner.Card("set-card");
+            card.userData = name + " " + note;
+            card.Add(Banner.Section(name, note, "set-card-title"));
+            page.Add(card);
             return card;
         }
 
-        /// <summary>An On/Off switch (square track, a diamond knob) that follows <paramref name="get"/>.</summary>
-        VisualElement Toggle(Func<bool> get)
+        /// <summary>One line: the name, what it does under it (or null), and the controls at the right.</summary>
+        static VisualElement Row(VisualElement card, string label, string note, params VisualElement[] controls)
+        {
+            Label _;
+            return Row(card, label, note, out _, controls);
+        }
+
+        static VisualElement Row(VisualElement card, string label, string note, out Label noteLabel, params VisualElement[] controls)
+        {
+            var row = Ui.Div("set-row");
+            row.userData = label + " " + note; // what the search looks in
+            row.EnableInClassList("set-first", !HasRow(card));
+            var text = Ui.Div("set-text");
+            text.Add(Ui.Text(label, "set-label"));
+            noteLabel = Ui.Text(note ?? "", "set-note");
+            Ui.Show(noteLabel, note != null);
+            text.Add(noteLabel);
+            row.Add(text);
+            foreach (var c in controls) row.Add(c);
+            card.Add(row);
+            return row;
+        }
+
+        static bool HasRow(VisualElement card)
+        {
+            foreach (var c in card.Children()) if (c.ClassListContains("set-row")) return true;
+            return false;
+        }
+
+        /// <summary>A row that belongs to the one above it: indented, on a small gold elbow.</summary>
+        static void Sub(VisualElement row)
+        {
+            row.AddToClassList("set-sub");
+            var elbow = Ui.Div("set-elbow");
+            elbow.pickingMode = PickingMode.Ignore;
+            row.Add(elbow);
+        }
+
+        /// <summary>An On/Off switch (square track, a diamond knob); the whole row toggles it, so it's easy to tap.
+        /// While <paramref name="live"/> says no (another setting overrules it) it is dimmed and does nothing.</summary>
+        VisualElement Switch(VisualElement card, string label, string note, Func<bool> get, Action<bool> set, Func<bool> live = null)
         {
             var pill = Ui.Div("switch");
             pill.Add(Ui.Div("switch-knob"));
-            Action show = () => pill.EnableInClassList("on", get());
-            refreshAll += show;
-            show();
-            return pill;
+            var row = Row(card, label, note, pill);
+            Ui.OnClick(row, e =>
+            {
+                if (live != null && !live()) return;
+                set(!get());
+                refreshAll();
+                UiSound.OnPress(get() ? UiSounds.On : UiSounds.Off);
+            });
+            Follow(() =>
+            {
+                pill.EnableInClassList("on", get());
+                row.EnableInClassList("set-off", live != null && !live());
+            });
+            return row;
         }
 
-        /// <summary>One line: a label and a pill. Tapping toggles it and opens its explanation underneath.
-        /// Returns the item, so extra controls can go under it.</summary>
-        VisualElement Switch(VisualElement card, string label, string hint, Func<bool> get, Action<bool> set)
+        /// <summary>Pick one of N (<see cref="Banner.Seg"/>); none is lit when <paramref name="get"/> is -1. Portrait puts
+        /// the choices on their own line. <paramref name="picture"/>, if given, draws one before each choice's name.</summary>
+        VisualElement Choice(VisualElement card, string label, string note, string[] options, Func<int> get, Action<int> set, Func<int, VisualElement> picture = null)
         {
-            var item = Ui.Div("set-item");
-            var row = Ui.Div("set-row");
-            row.Add(Ui.Text(label, "set-label"));
-            row.Add(Toggle(get));
-            item.Add(row);
-            item.Add(Ui.Text(hint, "set-hint-text", "set-hint"));
-            Ui.OnClick(row, e => { set(!get()); OpenHint(item); refreshAll(); }); // the whole row toggles (easy to tap)
-            card.Add(item);
-            return item;
-        }
-
-        /// <summary>One line: a label and a pick-one-of-N (<see cref="Banner.Seg"/>). Tapping the label opens its explanation.</summary>
-        VisualElement Choice(VisualElement card, string label, string hint, string[] options, Func<int> get, Action<int> set)
-        {
-            var item = Ui.Div("set-item");
-            var row = Ui.Div("set-row");
-            row.Add(Ui.Text(label, "set-label"));
             var seg = Banner.Seg("set-seg");
             var btns = new Button[options.Length];
             for (int i = 0; i < options.Length; i++)
             {
                 int n = i;
-                btns[i] = Ui.Btn(options[i], () => { set(n); OpenHint(item); refreshAll(); }, "seg-btn");
+                btns[i] = Ui.Btn(picture != null ? "" : options[i], () => { set(n); refreshAll(); }, "seg-btn");
+                if (picture != null)
+                {
+                    btns[i].AddToClassList("set-pictured");
+                    btns[i].Add(picture(i));
+                    btns[i].Add(Ui.Text(options[i]));
+                }
                 seg.Add(btns[i]);
             }
-            row.Add(seg);
-            Action show = () => { for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("selected", i == get()); };
-            refreshAll += show;
-            show();
-            item.Add(row);
-            item.Add(Ui.Text(hint, "set-hint-text", "set-hint"));
-            Ui.OnClick(row, e => OpenHint(item));
-            card.Add(item);
-            return item;
+            var row = Also(Row(card, label, note, seg), string.Join(" ", options));
+            row.AddToClassList("set-choice");
+            Follow(() => { for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("selected", i == get()); });
+            return row;
         }
 
-        void OpenHint(VisualElement item)
+        /// <summary>A little screen with the skill bar lit on its side (<see cref="Settings.SkillBarSides"/>).</summary>
+        static VisualElement SidePicture(int side)
         {
-            if (openHint != null && openHint != item) openHint.RemoveFromClassList("hint-open");
-            openHint = item;
-            item.AddToClassList("hint-open");
+            var screen = Ui.Div("set-screen");
+            screen.pickingMode = PickingMode.Ignore;
+            var bar = Ui.Div("set-screen-bar", side == Settings.BarBottom ? "at-bottom" : side == Settings.BarRight ? "at-right" : "at-left");
+            bar.pickingMode = PickingMode.Ignore;
+            screen.Add(bar);
+            return screen;
+        }
+
+        /// <summary>Runs now, and again after any setting changes.</summary>
+        void Follow(Action show)
+        {
+            refreshAll += show;
+            show();
+        }
+
+        /// <summary>A button that asks first: one press turns it into a red "Sure?" for a few seconds, a second does it.</summary>
+        static Button Sure(string text, string variant, Action act)
+        {
+            float asked = -100f;
+            Button b = null;
+            Action<bool> ask = on =>
+            {
+                asked = on ? Time.unscaledTime : -100f;
+                Ui.SetText(b, on ? "Sure?" : text);
+                if (variant == "btn-danger") return;
+                b.EnableInClassList("btn-danger", on);
+                b.EnableInClassList(variant, !on);
+            };
+            b = Ui.Btn(text, () =>
+            {
+                if (asked < 0f)
+                {
+                    ask(true);
+                    float mine = asked;
+                    UiRoot.After(SureSeconds, () => { if (asked == mine) ask(false); });
+                    return;
+                }
+                if (Ui.TooSoon(asked)) return; // the second half of a double-click
+                ask(false);
+                act();
+            }, variant, "btn-small");
+            return b;
         }
 
         /// <summary>The portrait item pop-up corner: a little phone with a button in each corner. Shown while item
         /// pop-ups are on.</summary>
-        void CornerPicker(VisualElement item)
+        void CornerPicker(VisualElement card)
         {
-            var sub = Ui.Div("set-sub");
-            var name = Ui.Text("", "set-sub-label");
-            sub.Add(name);
             var phone = Ui.Div("set-phone");
             string[] cls = { "set-corner-bl", "set-corner-br", "set-corner-tl", "set-corner-tr" }; // as Settings.GainPopupCorners
             var btns = new Button[cls.Length];
@@ -323,69 +403,27 @@ namespace Lemrov.Unity.UI
                 HoverCard.Hint(btns[i], Settings.GainPopupCorners[i]);
                 phone.Add(btns[i]);
             }
-            sub.Add(phone);
-            item.Add(sub);
-            Action show = () =>
+            Label where;
+            var row = Row(card, "Corner in portrait", "", out where, phone);
+            Sub(row);
+            Follow(() =>
             {
                 int v = Settings.GainPopupCorner;
                 for (int i = 0; i < btns.Length; i++) btns[i].EnableInClassList("on", i == v);
-                Ui.SetText(name, "Position in portrait: " + Settings.GainPopupCorners[v]);
-                Ui.Show(sub, Settings.LootPopups);
-            };
-            refreshAll += show;
-            show();
-        }
-
-        /// <summary>A row that does something when tapped: label, dim note, chevron.</summary>
-        VisualElement Link(VisualElement card, string label, string meta, Action onClick)
-        {
-            Label m;
-            var row = LinkRow(label, meta, out m);
-            Ui.OnClick(row, e => onClick());
-            card.Add(row);
-            return row;
-        }
-
-        static VisualElement LinkRow(string label, string meta, out Label metaLabel)
-        {
-            var row = Ui.Div("set-row", "set-link");
-            row.Add(Ui.Text(label, "set-label"));
-            metaLabel = Ui.Text(meta, "set-meta");
-            row.Add(metaLabel);
-            row.Add(Ui.Div("set-chevron"));
-            return row;
-        }
-
-        VisualElement Fold(VisualElement card, string label, string meta) { Label m; return Fold(card, label, meta, out m); }
-
-        /// <summary>A link row that opens a body underneath (tap again to close). Returns the body.</summary>
-        VisualElement Fold(VisualElement card, string label, string meta, out Label metaLabel)
-        {
-            var item = Ui.Div("set-item", "set-fold");
-            var row = LinkRow(label, meta, out metaLabel);
-            var body = Ui.Div("set-body");
-            Ui.OnClick(row, e => FoldMotion.Set(item, body, !item.ClassListContains("open")));
-            item.Add(row);
-            item.Add(body);
-            card.Add(item);
-            return body;
+                Ui.SetText(where, Settings.GainPopupCorners[v]);
+                Ui.Show(row, Settings.LootPopups);
+            });
         }
 
         /// <summary>A row of 10 clickable bars (click the first lit bar again to go to 0).</summary>
         void Volume(VisualElement card, string label, Func<float> get, Action<float> set)
         {
             var row = Ui.Div("set-row", "set-vol");
+            row.userData = label;
             row.Add(Ui.Text(label, "set-label", "set-vol-label"));
             var bars = Ui.Div("row", "volume");
             var pct = Ui.Text("", "dim", "small", "volume-pct");
             var segs = new VisualElement[Segments];
-            Action show = () =>
-            {
-                int lit = (int)Math.Round(get() * Segments);
-                for (int i = 0; i < Segments; i++) segs[i].EnableInClassList("lit", i < lit);
-                bars.EnableInClassList("muted", Settings.Muted);
-                Ui.SetText(pct, (lit * 10) + "%");
-            };
             for (int i = 0; i < Segments; i++)
             {
                 int n = i + 1;
@@ -395,120 +433,21 @@ namespace Lemrov.Unity.UI
                 {
                     int lit = (int)Math.Round(get() * Segments);
                     set(n == 1 && lit == 1 ? 0f : n / (float)Segments);
-                    show();
+                    refreshAll();
                 });
                 segs[i] = seg;
                 bars.Add(seg);
             }
             row.Add(bars);
             row.Add(pct);
-            refreshAll += show;
-            show();
             card.Add(row);
-        }
-
-        void Export()
-        {
-            var code = runner.ExportCode();
-            if (code == null) return;
-            SaveFiles.CopyText(code);
-            toasts.Show("Save code copied. Paste it somewhere safe (a note, an email to yourself).", "toast-info");
-        }
-
-        void Download()
-        {
-            var code = runner.ExportCode();
-            if (code == null) return;
-            try
+            Follow(() =>
             {
-                var path = SaveFiles.Write(runner.ExportFileName(), code);
-                toasts.Show("Save file written to " + path + ". Copy it somewhere safe.", "toast-info", null, null, 10f);
-            }
-            catch (Exception e) { toasts.Show("Couldn't write the save file: " + e.Message, "toast-danger"); }
-        }
-
-        void Paste() { SetPasted(SaveFiles.ReadClipboard()); }
-
-        void SetPasted(string text)
-        {
-            pastedCode = (text ?? "").Trim();
-            pastedPreview = pastedCode.Length <= 40 ? pastedCode
-                : pastedCode.Substring(0, 24) + "… (" + Format.Whole(pastedCode.Length) + " characters)";
-            importField.value = pastedPreview;
-            Ui.SetText(importMsg, "");
-        }
-
-        void BuildRestoreList()
-        {
-            restoreList.Clear();
-            if (runner.Game == null) return;
-            var now = DateTime.UtcNow;
-            var snaps = runner.Profiles.Snapshots(runner.Game.State.ProfileId);
-            Ui.SetText(restoreMeta, snaps.Count == 0 ? "none yet" : Format.Whole(snaps.Count));
-            if (snaps.Count == 0) { restoreList.Add(Ui.Text("The first one is made a moment after you play.", "small", "dim")); return; }
-            foreach (var snap in snaps)
-            {
-                var st = runner.Profiles.PeekSnapshot(snap);
-                var row = Ui.Div("row", "restore-row");
-                row.EnableInClassList("confirming", confirmRestore == snap.Key);
-                string tag = snap.Tag == ProfileManager.SnapUpdate ? " · before an update" : snap.Tag == ProfileManager.SnapRestore ? " · before a restore" : "";
-                string when = snap.TimeUtc.ToLocalTime().ToString("MMM d, HH:mm") + " (" + Format.Ago(snap.TimeUtc, now) + ")" + tag;
-                string what = st == null ? "Can't be read" : "Total level " + Format.Whole(st.TotalLevel(runner.Content)) + " · " + Format.Duration(st.PlayTimeSeconds) + " played";
-                var text = Ui.Div("restore-text");
-                text.Add(Ui.Text(when, "small"));
-                text.Add(Ui.Text(what, "small", "dim"));
-                row.Add(text);
-                if (st != null)
-                {
-                    var key = snap.Key;
-                    bool confirming = confirmRestore == key;
-                    row.Add(Ui.Btn(confirming ? "Sure?" : "Restore", () => Restore(key), confirming ? "btn-danger" : "btn-secondary", "btn-small"));
-                }
-                restoreList.Add(row);
-            }
-        }
-
-        void Restore(string key)
-        {
-            if (confirmRestore != key) { confirmRestore = key; BuildRestoreList(); return; }
-            confirmRestore = null;
-            try
-            {
-                runner.RestoreSnapshot(key);
-                toasts.Show("Backup restored. What you had before is kept as a backup too.", "toast-info");
-            }
-            catch (InvalidOperationException e) { toasts.Show(e.Message, "toast-danger"); }
-        }
-
-        void Import()
-        {
-            // Use the pasted code unless the box was edited since (then a code typed or pasted by hand).
-            string code = pastedCode != null && importField.value == pastedPreview ? pastedCode : importField.value;
-            try
-            {
-                var state = runner.ImportCode(code);
-                importField.value = "";
-                pastedCode = pastedPreview = null;
-                Ui.SetText(importMsg, "Imported as \"" + state.ProfileName + "\". Opening it...");
-                importMsg.EnableInClassList("danger-text", false);
-                var id = state.ProfileId;
-                var from = runner.Game;
-                UiRoot.After(0.6f, () =>
-                {
-                    if (runner.Game != from) return; // the player went somewhere else meanwhile
-                    try { runner.LoadProfile(id); }
-                    catch (InvalidOperationException e)
-                    {
-                        Ui.SetText(importMsg, e.Message);
-                        importMsg.EnableInClassList("danger-text", true);
-                    }
-                });
-            }
-            catch (InvalidOperationException e)
-            {
-                Ui.SetText(importMsg, e.Message);
-                importMsg.EnableInClassList("danger-text", true);
-            }
+                int lit = (int)Math.Round(get() * Segments);
+                for (int i = 0; i < Segments; i++) segs[i].EnableInClassList("lit", i < lit);
+                bars.EnableInClassList("muted", Settings.Muted);
+                Ui.SetText(pct, (lit * 10) + "%");
+            });
         }
     }
 }

@@ -28,8 +28,8 @@ update it in the same commit.
   Build cards, portraits, names, tags, the main action, kickers, rules and section titles with `Kit/Banner.cs`
   (square corners, gold edges, wooden planks, gold ribbons, ◆ diamonds), not one-off styles. When you touch a screen
   that still has the old rounded look, move it to the kit. Mock a new look up and show the owner screenshots first.
-- UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Styles/*.uss` (imported in order by
-  `Lemrov.uss`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
+- UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Styles/*.uss` (a new file goes in
+  `Styles/order.txt`; never `@import`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
   not C#. Portrait rules go under `.portrait`.
   Scrolling lists use `Carousel`, not `ScrollView` (no scrollbars).
   Close/cancel buttons use `Ui.CloseBtn`; other icon-only buttons `Ui.IconBtn` (art from `Art/Ui`), icon + text
@@ -41,7 +41,8 @@ update it in the same commit.
   `selected` class. Dialogs: `Window` or `Popup` (same head as panels, `Banner.Head`: "◆ TITLE ◆" plank + close at the right; no "Close" text button).
   Headings: `h1` (panel/dialog), `h2` (row/card title), `Ui.FancyHeader` (card section), `.section-title` (list section).
   Radii: 2/4/6/8/10/12 or a pill (half the height). Font sizes: 9-16, 18, 20, 22, 26, then display sizes.
-  Click handlers on non-Button elements go through `Ui.OnClick` (marks them `clickable` for the hover tick).
+  Click handlers on non-Button elements go through `Ui.OnClick` (marks them `clickable` for the hover sound).
+  Menu sounds go through `UiSound` (one per press; README "Menu sounds"), never `AudioManager.Sfx("open")` and the like.
   Hover text uses `HoverCard.Hint(element, text)`, never `element.tooltip` (Unity only shows that in the editor).
   Cards for timed actions show time/xp with `ActionTimer` (fills with progress) and the level requirement with
   `Ui.LevelBadge` in the art: don't write a plain "1.9s · 7 xp · Lv 1" line.

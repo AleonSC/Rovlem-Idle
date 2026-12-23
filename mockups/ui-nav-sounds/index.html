@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lemrov menu sounds</title>
+<meta name="claude:search" content="A sound mockup for the menus of the idle game Lemrov. Pick one of three sound sets (Timber, Parchment, Chime) or what plays today, then click round a small working copy of the game's menus to hear it, or play each sound side by side on a board. Dark stone, gold edges and wooden planks, like the game.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#12100e;--deep:#0d0b09;--panel:#1c1815;--p2:#26201b;--p3:#312922;--border:#3e342b;--bl:#5a4b3c;--text:#efe3cc;--dim:#b3a289;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--ink:#3a2614;--red:#8c2f24;--paper:#e6d2a6}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-padding-top:90px}
+body{background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+img{image-rendering:pixelated;display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--gb);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 max(16px,3vw)}
+header.wrap{padding-top:26px;padding-bottom:14px}
+h1{font-size:clamp(28px,4.5vw,40px);line-height:1.05;font-weight:800;color:var(--gb)}
+header p{color:var(--dim);max-width:64ch;margin-top:8px}
+
+/* picker */
+.pick{position:sticky;top:0;z-index:5;background:var(--panel);border-block:1px solid var(--gold);box-shadow:inset 0 -4px 0 var(--panel),inset 0 -5px 0 var(--bl)}
+.pick .wrap{padding-block:12px 16px}
+.sets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sets button{min-height:46px;border:1px solid var(--bl);background:var(--p2);font-weight:700;text-align:center;padding:4px}
+.sets button:hover{border-color:var(--gd)}
+.sets b{font-weight:800;color:var(--gb)}.sets .on b{color:inherit}
+.sets button.on{background:var(--gd);border-color:var(--gold);color:#fff6e2}
+.about{display:flex;gap:6px 18px;align-items:center;justify-content:space-between;margin-top:14px;font-size:15px;color:var(--dim)}
+.about p{line-height:1.45}
+.mus{flex:none;display:flex;align-items:center;gap:9px;min-height:44px;color:var(--text);font-weight:600}
+
+/* game */
+.game{margin:14px 0 0;border:1px solid var(--gold);background:var(--bg);display:grid;grid-template-columns:226px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);height:590px;position:relative;overflow:hidden;font-size:14px;user-select:none;-webkit-user-select:none}
+.top{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--gd)}
+.top>img{height:26px;margin-right:auto}
+.ib{width:44px;height:44px;background:var(--p2);border:1px solid var(--gd);display:grid;place-items:center}
+.ib:hover,.ib.on{background:var(--p3);border-color:var(--gold)}.ib img{width:28px}
+.side{background:var(--panel);border-right:1px solid var(--gd);padding:8px 10px;overflow:auto;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+.grp{display:flex;align-items:center;gap:7px;width:100%;height:34px;font-size:13px;font-weight:700;letter-spacing:1px;color:var(--gold)}
+.grp::after,.hd::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--bl),transparent)}
+.grp img,.hd img{width:11px;height:11px;object-fit:contain}
+.nav{display:flex;align-items:center;gap:8px;width:100%;height:38px;padding:0 6px;border:1px solid transparent;font-weight:600}
+.nav:hover{background:var(--p2)}.nav.on{background:var(--p3);border-color:var(--gd)}
+.nav i{flex:none;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--c,var(--border));background:var(--p2)}
+.nav i img{width:24px}.nav b{margin-left:auto;color:var(--gold)}
+.nav.lock i img{filter:grayscale(1) brightness(.6)}.nav.lock span{color:var(--dim)}.nav.lock b img{width:12px}
+.main{padding:14px 16px;overflow:auto;position:relative;scrollbar-width:none}.main::-webkit-scrollbar{display:none}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.head i{width:48px;height:48px;border:2px solid var(--gold);background:var(--deep);display:grid;place-items:center;flex:none}.head i img{width:36px}
+.head h2{font-size:22px;line-height:1.1;font-weight:800}
+.plank{border-style:solid;border-width:8px 8px 6px;border-image:var(--plank) 4 4 3 4 fill/8px 8px 6px 8px;padding:1px 20px 2px;font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--gb);text-shadow:0 1px 0 #000}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tab{min-height:40px;padding:0 14px;border:1px solid var(--border);background:var(--p2);color:var(--dim);font-weight:600}
+.tab:hover{color:var(--text)}.tab.on{background:var(--gd);border-color:var(--gold);color:#fff6e2}
+.scene{height:112px;border:1px solid var(--gd);background-size:cover;background-position:center bottom;image-rendering:pixelated;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:12px;align-items:start}
+.card{position:relative;border:1px solid var(--gd);background:var(--panel);text-align:center}
+.card .art{height:104px;background:#191511;display:grid;place-items:center}.card .art img{width:72px}
+.card .lv{position:absolute;left:7px;top:7px;border:1px solid var(--gd);background:var(--deep);color:var(--gb);font-size:12px;font-weight:700;padding:0 6px}
+.card .fd{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center}.card .fd img{width:12px}
+.card .tx{padding:8px 10px 10px}.card h3{font-size:15px;line-height:1.3}
+.card .tm{display:flex;justify-content:space-between;background:var(--deep);border:1px solid var(--gd);padding:1px 7px;margin:6px 0;font-size:13px;font-weight:700}
+.card.fold .art{height:44px;place-items:center start;padding-left:46px}.card.fold .art img{width:32px}.card.fold .tx{display:none}
+.card .nm2{display:none}.card.fold .nm2{display:block;position:absolute;left:84px;right:40px;top:11px;text-align:left;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{min-height:40px;padding:0 14px;border:1px solid var(--bl);background:var(--p2);font-weight:600;text-align:center}
+.btn:hover{border-color:var(--gd);background:#3c3229}.btn.w{width:100%}
+.hd{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;border-top:1px solid var(--border);font-weight:700;letter-spacing:1px;font-size:13px;color:var(--gold)}
+.rows{padding-bottom:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;border:1px solid var(--border);background:var(--panel);margin-bottom:6px}
+.row>img{width:32px}.row span small{display:block;color:var(--dim);font-size:13px}.row>:last-child{margin-left:auto;flex:none}
+button.row:hover{border-color:var(--gd)}
+.sw{width:44px;height:24px;border:1px solid var(--bl);background:var(--deep);position:relative;flex:none}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;background:var(--dim);transition:left .12s}
+[aria-checked=true] .sw{background:var(--gd);border-color:var(--gold)}[aria-checked=true] .sw::after{left:23px;background:var(--gb)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px}
+.slot{aspect-ratio:1;border:1px solid var(--border);background:var(--p2);display:grid;place-items:center;position:relative}
+.slot:hover{border-color:var(--gold);background:var(--p3)}.slot img{width:40px}.slot b{position:absolute;right:4px;bottom:1px;font-size:13px;text-shadow:0 1px 0 #000}
+.book{display:grid;grid-template-columns:1fr 1fr;color:var(--ink)}
+.leaf{border-style:solid;min-height:372px;display:flex;flex-direction:column;image-rendering:pixelated}
+.leaf:first-child{border-width:42px 60px 48px 42px;border-image:var(--bl1) 14 26 16 14 fill repeat}
+.leaf:last-child{border-width:42px 42px 48px 60px;border-image:var(--br1) 14 14 16 26 fill repeat}
+.leaf>div{margin:-6px -32px -8px 0;flex:1;display:flex;flex-direction:column}.leaf:last-child>div{margin:-6px 0 -8px -32px}
+.leaf h3{color:var(--red);font-size:14px;letter-spacing:1px;border-bottom:1px solid #b99a68;padding-bottom:4px;margin-bottom:8px}
+.leaf .e{display:flex;align-items:center;gap:8px;min-height:38px;font-weight:600}.leaf .e img{width:28px}
+.leaf .pic{height:96px;border:1px solid #6d5136;background:#16110d;display:grid;place-items:center;margin-bottom:8px}.leaf .pic img{width:64px}
+.leaf .turn{margin-top:auto;display:flex;justify-content:space-between;gap:8px}
+.ink{min-height:40px;padding:0 12px;border:1px solid #b99a68;font-weight:700;color:var(--ink)}.ink:hover{background:#fff6da73;border-color:var(--red)}
+.empty{display:grid;place-items:center;text-align:center;padding:60px 20px;color:var(--dim);gap:10px}.empty img{width:64px;filter:grayscale(1) brightness(.6)}
+.veil{position:absolute;inset:0;background:#050403bf;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .14s,visibility .14s;padding:16px}
+.veil.on{opacity:1;visibility:visible}
+.pop{width:min(360px,100%);background:var(--panel);border:1px solid var(--gold);box-shadow:inset 0 0 0 4px var(--panel),inset 0 0 0 5px var(--bl);padding:14px 16px 16px;transform:scale(.94);transition:transform .14s;text-align:center}
+.veil.on .pop{transform:none}
+.pop header{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px;margin-bottom:12px}
+.x{position:absolute;right:0;top:0;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--bl);background:var(--p2)}.x:hover{border-color:var(--gd)}.x img{width:14px}
+.pop .pi{width:64px;margin:0 auto 8px}.pop p{color:var(--dim);margin-bottom:12px}
+.said{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--gold);border-top:0;background:var(--panel);font-size:14px}
+.said b{color:var(--gb)}.said::before,.dia{content:'';flex:none;width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+.said.none::before{background:var(--bl)}.said.none b{color:var(--dim)}
+
+/* board */
+section h2.t{font-size:24px;line-height:1.1;font-weight:800;color:var(--gb)}
+.board{padding-block:40px 56px}
+.board>p{color:var(--dim);margin:6px 0 16px;max-width:66ch}
+.br{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(4,minmax(0,1fr));gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border)}
+.br.h{border:0;font-size:14px;font-weight:700;padding-bottom:4px;text-align:center}.br.h span:nth-child(n+2){color:var(--gold)}
+.br .n{min-height:44px;font-weight:700;line-height:1.3;display:flex;flex-direction:column;justify-content:center}.br .n small{display:block;font-weight:400;font-size:14px;color:var(--dim)}
+.br .n:hover{color:var(--gb)}
+.br .p{height:44px;border:1px solid var(--bl);background:var(--p2);position:relative;display:grid;place-items:center;overflow:hidden}
+.br .p:hover{border-color:var(--gold)}.br .p.hit{background:var(--gd);border-color:var(--gold)}
+.br .p svg{width:100%;height:30px;padding:0 6px}.br .p path{fill:var(--gold)}.br .p.hit path{fill:#fff6e2}
+.br .q{height:44px;display:grid;place-items:center;color:var(--dim);font-size:14px;border:1px dashed var(--border)}
+.all{margin-top:8px}.all .btn{padding:0 4px;min-height:44px}
+@media(max-width:760px){
+ .game{grid-template-columns:62px minmax(0,1fr);height:580px}
+ .side{padding:6px}.nav{padding:0;justify-content:center;height:46px}.nav span,.nav b{display:none}.nav i{width:38px;height:38px}.nav i img{width:32px}
+ .grp{justify-content:center;height:40px;font-size:0;gap:0}.grp::after{display:none}
+ .main{padding:12px}.cards{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+ .book{grid-template-columns:1fr}.leaf:first-child{display:none}
+ .sets button{font-size:14px;line-height:1.25}.sets b{display:block}.br{gap:5px;grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr))}.br .n{font-size:14px}.br .n small{display:none}.br.h{font-size:13px}.all .btn{font-size:13px}
+ .top{padding:6px 8px}.top>img{height:20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>Menu sounds</h1>
+<p>Pick a set, then click round the small Lemrov below. Ordinary buttons, like Buy, keep today's click in every set.</p>
+</header>
+<div class="pick"><div class="wrap">
+<div class="sets" id="sets" role="group" aria-label="Sound set"></div>
+</div></div>
+<main>
+<div class="wrap">
+<div class="about"><p id="about"></p><button class="mus" id="music" role="switch" aria-checked="false"><i class="sw"></i>Game music</button></div>
+<div class="game" id="game">
+<div class="top"><img id="logo" alt="Lemrov"><button class="ib" data-nav="settings" aria-label="Settings"><img data-art="settings" alt=""></button></div>
+<nav class="side" id="side"></nav>
+<div class="main" id="main"></div>
+<div class="veil" id="veil"><div class="pop" role="dialog" aria-modal="true" aria-labelledby="popt"><header><span class="plank" id="popt"></span><button class="x" data-close aria-label="Close"><img data-art="icon_close" alt=""></button></header><img class="pi" id="popi" alt=""><p id="popp"></p></div></div>
+</div>
+<div class="said none" id="said" aria-live="polite"><span>Click anything above. On an iPhone, turn silent mode off first.</span></div>
+</div>
+<section class="wrap board">
+<h2 class="t">Every sound, side by side</h2>
+<p>Click a sound's name to hear today, A, B and C in a row.</p>
+<div id="board"></div>
+</section>
+</main>
+<audio id="track" loop preload="none"><source src="music.mp3" type="audio/mpeg"><source src="../../Assets/Resources/Audio/Music/gameplay.mp3" type="audio/mpeg"></audio>
+<script src="assets.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), art=n=>'data:image/png;base64,'+ART[n], img=(n,c='')=>`<img src="${art(n)}" alt="" class="${c}">`;
+const SETS=[
+ {k:'t',n:'Today',d:'What plays now: one click for every button and tab, a whoosh for windows. The sidebar, section headers and book pages are silent.'},
+ {k:'a',n:'A Timber',d:'Wooden knocks and small iron latches, like the planks and doors of the keep. Low and dry.'},
+ {k:'b',n:'B Parchment',d:'Pages, scrolls and a soft pat on the desk, like the quest notices and books. The softest of the three.'},
+ {k:'c',n:'C Chime',d:'Small gold bells, using only notes that fit all three music tracks. The most musical, and the most noticeable.'}];
+// sound, name, where, what plays today (t_ clips; none = silent)
+const ROLES=[
+ ['nav','Open a page','sidebar, bottom tabs, top icons',[]],
+ ['tab','Switch tab','tabs, filters',['click']],
+ ['unfold','Open a section','sidebar groups, shop headers, cards',[]],
+ ['fold','Close a section','the same, closing',[]],
+ ['open','Open a window','windows and pop-ups',['click','open']],
+ ['close','Close a window','',['click','close']],
+ ['page','Turn a page','wiki, statistics, completion log',[]],
+ ['on','Switch on','settings',['click']],
+ ['off','Switch off','settings',['click']],
+ ['locked','Not open yet','a skill still locked',[]],
+ ['hover','Mouse over','anything you can click; no mouse, no sound',['hover']]];
+const ROLE=Object.fromEntries(ROLES.map(r=>[r[0],r]));
+let set='a', page='woodcutting', turn=0, tab={}, folded={}, on={'Level-ups':1,'Daily tasks':1,'Tips':1}, cur=0;
+try{const s=localStorage.getItem('uisnd');if(SETS.some(x=>x.k===s))set=s}catch(e){}
+
+// ---- sound: the same rules as AudioManager.Play (volume, a touch of random pitch, 0.06 s between repeats) ----
+const VOL=.64; // the game's defaults: master 0.8 x effects 0.8
+let ac, buf={}, last={};
+const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+function wake(){
+ if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();
+  for(const k in SND)buf[k]=new Promise((ok,no)=>ac.decodeAudioData(bytes(SND[k]).buffer,ok,no));}
+ if(ac.state!=='running')ac.resume();
+}
+async function clip(k,jit,pitch=1){
+ if(!ac)return;
+ const now=performance.now();if(now-(last[k]||0)<60)return;last[k]=now;
+ const b=await buf[k],s=ac.createBufferSource(),g=ac.createGain();
+ s.buffer=b;s.playbackRate.value=pitch*(1+(Math.random()*2-1)*jit);g.gain.value=LEVELS[k]*VOL;s.connect(g).connect(ac.destination);s.start();
+}
+const has=(s,r)=>s!=='t'||ROLE[r][3].length;
+const SCALE=[1,4/3,3/2,16/9,2,8/3]; // C: D G A C D G, so tabs climb left to right
+function sound(s,r,step=0){
+ if(s==='t'){ROLE[r][3].forEach(k=>clip('t_'+k,{click:.05,hover:.04}[k]||.03));return}
+ clip(s+'_'+r,s==='c'?0:.03,r==='tab'?(s==='c'?SCALE[step%6]*.6674:1+step*.03):1);
+}
+function play(r,step){
+ sound(set,r,step);
+ const s=SETS.find(x=>x.k===set),ok=has(set,r),el=$('said');
+ el.className='said'+(ok?'':' none');
+ el.innerHTML=ok?`<span><b>${ROLE[r][1]}</b> · ${s.n}</span>`:`<span><b>${ROLE[r][1]}</b> · silent today</span>`;
+}
+function plain(){clip('t_click',.05);$('said').className='said';$('said').innerHTML='<span><b>Ordinary button</b> · today\'s click, kept in every set</span>'}
+addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
+let over;$('game').addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest('button');if(b===over)return;over=b;if(b)sound(set,'hover')});
+
+// ---- the little game ----
+document.documentElement.style.setProperty('--plank',`url(${art('plank_wood')})`);
+document.documentElement.style.setProperty('--bl1',`url(${art('book_left')})`);
+document.documentElement.style.setProperty('--br1',`url(${art('book_right')})`);
+$('logo').src=art('title_wordmark');document.querySelectorAll('[data-art]').forEach(i=>i.src=art(i.dataset.art));
+const NAV=[['Activity',[['bank','Bank',214],['shop','Shop','']]],
+ ['Gathering',[['woodcutting','Woodcutting',57,'#79a85a'],['mining','Mining',42,'#b9824e'],['fishing','Fishing',38,'#5a9ec2'],['foraging','Foraging',30,'#9fbf4e']]],
+ ['Making',[['construction','Construction','lock']]],
+ ['Collection',[['wiki','Wiki','']]]];
+const NODES={woodcutting:[['tree_normal','Normal Tree',1,'log_normal',3.2,12],['tree_oak','Oak Tree',15,'log_oak',6.1,25],['tree_willow','Willow Tree',30,'log_willow',7.6,38]],
+ mining:[['rock_copper','Copper Rock',1,'ore_copper',2.9,6],['rock_tin','Tin Rock',1,'ore_tin',2.9,6],['rock_iron','Iron Rock',10,'ore_iron',5.8,20]],
+ fishing:[['spot_shrimp','Shrimp Spot',1,'raw_shrimp',3.9,10],['spot_perch','Perch Pond',10,'raw_perch',6.1,20],['spot_trout','Trout Stream',20,'raw_trout',7.9,32]],
+ foraging:[['flax_patch','Flax Patch',1,'flax',4.7,13],['berry_bush','Berry Bush',10,'wild_berries',6.8,27],['cotton_bush','Cotton Bush',15,'cotton',5.4,25]]};
+const NAMES={log_normal:'Logs',log_oak:'Oak Logs',log_willow:'Willow Logs',ore_copper:'Copper Ore',ore_tin:'Tin Ore',ore_iron:'Iron Ore',raw_shrimp:'Raw Shrimp',raw_perch:'Raw Perch',raw_trout:'Raw Trout',flax:'Flax',wild_berries:'Wild Berries',cotton:'Cotton',berry_tea:'Berry Tea',fish_pie:'Fish Pie'};
+const TITLE={bank:'Bank',shop:'Shop',settings:'Settings',construction:'Construction',wiki:'Wiki',woodcutting:'Woodcutting',mining:'Mining',fishing:'Fishing',foraging:'Foraging'};
+const PAGES=[['Trees',['log_normal','log_oak','log_willow']],['Ores',['ore_copper','ore_tin','ore_iron']],['Fish',['raw_shrimp','raw_perch','raw_trout']],['Plants',['flax','wild_berries','cotton']]];
+const tabs=(id,l)=>`<div class="tabs" role="tablist">${l.map((t,i)=>`<button class="tab ${(tab[id]||0)===i?'on':''}" role="tab" aria-selected="${(tab[id]||0)===i}" data-tab="${id}:${i}">${t}</button>`).join('')}</div>`;
+const section=(id,t,body)=>`<button class="hd" data-fold="${id}" aria-expanded="${!folded[id]}">${img(folded[id]?'chevron_right':'chevron_down')}${t}</button>${folded[id]?'':`<div class="rows">${body}</div>`}`;
+const head=p=>`<div class="head"><i>${img(p)}</i><h2>${TITLE[p]}</h2></div>`;
+const slots=l=>`<div class="slots">${l.map(([n,c])=>`<button class="slot" data-pop="${n}" aria-label="${NAMES[n]}">${img(n)}<b>${c}</b></button>`).join('')}</div>`;
+const sw=(n,d)=>`<button class="row" role="switch" aria-checked="${!!on[n]}" data-sw="${n}"><span>${n}<small>${d}</small></span><i class="sw"></i></button>`;
+const buy=(n,p)=>`<div class="row">${img(n)}<span>${NAMES[n]}<small>${p} coins</small></span><button class="btn" data-plain>Buy</button></div>`;
+const VIEW={
+ bank(){const l=Object.keys(NAMES),t=tab.bank||0,pick=[l,l.slice(3,6),l.slice(6,9),l.slice(0,3)][t];
+  return head('bank')+tabs('bank',['All','Ores','Fish','Logs'])+slots(pick.map((n,i)=>[n,[214,38,12,96,71,40,55,9,18,62,47,20,6,3][l.indexOf(n)]]))},
+ shop(){const t=tab.shop||0;
+  return head('shop')+tabs('shop',['Supplies','Skills','Cosmetics','Sell items'])+[
+   section('s1','Food',buy('fish_pie','120')+buy('berry_tea','85'))+section('s2','Fishing',buy('raw_shrimp','12')+buy('raw_trout','40'))+section('s3','Smithing',buy('ore_copper','15')+buy('ore_tin','15')),
+   section('k1','Woodcutting',buy('log_oak','900'))+section('k2','Mining',buy('ore_iron','1,200')),
+   slots([['log_willow',1],['ore_tin',1],['cotton',1]]),
+   slots([['log_normal',214],['log_oak',38],['raw_shrimp',55],['raw_trout',18]])][t]},
+ settings(){const t=tab.settings||0;
+  return head('settings')+tabs('settings',['General','Graphics','Sound','Alerts','Saves','Help'])+[
+   sw('Full numbers','12,300,000 instead of 12.3M')+sw('Confirm Sell all','Ask before selling a whole stack'),
+   sw('Backdrops','A scene behind each skill')+sw('Living light','Moving light in the scenes')+sw('Reduce motion','Fewer things move'),
+   sw('Mute','No sound at all'),
+   sw('Level-ups','A pop-up for each level')+sw('Daily tasks','When one is done')+sw('Queue steps','When the queue moves on'),
+   `<div class="row"><span>Save code<small>Copies this profile as text</small></span><button class="btn" data-plain>Copy</button></div>`,
+   sw('Tips','Shown once, when something new turns up')][t]},
+ construction(){return head('construction')+`<div class="empty">${img('construction')}<b>Found on the map</b><span>Explore the Abandoned Shack to learn it.</span></div>`},
+ wiki(){const p=PAGES[turn];
+  return `<div class="book"><div class="leaf"><div><h3>${p[0].toUpperCase()}</h3>${p[1].map(n=>`<div class="e">${img(n)}${NAMES[n]}</div>`).join('')}</div></div><div class="leaf"><div><h3>${NAMES[p[1][0]].toUpperCase()}</h3><div class="pic">${img(p[1][0])}</div><p>Page ${turn+1} of ${PAGES.length}</p><div class="turn"><button class="ink" data-turn="-1">Back</button><button class="ink" data-turn="1">Next</button></div></div></div></div>`}};
+const skill=p=>head(p)+`<div class="scene" style="background-image:url(${art('scene_'+p)})"></div><div class="cards">${NODES[p].map(([n,t,l,it,sec,xp])=>{const f=folded[n];return `<div class="card ${f?'fold':''}"><div class="art">${img(n)}</div>${f?'':`<span class="lv">LV ${l}</span>`}<span class="nm2">${t}</span><button class="fd" data-fold="${n}" aria-expanded="${!f}" aria-label="Fold ${t}">${img(f?'chevron_down':'chevron_up')}</button><div class="tx"><h3>${t}</h3><div class="tm"><span>${sec}s</span><span>+${xp} xp</span></div><button class="btn w" data-pop="${it}">Loot</button></div></div>`}).join('')}</div>`;
+const drawMain=()=>{$('main').innerHTML=(VIEW[page]||(()=>skill(page)))()};
+function drawSide(){
+ $('side').innerHTML=NAV.map(([g,l])=>`<button class="grp" data-fold="g${g}" aria-expanded="${!folded['g'+g]}" aria-label="${g}">${img(folded['g'+g]?'chevron_right':'chevron_down')}${g.toUpperCase()}</button>`+(folded['g'+g]?'':l.map(([k,n,v,c])=>`<button class="nav ${v==='lock'?'lock':''} ${page===k?'on':''}" data-nav="${k}" aria-label="${n}" ${c?`style="--c:${c}"`:''}><i>${img(k)}</i><span>${n}</span><b>${v==='lock'?img('lock'):v}</b></button>`).join(''))).join('');
+ document.querySelector('.ib').classList.toggle('on',page==='settings');
+}
+let back;
+function shut(){if(!$('veil').classList.contains('on'))return;$('veil').classList.remove('on');play('close');if(back&&back.isConnected)back.focus({preventScroll:true})}
+$('game').addEventListener('click',e=>{
+ if(e.target===$('veil')||e.target.closest('[data-close]'))return shut();
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;let again;
+ if(d.nav){page=d.nav;play(page==='construction'?'locked':'nav');drawSide();drawMain();$('main').scrollTop=0;again=`[data-nav="${d.nav}"]`}
+ else if(d.tab){const [id,i]=d.tab.split(':');tab[id]=+i;play('tab',+i);drawMain();again=`[data-tab="${d.tab}"]`}
+ else if(d.fold){folded[d.fold]=!folded[d.fold];play(folded[d.fold]?'fold':'unfold');d.fold[0]==='g'?drawSide():drawMain();again=`[data-fold="${d.fold}"]`}
+ else if(d.pop){play('open');back=b;$('popt').textContent=NAMES[d.pop];$('popi').src=art(d.pop);$('popp').textContent='Close it with the button, or by clicking outside.';$('veil').classList.add('on');document.querySelector('[data-close]').focus({preventScroll:true})}
+ else if(d.sw){on[d.sw]=!on[d.sw];play(on[d.sw]?'on':'off');b.setAttribute('aria-checked',!!on[d.sw])}
+ else if(d.turn){turn=(turn+ +d.turn+PAGES.length)%PAGES.length;play('page');drawMain();again=`[data-turn="${d.turn}"]`}
+ else plain();
+ if(again){const n=$('game').querySelector(again);over=n;n&&n.focus({preventScroll:true})}
+});
+
+// ---- picker and music ----
+function pick(k){set=k;try{localStorage.setItem('uisnd',k)}catch(e){}
+ $('sets').innerHTML=SETS.map(s=>`<button class="${s.k===k?'on':''}" aria-pressed="${s.k===k}" data-set="${s.k}">${s.n.replace(/^([ABC]) /,"<b>$1</b> ")}</button>`).join('');
+ $('about').textContent=SETS.find(s=>s.k===k).d}
+$('sets').addEventListener('click',e=>{const b=e.target.closest('button');if(b){pick(b.dataset.set);$('sets').querySelector('.on').focus({preventScroll:true});sound(set,'open')}});
+$('music').addEventListener('click',()=>{const a=$('track'),go=a.paused;a.volume=.24; // master 0.8 x music 0.5 x the game's own 0.6
+ if(go)a.play().catch(()=>{$('music').setAttribute('aria-checked',false)});else a.pause();$('music').setAttribute('aria-checked',go)});
+addEventListener('keydown',e=>{if(e.key==='Escape')shut();const s=SETS[+e.key-1];if(s&&!e.ctrlKey&&!e.metaKey&&!e.altKey)pick(s.k)});
+
+// ---- board: each button draws its own wave ----
+function wave(k){ // peaks straight from the 16-bit wav
+ const b=bytes(SND[k]),v=new Int16Array(b.buffer.slice(44)),N=34,W=Math.round(22050*.42),up=[],dn=[];
+ for(let i=0;i<N;i++){let m=0;for(let j=i*W/N|0;j<(i+1)*W/N&&j<v.length;j++)m=Math.max(m,Math.abs(v[j]));const y=Math.max(.5,m/26214*14);up.push(`${i*3},${(15-y).toFixed(1)}`);dn.unshift(`${i*3},${(15+y).toFixed(1)}`)}
+ return `<svg viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><path d="M${up.join('L')}L${dn.join('L')}Z"/></svg>`}
+$('board').innerHTML=`<div class="br h"><span></span>${SETS.map(s=>`<span>${s.n}</span>`).join('')}</div>`+ROLES.map(([r,n,w])=>`<div class="br"><button class="n" data-cmp="${r}">${n}${w?`<small>${w}</small>`:''}</button>${SETS.map(s=>has(s.k,r)?`<button class="p" data-p="${s.k}:${r}" aria-label="${n}, ${s.n}">${wave(s.k==='t'?'t_'+ROLE[r][3].at(-1):s.k+'_'+r)}</button>`:'<span class="q">silent</span>').join('')}</div>`).join('')
+ +`<div class="br all"><span></span>${SETS.map(s=>`<button class="btn" data-all="${s.k}">Play all</button>`).join('')}</div>`;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function hit(s,r){sound(s,r);const b=document.querySelector(`[data-p="${s}:${r}"]`);if(b){b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),320)}}
+async function run(list){const me=++cur;for(const [s,r] of list){if(me!==cur)return;if(!has(s,r))continue;hit(s,r);await wait(650)}}
+$('board').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.p){cur++;hit(...d.p.split(':'))}else if(d.cmp)run(SETS.map(s=>[s.k,d.cmp]));else run(ROLES.map(r=>[d.all,r[0]]))});
+pick(set);drawSide();drawMain();
+}
+</script>
+</body>
+</html>

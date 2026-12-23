@@ -1,0 +1,7 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/citygate_living_day.
+scene 480 180
+loop citygate_day 0 0 12 1 1
+loop citygate_day_flag0 147 0 12 48 48
+loop citygate_day_banner0 136 65 12 48 48
+loop citygate_day_flag1 333 0 12 48 48
+loop citygate_day_banner1 322 65 12 48 48

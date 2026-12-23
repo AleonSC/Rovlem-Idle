@@ -1,11 +1,10 @@
 """Thieving"""
 
 from .core import hexc, shade
-from .basics import _sword
 
 
 def npc(cloth, skin="#e0b48e", hat=None, prop=None):
-    """Townsperson facing the viewer: tunic, head, a hat style and a hand prop."""
+    """The bandit's body (gear.py), facing the viewer: tunic, head, a hat and a hand prop. The marks are townsfolk.py."""
     cloth, skin = hexc(cloth), hexc(skin)
 
     def draw(c):
@@ -22,102 +21,6 @@ def npc(cloth, skin="#e0b48e", hat=None, prop=None):
         if prop:
             prop(c)
     return draw
-
-
-def _straw_hat(c):
-    c.ellipse(0.24, 0.20, 0.76, 0.30, hexc("#d9b65a"))
-    c.poly([(0.36, 0.24), (0.40, 0.12), (0.60, 0.12), (0.64, 0.24)], hexc("#e6c873"))
-    c.rect(0.38, 0.20, 0.62, 0.23, hexc("#a8413a"))
-
-
-def _pitchfork(c):
-    c.line([(0.80, 0.92), (0.80, 0.22)], hexc("#7a5130"), 0.04)
-    for x in (0.74, 0.80, 0.86):
-        c.line([(x, 0.26), (x, 0.10)], hexc("#a9b0ba"), 0.025)
-    c.line([(0.74, 0.26), (0.86, 0.26)], hexc("#a9b0ba"), 0.03)
-
-
-def _sou_wester(c):
-    c.poly([(0.30, 0.28), (0.36, 0.14), (0.64, 0.14), (0.70, 0.28)], hexc("#e2b23f"))
-    c.ellipse(0.26, 0.24, 0.74, 0.32, shade(hexc("#e2b23f"), 0.8))
-
-
-def _rod(c):
-    c.line([(0.74, 0.86), (0.94, 0.10)], hexc("#7a5130"), 0.03)
-    c.line([(0.94, 0.10), (0.94, 0.40)], hexc("#d8d8d8"), 0.012)
-
-
-def _helmet(c):
-    steel = hexc("#a9b0ba")
-    c.poly([(0.33, 0.33), (0.36, 0.16), (0.50, 0.10), (0.64, 0.16), (0.67, 0.33)], steel)
-    c.poly([(0.50, 0.10), (0.64, 0.16), (0.67, 0.33), (0.56, 0.33)], shade(steel, 0.75))
-    c.rect(0.48, 0.28, 0.52, 0.42, steel)
-
-
-def _spear(c):
-    c.line([(0.82, 0.92), (0.82, 0.12)], hexc("#7a5130"), 0.035)
-    c.poly([(0.82, 0.02), (0.77, 0.14), (0.87, 0.14)], hexc("#c9ced6"))
-
-
-def _turban(c):
-    c.ellipse(0.32, 0.14, 0.68, 0.30, hexc("#d9ad55"))
-    c.circle(0.50, 0.20, 0.03, hexc("#a8413a"))
-
-
-def _coin_bag(c):
-    c.circle(0.80, 0.70, 0.11, hexc("#8a6a3a"))
-    c.rect(0.76, 0.56, 0.84, 0.60, hexc("#5a3b1f"))
-    c.circle(0.80, 0.72, 0.035, hexc("#e2b23f"))
-
-
-def _noble_hat(c):
-    c.ellipse(0.28, 0.22, 0.72, 0.30, hexc("#2a2230"))
-    c.rect(0.36, 0.08, 0.64, 0.25, hexc("#2a2230"))
-    c.rect(0.36, 0.19, 0.64, 0.22, hexc("#d9ad55"))
-    c.line([(0.60, 0.16), (0.78, 0.02)], hexc("#efe3cc"), 0.03)  # feather
-
-
-def _knight_helm(c):
-    steel = hexc("#c9ced6")
-    c.ellipse(0.33, 0.14, 0.67, 0.46, steel)
-    c.ellipse(0.50, 0.14, 0.67, 0.46, shade(steel, 0.78))
-    c.rect(0.38, 0.32, 0.62, 0.35, (28, 22, 18, 255))  # visor slit
-    c.poly([(0.48, 0.14), (0.56, 0.00), (0.62, 0.04), (0.54, 0.16)], hexc("#c2483f"))  # plume
-
-
-def _knight_sword(c):
-    _sword(c, (0.80, 0.80), (0.84, 0.30), blade="#c9ced6")
-
-
-def _wizard_hat(c):
-    c.ellipse(0.26, 0.22, 0.74, 0.30, hexc("#2f3a7a"))
-    c.poly([(0.34, 0.26), (0.54, -0.02), (0.66, 0.26)], hexc("#3a4a9a"))
-    c.circle(0.52, 0.16, 0.025, hexc("#f2d23c"))
-    c.ellipse(0.40, 0.42, 0.60, 0.56, hexc("#e6e6ea"))  # beard
-
-
-def _staff(c):
-    c.line([(0.82, 0.92), (0.82, 0.18)], hexc("#5a3b1f"), 0.035)
-    c.circle(0.82, 0.14, 0.06, hexc("#7fe3e0"))
-    c.circle(0.80, 0.12, 0.02, hexc("#eafaff"))
-
-
-def _chain_cap(c):
-    c.ellipse(0.32, 0.14, 0.68, 0.28, hexc("#7a2f2a"))
-    c.rect(0.34, 0.20, 0.66, 0.24, hexc("#e2b23f"))
-    c.ellipse(0.40, 0.48, 0.60, 0.54, hexc("#e2b23f"))  # chain of office
-
-
-def _key_ring(c):
-    c.circle(0.80, 0.70, 0.06, hexc("#e2b23f"))
-    c.circle(0.80, 0.70, 0.03, (0, 0, 0, 0))
-    c.line([(0.84, 0.74), (0.90, 0.86)], hexc("#e2b23f"), 0.025)
-    c.line([(0.88, 0.82), (0.92, 0.80)], hexc("#e2b23f"), 0.02)
-
-
-def _cane(c):
-    c.line([(0.80, 0.92), (0.78, 0.50)], hexc("#2a2230"), 0.03)
-    c.circle(0.78, 0.49, 0.035, hexc("#e2b23f"))
 
 
 def bread():
@@ -437,49 +340,7 @@ def treasury():
     return draw
 
 
-def _cap(c):
-    c.ellipse(0.32, 0.16, 0.68, 0.30, hexc("#3a5a8a"))
-    c.rect(0.58, 0.24, 0.74, 0.28, hexc("#3a5a8a"))  # peak
-
-
-def _satchel(c):
-    c.line([(0.36, 0.50), (0.74, 0.74)], hexc("#5a3b1f"), 0.03)
-    c.rect(0.70, 0.66, 0.90, 0.82, hexc("#8a5a32"))
-    c.rect(0.70, 0.66, 0.90, 0.71, hexc("#6b4426"))
-
-
-def _top_hat(c):
-    c.ellipse(0.30, 0.22, 0.70, 0.29, hexc("#1f1a22"))
-    c.rect(0.38, 0.04, 0.62, 0.25, hexc("#1f1a22"))
-    c.rect(0.38, 0.18, 0.62, 0.21, hexc("#7a2f2a"))
-    c.circle(0.56, 0.36, 0.035, (0, 0, 0, 0))
-    c.circle(0.56, 0.36, 0.04, hexc("#e2b23f"))  # monocle
-
-
-def _ledger(c):
-    c.rect(0.70, 0.60, 0.90, 0.80, hexc("#5a2f2a"))
-    c.rect(0.72, 0.62, 0.88, 0.78, hexc("#efe3cc"))
-    c.line([(0.74, 0.66), (0.86, 0.66)], hexc("#7a6a5a"), 0.012)
-    c.line([(0.74, 0.70), (0.86, 0.70)], hexc("#7a6a5a"), 0.012)
-
-
 # ---- Stealth gear: unique finds from Thieving jobs, at least one per gear slot (Stealth.cs), shadowy tones with a hint of the mark ----
-
-def burlap_hood():
-    """Farmer: a sack with two eye holes."""
-    sack = hexc("#b08a5a")
-
-    def draw(c):
-        c.ellipse(0.16, 0.84, 0.84, 0.94, (0, 0, 0, 60))
-        c.poly([(0.22, 0.88), (0.18, 0.40), (0.30, 0.16), (0.50, 0.10), (0.70, 0.16), (0.82, 0.40), (0.78, 0.88)], sack)
-        c.poly([(0.50, 0.10), (0.70, 0.16), (0.82, 0.40), (0.78, 0.88), (0.58, 0.88)], shade(sack, 0.8))
-        c.ellipse(0.30, 0.40, 0.44, 0.52, hexc("#1f1a16"))
-        c.ellipse(0.56, 0.40, 0.70, 0.52, hexc("#1f1a16"))
-        c.line([(0.20, 0.72), (0.80, 0.72)], hexc("#7a5a32"), 0.04)  # drawstring
-        for x in (0.30, 0.46, 0.62):
-            c.line([(x, 0.22), (x + 0.04, 0.32)], shade(sack, 0.65), 0.015)  # weave
-    return draw
-
 
 def eelskin_gloves():
     """Fisherman: slick blue-green gloves with a sheen."""
@@ -493,23 +354,6 @@ def eelskin_gloves():
         c.line([(0.62, 0.58), (0.70, 0.74)], hexc("#8ac8c0"), 0.02)
         c.rect(0.14, 0.78, 0.44, 0.86, shade(skin, 0.6))
         c.rect(0.52, 0.80, 0.84, 0.88, shade(skin, 0.5))
-    return draw
-
-
-def shuttered_lantern():
-    """Guard: an iron lantern with its shutter half drawn."""
-    iron, glow = hexc("#4a4e56"), hexc("#ffd060")
-
-    def draw(c):
-        c.ellipse(0.20, 0.86, 0.80, 0.96, (0, 0, 0, 60))
-        c.line([(0.38, 0.14), (0.50, 0.04), (0.62, 0.14)], iron, 0.03)  # handle
-        c.poly([(0.30, 0.20), (0.70, 0.20), (0.62, 0.12), (0.38, 0.12)], shade(iron, 1.2))
-        c.rect(0.28, 0.20, 0.72, 0.84, iron)
-        c.rect(0.34, 0.28, 0.66, 0.76, glow)
-        c.circle(0.50, 0.54, 0.08, shade(glow, 1.5))
-        c.rect(0.34, 0.28, 0.66, 0.50, shade(iron, 0.7))  # the shutter
-        c.line([(0.34, 0.50), (0.66, 0.50)], shade(iron, 1.4), 0.02)
-        c.rect(0.24, 0.80, 0.76, 0.88, shade(iron, 0.8))
     return draw
 
 
@@ -615,23 +459,6 @@ def hushstone():
     return draw
 
 
-def cutpurse_knife():
-    """Farmhouse Chest: a short curved blade with a cord-wrapped grip."""
-    steel, grip = hexc("#9aa0aa"), hexc("#5a3b1f")
-
-    def draw(c):
-        c.ellipse(0.10, 0.84, 0.90, 0.94, (0, 0, 0, 60))
-        c.poly([(0.40, 0.56), (0.62, 0.30), (0.82, 0.10), (0.78, 0.26), (0.50, 0.62)], steel)  # blade
-        c.line([(0.44, 0.58), (0.78, 0.18)], shade(steel, 1.35), 0.015)  # edge
-        c.line([(0.34, 0.50), (0.54, 0.68)], hexc("#3a3a40"), 0.05)  # guard
-        c.line([(0.42, 0.62), (0.20, 0.86)], grip, 0.08)
-        for t in (0.25, 0.5, 0.75):
-            x, y = 0.42 - 0.22 * t, 0.62 + 0.24 * t
-            c.line([(x - 0.04, y - 0.03), (x + 0.04, y + 0.03)], shade(grip, 1.4), 0.015)  # cord wraps
-        c.circle(0.19, 0.87, 0.04, hexc("#3a3a40"))
-    return draw
-
-
 def smoke_pellets():
     """Guardhouse Chest: a little pouch of grey clay pellets, one already puffing."""
     pouch, clay = hexc("#7a5a3a"), hexc("#9a9aa6")
@@ -652,39 +479,6 @@ def smoke_pellets():
     return draw
 
 
-def padded_breeches():
-    """Townhouse: dark quilted breeches, padded at the knees."""
-    cloth = hexc("#3a3440")
-
-    def draw(c):
-        c.ellipse(0.12, 0.86, 0.88, 0.96, (0, 0, 0, 60))
-        c.rect(0.22, 0.10, 0.78, 0.22, shade(cloth, 0.7))  # waistband
-        c.poly([(0.22, 0.20), (0.78, 0.20), (0.82, 0.88), (0.56, 0.88), (0.50, 0.40), (0.44, 0.88), (0.18, 0.88)], cloth)
-        c.poly([(0.50, 0.20), (0.78, 0.20), (0.82, 0.88), (0.56, 0.88), (0.50, 0.40)], shade(cloth, 0.8))
-        c.ellipse(0.20, 0.54, 0.42, 0.70, shade(cloth, 1.35))  # knee pads
-        c.ellipse(0.58, 0.54, 0.80, 0.70, shade(cloth, 1.15))
-        for y in (0.30, 0.42):
-            c.line([(0.26, y), (0.44, y)], shade(cloth, 1.4), 0.012)  # quilting
-        c.circle(0.50, 0.16, 0.03, hexc("#8a7a5a"))
-    return draw
-
-
-def shadowweave_vest():
-    """Warehouse: a sleeveless black vest that drinks the light, with dull buttons."""
-    cloth = hexc("#34303e")
-
-    def draw(c):
-        c.ellipse(0.12, 0.86, 0.88, 0.96, (0, 0, 0, 70))
-        c.poly([(0.30, 0.10), (0.42, 0.10), (0.50, 0.36), (0.58, 0.10), (0.70, 0.10), (0.82, 0.30),
-                (0.80, 0.88), (0.20, 0.88), (0.18, 0.30)], cloth)
-        c.poly([(0.50, 0.36), (0.58, 0.10), (0.70, 0.10), (0.82, 0.30), (0.80, 0.88), (0.50, 0.88)], shade(cloth, 0.7))
-        c.line([(0.50, 0.36), (0.50, 0.88)], hexc("#0a080e"), 0.02)
-        for y in (0.48, 0.62, 0.76):
-            c.circle(0.46, y, 0.025, hexc("#4a4650"))  # buttons
-        c.line([(0.28, 0.40), (0.36, 0.80)], (120, 110, 150, 90), 0.015)  # a faint sheen
-    return draw
-
-
 def shadow_key():
     """Royal Treasurer: a black key with a gold ring and a dark gem."""
     black, gold = hexc("#2a2430"), hexc("#e2b23f")
@@ -701,10 +495,7 @@ def shadow_key():
     return draw
 
 
-STEALTH_ITEMS = {
-    "burlap_hood": burlap_hood, "eelskin_gloves": eelskin_gloves, "shuttered_lantern": shuttered_lantern,
+STEALTH_ITEMS = { "eelskin_gloves": eelskin_gloves,
     "decoy_purse": decoy_purse, "felt_slippers": felt_slippers, "masquerade_mask": masquerade_mask,
-    "forged_seal": forged_seal, "midnight_cloak": midnight_cloak, "hushstone": hushstone, "shadow_key": shadow_key,
-    "cutpurse_knife": cutpurse_knife, "smoke_pellets": smoke_pellets, "padded_breeches": padded_breeches,
-    "shadowweave_vest": shadowweave_vest,
+    "forged_seal": forged_seal, "midnight_cloak": midnight_cloak, "hushstone": hushstone, "shadow_key": shadow_key, "smoke_pellets": smoke_pellets,
 }

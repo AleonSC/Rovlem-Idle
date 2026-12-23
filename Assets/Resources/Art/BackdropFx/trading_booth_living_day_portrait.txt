@@ -1,0 +1,3 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/trading_booth_living_day_portrait.
+scene 180 76
+loop living_trading_booth_day_portrait 0 0 12 48 11

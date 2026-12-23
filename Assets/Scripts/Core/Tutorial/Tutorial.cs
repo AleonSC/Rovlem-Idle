@@ -49,6 +49,12 @@ namespace Lemrov
         public readonly List<string> Reveals = new List<string>();
         /// <summary>Paid when the step is done.</summary>
         public long Coins;
+        /// <summary>The scene its dialog plays in (Tools/ArtGen art/first_day.py SCENES: Art/BackdropFx/firstday_&lt;scene&gt;,
+        /// Art/FirstDay/&lt;scene&gt;) and the tag on it, the place and hour: "The forest · dawn".</summary>
+        public string Scene;
+        public string Place;
+        /// <summary>Its picture on the dialog's trail of steps, under Art: "Skills/mining".</summary>
+        public string Icon;
 
         public bool IsTalk { get { return Goals.Count == 0; } }
     }
@@ -59,6 +65,9 @@ namespace Lemrov
         public string Name;
         /// <summary>Who speaks (an NPC id).</summary>
         public string NpcId;
+        /// <summary>Where the offer is made, as a step's <see cref="TutorialStep.Scene"/> and Place.</summary>
+        public string Scene;
+        public string Place;
         /// <summary>Sidebar entries a new profile starts with.</summary>
         public readonly List<string> Start = new List<string>();
         public readonly List<TutorialStep> Steps = new List<TutorialStep>();
@@ -341,6 +350,7 @@ namespace Lemrov
             if (Active(s)) return s.Tutorial.Revealed.Contains(key);
             if (key == Pets) return s.Pets.Count > 0;
             if (key == Hall) return ReaperHall.Open(s);
+            if (key == SkillIds.Slayer) return s.Slayer.Current != null; // once there is something to hunt
             if (key == Trading) return TradingPost.Open(s);
             if (key == Home) return Shack.Learned(s);
             if (key == Achievements) return s.Achievements.Count > 0;
@@ -355,6 +365,7 @@ namespace Lemrov
             need(!string.IsNullOrEmpty(def.Name), "tutorial: needs a name");
             need(c.Npc(def.NpcId) != null, "tutorial: speaker " + def.NpcId + " is not an NPC");
             need(def.Steps.Count > 0 && def.Steps[def.Steps.Count - 1].IsTalk, "tutorial: needs steps, the last a Talk step (the farewell)");
+            need(!string.IsNullOrEmpty(def.Scene) && !string.IsNullOrEmpty(def.Place), "tutorial: the offer needs a scene and its place");
             Action<string, string> key = (where, k) =>
                 need(c.Skill(k) != null || Array.IndexOf(Keys, k) >= 0, where + ": unknown sidebar key " + k);
             foreach (var k in def.Start) key("tutorial start", k);
@@ -366,6 +377,7 @@ namespace Lemrov
                 need(!string.IsNullOrEmpty(st.Objective) && !string.IsNullOrEmpty(st.Button) && st.Lines.Count > 0, st.Id + ": tutorial step needs an objective, a button and lines");
                 need(st.IsTalk || (!string.IsNullOrEmpty(st.DoneLine) && !string.IsNullOrEmpty(st.DoneReply) && !string.IsNullOrEmpty(st.DoneButton)),
                     st.Id + ": a goal step needs a DoneLine, a DoneReply and a DoneButton (the hand-in)");
+                need(!string.IsNullOrEmpty(st.Scene) && !string.IsNullOrEmpty(st.Place) && !string.IsNullOrEmpty(st.Icon), st.Id + ": tutorial step needs a scene, its place and a trail icon");
                 foreach (var l in st.Lines) need(l.Speaker == DialogueLine.Player || c.Npc(l.Speaker) != null, st.Id + ": unknown speaker " + l.Speaker);
                 foreach (var k in st.Reveals) key(st.Id, k);
                 if (st.Opens != null) key(st.Id + " opens", st.Opens);

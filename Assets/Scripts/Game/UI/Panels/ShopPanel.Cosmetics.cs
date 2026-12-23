@@ -4,126 +4,120 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The Cosmetics tab: every cosmetic sold for coins (CosmeticDef.Cost), one foldable section per slot (Frames,
-    // Backgrounds, Buttons, Cursors) with "3 / 15 owned". A card is its name on a plank, the Appearance page's live
-    // preview and one ribbon: Buy (which also puts it on), Equip once owned, or an EQUIPPED tag.
+    // The Cosmetics tab: every cosmetic sold for coins (CosmeticDef.Cost), one kind at a time: a chip each for Frames,
+    // Backgrounds, Cursors, Outfits and Weapons with "3 / 12" owned. On the shelves the Appearance page's live previews (frames and
+    // backgrounds as paintings); the card shows it large, with Buy (which also puts it on), EQUIP once owned, or EQUIPPED.
     // Free ones and the Reaper's Hall's aren't here: Appearance lists everything, and sends you here to buy.
     public sealed partial class ShopPanel : Panel
     {
-        sealed class CosmeticOffer
-        {
-            public CosmeticDef Def;
-            public VisualElement Root, Wrap;
-            public Label Tag;
-            public Button Button;
-        }
+        readonly List<CosmeticSlot> slots = new List<CosmeticSlot>();
+        readonly Dictionary<CosmeticSlot, Label> slotCounts = new Dictionary<CosmeticSlot, Label>();
+        VisualElement slotChips;
+        Label slotNote;
+        CosmeticSlot slot;
 
-        readonly List<CosmeticOffer> cosmeticOffers = new List<CosmeticOffer>();
-        readonly Dictionary<CosmeticSlot, Section> cosmeticSections = new Dictionary<CosmeticSlot, Section>();
-        long cosmeticStamp;
-        /// <summary>The cosmetic whose section to scroll to once laid out (null = none).</summary>
-        CosmeticDef cosmeticJump;
-
-        void ApplyCosmeticJump()
+        void BuildCosmetics()
         {
-            Section sec;
-            if (cosmeticJump == null) return;
-            if (!cosmeticSections.TryGetValue(cosmeticJump.Slot, out sec) || cosmeticScroll.ScrollToChild(sec.Root)) cosmeticJump = null;
-        }
-
-        /// <summary>Built once into <paramref name="body"/>: what is for sale never changes.</summary>
-        void BuildCosmetics(VisualElement body)
-        {
-            bool wasColumns = columns;
-            columns = false;
-            groupBody = body;
-            currentGroup = null;
-            foreach (CosmeticSlot slot in System.Enum.GetValues(typeof(CosmeticSlot)))
+            slotChips = Ui.Div();
+            foreach (CosmeticSlot x in System.Enum.GetValues(typeof(CosmeticSlot)))
             {
-                if (slot == CosmeticSlot.Cursor && Device.TouchOnly) continue; // no pointer on phones and tablets
-                foreach (var c in game.Content.CosmeticsFor(slot))
-                {
-                    if (c.Cost <= 0) continue;
-                    Section sec;
-                    if (!cosmeticSections.TryGetValue(slot, out sec))
-                    {
-                        sec = MakeSection("cosmetics", slot.ToString(), Art.Skill("appearance"), AppearancePanel.SlotTitle(slot), SlotHint(slot), true);
-                        sec.Body.AddToClassList("shop-supply-grid");
-                        cosmeticSections[slot] = sec;
-                    }
-                    var o = MakeCosmetic(c);
-                    cosmeticOffers.Add(o);
-                    sec.Body.Add(o.Root);
-                }
+                var s = x;
+                if (s == CosmeticSlot.Cursor && Device.TouchOnly) continue; // no pointer on phones and tablets
+                if (OnSale(s).Count == 0) continue;
+                slots.Add(s);
+                var chip = Chip(SlotIcon(s), AppearancePanel.SlotTitle(s), false, s, () => SelectSlot(s));
+                var count = slotCounts[s] = Ui.Text("", "shop-chip-count");
+                chip.Add(count);
+                slotChips.Add(chip);
             }
-            groupBody = null;
-            columns = wasColumns;
+            Strip(ShopView.Cosmetics, slotChips);
+            var line = bases[(int)ShopView.Cosmetics] = Ui.Div("shop-base-line");
+            slotNote = Ui.Text("", "shop-base-note");
+            line.Add(slotNote);
+            if (slots.Count > 0) SelectSlot(slots[0]);
         }
 
-        static string SlotHint(CosmeticSlot slot)
+        List<CosmeticDef> OnSale(CosmeticSlot s)
         {
-            switch (slot)
+            var list = new List<CosmeticDef>();
+            foreach (var c in game.Content.CosmeticsFor(s)) if (c.Cost > 0) list.Add(c);
+            return list;
+        }
+
+        static UnityEngine.Texture2D SlotIcon(CosmeticSlot s)
+        {
+            switch (s)
+            {
+                case CosmeticSlot.Frame: return Art.Load("Ui", "shop_frame");
+                case CosmeticSlot.Background: return Art.Item("hill_painting");
+                case CosmeticSlot.Cursor: return Art.Load("Cursors", "cursor_gauntlet");
+                case CosmeticSlot.Weapon: return Art.Item("training_sword");
+                default: return Art.Skill("appearance");
+            }
+        }
+
+        static string SlotHint(CosmeticSlot s)
+        {
+            switch (s)
             {
                 case CosmeticSlot.Frame: return "The edges of every card and panel";
                 case CosmeticSlot.Background: return "The backdrop behind every page";
-                case CosmeticSlot.Button: return "How buttons look";
                 case CosmeticSlot.Cursor: return "Your mouse pointer: point at one to try it";
+                case CosmeticSlot.Outfit: return "What your character wears, in your own colours";
+                case CosmeticSlot.Weapon: return "What your character holds. Only a look: combat shows the gear you wear";
                 default: return "";
             }
         }
 
-        CosmeticOffer MakeCosmetic(CosmeticDef c)
+        void SelectSlot(CosmeticSlot s)
         {
-            var o = new CosmeticOffer { Def = c, Root = Ui.Div("buy-card", "shop-cosmetic") };
-            o.Root.Add(Banner.Plank(c.Name, true, "buy-card-plank"));
+            slot = s;
+            Ui.MarkSelected(slotChips, s);
+            Ui.SetText(slotNote, SlotHint(s));
+            if (view == ShopView.Cosmetics) Restock(true);
+        }
+
+        /// <summary>What is owned, and what is worn in the slot (null: what a mastery outfit brings).</summary>
+        Stamp CosmeticSig(Stamp sig)
+        {
+            var worn = game.EquippedCosmetic(slot);
+            return sig.Add((long)slot).Add((long)game.State.Cosmetics.Owned.Count).Add(worn != null ? worn.Id : "");
+        }
+
+        List<Bay> CosmeticBays()
+        {
+            foreach (var s in slots)
+            {
+                var all = OnSale(s);
+                Ui.SetText(slotCounts[s], all.FindAll(c => game.OwnsCosmetic(c.Id)).Count + " / " + all.Count);
+            }
+            var bay = new Bay(null);
+            foreach (var c in OnSale(slot)) if (CosmeticHit(c)) bay.Goods.Add(CosmeticGood(c));
+            return new List<Bay> { bay };
+        }
+
+        Good CosmeticGood(CosmeticDef c)
+        {
+            bool owned = game.OwnsCosmetic(c.Id), worn = game.EquippedCosmetic(c.Slot) == c;
+            return new Good
+            {
+                Key = c.Id, Name = c.Name, Status = worn ? "Equipped" : owned ? "Owned" : Format.Compact(c.Cost), Title = c.Name, Text = c.Description,
+                Kicker = AppearancePanel.SlotTitle(c.Slot).TrimEnd('s').ToUpperInvariant(), Cosmetic = c, Owned = owned, Done = worn ? "EQUIPPED" : null,
+                Cost = c.Cost, BuyText = owned ? "EQUIP" : null, Buy = () => ActCosmetic(c),
+                Can = () => owned || game.CanBuyCosmetic(c.Id) == null, Why = () => game.CanBuyCosmetic(c.Id),
+            };
+        }
+
+        /// <summary>The Appearance page's live preview; pointing at a cursor's tries it (CursorSkin).</summary>
+        static VisualElement CosmeticPreview(CosmeticDef c)
+        {
             var preview = HoverCard.Attach(AppearancePanel.Preview(c), HoverExtra.Cosmetic, c.Id);
             if (c.Slot == CosmeticSlot.Cursor)
             {
-                preview.AddToClassList("cursor-try"); // hover to try the cursor (CursorSkin)
+                preview.AddToClassList("cursor-try");
                 preview.userData = c.Id;
             }
-            o.Root.Add(preview);
-            o.Root.Add(Ui.Div("buy-card-spacer"));
-            o.Tag = Banner.Tag("EQUIPPED", "small", "shop-cosmetic-tag");
-            o.Root.Add(o.Tag);
-            o.Button = Ui.Btn("", () => ActCosmetic(c));
-            o.Wrap = Banner.Ribbon(o.Button, "small", "buy-card-buy");
-            o.Root.Add(o.Wrap);
-            return o;
-        }
-
-        /// <summary>Buy / Equip / EQUIPPED and the owned counts, when coins, what is owned or what is worn changed.</summary>
-        void RefreshCosmetics()
-        {
-            var stamp = new Stamp().Add(game.State.Coins).Add((long)game.State.Cosmetics.Owned.Count);
-            foreach (var kv in cosmeticSections) stamp = stamp.Add(game.EquippedCosmetic(kv.Key).Id);
-            if (!stamp.Changed(ref cosmeticStamp)) return;
-            foreach (var kv in cosmeticSections)
-            {
-                int owned = 0, all = 0;
-                foreach (var o in cosmeticOffers)
-                {
-                    if (o.Def.Slot != kv.Key) continue;
-                    all++;
-                    if (game.OwnsCosmetic(o.Def.Id)) owned++;
-                }
-                Ui.SetText(kv.Value.Progress, owned + " / " + all + " owned");
-            }
-            foreach (var o in cosmeticOffers)
-            {
-                bool owned = game.OwnsCosmetic(o.Def.Id);
-                bool worn = game.EquippedCosmetic(o.Def.Slot) == o.Def;
-                Ui.Show(o.Tag, worn);
-                Ui.Show(o.Wrap, !worn);
-                o.Root.EnableInClassList("equipped", worn);
-                string why = owned ? null : game.CanBuyCosmetic(o.Def.Id);
-                Ui.SetText(o.Button, owned ? "Equip" : "Buy - " + Format.Compact(o.Def.Cost) + "g");
-                o.Button.SetEnabled(why == null);
-                o.Button.EnableInClassList("btn-primary", why == null);
-                o.Button.EnableInClassList("btn-secondary", why != null);
-                o.Wrap.EnableInClassList("off", why != null); // grey tails while it can't be bought
-                HoverCard.Hint(o.Wrap, why); // on the wrapper: a disabled button gets no pointer events
-            }
+            return preview;
         }
 
         void ActCosmetic(CosmeticDef c)
@@ -135,21 +129,8 @@ namespace Lemrov.Unity.UI
                 toasts.Show("Unlocked " + c.Name, "toast-level", null, Art.Skill("appearance"));
             }
             game.EquipCosmetic(c.Id);
-            RefreshCosmetics();
         }
 
         bool CosmeticHit(CosmeticDef c) { return Hit(c.Name, AppearancePanel.SlotTitle(c.Slot)); }
-
-        void FilterCosmetics()
-        {
-            var shown = new HashSet<CosmeticSlot>();
-            foreach (var o in cosmeticOffers)
-            {
-                bool hit = CosmeticHit(o.Def);
-                Ui.Show(o.Root, hit);
-                if (hit) shown.Add(o.Def.Slot);
-            }
-            foreach (var kv in cosmeticSections) Ui.Show(kv.Value.Root, shown.Contains(kv.Key));
-        }
     }
 }

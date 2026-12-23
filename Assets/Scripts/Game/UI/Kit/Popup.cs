@@ -31,7 +31,7 @@ namespace Lemrov.Unity.UI
             layer.AddToClassList("ui-anim");
             layer.RemoveFromClassList("ui-closing");
             UiRoot.After(0.02f, () => { if (!layer.ClassListContains("ui-closing")) layer.AddToClassList("ui-open"); });
-            AudioManager.Sfx("open", 0.5f);
+            UiSound.Play(UiSounds.Open);
         }
 
         /// <summary>Close a popup layer: it shrinks and fades, then leaves the tree. Safe to call twice.</summary>
@@ -41,7 +41,7 @@ namespace Lemrov.Unity.UI
             layer.AddToClassList("ui-closing");
             layer.RemoveFromClassList("ui-open");
             layer.pickingMode = PickingMode.Ignore;
-            AudioManager.Sfx("close", 0.4f);
+            UiSound.Play(UiSounds.Close);
             UiRoot.After(AnimSeconds, () => layer.RemoveFromHierarchy());
         }
 
@@ -54,9 +54,7 @@ namespace Lemrov.Unity.UI
         /// <paramref name="subtitle"/> under it: a dim label the caller keeps updating, or any element (the About window's gold kicker). Either may be null.</summary>
         public static VisualElement Open(VisualElement from, Texture2D icon, string title, VisualElement subtitle, VisualElement body, params string[] classes)
         {
-            var host = from;
-            while (host.parent != null && !host.ClassListContains("app")) host = host.parent;
-            var layer = Ui.Div("modal-layer", "popup-layer");
+            VisualElement layer = null;
             var dialog = Banner.Card("card", "modal", "popup"); // the banner card, as a Window
             foreach (var c in classes) dialog.AddToClassList(c);
             // Same head as a Window (Banner.Head): the icon, "◆ TITLE ◆" on a plank, the close box at the right, the
@@ -75,7 +73,18 @@ namespace Lemrov.Unity.UI
             var scroll = new Carousel("modal-scroll") { FitContent = true };
             scroll.Add(body);
             dialog.Add(scroll);
-            layer.Add(dialog);
+            layer = OpenCard(from, dialog);
+            return layer;
+        }
+
+        /// <summary>Opens a card built by the caller (its own head and close box; TutorialWindow) as a popup: a click on the
+        /// dim background or back closes it.</summary>
+        public static VisualElement OpenCard(VisualElement from, VisualElement card)
+        {
+            var host = from;
+            while (host.parent != null && !host.ClassListContains("app")) host = host.parent;
+            var layer = Ui.Div("modal-layer", "popup-layer");
+            layer.Add(card);
             layer.RegisterCallback<ClickEvent>(e => { if (e.target == layer) Dismiss(layer); });
             host.Add(layer);
             AnimateIn(layer);

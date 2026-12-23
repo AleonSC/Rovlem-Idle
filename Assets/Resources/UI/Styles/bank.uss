@@ -206,6 +206,17 @@
 .bank-detail-info { margin: 2px 0 4px 0; font-size: 12px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
 .bank-detail-rule { align-self: stretch; margin: 8px 0 6px 0; }
 .bank-detail-rest { margin-top: 2px; }
+/* "Where to get it" and "Used for" (BankPanel.SectionFold): a centred gold title and caret over centred rows. */
+.bank-fold { margin-top: 2px; }
+.bank-fold-head { flex-direction: row; align-items: center; justify-content: center; padding: 6px; }
+.bank-fold-head:hover { background-color: var(--panel-hover); }
+.bank-fold-title { margin: 0 6px 0 0; padding: 0; font-size: 10px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold); }
+.bank-fold-head:hover .bank-fold-title { color: var(--gold-bright); }
+.bank-fold.open .loot-caret { rotate: 90deg; }
+.bank-fold-list { display: none; padding-bottom: 6px; }
+.bank-fold.open .bank-fold-list, .bank-fold.folding .bank-fold-list { display: flex; } /* folding: FoldMotion closing */
+.bank-fold .tooltip-line { justify-content: center; }
+.bank-fold .tooltip-label { margin-right: 0; -unity-text-align: middle-center; }
 .bank-detail-actions { margin-top: 4px; }
 .bank-panel .bank-detail .btn { border-radius: 0; }
 /* Gear: the Set dropdown and the Loadout chips, each row centred with its label on the left; Equip is the ribbon. */
@@ -239,11 +250,7 @@
 .bank-loadout-chips > .banner-chip.worn { border-color: var(--gold-dark); }
 .bank-loadout-chips > .banner-chip.selected { border-color: var(--gold); }
 .bank-equip-ribbon { width: 280px; height: 46px; align-self: center; margin-top: 16px; }
-.bank-equip-ribbon > .ribbon-tail { width: 32px; height: 38px; }
-.bank-equip-ribbon > .ribbon-tail.left { left: -7px; }
-.bank-equip-ribbon > .ribbon-tail.right { right: -7px; }
-.bank-equip-ribbon.off > .ribbon-tail { -unity-background-image-tint-color: var(--border-light); }
-.bank-detail .bank-equip-ribbon > .btn { left: 13px; right: 13px; margin: 0; font-size: 14px; letter-spacing: 2px; }
+.bank-detail .bank-equip-ribbon > .btn { margin: 0; font-size: 14px; letter-spacing: 2px; }
 .bank-equip-why { margin-top: 6px; font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
 /* Foot: the placeholder toggle just above the totals strip. */
 .bank-detail-foot { flex-shrink: 0; align-items: center; margin-top: auto; padding: 10px 18px; }
@@ -285,3 +292,4 @@
 .portrait .bank-pick-label { height: 34px; }
 .portrait .bank-loadout-chips > .banner-chip { width: 40px; height: 34px; }
 .portrait .bank-detail-foot { padding: 8px 0 0 0; }
+.portrait .bank-fold-head { padding: 9px 6px; }

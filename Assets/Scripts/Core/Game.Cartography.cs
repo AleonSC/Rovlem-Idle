@@ -40,6 +40,8 @@ namespace Lemrov
             }
             else
             {
+                var hidden = Content.HiddenAt(tile);
+                if (hidden != null && !Cartography.Known(State, hidden)) info.FoundNode = hidden; // the surprise on this tile
                 State.MapCharted.Add(tile);
                 State.Stats.Add(Stat.TilesCharted, 1);
             }

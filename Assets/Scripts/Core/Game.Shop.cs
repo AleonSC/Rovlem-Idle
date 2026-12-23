@@ -67,18 +67,24 @@ namespace Lemrov
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * wells * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
+        /// <summary>Hired and temp workers work this node with you (not quest nodes, farm plots or animals).</summary>
+        public static bool Crewed(NodeDef node) { return node.QuestId == null && !node.Plot && !node.Animal; }
+
         /// <summary>
-        /// Share of a completed action's XP and proficiency that is yours: hired workers (and their overtime) only add items,
-        /// so each action gives 1 / <see cref="SkillBoosts.WorkerPower"/> of the node's XP. XP per hour stays what you
-        /// would earn alone, while items per hour grow with the crew. 1 for quest nodes and farm plots (no workers).
+        /// Share of the crew's actions that are yours: only those give XP and proficiency (all of the node's), hired workers
+        /// (and their overtime) only add items. So the crew's actions average 1 / <see cref="SkillBoosts.WorkerPower"/> of
+        /// the node's XP: XP per hour stays what you would earn alone, while items per hour grow with the crew. 1 for quest
+        /// nodes and farm plots (no workers).
         /// </summary>
         public double XpShare(NodeDef node)
         {
-            if (node.QuestId != null || node.Plot || node.Animal) return 1;
-            return 1 / Boosts(node.SkillId).WorkerPower;
+            if (!Crewed(node)) return 1;
+            double own = OwnPace(Baited(node)); // Hunter: bait quickens only your own catches
+            return own / (Boosts(node.SkillId).WorkerPower - 1 + own);
         }
 
-        /// <summary>XP one completed action of this node gives now (before pet, outfit, jewellery and totem bonuses).</summary>
+        /// <summary>XP one of the crew's actions on this node gives now on average (before pet, outfit, jewellery and totem
+        /// bonuses): goes with <see cref="CrewSeconds(NodeDef)"/>, the time the crew takes for one.</summary>
         public double XpPerAction(NodeDef node) { return node.Xp * XpShare(node); }
 
         /// <summary>Your stealth on a Thieving mark (<see cref="Lemrov.Stealth"/>): level + proficiency of it + stealth items.</summary>
@@ -499,13 +505,23 @@ namespace Lemrov
         public bool OwnsCosmetic(string cosmeticId)
         {
             var c = Content.Cosmetic(cosmeticId);
-            return c != null && (c.IsDefault || State.Cosmetics.Owned.Contains(c.Id));
+            if (c == null) return false;
+            if (c.Slot == CosmeticSlot.Outfit && c.HallOnly) return !ReaperHall.OutfitLocked(State, c.LookId); // Gravecloth: the hood relic
+            return c.IsDefault || c.Free || State.Cosmetics.Owned.Contains(c.Id);
         }
 
-        /// <summary>What a slot shows: the equipped cosmetic if it is still valid, else the slot's default.</summary>
+        /// <summary>What a slot shows: the equipped cosmetic if it is still valid, else the slot's default. Null for a mix of
+        /// outfits, and for the outfit and weapon a mastery outfit brings: those are no cosmetic (or one not bought).</summary>
         public CosmeticDef EquippedCosmetic(CosmeticSlot slot)
         {
             string id;
+            if (CosmeticDef.IsLook(slot)) // worn through the look
+            {
+                var whole = OutfitOf();
+                if (slot == CosmeticSlot.Outfit && whole == null) return null;
+                id = slot == CosmeticSlot.Outfit ? CosmeticDef.OutfitPrefix + whole.Id : CosmeticDef.WeaponPrefix + WeaponOf().Id;
+                return OwnsCosmetic(id) ? Content.Cosmetic(id) : null;
+            }
             if (State.Cosmetics.Equipped.TryGetValue(slot, out id))
             {
                 var c = Content.Cosmetic(id);
@@ -528,6 +544,7 @@ namespace Lemrov
             if (c == null) return "Unknown cosmetic";
             if (OwnsCosmetic(c.Id)) return "Owned";
             if (c.HallOnly) return "Bought with souls in the Reaper's Hall";
+            if (c.SlayerOnly) return "Bought with " + Slayer.PointsName;
             if (c.Cost <= 0) return "Not for sale";
             if (!State.Bank.Has(ItemIds.Coins, c.Cost)) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
             return null;
@@ -560,7 +577,9 @@ namespace Lemrov
         {
             var c = Content.Cosmetic(cosmeticId);
             if (c == null || !OwnsCosmetic(c.Id)) return false;
-            if (c.IsDefault) State.Cosmetics.Equipped.Remove(c.Slot);
+            if (c.Slot == CosmeticSlot.Outfit) SetOutfit(c.LookId);
+            else if (c.Slot == CosmeticSlot.Weapon) SetWeapon(c.LookId);
+            else if (c.IsDefault) State.Cosmetics.Equipped.Remove(c.Slot);
             else State.Cosmetics.Equipped[c.Slot] = c.Id;
             if (CosmeticsChanged != null) CosmeticsChanged(c);
             return true;
@@ -603,31 +622,64 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>The outfit the character wears (the default when unset or unknown).</summary>
+        /// <summary>The outfit the character wears (the default when unset or unknown), or null in a mix of outfits.</summary>
         public Outfit OutfitOf() { return State.Look.OutfitWorn(); }
 
-        /// <summary>Wear an outfit. Free; false if the id is unknown. Colours are kept.</summary>
+        /// <summary>The outfit a part of the character's clothes comes from.</summary>
+        public Outfit OutfitOf(OutfitPart part) { return State.Look.Worn(part); }
+
+        /// <summary>Whether the character may wear an outfit and its parts: an everyday one once bought, a mastery one from level
+        /// 99 in its skill.</summary>
+        public bool OwnsOutfit(Outfit o) { return o.IsMastery ? !MasteryOutfits.Locked(State, o) : OwnsCosmetic(CosmeticDef.OutfitPrefix + o.Id); }
+
+        /// <summary>Wear a whole outfit. False if the id is unknown or it is locked (<see cref="OwnsOutfit"/>). Colours are kept.</summary>
         public bool SetOutfit(string id)
         {
             var o = CharacterLooks.FindOutfit(id);
-            if (o == null || ReaperHall.OutfitLocked(State, o.Id)) return false; // Gravecloth: bought in the Reaper's Hall
-            State.Look.Outfit = o == CharacterLooks.Outfits[0] ? null : o.Id;
+            if (o == null || !OwnsOutfit(o)) return false;
+            State.Look.Wear(o);
+            return true;
+        }
+
+        /// <summary>Wear one part of an outfit, over the rest of what's worn. False if the id is unknown, it is locked, or it is a
+        /// robe's legs (it has none). Colours and the weapon are kept, but a tool goes with the last part of its outfit.</summary>
+        public bool SetOutfit(OutfitPart part, string id)
+        {
+            var o = CharacterLooks.FindOutfit(id);
+            if (o == null || !OwnsOutfit(o) || (part == OutfitPart.Legs && o.Robed)) return false;
+            State.Look.Wear(part, o);
             return true;
         }
 
         /// <summary>The weapon the character shows (the default when unset or unknown). Look only.</summary>
         public LookWeapon WeaponOf() { return State.Look.WeaponShown(); }
 
-        /// <summary>Show a weapon ("none": empty-handed). Free, look only; false if the id is unknown.</summary>
+        /// <summary>Show a weapon ("none": empty-handed). Look only; false if the id is unknown, it isn't bought and no mastery
+        /// outfit with a part worn comes with it (that one is free). In a mastery outfit the pick stands in for its own.</summary>
         public bool SetWeapon(string id)
         {
             var w = CharacterLooks.FindWeapon(id);
             if (w == null) return false;
+            var whole = OutfitOf();
+            bool bought = OwnsCosmetic(CosmeticDef.WeaponPrefix + w.Id);
+            foreach (var o in State.Look.Bringing())
+                if (o.Holds == w.Id && (!bought || o == whole)) return HoldFrom(o.Id); // back to what the outfit comes with
+            if (!bought) return false;
             State.Look.Weapon = w == CharacterLooks.Weapons[0] ? null : w.Id;
+            State.Look.HoldOwn();
+            return true;
+        }
+
+        /// <summary>Show the tool (or weapon) a mastery outfit comes with. False unless a part of it is worn.</summary>
+        public bool HoldFrom(string outfitId)
+        {
+            var o = CharacterLooks.FindOutfit(outfitId);
+            if (o == null || o.Holds == null || !State.Look.Wears(o)) return false;
+            State.Look.Hold(o);
             return true;
         }
 
         /// <summary>Back to the default outfit, weapon and colours.</summary>
-        public void ResetLook() { State.Look.Picked.Clear(); State.Look.Outfit = null; State.Look.Weapon = null; }
+        public void ResetLook() { State.Look.Reset(); }
     }
 }

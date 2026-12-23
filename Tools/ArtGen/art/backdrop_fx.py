@@ -129,8 +129,9 @@ def _sites(sid, glints):
 def build(fx):
     """fx: skill id -> what backdrop_gathering.FX (etc.) recorded while drawing. Writes the strips and specs."""
     os.makedirs(FXDIR, exist_ok=True)
-    for old in os.listdir(FXDIR):  # all generated: clear renamed ones
-        os.remove(os.path.join(FXDIR, old))
+    for old in os.listdir(FXDIR):  # all generated: clear renamed ones (backgrounds.py writes the cosmetic_ loops)
+        if not old.startswith("cosmetic_"):
+            os.remove(os.path.join(FXDIR, old))
     _strip(twinkle_strip()).save(os.path.join(FXDIR, "twinkle.png"))
     _strip([cart_frame(0), cart_frame(1)]).save(os.path.join(FXDIR, "minecart.png"))
     for n, frames in enumerate(library.book_strips()):
@@ -153,6 +154,9 @@ def build(fx):
             sheets[name] = (frames, cols)
             slides = k and k[0] is not None  # past a boat under way, at this much of her speed (sail_strip.py)
             lines.append("%s %s %d %d %d %d %d" % ("slide" if slides else "loop", name, x, y, fps, len(frames), cols) + (" %.2f" % k[0] if slides else ""))
+        for kind, name, x, y, frames in f.get("tops", []):  # over the scene's top edge, for a taller view (menu_scene.py)
+            sheets[name] = (frames, 1)
+            lines.append("%s %s %d %d 1 1 1" % (kind, name, x, y))
         lines += ["light %s %s" % tuple(l) for l in f.get("lights", [])]
         if f.get("loops"):  # a cart on a whole-scene loop (Mining's living light) rolls in front of it
             lines += cart

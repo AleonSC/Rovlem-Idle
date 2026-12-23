@@ -37,7 +37,7 @@ namespace Lemrov
             Brew("moonleaf_fortune", "Moonleaf Fortune", 58, PotionKind.Skilling, PotionEffect.Extra, 0.10, 200, S("moonleaf", 2)),
             Brew("sunfruit_vigor", "Sunfruit Vigor", 66, PotionKind.Skilling, PotionEffect.Xp, 0.08, 250, S("sunfruit", 2), S("mint", 1)),
             Brew("glowcap_fury", "Glowcap Fury", 80, PotionKind.Combat, PotionEffect.MaxHit, 0.08, 400, S("glowcap", 2), S("hide_wyvern", 1)),
-            Brew("starfruit_swiftness", "Starfruit Swiftness", 88, PotionKind.Skilling, PotionEffect.Speed, 0.12, 300, S("starfruit", 1), S("thyme", 2)),
+            Brew("starfruit_swiftness", "Starfruit Swiftness", 88, PotionKind.Skilling, PotionEffect.Speed, 0.12, 300, S("thyme", 2), S("starfruit", 1)),
             Brew("starbloom_elixir", "Starbloom Elixir", 95, PotionKind.Combat, PotionEffect.AllCombat, 0.07, 500, S("starbloom", 2), S("hide_drake", 1)),
         };
 
@@ -53,7 +53,7 @@ namespace Lemrov
             Recipe(c.Skill("crafting"), "craft_apothecary_table", Item(c, "apothecary_table", "Apothecary Table", ItemCategory.Misc, 190).Name, 18, 10.0, 85,
                 "apothecary_table", new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Rank Items";
 
-            var herb = Skill(c, "herblore", "Herblore", SkillKind.Processing, "#7fbf6a", "brew", "brew ", "brew");
+            var herb = Skill(c, "herblore", "Herblore", SkillKind.Processing, "#7fbf6a", "#42803a", "brew", "brew ", "brew");
             herb.HowTo = "Brew herbs, weeds and monster parts into potions, each in an Empty Vial (Shop → Supplies, or Crafting). Put a potion on the potion belt (top bar): "
                 + "one combat potion helps every attack and one skilling potion every gathering or processing action, for a number of doses. With Auto-drink on, "
                 + "the next one is drunk from the bank when it runs out, offline too.";
@@ -68,6 +68,7 @@ namespace Lemrov
                 inputs[r.Inputs.Length] = new ItemStack(VialId, 1);
                 var n = Recipe(herb, "brew_" + r.Id, r.Name, r.Level, 3.0 + r.Level / 25.0, 8 + r.Level * 1.2, r.Id, inputs);
                 n.Group = r.Kind == PotionKind.Combat ? "Combat Potions" : "Skilling Potions";
+                MuskFor(n);
             }
         }
     }

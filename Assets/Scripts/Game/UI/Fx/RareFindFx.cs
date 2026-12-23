@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
     /// icon, the icon drops in with a bounce and bobs with sparkles circling it, the heading spaces in, the name types
     /// itself out, then "Tap to continue". A tap (or <see cref="HoldSeconds"/>) sends the icon home through
     /// <see cref="LootFlight"/> (Pets or Bank) and the veil fades. Several finds play one after another.
-    /// Motion is set per frame from <see cref="Tick"/>; the look is in Lemrov.uss ("Rare find"). Never during offline
+    /// Motion is set per frame from <see cref="Tick"/>; the look is in the USS ("Rare find"). Never during offline
     /// catch-up: the callers ignore events while <see cref="Game.IsSimulating"/>.
     /// </summary>
     public sealed class RareFindFx

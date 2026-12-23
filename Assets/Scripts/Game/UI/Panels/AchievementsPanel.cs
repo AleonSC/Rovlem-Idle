@@ -7,197 +7,189 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Every achievement with live progress, grouped by category (chips), unlocked ones in gold with the
-    /// date. "Next up" sorts the closest unfinished ones first. Rows rebuild twice a second.
+    /// Achievements as a hall of banners (mockups/achievements-layout, option B): one banner per skill on the keep's wall, unrolled
+    /// down to the step being worked on; monsters as trophies on shields; the rest as feats (AchievementBoard says what hangs
+    /// where). Picking one shows its steps, rewards and dates in the card at the right, with the closest unfinished ones ("Next up")
+    /// under it. Portrait: Next up on top of the wall, and a pick opens its card as a popup.
+    /// The wall is in AchievementsPanel.Wall.cs, the cards in AchievementsPanel.Card.cs. Checked twice a second.
     /// </summary>
-    public sealed class AchievementsPanel : Panel
+    public sealed partial class AchievementsPanel : Panel
     {
-        static readonly string[] Categories = { "Next up", "All", "Skills", "Combat", "Collection", "Wealth", "Unlocked" };
-        readonly Game game;
-        readonly Label summary;
-        readonly Bar summaryBar;
-        readonly VisualElement chips;
-        readonly VisualElement list;
-        readonly Label unlockedCount;
-        string category = "Next up";
-        Throttle buildCheck;
-        long builtStamp;
-        /// <summary>Each achievement's value this refresh (AchievementDef.Value, read once) and its progress from it.</summary>
-        readonly Dictionary<AchievementDef, double> values = new Dictionary<AchievementDef, double>();
-        readonly Dictionary<AchievementDef, double> progress = new Dictionary<AchievementDef, double>();
-        readonly List<RowRefs> rows = new List<RowRefs>();
+        static readonly string[] TabIcons = { "statistics", "combat", "pets", "shop" }; // as AchievementBoard.Categories
 
-        sealed class RowRefs
+        readonly Game game;
+        readonly VisualElement backdrop, headRight, headCol, totals, tabs, body;
+        readonly Label doneText, coinsText;
+        readonly Bar doneBar;
+        readonly Dictionary<string, Label> tabCounts = new Dictionary<string, Label>();
+        readonly Dictionary<string, AchievementPage> pages = new Dictionary<string, AchievementPage>();
+        /// <summary>The pick on each tab: a banner's id or an achievement's.</summary>
+        readonly Dictionary<string, string> picks = new Dictionary<string, string>();
+        /// <summary>Each achievement's value this refresh (AchievementDef.Value, read once).</summary>
+        readonly Dictionary<AchievementDef, double> values = new Dictionary<AchievementDef, double>();
+        string tab = AchievementBoard.Categories[0];
+        bool portrait;
+        Throttle check;
+        long wallStamp, doneStamp;
+
+        /// <summary>A text, and a bar or null, that follow an achievement's value.</summary>
+        sealed class Live
         {
             public AchievementDef Def;
             public Bar Bar;
-            public Label Value;
+            public Label Text;
+            /// <summary>The text says what's left ("1 level"), not how far along ("24 / 25").</summary>
+            public bool Left;
             public long Stamp;
         }
 
         public AchievementsPanel(Game game) : base("panel", "achievements-panel")
         {
             this.game = game;
-            VisualElement titleRow, col;
-            Root.Add(Banner.Head(Art.Sprite(Art.Skill("achievements"), 0, "Achievements"), "Achievements", out titleRow, out col));
-            summaryBar = new Bar("bar-xp", "tone-gold");
-            col.Add(summaryBar);
-            summary = Ui.Text("", "dim", "small");
-            col.Add(summary);
-            chips = Ui.Div("achievement-chips");
-            foreach (var c in Categories)
-            {
-                var cat = c;
-                var chip = Ui.Div("banner-chip");
-                chip.Add(Ui.Text(c.ToUpperInvariant(), "banner-chip-label"));
-                if (c == "Unlocked")
-                {
-                    unlockedCount = Banner.Tag("", "small", "off", "achievement-chip-count");
-                    chip.Add(unlockedCount);
-                }
-                chip.userData = c;
-                Ui.OnClick(chip, e => { category = cat; builtStamp = 0; buildCheck.Reset(); MarkChips(); });
-                chips.Add(chip);
-            }
-            Root.Add(chips);
-            MarkChips();
+            foreach (var c in AchievementBoard.Categories) pages[c] = AchievementBoard.Page(game.Content, c);
 
-            var scroll = new Carousel("panel-scroll");
-            list = Ui.Div("achievement-list");
-            scroll.Add(list);
-            Root.Add(scroll);
+            backdrop = Ui.Div("achievement-backdrop");
+            backdrop.Add(Ui.Div("achievement-backdrop-shade"));
+            Ui.NoPicking(backdrop);
+            Root.Add(backdrop);
+
+            Root.Add(Banner.Head(Art.Sprite(Art.Skill("achievements"), 0, "Achievements"), "Achievements", out headRight, out headCol));
+            // "13 / 218" over a thin bar, and the coins they paid.
+            totals = Ui.Div("achievement-totals");
+            var done = Ui.Div("achievement-total");
+            doneText = Ui.Text("", "achievement-total-num");
+            done.Add(doneText);
+            done.Add(Ui.Text("/ " + game.Content.AchievementList.Count, "achievement-total-of"));
+            doneBar = new Bar("achievement-total-bar", "tone-gold");
+            done.Add(doneBar);
+            totals.Add(done);
+            var coins = Ui.Div("achievement-total");
+            coins.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "achievement-total-icon"));
+            coinsText = Ui.Text("", "achievement-total-num");
+            coins.Add(coinsText);
+            coins.Add(Ui.Text("earned", "achievement-total-of"));
+            totals.Add(coins);
+            headRight.Add(totals);
+
+            tabs = Ui.Div("achievement-tabs");
+            for (int i = 0; i < AchievementBoard.Categories.Length; i++)
+            {
+                var name = AchievementBoard.Categories[i];
+                var b = Ui.Btn("", () => Open(name), "tab", "shop-tab", "achievement-tab"); // the Shop's tabs, one line high
+                Banner.Card(b);
+                b.Add(Art.Sprite(Art.Skill(TabIcons[i]), 0, name, "shop-tab-icon"));
+                b.Add(Ui.Text(name, "shop-tab-label"));
+                tabCounts[name] = Ui.Text("", "achievement-tab-count");
+                b.Add(tabCounts[name]);
+                b.userData = name;
+                tabs.Add(b);
+            }
+            Ui.MarkEnds(tabs);
+            Ui.MarkSelected(tabs, tab);
+            Root.Add(tabs);
+
+            body = Ui.Div("achievement-body");
+            BuildWallView();
+            BuildSide();
+            Root.Add(body);
         }
 
-        void MarkChips() { Ui.MarkSelected(chips, category); }
+        public override void SetPortrait(bool p)
+        {
+            if (portrait == p) return;
+            portrait = p;
+            (p ? headCol : headRight).Add(totals);
+            Ui.Show(side, !p);
+            if (p) scroll.Insert(0, nextCard);
+            else side.Add(nextCard);
+            wallStamp = nextStamp = 0;
+            check.Reset();
+        }
 
-        // The rows are rebuilt only when which show (or what's unlocked) changed, so opening keeps them.
-        public override void OnShow() { buildCheck.Reset(); }
+        public override void OnShow() { check.Reset(); }
+
+        /// <summary>Goes to a tab, keeping its pick unless a new one is given.</summary>
+        void Open(string name, string pick = null)
+        {
+            if (pick != null) picks[name] = pick;
+            if (tab != name) scroll.ScrollToStart();
+            tab = name;
+            Ui.MarkSelected(tabs, tab);
+            wallStamp = 0;
+            check.Reset();
+        }
 
         public override void Refresh()
         {
-            if (!buildCheck.Due(0.5f)) return;
+            if (!check.Due(0.5f)) return;
+            Ui.Show(backdrop, PageBackdrops.On);
             var st = game.State;
-            var all = game.Content.AchievementList;
             int done = 0;
-            progress.Clear();
-            foreach (var a in all)
+            foreach (var a in game.Content.AchievementList)
             {
-                if (st.Achievements.ContainsKey(a.Id)) done++;
-                double v = a.Value(st);
-                values[a] = v;
-                progress[a] = Math.Min(1, Math.Max(0, v) / a.Target); // as AchievementDef.Progress, without reading Value again
+                values[a] = a.Value(st);
+                if (Has(a)) done++;
             }
-            Ui.SetText(unlockedCount, done.ToString());
-            Ui.SetText(summary, done + " / " + all.Count + " unlocked  ·  " + Format.Compact(st.Stats.Get(Stat.CoinsFromAchievements)) + " coins earned from them");
-            summaryBar.Set(all.Count == 0 ? 0 : (double)done / all.Count);
-
-            var shown = Pick(all, st);
-            // Rebuild only when which rows show (or their order, or what's unlocked) changed; else update in place.
-            var sig = new Stamp().Add(category).Add(done);
-            foreach (var a in shown) sig = sig.Add(a);
-            if (sig.Changed(ref builtStamp))
+            double coins = st.Stats.Get(Stat.CoinsFromAchievements);
+            if (new Stamp().Add(done).Add(coins).Changed(ref doneStamp))
             {
-                list.Clear();
-                rows.Clear();
-                // Unfinished ones, then unlocked ones, each under a section title.
-                bool lockedHead = false, unlockedHead = false;
-                foreach (var a in shown)
+                Ui.SetText(doneText, done.ToString());
+                doneBar.Set((double)done / Math.Max(1, game.Content.AchievementList.Count));
+                Ui.SetText(coinsText, Format.Compact(coins));
+                foreach (var c in AchievementBoard.Categories)
                 {
-                    bool has = st.Achievements.ContainsKey(a.Id);
-                    if (!has && !lockedHead)
-                    {
-                        lockedHead = true;
-                        list.Add(category == "Next up" ? Banner.Section("Next up", "closest first", "achievement-section")
-                                                       : Banner.Section("In progress", null, "achievement-section"));
-                    }
-                    if (has && !unlockedHead)
-                    {
-                        unlockedHead = true;
-                        list.Add(Banner.Section("Unlocked", category == "Unlocked" ? "newest first" : null, "achievement-section"));
-                    }
-                    list.Add(Row(a, st));
+                    var all = game.Content.AchievementList.FindAll(a => a.Category == c);
+                    Ui.SetText(tabCounts[c], all.FindAll(Has).Count + " / " + all.Count);
                 }
-                if (shown.Count == 0) list.Add(Ui.Text("Nothing here yet.", "dim", "empty-text"));
+            }
+            RefreshNext();
+
+            // What hangs on the wall changes with an unlock, a monster's first kill, the tab or the room; the rest updates in place.
+            var sig = new Stamp().Add(tab).Add(done).Add(portrait).Add(perRow).Add(rungGap);
+            foreach (var a in pages[tab].Trophies) sig = sig.Add(values[a] > 0);
+            if (sig.Changed(ref wallStamp))
+            {
+                BuildWall();
+                BuildPick();
                 return;
             }
-            foreach (var r in rows)
-            {
-                r.Bar.Set(progress[r.Def]);
-                if (new Stamp().Add(values[r.Def]).Changed(ref r.Stamp)) Ui.SetText(r.Value, ValueText(r.Def));
-            }
+            Update(wallLive);
+            Update(pickLive);
+            UpdateLevel();
         }
 
-        string ValueText(AchievementDef a)
+        void Update(List<Live> list)
         {
-            return Format.Compact(Math.Min(values[a], a.Target)) + " / " + Format.Compact(a.Target);
+            foreach (var l in list) Update(l);
         }
 
-        List<AchievementDef> Pick(List<AchievementDef> all, GameState st)
+        void Update(Live l)
         {
-            var r = new List<AchievementDef>();
-            foreach (var a in all)
-            {
-                bool has = st.Achievements.ContainsKey(a.Id);
-                if (category == "Unlocked" ? has : category == "Next up" ? !has : category == "All" || a.Category == category) r.Add(a);
-            }
-            if (category == "Next up")
-            {
-                r.Sort((x, y) => progress[y].CompareTo(progress[x]));
-                if (r.Count > 12) r.RemoveRange(12, r.Count - 12);
-            }
-            // Elsewhere unfinished ones come first (each under its own section title), keeping content order.
-            if (category != "Next up" && category != "Unlocked")
-                Ui.StableSort(r, (x, y) => st.Achievements.ContainsKey(x.Id).CompareTo(st.Achievements.ContainsKey(y.Id)));
-            if (category == "Unlocked") r.Sort((x, y) => st.Achievements[y.Id].CompareTo(st.Achievements[x.Id]));
-            return r;
+            double v = values[l.Def];
+            if (!new Stamp().Add(v).Changed(ref l.Stamp)) return;
+            if (l.Bar != null) l.Bar.Set(AchievementBoard.Part(l.Def, v));
+            Ui.SetText(l.Text, l.Left ? AchievementBoard.Left(l.Def, v) : AchievementBoard.Amount(l.Def, v));
         }
 
-        VisualElement Row(AchievementDef a, GameState st)
+        bool Has(AchievementDef a) { return game.State.Achievements.ContainsKey(a.Id); }
+
+        /// <summary>What picking it picks: its banner, or itself.</summary>
+        static string KeyOf(AchievementDef a) { return a.Ladder != null ? a.Ladder.Id : a.Id; }
+
+        /// <summary>Its picture: the monster, or its icon.</summary>
+        VisualElement Picture(AchievementDef a, params string[] classes)
         {
-            DateTime when;
-            bool has = st.Achievements.TryGetValue(a.Id, out when);
-            // Banner row: a gold card once unlocked, a dim one (dimmed icon) while not; the icon in a well.
-            var row = HoverCard.Attach(has ? Banner.Card("achievement-row") : Banner.Card("dim", "achievement-row"), HoverExtra.Achievement, a.Id);
-            row.EnableInClassList("unlocked", has);
-            var icon = Art.Sprite(Art.Skill(a.IconId), Art.Px1, a.Name, "achievement-icon");
-            row.Add(Banner.Well(icon, "achievement-well"));
-            var col = Ui.Div("header-col");
-            col.Add(Ui.Text(a.Name, "h2"));
-            col.Add(Ui.Text(a.Description, "dim", "small"));
-            Bar bar = null;
-            if (!has)
-            {
-                bar = new Bar("achievement-bar", "tone-gold");
-                if (a.SkillId != null) bar.SetColor(Theme.Skill(a.SkillId));
-                bar.Set(progress[a]);
-                col.Add(bar);
-            }
-            row.Add(col);
-            var right = Ui.Div("achievement-right");
-            if (has)
-            {
-                // The tick is art: the font has no such glyph.
-                var date = Ui.Div("row", "achievement-when");
-                date.Add(Art.Sprite(Art.Load("Ui", "icon_success"), 0, "Unlocked", "achievement-check"));
-                date.Add(Ui.Text(when.ToLocalTime().ToString("d MMM yyyy"), "good-text", "small"));
-                right.Add(date);
-            }
-            else
-            {
-                var value = Ui.Text(ValueText(a), "dim", "small");
-                right.Add(value);
-                var refs = new RowRefs { Def = a, Bar = bar, Value = value };
-                new Stamp().Add(values[a]).Changed(ref refs.Stamp);
-                rows.Add(refs);
-            }
-            if (a.RewardCoins > 0)
-            {
-                var reward = Banner.Tag(Format.Compact(a.RewardCoins) + " COINS", "small");
-                reward.EnableInClassList("soft", !has);
-                right.Add(reward);
-            }
-            row.Add(right);
-            return row;
+            return Art.Sprite(a.MonsterId != null ? Art.Monster(a.MonsterId) : Art.Skill(a.IconId), 0, a.Name, classes);
+        }
+
+        /// <summary>Gives <paramref name="e"/>'s cloths and bars its colour: a skill's (set on them, <see cref="Dye"/>), else the
+        /// banner's own (achievements.uss .cloth-kills, ...).</summary>
+        static string ClothClass(AchievementLadder l) { return l == null || l.SkillId != null ? "cloth-skill" : "cloth-" + l.Id; }
+
+        static VisualElement Dye(VisualElement cloth, string skillId)
+        {
+            if (skillId != null) cloth.style.unityBackgroundImageTintColor = Theme.Skill(skillId);
+            return cloth;
         }
     }
 }

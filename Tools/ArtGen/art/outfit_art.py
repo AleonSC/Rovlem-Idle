@@ -3,9 +3,9 @@ wardrobe.IDS. Approved in mockups/floating-hands; the hands are art/arms.py, the
 
 Letters: 1 2 3 the tunic colour (full, darker, darkest), 4 5 6 the helm's, 7 8 9 the trousers', a b skin: each is one
 shade (0.50-1.00) of the part's default colour, so the customizer (PlayerLook.cs) recolours it. The rest are fixed
-colours, never equal to such a shade (check(), run by build_outfits), except z, the glow (its own look part).
+colours, never equal to such a shade (check(), run by anim.build_parts), except z, the glow (its own look part).
 """
-from . import wardrobe as w
+from . import mastery_art, wardrobe as w
 from .core import hexc, shade
 
 BASE = {"cloth": w.CLOTH, "hat": w.HAT, "legs": w.TROUSERS, "skin": hexc("#e0b48e")}
@@ -253,6 +253,32 @@ FRONT = {
 ..21.2131
 ..2..21.3
 .....2...""".split(), ()),
+    "bounty_hunter": (2, """
+.....kkkk
+....kkkkk
+....kkkkk
+....RRRRR
+.kkkkkkkk
+..KKKKKKK
+....aaEaa
+....aaEaa
+....aaaaa
+...RRRRRR
+....RRRrR
+....RRRRR
+..11kRRrR
+..111k1RR
+..2111k11
+..21111k1
+....1111k
+....KKKKY
+...11111G
+...111133
+...111.77
+...111.77
+...111kkk
+...111kkk
+...33kkkk""".split() + ["....kkkk."], [(23, 19, "t"), (24, 19, "T"), (23, 20, "t"), (24, 20, "T"), (23, 21, "t"), (24, 21, "T"), (23, 18, "T")]),
     "circuit": (2, """
 ......uuu
 .....uuuz
@@ -588,6 +614,36 @@ SIDE = {
 ..11.1112.11.22...
 ..1...12...1..2...
 ......1...........""".split())),
+    "bounty_hunter": ((11, """
+......kkkkk.......
+.....kkkkkkn......
+.....kkkkkkn......
+.....RRRRRRr......
+.kkkkkkkkkkkkkk...
+...KKKKKKKKKKK....
+....nnnaaaaa......
+....nnaaaaaa......
+....nnaaaaEa......
+....nnaaaaEa......
+....RRRRRRRRR.....
+...RRRRRRRRRr.....
+..RR.RRRRRRr......
+.RR...RRRrr.......""".split()), (25, """
+.....11RRr112.....
+....k111rr1122....
+....1k11111122....
+....11k1111122....
+....111k111122....
+....1111k11122....
+....11111k1122....
+....KKKKKKKYYk....
+....1111111tt2....
+...11111111tT2....
+...11111133tT.....
+..111111137.......
+..1111111.777.....
+..1111113.777.....
+..3333333.........""".split())),
     "circuit": ((13, """
 ......uuuuu.......
 .....uuzzzuu......
@@ -644,13 +700,19 @@ z...PPPPPPuzHz....
 }
 
 
-def _dot(c, x, y, ch):
+def _dot(c, x, y, ch, colour=COLOUR):
     if ch != "." and 0 <= x < c.n and 0 <= y < c.n:
-        c.img.putpixel((x, y), COLOUR[ch])
+        c.img.putpixel((x, y), colour[ch])
 
 
 def front(c):
     """The portrait: legs, body and head in the current outfit (no hands, no weapon)."""
+    m = w.mastery()
+    if m:
+        for i, row in enumerate(m.front[1]):
+            for x, ch in enumerate(row):
+                _dot(c, x, m.front[0] + i, ch, m.colour)
+        return
     y0, rows, extra = FRONT[w.current()]
     if w.sentinel():  # the ring on the back
         c.d.ellipse([6, 5, 25, 24], outline=w.GLOW)
@@ -663,10 +725,27 @@ def front(c):
 
 
 def _side(c, part, dx, dy):
-    y0, rows = SIDE[w.current()][part]
+    m = w.mastery()
+    if part and "cape" in w.PIECES:  # behind everything drawn so far; the body and head go over it
+        _piece(c, w.PIECES["cape"], dx, dy, under=True)
+    worn = w.PIECES.get("body" if part else "head")
+    if worn:
+        _piece(c, worn, dx, dy)
+        return
+    y0, rows = (m.side if m else SIDE[w.current()])[part]
     for i, row in enumerate(rows):
         for j, ch in enumerate(row):
-            _dot(c, 6 + j + dx, y0 + i + dy, ch)
+            _dot(c, 6 + j + dx, y0 + i + dy, ch, m.colour if m else COLOUR)
+
+
+def _piece(c, look, dx, dy, under=False):
+    """One worn piece (worn/at_work.py), its pixels at the 48 px side view's place."""
+    y0, rows = look.art
+    for i, row in enumerate(rows):
+        for j, ch in enumerate(row):
+            x, y = 6 + j + dx, y0 + i + dy
+            if not (under and 0 <= x < c.n and 0 <= y < c.n and c.img.getpixel((x, y))[3]):
+                _dot(c, x, y, ch, look.pal)
 
 
 def side_head(c, dx=0, dy=0):
@@ -682,4 +761,11 @@ def side_body(c, dx=0, dy=0):
 def check(fixed):
     """The fixed colours (these and fixed, letter -> colour) that the customizer would recolour by mistake."""
     keys = {shade(b, f / 100)[:3] for b in BASE.values() for f in range(50, 101)}
-    return [k for k, v in list(FIXED.items()) + list(fixed.items()) if v[:3] in keys]
+    bad = [k for k, v in list(FIXED.items()) + list(fixed.items()) + list(mastery_art.TOOL_COLOURS.items()) if v[:3] in keys]
+    skin = {shade(BASE["skin"], f / 100)[:3] for f in range(50, 101)}
+    for s, m in mastery_art.OUTFITS.items():  # their skin alone may be recoloured
+        bad += ["%s %s" % (s, k) for k, v in m.colour.items() if v[:3] in keys and k not in "ab"]
+        gloves = {shade(v, f)[:3] for v in (m.hand, m.rim) for f in (1.0, 0.75, 0.7, 0.53)}
+        bad += ["%s glove" % s for v in gloves if v in keys and v not in skin]
+        bad += ["%s leg" % s for f in (0.75,) if shade(m.legs, f)[:3] in keys]
+    return bad

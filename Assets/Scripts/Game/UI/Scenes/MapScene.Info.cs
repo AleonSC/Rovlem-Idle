@@ -7,9 +7,10 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// The drawer about the picked tile, in the banner look (open only while a tile is picked; its close box unpicks):
     /// a status tag and the tile, the node's framed portrait with its LV tag, the place's name and land, its text and why
-    /// it's locked, an ActionTimer and the surveys count, a point of interest's reward tags, what charting this land opens
-    /// in other skills, and the main action as a big gold ribbon at the bottom (Survey here / Survey faster / Explore /
-    /// Patrol). Also the map's legend and the two progress chips (all land, points of interest) for the skill header.
+    /// it's locked, an ActionTimer and the surveys count, a point of interest's reward tags, the hidden node
+    /// found here once its tile is charted (never before: Cartography.Known), and the main action as a big gold ribbon at
+    /// the bottom (Survey here / Survey faster / Explore / Patrol). Also the map's legend and the two progress chips (all
+    /// land, points of interest) for the skill header.
     /// </summary>
     public sealed partial class MapScene
     {
@@ -100,6 +101,7 @@ namespace Lemrov.Unity.UI
                 item.Add(Ui.Text(l[1], "map-legend-text"));
                 legend.Add(item);
             }
+            Ui.MarkEnds(legend);
             return legend;
         }
 
@@ -171,7 +173,7 @@ namespace Lemrov.Unity.UI
             string poiLock = Cartography.PoiLock(game.Content, st, poi);
             int done = poi != null ? Cartography.PoiProgress(st, poi) : Mappable(t) ? Cartography.Surveys(st, t) : 0;
             if (!new Stamp().Add(t).Add((long)s).Add(done).Add(target).Add(active).Add(st.MapCharted.Count).Add(st.SeaCharted.Count).Add(st.PoisExplored.Count)
-                .Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Add(game.StatVersion).Changed(ref infoStamp)) return;
+                .Add(st.Areas.Count).Add(st.Level(skill.Id)).Add(st.Level(Cartography.SeaSkillId)).Add(game.StatVersion).Changed(ref infoStamp)) return;
             var n = Mappable(t) ? NodeAt(t) : null;
             bool sea = WorldMap.IsSea(t);
             string tileLock = n != null && s != TileState.Charted ? Cartography.TileLock(game.Content, st, t) : null;
@@ -191,6 +193,8 @@ namespace Lemrov.Unity.UI
             // Under the name: the land (a point of interest's terrain, else the terrain's group: Home Lands ...).
             string land = n == null ? "" : poi != null ? n.Name : sea ? "Sailing · " + (WorldMap.DeepSea(t) ? "deep sea" : "near waters")
                 : !WorldMap.InHome(t) ? "Beyond Homeland" : n.Group ?? "";
+            string area = AreaName(t); // combat's area here, once open: "Beyond Homeland · Deep Quarry"
+            if (area != null) land = land.Length > 0 ? land + " · " + area : area;
             Ui.SetText(infoLand, land.ToUpperInvariant());
             Ui.Show(infoLand, land.Length > 0);
             Ui.SetText(infoText, poi != null ? poi.Description : n != null ? n.Description ?? ""
@@ -218,7 +222,7 @@ namespace Lemrov.Unity.UI
                     : s == TileState.Charted ? "CHARTED" : (sea ? "SOUNDINGS " : "SURVEYS ") + done + " / " + of);
                 countBar.Set(full ? 1 : (double)done / of);
             }
-            string gives = n != null && poi == null ? Gives(n) : null;
+            string gives = n != null && poi == null ? Gives(n, t) : null;
             Ui.SetText(infoGivesText, gives ?? "");
             Ui.Show(infoGives, gives != null);
 
@@ -256,23 +260,17 @@ namespace Lemrov.Unity.UI
             Ui.Show(infoHint, hint != null);
         }
 
-        /// <summary>This land's tiles charted, and what charting them opens in other skills (NodeDef.RequiresCharted):
-        /// "Grassland: 12 / 71 tiles charted. Chart 5 to open the Copper Hills Seam in Mining."</summary>
-        string Gives(NodeDef n)
+        /// <summary>This land's tiles charted, and the hidden node this tile turned up (NodeDef.HiddenTile), once it has:
+        /// "Copper Hills: 3 / 12 tiles charted. You found the Copper Hills Seam here (Mining level 15)."</summary>
+        string Gives(NodeDef n, int tile)
         {
             char terrain = n.Survey.Terrain;
             if (terrain == Cartography.SeaTerrain)
                 return "Sea charted: " + Cartography.SeaChartedTotal(game.State) + ". Reach land across the water and it's a landfall: Cartography can survey it.";
             int c = Cartography.ChartedCount(game.State, terrain), all = WorldMap.TilesOf(terrain).Count;
             var text = n.Name + ": " + c + " / " + all + " tiles charted.";
-            foreach (var sk in game.Content.SkillList)
-                foreach (var o in sk.Nodes)
-                {
-                    if (o.RequiresCharted != terrain) continue;
-                    text += c >= o.RequiresChartedTiles
-                        ? " Opened the " + o.Name + " in " + sk.Name + "."
-                        : " Chart " + o.RequiresChartedTiles + " to open the " + o.Name + " in " + sk.Name + ".";
-                }
+            var found = Cartography.Charted(game.State, tile) ? game.Content.HiddenAt(tile) : null;
+            if (found != null) text += " You found the " + found.Name + " here (" + game.Content.Skill(found.SkillId).Name + " level " + found.LevelRequired + ").";
             return text;
         }
 
@@ -295,6 +293,14 @@ namespace Lemrov.Unity.UI
                 HoverCard.Attach(learn, WikiKind.Skill, Home.SkillId);
                 infoRewardSlots.Add(learn);
                 infoRewardSlots.Add(RewardSlot(Art.Skill("home"), "", "A home"));
+            }
+            var dungeon = game.Content.DungeonAt(poi.Id);
+            if (dungeon != null)
+            {
+                var open = RewardSlot(Art.Skill("dungeon"), "", "Its dungeon");
+                open.AddToClassList("map-info-reward-skill");
+                HoverCard.Hint(open, "Opens the " + dungeon.Name + " under Combat, Dungeons");
+                infoRewardSlots.Add(open);
             }
             foreach (var d in poi.Reward)
             {

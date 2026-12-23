@@ -62,13 +62,6 @@ def pet_wisp():
     return draw
 
 
-def lamplighter_lantern():
-    def draw(c):
-        c.line([(0.50, 0.02), (0.50, 0.14)], hexc("#3a3a42"), 0.05)
-        _lantern(c, 0.18, 0.10, 0.82, 0.96, hexc("#4a4f5a"), hexc("#9fe870"), glyphs=hexc("#e8fff0"))
-    return draw
-
-
 def ferry_landing():
     """Fishing spot by a wooden jetty with a mooring post."""
     base = fish_spot("#2f7a8a", "#4fb0c8")
@@ -129,29 +122,6 @@ def drowned_lighthouse():
         c.rect(0.47, 0.58, 0.53, 0.66, (20, 14, 10, 255))  # window
         c.ellipse(0.04, 0.70, 0.96, 0.98, water)
         c.ellipse(0.20, 0.76, 0.80, 0.90, shade(water, 1.25))
-    return draw
-
-
-def drowned_lamplighter():
-    """Quest boss: a gaunt drowned figure in a dripping coat, holding a lantern full of green lights on a hooked pole."""
-    coat, skin, glow = hexc("#2f4a48"), hexc("#a8c4b0"), hexc("#9fe870")
-
-    def draw(c):
-        c.ellipse(0.18, 0.88, 0.82, 0.97, (0, 0, 0, 60))
-        c.poly([(0.30, 0.34), (0.58, 0.34), (0.66, 0.90), (0.22, 0.90)], coat)
-        c.poly([(0.44, 0.34), (0.58, 0.34), (0.66, 0.90), (0.44, 0.90)], shade(coat, 0.75))
-        for x in (0.26, 0.38, 0.52, 0.62):  # dripping hem
-            c.rect(x, 0.88, x + 0.03, 0.95, shade(coat, 0.6))
-        c.circle(0.44, 0.24, 0.11, skin)
-        c.poly([(0.30, 0.20), (0.44, 0.06), (0.58, 0.20)], shade(coat, 0.9))  # hat
-        c.rect(0.28, 0.18, 0.60, 0.22, shade(coat, 0.6))
-        c.circle(0.40, 0.25, 0.022, glow)
-        c.circle(0.48, 0.25, 0.022, glow)
-        c.line([(0.34, 0.30), (0.40, 0.33)], hexc("#5a7a6a"), 0.02)  # weed
-        c.line([(0.62, 0.92), (0.76, 0.08)], hexc("#5a4030"), 0.04)  # pole
-        c.line([(0.76, 0.08), (0.86, 0.10), (0.86, 0.18)], hexc("#3a3a42"), 0.025)
-        c.line([(0.56, 0.46), (0.68, 0.44)], skin, 0.05)  # arm to the pole
-        _lantern(c, 0.74, 0.16, 0.98, 0.46, hexc("#3a3a42"), glow, glyphs=hexc("#e8fff0"))
     return draw
 
 
