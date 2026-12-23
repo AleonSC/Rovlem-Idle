@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living light, on and off</title>
+<meta name="claude:search" content="Side-by-side gallery of a pixel-art idle game's animated living light backdrops, each next to the plainer background shown when the setting is off. Switch between PC and phone art, and between in-game and full brightness. Dark page with gold titles; a before and after comparison sheet.">
+<style>
+:root{color-scheme:dark;--bg:#12100e;--panel:#1c1815;--line:#3e342b;--ink:#efe3cc;--dim:#a8977e;--gold:#f3cd75;--edge:#8a6a2c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:118px}
+body{margin:0;background:var(--panel);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:0 16px}
+h1{margin:22px 0 2px;font-size:32px;line-height:1.1;color:var(--gold)}
+header p{margin:0 0 14px;color:var(--dim)}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-block:1px solid var(--edge)}
+.bar>div{max-width:1240px;margin:auto;padding:6px 16px 0;display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex;border:1px solid var(--edge)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.seg button{min-height:44px;padding:0 14px;color:var(--dim)}
+.seg [aria-pressed=true]{background:var(--edge);color:#fff6e2;font-weight:700}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bar nav{flex:1 1 100%;display:flex;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:9px 16px 9px 0;color:var(--ink);text-decoration:none;font-size:15px}
+h2{margin:34px 0 10px;font-size:24px;line-height:1.2;color:var(--gold)}
+.rows{display:grid;gap:18px}
+.row{display:block;width:100%;text-align:start}
+.row>b{display:block;margin-bottom:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.big .two{grid-template-columns:minmax(0,1fr)}
+.pic{display:grid;place-items:center;background:var(--bg);border:1px solid var(--line);color:var(--dim);overflow:hidden}
+.pic img{display:block;width:100%;height:100%;opacity:var(--s)}
+.full .pic img{opacity:1}
+.cap{display:block;font-size:14px;color:var(--dim)}
+.on .cap{color:var(--gold)}
+.phone .rows{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));align-items:start}
+@media(min-width:900px),(min-resolution:2dppx){.pic img{image-rendering:pixelated}}
+@media(max-width:599px){body:not(.phone) .two{grid-template-columns:minmax(0,1fr)}.seg button{padding:0 10px;font-size:15px}}
+</style></head><body>
+<header><h1>Living light, on and off</h1>
+<p>By day. The % is how strongly the game shows it. Tap a pair to enlarge it.</p></header>
+<div class="bar"><div>
+<span class="seg" id="screen"><button data-v="pc" aria-pressed="true">PC</button><button data-v="phone" aria-pressed="false">Phone</button></span>
+<span class="seg" id="light"><button data-v="game" aria-pressed="true">In-game</button><button data-v="full" aria-pressed="false">Full brightness</button></span>
+<nav id="nav" aria-label="Sections"></nav></div></div>
+<main id="main"></main>
+<script>
+{
+/*DATA*/
+const main = document.getElementById('main'), nav = document.getElementById('nav');
+const urls = {}, packs = {};
+let mode = 'pc';
+// A pack holds a few rows' pictures, base64 by name: fetched when one of its rows comes near.
+function pack(name) {
+  return packs[name] ||= fetch('packs/' + name + '.json').then(r => { if (!r.ok) throw r.status; return r.json(); }).then(list => {
+    for (const p of list) urls[p.name] ||= URL.createObjectURL(new Blob([Uint8Array.from(atob(p.webp), c => c.charCodeAt(0))], { type: 'image/webp' }));
+  }).catch(e => { delete packs[name]; throw e; });
+}
+const seen = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) {
+    seen.unobserve(e.target);
+    const imgs = [...e.target.querySelectorAll('img')];
+    pack(e.target.dataset.pack).then(() => imgs.forEach(i => { i.src = urls[i.dataset.k]; }), () => {
+      e.target.querySelector('.cap').textContent = 'Could not load. Reload the page to try again.';
+    });
+  }
+}, { rootMargin: '700px 0px' });
+function side(cls, label, key, strength, size, alt) {
+  const pic = key ? `<img data-k="${key}" alt="${alt}" width="${size[0]}" height="${size[1]}">` : 'Plain page';
+  return `<span class="${cls}"><span class="pic" style="aspect-ratio:${size[0]}/${size[1]};--s:${strength / 100}">${pic}</span><span class="cap">${label}${key ? ' ' + strength + '%' : ''}</span></span>`;
+}
+const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+function draw() {
+  const by = new Map();
+  for (const r of ROWS) if (r[mode]) by.set(r.section, [...(by.get(r.section) || []), r]);
+  document.body.classList.toggle('phone', mode === 'phone');
+  const id = s => s.toLowerCase().replace(/[^a-z]+/g, '-');
+  nav.innerHTML = [...by.keys()].map(s => `<a href="#${id(s)}">${s}</a>`).join('');
+  main.innerHTML = [...by].map(([s, rows]) => `<h2 id="${id(s)}">${s}</h2><div class="rows">` + rows.map(r => {
+    const [on, a, off, b, p] = r[mode], n = esc(r.name);
+    return `<button class="row" data-pack="${p}">${r.name === s ? '' : `<b>${n}</b>`}<span class="two">` +
+      side('on', 'Living light', on, a, SIZE[on], n + ', living light') + side('off', 'Off', off, b, SIZE[on], n + ', setting off') + '</span></button>';
+  }).join('') + '</div>').join('');
+  main.querySelectorAll('.row').forEach(r => seen.observe(r));
+}
+function seg(id, pick) {
+  const box = document.getElementById(id);
+  box.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    for (const o of box.children) o.setAttribute('aria-pressed', o === b);
+    pick(b.dataset.v);
+  };
+}
+seg('screen', v => { if (v !== mode) { mode = v; draw(); scrollTo(0, 0); } });
+seg('light', v => document.body.classList.toggle('full', v === 'full'));
+main.onclick = e => { const r = e.target.closest('.row'); if (r) r.classList.toggle('big'); };
+draw();
+}
+</script></body></html>
