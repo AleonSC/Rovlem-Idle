@@ -274,14 +274,16 @@
     transition-property: border-color, background-color, scale; transition-duration: 0.12s;
 }
 .combat-bar-btn.last { margin-right: 0; }
+.combat-bar-btn.gear { flex-basis: 30px; } /* a little wider: room for its three chips on one line */
 .combat-bar-btn:hover { border-color: var(--gold); background-color: var(--panel-hover); }
 .combat-bar-btn:active { scale: 0.98 0.98; }
 .combat-bar-icon { width: 34px; height: 34px; flex-shrink: 0; margin-right: 10px; }
 .combat-bar-col { flex-grow: 1; flex-shrink: 1; min-width: 0; justify-content: center; }
-.combat-bar-kicker { font-size: 9px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); margin-bottom: 2px; }
+.combat-bar-kicker { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 2px; }
 .combat-bar-title { font-size: 14px; -unity-font-style: bold; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .combat-bar-chips { flex-shrink: 0; align-items: flex-end; justify-content: center; margin-left: 6px; }
-.combat-bar-chips.wrap { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-content: center; max-width: 128px; }
+.combat-bar-chips.wrap { flex-direction: row; flex-wrap: wrap; justify-content: flex-end; align-content: center; flex-shrink: 1; max-width: 200px; }
+.combat-bar-btn.gear > .combat-bar-col { flex-shrink: 0; }
 .combat-bar-chip {
     margin: 1px 0 1px 3px; padding: 0 5px; font-size: 10px; color: var(--text); white-space: nowrap;
     background-color: var(--bg); border-width: 1px; border-color: var(--border);

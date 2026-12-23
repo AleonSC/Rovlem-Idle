@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Combat headers and route on solid bars, tabs centred (mockups/combat-headers)
+- Decision: build option A: the route from town and the area's name on solid bars, as the group headers on skill pages, with the
+  Areas / Dungeons tabs centred.
+- Why: "the headers are hard to see in combat and the area selection as well"; "make the "area/dungeon" buttons centered and clean up the
+  ui in minor ways".
+- Rejected: option B, titles on wooden planks and a dark plate under each area.
+- Details (Claude's choice, in the mockup): "kills" after a locked area's count with a small bar once it's started; the flavour line (and
+  why it's locked) under the area's name; "+ Queue" beside Fight; the Slayer task at the right of the tabs, shortened with "..." when
+  there's no room (4:3 screens); Gear a little wider so its three chips fit on one line.
+
 ## 2026-12-23: Slayer, and dungeons found with Cartography (mockups/slayer)
 - Decision: build both together: Slayer as a board of wanted posters, and the Troll Cave as the first dungeon, on a Dungeons tab of the
   Combat page.

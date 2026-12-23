@@ -43,7 +43,9 @@ namespace Lemrov.Unity.UI
 
         VisualElement BuildViewTabs()
         {
+            // The tabs in the middle of the row, the Slayer task at its right end: two sides that share what's left.
             tabRow = Ui.Div("combat-tab-row");
+            tabRow.Add(Ui.Div("combat-tab-side"));
             viewTabs = Ui.Div("combat-tabs");
             areasCount = ViewTab("Areas", Art.Skill("combat"), false);
             dungeonsCount = ViewTab("Dungeons", Art.Skill("dungeon"), true);
@@ -59,7 +61,9 @@ namespace Lemrov.Unity.UI
             taskChip.Add(taskCount);
             Ui.OnClick(taskChip, e => openSkill(SkillIds.Slayer));
             HoverCard.Hint(taskChip, "Your Slayer task. Click for the board");
-            tabRow.Add(taskChip);
+            var side = Ui.Div("combat-tab-side", "end");
+            side.Add(taskChip);
+            tabRow.Add(side);
             return tabRow;
         }
 

@@ -1,23 +1,20 @@
-# Combat: headers and area picker you can read (mockup, not built)
+# Combat: headers and area picker you can read (built)
 
 Asked 2026-12-23: "the headers are hard to see in combat and the area selection as well. also, can you make the "area/dungeon" buttons
-centered and clean up the ui in minor ways?" The titles and area names sit straight on the area's scene, in the accent and dim text
-colours, so how well they read depends on the scene and the player's own colours. Shown in the owner's: navy, sand text, grey accent.
+centered and clean up the ui in minor ways?" The titles and area names sat straight on the area's scene, in the accent and dim text
+colours, so how well they read depended on the scene and the player's own colours. Shown in the owner's: navy, sand text, grey accent.
+The owner said "Build option A" the same day.
 
-- `0-today.png`: as it is.
-- `1-option-a.png` (Claude's pick): the route and the area's name on solid bars, as the group headers on skill pages.
+`built-*.png` are the page as built, laid out from the game's own styles by `page.js` (not a game capture; the outfit, hit chances and
+Slayer task are samples): a new game, a locked area, and upright (plain, with a Slayer task, the longest header).
+
+The mockup:
+- `0-today.png`: as it was.
+- `1-option-a.png` (built): the route and the area's name on solid bars, as the group headers on skill pages.
 - `2-option-b.png`: titles on wooden planks and a dark plate under each area; more of the scene shows.
 - `3-slayer-task.png`: A with a Slayer task: the tabs stay centred, the task sits at the right.
-- `4-phone.png`: upright: today, A, B.
+- `4-phone.png`: upright: before, A, B.
 
-In both options:
-- Areas / Dungeons centred.
-- Locked areas say "14 / 20 kills", with a small bar under the one being opened.
-- The area's flavour line sits right under its name.
-- Gear's three chips stay on one line; ROTATION, STYLE, FOOD and GEAR are a little bigger and brighter.
-- Monster cards: "+ Queue" moves beside FIGHT, so names stay on one line.
+On a 4:3 screen a long Slayer task is shortened with "..." (it fitted before); its count always shows.
 
-On a 4:3 screen a long Slayer task is shortened with "..." (today it fits); its count always shows.
-
-The pictures are HTML laid out from the game's own styles, not a game capture. Your outfit, hit chances and the Slayer task are samples.
-`both.uss`, `a.uss` and `b.uss` hold the changes. Run: `node shot.js` (also lists text that gets cut off and isn't today).
+Run: `node shot.js` (also lists any text that gets cut off, at every screen size; `OUT=dir` writes there and adds more states).
