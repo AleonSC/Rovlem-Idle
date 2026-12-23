@@ -8,7 +8,7 @@ four looks of the day (DayLight.cs: night, dawn, day, dusk; it blends the two th
   pier_<look>, cat_<0..1>           the pier in front of the moored vessel, and the cat on it
   crests                            the swell's crests over the still scenes, seamless left-right (scrolled, tinted)
   vessel_<kind>_<look>              each vessel, lit (sail_vessels.py): a row per sail state, furled to full (SAILS), of
-                                    VESSEL_FRAMES (flags, oars); vessel_<kind>_<scene>_<look> where a scene has its own light
+                                    VESSEL_FRAMES (flags; oars, still while furled); vessel_<kind>_<scene>_<look> where a scene has its own light
   mirror_<kind>_<look>              her reflection (MIRROR_FRAMES, sails furled then full), as vessel_
   lights_<kind>                     her lanterns' glow (faded in after dark, flickering)
   wake_<kind>                       the wake and bow spray under way (WAKE_FRAMES)
