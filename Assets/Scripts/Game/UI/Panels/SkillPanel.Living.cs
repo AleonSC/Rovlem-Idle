@@ -28,15 +28,12 @@ namespace Lemrov.Unity.UI
         BackdropFx brewFx, brewTallFx;
         float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
-        const float FarmOpacity = 0.28f; // as the living farm shows today (.farm-backdrop .backdrop-veil)
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
         /// a tree changes the place and not the brightness, and Foraging's tent, Mining's cavern, Construction's house,
-        /// Crafting's and Fletching's workshops, Husbandry's barn, Cooking's pantry, Herblore's cellar (brewing or not), Smithing's lava works and
-        /// Arcana's sanctum as bright as they are (the owner's picks); their cards' blurs stay at BackdropOpacity.</summary>
-        float LivingStrength { get { return farm != null ? FarmOpacity : LivingTallStrength; } }
-        /// <summary>The same upright (portrait), where Farming's shows as the others do.</summary>
-        float LivingTallStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
-        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "mining" || skill.Id == "crafting" || skill.Id == "herblore"
+        /// Crafting's and Fletching's workshops, Farming's farm, Husbandry's barn, Cooking's pantry, Herblore's cellar (brewing or not),
+        /// Smithing's lava works and Arcana's sanctum as bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
+        float LivingStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "mining" || skill.Id == "crafting" || skill.Id == "farming" || skill.Id == "herblore"
             || skill.Id == "husbandry" || skill.Id == "cooking" || skill.Id == "smithing" || skill.Id == "fletching" || skill.Id == Home.SkillId || skill.Id == Wells.SkillId; } }
         /// <summary>Husbandry: the cat on its round over the living barn (null otherwise).</summary>
         BarnCat barnCat;
@@ -107,9 +104,9 @@ namespace Lemrov.Unity.UI
             {
                 var host = Ui.Div("living-tall-host");
                 host.pickingMode = PickingMode.Ignore;
-                livingTallEl = LoopBox(host, LivingKey + "_portrait", LivingTallStrength, out livingTallFx);
+                livingTallEl = LoopBox(host, LivingKey + "_portrait", LivingStrength, out livingTallFx);
                 if (livingTallFx == null && livingLooks != null) livingTallLooks = LivingLooks.For(host, skill.Id, "_portrait"); // upright, per look
-                if (livingTallLooks != null) livingTallLooks.Strength = LivingTallStrength;
+                if (livingTallLooks != null) livingTallLooks.Strength = LivingStrength;
                 if (livingTallFx != null || livingTallLooks != null)
                 {
                     livingTallHost = host;
@@ -189,6 +186,7 @@ namespace Lemrov.Unity.UI
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
                 }
+                if (farm != null) { blurTintCount = -1; TintBlurs(blurTint); } // the upright glass too, or its own colours again
                 ShowSpotLoop(sceneOn, sceneNode);
                 ShowSpotLoop(1 - sceneOn, null);
                 livingVis = sceneNode == null ? 1f : 0f;
@@ -205,6 +203,7 @@ namespace Lemrov.Unity.UI
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
             if (k != livingOpacity) { livingOpacity = k; livingLayer.style.opacity = k; } // times the loop's own strength
+            if (farm != null) TintBlurs(HourTint()); // the glass is the farm by day
             if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try
             {
@@ -323,7 +322,7 @@ namespace Lemrov.Unity.UI
             if (k == brewOpacity) return;
             brewOpacity = k;
             if (brewEl != null) MixLoops(livingEl, brewEl, LivingStrength, k);
-            if (brewTallEl != null) MixLoops(livingTallEl, brewTallEl, LivingTallStrength, k);
+            if (brewTallEl != null) MixLoops(livingTallEl, brewTallEl, LivingStrength, k);
         }
 
         static void MixLoops(VisualElement idle, VisualElement brew, float strength, float k)
@@ -381,6 +380,15 @@ namespace Lemrov.Unity.UI
             livingShown = -1;
             livingOpacity = -1f;
             livingCanBuild = true;
+        }
+
+        /// <summary>The time of day's tint, as the still farm's (FarmBackdrop.Tint), which rests while the loop shows.</summary>
+        static UnityEngine.Color HourTint()
+        {
+            int a, b;
+            float t;
+            DayLight.LookNow(out a, out b, out t);
+            return UnityEngine.Color.Lerp(DayLight.Tint[a], DayLight.Tint[b], t);
         }
 
         /// <summary>The hour's light on the loops, as on the scene layers (LightWater).</summary>

@@ -698,7 +698,8 @@
 /* Sailing's scene shows brighter than the other scenes (45%), its cards' blurs to match (SkillPanel). */
 .bright-backdrop .backdrop-veil { opacity: 0.55; }
 .bright-backdrop .node-blur { opacity: 0.45; }
-/* Farming's living farm: a little brighter than most (28%), under a stronger veil than Sailing's. */
+/* Farming's still farm: a little brighter than most (28%), under a stronger veil than Sailing's. With living light on the
+   farm shows at 45% (SkillPanel.LivingStrength) and the cards' blurs stay at this 28%. */
 .farm-backdrop .backdrop-veil { opacity: 0.72; }
 .farm-backdrop .node-blur { opacity: 0.28; }
 .themed > .panel-scroll > .carousel-track { padding: 14px 14px 0 14px; } /* same inset both sides: headers centred under the scene */
