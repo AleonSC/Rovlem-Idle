@@ -6,6 +6,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 - Herblore with living light on: the cellar stays as bright while you brew as when you don't. It used to get much brighter (about 70% instead of the 45% it is meant to show at)
 - Sailing with living light on, on phones held upright: the scene no longer gets brighter for a moment while the time of day changes or you switch voyage
+- Foraging with living light on: the forager's tent behind the plant list is redrawn as detailed as Woodcutting's forest and Sailing's harbour, on PC and phones held upright. Everything stands where it did, now with stitched canvas lashed to log beams, curtains the sun shines through, real pines and a path outside, woven baskets, labelled jars, a patterned rug and sunbeams across worn boards, plus a potted ivy, a patch on the canvas and birds in the sky. Same brightness as before, and each plant's own place is unchanged
 
 ## 2026-12-22
 

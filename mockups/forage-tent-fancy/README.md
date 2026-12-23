@@ -1,7 +1,8 @@
 # Foraging: the tent (mockup)
 
 **Built** on 2026-12-22 at 45% (option B): `Tools/ArtGen/art/living_tent.py`, shown by `SkillPanel.Living`. The pictures
-here are of the built scene; `today*.png` are from before it.
+here are of the built scene; `today*.png` are from before it. Replaced on 2026-12-23 by the more detailed
+`mockups/forage-tent-detailed`: running `make.py` here now draws that one.
 
 The living light backdrop behind the plant list while you aren't foraging, redrawn. Same idea as before (the inside of the
 forager's tent, a lantern, herbs drying, baskets of finds), same sizes (432x150, upright 144x256), same 4 s loop. Each
