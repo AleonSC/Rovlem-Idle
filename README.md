@@ -840,7 +840,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   lasting speed (not overtime, which runs out), about 15-30 minutes each, one per skill. A recipe that takes `GameRules.DailyMaxInput` (40) or more of one material is never a "Make" task. A "Make" task shows in red which materials you are out of. Progress is a statistic's growth since the task was rolled, so
   offline time, workers and the queue count. Claim each for coins (150 + 20 × total level), then claim a bonus
   (2× that) for all three; there is no login streak. What is finished but unclaimed at midnight is paid then (`Dailies.PayFinished`, from `Roll`; the coins
-  come with `Game.DailyRolled` and `OfflineReport.DailyCoins`). The time until new tasks is under the page's title. With living light backdrops (and skill backdrops) on, `DailyPanel` plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the cards become parchments pinned to its board (`.daily-living` in `cosmetics.uss`, art `Tools/ArtGen/art/notices.py`; `DailyPanel.PlaceNotes` keeps them inside the cork, side by side when they fit, else stacked). The icon shows a badge with how many are ready.
+  come with `Game.DailyRolled` and `OfflineReport.DailyCoins`). The time until new tasks is under the page's title. The page is a cork notice board (character-facing): the tasks are parchments pinned to it, the bonus a plank under them (`cosmetics.uss` "Daily tasks", art `Tools/ArtGen/art/notices.py`).
+  The board is drawn in pieces round whatever hangs on it (`DailyPanel.PlaceBoard`: tiled cork, a sliced frame), the papers side by side when they fit, else stacked; `mockups/daily-board/shot.js` draws the page as built. With living light backdrops (and skill backdrops) on, `DailyPanel` instead plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the papers hang on its board (`.daily-living`; `DailyPanel.PlaceNotes` keeps them inside the cork). The icon shows a badge with how many are ready.
   The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`, the store in `living_store.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page; the Bank pads the page's foot so the scene's gold stays in view, the Shop asks where the counter is (`RoomBackdrop.At`). The shop's cabinet and price tags are UI art (`store_pieces.py`: `Ui/shop_*`), so they show without the room too. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
   Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
@@ -1022,6 +1023,20 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     anything placed from an element's size must cope with having none yet, and may be placed on the next `Refresh`.
   New parts that the style needs go into the kit (with a line here), not into one screen. Mock a new look up first
   (HTML screenshots or a canvas) before building it.
+- Player-facing and character-facing UI: every box is one or the other. Ask "could my character see or touch this?"
+  - **No: player-facing.** Only the person playing sees it. The look is Combat's "Route from town" box: a solid
+    `Banner.DimCard` (`--panel`, a thin `--gold-dark` edge, the inner line), "── ◆ TITLE ◆ ──" centred in small gold caps
+    (`CombatPanel.FoldHeader`; move it to the kit when a second screen needs it), `Banner.Well` for icons, plain text and thin
+    bars. No wood, paper, cloth or props, and nothing see-through (skill pages' node cards keep their frosted art).
+    Examples: the sidebar and top bar, the route, the queue, Settings, Appearance, hover cards, toasts, the Gains tray, popups of numbers and unlocks.
+  - **Yes: character-facing.** It is a thing in the world, so it is drawn as that thing (wood, parchment, shelves, tags), in the
+    place it stands when the page has one. It has to look like the thing with Living light off too (off is the default).
+    Examples: the daily task board, quest notices, the Shop's cabinet, the Trading Post's stall, the Reaper's counter, the
+    Slayer board, the achievements' banners, the house in Home.
+  - Sort by box, not by page: on the Slayer page the board of posters is character-facing, the points and tally cards beside
+    it player-facing.
+  - Looks the owner approved before this rule stay until a new mockup is approved: the wooden title planks and ribbons on
+    player-facing pages, the parchment tips, the open books (wiki, completion log, Statistics).
 - Palette: modern medieval fantasy. Dark stone panels, parchment text, gold accents. The palette lives
   only in USS (variables in `Styles/palette.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content

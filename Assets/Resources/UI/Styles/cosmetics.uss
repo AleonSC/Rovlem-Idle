@@ -492,89 +492,100 @@
 .portrait .loadout-slot, .portrait .loadout-slot-gap { width: 72px; height: 72px; }
 .portrait .loadout-link-v { width: 72px; }
 
-/* Daily tasks (DailyPanel, a page): the banner head (time until new tasks under it), then a centred column: task cards (dim banner cards:
-   well, bold name, square gold bar, "96 / 150 · +900 coins"; Claim is a small ribbon when ready), the bonus box. */
-.daily-body { width: 100%; max-width: 640px; align-self: center; padding: 14px 0 20px 0; }
-.daily-task {
-    flex-direction: row; align-items: center; margin-bottom: 10px; padding: 10px 12px;
-    background-color: var(--panel); transition-property: border-color; transition-duration: 0.2s;
+/* Daily tasks (DailyPanel, a page): the guild's notice board. The title plank and the time until new tasks hang on it, then the
+   tasks as pinned parchments (well, bold name, bar, "96 / 150"; the pay, then the Claim ribbon, then the DONE stamp), then the
+   bonus on a plank with a wax seal per task claimed. Two boards: .daily-board on its own (mockups/daily-board), or, with living
+   light on (.daily-living), the one in the guild hall behind the page. DailyPanel sizes and places both and .daily-body. */
+/* The board on its own: tiled cork, a shadow on the wall, the frame over it, old notices in the corners. 3 px a pixel. */
+.daily-board { position: absolute; }
+.daily-board-shadow { position: absolute; left: 9px; top: 12px; right: -9px; bottom: -12px; background-color: rgba(0, 0, 0, 0.45); }
+.daily-board-cork {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
+    background-image: resource("Art/Ui/board_cork"); background-size: 288px 288px; background-repeat: repeat repeat; background-position: left top;
 }
-.daily-task.ready { border-color: var(--gold); }
-.daily-task.claimed { opacity: 0.6; }
-.daily-well { width: 44px; height: 44px; }
-.daily-task-col { flex-grow: 1; flex-shrink: 1; margin: 0 10px; }
-.daily-task-name { font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: normal; }
-.bar.daily-bar { height: 8px; margin-top: 5px; border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--bg-deep); }
-.daily-bar > .bar-fill { border-radius: 0; background-color: var(--gold); }
-.daily-meta { flex-direction: row; justify-content: flex-start; margin-top: 3px; }
-.daily-progress { font-size: 11px; color: var(--text); }
-.daily-reward { font-size: 11px; color: var(--gold-bright); }
-.daily-claim { min-width: 92px; margin: 0; border-radius: 0; }
-.daily-claim.done { color: var(--good); }
-.ribbon.small.daily-ribbon { width: 112px; height: 36px; }
-.ribbon.small.daily-ribbon > .btn { font-size: 13px; letter-spacing: 3px; }
-.daily-bonus {
-    flex-direction: row; align-items: center; padding: 8px 12px; margin-top: 0;
-    border-radius: 0; border-width: 1px; border-color: var(--border); background-color: var(--panel-2);
+.daily-board-frame {
+    position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: resource("Art/Ui/board_frame");
+    -unity-slice-left: 20; -unity-slice-top: 20; -unity-slice-right: 20; -unity-slice-bottom: 20; -unity-slice-scale: 3px;
 }
-.daily-bonus-icon { width: 22px; height: 22px; }
-.daily-bonus-text { flex-grow: 1; flex-shrink: 1; margin-left: 10px; font-size: 12px; color: var(--text); white-space: normal; }
-.daily-bonus .daily-claim { min-width: 0; }
+.daily-scrap { flex-shrink: 0; background-size: 100% 100%; }
+.daily-scrap.corner { position: absolute; display: none; }
+.daily-columns .daily-scrap.corner { display: flex; }
+.scrap-0 { width: 84px; height: 105px; background-image: resource("Art/Ui/board_scrap_0"); }
+.scrap-1 { width: 75px; height: 84px; background-image: resource("Art/Ui/board_scrap_1"); }
+.scrap-2 { width: 69px; height: 99px; background-image: resource("Art/Ui/board_scrap_2"); }
+.scrap-3 { width: 75px; height: 93px; background-image: resource("Art/Ui/board_scrap_3"); }
+.scrap-4 { width: 81px; height: 87px; background-image: resource("Art/Ui/board_scrap_4"); }
+.scrap-5 { width: 78px; height: 105px; background-image: resource("Art/Ui/board_scrap_5"); }
+.scrap-0.corner { left: 60px; top: 30px; }
+.scrap-1.corner { left: 147px; top: 39px; }
+.scrap-2.corner { left: 222px; top: 28px; }
+.scrap-3.corner { right: 222px; top: 32px; }
+.scrap-4.corner { right: 138px; top: 38px; }
+.scrap-5.corner { right: 57px; top: 29px; }
+/* The row of them under the bonus, on upright pages with room (DailyPanel.ScrapsHeight). */
+.daily-scraps { position: absolute; left: 32px; right: 32px; bottom: 34px; height: 105px; flex-direction: row; justify-content: space-between; align-items: flex-start; }
+.daily-scraps > .scrap-0 { margin-top: 2px; }
+.daily-scraps > .scrap-1 { margin-top: 6px; }
+.daily-scraps > .scrap-4 { margin-top: 5px; }
+.daily-scraps > .scrap-2 { margin-top: 1px; }
+/* The head on the board: only its plank and the timer, brighter to read over the cork. */
+.daily-panel .banner-head-rule, .daily-panel .banner-head-frame { visibility: hidden; }
+.portrait .daily-panel .banner-head-frame { display: none; }
+.daily-panel > .banner-head { margin-bottom: 16px; }
+.daily-columns > .banner-head { margin-bottom: 46px; }
+.portrait .daily-panel > .banner-head { margin: 0 30px 8px 30px; }
+.daily-reset { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
+.daily-panel .empty-text { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 /* Living light: the guild hall behind the page (DailyPanel.RefreshHall), placed like a skill's (.node-backdrop): as wide as the
-   page's content, so it stops short of the sides, ending a little above the bottom, faded at the top and bottom. The
-   head keeps only its plank, clear of the notices painted on the wide board, and the timer is brighter to read over the scene. */
+   page's content, so it stops short of the sides, ending a little above the bottom, faded at the top and bottom. */
 .daily-hall { position: absolute; left: 0; right: 0; top: -20px; bottom: 14px; overflow: hidden; }
 .portrait .daily-hall { top: -12px; }
-.daily-living .banner-head-rule, .daily-living .banner-head-frame { visibility: hidden; }
-.daily-living .daily-reset { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
-.portrait .daily-task { padding: 8px 10px; }
-.portrait .daily-well { width: 40px; height: 40px; }
-.portrait .ribbon.small.daily-ribbon { width: 96px; }
-.portrait .ribbon.small.daily-ribbon > .btn { font-size: 12px; letter-spacing: 1.5px; }
-/* The tasks as parchments pinned to the guild's board (living light only; DailyPanel.PlaceNotes sizes .daily-body to the
-   cork). Three classes where a frame or button cosmetic would win over two. Stacked strips first (portrait, small windows). */
-.daily-pin, .daily-seals { display: none; }
-.daily-living .daily-pin { display: flex; position: absolute; left: 9px; top: 6px; width: 12px; height: 15px; }
-.daily-living .banner-head { margin-bottom: 8px; }
-.portrait .daily-living .banner-head-frame { display: none; }
-.daily-living .daily-body { max-width: none; padding: 0; }
-.daily-living .daily-task.banner-card {
-    min-height: 84px; margin: 0 0 6px 0; padding: 10px 20px 14px 24px; border-width: 0; background-color: rgba(0, 0, 0, 0);
-    background-image: resource("Art/Ui/note_strip");
+.daily-living.daily-panel > .banner-head { margin-bottom: 8px; }
+.portrait .daily-living.daily-panel > .banner-head { margin: 0 0 8px 0; }
+/* The tasks, stacked strips first (upright pages, small windows). Three classes where a frame or button cosmetic would win over two. */
+.daily-body { align-self: center; }
+.daily-panel .daily-task.banner-card {
+    min-height: 84px; flex-direction: row; align-items: center; margin: 0 0 6px 0; padding: 10px 20px 14px 24px;
+    border-width: 0; background-color: rgba(0, 0, 0, 0); background-image: resource("Art/Ui/note_strip");
     -unity-slice-left: 9; -unity-slice-top: 6; -unity-slice-right: 9; -unity-slice-bottom: 9; -unity-slice-scale: 3px;
 }
-.daily-living .daily-task.claimed { opacity: 1; }
-.daily-living .claimed > .daily-well, .daily-living .claimed > .daily-task-col { opacity: 0.55; }
-.daily-living .daily-task > .banner-card-frame { display: none; }
-.daily-living .daily-task > .daily-well { background-color: var(--note-well); border-color: var(--parchment-roll); }
-.daily-living .daily-task-name { color: var(--parchment-ink); }
-.daily-living .daily-progress, .daily-living .daily-reward { color: var(--note-ink-soft); }
-.daily-living .daily-missing { color: var(--wax); }
-.daily-living .bar.daily-bar { border-color: var(--note-ink-soft); background-color: var(--note-well); }
-.daily-living .daily-bar > .bar-fill { background-color: var(--note-bar); }
-.daily-living .ready .daily-bar > .bar-fill { background-color: var(--note-bar-ready); }
+.daily-task > .banner-card-frame { display: none; }
+.daily-task.claimed > .daily-well, .daily-task.claimed > .daily-task-col { opacity: 0.55; }
+.daily-pin { position: absolute; left: 9px; top: 6px; width: 12px; height: 15px; }
+.daily-task > .daily-well { width: 44px; height: 44px; background-color: var(--note-well); border-color: var(--parchment-roll); }
+.portrait .daily-task > .daily-well { width: 40px; height: 40px; }
+.daily-task-col { flex-grow: 1; flex-shrink: 1; margin: 0 10px; }
+.daily-task-name { font-size: 13px; -unity-font-style: bold; color: var(--parchment-ink); white-space: normal; }
+.daily-panel .bar.daily-bar { height: 8px; margin-top: 5px; border-radius: 0; border-width: 1px; border-color: var(--note-ink-soft); background-color: var(--note-well); }
+.daily-panel .daily-bar > .bar-fill { border-radius: 0; background-color: var(--note-bar); }
+.daily-panel .ready .daily-bar > .bar-fill { background-color: var(--note-bar-ready); }
+.daily-meta { flex-direction: row; justify-content: flex-start; margin-top: 3px; }
+.daily-progress, .daily-reward { font-size: 11px; color: var(--note-ink-soft); }
+.daily-panel .daily-missing { margin-top: 2px; color: var(--wax); }
 .daily-pay { flex-direction: row; align-items: center; justify-content: flex-end; flex-shrink: 0; min-width: 78px; }
 .daily-pay-icon { width: 20px; height: 20px; margin-right: 5px; }
 .daily-pay-text { font-size: 13px; -unity-font-style: bold; color: var(--note-ink-soft); margin: 0; padding: 0; }
-.daily-living .daily-task > .daily-ribbon { margin-left: 6px; }
+.ribbon.small.daily-ribbon { width: 112px; height: 36px; }
+.ribbon.small.daily-ribbon > .btn { font-size: 13px; letter-spacing: 3px; }
+.portrait .ribbon.small.daily-ribbon { width: 96px; }
+.portrait .ribbon.small.daily-ribbon > .btn { font-size: 12px; letter-spacing: 1.5px; }
+.daily-panel .daily-task > .daily-ribbon { margin-left: 6px; }
 .daily-stamp {
     flex-shrink: 0; margin: 0 2px 0 0; padding: 3px 7px; rotate: -9deg; font-size: 16px; -unity-font-style: bold; letter-spacing: 2px;
     color: var(--wax); border-width: 3px; border-color: var(--wax); -unity-text-align: middle-center; white-space: nowrap;
 }
 /* The bonus: a plank with a wax seal per task claimed. */
-.daily-living .daily-bonus {
-    height: 48px; padding: 0 14px; border-width: 0; background-color: rgba(0, 0, 0, 0);
-    background-image: resource("Art/Ui/plank_wood_mid");
+.daily-bonus {
+    height: 48px; flex-direction: row; align-items: center; padding: 0 14px; background-image: resource("Art/Ui/plank_wood_mid");
     -unity-slice-left: 22; -unity-slice-top: 8; -unity-slice-right: 22; -unity-slice-bottom: 9; -unity-slice-scale: 2px; -unity-slice-type: tiled;
 }
-.daily-living .daily-bonus-icon { display: none; }
-.daily-living .daily-seals { display: flex; flex-direction: row; flex-shrink: 0; }
+.daily-seals { flex-direction: row; flex-shrink: 0; }
 .daily-seal { width: 22px; height: 22px; margin-right: 5px; background-image: resource("Art/Ui/note_seal_off"); }
 .daily-seal.on { background-image: resource("Art/Ui/note_seal"); }
-.daily-living .daily-bonus-text { margin-left: 6px; -unity-font-style: bold; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
+.daily-bonus-text { flex-grow: 1; flex-shrink: 1; margin-left: 6px; font-size: 12px; -unity-font-style: bold; color: var(--parchment-light); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); white-space: normal; }
 .daily-bonus-pay { flex-shrink: 0; font-size: 12px; -unity-font-style: bold; color: var(--gold-bright); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9); }
 .daily-bonus > .daily-ribbon { margin-left: 12px; }
-/* Side by side, where the cork has room for three. */
+/* Side by side, where the board has room for three. */
 .daily-columns .daily-list { flex-direction: row; justify-content: space-between; align-items: flex-start; }
 .daily-columns .daily-task.banner-card {
     width: 270px; min-height: 291px; flex-direction: column; margin: 0 0 12px 0; padding: 26px 26px 24px 20px;
@@ -597,8 +608,6 @@
 .daily-columns .daily-bonus { width: 616px; height: 60px; padding: 0 20px; margin-top: 14px; align-self: center; }
 .daily-columns .daily-seal { width: 28px; height: 28px; }
 .daily-columns .daily-bonus-text, .daily-columns .daily-bonus-pay { font-size: 14px; }
-
-.daily-missing { margin-top: 2px; }
 
 /* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */
 .btn.locked { opacity: 0.45; }
