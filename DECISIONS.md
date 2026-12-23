@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Worn gear redrawn, and shown wherever you wear it (mockups/worn-gear)
+- Decision: build the whole mockup: a shape of its own for every tier of armour and weapon, matching icons, gear that never showed
+  (skilling outfits, skill gloves, stealth gear, capes, boots) drawn on you, and you in the Gear window.
+- Why: not given ("Build all of it").
+- Rejected: building only the gear shown in fights.
+- Details (Claude's choice): while you work, your skilling outfit shows over the default Adventurer look only; an outfit picked in
+  Appearance wins (proposed to the owner, who didn't change it). Jewellery stays undrawn: at this size it would be a pixel or two. The
+  Cutpurse's Knife and Shuttered Lantern don't show at work, as your hands hold the job's tools.
+
 ## 2026-12-23: Thieving's marks match the player's style
 - Decision: the ten people you pickpocket are redrawn like the player characters: pixel by pixel, with floating hands.
 - Why: not given ("update the thieving NPCS to look like the modern character designs"). Replaces "Townsfolk keep their look" in the

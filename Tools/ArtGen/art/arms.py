@@ -32,6 +32,8 @@ RIGHT, DOWN = (1.0, 0.0), (0.0, 1.0)
 
 def glove(skin):
     """(hand, rim) of the current outfit (the crew is drawn with none, so bare), each a (base, f) pair."""
+    if wardrobe.WORK_GLOVES[0]:
+        return tuple((c, 1.0) for c in wardrobe.WORK_GLOVES[0])
     m = wardrobe.mastery()
     if m:
         return (m.hand, 1.0), (m.rim, 1.0)

@@ -56,14 +56,6 @@ def ward(c):
     c.circle(0.50, 0.42, 0.10, SOUL)
 
 
-def scythe(c):
-    """Reaper's Scythe: a long shaft and a pale curved blade."""
-    c.line([(0.24, 0.94), (0.66, 0.08)], WOOD, 0.06)
-    c.poly([(0.62, 0.08), (0.70, 0.14), (0.40, 0.18), (0.10, 0.34), (0.26, 0.18), (0.46, 0.08)], STEEL)
-    c.poly([(0.62, 0.08), (0.70, 0.14), (0.48, 0.14), (0.54, 0.09)], shade(STEEL, 1.3))
-    c.circle(0.62, 0.14, 0.04, SOUL2)
-
-
 def hood(c):
     """Gravecloth Hood: a black hood, empty inside but for two pale eyes."""
     c.ellipse(0.16, 0.10, 0.84, 0.86, ROBE)
@@ -108,4 +100,4 @@ def _f(fn):
 
 
 soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon = _f(soul), _f(mark), _f(hunger), _f(hourglass), _f(ward)
-scythe_icon, hood_icon, pet_icon, frame_icon = _f(scythe), _f(hood), _f(pet), _f(frame)
+hood_icon, pet_icon, frame_icon = _f(hood), _f(pet), _f(frame)

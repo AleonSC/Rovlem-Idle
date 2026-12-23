@@ -111,6 +111,7 @@ static partial class Tests
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);
         Run("All content has art", ContentArt);
+        Run("Worn gear is drawn on you, in fights and at work", WornGearArt);
         Run("USS: themes, categories, no hard-coded colours", UssColours);
         Run("USS: only pseudo-classes Unity knows", UssPseudoClasses);
         Run("Statistics count actions, items, combat", StatsCounting);
@@ -230,6 +231,7 @@ static partial class Tests
         Run("Gear: equip, swap, unequip, requirements", GearEquip);
         Run("Gear: pocket items fill either pocket", GearPockets);
         Run("Gear sets: each skill wears its own loadout, switched on start", GearSetsPerSkill);
+        Run("Gear sets: what a set holds, worn or not", GearSetsHold);
         Run("Gear sets: three loadouts, saved slots, save round trip, old saves", GearSetsLoadouts);
         Run("Gear sets: three loadouts per combat style, weapons kept to their style, old Combat set split", LoadoutsPerStyle);
         Run("Skilling outfits: shop, three slots as one item, XP, gear sets", SkillingOutfits);

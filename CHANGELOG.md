@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Worn gear is redrawn, on you and as icons: all ten tiers of plate, leather and robes, every sword, shield, bow and staff, the rare drops, stealth gear and training gear. Each tier now has its own shape instead of the same one in another colour, so you can tell Duskite from Astralite at a glance. In fights your hands wear your gauntlets or gloves, your cape and boots show, a mage no longer hides their face behind their fist, and the black bar under your feet is gone. Armour and weapons being made on the anvil, workbench and bow stand, and the suit in the Reaper's keep, match
+- Your skilling outfit, skill gloves and stealth gear show on you while you work that skill (they never showed before). If you picked another outfit in Appearance, you see that one instead
+- Gear window: you stand beside the slots (above them on phones held upright) wearing the loadout you're looking at, in front of the area you fight in
 - Sailing: the ferry's oars rest while it's moored at the pier. They used to keep rowing while you were idle; now they start when it casts off
 - Thieving: the ten people you pickpocket are redrawn in the style of your own character: proper faces, belts and boots, big floating hands, and what each carries held in one of them (the fisherman has a catch on his line, the banker a ledger, the treasurer a great gold key). The two guards at the city gate on the loading screen change with them
 - Quests are written on parchment. The quest log is a row of notices, each on its own pin, and the picked one slides out beside a big sheet with the quest on it (phones held upright: the sheet opens over the list). Locked quests are on darker paper, finished ones are stamped DONE. Requirements and rewards sit side by side, every reward has its picture, and the ink stays readable whatever colours you play with

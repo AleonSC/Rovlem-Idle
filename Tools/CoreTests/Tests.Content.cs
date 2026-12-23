@@ -149,6 +149,53 @@ static partial class Tests
         return b[20] << 24 | b[21] << 16 | b[22] << 8 | b[23];
     }
 
+    /// <summary>What you wear is drawn on you: in fights and the Gear window (Fighter.cs; Tools/ArtGen art/worn/looks.py) a layer
+    /// for everything but jewellery, ammo, pocket items and held tools, and a hand for gloves and bodies; at work
+    /// (WorkGear.cs; art/worn/at_work.py) what only goes in one skill's set (but what's held: your hands hold the job's
+    /// tools), for every clip of that skill's.</summary>
+    static void WornGearArt()
+    {
+        const string art = "Assets/Resources/Art/";
+        var drawn = new HashSet<EquipSlot> { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body, EquipSlot.Legs, EquipSlot.Shield, EquipSlot.Cape, EquipSlot.Boots };
+        var missing = new List<string>();
+        var clipsOf = new Dictionary<string, HashSet<string>>(); // skill -> its outfit's clips
+        foreach (var it in content.ItemList)
+        {
+            var e = it.Equip;
+            if (e == null || it.HeldTool != null) continue;
+            if (drawn.Contains(e.Slot) && !File.Exists(art + "Anim/gear_" + it.Id + ".png")) missing.Add("Anim/gear_" + it.Id);
+            if ((e.Slot == EquipSlot.Gloves || e.Slot == EquipSlot.Body) && !File.Exists(art + "Anim/glove_" + it.Id + ".png")) missing.Add("Anim/glove_" + it.Id);
+            string skill = Outfits.SkillOf(it);
+            if (skill == null || e.Slot == EquipSlot.Weapon || e.Slot == EquipSlot.Shield || !drawn.Contains(e.Slot) && e.Slot != EquipSlot.Gloves) continue;
+            HashSet<string> clips;
+            if (!clipsOf.TryGetValue(skill, out clips))
+            {
+                clipsOf[skill] = clips = new HashSet<string>();
+                string all = art + "WorkGear/" + Outfits.For(content, skill).Id;
+                if (Directory.Exists(all)) foreach (var f in Directory.GetFiles(all, "*.png")) clips.Add(Path.GetFileName(f));
+                foreach (var clip in new[] { "player_" + content.Skill(skill).Verb, "player_" + content.Skill(skill).Verb + "_idle" })
+                    if (!clips.Contains(clip + ".png")) missing.Add(all + "/" + clip);
+            }
+            foreach (var clip in clips)
+            {
+                string worn = art + "WorkGear/" + it.Id + "/" + clip, plain = art + "Anim/" + clip;
+                if (!File.Exists(worn)) missing.Add("WorkGear/" + it.Id + "/" + clip);
+                else if (!File.Exists(plain) || PngWidth(worn) != PngWidth(plain)) missing.Add("WorkGear/" + it.Id + "/" + clip + " (its size isn't the clip's)");
+            }
+        }
+        Check(clipsOf.Count >= 18, "every working skill has gear to show at work: " + clipsOf.Count);
+        // Every clip of you at work belongs to a skill, so its gear shows on it.
+        foreach (var f in Directory.GetFiles(art + "Anim", "player_*.png"))
+        {
+            string clip = Path.GetFileName(f);
+            if (clip.StartsWith("player_fight_") || clip.StartsWith("player_look_") || clip == "player_walk.png") continue;
+            bool owned = false;
+            foreach (var clips in clipsOf.Values) owned |= clips.Contains(clip);
+            if (!owned) missing.Add("WorkGear for " + clip);
+        }
+        Check(missing.Count == 0, missing.Count + " missing: " + string.Join(", ", missing.GetRange(0, Math.Min(8, missing.Count)).ToArray()));
+    }
+
     static void ContentArt()
     {
         // Sprites come from Tools/ArtGen/artgen.py build. Recipes reuse their output item's sprite.
@@ -217,20 +264,12 @@ static partial class Tests
                     if (!File.Exists(art + "Anim/" + name + ".png")) missing.Add("Anim/" + name);
                 break;
             }
-        // Fight scene clips (CombatScene.cs, anim.py build_combat): the body, each style's arm, every monster, and a
-        // fight look (art/fight_gear.py) for every weapon, helmet, body, legs and shield (not gear that only goes in a
-        // skill's own set, never worn in a fight: skilling outfits and stealth gear, Outfits.SkillOf).
+        // Fight scene clips (CombatScene.cs, anim.py build_combat, build_fights): the body, each style's arm, every monster
+        // (what you wear: WornGearArt).
         foreach (var cov in new[] { "", "_h", "_b", "_l", "_hb", "_hl", "_bl", "_hbl" }) // the outfit plain under gear (anim.py COVERS)
             if (!File.Exists(art + "Anim/player_fight_body" + cov + ".png")) missing.Add("Anim/player_fight_body" + cov);
         foreach (var style in CombatStyle.Skills)
             if (!File.Exists(art + "Anim/player_fight_" + style + "_arm.png")) missing.Add("Anim/player_fight_" + style + "_arm");
-        foreach (var it in content.ItemList)
-        {
-            var e = it.Equip;
-            if (e == null || e.Covers != null || Outfits.SkillOf(it) != null) continue;
-            if (e.Slot != EquipSlot.Weapon && e.Slot != EquipSlot.Head && e.Slot != EquipSlot.Body && e.Slot != EquipSlot.Legs && e.Slot != EquipSlot.Shield) continue;
-            if (!File.Exists(art + "Anim/gear_" + it.Id + ".png")) missing.Add("Anim/gear_" + it.Id);
-        }
         foreach (var m in content.MonsterList)
             foreach (var clip in new[] { "idle", "attack", "hit", "death" })
                 if (!File.Exists(art + "Anim/" + m.Id + "_" + clip + ".png")) missing.Add("Anim/" + m.Id + "_" + clip);
