@@ -13,7 +13,7 @@ from PIL import Image
 
 from . import extras, held, leather, plate, practice, robes
 from .pixels import F, SKIN, fist, layer, mix, over, palette, stamp, turned
-from ..core import OUTLINE, hexc, shade
+from ..core import OUTLINE, ground as shadow_under, hexc, shade
 from ..crafting import TOTEM_WOOD
 from ..farming import SKILL_GLOVES
 from ..gear import GEAR_METALS
@@ -199,14 +199,7 @@ def _worn(look, dy):
 
 def ground():
     """The soft shadow you stand in."""
-    img = Image.new("RGBA", (F, F))
-    px = img.load()
-    for x in range(F):
-        for y in range(40, F):
-            d = ((x - 15) / 10.5) ** 2 + ((y - 45.5) / 2.2) ** 2
-            if d < 1:
-                px[x, y] = (0, 0, 0, int(120 * (1 - d) ** 0.5))
-    return img
+    return shadow_under(Image.new("RGBA", (F, F)))
 
 
 HURT = ((-2, 8), (-3, 12), (-1, 4))  # knocked back: shift, then tilt about the feet

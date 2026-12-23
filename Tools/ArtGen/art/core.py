@@ -29,6 +29,11 @@ class Canvas:
         self.n = n
         self.img = Image.new("RGBA", (n, n), (0, 0, 0, 0))
         self.d = ImageDraw.Draw(self.img)
+        self.feet = None
+
+    def stand(self, cx=15, rx=10.5):
+        """The figure stands in a soft shadow (ground): render lays it under everything, so it gets no outline."""
+        self.feet = (cx, rx)
 
     def _p(self, x, y):
         return (x * self.n, y * self.n)
@@ -51,6 +56,17 @@ class Canvas:
 
     def line(self, pts, c, w):
         self.d.line([self._p(x, y) for x, y in pts], fill=c, width=max(1, round(w * self.n)), joint="curve")
+
+
+def ground(img, cx=15, rx=10.5):
+    """The soft shadow a 48 px figure stands in, centred at cx and rx px to each side, where img is empty. Returns img."""
+    px = img.load()
+    for x in range(img.width):
+        for y in range(40, 48):
+            d = ((x - cx) / rx) ** 2 + ((y - 45.5) / 2.2) ** 2
+            if d < 1 and px[x, y][3] == 0:
+                px[x, y] = (0, 0, 0, int(120 * (1 - d) ** 0.5))
+    return img
 
 
 class Style:
@@ -105,7 +121,7 @@ def render(draw_fn, style):
         wardrobe.bloom(out, OUTLINE)
         if getattr(draw_fn, "glow", None):  # the worn gear's icons (art/worn/icons.py)
             draw_fn.glow(out)
-    return out
+    return ground(out, *cv.feet) if cv.feet else out
 
 
 def font(size, bold=False):

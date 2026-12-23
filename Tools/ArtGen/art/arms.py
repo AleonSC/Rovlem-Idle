@@ -99,6 +99,8 @@ def nearer(body, px):
         t = Canvas(c.n)
         body(t)
         c.img.alpha_composite(t.img, (px, 0))
+        if t.feet:
+            c.stand(t.feet[0] + px, t.feet[1])
     return draw
 
 

@@ -11,7 +11,8 @@ the mockup's.
 2. **Lookalike colours.** With one shape, some tiers were hard to tell apart: Duskite and Astralite, Iron and Titanium, Studded and
    Drakehide, Apprentice and Mystic.
 3. **Behind the character.** The player was redrawn pixel by pixel on 2026-12-22; the gear was still the older flat blocks and covered it.
-4. **Pose.** A mage's fist hid their face at rest. Hands stayed bare in full plate. The feet's shadow got the outline and turned into a black bar.
+4. **Pose.** A mage's fist hid their face at rest. Hands stayed bare in full plate. The feet's shadow got the outline and turned into a black bar
+   (gone in fights with the build, in the work scenes later the same day).
 5. **Gear that never showed:** the 18 skilling outfits, the 18 skill gloves and Thieving's stealth gear (cape, boots, mask...).
 6. **You never saw yourself.** Worn gear was drawn only in the fight; the Gear window showed icons alone.
 7. **Icons:** the ten helmets' plumes were cut off by the top edge.

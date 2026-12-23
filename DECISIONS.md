@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: No black bar under the feet at work
+- Decision: remove the black bar under the characters' feet in the work scenes too, as fights already had.
+- Why: not given ("Remove the black bar").
+- Rejected: leaving it, which would have saved redrawing about 100 MB of outfit pictures.
+- Details (Claude's choice): a soft shadow takes its place, as in fights, so nobody floats. The solid black strips under dock jobs,
+  barn jobs, farm chores, spells and rites became soft shadows too: beside the new feet they read as the same bar.
+
 ## 2026-12-23: Worn gear redrawn, and shown wherever you wear it (mockups/worn-gear)
 - Decision: build the whole mockup: a shape of its own for every tier of armour and weapon, matching icons, gear that never showed
   (skilling outfits, skill gloves, stealth gear, capes, boots) drawn on you, and you in the Gear window.

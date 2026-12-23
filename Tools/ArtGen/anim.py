@@ -1049,7 +1049,7 @@ def player_pose(axe_deg, bob=0, who="player", metal=None, tool="chop", arm=True,
     b = bob / F
 
     def draw(c):
-        c.ellipse(0.10, 0.90, 0.52, 0.98, (0, 0, 0, 70))
+        c.stand()
         if who == "player":  # the picked outfit (art/outfit_art.py), its head and headgear too
             wardrobe.side_legs(c, hexc("#4a3423"), b)
             outfit_art.side_body(c, 0, round(bob))
@@ -1431,7 +1431,7 @@ def foreman_pose(point_deg=None, bob=0, bare=False):
     b = bob / F
 
     def draw(c):
-        c.ellipse(0.10, 0.90, 0.52, 0.98, (0, 0, 0, 70))
+        c.stand()
         c.rect(0.22, 0.80, 0.29, 0.94, hexc("#3a3a42"))  # legs
         c.rect(0.33, 0.80, 0.40, 0.94, shade(hexc("#3a3a42"), 0.8))
         c.poly([(0.16, 0.82 + b), (0.20, 0.56 + b), (0.42, 0.56 + b), (0.44, 0.82 + b)], cloth)
