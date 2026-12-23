@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Husbandry's living light barn redrawn, at 45% (mockups/husbandry-fancy)
+- Decision: build the redrawn barn into the living light setting, wide and upright, at 45% strength (option B: the cards' own
+  frosted glass stays at 20%). The same barn with everything in its place, still following the time of day.
+- Why: the owner asked for it "as detailed as sailing and woodcutting", and "basically be the same scene, just better details",
+  then picked the brightness ("Build B at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): the cat keeps its round but is solid, as the owner asked of Crafting's, and walks at that cat's pace,
+  so the round takes 77 seconds instead of 24. The upright barn gains door leaves, a window, the rope, a dozing cat and a hen,
+  as shown in the mockup. The still barn (setting off) is unchanged.
+
 ## 2026-12-23: Foraging's living light tent as detailed as Woodcutting and Sailing (mockups/forage-tent-detailed)
 - Decision: build the detailed tent into the living light setting, wide and upright, in place of the plainer one of the day
   before. Every prop stays where it was, and so do the 45% strength and half of the hour's tint.
