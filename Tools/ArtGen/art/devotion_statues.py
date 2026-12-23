@@ -1,4 +1,4 @@
-"""Devotion's statues (backdrop_devotion.py, living_devotion.py; mockups/devotion-living): the same gods, poses and places as backdrop_devotion.py's,
+"""Devotion's statues (backdrop_devotion.py; the living temple has its own, living_devotion_statues.py): the same gods, poses and places as backdrop_devotion.py's,
 carved with more care: shaded robes with folds and trimmed hems, faces, hands, hair, and their things drawn finer.
 Each draws onto the temple at CX, standing on the plinth (top 104)."""
 

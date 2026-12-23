@@ -237,10 +237,13 @@ the rest) stay landscape-only.
   Done, a pillar of light takes it into a case that five fill. Behind the list is a mystical library: bookshelves floor
   to ceiling, tall windows, books flying across. There only the windows follow the time of day: their sky, the sun or moon
   arcing across them, and the light rays they cast, which swing with it.
-  With Settings → Graphics → Living light on, the library is lit by its own lights through the day: the
-  window shafts lean with the sun or moon and dust drifts down them, books flap across the room, an open grimoire floats
-  over the rug turning its pages with letters of light rising off it, the rug's rune ring turns, floating candles bob
-  and light the room at night, motes of magic drift and rune-marked spines twinkle; portrait has its own upright one.
+  With Settings → Graphics → Living light on, the library is redrawn in full detail and follows the time of day, as bright as
+  Woodcutting's places (45%): every book is drawn on carved shelves among glyphs, scrolls, crystals and globes, and the windows,
+  the floating candles and the grimoire light them and throw their shadows. The windows, each with a rune in coloured glass, look
+  out on one valley (a waterfall, a castle over a lake, a town), so one sun or moon crosses them. Books flap across the room, one
+  leaves its shelf, flies a round and puts itself back, the grimoire floats over the rug turning its pages while runes rise off
+  the turning ring, a quill writes by itself at a desk, and an owl looks about. Upright phones get their own room with one window
+  (no desk).
 - **Herblore**: 14 potions, brewed at six living places that follow the time of day (cottage, charcoal burners, deep wood, physic garden, sun terraces, moon circle): the recipe's herbs go in, you stir, dip a flask and set it on a rack that five fill; one combat and one skilling slot, a dose used per action or attack; with Auto-drink on, the next is drunk from the bank when one runs out. With Settings → Graphics → Living light on, the backdrop is an apothecary's cellar under a stone vault, as bright as Woodcutting's places (45%): the cauldron bubbles green over a crackling fire under a copper hood, steam curls, herbs sway, potions glow on the shelves, the still drips, clouds cross the moon over a garden and a lamplit glasshouse, spores drift out of a glowing mushroom grotto, the wet floor mirrors it all and Bubbles the toad blinks. While you brew, the ladle stirs itself, the brew turns green, violet and gold, five ingredients circle over the pot, a ring of runes turns round it, sparks wind up into the hood and the brew's light tints the room.
 - **Devotion**: choose one of 7 gods as patron. Burning their offerings fills favor (fades over time); at 25/50/100%
   their blessing works in part or in full. Extras: relics, incense (one stick in the censer, lasting 25-30 Devotion actions; making incense doesn't count), and an altar where Husbandry animals start a Rite
@@ -249,10 +252,13 @@ the rest) stay landscape-only.
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles). The statues are
   carved in detail (faces, hands, robes with folds, the things they hold). With Settings → Graphics → Living light
-  on, the temple is lit by a shaft of the god's light from the window and the braziers' flickering fires:
-  dust drifts in the light, the hangings sway, smoke curls up, and each god adds their own (Solenne's drifting chaff,
-  Aurel's glinting coins, Meridane's rippling water light, Varkhul's glowing cracks and embers, Pellwick's lanterns
-  and fireflies, Korrath's streaming banners and sparks, Morvaine's cold candles and falling ash).
+  on, the temple is redrawn in full detail, as bright as Woodcutting's places (45%): arches between carved pillars,
+  stained glass round the window, offerings and candles on the altar, all lit by the window's light and the braziers'
+  flickering fires, which throw shadows and shine in the floor. Dust drifts, the hangings sway, smoke curls up, and
+  each god adds their own: Solenne's sunflowers, butterflies and drifting chaff; Aurel's treasure chest, glinting coins and
+  tipping scales; Meridane's coral, fish and rippling water light; Varkhul's tool racks, glowing cracks and embers;
+  Pellwick's masks, lanterns, spinning coin and black cat; Korrath's drums, helms and streaming banners; Morvaine's
+  urns, raven, cold candles and falling ash. With no patron there's ivy, rubble and a robin in a cold brazier.
   The scene above the list is your patron's living shrine at the time of day (a forgotten one in the woods before you choose). Five burns finish a rite: each lays a log and throws on the offering, which flashes in the god's colour, the fire grows, and on the fifth their sign rises from it before it burns down. Incense is made at a bench there, five to a bowl.
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
   LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is

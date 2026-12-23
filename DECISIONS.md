@@ -35,6 +35,17 @@ Entry format:
 - Why: "fix 1. fix 2. fix 3. leave 4 alone for now."; no reason given for leaving the pet.
 - Rejected: none.
 
+## 2026-12-23: Devotion's living light temple redrawn, at 45% (mockups/devotion-fancy)
+- Decision: build the redrawn temple into the living light setting, for no patron and all seven gods, wide and upright, at 45%
+  strength (option B: the cards' own frosted glass stays at 20%). Same scene as before.
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting" and "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): arches, stained glass, the god's sign carved round the walls, altar
+  offerings and candles, and extra things for each god. Korrath's sword, Varkhul's hammer and Meridane's trident sit lower so the
+  top edge doesn't cut them off; Solenne also holds a sickle, Pellwick a hand of cards, Meridane a pearl. The still temple
+  (setting off) is unchanged.
+
 ## 2026-12-23: The title screen's keep hall (mockups/menu-bricks)
 - Decision: build option B, the keep hall: castle stone, two leaded windows the light comes from and a flagstone floor, for adventurers with no scene of their own.
 - Why: the owner asked for "a better visual for the background brick texture and the rays of light", then picked it ("build the keep hall"); no
@@ -42,6 +53,17 @@ Entry format:
 - Rejected: A, the same bricks redrawn with light that falls on them.
 - Details (Claude's choice, told to the owner): the adventurer is about 7% smaller so their pixels line up with the wall's; the hall keeps its own colours
   whatever the background colour theme (the keep doors, now the same stone, still take it); no gold bar under the feet.
+
+## 2026-12-23: Inscription's living light library redrawn, at 45% (mockups/inscription-fancy)
+- Decision: build the redrawn library into the living light setting, wide and upright, at dawn, day, dusk and night, at 45%
+  strength (option B).
+- Why: the owner asked for it "as detailed as sailing and woodcutting", "basically the same scene, just better details", then
+  picked the brightness ("Build it at 45%"). Claude had recommended 45%, as the detail gets lost at 20% and the other redrawn
+  skills show at 45%.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): the windows share one valley, so there is one sun or moon and not three; rune
+  glass in the windows; glyphs, scrolls and crystals on the shelves; a desk with a quill that writes by itself, a basket of scrolls,
+  a pile of tomes and an owl; a book that puts itself back; runes rising off the rug. The still library is unchanged.
 
 ## 2026-12-23: Questing's living light guild hall redrawn, at 45% (mockups/questing-fancy)
 - Decision: build the redrawn guild hall into the living light setting, wide and upright, at 45% strength (option B).
