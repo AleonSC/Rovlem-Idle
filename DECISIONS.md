@@ -13,10 +13,13 @@ Entry format:
 ```
 
 ## 2026-12-23: Hunter keeps bait: the right one makes catches quicker (mockups/hunter)
-- Decision: Hunter has a bait system. You need a specific bait for quicker catch times.
-- Why: "i do like the idea of a bait system. you need a specific bait for quicker catch times".
+- Decision: Hunter has a bait system. You need a specific bait for quicker catch times. A check box next to the bait turns it off, and
+  it is off by default.
+- Why: "i do like the idea of a bait system. you need a specific bait for quicker catch times"; "add a check box next to the bait to disable it, and
+  keep it disabled by default".
 - Details (Claude's choice, not yet approved): one bait per beast, all items the game already has (Raw Salmon for the Great Bear, Willow
-  Logs for the River Beaver). 20% less time a catch; one bait lasts 5 catches; optional. A slot top right of the scene uses it by itself.
+  Logs for the River Beaver). 20% less time a catch; one bait lasts 5 catches; each beast remembers its own
+  box. A slot top right of the scene is the same switch for the beast being hunted.
 
 ## 2026-12-23: Hunter gear is made from lots of materials, not trophies (mockups/hunter)
 - Decision: Hunter's gear takes a significant amount of certain materials, and maybe a rare drop from specific animals. No trophies.

@@ -5,13 +5,13 @@ materials and maybe a rare drop, no trophies. Trails, alphas and trophies went w
 to catch it quicker. Nothing is in the game yet.
 
 - `1-page.png`: the Hunter page. You hide behind a bush with the rope while the beast comes to the trap. The bait slot is top right of
-  the scene, like Thieving's tea and Farming's compost. No apples left, so the Musk Deer card keeps its normal time.
-- `2-every-beast.png`: all 13 beasts with their loot open (level 99, so nothing is locked; times are without bait).
+  the scene, like Thieving's tea and Farming's compost. Bait is ticked for the Great Bear only.
+- `2-every-beast.png`: all 13 beasts with their loot open (level 99, so nothing is locked), with bait off as it starts.
 - `3-places.png`: the five hunting grounds.
 - `4-phone.png`: the page on a phone.
 
-It is a skill page as it is today. New on a card: the bait line (what the beast likes, how many you hold, a green time while it's
-quicker) and the gold rare-drop line in the loot.
+It is a skill page as it is today. New on a card: the bait line (a check box, what the beast likes, how many you hold, a green
+time while it's quicker) and the gold rare-drop line in the loot.
 
 HTML laid out with the game's own styles, not a game capture. `hunter.css` is what the page adds to them. All Hunter art here is a
 placeholder (`python3 make.py` draws `art/`), the picture behind the cards is borrowed from Combat and Foraging, and the save is made up.
@@ -48,7 +48,9 @@ combat-only.
 
 Each beast likes one bait. With it, catches take **20% less time**; without it, hunting goes on at normal speed.
 
-- One bait lasts 5 catches. The slot uses the right bait for the beast by itself; click it to stop or start.
+- **Off until you tick it.** The check box on a beast's card turns its bait on or off, and the game remembers it for each beast. The
+  slot in the scene is the same switch for the beast you're hunting, grey while off.
+- One bait lasts 5 catches. Out of bait: the box stays ticked and picks up again when you have more.
 - It works offline until it runs out. Your trappers don't use it.
 - All of them are things the game already has. Apples and Moonmelons are in no recipe today.
 
@@ -165,7 +167,7 @@ Leather keeps its 4s a hide, and barbed arrows take as long to fletch as metal o
 
 - Gear takes a lot of certain materials and, on the best pieces, one rare drop (owner). It took trophies before.
 - Trails, alphas and trophies dropped with them (Claude's choice).
-- Bait is now one specific food per beast for quicker catches (owner). It filled the trail before, with Burnt Food or Truffles.
+- Bait is now one specific food per beast for quicker catches, off until you tick its box (owner). It filled the trail before, with Burnt Food or Truffles.
 - Blowpipe and Viper Gloves dropped: the horn bow fills level 30, and Sabreclaw Gloves carry the damage over time.
 - The sets moved from 50 to 60, to match the level you catch those beasts.
 - Fangs make their own arrows instead of replacing the bar in starsteel ones, which would have made cheap copies sell high.
