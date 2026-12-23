@@ -13,13 +13,13 @@ something always moves.
 - mining: a great cavern (living_cavern.py; mockups/mining-cavern): a shaft of light on giant crystals in a lake that
   mirrors them, far galleries in the haze, ore carts on a trestle, a hoist, lanterns, a canary and a mole. The ore cart
   still rolls past in front (fx(): BackdropFx's cart, in front of the loop).
-- fletching: the bowyer's workshop redrawn in full (living_workshop.py; mockups/fletching-detailed): sun through the
-  window, a brazier under the glue pot, a swinging lantern, feathers drying on a line, dust in the light.
+- fletching: the bowyer's workshop, as detailed as the trees' places (living_workshop.py; mockups/fletching-fancy): sun
+  through the window, coals under the glue pot, a swinging lantern, feathers drying on a cord, dust in the light.
 - thieving: the alley at night, as detailed as the trees' places (living_alley.py; mockups/thieving-fancy): a clock
   tower under the moon, a swinging lantern, washing and sign swaying, a lookout with a rope, a cat on the eaves, eyes at
   the peephole, the watch passing. Each job's place has its own loop, as detailed (living_thieving.py).
-- arcana: the sanctum redrawn in full (living_arcana.py; mockups/arcana-living): a rose window's pillar of light on a
-  turning rune circle, an orrery floating over it, stained-glass moonlight, books, potions, a crystal, violet fire.
+- arcana: the sanctum, as detailed as the trees' places (living_arcana.py; mockups/arcana-fancy): a vaulted hall with a
+  great window on the night, a library and a stillroom, a mirrored floor, the rune circle's pillar of light, an orrery.
 
 Each is drawn wide (432x150) and tall for portrait (144x256). backdrops.py writes the frames as BackdropFx loops
 ("<skill>_living", "<skill>_living_portrait") and the cards' blurs (Art/LivingBackdrops); the still scenes stay as
@@ -219,7 +219,7 @@ def frames(sid, tall=False):
     elif sid == "mining":
         return living_cavern.frames(tall)  # feathered already
     elif sid == "fletching":
-        scene = living_workshop.Workshop(_Grid(w, h))
+        return living_workshop.frames(tall)  # feathered already
     elif sid == "arcana":
         return living_arcana.frames(tall)  # feathered already
     elif sid == "thieving":
