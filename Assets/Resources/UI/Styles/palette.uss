@@ -170,8 +170,8 @@
     --store-caps: #e8cf9c; --store-value: #ffe39a; --store-note: #f0d8a8; --store-gem: #f0c878;
     --store-shaded: #857c78; --store-glow: rgba(255, 206, 110, 0.62); --store-gilt: #ffe39a; --store-gilt-mid: #d9a03c;
     --store-gilt-dark: #7a5418; --store-gilt-line: #2a1a08; --store-shade: rgba(24, 14, 8, 0.88);
-    /* The Trading Post's stall (trading.uss): its back wall's shade, the lanterns' light and the picked item's. */
-    --stall-wall: #1e130c; --stall-lantern: rgba(255, 190, 86, 0.5); --stall-pick: rgba(255, 206, 108, 0.6);
+    /* The Trading Post's stall (trading.uss): its back wall's shade, the lanterns' light, the picked item's and, on the counter, its. */
+    --stall-wall: #1e130c; --stall-lantern: rgba(255, 190, 86, 0.5); --stall-pick: rgba(255, 206, 108, 0.6); --stall-stand: rgba(255, 206, 108, 0.28);
     /* The Reaper's shop (hall.uss): the dark behind his shelves, the light behind a thing and behind the picked one, a thing out
        of reach, the cabinet's small caps; ink on a toe tag, its price, its count, and what's yours. */
     --hall-dark: #120a10; --hall-glow: #dbccf1; --hall-pick: #95eee3; --hall-off: #cfcbd2; --hall-caps: #cbbde0;
