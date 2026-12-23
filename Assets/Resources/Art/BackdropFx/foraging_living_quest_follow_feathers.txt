@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/foraging_living_quest_follow_feathers.
+loop living_quest_follow_feathers 0 0 12 48 4

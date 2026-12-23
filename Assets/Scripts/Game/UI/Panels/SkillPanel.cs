@@ -132,26 +132,34 @@ namespace Lemrov.Unity.UI
         /// <summary>Scenes that change cross-fade (null for other skills): two layers, the backdrop and a twin over it, each
         /// with its own blur behind every card; a change fills the hidden one and fades to it (FadeTo, StepFade).
         /// Fishing: the water under the spot you fish, its catch swimming in it (each layer has its own fish); Woodcutting:
-        /// the place of the tree you chop; Foraging: the place of the plant you pick (<see cref="NodeScenes"/>); the skill's own
-        /// scene comes back when you stop.
+        /// the place of the tree you chop; Foraging: the place of the plant you pick (<see cref="NodeScenes"/>); any skill with
+        /// one: the place of a quest step (<see cref="QuestScenes"/>); the skill's own scene comes back when you stop.
         /// Devotion: the temple dressed for your patron.</summary>
         VisualElement[] sceneLayers;
         UnderwaterFish[] swimmers;
         int sceneOn;
         float sceneFade = 1f; // 0..1 through the cross-fade; 1 = settled
         const float SceneFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
-        /// <summary>A tree's or plant's own place, and (living light only) the place of a Thieving job and Fishing's waters, show brighter
+        /// <summary>A tree's, plant's or quest step's own place, and (living light only) the place of a Thieving job and Fishing's waters, show brighter
         /// (the owner's picks, as Sailing's 45%). A tree's or plant's takes only half the hour's tint, as it has a light of its own (a moon,
         /// a sunset); a water takes all of it (<see cref="PlaceTintShare"/>); a job's is always at night and takes none. Their cards' blurs
         /// stay at BackdropOpacity, so they read as well.</summary>
         const float PlaceOpacity = 0.45f, PlaceTint = 0.5f;
         /// <summary>Per scene layer: it shows such a place (or Foraging's living tent or Fishing's living open water, <see cref="BasePlace"/>).</summary>
         readonly bool[] scenePlace = new bool[2];
-        bool BrightPlaces { get { return ArtScenes(skill.Id) != null || skill.Id == "thieving" || (skill.Id == "fishing" && livingShown == 1); } }
+        bool BrightPlaces { get { return ArtScenes(skill.Id) != null || skill.Id == "thieving" || (skill.Id == "fishing" && livingShown == 1) || (sceneNode != null && sceneNode.QuestId != null); } }
         /// <summary>How much of the hour's tint a bright place takes: all of it under water, where the only light is the sky's.</summary>
         float PlaceTintShare { get { return skill.Id == "fishing" ? 1f : PlaceTint; } }
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef sceneNode;
+        /// <summary>The page cross-fades to the places of its nodes, or some of them (set by BuildNodeArea).</summary>
+        bool fadesToNodes;
+        /// <summary>The box of the still scene's own animations (Mining's cart and twinkles) on a page that fades to its nodes'
+        /// places: they go with the still, so it hides in living light and while its layer holds a node's place. Null otherwise.</summary>
+        VisualElement stillFx;
+        /// <summary>The first scene layer holds a node's place, not the skill's own scene.</summary>
+        bool nodeOnFirst;
+        bool StillFxOn { get { return stillFx == null || (livingShown != 1 && !nodeOnFirst); } }
         /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
         string backdropPatron;
         /// <summary>Devotion: the patron's statue lit up (Art/BackdropGlow), one over each scene layer, breathing in and
@@ -597,7 +605,14 @@ namespace Lemrov.Unity.UI
                 backdrop = Ui.Div("node-backdrop");
                 backdrop.pickingMode = PickingMode.Ignore;
                 backdrop.style.backgroundImage = new StyleBackground(backdropTex);
-                backdropFx = BackdropFx.For(backdrop, skill.Id);
+                fadesToNodes = NodeScenes(skill.Id) || LivingNodeScenes(skill.Id) || QuestScenes(skill);
+                if (fadesToNodes)
+                {
+                    stillFx = Ui.Div("node-backdrop-glow"); // fills the backdrop
+                    stillFx.pickingMode = PickingMode.Ignore;
+                    backdrop.Add(stillFx);
+                }
+                backdropFx = BackdropFx.For(stillFx ?? backdrop, skill.Id);
                 if (skill.Id == "sailing")
                 {
                     sailing = new SailingBackdrop(backdrop);
@@ -625,7 +640,7 @@ namespace Lemrov.Unity.UI
                     craftCat = new CraftingCat();
                     nodeArea.Add(craftCat.Layer);
                 }
-                if (NodeScenes(skill.Id) || LivingNodeScenes(skill.Id) || skill.Id == Devotion.SkillId)
+                if (fadesToNodes || skill.Id == Devotion.SkillId)
                 {
                     var twin = Ui.Div("node-backdrop");
                     twin.pickingMode = PickingMode.Ignore;
@@ -916,6 +931,16 @@ namespace Lemrov.Unity.UI
         /// setting off, they keep the skill's own backdrop.</summary>
         static bool LivingNodeScenes(string skillId) { return skillId == "thieving"; }
 
+        /// <summary>A skill with a quest step that has a place of its own (Art/QuestBackdrops, Tools/ArtGen living_quests.py).</summary>
+        static bool QuestScenes(SkillDef s)
+        {
+            foreach (var n in s.QuestNodes) if (NodeScene(n) != null) return true;
+            return false;
+        }
+
+        /// <summary>The art folder of a node's drawn scene: a quest step's, or its skill's (<see cref="ArtScenes"/>).</summary>
+        static string SceneFolder(NodeDef n) { return n.QuestId != null ? "QuestBackdrops" : ArtScenes(n.SkillId); }
+
         /// <summary>The art folder of a skill's drawn node scenes (the blurs are in "&lt;folder&gt;Blur" with "Backdrops"
         /// shortened to "Backdrop"), or null for Fishing's water and skills without node scenes.</summary>
         static string ArtScenes(string skillId)
@@ -928,7 +953,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A node's own scene, or null when it has none (then the skill's own backdrop shows).</summary>
         static UnityEngine.Texture2D NodeScene(NodeDef n)
         {
-            string dir = ArtScenes(n.SkillId);
+            string dir = SceneFolder(n);
             if (dir == null && n.SkillId != "fishing") return null; // living light only (LivingNodeScenes)
             return dir != null ? Art.Load(dir, n.Id) : UnderwaterFish.Scene(n);
         }
@@ -936,7 +961,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Its blurred copy for the frosted cards (bilinear: a soft blur, not pixel art).</summary>
         static UnityEngine.Texture2D NodeBlur(NodeDef n)
         {
-            string dir = ArtScenes(n.SkillId);
+            string dir = SceneFolder(n);
             if (dir == null && n.SkillId != "fishing") return null;
             if (dir == null) return UnderwaterFish.Blur(n);
             var t = Art.Load(dir.Replace("Backdrops", "BackdropBlur"), n.Id);
@@ -972,7 +997,7 @@ namespace Lemrov.Unity.UI
                 }
             }
             if (bubbles != null) bubbles.Tick(dt);
-            if (waterLights != null) LightWater(); // Thieving's night scenes keep their own light
+            if (waterLights != null) LightWater(); // Thieving's and Mining's keep their own light
         }
 
         VisualElement[] waterLights;
@@ -1027,6 +1052,7 @@ namespace Lemrov.Unity.UI
             int next = 1 - sceneOn;
             sceneLayers[next].style.backgroundImage = new StyleBackground(scene);
             scenePlace[next] = sceneNode != null ? BrightPlaces : BasePlace;
+            if (next == 0) nodeOnFirst = sceneNode != null;
             foreach (var b in blurs) Layer(b, next).style.backgroundImage = new StyleBackground(blur);
             sceneOn = next;
             // Settled: from the start. Changed again mid-fade: carry on from the layers' current opacities (smoothstep
@@ -1245,7 +1271,7 @@ namespace Lemrov.Unity.UI
             AlignLavaShaft();
             PlaceBlurs();
             if (windowLight != null && WideShown && !LivingHidesStill) LightWindows();
-            if (backdropFx != null && WideShown && !LivingHidesStill)
+            if (backdropFx != null && WideShown && !LivingHidesStill && StillFxOn)
             {
                 try { backdropFx.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
@@ -1266,11 +1292,12 @@ namespace Lemrov.Unity.UI
                 try { craftCat.Tick(UnityEngine.Time.unscaledDeltaTime); } catch (Exception e) { UiRoot.Report(e); }
             }
             RefreshLiving(); // before the node scene's fade: it may swap the base scene
+            if (stillFx != null) Ui.Show(stillFx, StillFxOn);
             if (sceneLayers != null && backdropShown == 1)
             {
                 try
                 {
-                    if (NodeScenes(skill.Id) || LivingNodeScenes(skill.Id)) RefreshNodeScene();
+                    if (fadesToNodes) RefreshNodeScene();
                     else StepFade(UnityEngine.Time.unscaledDeltaTime);
                     if (statueGlows != null) PulseStatue();
                 }
