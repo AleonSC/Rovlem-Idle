@@ -235,6 +235,8 @@ namespace Lemrov.Save
             foreach (var kv in s.Look.Picked) look[kv.Key.ToString()] = kv.Value;
             if (look.Count > 0) d["look"] = look;
             if (s.Look.Outfit != null) d["outfit"] = s.Look.Outfit; // additive: none = the default outfit
+            if (s.Look.Mixed.Count > 0) d["outfitMix"] = s.Look.MixToJson(); // additive: none = the whole outfit
+            if (s.Look.Held != null) d["lookHeld"] = s.Look.Held; // additive: none = a mix shows the everyday weapon
             if (s.Look.Weapon != null) d["lookWeapon"] = s.Look.Weapon; // additive: none = the default weapon
             if (s.Look.OwnWeapon) d["ownWeapon"] = true; // additive: none = a mastery outfit shows its own
             if (s.MasterySeen.Count > 0) d["masterySeen"] = new List<object>(s.MasterySeen); // additive: none = none announced yet
@@ -570,6 +572,8 @@ namespace Lemrov.Save
                         s.Look.Picked[part] = (string)kv.Value;
                 }
             s.Look.Outfit = Json.GetString(d, "outfit"); // an unknown id reads as the default (Game.OutfitOf)
+            s.Look.MixFromJson(Json.GetObject(d, "outfitMix"));
+            s.Look.Held = Json.GetString(d, "lookHeld");
             s.Look.Weapon = Json.GetString(d, "lookWeapon"); // likewise (Game.WeaponOf)
             s.Look.OwnWeapon = Json.GetBool(d, "ownWeapon");
             var mastery = Json.GetArray(d, "masterySeen");

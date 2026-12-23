@@ -12,10 +12,28 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
-## 2026-12-23: You may be drawn smaller in fights (mockups/enemies-redraw)
-- Decision: the player can shrink in the fight scene so enemies can be bigger. The redrawn enemies themselves are a mockup, not approved yet.
-- Why: "if the player needs to "shrink" to make room for bigger enemies, thats fine".
-- Details (Claude's choice, in the mockup): fighters are drawn at 2x in place of 3x, the size of the living backdrop's pixels.
+## 2026-12-23: All 19 enemies redrawn, bigger, with real moves (mockups/enemies-redraw)
+- Decision: build all 19 as mocked up, and draw the player smaller in fights to make room.
+- Why: "can you upgrade the combat enemies visuals"; on size: "if the player needs to "shrink" to make room for bigger enemies, thats fine";
+  then "Build all 19".
+- Details (Claude's choice, in the mockup): fighters are drawn at 2x in place of 3x, the size of the living backdrop's pixels; the
+  icons are head-and-shoulders portraits; the drake and the Hollow Star strike from a distance.
+
+## 2026-12-23: The areas behind the Combat page redrawn, at 45% (mockups/combat-areas-fancy)
+- Decision: build the eleven redrawn areas, at 45% strength like the other redrawn pages (option B). The same places as before.
+- Why: the owner asked for "the same thing but fancier and upgraded", then picked the brightness ("Build at 45%"). Claude had
+  recommended 45%.
+- Rejected: showing them at 20% (option A); a drake circling over Drake's Spire: "i want the dragon to stand on the volcano like
+  the original, not fly back and forth"; redrawing the strip you fight in, at the top of the page, to match ("Leave the strip").
+- Details (Claude's choice): the people, beasts and buildings added to each area, as listed with the mockup, and the upright
+  scenes for phones, drawn with the build.
+
+## 2026-12-23: Mix and match outfits, in four parts (mockups/outfit-parts)
+- Decision: build the mockup: an outfit is a head, a body, legs with boots and hands, each picked on its own.
+- Why: the owner asked for parts "so players can mix and match", then "Build mix and match".
+- Rejected: feet as a fifth part (too few pixels to notice).
+- Details (Claude's choice): owning an outfit gives all its parts, prices and level 99 unlocks unchanged; a robe covers the legs, so it gives
+  none; a mastery outfit's golden tool is offered while any part of it is worn; colours stay shared (one tunic colour for every cloth part).
 
 ## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
 - Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's

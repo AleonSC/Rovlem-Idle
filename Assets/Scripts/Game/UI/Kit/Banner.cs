@@ -201,9 +201,17 @@ namespace Lemrov.Unity.UI
         /// <summary>Section title whose dim note changes (the current pick): set <paramref name="note"/> with Ui.SetText.</summary>
         public static VisualElement Section(string text, out Label note, params string[] classes)
         {
+            Label _;
+            return Section(text, out _, out note, classes);
+        }
+
+        /// <summary>The same with a title that changes too (set it in capitals).</summary>
+        public static VisualElement Section(string text, out Label title, out Label note, params string[] classes)
+        {
             var s = Ui.Div(classes);
             s.AddToClassList("banner-section");
-            s.Add(Ui.Text(text.ToUpperInvariant(), "banner-section-title"));
+            title = Ui.Text(text.ToUpperInvariant(), "banner-section-title");
+            s.Add(title);
             note = Ui.Text("", "banner-section-note");
             s.Add(note);
             s.Add(Ui.Div("banner-section-line"));
