@@ -11,6 +11,7 @@ import random
 import numpy as np
 from PIL import Image
 
+from . import living_booth
 from .core import ART, hexc
 from .signs import _grain
 
@@ -295,6 +296,17 @@ def pieces():
         "tag": tag("#f1e3bf", "#8a6236"), "tag_on": tag("#fff6d8", "#7a4c10", "#ffce4c"), "pin": pin()}
 
 
+def lip():
+    """The shadow the merchant's counter casts on its front (living_booth.py fronts), 12 px down."""
+    im = Image.new("RGBA", (1, 12))
+    for y in range(12):
+        im.putpixel((0, y), (0, 0, 0, 153 - 13 * y))
+    return im
+
+
 def stall(d=None):
-    for name, img in pieces().items():
+    made = pieces()
+    made["lip"] = lip()
+    made.update(("front_" + look, img) for look, img in living_booth.fronts().items())
+    for name, img in made.items():
         img.save(os.path.join(d or os.path.join(ART, "Ui"), "stall_%s.png" % name))

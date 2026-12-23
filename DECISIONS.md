@@ -30,6 +30,23 @@ Entry format:
   page or log names one before it's found; they don't count toward a skill's 100% proficiency, only add to it; saves that had already
   opened one keep it.
 
+## 2026-12-23: Trading Post: the merchant stands where the other shops' keepers do (mockups/trading-post-clerk)
+- Decision: keep the page mostly as built, but move the clerk to the Shop's and the Reaper's shop's spot: top right behind a counter, over the
+  card; on phones, between the stall and the card. Built the same day ("Build it").
+- Why: "keep mostly how we have it but adjust the clerk to be in the same spot as the reaper shop and the basic shop as well".
+- Details (Claude's choice, in the mockup): the signs hang over the stall only, so on narrower screens just the picked one is named; the
+  stall on phones is about a third lower to make room for him, and short phones leave him out. Built: he moves without Living light too, as
+  part of the stall (Reduce motion holds him still).
+
+## 2026-12-23: Quest steps get places of their own (mockups/quest-backdrops)
+- Decision: build all five mocked-up backgrounds: Wade the Hollow Reeds, Slip past the Lightkeepers, Follow the Feathers, Stake out the
+  Coop and Dig up Fallen Starstone each show their own place behind the skill page while you work them.
+- Why: not given ("can you mockup a background change for some of the nodes in quests?", then "Build all five").
+- Rejected: nothing. The other five steps weren't mocked up: four are done at your own bench, and Chart the Rift's Edge is on
+  Cartography's map.
+- Details (Claude's choice): as bright as the plants' and jobs' places (45%); a still with Living light off; no upright versions for phones,
+  as with the plants and jobs.
+
 ## 2026-12-23: The Reaper's Hall becomes a sinister shop (mockups/reaper-shop)
 - Decision: his Hall is laid out like the Shop and the Trading Post, but looks more sinister. Built as the mockup shows ("Build the Reaper's shop").
 - Why: "make it similar to the shop and trading post but make it more of a sinister looking shop".
