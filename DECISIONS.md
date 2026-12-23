@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter (planned skill): no rate rule on feathers or hides, normal tool upgrades
+- Decision: three rules for the Hunter skill being planned (nothing built yet). Monsters keep their hide drops when Hunter gives hides
+  too, with no side-rate rule on hides. Feathers have no side-rate rule from any skill or monster. Hunter gets the five shop tool
+  upgrades like every other skill. Its gear may sit at the same tier as other gear and differ by its effects.
+- Why: "monsters can have hides, feathers dont have a true "source" so theres no rule for it. hunter shouldnt skip the upgrades";
+  "im completely okay with having gear as certain tiers as others and just having cool effects".
+- Rejected: Claude's suggestion that Hunter skip the tool upgrades to save starsteel bars.
+- Details (Claude's choice): no drop rate changes; the tests stop holding feathers and hides (`NoSideRule`), and a monster that drops
+  feathers needs no other signature material.
+
 ## 2026-12-23: Combat headers and route on solid bars, tabs centred (mockups/combat-headers)
 - Decision: build option A: the route from town and the area's name on solid bars, as the group headers on skill pages, with the
   Areas / Dungeons tabs centred.

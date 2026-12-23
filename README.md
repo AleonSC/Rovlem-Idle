@@ -694,7 +694,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
   rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
   slower; Thieving's materials, gems included, keep to the same 50-75% (its coins carry the rest of a mark's value;
-  `SideSourceRates` test). Seeds (mint, sage, thyme,
+  `SideSourceRates` test). Bones, feathers and hides have no such rule. Seeds (mint, sage, thyme,
   lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),

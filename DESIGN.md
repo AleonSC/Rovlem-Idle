@@ -14,7 +14,7 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **Fair XP.** Hired help brings items, not XP. Pets and rare finds roll on time spent, so buying speed doesn't make
   them come faster.
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
-  own skill's rate: enough to get by, slower than training it.
+  own skill's rate: enough to get by, slower than training it. Bones, feathers and hides have no such limit.
 
 ## Skills (24)
 | Kind | Skills |

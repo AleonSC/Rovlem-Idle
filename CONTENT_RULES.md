@@ -129,12 +129,14 @@ pass. Finish the content instead.
 - [ ] A gathering node's drop of another skill's material (Woodcutting's bird nests, a sapphire on a fishing spot) stays
       under 75% of that skill's rate at the node's level, and at 50-75% if it is the node's main output (Foraging's
       silverbark). The `GatheringSideRates` test checks.
-- [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, feathers, gems, bird nests...) comes in
+- [ ] Another skill's material dropped by Sailing or Thieving (fish, logs, ore, gems, bird nests...) comes in
       at 50-75% of the per-hour rate of that skill's best node open at the same level (every node of the skill that
       drops it counts: Mining's Starsteel Rock for sapphires). Aim at ~62%; a random pool counts as one material. Sailing's
       cargo is `Drop.AsCargo` (a sea chart doesn't roll it again). Thieving pays the value a change takes away (or
       adds) back in its coins. Coins, seeds, bars, cooked food and crafted goods are free of it, and gems only keep the
-      under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). The
+      under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). **No side-rate rule at all, from
+      any skill or monster, on bones, feathers (no one true source) and hides (monsters keep theirs, whatever skill gives
+      them too): owner's call, `NoSideRule` in the tests.** The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
@@ -398,10 +400,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       line in `living_combat_scenes.py` (one clear light, wraps sideways), and the place behind the Combat page, an `Area`
       class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
-- [ ] Another skill's material in its drops (ore, logs, fish, feathers, gems, bark) is `Drop.AsCargo` (a scouting report
+- [ ] Another skill's material in its drops (ore, logs, fish, gems, bark; not bones, feathers or hides) is `Drop.AsCargo` (a scouting report
       doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
       are its signature materials at 50-75% (aim ~62%), the rest small extras. Gems never count as signature
-      materials (a monster whose only one was a gem may have none). The Training Yard's dummies need no signature
+      materials (a monster whose only one was a gem may have none), and a monster that drops feathers needs none. The Training Yard's dummies need no signature
       material (their low-level swings are slow; owner's call). Coins carry the value a change moves.
       The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
