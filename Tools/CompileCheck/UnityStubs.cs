@@ -321,6 +321,7 @@ namespace UnityEngine.UIElements
         public void SendToBack() { }
         public int IndexOf(VisualElement child) { return 0; }
         public void Insert(int index, VisualElement child) { }
+        public void RemoveAt(int index) { }
         public void Clear() { }
         public System.Collections.Generic.IEnumerable<VisualElement> Children() { return new VisualElement[0]; }
         public void RemoveFromHierarchy() { }

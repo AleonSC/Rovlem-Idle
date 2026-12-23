@@ -161,9 +161,15 @@
     --note-line: rgba(110, 76, 34, 0.45); --note-pay: #5e3f0c; --note-blue: #2f5670; --note-tick: #6fa35a; --note-roll-off: #9a7448;
     /* The Slayer board's wooden frame (slayer.uss). */
     --slayer-wood: #6e4526; --slayer-wood-light: #8f5f36; --slayer-wood-dark: #4a2c17; --slayer-shade: rgba(10, 6, 3, 0.55);
-    /* The Bank's vault and the Shop's store (rooms.uss): the iron rack and its tabs; the shelves' wood, a dark board. */
+    /* The Bank's vault (rooms.uss): the iron rack and its tabs. */
     --vault-rack: rgba(17, 16, 21, 0.93); --vault-tab: #1c1a20; --vault-steel: #6a6e7e; --vault-steel-dark: #4c4e5c; --vault-steel-inner: #2c2e38;
-    --store-wood: #9a6236; --store-wood-light: #d0905a; --store-wood-dark: #4a2a14; --store-shade: rgba(24, 14, 8, 0.88);
+    /* The Shop's cabinet (shop.uss). The price tags' ink (name, price, a count, what you own) and a locked one's; the shelves'
+       labels; the words on the base (caps, a value, a note); a locked thing's shade; the gilt of a painting's frame. */
+    --store-ink: #3a2614; --store-ink-price: #6b3f10; --store-ink-soft: #7d5f3b; --store-ink-own: #3f6b26;
+    --store-off: #2c2218; --store-off-price: #3c3024; --store-off-soft: #50412f; --store-label: #e0b45c;
+    --store-caps: #e8cf9c; --store-value: #ffe39a; --store-note: #f0d8a8; --store-gem: #f0c878;
+    --store-shaded: #857c78; --store-glow: rgba(255, 206, 110, 0.62); --store-gilt: #ffe39a; --store-gilt-mid: #d9a03c;
+    --store-gilt-dark: #7a5418; --store-gilt-line: #2a1a08; --store-shade: rgba(24, 14, 8, 0.88);
     /* The Trading Post's stall (trading.uss): its back wall's shade, the lanterns' light and the picked item's. */
     --stall-wall: #1e130c; --stall-lantern: rgba(255, 190, 86, 0.5); --stall-pick: rgba(255, 206, 108, 0.6);
     /* The Reaper's shop (hall.uss): the dark behind his shelves, the light behind a thing and behind the picked one, a thing out

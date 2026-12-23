@@ -598,10 +598,6 @@
 .daily-columns .daily-seal { width: 28px; height: 28px; }
 .daily-columns .daily-bonus-text, .daily-columns .daily-bonus-pay { font-size: 14px; }
 
-/* Shop tool bar costs */
-.upgrade-mats { margin-top: 6px; flex-wrap: wrap; }
-.upgrade-mat { align-items: center; margin-right: 10px; }
-.upgrade-mat-icon { width: 24px; height: 24px; margin-right: 4px; }
 .daily-missing { margin-top: 2px; }
 
 /* ---- Quests (QuestsPanel, quest section in SkillPanel) ---- */

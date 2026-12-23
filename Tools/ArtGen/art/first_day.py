@@ -216,7 +216,7 @@ SCENES = {
     "shore": (lambda done: strip(done, "spot_shrimp", "day", 372), None),
     "anvil": (lambda done: strip(done, "smithy", "day", 480), None),
     "yard": (lambda done: whole(done, "combat_bar_training_yard", (576, H), 128, 0), None),
-    "shop": (lambda done: whole(done, "shop_living_dusk", (540, 290), 110, 202), None),
+    "shop": (lambda done: whole(done, "shop_living_dusk", (540, 290), 220, 42), None),
     "pen": (lambda done: strip(done, "pen_small", "dusk", 290), None),
     "night": (lambda done: overlook(), (160, 61)),
 }

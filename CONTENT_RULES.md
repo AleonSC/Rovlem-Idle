@@ -88,7 +88,9 @@ pass. Finish the content instead.
       description. Its work scene needs a place in `PLACES` and `SPELLS` (`art/arcana_strip.py`), and in `art/arcana_poses.py` a row in
       `SPELLS` and the job's five stages in `TARGET` (an alchemy recipe: a row in `ALCHEMY` (`art/arcana.py`), `SPELLS` and `COUNT`). `Validate()` and the `ArcanaContent` test check.
 - [ ] A shop supply (`ItemDef.ShopPrice` > 0) names the skill whose shop page sells it (`ShopSkill`) and costs more
-      than it sells for. It counts as obtainable (`Completion`), and gloves with `GlovePerk.Spare` can give it back.
+      than it sells for. Its shop card says what it is for: `Supplies.Describe` covers food, animals, arrows, glyphs, compost
+      and recipe ingredients; anything else needs a line there (`Validate` checks). It counts as obtainable (`Completion`), and
+      gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
       body and legs (`Validate` checks); the shop is its source. Icon: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`; worn: its hat and tunic in `art/worn/extras.py`.

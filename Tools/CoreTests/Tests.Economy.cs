@@ -180,7 +180,7 @@ static partial class Tests
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why.StartsWith("Need"), "no coins: " + why);
         g.State.Bank.Add(ItemIds.Coins, 1000000);
         Check(!g.Buy("woodcutting_tool_bronze", out why) && why == "Need 25 more Bronze Bars", "tools need bars too: " + why);
-        Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks", "plurals");
+        Check(Format.Plural("Bronze Bar", 1) == "Bronze Bar" && Format.Plural("Lockpicks", 4) == "Lockpicks" && Format.Plural("Potato", 2) == "Potatoes", "plurals");
         g.State.Bank.Add("bar_bronze", 27);
         g.State.Bank.Add("bar_iron", 100);
         Check(!g.Buy("woodcutting_tool_iron", out why) && why.Contains("Bronze"), "tiers in order: " + why);
@@ -247,6 +247,37 @@ static partial class Tests
         Check(Math.Abs(b.ToolBonus - 0.5) < 1e-9 && b.Tool.Material == "starsteel", "all five tools = +50%, starsteel shown");
         Check(b.Workers == 5 && Math.Abs(b.SpeedMultiplier - 5 * 1.5) < 1e-9, "5 workers x 1.5 tools = 7.5x");
         Check(g.CanBuy("mining_worker5") == "Owned", "fifth worker is the last");
+    }
+
+    /// <summary>What the shop's cards say: each supply's sentence, and "speed now / with it" as buying it then makes it.</summary>
+    static void ShopCards()
+    {
+        foreach (var it in content.ItemList)
+            if (Supplies.Is(it)) Check(Supplies.Describe(content, it).Length > 0, it.Id + " says what it is for");
+        Check(!Supplies.Is(content.Item("training_sword")) && !Supplies.Is(content.Item("bar_iron")), "supplies: sold in the shop, and not worn");
+        string hen = Supplies.Describe(content, content.Item("hen"));
+        Check(hen == "Lives in a small pen and eats potatoes. Gives 20 feathers and 4 eggs at each harvest.", "the hen's card: " + hen);
+        string sheep = Supplies.Describe(content, content.Item("sheep"));
+        Check(sheep.Contains(" wool") && !sheep.Contains("wools"), "wool isn't counted by the piece: " + sheep);
+
+        var g = NewGame();
+        g.State.Bank.Add(ItemIds.Coins, 100000000);
+        foreach (var m in new[] { "bronze", "iron", "steel", "duskite", "starsteel" }) g.State.Bank.Add("bar_" + m, 800);
+        foreach (var skill in new[] { "woodcutting", "cooking", Cartography.SkillId })
+        {
+            g.State.Skill(skill).Xp = XpTable.XpForLevel(99);
+            foreach (var u in content.UpgradeList)
+            {
+                if (u.SkillId != skill || g.CanBuy(u.Id) != null) continue;
+                var with = g.Boosts(skill).With(u);
+                string why;
+                Check(g.Buy(u.Id, out why), "buy " + u.Id + ": " + why);
+                var now = g.Boosts(skill);
+                Check(Math.Abs(now.OwnSpeed - with.OwnSpeed) < 1e-9 && now.Workers == with.Workers && Math.Abs(now.KeepChance - with.KeepChance) < 1e-9
+                    && Math.Abs(now.ExtraChance - with.ExtraChance) < 1e-9 && Math.Abs(now.ExploreCut - with.ExploreCut) < 1e-9, u.Id + ": the card's \"with it\" is what buying it gives");
+            }
+        }
+        Check(Math.Abs(g.Boosts("cooking").OwnSpeed * g.Boosts("cooking").WorkerPower - g.Boosts("cooking").SpeedMultiplier) < 1e-9, "own speed x crew = the whole boost");
     }
 
     /// <summary>Hired workers add items only: XP and proficiency per hour stay what you'd get alone, items grow with the crew.</summary>
