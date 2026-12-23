@@ -9,7 +9,8 @@ one shaft of light per pane leaning away from it (right in the morning, straight
 and fading as it sinks behind the sill, and the room dimming at night while the lantern and candles take over:
 BackdropLight/crafting_<nn>, built by backdrops.py.
 
-The cat that walks round it is workshop_cat.py. Props are traced from the mockup (workshop_props.py) and placed here."""
+The cat that walks round it is workshop_cat.py. Props are traced from the mockup (workshop_props.py) and placed here.
+With living light on, living_crafting.py's redraw of the same room shows instead."""
 
 import math
 import random
@@ -32,15 +33,12 @@ PLACE = {
 LIGHTS = [(272, 21, 1.6), (280, 76, 0.9), (108, 60, 0.75)]  # lantern, bench candle, sill candle: x, y, size
 
 
-def _prop(img, name, still=True, at=None, floor=FLOOR):
-    """Draws a prop where PLACE puts it, or moved by `at` (dx, dy) and cut at `floor` (living_tall.py's upright room)."""
-    dx, dy = PLACE[name] if at is None else at
-    FLOOR = floor  # noqa: N806
+def _prop(img, name):
+    """Draws a prop where PLACE puts it."""
+    dx, dy = PLACE[name]
     d = ImageDraw.Draw(img)
     for sh in PROPS[name]:
         kind = sh[0]
-        if not still and name == "wheel" and (kind == "line" or sh[1:3] == (28, 124)):
-            continue  # the spokes and hub turn (living_crafting.py)
         if kind == "rect":
             x, y, w, h, col = sh[1:6]
             a = sh[6] if len(sh) > 6 else 1
@@ -120,9 +118,8 @@ def rug(img, at=RUG):
                 d.point((x, y), fill=cream)
 
 
-def _room(W, H, still=True):
-    """Everything that doesn't change with the hour, at the mockup's colours (still=False: without what moves in
-    living_crafting.py, the lantern and the wheel's spokes)."""
+def _room(W, H):
+    """Everything that doesn't change with the hour, at the mockup's colours."""
     img = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(img)
     rng = random.Random(5)
@@ -155,8 +152,7 @@ def _room(W, H, still=True):
         for x in range((row * 37) % 50, W, 50):
             d.line([x + 6, y + 2, x + 16, y + 2], fill=hexc("#4a2f1a"))
     for name in ("herbs", "hide", "pegboard", "shelves", "wheel", "barrel", "bench", "frame", "sill", "lantern"):
-        if still or name != "lantern":
-            _prop(img, name, still)
+        _prop(img, name)
     d = ImageDraw.Draw(img)
     rug(img)
     d = ImageDraw.Draw(img)
