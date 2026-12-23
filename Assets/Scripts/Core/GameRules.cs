@@ -141,6 +141,9 @@ namespace Lemrov
         /// charm and the outfit.</summary>
         public const int SlayerRerollPoints = 5, SlayerTearPoints = 40, SlayerCharmPoints = 150, SlayerOutfitPoints = 400;
         public const int SlayerTornMax = 3;
+        /// <summary>How often a poster says why its target is wanted (<see cref="SlayerReasons"/>), and how often that is a line
+        /// that fits any monster.</summary>
+        public const double SlayerReasonChance = 0.5, SlayerReasonAny = 0.25;
         /// <summary>Slayer's Charm: extra damage to what your poster wants.</summary>
         public const double SlayerCharmDamage = 0.10;
 

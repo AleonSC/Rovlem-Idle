@@ -273,7 +273,7 @@ namespace Lemrov.Unity.UI
         {
             if (game.IsSimulating) return; // the welcome-back window counts them
             var next = game.State.Slayer.Current;
-            toasts.Show("Slayer task done: +" + points + " points" + (next != null ? ". Next: " + Slayer.Describe(game.Content, next) : ""), "toast-level", null, Art.Skill(SkillIds.Slayer), 6f);
+            toasts.Show("Slayer task done: +" + points + " " + Slayer.PointsName + (next != null ? ". Next: " + Slayer.Describe(game.Content, next) : ""), "toast-level", null, Art.Skill(SkillIds.Slayer), 6f);
         }
 
         void OnQuestStepDone(QuestDef q, QuestStep step)

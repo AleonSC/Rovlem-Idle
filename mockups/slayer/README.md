@@ -2,8 +2,9 @@
 
 Asked 2026-12-23: "i want to add the "slayer" skill, but im not sure how to go about it", then "what if we added dungeons that can be
 found in the cartography skill". The owner said "Build both" the same day: Slayer and the Troll Cave are in the game (the other two
-dungeons aren't). `built-*.png` are the real pages, laid out from the game's own styles by `built.js` (`node shot.js built`); `1-` and
-`2-` are the mockup.
+dungeons aren't). `built-*.png` are the real pages, laid out from the game's own styles by `built.js` (`node shot.js
+built`), with what the owner asked for later in them: "Slayer bounty points", and why the target is wanted. `1-` and `2-` are the
+mockup.
 
 - `1-slayer.png`, the Slayer page: a board of wanted posters (parchment, like the quests). The big one is your task. Three more hang
   beside it: pick your next one, or the first starts by itself, so nights offline keep going.

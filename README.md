@@ -34,7 +34,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Assets/Resources/UI/` | `Lemrov.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `banner` (the house style's parts), `book` (the open books' parts), `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `LemrovTheme.tss`: default control theme. |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `MusicImporter`, `StyleLinkCheck` (imports `Lemrov.uss` again when Unity left out one of its style files, which happens when a pull adds one while the editor is open). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator; CI skips it when it already passed on the same art and generator. A game file the generator reads goes in its `INPUTS`). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator; CI skips it when it already passed on the same art and generator. A game file the generator reads goes in its `INPUTS`) and `ArtGen/mixcheck.py` (the game puts mixed outfits together as the generator draws them). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 
 ## How the systems fit
 Player-facing design, in plain words: `DESIGN.md`. This section is the technical side: where each rule lives.
@@ -313,7 +313,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `CombatAction` calls `SlayerSwing` (time and the pet), `SlayerKill` (XP, `SlayerXpPerHp`), `SlayerRun` and, for a hunt started
     with `StartSlayer` (`ForSlayer`), `SlayerFollow` (on to the next poster). Its rolls use `SlayerRng`. The charm is
     `EquipStats.SlayerDamage`; the outfit `Cosmetic.SlayerOnly`. Saved as `"slayer"` (additive). Tuning in `GameRules.Slayer*`.
-    Events: `SlayerChanged`, `SlayerTaskDone`. Dev panel (F1): "+500 points", "Almost finish the task".
+    Why a target is wanted: `SlayerReasons` (the lines, by target; a poster saves its line's key, `SlayerTask.Why`, so only add
+    at a list's end). Players read the points as `Slayer.PointsName` ("Slayer bounty points") or, where the page says the
+    rest, `PointsShort`. Events: `SlayerChanged`, `SlayerTaskDone`. Dev panel (F1): "+500 Slayer bounty points", "Almost finish the task".
   - **Dungeons** (`Combat/Dungeons.cs`, `Game.Dungeons.cs`, `ContentDb.DungeonsContent`; `CombatPanel.Dungeons.cs`, `Scenes/DungeonTrack.cs`):
     a `DungeonDef` is opened by exploring its `PoiId` (`Dungeons.IsOpen`; nothing of its own is saved). A run is one
     `CombatAction` (`StartDungeon`) whose `Monster` changes from fight to fight; after the last one `OpenChest` pays `Chest`, or
@@ -403,7 +405,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     +5% XP in its skill while worn (`Outfits.Bonus` in `AddXp`, counted as `Stat.OutfitXp`). No combat stats; Equip
     best leaves it on. Made to live in its skill's gear set.
   - **Shown while you work** (`Fx/WorkGear.cs`): in a skill's scene you wear its gear set's outfit, gloves and (Thieving) stealth
-    head, body, legs, cape and boots, over the default Adventurer look. An Appearance outfit you picked is shown instead. What the
+    head, body, legs, cape and boots, over the default Adventurer look. With any part of another outfit picked in Appearance, that is shown instead. What the
     set holds is `GearSets.Holds`; `PlayerLook` paints it onto the player's clips. Art: `Art/WorkGear/<item>/<clip>` (`art/worn/at_work.py`,
     `python3 Tools/ArtGen/anim.py workgear`, 13 s): an outfit's is the whole clip, any other piece's only the pixels it changes
     (alpha 1 clears one).
@@ -1033,8 +1035,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
 - Appearance layout (`AppearancePanel.cs`): one `Banner.Card` with two page tabs, Character (always what the page opens
   on) and UI. Character: the hero (the front portrait, `Characters/player`, which `PlayerLook` keeps in the worn look;
-  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles (Everyday or Mastery) and a `.seg` of weapon
-  icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
+  total level, name on a plank, a box per part worn that opens its tab, Random / Reset) beside the colour rows (two across), the outfit tiles (tabs Full set, Head, Body, Legs, Hands; a switch Everyday or Mastery;
+  a part's tiles show it alone, `PlayerLook.Alone`) and a `.seg` of weapon icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
   line), a grid of small tiles (preview, name, Equipped / Owned / price; click to pick) and one detail bar with the picked
   tile's description and Equip / Buy in shop (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
   `Carousel`. Portrait is USS only: the character page stacks and scrolls, wheels and presets go two by two (wheels big
@@ -1046,26 +1048,31 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
-- Outfits (same page, under the swatches): a shape per `Outfit`, each a cosmetic bought in the shop (`outfit_<id>`; a locked tile shows its price and opens the shop) (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
-  Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
-  ArtGen `art/outfit_art.py` holds each as pixel rows, front and side (letters = shades of the part colours, plus fixed
-  trims); `anim.build_outfits` redraws every player clip and the portrait per
-  outfit into `Art/Outfits/<id>/<Folder>/` (same names and sizes). `PlayerLook` paints its copies from the worn
-  outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
-  hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
-  its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), rebuild (a core test checks every player
-  sprite has a copy). Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
+- Outfits (same page, under the swatches): each `Outfit` is a cosmetic bought in the shop (`outfit_<id>`; a locked tile shows its price and opens the shop) (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
+  Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.OwnsOutfit`). It is four parts, `OutfitPart` Head, Body, Legs (with the boots), Hands, and
+  the player mixes them: `Game.SetOutfit(id)` puts on the full set, `SetOutfit(part, id)` one part, `OutfitOf(part)` says where a part comes from and
+  `OutfitOf()` which whole outfit is worn (**null in a mix**). Saved as `"outfit"` and `"outfitMix"` (the parts that differ from it), additive; Reset clears both.
+  A robe (`Outfit.Robed`) covers the legs and keeps its own boots: it has no legs to give, and the ones picked are kept under it (`CharacterLook.Hidden`).
+  `Outfit.Uses(part, colour)` says which colours each part shows: a colour's row shows while a visible part has it (a core test compares it with the art).
+  Art: ArtGen `art/outfit_art.py` holds each outfit as pixel rows, front and side (letters = shades of the part colours, plus fixed
+  trims). `art/mix_parts.py` cuts them into parts (`CUTS`: the portrait's neck and hem rows) and `anim.build_parts` writes `Art/Parts`:
+  `Outfits/<id>` (its parts), `Anim/<clip>` and `Look/<weapon>` (every player clip and portrait without an outfit, over a map of
+  where each part goes; the maps are read off the poses by drawing them with test patterns, so a new pose needs nothing extra) and `parts.txt` (cuts, and each clip's frames).
+  `LookPainter` (Core) puts a mix together over a clip, and `PlayerLook` paints its copies with it (the default outfit is the art as drawn). `Tools/ArtGen/mixcheck.py [mixes]` compares it with ArtGen
+  drawing the same mixes, every full set included (CI runs it). Add an outfit: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
+  its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), add its cut to `CUTS`, rebuild. In fights only what your armour leaves showing is drawn (`anim.fight_body`): a robe ends at the hips over worn legs (`LookParts.Frame.Cut`).
 - Mastery outfits (same page, the Everyday / Mastery switch): one per skill, free at level 99 in it
   (`Core/Cosmetics/MasteryOutfits.cs`: `Locked`, `Unseen`; `CharacterLooks.Outfits` with a `SkillId`, ids `mastery_<skill>`).
   Colours are fixed except the skin. Each `Holds` a weapon: `"tool"` is its own golden one (`ToolName`, icon
-  `Ui/look_tool_<skill>`), offered only while it is worn; what an outfit holds is free with it, bought or not (`Game.EquippedCosmetic` is then null). Picking another one you own sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`);
+  `Ui/look_tool_<skill>`), offered while any part of it shows (`CharacterLook.Bringing`, `Game.HoldFrom`); what an outfit holds is free with it, bought or not (`Game.EquippedCosmetic` is then null). A full set is put on with it; picking another one you own sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`).
+  A single part leaves the weapon as it is; `CharacterLook.Held` (saved as `"lookHeld"`) is the outfit whose tool a mix shows;
   the everyday weapon is kept for when the outfit comes off. `MasteryUnlock` (Windows/) pops up once per outfit
   (`GameState.MasterySeen`, saved as `"masterySeen"`), from the state, so offline levels and older profiles count too.
   Art: `Tools/ArtGen/art/mastery_art.py`, a palette and pixel rows (front, side) per outfit, and the tools.
 - Hands: nobody has arms, only big floating hands (the player's gloved by outfit; workers', the foreman's and the First
   Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
   tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
-  that differs needs a row); an outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
+  that differs needs a row); an outfit whose hands and face are covered leaves the skin (`S`) out of its `Outfits` line.
 - Thieving's marks (`npc_*`, and the loading screen's gate guards) are drawn like the portrait: `art/townsfolk.py` `FOLK`, a palette,
   gloves, pixel rows and what they hold per person. Eyes use `EYE`, which `thief_poses.py` turns to the thief when they look round.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
@@ -1079,7 +1086,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Look weapon (same page): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
   `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive; cosmetics too, `weapon_<id>`, None is free), picked from icons (`Ui/look_weapon_<id>`,
   `look_weapons.ICONS`). ArtGen `art/look_weapons.py` holds each as pixel rows, used by all three. Look only: the portrait
-  (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
+  (`Parts/Look/<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
   shows the real gear.
 - Title screen looks: `ProfileSummary.Look` (copied on save, stored in the profile index as `"look"`; an older index
   reads it from the profile once) draws each slot's portrait in its own profile's look (`PlayerLook.Portrait(id, look)`,
@@ -1320,7 +1327,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   both 48px clips at 3x; with Living light backdrops on, `CombatLight.cs` plays the area's 576x72 loop at 2x in its place
   (`BackdropFx/combat_bar_<area>`) and tints both fighters by the light where they stand (the spec's `light` lines). Behind
   the page's list, `CombatBackdrop.cs` shows the area picked on the route, cross-fading (`BackdropFx/combat_living_<area>`,
-  `_portrait`; setting off: the stills in `Art/CombatBackdrops`). The enemy's nameplate (top right) carries its HP and swing bars and state tags; yours
+  `_portrait`, `living_areas.py`, at 45%; setting off: the stills in `Art/CombatBackdrops`, which the Gear window, the wiki and Statistics show too). The enemy's nameplate (top right) carries its HP and swing bars and state tags; yours
   (top left, `CombatPanel.BuildYouPlate`) has your HP with the eat line, swing, then your food and an Eat button. Under the scene, the loadout bar's buttons open the rotation, style,
   food and gear popups. Each side winds up with its swing bar, and on each
   `Game.CombatHit` you lunge with a sword swing (Melee), loose an arrow (Archery) or cast a spell orb from your staff
@@ -1333,10 +1340,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`gear_<item>`), and your hands on top: `glove_<item>` of the worn gloves, else of the worn body, else
     `player_fight_<style>_arm`. A skilling outfit is one layer. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0)
     and arm (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11; a `glove_` strip has it once per style). Body and
-    arm are player art (recoloured and redrawn per outfit by `PlayerLook`); gear keeps its own colours but for the skin showing in
+    arm are player art (recoloured and dressed in your outfit's parts by `PlayerLook`); gear keeps its own colours but for the skin showing in
     it. Jewellery, ammo and pocket items aren't drawn. The art is a module per kind in `art/worn/` (pixel rows on a 48 px frame),
     and the item icons are made from the same rows (`worn/icons.py`, with front views of bodies and legs in `worn/fronts.py`).
-    `python3 Tools/ArtGen/anim.py fights` builds only these strips (4 s); `anim.py gear` writes a sheet of sample kits.
+    `python3 Tools/ArtGen/anim.py fights` builds only these strips (4 s; then `anim.py parts`, 25 s, if your own body or hands changed); `anim.py gear` writes a sheet of sample kits.
   - Monster clips: `<id>_idle/attack/hit/death`, made from the monster's own sprite, so a new monster gets them on
     the next art build (the art test checks).
 - Hover cards (`HoverCard.cs`): hover any item, node, monster or pet for a card with its icon, name, a summary and
@@ -1363,7 +1370,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   its loop in `Art/BackdropFx/cosmetic_<id>`; scenes in `background_scenes.py`) and `out/backgrounds_sheet.png`, and the cursor sprites (`Art/Cursors`, `out/cursors_sheet.png`).
   The achievements page's banners and trophy shields are `art/achievement_hall.py` (`Ui/banner_*`, `Ui/trophy_*`, shown at 2x; cloths grey, tinted in USS or C#).
   Skill backdrops (`Art/Backdrops/<skill id>.png`, `BACKDROPS` in `art/backdrops.py`; scenes in `backdrop_gathering.py`,
-  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Graphics → Living light: Woodcutting's forest (`living_forest.py`), Foraging's tent (`living_tent.py`, `living_tent_props.py`), Fishing's open water and each spot's water (`living_spots.py`, drawn in `living_fishing_waters.py` and `living_fishing_deep.py` with `living_fishing_kit.py`, on the trees' kit; the spots' are played on the scene layer in place of their stills by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's cavern (`living_cavern.py`), Fletching's workshop (`living_workshop.py`, on the trees' kit), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_<scene>_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py` on Crafting's canvas, its stone and cloth in `living_devotion_kit.py`, the gods' skies, statues, things and props in `living_devotion_skies.py`, `_statues.py`, `_things.py` and `_props.py`; a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py` on the trees' kit, its house in `living_construction_house.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level (`Home.BuildStage`) and rebuilt when you reach the next one, `SkillPanel.LivingVariantNow`), the combat areas (`living_combat.py`, places in `living_combat_scenes.py`: the fight's backdrop and the scene behind the Combat page, `combat_bar_<area>` and `combat_living_<area>`), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py` on the trees' kit, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, its furniture in `living_questing_props.py`, on Crafting's canvas; `questing_living`, played behind the quest list by `QuestsPanel.Living` at 45%, `.quest-backdrop`; the page has no still scene), the Reaper's Hall and the Trading Post (`living_hall.py`, `reaperhall_living`, and `living_market.py`, `trading_living_<look>`, on the kit `living_pages.py`; `PageScene` shows them behind their pages at 60%, no still scene, and blurred in the cards given to `PageScene.Frost`) and Thieving's alley (`living_alley.py`, on the trees' kit; `living_thieving.py` has a place per job, drawn in `living_thieving_streets.py` and `living_thieving_halls.py` with `living_thieving_kit.py` and played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
+  `backdrop_workshops.py`, `living_backdrops.py` (Settings → Graphics → Living light: Woodcutting's forest (`living_forest.py`), Foraging's tent (`living_tent.py`, `living_tent_props.py`), Fishing's open water and each spot's water (`living_spots.py`, drawn in `living_fishing_waters.py` and `living_fishing_deep.py` with `living_fishing_kit.py`, on the trees' kit; the spots' are played on the scene layer in place of their stills by `SkillPanel.LivingSpots`, as each tree's forest is, `living_trees.py`, and each Foraging plant's place, `living_forage.py`), Mining's cavern (`living_cavern.py`), Fletching's workshop (`living_workshop.py`, on the trees' kit), Arcana's sanctum (`living_arcana.py`), Sailing's harbour and seas (`living_sailing.py`, a loop per scene and look, `sailing_living_<scene>_<look>`, played by `SailingBackdrop` under its vessel and pier; portrait `sailing_<scene>_living_<look>_portrait` via `LivingLooks`), Devotion's temple (`living_devotion.py` on Crafting's canvas, its stone and cloth in `living_devotion_kit.py`, the gods' skies, statues, things and props in `living_devotion_skies.py`, `_statues.py`, `_things.py` and `_props.py`; a loop per patron, `devotion_living_<god>` or `_none`, swapped when you change patron), Construction's building site (`living_construction.py` on the trees' kit, its house in `living_construction_house.py`, a loop per stage of the build, `construction_living_s<k>`, picked by level (`Home.BuildStage`) and rebuilt when you reach the next one, `SkillPanel.LivingVariantNow`), the combat areas (the fight's backdrop, `combat_bar_<area>`: `living_combat.py`, places in `living_combat_scenes.py`; the scene behind the Combat page, `combat_living_<area>`: `living_areas.py`, places in `living_areas_lands.py`, `living_areas_wilds.py` and `living_areas_realms.py` with `living_areas_kit.py`, on Thieving's kit), Smithing's lava works (`living_smithing.py`, 864 wide like the still, cut into two 432 px loops; `AlignLavaShaft` slides it too), Herblore's cellar (`living_herblore.py` on the trees' kit, with a brewing loop, `herblore_living_brew`, that `SkillPanel.Living` fades in over the idle one while you brew) Questing's guild hall (`living_questing.py`, its furniture in `living_questing_props.py`, on Crafting's canvas; `questing_living`, played behind the quest list by `QuestsPanel.Living` at 45%, `.quest-backdrop`; the page has no still scene), the Reaper's Hall and the Trading Post (`living_hall.py`, `reaperhall_living`, and `living_market.py`, `trading_living_<look>`, on the kit `living_pages.py`; `PageScene` shows them behind their pages at 60%, no still scene, and blurred in the cards given to `PageScene.Frost`) and Thieving's alley (`living_alley.py`, on the trees' kit; `living_thieving.py` has a place per job, drawn in `living_thieving_streets.py` and `living_thieving_halls.py` with `living_thieving_kit.py` and played like the spots' water; Thieving has no still job scenes, `SkillPanel.LivingNodeScenes`) as
   whole-scene 48-frame loops, `<skill id>_living.txt` and `_living_portrait.txt`, blurs in `Art/LivingBackdrops`;
   `SkillPanel.Living.cs` builds them the first time a page shows with the setting on (off, the default, loads none of
   their textures) and plays them on their own layer over the per-node scenes, clears the still while it's on and

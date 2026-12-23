@@ -92,7 +92,7 @@ namespace Lemrov
                 "Your health. It grows with every fight, whatever style you use, so you can stand up to tougher foes.",
                 "Food heals what the fight takes away.");
             About(c, SkillIds.Slayer,
-                "Take a poster off the board and hunt what it wants. Every kill it asks for trains Slayer, and a finished task pays points for charms, outfits and fresh posters.",
+                "Take a poster off the board and hunt what it wants. Every kill it asks for trains Slayer, and a finished task pays Slayer bounty points for charms, outfits and fresh posters.",
                 "The deeper the cave, the better the hunter it asks for.");
             About(c, "questing",
                 "Help the people of the land with their troubles. Taking on quests and seeing them through is the only way to grow it.",

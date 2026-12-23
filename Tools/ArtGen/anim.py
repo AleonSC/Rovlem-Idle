@@ -18,7 +18,7 @@ Each clip is one horizontal PNG strip of square frames in Assets/Resources/Art/A
   bg_area_<area> (1)                           128x48 combat backdrop per area (CombatScene.cs)
 All frames are 48x48 except the steer (70x70) and strip mode's bigger clips, whose scene is the bottom 48 rows. Frame count = strip width / strip height (backgrounds are a single frame of any width).
 
-Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat|gear|fights|workgear]   (artgen.py build also runs this; fights, workgear: only what you wear in fights, at work)
+Usage: python3 Tools/ArtGen/anim.py [preview|scenes|areas|combat|gear|fights|workgear|parts]   (artgen.py build also runs this; fights, workgear: only what you wear in fights, at work; parts: the outfits' parts)
 """
 import math
 import os
@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arcana_poses, arms, barn_poses, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, outfit_art, pantry, pen_strip, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.worn import at_work, looks
 from artgen import hexc, shade, render, STYLES, OUTLINE
 
@@ -1630,19 +1630,15 @@ def monster_clips(mid):
     return {"idle": idle, "attack": attack, "hit": hit, "death": death}
 
 
-def player_strips():
-    """Every clip that shows the player (name -> frames): the work verbs per tool metal, standing and walking (fights: build_fights)."""
-    seen = set()
+def player_draws():
+    """Every group of clips that shows the player, each a function giving {name: frames}: the work verbs per tool metal,
+    the fights and the hurt, the look."""
+    def work(verb, metal):
+        return lambda: {worker_clip_name("player", name, metal): frames for name, frames in player_clips("player", metal, verb).items()}
+    verbs = []
     for skill, nodes in SCENE_NODES.items():
-        for verb in scene_verbs(skill, nodes):
-            for metal in AXE_METALS:
-                for name, frames in player_clips("player", metal, verb).items():
-                    full = worker_clip_name("player", name, metal)
-                    if full not in seen:
-                        seen.add(full)
-                        yield full, frames
-    for name, frames in look_clips().items():
-        yield name, frames
+        verbs += [v for v in scene_verbs(skill, nodes) if v not in verbs]
+    return [work(verb, metal) for verb in verbs for metal in AXE_METALS] + [fighter_layers, look_clips]
 
 
 def resting_pose(bob, swing=0.0):
@@ -1679,66 +1675,50 @@ def walk_clips():
     return {"player_walk": frames}
 
 
-OUTFITS = os.path.join(artgen.ART, "Outfits")
+PARTS = os.path.join(artgen.ART, "Parts")
 
 
-def build_outfits():
-    """Each outfit but the default redraws the player's clips into Art/Outfits/<id>/Anim; every outfit draws its portrait
-    per look weapon into Art/Outfits/<id>/Characters/player[_<weapon>] (art/outfit_art.py, art/look_weapons.py)."""
+def _turned(name):
+    """The hurt frames of the fighter's body are its first frame, knocked back (mix_parts.read)."""
+    if not name.startswith("player_fight_body"):
+        return None
+    return {2 + k: (0, lambda f0, k=k: looks.hurt(f0)[k]) for k in range(len(looks.HURT))}
+
+
+def build_parts():
+    """The player's outfits as parts the game mixes, into Art/Parts (art/mix_parts.py). Also `anim.py parts`."""
     import shutil
     clash = outfit_art.check(dict(look_weapons.PAL, **dict(craft_bench.FIXED, **dict(cook_station.FIXED, **dict(forge_bench.FIXED, **build_bench.FIXED)))))
     assert not clash, "fixed colours the customizer would recolour: %s" % clash
-    if os.path.isdir(OUTFITS):
-        shutil.rmtree(OUTFITS)
-    return sum(jobs.run([(_outfit, oid) for oid in wardrobe.IDS]))
-
-
-def _outfit(oid):
-    n = 0
-    try:
-        wardrobe.CURRENT[0] = oid
-        anim_dir, char_dir = os.path.join(OUTFITS, oid, "Anim"), os.path.join(OUTFITS, oid, "Characters")
-        os.makedirs(char_dir)
-        if oid != wardrobe.IDS[0]:  # the default outfit's clips are Art/Anim itself
-            os.makedirs(anim_dir)
-            for name, frames in player_strips():
-                sheet_of(name, frames).save(os.path.join(anim_dir, name + ".png"))
-                n += 1
-        for w in wardrobe.WEAPONS:  # the portrait per look weapon (the default outfit's sword is Characters/player)
-            if oid == wardrobe.IDS[0] and w == wardrobe.WEAPONS[0]:
-                continue
-            if w == "tool" and not (wardrobe.mastery() and wardrobe.mastery().holds == w):
-                continue  # only a mastery outfit has its own tool
-            wardrobe.WEAPON[0] = w
-            name = "player" if w == wardrobe.WEAPONS[0] else "player_" + w
-            render(artgen.SUBJECTS["player"][1], STYLES["pixel"]).save(os.path.join(char_dir, name + ".png"))
-    finally:
-        wardrobe.CURRENT[0] = wardrobe.IDS[0]
-        wardrobe.WEAPON[0] = wardrobe.WEAPONS[0]
-    return n
+    if os.path.isdir(PARTS):
+        shutil.rmtree(PARTS)
+    folders = [os.path.join(PARTS, f) for f in ("Outfits", "Look", "Anim")]
+    for f in folders:
+        os.makedirs(f)
+    for oid in wardrobe.IDS:
+        mix_parts.atlas(oid).save(os.path.join(folders[0], oid + ".png"))
+    player = artgen.SUBJECTS["player"][1]
+    lines = ["outfit %s %d %d" % (o, mix_parts.CUTS[o]["neck"], mix_parts.CUTS[o]["hem"] or -1) for o in wardrobe.IDS]
+    calls = [(mix_parts.save_clips, folders[1], lambda look=look: mix_parts.look(*look, player=player), sheet_of) for look in mix_parts.looks()]
+    calls += [(mix_parts.save_clips, folders[2], draw, sheet_of, _turned) for draw in player_draws()]
+    clips = [x for made in jobs.run(calls) for x in made]
+    assert len(set(x.split()[0] for x in clips)) == len(clips), "two poses draw the same clip"
+    with open(os.path.join(PARTS, "parts.txt"), "w", newline="\n") as f:
+        f.write("\n".join(lines + ["clip " + x for x in clips]) + "\n")
+    return len(wardrobe.IDS) + len(clips)
 
 
 def build_fights():
-    """You in a fight: your body and hands in each outfit, and everything worn (art/worn). Also `anim.py fights`."""
+    """You in a fight: your body and hands, and everything worn (art/worn). Also `anim.py fights`."""
     clash = looks.check()
     assert not clash, "worn colours the skin colour would recolour: %s" % clash
     for old in os.listdir(ANIM):
         if old.startswith(("gear_", "glove_")):
             os.remove(os.path.join(ANIM, old))
-    return sum(jobs.run([(_fight_body, oid) for oid in wardrobe.IDS] + [(_fight_gear, k) for k in range(4)]))
-
-
-def _fight_body(oid):
-    folder = ANIM if oid == wardrobe.IDS[0] else os.path.join(OUTFITS, oid, "Anim")
-    os.makedirs(folder, exist_ok=True)
-    try:
-        wardrobe.CURRENT[0] = oid
-        layers = fighter_layers()
-    finally:
-        wardrobe.CURRENT[0] = wardrobe.IDS[0]
+    layers = fighter_layers()
     for name, frames in layers.items():
-        strip(frames).save(os.path.join(folder, name + ".png"))
-    return len(layers)
+        strip(frames).save(os.path.join(ANIM, name + ".png"))
+    return len(layers) + sum(jobs.run([(_fight_gear, k) for k in range(4)]))
 
 
 def _fight_gear(k):
@@ -2756,8 +2736,7 @@ def build():
     for name, frames in look_clips().items():
         strip(frames).save(os.path.join(ANIM, name + ".png"))
         n += 1
-    n += build_outfits()
-    n += build_fights() + build_work_gear()
+    n += build_parts() + build_fights() + build_work_gear()
     for area, fn in AREA_BACKGROUNDS.items():
         fn().save(os.path.join(ANIM, "bg_area_%s.png" % area))
     pen_strip.build()  # Husbandry's animals at large in their paddocks (Art/PenStrip, from their idle clips)
@@ -2942,6 +2921,8 @@ if __name__ == "__main__":
         print("built %d fight strips" % build_fights())
     elif len(sys.argv) > 1 and sys.argv[1] == "workgear":
         print("built %d work gear strips" % build_work_gear())
+    elif len(sys.argv) > 1 and sys.argv[1] == "parts":
+        print("built %d outfit parts" % build_parts())
     elif len(sys.argv) > 1 and sys.argv[1] == "gear":
         gear_preview(*(("fight_gear_%s.png" % sys.argv[2], 4, sys.argv[2]) if len(sys.argv) > 2 else ()))
     elif len(sys.argv) > 1 and sys.argv[1] == "areas":

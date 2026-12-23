@@ -505,14 +505,16 @@ namespace Lemrov
             return c.IsDefault || c.Free || State.Cosmetics.Owned.Contains(c.Id);
         }
 
-        /// <summary>What a slot shows: the equipped cosmetic if it is still valid, else the slot's default. Null for the outfit
-        /// and weapon a mastery outfit brings: those are no cosmetic (or one not bought).</summary>
+        /// <summary>What a slot shows: the equipped cosmetic if it is still valid, else the slot's default. Null for a mix of
+        /// outfits, and for the outfit and weapon a mastery outfit brings: those are no cosmetic (or one not bought).</summary>
         public CosmeticDef EquippedCosmetic(CosmeticSlot slot)
         {
             string id;
             if (CosmeticDef.IsLook(slot)) // worn through the look
             {
-                id = slot == CosmeticSlot.Outfit ? CosmeticDef.OutfitPrefix + OutfitOf().Id : CosmeticDef.WeaponPrefix + WeaponOf().Id;
+                var whole = OutfitOf();
+                if (slot == CosmeticSlot.Outfit && whole == null) return null;
+                id = slot == CosmeticSlot.Outfit ? CosmeticDef.OutfitPrefix + whole.Id : CosmeticDef.WeaponPrefix + WeaponOf().Id;
                 return OwnsCosmetic(id) ? Content.Cosmetic(id) : null;
             }
             if (State.Cosmetics.Equipped.TryGetValue(slot, out id))
@@ -537,7 +539,7 @@ namespace Lemrov
             if (c == null) return "Unknown cosmetic";
             if (OwnsCosmetic(c.Id)) return "Owned";
             if (c.HallOnly) return "Bought with souls in the Reaper's Hall";
-            if (c.SlayerOnly) return "Bought with Slayer points";
+            if (c.SlayerOnly) return "Bought with " + Slayer.PointsName;
             if (c.Cost <= 0) return "Not for sale";
             if (!State.Bank.Has(ItemIds.Coins, c.Cost)) return "Need " + Util.Format.Compact(c.Cost - State.Coins) + " more coins";
             return null;
@@ -615,38 +617,64 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>The outfit the character wears (the default when unset or unknown).</summary>
+        /// <summary>The outfit the character wears (the default when unset or unknown), or null in a mix of outfits.</summary>
         public Outfit OutfitOf() { return State.Look.OutfitWorn(); }
 
-        /// <summary>Wear an outfit. False if the id is unknown or it is locked: an everyday one until it is bought, a mastery one
-        /// below level 99 in its skill. Colours are kept.</summary>
+        /// <summary>The outfit a part of the character's clothes comes from.</summary>
+        public Outfit OutfitOf(OutfitPart part) { return State.Look.Worn(part); }
+
+        /// <summary>Whether the character may wear an outfit and its parts: an everyday one once bought, a mastery one from level
+        /// 99 in its skill.</summary>
+        public bool OwnsOutfit(Outfit o) { return o.IsMastery ? !MasteryOutfits.Locked(State, o) : OwnsCosmetic(CosmeticDef.OutfitPrefix + o.Id); }
+
+        /// <summary>Wear a whole outfit. False if the id is unknown or it is locked (<see cref="OwnsOutfit"/>). Colours are kept.</summary>
         public bool SetOutfit(string id)
         {
             var o = CharacterLooks.FindOutfit(id);
-            if (o == null || (o.IsMastery ? MasteryOutfits.Locked(State, o) : !OwnsCosmetic(CosmeticDef.OutfitPrefix + o.Id))) return false;
-            if (o != OutfitOf()) State.Look.OwnWeapon = false; // a mastery outfit is put on with what it holds
-            State.Look.Outfit = o == CharacterLooks.Outfits[0] ? null : o.Id;
+            if (o == null || !OwnsOutfit(o)) return false;
+            State.Look.Wear(o);
+            return true;
+        }
+
+        /// <summary>Wear one part of an outfit, over the rest of what's worn. False if the id is unknown, it is locked, or it is a
+        /// robe's legs (it has none). Colours and the weapon are kept, but a tool goes with the last part of its outfit.</summary>
+        public bool SetOutfit(OutfitPart part, string id)
+        {
+            var o = CharacterLooks.FindOutfit(id);
+            if (o == null || !OwnsOutfit(o) || (part == OutfitPart.Legs && o.Robed)) return false;
+            State.Look.Wear(part, o);
             return true;
         }
 
         /// <summary>The weapon the character shows (the default when unset or unknown). Look only.</summary>
         public LookWeapon WeaponOf() { return State.Look.WeaponShown(); }
 
-        /// <summary>Show a weapon ("none": empty-handed). Look only; false if the id is unknown, it isn't bought, or the outfit
-        /// worn has no tool of its own. In a mastery outfit the pick stands in for what it comes with, which is free with it.</summary>
+        /// <summary>Show a weapon ("none": empty-handed). Look only; false if the id is unknown, it isn't bought and no mastery
+        /// outfit with a part worn comes with it (that one is free). In a mastery outfit the pick stands in for its own.</summary>
         public bool SetWeapon(string id)
         {
             var w = CharacterLooks.FindWeapon(id);
             if (w == null) return false;
-            string holds = OutfitOf().Holds;
-            if (holds == w.Id) { State.Look.OwnWeapon = false; return true; } // back to what the outfit comes with
-            if (w.Id == CharacterLooks.ToolWeapon || !OwnsCosmetic(CosmeticDef.WeaponPrefix + w.Id)) return false;
-            State.Look.OwnWeapon = holds != null;
+            var whole = OutfitOf();
+            bool bought = OwnsCosmetic(CosmeticDef.WeaponPrefix + w.Id);
+            foreach (var o in State.Look.Bringing())
+                if (o.Holds == w.Id && (!bought || o == whole)) return HoldFrom(o.Id); // back to what the outfit comes with
+            if (!bought) return false;
             State.Look.Weapon = w == CharacterLooks.Weapons[0] ? null : w.Id;
+            State.Look.HoldOwn();
+            return true;
+        }
+
+        /// <summary>Show the tool (or weapon) a mastery outfit comes with. False unless a part of it is worn.</summary>
+        public bool HoldFrom(string outfitId)
+        {
+            var o = CharacterLooks.FindOutfit(outfitId);
+            if (o == null || o.Holds == null || !State.Look.Wears(o)) return false;
+            State.Look.Hold(o);
             return true;
         }
 
         /// <summary>Back to the default outfit, weapon and colours.</summary>
-        public void ResetLook() { State.Look.Picked.Clear(); State.Look.Outfit = null; State.Look.Weapon = null; State.Look.OwnWeapon = false; }
+        public void ResetLook() { State.Look.Reset(); }
     }
 }

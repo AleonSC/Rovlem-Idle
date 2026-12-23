@@ -120,7 +120,7 @@ namespace Lemrov
             Cosmetic(c, "outfit_ranger", "Ranger", CosmeticSlot.Outfit, 100000, "Woodland gear, light on the feet.");
             Cosmetic(c, "outfit_bandit", "Bandit", CosmeticSlot.Outfit, 75000, "Nobody saw your face.");
             Cosmetic(c, CosmeticDef.OutfitPrefix + ReaperHall.HoodOutfit, "Gravecloth", CosmeticSlot.Outfit, 0, "Your face in shadow, two pale eyes. From the Reaper's Hall.").HallOnly = true;
-            Cosmetic(c, CosmeticDef.OutfitPrefix + Slayer.HunterOutfit, "Bounty Hunter", CosmeticSlot.Outfit, 0, "Wide brim, long coat, a list of names. Bought with Slayer points.").SlayerOnly = true;
+            Cosmetic(c, CosmeticDef.OutfitPrefix + Slayer.HunterOutfit, "Bounty Hunter", CosmeticSlot.Outfit, 0, "Wide brim, long coat, a list of names. Bought with Slayer bounty points.").SlayerOnly = true;
             Cosmetic(c, "outfit_circuit", "Circuit suit", CosmeticSlot.Outfit, 300000, "Dark armour with glowing seams, in a colour you pick.");
             Cosmetic(c, "outfit_sentinel", "Grid sentinel", CosmeticSlot.Outfit, 300000, "Heavy armour lit from within, in a colour you pick.");
             Cosmetic(c, "weapon_sword", "Sword & shield", CosmeticSlot.Weapon, 0, "The adventurer's pair. Only a look: combat shows the gear you wear.", true);

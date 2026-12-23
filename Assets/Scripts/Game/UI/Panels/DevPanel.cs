@@ -215,7 +215,7 @@ namespace Lemrov.Unity.UI
             var eco = Group("Economy", "resources", false);
             eco.Add(Shortcut(Art.Item(ItemIds.Coins), "+1,000,000 coins", "Straight into the bank.", "Give", () => Give(ItemIds.Coins, 1000000)));
             eco.Add(Shortcut(Art.Skill("bank"), "+100 of everything", "Every item in the game.", "Give", GiveEverything));
-            eco.Add(Shortcut(Art.Skill(SkillIds.Slayer), "+500 Slayer points", "For the Slayer page.", "Give", () => game.DevGiveSlayerPoints(500)));
+            eco.Add(Shortcut(Art.Skill(SkillIds.Slayer), "+500 " + Slayer.PointsName, "For the Slayer page.", "Give", () => game.DevGiveSlayerPoints(500)));
             eco.Add(Shortcut(Art.Load("Hall", "soul"), "+10,000 souls", "For the Reaper's Hall.", "Give", () => game.DevGiveSouls(10000)));
             cards.Add(eco);
 

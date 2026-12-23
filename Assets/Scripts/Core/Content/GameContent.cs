@@ -788,6 +788,14 @@ namespace Lemrov
                 foreach (var x in d.Chest) CheckDrop(need, d.Id + " chest", x);
                 foreach (var x in d.SmallChest) CheckDrop(need, d.Id + " small chest", x);
             }
+            foreach (var m in MonsterList) if (m.TaskKills > 0) need(SlayerReasons.Of(m.Id) != null, m.Id + ": needs reasons to be wanted (SlayerReasons)");
+            foreach (var d in DungeonList) need(SlayerReasons.Of(d.Id) != null, d.Id + ": needs reasons to be wanted (SlayerReasons)");
+            foreach (var x in SlayerReasons.All)
+            {
+                need(x.Key == SlayerReasons.Any || (Monster(x.Key) != null && Monster(x.Key).TaskKills > 0) || Dungeon(x.Key) != null, x.Key + ": has reasons to be wanted but no Slayer task");
+                need(x.Value.Length >= 3, x.Key + ": needs 3 reasons to be wanted or more");
+                foreach (var line in x.Value) need(line.Length > 0 && line.Length <= SlayerReasons.MaxLength, x.Key + ": a reason to be wanted is 1 to " + SlayerReasons.MaxLength + " letters (\"" + line + "\")");
+            }
             var charm = Item(Slayer.Charm);
             need(charm != null && charm.Equip != null && charm.Equip.SlayerDamage > 0, "Slayer needs its charm (" + Slayer.Charm + ")");
             var outfit = Cosmetic(CosmeticDef.OutfitPrefix + Slayer.HunterOutfit);
@@ -947,6 +955,7 @@ namespace Lemrov
                 var c = Cosmetic(CosmeticDef.OutfitPrefix + o.Id);
                 need(c != null && c.Slot == CosmeticSlot.Outfit && c.IsDefault == (o == CharacterLooks.Outfits[0]), "outfit " + o.Id + " needs its cosmetic (ContentDb.Shop.cs)");
             }
+            need(!CharacterLooks.Outfits[0].Robed, "the first outfit's trousers go under every robe, so it can't be one");
             foreach (var w in CharacterLooks.Weapons)
             {
                 if (w.Id == CharacterLooks.ToolWeapon) continue;

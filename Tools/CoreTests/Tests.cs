@@ -232,6 +232,8 @@ static partial class Tests
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
         Run("Character look: pick, reset, save, bad data", CharacterLookRules);
+        Run("Outfit parts: mix, robes, tools, save", OutfitMixRules);
+        Run("Outfit parts' art: all there, put together as drawn", OutfitPartArt);
         Run("Colour scheme: free wheel picks, presets, save, contrast", ThemeColorRules);
         Run("Colour scheme: v16 paid themes are refunded and become colours", FreeThemesMigration);
         Run("Cosmetics: v26 button looks are refunded, the worn outfit and weapon kept", ButtonLooksMigration);
@@ -347,6 +349,7 @@ static partial class Tests
         Run("Slayer: posters within reach, once there's something to hunt; dungeons from level 20", SlayerBoard);
         Run("Slayer: kills on the poster, points, the next poster, picking, swapping, offline", SlayerTasks);
         Run("Slayer: fresh posters, tearing down, the charm and the outfit", SlayerShop);
+        Run("Slayer: why a poster's target is wanted", SlayerWhy);
         Run("Slayer: save round trip, older saves, unknown targets", SlayerSave);
         Run("Dungeons: opened on the map, fights in order, boss, chests, leaving and falling", DungeonRuns);
         Run("Dungeons: Slayer tasks there, saved mid-run, offline the same", DungeonTaskAndSave);

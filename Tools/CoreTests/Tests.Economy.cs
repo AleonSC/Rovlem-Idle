@@ -554,15 +554,15 @@ static partial class Tests
         // Outfits: unique ids, the first is the default, colours kept, saved, bad data falls back, Reset clears it.
         var outfitIds = new HashSet<string>();
         foreach (var o in CharacterLooks.Outfits)
-            Check(outfitIds.Add(o.Id) && (o.IsMastery || o.Uses(LookPart.Tunic) || o.Uses(LookPart.Glow)), "outfit " + o.Id + ": unique, shows a tunic (or glow)");
+            Check(outfitIds.Add(o.Id) && (o.IsMastery || Shows(o, LookPart.Tunic) || Shows(o, LookPart.Glow)), "outfit " + o.Id + ": unique, shows a tunic (or glow)");
         foreach (var id in new[] { "knight", "gravecloth", "circuit", "sentinel", "mastery_arcana", "mastery_thieving", "mastery_melee", "mastery_slayer" }) // gauntlets, bone hands, gloves: no skin to colour
-            Check(!Array.Find(CharacterLooks.Outfits, o => o.Id == id).Uses(LookPart.Skin), "outfit " + id + " covers the skin");
-        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Uses(LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 8, "the others show their hands");
+            Check(!Shows(CharacterLooks.FindOutfit(id), LookPart.Skin), "outfit " + id + " covers the skin");
+        Check(Array.FindAll(CharacterLooks.Outfits, o => Shows(o, LookPart.Skin)).Length == CharacterLooks.Outfits.Length - 8, "the others show some");
         Check(CharacterLooks.Outfits[0].Id == "adventurer", "the default outfit is the art as drawn");
         Check(g.OutfitOf() == CharacterLooks.Outfits[0], "starts in the default outfit");
         g.SetLook(LookPart.Skin, "umber");
         Check(g.SetOutfit("robe") && g.OutfitOf().Id == "robe" && g.LookOf(LookPart.Skin).Id == "umber", "wear a robe, colours kept");
-        Check(!g.OutfitOf().Uses(LookPart.Helm), "a hood hides the helm");
+        Check(!g.State.Look.Shows(LookPart.Helm), "a hood hides the helm");
         Check(!g.SetOutfit("nope") && g.OutfitOf().Id == "robe", "unknown outfit refused");
         Check(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look.Outfit == "robe", "outfit round trip");
         var od = Json.ParseObject(SaveSerializer.ToJson(g.State));
@@ -596,29 +596,192 @@ static partial class Tests
         var gs = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look;
         Check((gs.Outfit == "circuit" && gs.Of(LookPart.Glow).Id == "ember" && gs.Of(LookPart.Blade).Id == "crimson"), "glow and blade round trip");
         g.ResetLook();
-
-        // Every outfit but the default has its own copy of every player sprite (ArtGen art/wardrobe.py, same ids).
-        const string art = "Assets/Resources/Art/";
-        var playerArt = new List<string> { "Characters/player.png" };
-        foreach (var f in Directory.GetFiles(art + "Anim", "player_*.png")) playerArt.Add("Anim/" + Path.GetFileName(f));
-        for (int i = 1; i < CharacterLooks.Outfits.Length; i++)
-        {
-            int missing = 0;
-            foreach (var f in playerArt) if (!File.Exists(art + "Outfits/" + CharacterLooks.Outfits[i].Id + "/" + f)) missing++;
-            Check(missing == 0, "outfit " + CharacterLooks.Outfits[i].Id + " has all " + playerArt.Count + " player sprites (" + missing + " missing)");
-        }
-        Check(Directory.GetDirectories(art + "Outfits").Length == CharacterLooks.Outfits.Length, "no outfit art without an outfit");
-        // Every outfit has a portrait per look weapon (the Appearance page shows it).
-        foreach (var o in CharacterLooks.Outfits)
-            foreach (var w in CharacterLooks.Weapons)
-            {
-                if (w.Id == CharacterLooks.ToolWeapon && o.ToolName == null) continue; // only some mastery outfits have one
-                bool asDrawn = o == CharacterLooks.Outfits[0] && w == CharacterLooks.Weapons[0];
-                string file = asDrawn ? art + "Characters/player.png"
-                    : art + "Outfits/" + o.Id + "/Characters/player" + (w == CharacterLooks.Weapons[0] ? "" : "_" + w.Id) + ".png";
-                Check(File.Exists(file), o.Id + " portrait with " + w.Id);
-            }
     }
+
+    /// <summary>Whether the character in this whole outfit shows a colour.</summary>
+    static bool Shows(Outfit o, LookPart part)
+    {
+        var look = new CharacterLook();
+        look.Wear(o);
+        return look.Shows(part);
+    }
+
+    static void OutfitMixRules()
+    {
+        var g = NewGame();
+        Func<OutfitPart, string> worn = p => g.OutfitOf(p).Id;
+        Check(!g.SetOutfit(OutfitPart.Head, "pirate") && !g.SetOutfit(OutfitPart.Head, "mastery_mining") && g.OutfitOf().Id == "adventurer", "a locked outfit's parts are locked too");
+        foreach (var id in new[] { "outfit_pirate", "outfit_robe", "outfit_wizard", "outfit_knight", "outfit_circuit", "weapon_bow" }) g.UnlockCosmetic(id);
+
+        // One part at a time over the rest; four of the same is that outfit, as if picked whole.
+        Check(g.SetOutfit(OutfitPart.Head, "pirate") && worn(OutfitPart.Head) == "pirate" && worn(OutfitPart.Body) == "adventurer", "one part worn over the rest");
+        Check(g.OutfitOf() == null && g.EquippedCosmetic(CosmeticSlot.Outfit) == null, "a mix is no outfit");
+        Check(!g.SetOutfit(OutfitPart.Body, "nope") && worn(OutfitPart.Body) == "adventurer", "unknown outfit refused");
+        foreach (var part in CharacterLooks.OutfitParts) Check(g.SetOutfit(part, "pirate"), part + " of the pirate");
+        Check(g.OutfitOf().Id == "pirate" && g.State.Look.Mixed.Count == 0 && g.State.Look.Outfit == "pirate", "all four parts are the outfit");
+        Check(CharacterLooks.OutfitParts.Length == Enum.GetValues(typeof(OutfitPart)).Length, "every part listed");
+
+        // Robes: they cover the legs, and have none to give.
+        Check(g.SetOutfit(OutfitPart.Body, "robe") && g.State.Look.Hidden(OutfitPart.Legs) && worn(OutfitPart.Legs) == "pirate", "a robe goes over the legs");
+        Check(!g.SetOutfit(OutfitPart.Legs, "robe") && !g.SetOutfit(OutfitPart.Legs, "wizard"), "a robe's legs can't be worn");
+        Check(g.SetOutfit(OutfitPart.Legs, "knight") && g.SetOutfit(OutfitPart.Body, "pirate") && worn(OutfitPart.Legs) == "knight", "legs picked under a robe show without it");
+        g.SetOutfit(OutfitPart.Body, "robe");
+        Check(g.SetOutfit(OutfitPart.Head, "robe") && g.SetOutfit(OutfitPart.Hands, "robe") && g.OutfitOf().Id == "robe", "head, body and hands of a robe are the robe");
+        Check(g.SetOutfit(OutfitPart.Body, "wizard") && g.OutfitOf() == null && worn(OutfitPart.Legs) == "knight", "another robe is a mix");
+        Check(g.SetOutfit("robe") && g.SetOutfit(OutfitPart.Body, "pirate") && worn(OutfitPart.Legs) == "adventurer", "a robe put on whole has the default trousers under it");
+        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Robed).Length == 9, "nine robes");
+
+        // A colour's row shows while a visible part has it.
+        g.SetOutfit("circuit");
+        Check(!g.State.Look.Shows(LookPart.Tunic) && g.SetOutfit(OutfitPart.Body, "robe") && g.State.Look.Shows(LookPart.Tunic) && g.State.Look.Shows(LookPart.Glow), "a robe with a glowing helmet: tunic and glow");
+        g.ResetLook();
+        Check(g.State.Look.Shows(LookPart.Trousers) && g.SetOutfit(OutfitPart.Body, "robe") && g.State.Look.Shows(LookPart.Trousers) == CharacterLooks.FindOutfit("robe").Uses(OutfitPart.Body, LookPart.Trousers), "legs under a robe show no colour");
+
+        // Saved, in the profile's portrait too; a gone outfit reads as the default.
+        g.ResetLook();
+        g.SetOutfit(OutfitPart.Head, "knight");
+        g.SetOutfit(OutfitPart.Legs, "pirate");
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look;
+        Check(back.Signature() == g.State.Look.Signature() && back.Worn(OutfitPart.Head).Id == "knight" && back.Worn(OutfitPart.Legs).Id == "pirate" && back.Worn(OutfitPart.Hands).Id == "adventurer", "a mix is saved");
+        Check(CharacterLook.FromJson(g.State.Look.ToJson()).Signature() == back.Signature() && g.State.Look.Clone().Signature() == back.Signature(), "a profile's portrait copies it");
+        var copy = g.State.Look.Clone();
+        copy.Wear(OutfitPart.Head, CharacterLooks.Outfits[0]);
+        Check(worn(OutfitPart.Head) == "knight" && copy.Signature() != back.Signature(), "a copy is its own, and the key follows each part");
+        var d = Json.ParseObject(SaveSerializer.ToJson(g.State));
+        d["outfitMix"] = new Dictionary<string, object> { { "Head", "gone" }, { "Tail", "pirate" }, { "Body", 5L }, { "Legs", "robe" } };
+        d["lookHeld"] = "gone";
+        var bad = SaveSerializer.FromJson(Json.Write(d)).Look;
+        Check(bad.OutfitWorn() == CharacterLooks.Outfits[0] && bad.WeaponShown() == CharacterLooks.Weapons[0], "bad data falls back, a robe's legs too");
+        Check(g.SetOutfit("knight") && g.OutfitOf().Id == "knight" && g.State.Look.Mixed.Count == 0, "a full set puts on all four");
+        g.SetOutfit(OutfitPart.Hands, "pirate");
+        g.ResetLook();
+        Check(g.OutfitOf() == CharacterLooks.Outfits[0], "reset takes a mix off");
+
+        // Weapons: a mastery outfit's tool while any part of it shows; putting on a part keeps the weapon in hand.
+        foreach (var id in new[] { "mining", "fishing", SkillIds.Magic }) g.DevSetLevel(id, 99);
+        g.SetWeapon("bow");
+        Check(g.SetOutfit(OutfitPart.Head, "mastery_mining") && g.WeaponOf().Id == "bow", "one mastery part leaves the weapon as it is");
+        Check(g.SetWeapon(CharacterLooks.ToolWeapon) && g.State.Look.WeaponName() == "Golden pickaxe" && g.State.Look.WeaponArt() == "tool_mining", "but its tool can be picked");
+        Check(g.SetOutfit(OutfitPart.Hands, "mastery_fishing") && g.State.Look.HeldFrom().Id == "mastery_mining", "the tool stays while its helmet does");
+        Check(g.State.Look.Bringing().Count == 2 && g.HoldFrom("mastery_fishing") && g.State.Look.WeaponName() == "Golden rod", "two outfits, two tools");
+        back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Look;
+        Check(back.WeaponArt() == "tool_fishing" && CharacterLook.FromJson(g.State.Look.ToJson()).WeaponArt() == "tool_fishing", "the tool is saved");
+        Check(g.SetOutfit(OutfitPart.Hands, "pirate") && g.WeaponOf().Id == "bow" && !g.HoldFrom("mastery_fishing"), "a tool goes with its last part, the everyday weapon is back");
+        Check(!g.HoldFrom("pirate") && !g.HoldFrom("nope"), "an everyday outfit has no tool");
+        g.SetOutfit("mastery_mining");
+        Check(g.WeaponOf().Id == CharacterLooks.ToolWeapon && g.SetOutfit(OutfitPart.Body, "pirate") && g.WeaponOf().Id == CharacterLooks.ToolWeapon, "a set's tool stays in a mix");
+        Check(g.SetWeapon("bow") && g.SetOutfit(OutfitPart.Body, "mastery_mining") && g.OutfitOf().Id == "mastery_mining" && g.WeaponOf().Id == "bow", "and so does a weapon when the set is complete again");
+        Check(g.SetOutfit(OutfitPart.Legs, "pirate") && g.WeaponOf().Id == "bow", "and when it's broken up");
+
+        // What it comes with may be a weapon not bought: free while a part shows.
+        g.ResetLook();
+        Check(!g.SetWeapon("staff") && g.SetOutfit(OutfitPart.Head, "mastery_magic") && g.WeaponOf().Id == "sword", "Stormcaller's hat brings no staff by itself");
+        Check(g.SetWeapon("staff") && g.WeaponOf().Id == "staff" && !g.OwnsCosmetic("weapon_staff"), "but it can be picked, unbought");
+        Check(g.SetWeapon("sword") && g.WeaponOf().Id == "sword" && g.SetWeapon("staff") && g.SetOutfit(OutfitPart.Head, "pirate") && g.WeaponOf().Id == "sword", "and goes with the hat");
+        // Under a robe an outfit's legs don't show, so they bring nothing.
+        g.ResetLook();
+        g.SetOutfit(OutfitPart.Legs, "mastery_mining");
+        g.SetWeapon(CharacterLooks.ToolWeapon);
+        Check(g.SetOutfit(OutfitPart.Body, "robe") && g.WeaponOf().Id == "sword" && g.State.Look.Bringing().Count == 0, "covered legs bring no tool");
+    }
+
+    /// <summary>The outfits' art (Art/Parts, ArtGen art/mix_parts.py) has every outfit, clip and weapon, and LookPainter puts it
+    /// together right: the default outfit from its parts is the art as drawn (every mix: Tools/ArtGen/mixcheck.py).</summary>
+    static void OutfitPartArt()
+    {
+        const string art = "Assets/Resources/Art/", dir = art + "Parts/";
+        var parts = LookParts.Parse(File.ReadAllText(dir + "parts.txt"));
+        var pieces = new Dictionary<string, LookPieces>();
+        foreach (var o in CharacterLooks.Outfits)
+        {
+            int[] cut;
+            Check(parts.Cuts.TryGetValue(o.Id, out cut) && File.Exists(dir + "Outfits/" + o.Id + ".png"), "outfit " + o.Id + " has its parts");
+            var sheet = Png.Read(dir + "Outfits/" + o.Id + ".png");
+            var p = pieces[o.Id] = new LookPieces(sheet, cut[0], cut[1]);
+            Check(p.Robed == o.Robed, o.Id + ": a robe in the art too");
+            foreach (var part in CharacterLooks.OutfitParts)
+            {
+                if (part == OutfitPart.Legs && o.Robed) continue;
+                string want = "", has = ColoursIn(sheet, part, o.Robed);
+                foreach (var look in CharacterLooks.Parts) if (o.Uses(part, look)) want += look + " ";
+                Check(has == want, o.Id + "'s " + part + " shows " + has + "(CharacterLooks says " + want + ")");
+            }
+        }
+        Check(Directory.GetFiles(dir + "Outfits", "*.png").Length == CharacterLooks.Outfits.Length && parts.Cuts.Count == CharacterLooks.Outfits.Length, "no outfit art without an outfit");
+
+        var none = Png.Read(dir + "Look/none.png");
+        foreach (var o in CharacterLooks.Outfits)
+            foreach (var part in CharacterLooks.OutfitParts)
+            {
+                if (part == OutfitPart.Legs && o.Robed) continue;
+                int solid = 0;
+                foreach (int c in LookPainter.Piece(part, pieces[o.Id], none).Px) if (((c >> 24) & 255) == 255) solid++;
+                Check(solid > 30, o.Id + "'s " + part + " has a picture (" + solid + " pixels)");
+            }
+
+        // A portrait per look weapon and tool.
+        var held = new List<string>();
+        foreach (var w in CharacterLooks.Weapons) if (w.Id != CharacterLooks.ToolWeapon) held.Add(w.Id);
+        foreach (var o in CharacterLooks.Outfits) if (o.ToolName != null) held.Add("tool_" + o.SkillId);
+        foreach (var w in held) Check(parts.Find(w) != null && File.Exists(dir + "Look/" + w + ".png"), "the portrait with " + w);
+        Check(Directory.GetFiles(dir + "Look", "*.png").Length == held.Count, "no portrait art without a weapon");
+
+        // Every sprite of the player, whole again from the default outfit's parts.
+        var first = pieces[CharacterLooks.Outfits[0].Id];
+        var mix = new LookMix(first, first, first, first);
+        int clips = 0;
+        foreach (var f in Directory.GetFiles(art + "Anim", "player_*.png"))
+        {
+            string name = Path.GetFileNameWithoutExtension(f);
+            var clip = parts.Find(name);
+            Check(clip != null && File.Exists(dir + "Anim/" + name + ".png"), name + " can be dressed");
+            Check(SamePicture(LookPainter.Paint(clip, Png.Read(dir + "Anim/" + name + ".png"), mix, false), Png.Read(f)), name + " put together is as drawn");
+            clips++;
+        }
+        Check(Directory.GetFiles(dir + "Anim", "*.png").Length == clips, "no clip that isn't in the game");
+        Check(SamePicture(LookPainter.Paint(parts.Find("sword"), Png.Read(dir + "Look/sword.png"), mix, true), Png.Read(art + "Characters/player.png")), "the portrait put together is as drawn");
+    }
+
+    static bool SamePicture(LookSheet a, LookSheet b)
+    {
+        if (a == null || a.W != b.W || a.H != b.H) return false;
+        for (int i = 0; i < a.Px.Length; i++)
+            if (a.Px[i] != b.Px[i] && ((a.Px[i] | b.Px[i]) >> 24 & 255) != 0) return false;
+        return true;
+    }
+
+    /// <summary>The colours a part's art has in it: the exact shades (f 0.50-1.00) of the default ones, as PlayerLook recolours them.</summary>
+    static string ColoursIn(LookSheet a, OutfitPart part, bool robed)
+    {
+        // The atlas: 64 px side cells (head, body, legs in three steps), 32 px portrait pieces (head, body, legs, slits, back),
+        // the palette (the hands first). What shows of the legs under a robe is part of its body.
+        const int C = LookPieces.Cell, F = LookPieces.Front;
+        var areas = part == OutfitPart.Head ? new[] { new[] { 0, 0, C, C }, new[] { 0, C, F, F } }
+            : part == OutfitPart.Body ? new[] { new[] { C, 0, robed ? 4 * C : C, C }, new[] { F, C, F, F }, new[] { 4 * F, C, F, F } }
+            : part == OutfitPart.Legs ? new[] { new[] { 2 * C, 0, 3 * C, C }, new[] { 2 * F, C, F, F } }
+            : new[] { new[] { 0, C + F, 6, 1 } };
+        string found = "";
+        foreach (var look in CharacterLooks.Parts)
+        {
+            if (look == LookPart.Blade) continue; // a weapon's
+            var shades = new HashSet<int>();
+            int rgb = Convert.ToInt32(CharacterLooks.Default(look).Hex.Substring(1), 16);
+            for (int f = 50; f <= 100; f++)
+                shades.Add((Shaded(rgb >> 16, f) << 16) | (Shaded(rgb >> 8, f) << 8) | Shaded(rgb, f));
+            bool any = false;
+            foreach (var r in areas)
+                for (int y = r[1]; y < r[1] + r[3]; y++)
+                    for (int x = r[0]; x < r[0] + r[2]; x++)
+                    {
+                        int c = a.Px[y * a.W + x];
+                        any |= ((c >> 24) & 255) == 255 && shades.Contains(c & 0xFFFFFF);
+                    }
+            if (any) found += look + " ";
+        }
+        return found;
+    }
+
+    static int Shaded(int c, int f) { return (int)((c & 255) * (f / 100.0)); }
 
     static void MasteryOutfitRules()
     {

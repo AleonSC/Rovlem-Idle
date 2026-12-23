@@ -39,6 +39,8 @@
 .slayer-poster-body { align-self: stretch; align-items: center; }
 .slayer-name { color: var(--book-ink); -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; }
 .slayer-place { font-size: 12px; color: var(--note-ink-soft); -unity-text-align: middle-center; white-space: nowrap; margin-top: 1px; }
+/* Why it's wanted, on the posters that say. */
+.slayer-why { align-self: stretch; margin-top: 5px; font-size: 12px; -unity-font-style: italic; color: var(--book-ink); -unity-text-align: upper-center; white-space: normal; }
 .slayer-time { font-size: 12px; color: var(--book-ink); white-space: nowrap; }
 .slayer-time.bad { color: var(--book-red); -unity-font-style: bold; }
 .slayer-pay { justify-content: center; }
@@ -61,6 +63,7 @@
 .big > .slayer-pic > .slayer-pic-art { width: 168px; height: 168px; }
 .big .slayer-name { font-size: 24px; letter-spacing: 1px; }
 .big .slayer-place { font-size: 13px; }
+.big .slayer-why { margin-top: 7px; font-size: 14px; }
 .slayer-rule { align-self: stretch; margin: 9px 0; }
 .slayer-line { align-self: stretch; align-items: flex-end; }
 .slayer-done { font-size: 18px; -unity-font-style: bold; color: var(--book-ink); }
@@ -89,7 +92,9 @@
 .small > .slayer-pic > .slayer-pic-art { width: 88px; height: 88px; }
 .small > .slayer-pic.place > .slayer-pic-art, .big > .slayer-pic.place > .slayer-pic-art { width: 100%; height: 100%; -unity-background-scale-mode: scale-and-crop; }
 .small .slayer-name { font-size: 16px; }
-.small .slayer-time { margin: 8px 0 7px 0; }
+/* The facts and the buttons line up at the foot of the row, whether a poster gives a reason or not. */
+.small > .slayer-poster-body { flex-grow: 1; }
+.small .slayer-time { margin: auto 0 7px 0; padding-top: 8px; }
 .small .slayer-pay-part { margin: 0 5px; }
 .small > .slayer-btns { margin-top: 12px; }
 
@@ -145,6 +150,9 @@
 .slayer-narrow .slayer-current { width: 300px; margin-right: 20px; }
 .slayer-narrow .slayer-poster.small { margin-right: 8px; }
 .slayer-narrow .slayer-total-xp > .slayer-total-of { display: none; }
+.slayer-narrow .slayer-total { padding: 0 8px; margin-left: 7px; }
+.slayer-narrow .big .slayer-pay-text, .slayer-tight .big .slayer-pay-text { font-size: 12px; }
+.slayer-narrow .big .slayer-pay-icon, .slayer-tight .big .slayer-pay-icon { width: 16px; height: 16px; }
 /* 16:10, or large text: all of it a little slimmer. */
 .slayer-tight .slayer-board { padding: 28px 20px 24px 22px; }
 .slayer-tight .slayer-current { width: 290px; margin-right: 18px; }
@@ -175,7 +183,8 @@
 .portrait .small > .slayer-pic > .slayer-pic-art { width: 64px; height: 64px; }
 .portrait .small > .slayer-poster-body { flex-grow: 1; flex-shrink: 1; flex-basis: 0; align-items: flex-start; }
 .portrait .small .slayer-kicker { font-size: 11px; letter-spacing: 2px; margin: 0; }
-.portrait .small .slayer-time { margin: 3px 0; }
+.portrait .small .slayer-time { margin: 3px 0; padding: 0; }
+.portrait .small .slayer-why { margin-top: 3px; -unity-text-align: upper-left; }
 .portrait .small .slayer-pay-part { margin: 0 8px 0 0; }
 .portrait .small > .slayer-btns { flex-direction: column; align-self: center; width: 66px; margin: 0 0 0 8px; }
 .portrait .slayer-btns > .btn.slayer-btn { flex-grow: 0; flex-basis: auto; height: 34px; margin: 0 0 6px 0; }

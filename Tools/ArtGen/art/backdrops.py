@@ -16,6 +16,7 @@ from . import backdrop_styles as styles
 from . import jobs
 from . import living_backdrops as living
 from . import living_barn_cat
+from . import living_areas
 from . import living_combat
 from . import living_construction
 from . import living_devotion
@@ -303,21 +304,21 @@ def backdrops():
         frames = draw(living_thieving.frames, place)
         style_fx["thieving_living_" + job] = {"loops": [("living_thieving_" + place, 0, 0, living_thieving.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "thieving_" + job + "_blur.png"))
-    # Combat's areas in living light (living_combat.py): the fight's backdrop ("combat_bar_<area>": its loop and the
-    # light on the fighters, CombatLight.cs) and the area behind the Combat page (CombatBackdrop.cs), a loop
+    # Combat's areas in living light: the fight's backdrop (living_combat.py; "combat_bar_<area>": its loop and the light
+    # on the fighters, CombatLight.cs) and the area behind the Combat page (living_areas.py; CombatBackdrop.cs), a loop
     # "combat_living_<area>" (tall "..._portrait") with a still for when the setting is off.
     cd = os.path.join(ART, "CombatBackdrops")
     os.makedirs(cd, exist_ok=True)
-    for area, (bar, tints), wide, tall in living_combat.build():
+    for (area, (bar, tints)), (_, wide, tall) in zip(living_combat.build(), living_areas.build()):
         style_fx["combat_bar_" + area] = {"loops": [("living_combat_bar_" + area, 0, 0, living_combat.FPS, bar)],
                                           "scene_w": bar[0].width, "scene_h": bar[0].height, "lights": tints}
-        style_fx["combat_living_" + area] = {"loops": [("living_combat_" + area, 0, 0, living_combat.FPS, wide)]}
+        style_fx["combat_living_" + area] = {"loops": [("living_combat_" + area, 0, 0, living_areas.FPS, wide)]}
         style_fx["combat_living_" + area + "_portrait"] = {
-            "loops": [("living_combat_" + area + "_tall", 0, 0, living_combat.FPS, tall)],
+            "loops": [("living_combat_" + area + "_tall", 0, 0, living_areas.FPS, tall)],
             "scene_w": tall[0].width, "scene_h": tall[0].height}
-        wide[living_combat.STILL].save(os.path.join(cd, area + ".png"))
-        tall[living_combat.STILL].save(os.path.join(cd, area + "_tall.png"))
-        imgs.append(("combat " + area, wide[living_combat.STILL]))
+        wide[living_areas.STILL].save(os.path.join(cd, area + ".png"))
+        tall[living_areas.STILL].save(os.path.join(cd, area + "_tall.png"))
+        imgs.append(("combat " + area, wide[living_areas.STILL]))
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.build(BLUR, seas)
     img.save(os.path.join(d, "sailing.png"))

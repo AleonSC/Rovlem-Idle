@@ -14,8 +14,6 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class SlayerPanel : Panel
     {
-        /// <summary>How much of the scene behind shows: the board and cards cover most of it.</summary>
-        const float SceneStrength = 0.45f;
         /// <summary>Narrower than this (panel px) the shop goes under the board instead of beside it.</summary>
         const float NarrowBelow = 1080f, TightBelow = 1290f;
 
@@ -24,7 +22,7 @@ namespace Lemrov.Unity.UI
         readonly Action watch;
         readonly CombatBackdrop scene;
         readonly VisualElement headRight, headCol, totals, closed, cols, current, next;
-        readonly Label closedText, level, xp, xpOf, points;
+        readonly Label closedText, level, xp, xpOf, points, pointsOf;
         readonly Bar xpBar;
         readonly Carousel scroll;
 
@@ -70,7 +68,7 @@ namespace Lemrov.Unity.UI
             var behind = Ui.Div("slayer-scene");
             behind.pickingMode = PickingMode.Ignore;
             Root.Add(behind);
-            scene = new CombatBackdrop(behind, SceneStrength);
+            scene = new CombatBackdrop(behind);
 
             VisualElement left;
             Root.Add(Banner.Head(Art.Sprite(Art.Skill(SkillIds.Slayer), 0, "Slayer"), "Slayer", out left, out headRight, out headCol));
@@ -88,11 +86,12 @@ namespace Lemrov.Unity.UI
             xpBox.Add(xpBar);
             totals.Add(xpBox);
             var pointBox = Banner.DimCard("row", "slayer-total");
-            pointBox.Add(Art.Sprite(Art.Skill(SkillIds.Slayer), 0, "Slayer points", "slayer-total-icon"));
+            pointBox.Add(Art.Sprite(Art.Skill(SkillIds.Slayer), 0, Slayer.PointsName, "slayer-total-icon"));
             points = Ui.Text("", "slayer-total-num");
             pointBox.Add(points);
-            pointBox.Add(Ui.Text("points", "slayer-total-of"));
-            HoverCard.Hint(pointBox, "Slayer points: " + GameRules.SlayerPointsMonster + " for a finished poster, " + GameRules.SlayerPointsDungeon + " for a dungeon's");
+            pointsOf = Ui.Text(Slayer.PointsName, "slayer-total-of");
+            pointBox.Add(pointsOf);
+            HoverCard.Hint(pointBox, Slayer.PointsName + ": " + GameRules.SlayerPointsMonster + " for a finished poster, " + GameRules.SlayerPointsDungeon + " for a dungeon's");
             totals.Add(pointBox);
             headRight.Add(totals);
 
@@ -177,6 +176,7 @@ namespace Lemrov.Unity.UI
             var body = Ui.Div("slayer-poster-body");
             body.Add(Ui.Text(Title(t).ToUpperInvariant(), "slayer-name"));
             body.Add(Ui.Text(Place(t), "slayer-place"));
+            AddWhy(body, t);
             body.Add(Banner.Rule("slayer-rule"));
             var line = Ui.Div("row", "slayer-line");
             p.Done = Ui.Text("", "slayer-done");
@@ -190,8 +190,8 @@ namespace Lemrov.Unity.UI
             var pay = Ui.Div("row", "slayer-pay");
             pay.Add(Pay(Art.Load("Ui", "icon_xp"), "XP", out p.Xp));
             Label pts;
-            pay.Add(Pay(Art.Skill(SkillIds.Slayer), "Slayer points", out pts));
-            Ui.SetText(pts, "+" + Slayer.Points(t) + " points");
+            pay.Add(Pay(Art.Skill(SkillIds.Slayer), Slayer.PointsName, out pts));
+            Ui.SetText(pts, "+" + Slayer.Points(t) + " " + Slayer.PointsShort);
             body.Add(pay);
             // Hunt, the main action; while you're at it, Watch and Retreat in its place.
             p.Hunt = Banner.Ribbon(Ui.Btn("HUNT", Hunt, "btn-primary"), "slayer-hunt");
@@ -221,12 +221,13 @@ namespace Lemrov.Unity.UI
             if (portrait) body.Add(kicker);
             body.Add(Ui.Text(Title(t), "slayer-name"));
             body.Add(Ui.Text(Place(t) + (t.Done > 0 ? "  ·  " + Format.Whole(t.Done) + " done" : ""), "slayer-place"));
+            AddWhy(body, t);
             p.Time = Ui.Text("", "slayer-time");
             body.Add(p.Time);
             var pay = Ui.Div("row", "slayer-pay");
             pay.Add(Pay(Art.Load("Ui", "icon_xp"), "XP", out p.Xp));
             Label pts;
-            pay.Add(Pay(Art.Skill(SkillIds.Slayer), "Slayer points", out pts));
+            pay.Add(Pay(Art.Skill(SkillIds.Slayer), Slayer.PointsName, out pts));
             Ui.SetText(pts, Slayer.Points(t).ToString());
             body.Add(pay);
             sheet.Add(body);
@@ -243,6 +244,13 @@ namespace Lemrov.Unity.UI
             if (comes) sheet.Add(Banner.Tag("NEXT", "slayer-flag"));
             posters.Add(p);
             return sheet;
+        }
+
+        /// <summary>Why it's wanted, on the posters that say (<see cref="SlayerReasons"/>).</summary>
+        static void AddWhy(VisualElement body, SlayerTask t)
+        {
+            string why = SlayerReasons.Text(t);
+            if (why != null) body.Add(Ui.Text(why, "slayer-why"));
         }
 
         /// <summary>"80 Trolls" / "Clear it 6 times".</summary>
@@ -314,7 +322,7 @@ namespace Lemrov.Unity.UI
         VisualElement BuildShop()
         {
             var card = Banner.DimCard("slayer-card", "slayer-shop");
-            card.Add(Banner.Section("Spend points", null));
+            card.Add(Banner.Section("Spend " + Slayer.PointsShort, null));
             var c = game.Content;
             AddOffer(card, Art.Load("Ui", "slayer_fresh"), "Fresh posters", "Three new ones to pick from", GameRules.SlayerRerollPoints,
                 game.CanFreshPosters, null, () => Say(game.FreshPosters()));
@@ -353,7 +361,7 @@ namespace Lemrov.Unity.UI
             row.Add(col);
             var o = new Offer { Why = why, Owned = owned };
             o.Buy = Ui.Btn("", buy, "btn-small", "slayer-offer-buy");
-            o.Buy.Add(Art.Sprite(Art.Skill(SkillIds.Slayer), 0, "Slayer points", "slayer-offer-icon"));
+            o.Buy.Add(Art.Sprite(Art.Skill(SkillIds.Slayer), 0, Slayer.PointsName, "slayer-offer-icon"));
             var num = Ui.Text(price.ToString(), "slayer-offer-price");
             num.pickingMode = PickingMode.Ignore;
             o.Buy.Add(num);
@@ -379,7 +387,7 @@ namespace Lemrov.Unity.UI
             var body = Ui.Div("slayer-tear");
             body.Add(Ui.Text("A target you tear down is never posted again, until you put it back up (free). At most " + GameRules.SlayerTornMax + " at a time.", "dim", "slayer-tear-hint"));
             VisualElement layer = null;
-            body.Add(Banner.Section("On the board", GameRules.SlayerTearPoints + " points each"));
+            body.Add(Banner.Section("On the board", GameRules.SlayerTearPoints + " " + Slayer.PointsShort + " each"));
             foreach (var t in st.Board)
             {
                 string id = t.TargetId;
@@ -430,7 +438,7 @@ namespace Lemrov.Unity.UI
             Tally(card, "Tasks done", () => s.Get(Stat.SlayerTasks));
             Tally(card, "Slain on task", () => s.Get(Stat.SlayerKills));
             Tally(card, "Dungeon runs", () => s.Get(Stat.DungeonRunsTotal));
-            Tally(card, "Points earned", () => s.Get(Stat.SlayerPoints));
+            Tally(card, "Bounty points earned", () => s.Get(Stat.SlayerPoints));
             return card;
         }
 
@@ -565,7 +573,9 @@ namespace Lemrov.Unity.UI
         {
             float w = Root.resolvedStyle.width;
             if (float.IsNaN(w) || w <= 0) return;
-            Root.EnableInClassList("slayer-narrow", !portrait && w < NarrowBelow);
+            bool narrow = !portrait && w < NarrowBelow;
+            Root.EnableInClassList("slayer-narrow", narrow);
+            Ui.SetText(pointsOf, narrow ? Slayer.PointsShort : Slayer.PointsName);
             Root.EnableInClassList("slayer-tight", !portrait && w >= NarrowBelow && w < TightBelow);
         }
     }

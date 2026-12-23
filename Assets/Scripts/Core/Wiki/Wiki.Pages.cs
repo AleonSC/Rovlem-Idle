@@ -250,7 +250,7 @@ namespace Lemrov
                 foreach (var full in new[] { true, false })
                     foreach (var d in full ? dn.Chest : dn.SmallChest)
                         if (d.ItemId == it.Id) from.Add(dn.Name + (full ? " chest" : " small chest"), DropText(d) + "  ·  " + (full ? "a run with its boss" : "a run without its boss"), null, Dungeons.IsOpen(st, dn) ? 0 : ToneBad);
-            if (it.Id == Slayer.Charm) from.Add("Slayer page", GameRules.SlayerCharmPoints + " Slayer points", Find(WikiKind.Skill, SkillIds.Slayer), g.OwnsSlayerCharm ? ToneGood : 0);
+            if (it.Id == Slayer.Charm) from.Add("Slayer page", GameRules.SlayerCharmPoints + " " + Slayer.PointsName, Find(WikiKind.Skill, SkillIds.Slayer), g.OwnsSlayerCharm ? ToneGood : 0);
             foreach (var box in c.ItemList)
                 if (box.Contents != null)
                     foreach (var d in box.Contents)
@@ -469,10 +469,10 @@ namespace Lemrov
             if (s.Id == SkillIds.Slayer)
             {
                 o.Add("XP", Format.Percent(GameRules.SlayerXpPerHp) + " of the hitpoints of every kill your poster wants");
-                o.Add("Points", Format.Whole(st.Slayer.Points) + "  ·  " + GameRules.SlayerPointsMonster + " a task, " + GameRules.SlayerPointsDungeon + " a dungeon task");
+                o.Add("Bounty points", Format.Whole(st.Slayer.Points) + "  ·  " + GameRules.SlayerPointsMonster + " a task, " + GameRules.SlayerPointsDungeon + " a dungeon task");
                 var un = p.NewSection("Unlocks");
                 foreach (var u in Slayer.Unlocks(c)) un.Add(u.Name, "Lv " + u.Level + "  ·  " + u.Note, null, ss.Level >= u.Level ? ToneGood : ToneBad);
-                var sh = p.NewSection("What points buy (the Slayer page)");
+                var sh = p.NewSection("What " + Slayer.PointsName + " buy (the Slayer page)");
                 sh.Add("Fresh posters", GameRules.SlayerRerollPoints + " points  ·  a new board to pick from");
                 sh.Add("Tear one down", GameRules.SlayerTearPoints + " points  ·  that target is never posted again (at most " + GameRules.SlayerTornMax + "; put one back up any time)");
                 sh.Add(ItemName(Slayer.Charm), GameRules.SlayerCharmPoints + " points  ·  " + Gear.Describe(c.Item(Slayer.Charm).Equip), Find(WikiKind.Item, Slayer.Charm));

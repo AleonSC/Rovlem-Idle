@@ -11,6 +11,8 @@ namespace Lemrov
         public string MonsterId, DungeonId;
         public int Amount;
         public int Done;
+        /// <summary>The key of the line saying why it's wanted, or null (<see cref="SlayerReasons"/>).</summary>
+        public string Why;
 
         /// <summary>The monster or dungeon id (no two are the same).</summary>
         public string TargetId { get { return DungeonId ?? MonsterId; } }
@@ -50,6 +52,8 @@ namespace Lemrov
     {
         /// <summary>The Appearance outfit bought with points, and the charm for a pocket.</summary>
         public const string HunterOutfit = "bounty_hunter", Charm = "slayers_charm";
+        /// <summary>What finished posters pay, as the player reads it; <see cref="PointsShort"/> where the page says the rest.</summary>
+        public const string PointsName = "Slayer bounty points", PointsShort = "bounty points";
 
         /// <summary>Whether a kill of this monster (in this dungeon, or null) is what the poster you work on wants.</summary>
         public static bool Wants(GameState s, string monsterId, DungeonDef dungeon)

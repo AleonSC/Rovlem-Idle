@@ -21,7 +21,7 @@ namespace Lemrov
             Skill(c, SkillIds.Questing, "Questing", SkillKind.Quest, "#d6b45a", "#8c6a1e").HowTo = "Trained only by quests. Each step you finish and each quest you complete gives Questing XP. A finished quest also adds to your Questing proficiency, more for longer, harder quests; it unlocks bonus Questing XP. Quests ask for levels in other skills, a combat level or an open area, not Questing.";
             Skill(c, SkillIds.Hitpoints, "Hitpoints", SkillKind.Combat, "#c9566b", "#a83a52").HowTo = "Your health. Trains in every fight, whatever the style; more levels mean more HP to survive tougher monsters.";
 
-            Skill(c, SkillIds.Slayer, "Slayer", SkillKind.Combat, "#b5533c", "#8a3420").HowTo = "Trained by defeating what your poster wants: every such kill gives Slayer XP, whatever style you use, and a finished task pays points for the Slayer page's shop. The next poster starts by itself, and a hunt started from the Slayer page follows it. Dungeon posters come at level " + GameRules.SlayerDungeonLevel + ", and higher levels let you face the dungeons' bosses.";
+            Skill(c, SkillIds.Slayer, "Slayer", SkillKind.Combat, "#b5533c", "#8a3420").HowTo = "Trained by defeating what your poster wants: every such kill gives Slayer XP, whatever style you use, and a finished task pays Slayer bounty points for the Slayer page's shop. The next poster starts by itself, and a hunt started from the Slayer page follows it. Dungeon posters come at level " + GameRules.SlayerDungeonLevel + ", and higher levels let you face the dungeons' bosses.";
 
             EarlyMonsters(c);
             MidMonsters(c);

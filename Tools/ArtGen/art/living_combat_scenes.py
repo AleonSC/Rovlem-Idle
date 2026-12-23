@@ -1231,6 +1231,3 @@ AREAS = {
     "troll_hills": TrollHills, "wyvern_crags": WyvernCrags, "deep_quarry": DeepQuarry, "hollow_marsh": HollowMarsh,
     "frostreach": Frostreach, "drakes_spire": DrakesSpire, "astral_rift": AstralRift, "troll_cave": TrollCave,
 }
-# Where the Combat page's scene is centred (scene x): the area's landmark.
-CENTRE = {"town_outskirts": 312, "old_barrow": 324, "hollow_marsh": 214}
-TALL_CENTRE = {"town_outskirts": 314, "hollow_marsh": 194, "deep_quarry": 300}

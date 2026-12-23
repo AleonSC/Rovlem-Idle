@@ -350,7 +350,10 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
   Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the route from
-  town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Monster
+  town in one sideways row and the picked area's monsters, each under a centred header that folds it away. Behind them
+  stands the picked area itself, as bright as Woodcutting's places (45%) and moving with Settings → Graphics → Living light on: recruits spar in
+  the Training Yard, an egg hatches at Wyvern Crags, a frost giant walks behind Frostreach's peaks (phones held upright see
+  each place in a tall scene of its own). Monster
   cards: the LV tag on the icon's top edge, the armour tier it suggests ("TIER 2") on its bottom edge (dim gold: your
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
@@ -414,10 +417,12 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   - A task takes about an hour: a number of kills of one monster from the areas you've opened (the five toughest up to 5
     levels above you), or from Slayer 20 a number of runs of a dungeon you've found. The first poster comes by itself
     once the Town Outskirts are open. Every kill the poster wants gives Slayer XP (0.2 per HP, whatever style you use), on top of combat XP.
-  - A finished task pays points (10, a dungeon's 15) and the poster marked NEXT takes its place: the one you picked, else
+  - About half the posters say why the target is wanted: a line of its own (five each, four jokes and a serious one) or now
+    and then one that fits anyone. Only words. The line stays with its poster.
+  - A finished task pays Slayer bounty points (10, a dungeon's 15) and the poster marked NEXT takes its place: the one you picked, else
     the first that isn't Deadly. A hunt started from the Slayer page goes straight on to it, offline too. Swap takes a poster
     now instead; the old one goes back on the board with its count kept.
-  - Points buy: fresh posters (5), tearing one down so it's never posted again (40, up to 3; putting it back up is
+  - Bounty points buy: fresh posters (5), tearing one down so it's never posted again (40, up to 3; putting it back up is
     free), Slayer's Charm (150; a pocket item, +10% damage to what your poster wants) and the Bounty Hunter outfit (400, a look). No XP or drop
     boosts: the Reaper sells those.
   - Levels: dungeon posters at 20, each dungeon's boss at a level of its own (Old Mossback 35), the Dread Hunter mastery outfit at 99.
@@ -542,14 +547,17 @@ matches together.
 ## Looks
 Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
 - **Worn gear shows on you**: all of it but jewellery and pocket items in fights and in the Gear window, where you stand in the area you
-  fight in. While you work a skill, its outfit, gloves and stealth gear (not the knife or lantern) show over the Adventurer look; any other outfit
-  you picked in Appearance is shown instead.
+  fight in. While you work a skill, its outfit, gloves and stealth gear (not the knife or lantern) show over the Adventurer look; if you
+  picked another outfit in Appearance, or any part of one, you see that instead.
 - **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
+- **Mix and match**: an outfit is four parts, head, body, legs (with boots) and hands, and each can come from a different outfit. Owning an
+  outfit gives you all its parts; Full set puts on all four. A robe covers the legs, so the 9 robes give a head, body and hands only.
+  Colours are shared: one tunic colour for every cloth part, and so on.
 - **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
 - **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
   Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
   tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
-  (Hitpoints) nothing. What an outfit holds is free with it; you can show another weapon you own instead. A pop-up tells you when you earn one.
+  (Hitpoints) nothing. What an outfit holds is free while you wear any part of it; you can show another weapon you own instead. A pop-up tells you when you earn one.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,

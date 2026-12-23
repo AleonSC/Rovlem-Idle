@@ -3,7 +3,7 @@ wardrobe.IDS. Approved in mockups/floating-hands; the hands are art/arms.py, the
 
 Letters: 1 2 3 the tunic colour (full, darker, darkest), 4 5 6 the helm's, 7 8 9 the trousers', a b skin: each is one
 shade (0.50-1.00) of the part's default colour, so the customizer (PlayerLook.cs) recolours it. The rest are fixed
-colours, never equal to such a shade (check(), run by build_outfits), except z, the glow (its own look part).
+colours, never equal to such a shade (check(), run by anim.build_parts), except z, the glow (its own look part).
 """
 from . import mastery_art, wardrobe as w
 from .core import hexc, shade

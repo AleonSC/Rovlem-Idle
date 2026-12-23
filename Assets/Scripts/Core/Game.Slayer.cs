@@ -47,7 +47,7 @@ namespace Lemrov
             double size = (d != null ? d.TaskRuns : Content.Monster(targetId).TaskKills)
                 * (1 + GameRules.SlayerAmountSpread * (2 * SlayerRng.NextDouble() - 1));
             int amount = d != null ? (int)Math.Max(1, Math.Round(size)) : (int)Math.Max(10, Math.Round(size / 10) * 10);
-            return new SlayerTask { MonsterId = d == null ? targetId : null, DungeonId = d != null ? targetId : null, Amount = amount };
+            return new SlayerTask { MonsterId = d == null ? targetId : null, DungeonId = d != null ? targetId : null, Amount = amount, Why = SlayerReasons.Roll(targetId, d != null, SlayerRng) };
         }
 
         /// <summary>Random posters on the empty places, never the current target nor one already up. If none on the board is at
@@ -254,7 +254,7 @@ namespace Lemrov
 
         // ---------------- What points buy ----------------
 
-        string Short(long points) { return State.Slayer.Points < points ? "Needs " + points + " points" : null; }
+        string Short(long points) { return State.Slayer.Points < points ? "Needs " + points + " " + Slayer.PointsName : null; }
 
         void SpendPoints(long points)
         {

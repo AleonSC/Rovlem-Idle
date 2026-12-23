@@ -201,11 +201,49 @@ static partial class Tests
         // The outfit: points only.
         string cosmetic = CosmeticDef.OutfitPrefix + Slayer.HunterOutfit;
         g.State.Bank.Add(ItemIds.Coins, 10000000);
-        Check(!g.OwnsSlayerOutfit && g.CanBuyCosmetic(cosmetic) == "Bought with Slayer points" && !g.SetOutfit(Slayer.HunterOutfit), "not for coins");
+        Check(!g.OwnsSlayerOutfit && g.CanBuyCosmetic(cosmetic) == "Bought with Slayer bounty points" && !g.SetOutfit(Slayer.HunterOutfit), "not for coins");
         g.DevGiveSlayerPoints(GameRules.SlayerOutfitPoints);
         Check(g.BuySlayerOutfit() == null && g.OwnsSlayerOutfit && g.State.Slayer.Points == 0 && g.SetOutfit(Slayer.HunterOutfit), "bought and worn");
         Check(g.BuySlayerOutfit() == "Already yours", "once");
         Check(g.State.Stats.Get(Stat.SlayerPointsSpent) == GameRules.SlayerCharmPoints + GameRules.SlayerOutfitPoints, "points spent counted");
+    }
+
+    static void SlayerWhy()
+    {
+        // About half the posters say why, now and then with a line that fits anyone; the words come from the saved key.
+        var g = Hunter(50, 5, "troll", 50);
+        int said = 0, any = 0, all = 0;
+        var seen = new HashSet<string>();
+        for (int i = 0; i < 400; i++)
+        {
+            g.DevGiveSlayerPoints(GameRules.SlayerRerollPoints);
+            Check(g.FreshPosters() == null, "fresh posters");
+            foreach (var t in g.State.Slayer.Board)
+            {
+                all++;
+                string text = SlayerReasons.Text(t);
+                Check((text != null) == (t.Why != null), t.TargetId + ": a reason that can't be read: " + t.Why);
+                if (text == null) continue;
+                said++;
+                seen.Add(text);
+                if (t.Why.StartsWith(SlayerReasons.Any + "/")) any++;
+                else Check(t.Why.StartsWith(t.TargetId + "/"), "the target's own line: " + t.Why);
+                Check(!t.IsDungeon || !t.Why.StartsWith(SlayerReasons.Any), "a dungeon has lines of its own only");
+            }
+        }
+        Check(all == 1200 && Math.Abs(said / (double)all - GameRules.SlayerReasonChance) < 0.06, "how many say why: " + said + " of " + all);
+        Check(any > 0 && any < said / 2 && seen.Count > 20, "lines for anyone " + any + ", different lines " + seen.Count);
+
+        // It stays on the poster: over a save, when it's taken up and when it goes back on the board.
+        var st = g.State.Slayer;
+        st.Board[0].Why = st.Board[0].TargetId + "/1";
+        string id = st.Board[0].TargetId, line = SlayerReasons.Of(id)[1];
+        var back = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).Slayer;
+        Check(SlayerReasons.Text(back.Board[0]) == line && back.Current.Why == st.Current.Why, "kept in a save");
+        Check(g.SwapPoster(id) == null && SlayerReasons.Text(st.Current) == line, "taken along with the poster");
+        // Keys of a changed save: another target's line, no such line, nonsense.
+        foreach (var bad in new[] { null, "", "chicken", "chicken/", "/1", "goblin/99", "goblin/-1", "goblin/x", "nothing/0", "chicken/0" })
+            Check(SlayerReasons.Text(new SlayerTask { MonsterId = "goblin", Amount = 10, Why = bad }) == null, "no reason from " + bad);
     }
 
     static void SlayerSave()

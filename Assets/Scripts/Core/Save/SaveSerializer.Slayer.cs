@@ -23,13 +23,15 @@ namespace Lemrov.Save
 
         static Dictionary<string, object> TaskToJson(SlayerTask t)
         {
-            return new Dictionary<string, object> { { t.IsDungeon ? "dungeon" : "monster", t.TargetId }, { "amount", (long)t.Amount }, { "done", (long)t.Done } };
+            var o = new Dictionary<string, object> { { t.IsDungeon ? "dungeon" : "monster", t.TargetId }, { "amount", (long)t.Amount }, { "done", (long)t.Done } };
+            if (t.Why != null) o["why"] = t.Why;
+            return o;
         }
 
         static SlayerTask TaskFromJson(Dictionary<string, object> o)
         {
             if (o == null) return null;
-            return new SlayerTask { MonsterId = Json.GetString(o, "monster"), DungeonId = Json.GetString(o, "dungeon"), Amount = Json.GetInt(o, "amount"), Done = Json.GetInt(o, "done") };
+            return new SlayerTask { MonsterId = Json.GetString(o, "monster"), DungeonId = Json.GetString(o, "dungeon"), Amount = Json.GetInt(o, "amount"), Done = Json.GetInt(o, "done"), Why = Json.GetString(o, "why") };
         }
 
         static void ReadSlayer(Dictionary<string, object> d, GameState s)
