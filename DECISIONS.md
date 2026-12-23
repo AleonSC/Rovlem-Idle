@@ -12,6 +12,30 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Hunter part 3: three armour sets (mockups/hunter)
+- Decision: "Build Hunter part 3". Bearhide, Wolfpelt and Staghorn, with the design's materials, stats and bonuses.
+- Why: not given beyond the go-ahead; they had said Hunter's gear can sit at the same tier as other gear and "just" have "cool effects".
+- Details (Claude's choice, not yet approved): the bonus counts only while you fight with the set's own style, as its accuracy and max hit do. It adds to
+  gear that does the same (Crocskin Boots, Ramhorn Gloves, a horn staff). Crafting levels 66 to 68, a group of their own called Hunting Sets, a piece
+  sells for 1.2 times its materials. "Equip best" picks a set's piece over one with the same stats, but better stats still come first.
+
+## 2026-12-23: The daily board is always a board (mockups/daily-board)
+- Decision: with Living light off, the Daily tasks page is a framed cork notice board with the tasks pinned to it, as mocked up ("Build the
+  board"). Built the same day. It replaces three plain cards.
+- Why: it follows the rule below: "the daily task board would be something the character can interact with".
+- Details (Claude's choice): the papers, stamp, plank and seals are the ones from the Living light page; the old notices round them are only
+  decoration; the board also shows while a bought background is worn. With Living light on the page is as before.
+
+## 2026-12-23: Player-facing and character-facing UI
+- Decision: every piece of UI is one of two kinds. "Player-facing UI", which only the person playing the game sees, looks like Combat's
+  "Route from town" box. "Character-facing UI" is what the player's character would see and could interact with, such as the daily task board.
+- Why: "this is UI that only the player, as in the person playing the game, would see"; "character-facing UI is UI that would be seen by the
+  character the player is using. for example the daily task board would be something the character can interact with".
+- Details (Claude's choice): character-facing UI is drawn as the object it is, with Living light off too; it's decided per box, not per page; the
+  examples in README "UI style". Looks approved earlier stay until a new mockup is approved.
+- Open: whether player-facing pages lose their wooden title planks and ribbons, and which kind the parchment tips, the wiki, completion
+  log and Statistics books, and the Bank are.
+
 ## 2026-12-23: Hunter part 2: rare finds, capes, boots and gloves (mockups/hunter)
 - Decision: "Build Hunter part 2". The six rare drops and the nine pieces, with the design's numbers.
 - Why: not given beyond the go-ahead.

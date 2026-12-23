@@ -28,6 +28,10 @@ update it in the same commit.
   Build cards, portraits, names, tags, the main action, kickers, rules and section titles with `Kit/Banner.cs`
   (square corners, gold edges, wooden planks, gold ribbons, ◆ diamonds), not one-off styles. When you touch a screen
   that still has the old rounded look, move it to the kit. Mock a new look up and show the owner screenshots first.
+- Two kinds of UI (README "Player-facing and character-facing UI"). Decide which each box is before styling it: **player-facing**
+  (only the person playing sees it: menus, settings, numbers, routes) is a solid dark card like Combat's "Route from town";
+  **character-facing** (your character could see or touch it: the daily task board, a shop's shelves, a quest's paper) is
+  drawn as that object. Never dress a menu up as an object, or show an object as a plain card.
 - UI: UI Toolkit built in C# (`Game/UI/`), styles in `Assets/Resources/UI/Styles/*.uss` (a new file goes in
   `Styles/order.txt`; never `@import`). Set text with `Ui.SetText` (change-only), state with `EnableInClassList`, and put the look in USS,
   not C#. Portrait rules go under `.portrait`.
