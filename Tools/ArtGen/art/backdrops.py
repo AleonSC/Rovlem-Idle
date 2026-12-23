@@ -16,6 +16,7 @@ from . import backdrop_styles as styles
 from . import jobs
 from . import living_backdrops as living
 from . import living_barn_cat
+from . import living_booth
 from . import living_areas
 from . import living_combat
 from . import living_construction
@@ -112,6 +113,7 @@ def _loops():
     calls += [(living_rooms.frames, page, look, tall) for page in living_rooms.SCENES for look in living_rooms.LOOK_NAMES for tall in both]
     calls += [(living_crypt.frames, tall) for tall in both]
     calls += [(living_market.frames, look, tall) for look in living_market.LOOK_NAMES for tall in both]
+    calls += [(living_booth.frames, kind, look) for kind in living_booth.KINDS for look in living_booth.LOOKS]
     calls += [(living_spots.frames, look) for look in living_spots.SCENES.values()]
     calls += [(living_trees.frames, key) for key in tree_scenes.TREE_IDS]
     calls += [(living_forage.frames, node) for node in living_forage.SCENES]
@@ -283,6 +285,9 @@ def backdrops():
             style_fx[name] = spec
             if name in ("reaperhall_living", "trading_living_day", "trading_living_night"):
                 imgs.append((name, frames[0]))
+    # ...and the Trading Post's merchant at his counter, part of its page at any setting (living_booth.py, TradingPostPanel.Booth.cs).
+    for name, spec, frames in living_booth.specs(draw):
+        style_fx[name] = spec
     # Fishing's spot scenes in living light (living_spots.py): one loop per Art/Underwater scene, played on the scene
     # layer in place of its still (SkillPanel.Living), and its blur.
     for name, look in living_spots.SCENES.items():
