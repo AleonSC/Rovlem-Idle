@@ -170,6 +170,11 @@ def item_small(item_id, px):
     return render(artgen.SUBJECTS[item_id][1], STYLES["pixel"]).resize((px, px), Image.NEAREST)
 
 
+def item_drawn(item_id, px):
+    """An item drawn afresh at px, its lines still 1 px (item_small squeezes the 32 px art)."""
+    return render(artgen.SUBJECTS[item_id][1], artgen.Style("item", px, 1, 1, False))
+
+
 def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
     """Particles flying out from (cx, cy) at step t (1..)."""
     rnd = random.Random(seed)
@@ -915,7 +920,7 @@ def target_clips(skill, node_id):
             small = forge.anvil_clips(item_small(RECIPE_OUTPUT[node_id], 14))
         return dict(small, **forge_bench.node_clips(node_id, item_small(RECIPE_OUTPUT[node_id], 32), item_small(forge_bench.raw(node_id), 32)))  # small (the fallback), and the work scene's
     if skill == "cooking":  # the cast-iron range (art/pantry.py: the fallback), and the work scene's
-        return dict(pantry.range_clips(frame), **cook_station.node_clips(node_id, lambda item: item_small(item, 32)))
+        return dict(pantry.range_clips(frame), **cook_station.node_clips(node_id, item_drawn))
     if skill == "crafting":
         item = CRAFT_SHOW.get(node_id, node_id[len("craft_"):])
         return dict(bench_clips(item), **craft_bench.node_clips(node_id, item_small(item, 32)))  # small (the fallback), and the work scene's
@@ -2683,7 +2688,7 @@ def _skill_clips(skill, nodes):
     if skill == "herblore":
         names.append(_save("brew_rack", [brew_poses.rack()]))
     if skill == "cooking":
-        names.append(_save("cook_burnt", cook_station.burnt(item_small("burnt_food", 32))))
+        names.append(_save("cook_burnt", cook_station.burnt(item_drawn("burnt_food", cook_station.FOOD))))
     BACKGROUNDS[skill]().save(os.path.join(ANIM, "bg_%s.png" % skill))
     if skill in BAR_LIGHT:  # its window every half hour (WindowLight.cs cross-fades them)
         base = BAR_LIGHT[skill][1]()

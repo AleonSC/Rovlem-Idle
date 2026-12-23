@@ -7,11 +7,12 @@ namespace Lemrov
     /// <summary>Starter content: enough of each skill kind to exercise every system. Placeholder numbers.</summary>
     public static partial class ContentDb
     {
-        /// <summary>Adds an area after the last one; it opens on <paramref name="unlockKills"/> kills in the area before.</summary>
-        static AreaDef Area(GameContent c, string id, string name, int leagues, int unlockKills, string flavour, params string[] monsters)
+        /// <summary>Adds an area after the last one; it opens on <paramref name="unlockKills"/> kills in the area before.
+        /// (<paramref name="col"/>, <paramref name="row"/>) is its place on the world map.</summary>
+        static AreaDef Area(GameContent c, string id, string name, int leagues, int col, int row, int unlockKills, string flavour, params string[] monsters)
         {
             var prev = c.AreaList.Count > 0 ? c.AreaList[c.AreaList.Count - 1] : null;
-            var a = new AreaDef { Id = id, Name = name, Leagues = leagues, UnlockArea = prev, UnlockKills = prev != null ? unlockKills : 0, Flavour = flavour };
+            var a = new AreaDef { Id = id, Name = name, Leagues = leagues, MapTile = WorldMap.Tile(col, row), UnlockArea = prev, UnlockKills = prev != null ? unlockKills : 0, Flavour = flavour };
             a.MonsterIds.AddRange(monsters);
             return c.AddArea(a);
         }
@@ -367,12 +368,13 @@ namespace Lemrov
             return c.AddItem(new ItemDef { Id = id, Name = name, Category = cat, SellValue = value });
         }
 
+        /// <param name="ink">The skill's colour on paper (SkillDef.Ink), next to its <paramref name="color"/> on the dark panels.</param>
         /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;
         /// <paramref name="sound"/> is the per-action effect (soundgen.py). Combat skills leave all three null.</param>
-        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind, string color,
+        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind, string color, string ink,
             string verb = null, string phrase = null, string sound = null)
         {
-            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind, Color = color, Verb = verb, Phrase = phrase, Sound = sound });
+            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind, Color = color, Ink = ink, Verb = verb, Phrase = phrase, Sound = sound });
         }
 
         static NodeDef Node(SkillDef s, string id, string name, int level, double seconds, double xp, string output)

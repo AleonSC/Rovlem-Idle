@@ -1,0 +1,12 @@
+/* Combat areas on the map: the pictures and a small name plate under each landmark */
+.world .img.plain{background-image:url(areas_world.png)}
+.world .dot{position:absolute;width:5px;height:5px;margin:-2px 0 0 -2px;background:#ffe08a;box-shadow:0 0 0 1.5px rgba(20,14,8,.7);z-index:1}
+.world .dot.sea{background:#e6f4f8}
+.plate{position:absolute;z-index:5;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;background:rgba(13,11,9,.9);border:1px solid var(--gd);color:var(--gb);font-size:11px;font-weight:700;letter-spacing:.4px}
+.closeups{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.closeups figure{position:relative;margin:0;overflow:hidden;border:1px solid var(--gold);height:240px}
+.closeups figure.tall{grid-column:4/7}
+.closeups figcaption{position:absolute;left:0;right:0;bottom:0;z-index:4;padding:5px 8px;background:rgba(13,11,9,.88);border-top:1px solid var(--gd);font-size:12px;font-weight:700;color:var(--gb)}
+.closeups figcaption small{display:block;font-size:11px;font-weight:500;color:#b3a78f}
+.two{display:flex;gap:12px}.two figure{margin:0;position:relative;overflow:hidden;border:1px solid var(--gold);flex:1;height:360px}
+.two figcaption{position:absolute;left:8px;top:8px;z-index:6;padding:4px 10px;background:rgba(13,11,9,.88);border:1px solid var(--gd);font-size:12px;font-weight:700;color:var(--gb)}

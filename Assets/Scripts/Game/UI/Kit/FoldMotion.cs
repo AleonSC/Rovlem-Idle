@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The fold animation (the owner's pick, "gold sweep"), used by the skill panel's node groups and node cards
-    /// Needs boxes and loot tables, the foreman bar (<see cref="Morph"/>), the farm field and pens, the Devotion shrine and altar, the Statistics and Settings folds, and the shop's groups and sections: toggling "open" slides the body's height between 0 and its content, eased out over
+    /// Needs boxes and loot tables, the foreman bar (<see cref="Morph"/>), the farm field and pens, the Devotion shrine and altar, the Statistics and Settings folds, the bank card's sections, and the shop's groups and sections: toggling "open" slides the body's height between 0 and its content, eased out over
     /// <see cref="Seconds"/>, while USS sweeps the header's gold line out (.node-group-rule, the shop group's
     /// .banner-section-line). UI Toolkit can't transition to an auto height, so the body runs on a px height measured
     /// from layout and goes back to auto when done. USS must keep the body shown while its box has "folding" (closing).

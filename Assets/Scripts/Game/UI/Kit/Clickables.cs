@@ -16,9 +16,8 @@ namespace Lemrov.Unity.UI
         /// cursor's hover sprite shows over these too.</summary>
         static readonly string[] CursorExtras =
         {
-            "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "log-tile", "combat-monster", "action-box", "top-icon",
-            "legend-chip", "loot-head", "proficiency-tree-btn", "wiki-name", "wiki-result", "wiki-link", "work-scene", "carousel-chevron",
-            "stats-fold-head",
+            "style-tile", "stance-chip", "nav-item", "node-card", "item-tile", "combat-monster", "action-box", "top-icon",
+            "loot-head", "proficiency-tree-btn", "wiki-name", "wiki-result", "wiki-link", "work-scene", "carousel-chevron",
         };
 
         /// <summary>A Button or a control class (the click sound plays for these).</summary>

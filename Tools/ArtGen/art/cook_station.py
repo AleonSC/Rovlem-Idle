@@ -15,10 +15,13 @@ from PIL import Image, ImageDraw
 
 from . import arms, craft_bench
 from .cook_strip import BRASS, COPPER
-from .core import hexc, shade
+from .core import OUTLINE, hexc, shade
 from .craft_bench import BX, PARTS, ST, STEPS, TOP
 from .craft_strip import INK, TAU, box, mul
 
+FOOD, SERVED = 20, 14  # px the items are drawn at on a station and on the table: a dish is a head and a half wide, not a whole cook
+SMALL = {"raw_shrimp": .75, "shrimp": .75}  # and what's smaller than the rest
+VIEW = 8  # the strip cuts yours off just above this row: a tossed fish stays under it
 SPIN = 6  # frames of a station's own movement (every other one of the hands'); 36 in all, inside a 2048 px texture
 KINDS = ("pan", "pot", "oven", "tea", "block")
 VERBS = ["cook_" + k for k in KINDS]
@@ -53,37 +56,31 @@ def recipe(node_id):
 
 
 def bare(item, art):
-    """An item's 32 px art without its painted shadow, steam and sparkles, cropped."""
+    """An item's square art without its painted shadow, steam and sparkles, cropped: the biggest piece inside an outline
+    (those float free of it; the shadow is as dark as the outline), and its own outline."""
     a = np.asarray(art).copy()
     a[a[..., 3] < 200] = 0
-    on, best = {(x, y) for y, x in zip(*np.nonzero(a[..., 3]))}, set()
-    while on:  # the biggest piece: sparkles float free of it
+    dark = a[..., :3].astype(int).sum(axis=2) <= sum(OUTLINE[:3])
+    on, best = {(x, y) for y, x in zip(*np.nonzero((a[..., 3] > 0) & ~dark))}, set()
+    while on:
         todo, got = [on.pop()], set()
         while todo:
             x, y = q = todo.pop()
             got.add(q)
-            for e in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+            for e in [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]:
                 if e in on:
                     on.remove(e)
                     todo.append(e)
         best = max(best, got, key=len)
-    keep = np.zeros((32, 32), bool)
+    if item.endswith(("_tea", "_brew", "_stew", "_curry", "_soup", "burnt_food", "potato")):  # the wisps over a cup or bowl touch it
+        wide = [y for y in range(art.height) if sum(q[1] == y for q in best) > art.width * .4]
+        best = {q for q in best if q[1] >= wide[0]}
+    keep = np.zeros((art.height, art.width), bool)
     for x, y in best:
-        keep[y, x] = True
-    if item.endswith(("_tea", "_brew", "_stew", "_curry", "_soup", "burnt_food", "potato")):
-        for y in range(32):  # the wisps over a cup or bowl
-            if keep[y].sum() > 9:
-                break
-            keep[y] = False
+        keep[max(0, y - 1):y + 2, max(0, x - 1):x + 2] = True
     a[~keep] = 0
     a = Image.fromarray(a, "RGBA")
-    a = a.crop(a.getbbox())
-    b = np.asarray(a).astype(int)
-    n = len(b)
-    dark = [b[y][b[y][:, 3] > 0][:, :3].sum(axis=1).mean() < 135 if (b[y][:, 3] > 0).any() else False for y in range(n)]
-    while n > 2 and dark[n - 1] and dark[n - 2]:
-        n -= 1
-    return a.crop((0, 0, a.width, n))
+    return a.crop(a.getbbox())
 
 
 def colour(im):
@@ -95,7 +92,7 @@ def colour(im):
 
 
 def broth(item, art):
-    """The row of soup across the top of a bowl; anything else's own colour."""
+    """The row of soup across the top of a bowl (32 px art); anything else's own colour."""
     if not item.endswith(("_soup", "_stew", "_curry")):
         return tuple(int(v) for v in colour(art))
     a = np.asarray(art).astype(int)[15, 6:26, :3]
@@ -175,10 +172,10 @@ def station(kind, fd, br, s, f):
         box(d, 30, TOP + 4, 38, 43, IRON2)
         d.line((32, TOP + 5, 36, TOP + 5), fill=BRASS)
         flames(d, 13, 34, TOP - 2, f, 2)
-        up = {4: 4, 6: 11, 8: 7}.get(f, 0)
+        up = {4: 4, 6: 10, 8: 7}.get(f, 0)
         lift = {3: 1, 4: 2, 5: 1}.get(f, 0)
         a = fd.rotate({4: 10, 6: 25, 8: 345}.get(f, 0), Image.NEAREST, expand=True) if up else fd
-        im.alpha_composite(a, (BX + 1 - a.width // 2, max(0, TOP - 4 - a.height - up - lift + 2)))
+        im.alpha_composite(a, (BX + 1 - a.width // 2, max(VIEW, TOP - 4 - a.height - up - lift)))
         d.polygon([(8, TOP - 7 - lift), (39, TOP - 7 - lift), (36, TOP - 2 - lift), (11, TOP - 2 - lift)], fill=INK)
         d.polygon([(10, TOP - 6 - lift), (37, TOP - 6 - lift), (35, TOP - 3 - lift), (12, TOP - 3 - lift)], fill=mul(STEEL, .62))
         d.line((9, TOP - 6 - lift, 38, TOP - 6 - lift), fill=mul(STEEL, 1.15))
@@ -239,11 +236,9 @@ def station(kind, fd, br, s, f):
         d.rectangle((15, 35, 33, 37), fill=(206, 84, 32))
         flames(d, 11, 15, 36, f, 7)
         flames(d, 33, 37, 36, f + 3, 7)
-        q = max(12, round(fd.width * .74))
-        a = fd.resize((q, max(8, round(fd.height * .74))), Image.NEAREST)
         dx = PEEL[f]
-        im.alpha_composite(a, (24 - a.width // 2 + dx, 36 - a.height))
-        d.line((8, 36, 24 + dx + q // 2, 36), fill=(196, 146, 90))
+        im.alpha_composite(fd, (24 - fd.width // 2 + dx, 36 - fd.height))
+        d.line((8, 36, 24 + dx + fd.width // 2, 36), fill=(196, 146, 90))
         box(d, 5, 38, 43, 39, (152, 140, 128))
         d.rectangle((16, 42, 32, 45), fill=(30, 18, 16))
         flames(d, 17, 31, 45, f, 2)
@@ -251,13 +246,14 @@ def station(kind, fd, br, s, f):
     elif kind == "tea":  # a table set for tea: the kettle pours, the cup takes colour
         legs(d)
         d.rectangle((15, TOP - 1, 40, TOP), fill=(226, 218, 200))
-        im.alpha_composite(fd, (BX + 6 - fd.width // 2, TOP - fd.height))
         top = TOP - fd.height
+        rim = np.flatnonzero(np.asarray(fd)[2, :, 3])  # its mouth goes under the spout, whatever its handle does
+        im.alpha_composite(fd, (26 - (int(rim[0] + rim[-1]) // 2 if len(rim) else fd.width // 2), top))
         if 4 <= f <= 9:  # water off the spout, a splash
             d.line((25, 13, 25, top + 4), fill=(120, 184, 220))
             d.line((26, 13, 26, top + 4), fill=(224, 242, 250))
             d.point([(22 + f % 3, top + 1), (29 - f % 2, top)], fill=(236, 248, 252))
-        steam(d, 33, top + 1, f, 3, up=14)
+        steam(d, 30, top + 1, f, 3, up=14)
     else:  # the butcher's block
         box(d, 7, TOP, 40, 43, (186, 130, 80), 1.25)
         for a in range(10, 40, 6):
@@ -267,9 +263,9 @@ def station(kind, fd, br, s, f):
         for a in (9, 36):
             box(d, a, 44, a + 2, 45, (112, 72, 44))
         j = 1 if f in (6, 7) else 0  # the block jumps
-        im.alpha_composite(fd, (max(0, BX + 1 - fd.width // 2), TOP - fd.height - j))
+        im.alpha_composite(fd, (BX + 3 - fd.width // 2, TOP - fd.height - j))  # right of where the cleaver lands
         if f in (6, 7):
-            for x, y in ((12, 20), (30, 19), (16, 15), (27, 14)):
+            for x, y in ((12, 26), (34, 25), (16, 21), (30, 20)):
                 d.point((x + (f - 6) * (1 if x > 20 else -1), y - (f - 6)), fill=(255, 240, 200))
     return im
 
@@ -349,7 +345,6 @@ def table(a, n):
     """The serving table beside the station: a cloth, n of the five dishes it holds."""
     im = Image.new("RGBA", (24, 24))
     d = ImageDraw.Draw(im)
-    a = a.resize((max(4, a.width // 2), max(4, a.height // 2)), Image.NEAREST)
     d.ellipse((1, 20, 23, 23), fill=(0, 0, 0, 70))
     for x in (4, 18):
         box(d, x, 16, x + 1, 21, (112, 72, 44))
@@ -371,11 +366,12 @@ def _standing(a):
 
 
 def node_clips(node_id, item):
-    """A recipe's clips for the strip. item(id): its 32 px art."""
+    """A recipe's clips for the strip. item(id, px): its art drawn that big."""
     kind, src, out = recipe(node_id)
-    made = bare(out, item(out))
-    raw = bare(src, item(src)) if src else None
-    br = broth(out, item(out)) if kind == "pot" else None
+    small = lambda i, px: bare(i, item(i, round(px * SMALL.get(i, 1))))
+    made, served = small(out, FOOD), small(out, SERVED)
+    raw = small(src, FOOD) if src else None
+    br = broth(out, item(out, 32)) if kind == "pot" else None
     work = []
     for s in list(range(PARTS)) + [None]:
         fd = None if kind == "pot" else food(kind, raw, made, s or 0)
@@ -383,11 +379,11 @@ def node_clips(node_id, item):
             fd = Image.new("RGBA", fd.size)
         work += [station(kind, fd, br, s or 0, f * STEPS // SPIN) for f in range(SPIN)]
     return {"work": work, "find": [craft_bench._hop(_standing(made), i) for i in range(craft_bench.HOP_FRAMES)],
-            "creel": [table(made, n) for n in range(6)]}
+            "creel": [table(served, n) for n in range(6)]}
 
 
 def burnt(art):
-    """Any burnt dish: the black lump pops off the station and goes up in smoke."""
+    """Any burnt dish (art: burnt_food at FOOD px): the black lump pops off the station and goes up in smoke."""
     a, n, out = _standing(bare("burnt_food", art)), craft_bench.HOP, []
     for i in range(BURNT_FRAMES):
         im, q, r = Image.new("RGBA", (n, n)), i / (BURNT_FRAMES - 1), random.Random(2)

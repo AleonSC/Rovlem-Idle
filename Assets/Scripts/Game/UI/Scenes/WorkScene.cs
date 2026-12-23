@@ -163,9 +163,8 @@ namespace Lemrov.Unity.UI
         readonly VisualElement stage;
         readonly List<Lane> lanes = new List<Lane>();
         readonly SceneParticles particles = new SceneParticles();
-        // Strip mode: the farm behind (null for every other skill; ".close-scene" draws it at 3x) and the chore's name.
+        // Strip mode: the farm behind (null for every other skill; ".close-scene" draws it at 3x).
         readonly FarmStripSky strip;
-        readonly Label caption;
         readonly MineStrip mine; // Mining's mine behind (null for every other skill)
         /// <summary>Each hired worker's swing on a plate (every strip and Mining), not a thin bar at their feet.</summary>
         bool Plates { get { return strip != null || mine != null; } }
@@ -350,15 +349,6 @@ namespace Lemrov.Unity.UI
             stage = Ui.Div("scene-stage");
             stage.RegisterCallback<GeometryChangedEvent>(e => PlaceLanes());
             Root.Add(stage);
-            if (strip != null)
-            {
-                var plank = Ui.Div("scene-caption", "farm-caption");
-                plank.pickingMode = PickingMode.Ignore;
-                plank.Add(Banner.Gem());
-                caption = Ui.Text("", "farm-caption-text", "chore-caption-text");
-                plank.Add(caption);
-                Root.Add(plank);
-            }
 
             foreach (var p in game.Content.PetList) if (p.SkillId == skill.Id) pet = p;
             if (pet != null)
@@ -1452,7 +1442,6 @@ namespace Lemrov.Unity.UI
                     shrine = game.State.Patron;
                     house = Home.BuildStage(game.State.Level(skill.Id));
                     strip.ShowLand(LandId(node, shrine, house));
-                    Ui.SetText(caption, node.Name.ToUpperInvariant());
                 }
                 tintedSprites = -1; // a glowing plant takes less of the hour's tint
                 foreach (var l in lanes) { l.Logs = l.Kept = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); FillCreel(l); if (l.Rite != null) l.Rite.Show(node, shrine); }

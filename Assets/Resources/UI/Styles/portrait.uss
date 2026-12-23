@@ -186,7 +186,7 @@
 .portrait .ach-icon-sprite { width: 32px; height: 32px; }
 .portrait .ach-name { font-size: 16px; }
 /* Touch targets (~34 px) for chips and small controls. */
-.portrait .seg-btn, .portrait .legend-chip, .portrait .graphs-row, .portrait .gear-preset-chip { min-height: 34px; }
+.portrait .seg-btn, .portrait .gear-preset-chip { min-height: 34px; }
 .portrait .slot-cancel { padding: 10px 12px; }
 .portrait .switch { width: 56px; height: 30px; padding-left: 8px; }
 .portrait .switch-knob { width: 14px; height: 14px; }
@@ -195,15 +195,8 @@
 /* Sort and file chips: phone-sized touch targets (the sideways strips grow to hold them). */
 .portrait .bank-sort-scroll, .portrait .sell-sort-scroll { height: 40px; }
 .portrait .bank-sort .chip, .portrait .bank-file-row .chip { min-height: 34px; padding-top: 7px; padding-bottom: 7px; }
-/* Achievements categories: a tidy 4 + 3 grid instead of one chip dangling on a second row. */
-.portrait .achievements-panel > .achievement-chips > .banner-chip { flex-grow: 1; flex-basis: 22%; justify-content: center; min-height: 36px; margin: 0 4px 6px 0; }
-/* Completion log tiles: five per row by percentage (fixed 88 px left 2 px spare; a frame cosmetic dropped it to 4). */
-.portrait .log-tile { width: 19%; margin: 0 0.5% 8px 0.5%; }
 /* Exchange: the info column takes the free width instead of wrapping into a 150 px column. */
 .portrait .exchange-info { width: auto; flex-grow: 1; flex-shrink: 1; }
-.portrait .exchange-chart { height: 150px; }
-/* Short portrait screens: shorter fixed blocks so the main content keeps room. */
-.portrait.short-screen .exchange-chart { height: 110px; }
 /* Skill panels: the fixed blocks above the list never squash (the scene is absolute art). */
 .portrait .skill-panel > .work-scene, .portrait .skill-panel > .panel-header { flex-shrink: 0; }
 /* Fold heads, fold button, loot/needs heads and proficiency bar: ~36 px tap targets (a miss starts or stops the action). */
@@ -379,7 +372,6 @@
 .chore-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 0; }
 .chore-burst { position: absolute; bottom: 0; }
 .chore-target { position: absolute; bottom: 0; width: 96px; height: 120px; } /* where the pointer finds what's worked */
-.chore-caption-text { font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; color: var(--gold-bright); }
 .chore-scene .scene-popup { top: -8px; }
 .chore-scene .scene-popup-xp { top: 10px; }
 .chore-scene .level-ring { left: 48px; top: 48px; }
@@ -409,7 +401,6 @@
 .chore-scene.ship-scene .scene-lane { bottom: 30px; }
 .ship-scene .scene-pet { left: 458px; bottom: 6px; }
 .ship-scene.ship-small .scene-pet { left: 266px; }
-.portrait .chore-scene > .scene-caption { display: none; } /* it would cover your head */
 /* Mining (WorkScene.cs, MineStrip.cs): close up too, every plate with its ore and the seconds left. */
 .mine-scene .lane-helper .lane-bar > .farm-plate-icon { margin-right: 4px; }
 .mine-lamp { position: absolute; -unity-background-scale-mode: stretch-to-fill; }
@@ -468,31 +459,24 @@
 .queue-add { padding: 2px 8px; font-size: 11px; opacity: 0.8; }
 .queue-add:hover { opacity: 1; }
 
-/* ---- Achievements (AchievementsPanel.cs) ---- */
-/* Banner rows: a gold card once unlocked, a dim card (dimmed icon) while not; the icon in a well. */
-.achievement-chips { flex-direction: row; flex-wrap: wrap; margin-bottom: 4px; flex-shrink: 0; }
-.achievement-chips > .banner-chip { margin-bottom: 6px; }
-.banner-chip-label { margin: 0; padding: 0; }
-.achievement-chip-count { margin-left: 6px; }
-.achievement-section { margin: 10px 0 8px 0; }
-.achievement-row { flex-direction: row; align-items: center; padding: 10px 14px 10px 10px; margin-bottom: 8px; }
-.achievement-well { width: 48px; height: 48px; }
-.achievement-row.unlocked > .achievement-well { border-width: 2px; border-color: var(--gold); }
-.achievement-row.dim .achievement-icon { opacity: 0.55; }
-.achievement-row .header-col { margin-left: 12px; flex-grow: 1; flex-shrink: 1; }
-.achievement-bar { height: 8px; margin-top: 7px; border-radius: 0; border-color: var(--border); }
-.achievement-bar > .bar-fill { border-radius: 0; }
-.achievement-right { align-items: flex-end; margin-left: 16px; min-width: 110px; }
-.achievement-right > .gold-tag { margin-top: 6px; }
-.achievement-when { align-items: center; }
-.achievement-check { width: 12px; height: 12px; margin-right: 4px; }
-
 /* Settings (SettingsPanel), banner style: a line of tabs on a gold rule; each tab's page is banner cards (Banner.Card)
-   with a gold caps title and one row per setting. Landscape caps the column at 820 px; portrait uses the full width. */
-.set-tabs { flex-shrink: 0; max-width: 820px; margin-bottom: 14px; border-bottom-width: 2px; border-color: var(--gold-dark); }
+   with a gold caps title and one row per setting. Landscape caps the column at 820 px, centred under the header's plank;
+   portrait uses the full width. */
+.set-tabs { flex-shrink: 0; width: 100%; max-width: 820px; align-self: center; margin-bottom: 14px; border-bottom-width: 2px; border-color: var(--gold-dark); }
 .set-tab-scroll { height: 38px; flex-grow: 0; }
-.set-tab { flex-shrink: 0; margin: 0 4px 0 0; padding: 7px 16px; border-radius: 0; border-bottom-width: 0; }
-.set-page { max-width: 820px; padding-bottom: 8px; }
+.set-tab-scroll.horizontal > .carousel-track { min-width: 100%; justify-content: center; }
+.set-tab { flex-shrink: 0; margin: 0 2px; padding: 7px 16px; border-radius: 0; border-bottom-width: 0; }
+.set-page { width: 100%; max-width: 820px; align-self: center; padding-bottom: 8px; }
+/* The search (SettingsPanel.Search.cs; the box itself is the bank's): every tab's matches at once, each tab's under its name. */
+.bank-search.set-search { width: 220px; margin: 0; }
+.set-search .bank-search-input:focus .unity-base-text-field__input, .set-search .bank-search-input:focus .unity-text-field__input { border-color: var(--gold); }
+.portrait .bank-search.set-search { width: auto; flex-basis: auto; align-self: stretch; margin: 8px 0 0 0; }
+.set-tab.no-match { opacity: 0.45; }
+.set-miss { display: none; }
+.set-page-title { display: none; margin: 4px 0 8px 2px; }
+.searching .set-page-title { display: flex; }
+.searching .set-version { display: none; }
+.set-none { margin-top: 14px; -unity-text-align: middle-center; white-space: normal; }
 .set-card { padding: 14px 5px 5px 5px; margin-bottom: 12px; }
 .set-card-title { margin: 0 13px 4px 13px; }
 .set-row { flex-direction: row; align-items: center; min-height: 50px; padding: 6px 13px; border-top-width: 1px; border-color: var(--border); }
@@ -525,7 +509,10 @@
 .set-version { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; margin: 2px 0 8px 0; }
 /* From the title screen (SettingsPopup): the tabs sit in the popup's head, and the size holds still between tabs. */
 .popup.settings-popup { width: 780px; max-width: 96%; height: 640px; max-height: 92%; }
-.settings-popup .set-tabs { align-self: stretch; margin: 12px 0 0 0; }
+.set-popup-head { align-self: stretch; -unity-text-align: middle-left; } /* not the subtitle's centred text: it holds the search box */
+.set-popup-head > .bank-search.set-search { width: 320px; align-self: center; margin: 6px 0 0 0; }
+.portrait .set-popup-head > .bank-search.set-search { width: auto; align-self: stretch; }
+.settings-popup .set-tabs { margin: 12px 0 0 0; }
 .popup.settings-popup .modal-scroll { margin-top: 12px; }
 /* Portrait: a pick-one-of-N goes under its text, as wide as the row. */
 .portrait .set-row { min-height: 52px; padding: 7px 10px; }
@@ -587,7 +574,7 @@
    dim gold tags (price, bank count), the category in gold caps. Dim summary, square stat boxes with a gold-dark top
    edge, a green or red notice, a ◆ rule, list titles in gold caps with counts, a dim footer.
    ".card.item-tooltip" beats the frame cosmetics (".frame_x .card"). The same tooltip-* parts fill the bank's detail
-   card and the completion log (HoverCard.Fill). */
+   card (HoverCard.Fill). */
 .tooltip-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .item-tooltip {
     position: absolute; left: 0; top: 0; width: 340px; padding: 12px 14px; /* HoverCard.Place moves it (translate) */
@@ -659,13 +646,7 @@
 .wiki-hold-fill { height: 100%; width: 100%; scale: 0 1; transform-origin: left; background-color: var(--gold); } /* HoverCard.TickHold sets scale-x */
 .tooltip-name-danger { color: var(--danger-light); }
 .tooltip-icon { flex-shrink: 0; }
-/* Stats graphs: metric and range on their own rows, smaller tiles. */
-.portrait .graphs-controls { flex-direction: column; align-items: stretch; }
-.portrait .graphs-tabs { margin-bottom: 6px; }
 .portrait .seg-btn { flex-grow: 1; }
-.portrait .graphs-kpi { padding: 6px 8px; margin-right: 6px; }
-.portrait .graphs-kpi-value { font-size: 16px; }
-.portrait .graphs-kpi-name { font-size: 13px; }
 
 /* Skill page xp line and group counts (skills.uss) wrap or shrink on a narrow screen. */
 .portrait .skill-xp-row { flex-wrap: wrap; }

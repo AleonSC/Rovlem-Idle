@@ -57,6 +57,8 @@
     --scrim-light: rgba(0, 0, 0, 0.45);
     --scrim-panel: rgba(18, 16, 14, 0.7);
     --door-wall-tint: #6f625c;
+    --hall-wall-tint: #4a423f; /* the achievements page's wall: calm behind the banners */
+    --trophy-dim: #a89f95; /* a monster still being hunted, on its shield */
     --hero-glow: rgba(217, 173, 85, 0.18);
     --queue-fill: rgba(217, 173, 85, 0.18); /* the sidebar Queue button's progress fill */
     --home-hover: #fff2c8; /* Home: a piece under the pointer */
@@ -81,9 +83,6 @@
     --mote-moon: #b4c8f4; /* dust in moonlight */
     --shine: rgba(255, 240, 196, 0.18);
     --tooltip-bg: rgba(24, 20, 17, 0.97);
-    --chart-grid: rgba(255, 255, 255, 0.08);
-    --chart-band: rgba(100, 137, 179, 0.14); /* offline time on the stats graphs */
-    --chart-cross: rgba(243, 205, 117, 0.55); /* hover crosshair */
     --scene-sky: #232b38;
     --arrow-shaft: #c9a36b; --arrow-head: #e6e6e6; /* CombatScene ranged shot */
 }
@@ -108,6 +107,7 @@
     --map-sea-charted: rgba(255, 255, 255, 0.06);
     --map-sea-tag: #1d4a5c; --map-sea-text: #bfeaf6;
     --map-ice-edge: #9fe0ff; --map-ice-tag: #1d3e52; --map-ice-text: #dff6ff; /* the edge of the world (MapScene.Edge.cs) */
+    --map-trail: #ffe08a; --map-trail-sea: #e6f4f8; --map-trail-edge: rgba(20, 14, 8, 0.7); /* combat's trail (MapScene.Areas.cs) */
     --map-unknown: #1e1a16; /* the fog's colour (the fog itself is a texture: MapScene.View.cs) */
     --map-plate: rgba(13, 11, 9, 0.9); /* the map's hint strip and Auto explore plate */
     --map-count-fill: rgba(217, 173, 85, 0.35); /* the side panel's surveys count */
@@ -162,12 +162,15 @@
     /* The Bank's vault and the Shop's store (rooms.uss): the iron rack and its tabs; the shelves' wood, a dark board. */
     --vault-rack: rgba(17, 16, 21, 0.93); --vault-tab: #1c1a20; --vault-steel: #6a6e7e; --vault-steel-dark: #4c4e5c; --vault-steel-inner: #2c2e38;
     --store-wood: #9a6236; --store-wood-light: #d0905a; --store-wood-dark: #4a2a14; --store-shade: rgba(24, 14, 8, 0.88);
-    /* The wiki's open book (wiki.uss): page and ink, faint rules, a lighter patch, red headings and links, green for
-       good; then a cloth colour per bookmark tab. */
+    /* The open books (book.uss: the wiki, the completion log, Statistics): page and ink, faint rules, a lighter patch, a sunk
+       one (bars), a plain bar's fill, red headings and links, green for good, a hover card, a missing thing's faint shape and
+       its stamp's paper; then a cloth colour per bookmark tab. */
     --book-paper: #e6d2a6; --book-ink: #3a2614; --book-ink-soft: #6d5136; --book-line: #b99a68; --book-rule: rgba(150, 115, 65, 0.3);
     --book-light: rgba(255, 246, 218, 0.45); --book-red: #8c2f24; --book-good: #3f6b26; --book-picture: #16110d;
+    --book-sunk: rgba(110, 76, 34, 0.2); --book-bar: #8c6a1e; --book-card: #f3e3ba; --book-caption: rgba(22, 17, 13, 0.82);
+    --book-ghost: rgba(26, 15, 8, 0.24); --book-stamp: rgba(240, 226, 190, 0.75); --book-coins: #96500f; --book-earned: #1f74ad;
     --book-tab-edge: #1a0f08; --book-tab-text: #f3e4c4; --book-tab-all: #5b3a22; --book-tab-item: #7a5a24; --book-tab-skill: #41602f;
     --book-tab-node: #885555; --book-tab-monster: #7a2f27; --book-tab-pet: #5b4279; --book-tab-upgrade: #2f5670;
-    --book-tab-quest: #80602a; --book-tab-topic: #4a4a46;
+    --book-tab-quest: #80602a; --book-tab-topic: #4a4a46; --book-tab-teal: #3f5f5c; --book-tab-wine: #6b2c3a;
     /* Background cosmetics: the colour under each tile (shows while it loads). */
 }

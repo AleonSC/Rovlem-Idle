@@ -183,6 +183,7 @@ namespace Lemrov.Unity.UI
             sky.style.width = Mathf.Round(ew + 2 * skyW);
             sky.style.height = Mathf.Round(eh + 2 * skyH);
             if (skyArt != null) sky.style.backgroundSize = new BackgroundSize(skyArt.width * scale, skyArt.height * scale);
+            Ui.Show(areaNames, scale * TilePx >= MinNameTile);
             marker.style.width = 12 * Mathf.Max(1, scale);
             marker.style.height = 16 * Mathf.Max(1, scale);
             miniView.style.left = Length.Percent(100f * Mathf.Max(0, -panX) / cw);

@@ -347,6 +347,8 @@ def ui_assets():
     book.save(os.path.join(d, "icon_about.png"))
     from .signs import signs  # the banner kit's planks and ribbons
     signs(d)
+    from .achievement_hall import achievement_hall  # the achievements page's banners and trophy shields
+    achievement_hall(d)
     node_scene(d)
     from .gear_slots import gear_slots  # empty gear slots' silhouettes and the slot fill (Widgets/GearDoll)
     gear_slots(d)
@@ -356,7 +358,7 @@ def ui_assets():
     parchment(d)
     from .living_rooms import chain  # the Shop's tab chains
     chain(d)
-    from .book import book  # the wiki's open book
+    from .book import book  # the open books: the wiki, the completion log, Statistics
     book(d)
 
 

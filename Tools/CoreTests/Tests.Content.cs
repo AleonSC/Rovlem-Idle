@@ -875,7 +875,9 @@ static partial class Tests
             Check(n.Outputs.Exists(d => d.ItemId != null && d.ItemId.StartsWith("raw_")), n.Id + " catches no raw fish to swim in its water");
         }
         // The banner kit's planks and ribbons (ArtGen signs()).
-        foreach (var id in new[] { "plank_wood", "plank_wood_mid", "plank_wood_small", "ribbon_roll", "ribbon_roll_small", "ribbon_face", "ribbon_face_small", "ribbon_face_off", "ribbon_face_off_small" })
+        foreach (var id in new[] { "plank_wood", "plank_wood_mid", "plank_wood_small", "ribbon_roll", "ribbon_roll_small", "ribbon_face", "ribbon_face_small", "ribbon_face_off", "ribbon_face_off_small",
+            // The achievements page's banners and trophies (ArtGen achievement_hall.py).
+            "banner_rod", "banner_cloth", "banner_cloth_trim", "banner_roll", "banner_roll_caps", "banner_tail", "banner_tail_hem", "banner_ghost", "trophy_shield", "trophy_shield_done" })
             if (!File.Exists(art + "Ui/" + id + ".png")) missing.Add("Ui/" + id);
         // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))
@@ -901,6 +903,29 @@ static partial class Tests
                 if (!File.Exists(art + "Sites/" + p.Id + ".png")) missing.Add("Sites/" + p.Id);
                 string row = "\"" + p.Id + "\": home(" + (WorldMap.Col(p.Tile) - WorldMap.HomeCol) + ", " + (WorldMap.Row(p.Tile) - WorldMap.HomeRow) + ")";
                 Check(painter.Contains(row), "worldland.py SITES needs " + row);
+            }
+            // Combat's areas: a landmark each on the map, at their MapTile, and the trail's dots on the way there.
+            string areaPainter = File.ReadAllText("Tools/ArtGen/art/worldareas.py");
+            var trail = new HashSet<string>();
+            if (!File.Exists(art + "Ui/world_trail.txt")) missing.Add("Ui/world_trail.txt");
+            else
+                foreach (var line in File.ReadAllLines(art + "Ui/world_trail.txt"))
+                {
+                    var p = line.Split(' ');
+                    if (p[0] == "#") continue;
+                    trail.Add(p[0]);
+                    Check(content.Area(p[0]) != null && p.Length % 3 == 1, "world_trail.txt: a known area, then x y sea for each dot: " + p[0]);
+                    for (int i = 1; i + 2 < p.Length; i += 3)
+                    {
+                        int tx = int.Parse(p[i]) / 32, ty = int.Parse(p[i + 1]) / 32;
+                        Check(tx >= 0 && tx < WorldMap.Cols && ty >= 0 && ty < WorldMap.Rows, "world_trail.txt: " + p[0] + "'s dots are on the map");
+                    }
+                }
+            foreach (var a in content.AreaList)
+            {
+                string row = "\"" + a.Id + "\": (" + WorldMap.Col(a.MapTile) + ", " + WorldMap.Row(a.MapTile) + ")";
+                Check(areaPainter.Contains(row), "worldareas.py AREAS needs " + row);
+                Check(a.UnlockArea == null || trail.Contains(a.Id), "worldareas.py TRAIL needs a way to " + a.Id);
             }
         }
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
@@ -1141,6 +1166,9 @@ static partial class Tests
             var tip = w.Tip(d.Key, d.Value.Key, g);
             Check(tip != null && (tip.Sections.Count > 0 || tip.Chips.Count > 0 || tip.Notice != null), "hover card for " + d.Key + " " + d.Value.Key);
         }
+
+        // Completion log: every item sorts into a chapter by what it is, or is named in LogChapters.Placed.
+        foreach (var it in content.ItemList) Check(LogChapters.Find(content, it) != null, it.Id + " needs its completion-log chapter (LogChapters.Placed)");
 
         // Completion log counts everything.
         var c = Completion.Of(content, g.State);

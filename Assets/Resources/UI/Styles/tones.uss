@@ -25,5 +25,3 @@
 .sprite-missing.tone-cat-currency { background-color: var(--cat-currency); }
 .sprite-missing.tone-cat-misc { background-color: var(--cat-misc); }
 /* Graph legend swatches; the chart lines read their colour from these (GraphsWindow.cs). */
-.legend-swatch.tone-gold { background-color: var(--gold); }
-.legend-swatch.tone-good { background-color: var(--good); }

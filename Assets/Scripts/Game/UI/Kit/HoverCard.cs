@@ -184,6 +184,9 @@ namespace Lemrov.Unity.UI
             if (held != null && held.HasPointerCapture(ev.pointerId)) held.ReleasePointer(ev.pointerId);
         }
 
+        /// <summary>The loaded content's wiki, behind every card (null before the first profile loads).</summary>
+        public static Wiki Pages { get { return wiki; } }
+
         /// <summary>The loaded game (null on the profile picker: no cards then).</summary>
         public static void Bind(Game g)
         {
@@ -449,10 +452,12 @@ namespace Lemrov.Unity.UI
         /// Lay out a card: icon, name with its tags (price, bank count, proficiency...) and the category in gold caps, summary,
         /// the top stat boxes and rows, the notice (requirement / found / owned), a progress bar, a ◆ rule, then each list
         /// section titled with its count. Used by the hover card, which passes <paramref name="scroll"/> so long lists
-        /// glide through a few-row window, and by panels that show the same card in place (the bank's detail card,
-        /// the collection log), where long lists stop at a "+N more" row.
+        /// glide through a few-row window, and by panels that show the same card in place (the bank's detail
+        /// card), where long lists stop at a "+N more" row. <paramref name="own"/> may lay out a list section its own way
+        /// (the bank's folds); it returns null for the ones to show as usual.
         /// </summary>
-        public static void Fill(VisualElement into, WikiPage tip, VisualElement icon, bool danger = false, System.Collections.Generic.List<ScrollList> scroll = null)
+        public static void Fill(VisualElement into, WikiPage tip, VisualElement icon, bool danger = false, System.Collections.Generic.List<ScrollList> scroll = null,
+            System.Func<WikiSection, VisualElement> own = null)
         {
             var head = Ui.Div("row", "tooltip-head");
             head.Add(icon);
@@ -474,9 +479,9 @@ namespace Lemrov.Unity.UI
                 if (!topSection)
                 {
                     if (!noticeDone) { AddNotice(into, tip); into.Add(Banner.Rule("tooltip-rule")); noticeDone = true; }
-                    var title = s.Title.ToUpperInvariant();
-                    if (s.Lines.Count > 0 && s.Stats.Count == 0) title += " (" + s.Lines.Count + ")";
-                    into.Add(Ui.Text(title, "tooltip-section"));
+                    var custom = own != null ? own(s) : null;
+                    if (custom != null) { into.Add(custom); continue; }
+                    into.Add(Ui.Text(SectionTitle(s), "tooltip-section"));
                 }
                 if (s.Stats.Count > 0) into.Add(Stats(s.Stats));
                 if (topSection || s.Lines.Count <= ListRows)
@@ -490,13 +495,23 @@ namespace Lemrov.Unity.UI
                     scroll.Add(list);
                     into.Add(list.Window);
                 }
-                else
-                {
-                    for (int i = 0; i < ListRows; i++) into.Add(Line(s.Lines[i]));
-                    into.Add(Line(new WikiLine("+" + (s.Lines.Count - ListRows) + " more", "")));
-                }
+                else AddLines(into, s);
             }
             if (!noticeDone) AddNotice(into, tip);
+        }
+
+        /// <summary>A list section's title in caps with its count: "WHERE TO GET IT (9)".</summary>
+        public static string SectionTitle(WikiSection s)
+        {
+            var title = s.Title.ToUpperInvariant();
+            return s.Lines.Count > 0 && s.Stats.Count == 0 ? title + " (" + s.Lines.Count + ")" : title;
+        }
+
+        /// <summary>A section's rows in place: the first few, then "+N more".</summary>
+        public static void AddLines(VisualElement into, WikiSection s)
+        {
+            for (int i = 0; i < s.Lines.Count && i < ListRows; i++) into.Add(Line(s.Lines[i]));
+            if (s.Lines.Count > ListRows) into.Add(Line(new WikiLine("+" + (s.Lines.Count - ListRows) + " more", "")));
         }
 
         static void AddNotice(VisualElement into, WikiPage tip)

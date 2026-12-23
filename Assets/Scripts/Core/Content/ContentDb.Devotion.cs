@@ -19,7 +19,7 @@ namespace Lemrov
             Recipe(crafting, "craft_altar", Item(c, "altar", "Altar", ItemCategory.Misc, 220).Name, 16, 10.0, 85, "altar",
                 new ItemStack("log_oak", 25), new ItemStack("cloth", 4)).Group = "Rank Items"; // the Priest rank's workplace
 
-            var dev = Skill(c, Devotion.SkillId, "Devotion", SkillKind.Processing, "#b8475e", "pray", "burn the ", "pyre");
+            var dev = Skill(c, Devotion.SkillId, "Devotion", SkillKind.Processing, "#b8475e", "#96304a", "pray", "burn the ", "pyre");
             dev.HowTo = "Burn logs on a pyre with an offering to win your patron god's favor. Favor brings their blessing to other skills or to Combat; it fades slowly, so keep the fires going. Roll herbs and Ash into incense and light it in the censer: each stick helps the pyres (more favor, spared offerings, faster burns, relics) for a number of burns, and Auto-light lights the next from your bank. From level " + Devotion.AltarLevel + ", dedicate a Husbandry animal on the Altar: a burst of favor for your patron and a Rite, their blessing at Tier III for a few hours whatever your favor (more animals add time, up to 12 hours; it only counts while that god is your patron).";
             var pyres = new[] {
                 new { Id = "pyre_normal", N = "Kindling Pyre", Log = "log_normal", Lvl = 1, Sec = 2.5, Xp = 10.0, Scale = 1.0 },

@@ -171,6 +171,10 @@ the rest) stay landscape-only.
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
   camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
   with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.
+  **Combat's areas** are on the map too, for looks only: a landmark each, further out as they get harder (the Training Yard
+  beside town, the Deep Quarry and Hollow Marsh in the far west, Frostreach, Drake's Spire and the Astral Rift on the northern
+  continent). Once an area is open in Combat, its name stands by it and a dotted trail leads there from the one before (gold on
+  land, white over water). The map never opens an area or starts a fight.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
   it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting
@@ -215,8 +219,8 @@ the rest) stay landscape-only.
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
   The scene above the recipes is one living inn kitchen for them all, following the time of day; only the station changes:
-  a pan on the range, a cauldron, a brick oven, a tea table or a butcher's block. The food cooks as the action runs, then
-  hops onto a serving table that five dishes fill; a burnt one goes up in black smoke. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
+  a pan on the range, a cauldron, a brick oven, a tea table or a butcher's block. The food, in
+  proportion to the cook (a dish is about a head and a half wide), cooks as the action runs, then hops onto a serving table that five dishes fill; a burnt one goes up in black smoke. Behind the list is a close-up of a fancy pantry wall (no floor): walnut
   shelves of preserves, wine, cheese and bread either side of bare wallpaper, with only the window between them, kept
   as dark and calm as the forest and the mine so the cards read over it. One small round window high up follows the
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
@@ -421,7 +425,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   can be trained with coins: three levels (10,000, 50,000, 250,000), each +1% XP, up to +6%. Training never makes
   pets come faster.
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
-- **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once.
+- **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once. The page is a hall of banners: one per skill, unrolled down to the step being worked on (the rolled-up rest is right behind that step) and gold-fringed when all are done; monsters are trophies on shields (dark until the first kill, gold-edged at 100); one-off ones are small feats below. Picking one shows its steps, rewards and dates, beside the closest unfinished ones ("Next up").
 - **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Finished ones you didn't claim pay by themselves at midnight. Rewards don't depend on playing every day (no login streak). With Settings → Graphics → Living light on, the page shows the adventurers' guild hall, short of the sides and faded at the top and bottom like a skill's backdrop: the tasks are parchments pinned to its notice board (a ribbon when ready to claim, a DONE stamp after; the bonus on a plank with a wax seal per task claimed), between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger. Off, the page is plain.
 - **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, goods on wooden shelves, a counter with a till, scales and a sleeping cat). Off: plain pages.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
@@ -439,7 +443,9 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
   finishes the line. A quest step's lines type once a session, then just show. A quest's train steps work a quest-only node: it gives
   its skill XP like a normal node of its level, plus a little loot (about a third of a normal node's: its skill's own
   material and/or coins).
-- **Logs**: Statistics (everything is counted), Completion (items, monsters, pets), charts of the last 7 days.
+- **Logs**: Statistics (everything is counted), a record book in green leather with a bookmark per chapter: Overview, Graphs (the last
+  7 days: XP by skill, coins, total level), Skills, Combat, Monsters, Work and Items. Completion (every item, monster and pet, in an
+  album of ten chapters: found ones are mounted, missing ones a faint shape with where to get them).
 
 ## Helpers
 - **Action queue** (a button under the profile: time left, step 3/5, filling as the run goes): line up to 4 hours of actions; buy more on the queue panel, one hour at a time (500 × n² coins for
@@ -494,6 +500,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Two groups:
 
 ## Settings
 Six tabs, each row saying what it does. The title screen's gear opens them too, without what needs an open profile.
+A search box in the header finds settings by any word (name, what they do, their choices or tab) and shows every tab's
+matches together.
 - **General**: full numbers, text size (Small, Normal, Large: about 10% each way, and text, buttons and pictures grow
   together), portrait mode (phones), and asking before "Sell all".
 - **Graphics**: a preset (Low: no scenes; Normal: the usual; Full: living light too) that sets the scene switches under

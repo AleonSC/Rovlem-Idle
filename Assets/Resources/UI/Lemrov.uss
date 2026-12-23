@@ -14,11 +14,15 @@
 @import url("Styles/modal.uss");
 @import url("Styles/tutorial.uss");
 @import url("Styles/portrait.uss");
+@import url("Styles/book.uss");
 @import url("Styles/wiki.uss");
+@import url("Styles/statistics.uss");
+@import url("Styles/album.uss");
 @import url("Styles/tones.uss");
 @import url("Styles/cosmetics.uss");
 @import url("Styles/theme-colors.uss");
 @import url("Styles/exchange.uss");
+@import url("Styles/achievements.uss");
 @import url("Styles/queue.uss");
 @import url("Styles/reaper.uss");
 @import url("Styles/trading.uss");
@@ -28,4 +32,4 @@
 
 /* Lemrov's styles, split by area under Styles/. ORDER MATTERS: a later rule wins over an earlier one with the same
    specificity (portrait overrides come after the screens; cosmetics after the base look), so keep new files in the
-   right place in this list. palette.uss holds every colour variable and the default theme. */
+   right place in this list. The editor relinks a file Unity missed here (Scripts/Editor/StyleLinkCheck.cs). palette.uss holds every colour variable and the default theme. */
