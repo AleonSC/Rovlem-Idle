@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The eye button goes beside the minimise arrow (mockups/eye-button)
+- Decision: "A, by the arrow": top right of a skill page's header, left of the button that minimises it, with a gold edge while the list is
+  hidden. Replaces bottom right over the scene from 2026-12-15.
+- Why: not given beyond the pick (they asked for a better place). Claude recommended it: both buttons hide part of the page, and it stays put
+  when the header is minimised.
+- Rejected: B, in the header's icon row; C, the corner of the animation bar.
+
+## 2026-12-23: The eye button forgets on reload
+- Decision: a skill's hidden list comes back when the game is reloaded; it is remembered per skill only while you play. Replaces "saved per
+  skill" from 2026-12-15.
+- Why: "so players are never confused and it saves per session".
+- Details (Claude's choice): entering a profile counts as a reload, so switching adventurers brings the lists back too.
+
 ## 2026-12-23: Hunter part 3: three armour sets (mockups/hunter)
 - Decision: "Build Hunter part 3". Bearhide, Wolfpelt and Staghorn, with the design's materials, stats and bonuses.
 - Why: not given beyond the go-ahead; they had said Hunter's gear can sit at the same tier as other gear and "just" have "cool effects".

@@ -386,7 +386,16 @@
 .skill-header-mini-level { margin-left: 10px; font-size: 14px; -unity-font-style: bold; color: var(--gold-bright); }
 /* The xp bar fills the row up to the fold button (30 px wide, top right). */
 .skill-header .bar-xp.skill-header-mini-bar { flex-grow: 1; flex-shrink: 1; min-width: 0; margin: 0 40px 0 12px; }
-.app.portrait .skill-header .bar-xp.skill-header-mini-bar { margin-right: 46px; }
+.app.portrait .skill-header .bar-xp.skill-header-mini-bar { margin-left: 12px; margin-right: 46px; }
+/* The eye (SkillPanel.EyeButton): left of the fold button, the same box; a gold edge while it hides the list.
+   ".has-eye": the xp line and the minimized bar stop short of the pair. */
+.app .skill-panel .skill-header > .btn.header-eye-btn { position: absolute; top: 0; right: 36px; width: 30px; height: 22px; margin: 0; }
+.app .skill-panel .skill-header > .btn.header-eye-btn.selected { border-color: var(--gold); background-color: var(--panel-3); }
+.header-eye-btn .btn-icon-img { width: 13px; height: 7px; }
+.header-eye-btn.selected .btn-icon-img, .header-eye-btn.selected:hover .btn-icon-img { -unity-background-image-tint-color: var(--gold-bright); }
+.skill-header.has-eye .skill-xp-row { padding-right: 72px; }
+.app .skill-header.has-eye .bar-xp.skill-header-mini-bar { margin-right: 76px; }
+.app.portrait .skill-header.has-eye .bar-xp.skill-header-mini-bar { margin-right: 88px; }
 .skill-badge { width: 104px; height: 104px; margin: 10px 0 10px 0; flex-shrink: 0; }
 .skill-badge > .framed-portrait-sprite { width: 80px; height: 80px; }
 .skill-badge .gold-tag.skill-badge-name { letter-spacing: 2px; }
@@ -416,6 +425,7 @@
 .skill-xp-sep { font-size: 13px; color: var(--text); margin: 0 5px; }
 .skill-xp-to { font-size: 13px; color: var(--text); margin-right: 4px; }
 .skill-xp-next { font-size: 13px; color: var(--text); }
+.skill-xp-left { align-items: center; flex-shrink: 0; }
 .skill-xp-eta { font-size: 13px; color: var(--text-dim); margin-left: 12px; }
 
 /* Level tiers (SkillPanel.RefreshTier; Settings "Level tiers", off = plain): the panel gets tier-iron (Apprentice),
@@ -738,10 +748,7 @@
 .page-living .banner-head-col > .dim { color: var(--text); text-shadow: 0 1px 3px rgba(0, 0, 0, 1); }
 /* Group headers: a dark veil over their blur so the title reads (SkillPanel.AddBlur). */
 .node-head-veil { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: var(--bg-deep); opacity: 0.6; }
-/* The eye (SkillPanel.EyeButton): bottom right over the scene; "nodes-hidden" hides the list (kept in place, so
-   nothing reflows) and the fold strip. */
-.app .skill-panel .btn.node-eye-btn { position: absolute; right: 6px; bottom: 20px; width: 30px; height: 24px; min-width: 30px; }
-.node-eye-btn .btn-icon-img { width: 13px; height: 7px; }
+/* The eye in the header (.header-eye-btn) hides the list (kept in place, so nothing reflows) and the fold strip. */
 .nodes-hidden > .panel-scroll, .nodes-hidden > .fold-all-strip { visibility: hidden; }
 .themed .node-group-head { overflow: hidden; }
 .themed .node-art, .themed .node-card > .node-art { background-color: var(--well-glass); }
@@ -1335,6 +1342,8 @@
 .portrait .skill-panel .group-fold-btns { margin-left: 6px; flex-grow: 1; justify-content: flex-end; } /* the rule is hidden here: fill its space so the pair sits at the right end */
 .app.portrait .skill-panel .btn.group-fold-btn { width: 36px; height: 32px; margin-left: 6px; }
 .app.portrait .skill-panel .skill-header > .btn.header-fold-btn { width: 36px; height: 28px; }
+.app.portrait .skill-panel .skill-header > .btn.header-eye-btn { right: 42px; width: 36px; height: 28px; min-height: 0; } /* not .btn-small's portrait minimum: as tall as the fold button */
+.portrait .skill-header.has-eye .skill-xp-row { padding-right: 84px; }
 
 /* ---------------- Devotion: the shrine (ShrineBar.cs) ---------------- */
 .devotion-shrine { margin-bottom: 6px; }

@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- The eye button that hides a skill's list to show the scene has moved to the top right of the page, beside the arrow that minimises the header, and has a gold edge while the list is hidden
+- Phones held upright: with a skill's header minimised, the XP bar no longer touches the level
+- A hidden list no longer carries over: every list is back when you reload the game or enter a profile. While you play, each skill still remembers it
 - On upright phones the xp line at the top of skill pages, Combat and Quests has its space back after "XP": it ran together as "XP26,151 to LV 69"
 - The Daily tasks page is a real notice board now, without Living light too: tasks pinned to framed cork as parchments, a ribbon to claim, a DONE stamp after, and the bonus on a plank with wax seals
 - Entering the game is smoother behind the keep doors: they slam and settle first, then ease into your colours instead of switching at once, and your portrait and the Welcome back card fade in gently. On a slow load the card used to skip its fade and pop up
