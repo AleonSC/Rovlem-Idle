@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Foraging with living light on: the forager's tent behind the plant list is redrawn as detailed as Woodcutting's forest and Sailing's harbour, on PC and phones held upright. Everything stands where it did, now with stitched canvas lashed to log beams, curtains the sun shines through, real pines and a path outside, woven baskets, labelled jars, a patterned rug and sunbeams across worn boards, plus a potted ivy, a patch on the canvas and birds in the sky. Same brightness as before, and each plant's own place is unchanged
 - Smithing with living light on: the lava works behind the recipes are redrawn as detailed as Sailing's and Woodcutting's places, and show more than twice as bright (45%, was 20%), on PC and phones held upright. Same scene, with the bucket lift still under your furnace: now every slab of rock is lit on the side facing the lava, the falls break over ledges, dark crust drifts on the river and arches show a deeper cavern. New on the bank: a quay with metal bars, a crucible, two lanterns, obsidian and a basking salamander. The river now flows left, so the wheel turns the right way to lift the full buckets. The cards stay as easy to read
 
 ## 2026-12-22
