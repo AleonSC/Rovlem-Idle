@@ -358,7 +358,7 @@ def ui_assets():
     parchment(d)
     from .living_rooms import chain  # the Shop's tab chains
     chain(d)
-    from .book import book  # the open books: the wiki, the completion log
+    from .book import book  # the open books: the wiki, the completion log, Statistics
     book(d)
 
 

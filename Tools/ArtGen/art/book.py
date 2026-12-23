@@ -4,7 +4,7 @@ shows (book_page: spine on the left), and the dotted leader of a list row (book_
 (book.uss: 14 px in from the outer edge, 26 from the spine, 14 from the top, 16 from the bottom), so the grain repeats
 instead of stretching.
 The completion log's (CompletionPanel; mockups/completion-rework, look A) is the same book in green leather (album_left,
-album_right, album_page), with what holds an entry, at 2x: a card in paper corners (album_mount, album_mount_big) or a
+album_right, album_page; Statistics is in it too: StatisticsPanel, mockups/statistics-book), with what holds an entry, at 2x: a card in paper corners (album_mount, album_mount_big) or a
 dashed pencil outline (album_empty); and the red ribbon with the total on it (album_ribbon, 3x)."""
 import os
 import random

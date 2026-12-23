@@ -16,6 +16,7 @@
 @import url("Styles/portrait.uss");
 @import url("Styles/book.uss");
 @import url("Styles/wiki.uss");
+@import url("Styles/statistics.uss");
 @import url("Styles/album.uss");
 @import url("Styles/tones.uss");
 @import url("Styles/cosmetics.uss");

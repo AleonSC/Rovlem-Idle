@@ -90,13 +90,10 @@ namespace Lemrov.Unity.UI
 
         VisualElement Tab(string name, Texture2D icon, int count, WikiKind? kind)
         {
-            var tab = Ui.Div("book-tab", "wiki-tab-" + (kind.HasValue ? kind.Value.ToString().ToLowerInvariant() : "all"));
-            tab.Add(Art.Sprite(icon, 0, name, "book-tab-icon"));
-            tab.Add(Ui.Text(name, "book-tab-text"));
+            var tab = Book.Tab(name, icon, "wiki-tab-" + (kind.HasValue ? kind.Value.ToString().ToLowerInvariant() : "all"), () => SetFilter(kind));
             tab.userData = kind;
             tab.EnableInClassList("selected", kind == null);
             HoverCard.Hint(tab, name + ": " + Format.Whole(count));
-            Ui.OnClick(tab, e => SetFilter(kind));
             tabs.Add(tab);
             return tab;
         }
@@ -235,7 +232,7 @@ namespace Lemrov.Unity.UI
                 row.Add(Ui.Div("wiki-result-mark"));
                 row.Add(Icon(entry, Art.Px1));
                 row.Add(Ui.Text(entry.Name, "wiki-result-name"));
-                row.Add(Ui.Div("book-dots"));
+                row.Add(Book.Dots());
                 row.Add(Ui.Text(entry.Subtitle, "wiki-result-sub"));
                 row.userData = entry;
                 row.EnableInClassList("selected", entry == current);
@@ -306,14 +303,14 @@ namespace Lemrov.Unity.UI
             pageValues.Clear();
             // The entry: its picture, name, chips (or what it is), flavour, rules, then a heading per section.
             page.Add(Picture(current));
-            page.Add(Ui.Text(current.Name, "wiki-name-title"));
+            page.Add(Ui.Text(current.Name, "book-name"));
             if (p.Chips.Count > 0)
             {
-                var chips = Ui.Div("wiki-chips");
+                var chips = Ui.Div("book-chips");
                 foreach (var ch in p.Chips) chips.Add(Chip(ch));
                 page.Add(chips);
             }
-            else page.Add(Ui.Text(current.Subtitle, "wiki-kind"));
+            else page.Add(Ui.Text(current.Subtitle, "book-kind"));
             if (!string.IsNullOrEmpty(p.Flavour)) page.Add(Ui.Text(p.Flavour, "book-flavour"));
             if (!string.IsNullOrEmpty(p.Rules)) page.Add(Ui.Text(p.Rules, "wiki-summary"));
             foreach (var s in p.Sections)
@@ -327,7 +324,7 @@ namespace Lemrov.Unity.UI
                     if (l.Link == null)
                     {
                         // A plain fact: a tile (small label, big value, the base under it), up to three to a row; a long value spans the row.
-                        if (tiles == null) { tiles = Ui.Div("wiki-tiles"); page.Add(tiles); }
+                        if (tiles == null) { tiles = Ui.Div("book-facts"); page.Add(tiles); }
                         tiles.Add(Tile(l));
                         continue;
                     }
@@ -349,19 +346,11 @@ namespace Lemrov.Unity.UI
         /// <summary>The entry's picture: its sprite in front of where it belongs (its skill's backdrop or its combat area).</summary>
         VisualElement Picture(WikiEntry e)
         {
-            var frame = Ui.Div("wiki-picture");
-            var view = Ui.Div("wiki-picture-view");
             string skillId, areaId;
             wiki.Place(e, out skillId, out areaId);
-            var tex = areaId != null ? Art.Load("CombatBackdrops", areaId) : skillId != null ? Art.Load("Backdrops", skillId) : null;
-            if (tex != null)
-            {
-                var scene = Ui.Div("wiki-picture-scene");
-                Art.Set(scene, tex);
-                view.Add(scene);
-            }
-            view.Add(Art.Sprite(IconTexture(e), 0, e.Name, "wiki-picture-sprite"));
-            frame.Add(view);
+            VisualElement view;
+            var frame = Book.Picture(areaId != null ? Art.Load("CombatBackdrops", areaId) : skillId != null ? Art.Load("Backdrops", skillId) : null, out view);
+            view.Add(Art.Sprite(IconTexture(e), 0, e.Name, "book-picture-sprite"));
             return frame;
         }
 
@@ -370,7 +359,7 @@ namespace Lemrov.Unity.UI
 
         VisualElement Tile(WikiLine l)
         {
-            var tile = Ui.Div("wiki-tile");
+            var tile = Ui.Div("book-fact");
             tile.EnableInClassList("wide", (l.Value ?? "").Length > ShortValue || (l.Base ?? "").Length > ShortValue);
             // "Current action time" reads "ACTION TIME": the base under the value says what "current" meant.
             var label = l.Label ?? "";
@@ -380,7 +369,7 @@ namespace Lemrov.Unity.UI
             SetValue(v, l);
             pageValues.Add(v);
             tile.Add(v);
-            if (l.Base != null) tile.Add(Ui.Text("base " + l.Base, "wiki-tile-base"));
+            if (l.Base != null) tile.Add(Ui.Text("base " + l.Base, "book-fact-base"));
             return tile;
         }
 
@@ -394,10 +383,10 @@ namespace Lemrov.Unity.UI
         /// <summary>A chip under a node page's name: an icon (its own, or the linked page's sprite) and a short text.</summary>
         VisualElement Chip(WikiChip ch)
         {
-            var chip = Ui.Div("wiki-chip");
+            var chip = Ui.Div("book-chip");
             var tex = ch.Icon != null ? HoverCard.ChipIcon(ch.Icon) : ch.Link != null ? IconTexture(ch.Link) : null;
-            if (tex != null) chip.Add(Art.Sprite(tex, 0, ch.Text, "wiki-chip-icon"));
-            var t = Ui.Text(ch.Text, "wiki-chip-text");
+            if (tex != null) chip.Add(Art.Sprite(tex, 0, ch.Text, "book-chip-icon"));
+            var t = Ui.Text(ch.Text, "book-chip-text");
             t.EnableInClassList("good-text", ch.Tone == Wiki.ToneGood);
             t.EnableInClassList("danger-text", ch.Tone == Wiki.ToneBad);
             chip.Add(t);

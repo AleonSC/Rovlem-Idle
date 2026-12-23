@@ -41,7 +41,7 @@ namespace Lemrov
             Recipe(c.Skill("crafting"), "craft_" + ArcanaWorkplace, Item(c, ArcanaWorkplace, "Arcane Lectern", ItemCategory.Misc, 210).Name, 22, 10.0, 95,
                 ArcanaWorkplace, new ItemStack("log_oak", 20), new ItemStack("glyph_earth", 10)).Group = "Rank Items";
 
-            var arc = Skill(c, Wells.SkillId, "Arcana", SkillKind.Processing, "#a98be8", "cast", "cast ", "cast");
+            var arc = Skill(c, Wells.SkillId, "Arcana", SkillKind.Processing, "#a98be8", "#7354bd", "cast", "cast ", "cast");
             arc.HowTo = "Cast spells with glyphs from Inscription. Wells fill a store for another skill, which drinks from it while it works, "
                 + "offline too: Hydrate Plots waters your farm (each growing plot drinks 1 water a minute; watered crops grow faster and give more), "
                 + "Kindle the Forge heats Smithing, Quicken Roots helps herbs and trees, Fair Winds fills your sails and Scrying guides your surveys "

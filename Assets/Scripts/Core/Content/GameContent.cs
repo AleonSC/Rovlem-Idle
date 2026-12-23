@@ -467,6 +467,7 @@ namespace Lemrov
                 unique("skill", s.Id);
                 need(!string.IsNullOrEmpty(s.Name), s.Id + ": skill needs a name");
                 need(IsHexColor(s.Color), s.Id + ": skill needs Color \"#rrggbb\"");
+                need(IsHexColor(s.Ink), s.Id + ": skill needs Ink \"#rrggbb\" (its colour on paper)");
                 need(!string.IsNullOrEmpty(s.About), s.Id + ": skill needs About text (what it does and is for)");
                 need(!string.IsNullOrEmpty(s.Flavor), s.Id + ": skill needs Flavor (a line under About)");
                 need(!string.IsNullOrEmpty(s.HowTo), s.Id + ": skill needs HowTo (its rules in detail, for the wiki)");

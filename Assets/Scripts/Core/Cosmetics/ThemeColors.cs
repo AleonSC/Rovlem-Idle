@@ -167,7 +167,7 @@ namespace Lemrov
             new Var("--gold", .59, .85), new Var("--gold-bright", .71, 1), new Var("--gold-dark", .36, .65),
             new Var("--gold-pale", .88, 1), new Var("--on-gold", .07, .6), new Var("--on-gold-dark", .94, .6),
             new Var("--on-tone", .06, .6, .85), new Var("--brand-shadow", .22, .65),
-            new Var("--hero-glow", .59, .85, .18), new Var("--chart-cross", .71, 1, .55), new Var("--shine", .88, 1, .18),
+            new Var("--hero-glow", .59, .85, .18), new Var("--shine", .88, 1, .18),
         };
 
         /// <summary>The most saturation a part reaches at the bar's last step (the outer ring).</summary>

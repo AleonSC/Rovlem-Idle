@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Statistics as a record book
+- Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
+- Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik
+  window rework".
+- Rejected: B, parchment sheets pinned up like the quests (`mockups/statistics-book`).
+- Details (Claude's choice): green leather like the completion log's album (the wiki's book is brown). XP, coins and total level show at the same
+  time. Each skill has a second, darker colour for paper. Hitpoints is left out of the shares of your time: it trains
+  along with your combat style, so fighting would count twice. "Paid out" is everything ever paid; what isn't counted by name is one
+  line, "Shop and fees".
 ## 2026-12-23: Food in Cooking's scene is in proportion to the cook
 - Decision: food being cooked is drawn small (about two thirds of the old size, shrimp half) and never leaves the bar.
 - Why: "make it so the cooking food isnt so big in the animation bar. the shrimp is massive and cuts off".

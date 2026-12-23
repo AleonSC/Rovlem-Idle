@@ -40,34 +40,12 @@
 
 /* The right page: the entry. */
 .wiki-page { padding-bottom: 12px; }
-.wiki-picture { height: 184px; padding: 3px; border-width: 1px; border-color: var(--book-ink-soft); flex-shrink: 0; }
-.wiki-picture-view { flex-grow: 1; overflow: hidden; align-items: center; justify-content: flex-end; border-width: 3px; border-color: var(--book-ink); background-color: var(--book-picture); }
-/* Taller than the frame: the backdrops fade out at their top and bottom edges, which stay out of sight. */
-.wiki-picture-scene { position: absolute; left: 0; right: 0; top: -26px; bottom: -26px; -unity-background-scale-mode: scale-and-crop; }
-.wiki-picture-sprite { width: 128px; height: 128px; margin-bottom: 8px; }
-.wiki-name-title { margin-top: 12px; font-size: 26px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-center; white-space: normal; }
-.wiki-kind { margin-top: 2px; font-size: 13px; color: var(--book-ink-soft); -unity-text-align: middle-center; white-space: normal; }
-.wiki-chips { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
-.wiki-chip { flex-direction: row; align-items: center; height: 26px; padding: 0 9px; margin: 0 3px 4px 3px; border-width: 1px; border-color: var(--book-ink-soft); }
-.wiki-chip-icon { width: 16px; height: 16px; margin-right: 5px; }
-.wiki-chip-text { font-size: 12px; -unity-font-style: bold; color: var(--book-ink); }
 .wiki-chip-link { border-color: var(--book-red); }
-.wiki-chip-link > .wiki-chip-text { color: var(--book-red); }
+.wiki-chip-link > .book-chip-text { color: var(--book-red); }
 .wiki-chip-link:hover { background-color: var(--book-light); }
-.wiki-chip > .book-chevron { margin-left: 5px; -unity-background-image-tint-color: var(--book-red); }
 .wiki-summary { margin: 10px 0 0 0; font-size: 13px; color: var(--book-ink-soft); white-space: normal; }
-/* Facts: a ruled table, up to three cells to a row. */
-.wiki-tiles { flex-direction: row; flex-wrap: wrap; border-top-width: 1px; border-left-width: 1px; border-color: var(--book-line); margin-bottom: 6px; }
-.wiki-tile { flex-grow: 1; flex-basis: 30%; align-items: center; padding: 6px 6px; border-right-width: 1px; border-bottom-width: 1px; border-color: var(--book-line); }
-.wiki-tile.wide { flex-basis: 100%; align-items: stretch; padding: 6px 10px; }
-.wiki-tile.wide > .book-fact-label { -unity-text-align: middle-left; }
-.wiki-tile.wide > .book-fact-value { font-size: 14px; }
-.wiki-tile-base { font-size: 11px; color: var(--book-ink-soft); }
 
 /* Upright phones. */
 .portrait .wiki-result { height: 46px; }
 .portrait .wiki-result-mark { top: 18px; }
 .portrait .wiki-clear { height: 34px; }
-.portrait .wiki-picture { height: 160px; }
-.portrait .wiki-picture-sprite { width: 96px; height: 96px; }
-.portrait.short-screen .wiki-picture { height: 120px; }

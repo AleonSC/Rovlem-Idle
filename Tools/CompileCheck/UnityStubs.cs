@@ -258,6 +258,7 @@ namespace UnityEngine.UIElements
     {
         public float lineWidth; public Color strokeColor, fillColor; public LineJoin lineJoin;
         public void BeginPath() { } public void MoveTo(Vector2 p) { } public void LineTo(Vector2 p) { } public void Stroke() { } public void Fill() { } public void ClosePath() { }
+        public void Arc(Vector2 center, float radius, Angle startAngle, Angle endAngle) { }
     }
     public class MeshGenerationContext { public Painter2D painter2D; public MeshWriteData Allocate(int vertexCount, int indexCount, Texture texture = null) { return null; } }
     public struct Vertex { public static readonly float nearZ; public Vector3 position; public Color32 tint; public Vector2 uv; }

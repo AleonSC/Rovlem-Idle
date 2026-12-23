@@ -186,7 +186,7 @@
 .portrait .ach-icon-sprite { width: 32px; height: 32px; }
 .portrait .ach-name { font-size: 16px; }
 /* Touch targets (~34 px) for chips and small controls. */
-.portrait .seg-btn, .portrait .legend-chip, .portrait .graphs-row, .portrait .gear-preset-chip { min-height: 34px; }
+.portrait .seg-btn, .portrait .gear-preset-chip { min-height: 34px; }
 .portrait .slot-cancel { padding: 10px 12px; }
 .portrait .switch { width: 56px; height: 30px; padding-left: 8px; }
 .portrait .switch-knob { width: 14px; height: 14px; }
@@ -197,9 +197,6 @@
 .portrait .bank-sort .chip, .portrait .bank-file-row .chip { min-height: 34px; padding-top: 7px; padding-bottom: 7px; }
 /* Exchange: the info column takes the free width instead of wrapping into a 150 px column. */
 .portrait .exchange-info { width: auto; flex-grow: 1; flex-shrink: 1; }
-.portrait .exchange-chart { height: 150px; }
-/* Short portrait screens: shorter fixed blocks so the main content keeps room. */
-.portrait.short-screen .exchange-chart { height: 110px; }
 /* Skill panels: the fixed blocks above the list never squash (the scene is absolute art). */
 .portrait .skill-panel > .work-scene, .portrait .skill-panel > .panel-header { flex-shrink: 0; }
 /* Fold heads, fold button, loot/needs heads and proficiency bar: ~36 px tap targets (a miss starts or stops the action). */
@@ -636,13 +633,7 @@
 .wiki-hold-fill { height: 100%; width: 100%; scale: 0 1; transform-origin: left; background-color: var(--gold); } /* HoverCard.TickHold sets scale-x */
 .tooltip-name-danger { color: var(--danger-light); }
 .tooltip-icon { flex-shrink: 0; }
-/* Stats graphs: metric and range on their own rows, smaller tiles. */
-.portrait .graphs-controls { flex-direction: column; align-items: stretch; }
-.portrait .graphs-tabs { margin-bottom: 6px; }
 .portrait .seg-btn { flex-grow: 1; }
-.portrait .graphs-kpi { padding: 6px 8px; margin-right: 6px; }
-.portrait .graphs-kpi-value { font-size: 16px; }
-.portrait .graphs-kpi-name { font-size: 13px; }
 
 /* Skill page xp line and group counts (skills.uss) wrap or shrink on a narrow screen. */
 .portrait .skill-xp-row { flex-wrap: wrap; }

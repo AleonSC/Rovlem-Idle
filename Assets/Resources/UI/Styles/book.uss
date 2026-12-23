@@ -1,4 +1,4 @@
-/* An open book (Kit/Book.cs): the wiki's (wiki.uss) and the completion log's (album.uss). Two leaves with the art behind
+/* An open book (Kit/Book.cs): the wiki's (wiki.uss), the completion log's (album.uss) and Statistics' (statistics.uss). Two leaves with the art behind
    them (Tools/ArtGen book.py at 3x, 9-sliced, the middles tiled so the grain repeats), bookmark tabs over the cover's left
    edge, a plank over the top. Dark ink on paper, so nothing here uses the dark panels' text colours. Portrait at the end:
    one leaf at a time ("reading": the right one). */
@@ -56,15 +56,46 @@
 .book-scroll > .carousel-chevron:hover { background-color: var(--book-paper); border-color: var(--book-red); }
 .book-scroll > .carousel-chevron > .chevron-icon { -unity-background-image-tint-color: var(--book-red); }
 .book-flavour { margin: 10px 20px 0 20px; font-size: 14px; -unity-font-style: italic; color: var(--book-ink); -unity-text-align: middle-center; white-space: normal; }
+/* A framed picture with a name, what it is, and chips under it. */
+.book-picture { height: 184px; padding: 3px; border-width: 1px; border-color: var(--book-ink-soft); flex-shrink: 0; }
+.book-picture-view { flex-grow: 1; overflow: hidden; align-items: center; justify-content: flex-end; border-width: 3px; border-color: var(--book-ink); background-color: var(--book-picture); }
+/* Taller than the frame: the backdrops fade out at their top and bottom edges, which stay out of sight. */
+.book-picture-scene { position: absolute; left: 0; right: 0; top: -26px; bottom: -26px; -unity-background-scale-mode: scale-and-crop; }
+.book-picture-sprite { width: 128px; height: 128px; margin-bottom: 8px; }
+.book-name { margin-top: 12px; font-size: 26px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-center; white-space: normal; }
+.book-kind { margin-top: 2px; font-size: 13px; color: var(--book-ink-soft); -unity-text-align: middle-center; white-space: normal; }
+.book-chips { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.book-chip { flex-direction: row; align-items: center; height: 26px; padding: 0 9px; margin: 0 3px 4px 3px; border-width: 1px; border-color: var(--book-ink-soft); }
+.book-chip-icon { width: 16px; height: 16px; margin-right: 5px; }
+.book-chip-text { font-size: 12px; -unity-font-style: bold; color: var(--book-ink); }
+.book-chip > .book-chevron { margin-left: 5px; -unity-background-image-tint-color: var(--book-red); }
+/* Facts: a ruled table, up to three cells to a row. */
+.book-facts { flex-direction: row; flex-wrap: wrap; border-top-width: 1px; border-left-width: 1px; border-color: var(--book-line); margin-bottom: 6px; }
+.book-fact { flex-grow: 1; flex-basis: 30%; align-items: center; padding: 6px 6px; border-right-width: 1px; border-bottom-width: 1px; border-color: var(--book-line); }
+.book-fact.wide { flex-basis: 100%; align-items: stretch; padding: 6px 10px; }
+.book-fact-base { font-size: 11px; color: var(--book-ink-soft); }
+.book-fact-head { flex-direction: row; align-items: center; justify-content: center; }
+.book-fact-icon { width: 14px; height: 14px; margin-right: 5px; }
 /* A fact: small caps, a big value. */
 .book-fact-label { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--book-ink-soft); -unity-text-align: middle-center; white-space: normal; }
 .book-fact-value { font-size: 18px; -unity-font-style: bold; color: var(--book-ink); white-space: normal; }
+.book-fact.wide > .book-fact-label { -unity-text-align: middle-left; }
+.book-fact.wide > .book-fact-value { font-size: 14px; }
 /* Linked rows (what it gives, where it comes from). */
 .book-line { flex-direction: row; align-items: center; min-height: 42px; padding: 3px 9px; margin-bottom: 4px; border-width: 1px; border-color: var(--book-line); background-color: var(--book-light); }
 .book-line:hover { border-color: var(--book-red); }
 .book-line-name { width: 45%; margin-left: 9px; font-size: 14px; -unity-font-style: bold; color: var(--book-red); white-space: normal; }
 .book-line-note { flex-grow: 1; flex-shrink: 1; flex-basis: 0; font-size: 13px; -unity-font-style: bold; color: var(--book-ink); -unity-text-align: middle-right; white-space: normal; }
 .book-line > .book-chevron { margin-left: 9px; }
+/* Pick one of a few (Book.Seg), the paper's .seg: the picked one is inked in. */
+.book-seg { flex-direction: row; height: 26px; margin-left: 10px; flex-shrink: 0; border-width: 1px; border-color: var(--book-ink-soft); }
+.book-seg-btn {
+    padding: 0 11px; font-size: 12px; -unity-font-style: bold; color: var(--book-ink-soft); -unity-text-align: middle-center;
+    border-left-width: 1px; border-color: var(--book-line);
+}
+.book-seg-btn.first { border-left-width: 0; }
+.book-seg-btn:hover { background-color: var(--book-light); color: var(--book-ink); }
+.book-seg-btn.selected { background-color: var(--book-ink); color: var(--book-tab-text); }
 /* Good and bad on paper: the usual light green and red don't read here. */
 .book .good-text { color: var(--book-good); }
 .book .danger-text { color: var(--book-red); }
@@ -87,5 +118,9 @@
 .portrait .book-tab.selected { width: auto; height: 46px; padding: 0 8px; }
 .portrait .book-tab.selected > .book-tab-text { display: flex; margin-left: 5px; }
 .portrait .book-btn { height: 36px; }
+.portrait .book-seg { height: 32px; }
+.portrait .book-picture { height: 160px; }
+.portrait .book-picture-sprite { width: 96px; height: 96px; }
+.portrait.short-screen .book-picture { height: 120px; }
 .portrait .book-nav { display: flex; }
 .portrait .book-to-list { display: flex; }

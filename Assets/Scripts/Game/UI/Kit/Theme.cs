@@ -26,6 +26,9 @@ namespace Lemrov.Unity.UI
             return c;
         }
 
+        /// <summary>A skill's colour on paper (<see cref="SkillDef.Ink"/>): graph areas and XP bars in a book.</summary>
+        public static Color Ink(SkillDef skill) { return Hex(skill.Ink); }
+
         /// <summary>USS tone class for an item category ("tone-cat-food"): the tile behind an item without art.</summary>
         public static string Category(ItemCategory cat)
         {

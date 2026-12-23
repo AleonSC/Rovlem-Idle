@@ -368,12 +368,13 @@ namespace Lemrov
             return c.AddItem(new ItemDef { Id = id, Name = name, Category = cat, SellValue = value });
         }
 
+        /// <param name="ink">The skill's colour on paper (SkillDef.Ink), next to its <paramref name="color"/> on the dark panels.</param>
         /// <param name="verb">Work-scene clip verb (anim.py SKILL_VERB); <paramref name="phrase"/> starts the scene caption;
         /// <paramref name="sound"/> is the per-action effect (soundgen.py). Combat skills leave all three null.</param>
-        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind, string color,
+        static SkillDef Skill(GameContent c, string id, string name, SkillKind kind, string color, string ink,
             string verb = null, string phrase = null, string sound = null)
         {
-            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind, Color = color, Verb = verb, Phrase = phrase, Sound = sound });
+            return c.AddSkill(new SkillDef { Id = id, Name = name, Kind = kind, Color = color, Ink = ink, Verb = verb, Phrase = phrase, Sound = sound });
         }
 
         static NodeDef Node(SkillDef s, string id, string name, int level, double seconds, double xp, string output)

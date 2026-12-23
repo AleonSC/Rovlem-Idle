@@ -33,7 +33,7 @@ namespace Lemrov
         /// <summary>Woodcutting: trees for logs and bark.</summary>
         static void WoodcuttingSkill(GameContent c)
         {
-            var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "chop", "chop the ", "chop");
+            var wc = Skill(c, "woodcutting", "Woodcutting", SkillKind.Gathering, "#79a85a", "#467e1e", "chop", "chop the ", "chop");
             wc.HowTo = "Chop trees for logs and bark. Logs feed Crafting (bows, staves, totems, boats), Fletching (arrows) and Devotion's pyres; bark feeds Inscription. Trees sometimes drop bird nests.";
             wc.Depletes = true;
             // Tree times are 13/9 (about 1.44x) of their first pass, XP per cut scaled to match: Melvor-like log rates
@@ -58,7 +58,7 @@ namespace Lemrov
         /// (tin and iron a tier early: the first day's tutorial mines tin, and iron waits in the bank for its bar).</summary>
         static void MiningSkill(GameContent c)
         {
-            var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "mine", "mine the ", "pickaxe");
+            var mining = Skill(c, "mining", "Mining", SkillKind.Gathering, "#b07a4f", "#96500f", "mine", "mine the ", "pickaxe");
             mining.HowTo = "Mine rocks for ore, coal, clay, sand and gems. Smithing smelts them into bars, the base of all metal gear.";
             mining.Depletes = true;
             Node(mining, "rock_copper", "Copper Rock", 1, 2.9, 6.4, "ore_copper");
@@ -105,7 +105,7 @@ namespace Lemrov
         /// <summary>Fishing: spots filed under Coast, River and Lake.</summary>
         static void FishingSkill(GameContent c)
         {
-            var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "fish", "fish at the ", "fish");
+            var fishing = Skill(c, "fishing", "Fishing", SkillKind.Gathering, "#4f97bd", "#1a78b8", "fish", "fish at the ", "fish");
             fishing.HowTo = "Catch raw fish. Cooking turns them into food, which heals you in Combat.";
             // Spots are filed under the water they're in (NodeDef.Group): Coast, River, Lake, three each.
             Node(fishing, "spot_shrimp", "Shrimp Spot", 1, 3.95, 10.1, "raw_shrimp").Group = "Coast";
@@ -148,7 +148,7 @@ namespace Lemrov
             // ---- Foraging: plants picked by hand. Flax feeds Crafting's bowstrings; berries and mushrooms are food
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
             // A new plant's picks often turn up weeds instead; that fades out by proficiency 50 (ForageDef). ----
-            var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "forage", "forage the ", "forage");
+            var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "#a34f7a", "forage", "forage the ", "forage");
             foraging.HowTo = "Pick plants by hand: flax for bowstrings and thread, cotton for Sorcery robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds instead; that fades with proficiency and stops at " + GameRules.ForageCleanProficiency + ".";
             Node(foraging, "flax_patch", "Flax Patch", 1, 4.7, 13.0, "flax");
             Node(foraging, "berry_bush", "Berry Bush", 10, 6.85, 27.4, "wild_berries");
@@ -187,7 +187,7 @@ namespace Lemrov
             // ---- Thieving: pickpockets, chests, break-ins and heists. Fails knock your Stature down (teas restore it) and stun. ----
             // The coin skill: at 100% success each pickpocket earns about twice the best gathering node of its level
             // (Tools/Balance). XP per hour is in line with the other skills.
-            var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "steal", "pickpocket the ", "pickpocket");
+            var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "#8748c0", "steal", "pickpocket the ", "pickpocket");
             thieving.HowTo = "Pickpocket townsfolk, pick chests (each try uses a lockpick from Smithing), break into buildings and, as Gang Boss, pull heists. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Your stealth (level, proficiency of the mark, stealth gear you find and wear) against its perception sets the odds.";
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
             // Four kinds of job (TheftKind), each under its own header. Cutpurse (1-39): pickpockets and chests;
@@ -330,7 +330,7 @@ namespace Lemrov
         static void ProcessingSkills(GameContent c, List<GearRecipe> gearRecipes)
         {
             // ---- Processing (fed by gathering) ----
-            var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "smith", "smelt a ", "smith");
+            var smithing = Skill(c, "smithing", "Smithing", SkillKind.Processing, "#d0663c", "#c23f1c", "smith", "smelt a ", "smith");
             smithing.HowTo = "Smelt ore into bars, then hammer bars into weapons and armour. Your main source of melee gear.";
             // A bar per armour tier, one every 10 levels (pure metal, then an alloy), plus silver and gold for jewellery.
             Recipe(smithing, "smelt_copper", "Copper Bar", 1, 2.9, 7.2, "bar_copper", new ItemStack("ore_copper", 1)).Group = "Copper";
@@ -351,7 +351,7 @@ namespace Lemrov
             // Gear, ordered by level, after the bars they need. Time and XP come from the bars (ForgePace).
             foreach (var g in gearRecipes) Recipe(smithing, "smith_" + g.Item.Id, g.Item.Name, g.Level, 0, 0, g.Item.Id, new ItemStack(g.Bar, g.Bars)).Group = g.Group;
 
-            var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "cook", "cook ", "cook");
+            var cooking = Skill(c, "cooking", "Cooking", SkillKind.Processing, "#d99a3f", "#a06210", "cook", "cook ", "cook");
             cooking.HowTo = "Cook raw fish, vegetables and meat into food that heals you in Combat, and brew foraged plants, farmed herbs and weeds into teas that restore your Stature while Thieving. Butcher Husbandry animals from your bank into raw meat and bones (and, from the big animals, a hide or the Golden Fleece): the meat comes double " + Util.Format.Percent(Lemrov.Butchery.StartChance) + " of the time at the recipe's level, " + Util.Format.Percent(Lemrov.Butchery.PerLevel) + " more per level past it, up to " + Util.Format.Percent(Lemrov.Butchery.MaxChance) + ", and a rare variant gives double everything. Meat cooks into dishes like fish. A new dish often burns into Burnt Food; that fades as your level and the recipe's proficiency grow. Teas never burn.";
             Recipe(cooking, "cook_shrimp", "Shrimp", 1, 2.0, 12, "shrimp", new ItemStack("raw_shrimp", 1));
             Recipe(cooking, "cook_perch", "Perch", 10, 2.2, 18, "perch", new ItemStack("raw_perch", 1));
@@ -377,17 +377,17 @@ namespace Lemrov
             foreach (var n in cooking.Nodes) n.Burns = !n.Id.StartsWith("brew_") && n.Butchers == null;
 
             // ---- Crafting: turns logs, hides, cloth, bones, bars and gems into totems, gear, jewellery and workplaces ----
-            var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "carve", "craft ", "carve");
+            var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "#2f7f70", "carve", "craft ", "carve");
             crafting.HowTo = "Turn logs, flax, cotton, hides, feathers, bones, bars, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, leather and robes, jewellery, cooking dishes, vials and rank items (what other skills claim a rank with) like boats and the altar. Totems boost XP in other skills.";
 
             // ---- Fletching: bows and arrows for the Archery style, from logs, flax, feathers and bars ----
-            var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "fletch", "fletch ", "fletch");
+            var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "#806524", "fletch", "fletch ", "fletch");
             fletching.HowTo = "String the bows Crafting carves, and whittle arrows from logs and feathers, tipped with metal from bronze up. Every shot from a crafted bow uses an arrow: no arrows, no Archery.";
             CraftingRecipes(c, crafting, fletching);
             ArrowRecipes(c, fletching);
 
             // ---- Inscription: basic glyphs on bark, then Silverbark binds them into combination glyphs ----
-            var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "inscribe", "inscribe ", "inscribe");
+            var inscription = Skill(c, "inscription", "Inscription", SkillKind.Processing, "#6f86d6", "#4a62b8", "inscribe", "inscribe ", "inscribe");
             inscription.HowTo = "Write basic magic glyphs on bark, bind them into stronger glyphs with Silverbark, and inscribe the blank staves Crafting carves. Sorcery spells burn glyphs as ammo: no glyphs, no Sorcery (except with the starter wand).";
             InscriptionRecipes(c, inscription);
             StaffInscriptions(c, inscription);
@@ -408,7 +408,7 @@ namespace Lemrov
         /// </summary>
         static void CartographySkill(GameContent c)
         {
-            var s = Skill(c, Cartography.SkillId, "Cartography", SkillKind.Gathering, "#8a9bb0", "survey", "chart the ", "survey");
+            var s = Skill(c, Cartography.SkillId, "Cartography", SkillKind.Gathering, "#8a9bb0", "#566a84", "survey", "chart the ", "survey");
             s.ForemanTitle = "Head Scout";
             s.HowTo = "Explore the land tile by tile on the world map. Each terrain has a survey node: a tile is charted after a number of surveys (20 on Grassland, more on higher land), which opens the land around it. Turn on Auto explore to go straight on to the next tile. "
                 + "Every survey pays a few coins, charting a tile sometimes turns up more coins or a nest, and charted land can still be patrolled for XP. A raft (Crafting) takes you onto the lake.";
@@ -487,7 +487,7 @@ namespace Lemrov
 
         static void Sailing(GameContent c)
         {
-            var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "sail", "sail the ", "sail");
+            var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "#23708a", "sail", "sail the ", "sail");
             s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
             s.HowTo = "Start on the quay: dock chores (scrubbing, coiling rope, topping off the kegs, loading, tarring) pay a small wage until a ship takes you on at level 10. Then crew other people's boats for a wage as a deckhand, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew. From Skipper, chart the sea on the Cartography map (Chart the Waters) and find new land.";
             Career(c, s, "skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
@@ -1015,7 +1015,7 @@ namespace Lemrov
             Item(c, "cherry", "Cherry", ItemCategory.Food, 70).Heal = 290;
             Item(c, "starfruit", "Starfruit", ItemCategory.Food, 120).Heal = 350;
 
-            var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "harvest", "harvest the ", "harvest");
+            var farming = Skill(c, "farming", "Farming", SkillKind.Gathering, "#8db84a", "#587c20", "harvest", "harvest the ", "harvest");
             farming.HowTo = "Three steps, each with plots of its own. As a farmhand you do chores on other people's farms for a wage and grow vegetables in beds of your own. As a farmer you add herb planters, and as a farm owner fruit trees and hired farmhands. Seeds are loot (monsters, pickpocketing, bird nests, chores); plots grow on their own while you train anything else, offline too. Cooking turns vegetables into food and herbs into teas; fruit is eaten raw. The compost bin turns Weeds and Burnt Food into compost: a plot planted with it gives 25% more crops at harvest. Sift Weeds shakes 5 Weeds through a sieve for a 25% chance of a seed you can plant. Burnt Food planted in a bed grows a Charcoal Patch: more Burnt Food, and now and then a Smoke Ring that makes Cooking burn less.";
             // Seeds are loot (monsters, pickpockets, bird nests, chores): planting a plot uses one up. A sapling plants a tree.
             Item(c, "potato_seed", "Potato Seed", ItemCategory.Resource, 1);
