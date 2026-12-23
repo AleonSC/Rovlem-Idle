@@ -101,7 +101,6 @@
 .hall-mark-foot { align-items: center; margin-top: 10px; }
 .hall-mark-note { flex-grow: 1; flex-shrink: 1; white-space: normal; margin-right: 10px; }
 .hall-mark-ribbon { width: 180px; height: 46px; margin-left: 12px; }
-.char-outfit.locked { opacity: 0.45; }
 
 .portrait .away-frame { width: 94%; }
 .portrait .away-cols { flex-direction: column; margin: 0 0 14px 0; }

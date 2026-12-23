@@ -6,11 +6,11 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The character customizer on screen: dresses every player sprite (Art/Anim/player_*, Art/Characters/player) in the
-    /// profile's <see cref="Outfit"/> and recolours it to its <see cref="CharacterLook"/>. <see cref="Art.Load"/> hands
+    /// profile's outfit, whole or mixed, and recolours it to its <see cref="CharacterLook"/>. <see cref="Art.Load"/> hands
     /// out a copy of each such texture (<see cref="Dress"/>); a change repaints the copies in place, so clips and sprites
-    /// already showing update at once. An outfit's art is the same sprite redrawn (Tools/ArtGen art/wardrobe.py) at
-    /// Art/Outfits/&lt;outfit&gt;/&lt;Folder&gt;/&lt;id&gt;, same size and frames; missing or mismatched, the default is shown.
-    /// The portrait also holds the <see cref="LookWeapon"/> (Characters/player_&lt;weapon&gt; in the outfit's folder).
+    /// already showing update at once. The default outfit is the art as drawn; anything else is put together from its parts
+    /// (Art/Parts, by Core's <see cref="LookPainter"/>), same size and frames; should some be missing, the default is shown.
+    /// The portrait also holds the <see cref="LookWeapon"/>.
     /// Colours: the art is drawn in the default colours (Tools/ArtGen anim.py LOOKS["player"]) and their shades
     /// (ArtGen core.shade, f 0.50-1.00): each of those exact colours maps to the same shade of the picked colour.
     /// Needs the textures readable (PixelArtImporter); an unreadable one is shown as drawn.
@@ -21,11 +21,14 @@ namespace Lemrov.Unity.UI
     {
         sealed class Made
         {
-            public string Path;          // "<Folder>/<id>"
+            public string Path;          // "<Folder>/<id>"; null for a part alone
             public Texture2D Drawn, Copy; // the default outfit's art as drawn, the copy shown
-            public Outfit Pinned;        // an outfit preview always shows this outfit; null = the one worn
+            public Outfit Pinned;        // an outfit preview always shows this outfit; null = what's worn
+            public OutfitPart Part;      // with no Path: the part of Pinned it shows
             public CharacterLook Own;    // a profile's portrait: its own outfit, weapon and colours (Apply leaves it alone)
             public string OwnSig;
+            public Color32[] Dressed;    // put together, in the default colours; null = the art as drawn
+            public string DressedKey;    // from which parts
             public Color32[] Px;         // the copy's pixels as painted (the pulse rewrites the halo's alpha in them)
             public int[] Halo;           // indices of the glow's halo pixels; null = none
             public byte[] HaloA;         // their alpha as drawn
@@ -40,12 +43,16 @@ namespace Lemrov.Unity.UI
 
         static readonly List<Made> made = new List<Made>();
         static readonly LookOption[] current = new LookOption[CharacterLooks.Parts.Length];
-        static Outfit wearing;
-        static LookWeapon holding, everyday; // shown now; picked for the everyday outfits
-        const string PortraitPath = "Characters/player";
-        /// <summary>"&lt;outfit&gt;/&lt;Folder&gt;/&lt;id&gt;" -> that outfit's art as drawn (null when there is none).</summary>
-        static readonly Dictionary<string, Texture2D> outfitArt = new Dictionary<string, Texture2D>();
+        /// <summary>Shown now: the outfit each part comes from, the weapon and the mastery outfit it belongs to; picked for the everyday outfits.</summary>
+        static readonly Outfit[] wearing = new Outfit[CharacterLooks.OutfitParts.Length];
+        static LookWeapon holding, everyday;
+        static Outfit heldFrom;
+        const string PortraitPath = "Characters/player", Folder = "Art/Parts/";
+        static LookParts parts;
+        /// <summary>Outfit -> what it gives (null when its art is missing).</summary>
+        static readonly Dictionary<Outfit, LookPieces> pieces = new Dictionary<Outfit, LookPieces>();
         static readonly Dictionary<Outfit, Texture2D> previews = new Dictionary<Outfit, Texture2D>();
+        static readonly Dictionary<string, Texture2D> alone = new Dictionary<string, Texture2D>();
         static readonly Dictionary<string, Made> portraits = new Dictionary<string, Made>();
         static readonly LookOption[] scratch = new LookOption[CharacterLooks.Parts.Length];
         static readonly Dictionary<int, Color32> ownMap = new Dictionary<int, Color32>();
@@ -60,8 +67,9 @@ namespace Lemrov.Unity.UI
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            made.Clear(); glowing.Clear(); pulse = 1f; nextPulse = 0f; map.Clear(); outfitArt.Clear(); previews.Clear(); portraits.Clear(); wearing = null; holding = everyday = null; Menu = null;
+            made.Clear(); glowing.Clear(); pulse = 1f; nextPulse = 0f; map.Clear(); parts = null; pieces.Clear(); previews.Clear(); alone.Clear(); portraits.Clear(); holding = everyday = null; heldFrom = null; Menu = null;
             Array.Clear(current, 0, current.Length);
+            Array.Clear(wearing, 0, wearing.Length);
         }
 
         /// <summary>Whether Art/&lt;folder&gt;/&lt;id&gt; shows the player (and so is dressed).</summary>
@@ -73,13 +81,27 @@ namespace Lemrov.Unity.UI
         /// <summary>A dressed copy of Art/&lt;folder&gt;/&lt;id&gt; (src), kept in step with the look from then on.</summary>
         public static Texture2D Dress(Texture2D src, string folder, string id) { return Make(src, folder + "/" + id, null); }
 
-        /// <summary>The portrait in this outfit and the current colours (the Outfit picker's tiles).</summary>
+        /// <summary>The portrait in this whole outfit and the current colours (the Full set tiles, the shop).</summary>
         public static Texture2D Preview(Outfit outfit)
         {
             Texture2D tex;
             if (previews.TryGetValue(outfit, out tex)) return tex;
             var src = Resources.Load<Texture2D>("Art/Characters/player");
             return previews[outfit] = src == null ? null : Make(src, PortraitPath, outfit);
+        }
+
+        /// <summary>One part of an outfit alone, in the current colours (the part pickers), LookPainter.PieceW x PieceH.</summary>
+        public static Texture2D Alone(OutfitPart part, Outfit outfit)
+        {
+            Texture2D tex;
+            string key = part + "/" + outfit.Id;
+            if (alone.TryGetValue(key, out tex)) return tex;
+            if (PiecesOf(outfit) == null) return alone[key] = null;
+            tex = NewCopy(LookPainter.PieceW, LookPainter.PieceH, key);
+            var m = new Made { Copy = tex, Pinned = outfit, Part = part };
+            made.Add(m);
+            Paint(m);
+            return alone[key] = tex;
         }
 
         /// <summary>
@@ -93,17 +115,17 @@ namespace Lemrov.Unity.UI
             {
                 var src = Resources.Load<Texture2D>("Art/Characters/player");
                 if (src == null || !src.isReadable) return src;
-                m = portraits[key] = new Made { Path = PortraitPath, Drawn = src, Copy = NewCopy(src), Own = look };
+                m = portraits[key] = new Made { Path = PortraitPath, Drawn = src, Copy = NewCopy(src.width, src.height, src.name), Own = look };
             }
             var sig = (look ?? new CharacterLook()).Signature();
             if (m.OwnSig != sig) { m.Own = look ?? new CharacterLook(); m.OwnSig = sig; Paint(m); }
             return m.Copy;
         }
 
-        static Texture2D NewCopy(Texture2D src)
+        static Texture2D NewCopy(int w, int h, string name)
         {
-            var copy = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
-            copy.name = src.name;
+            var copy = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            copy.name = name;
             copy.filterMode = FilterMode.Point;
             copy.wrapMode = TextureWrapMode.Clamp;
             return copy;
@@ -112,7 +134,7 @@ namespace Lemrov.Unity.UI
         static Texture2D Make(Texture2D src, string path, Outfit pinned)
         {
             if (src == null || !src.isReadable) return src;
-            var copy = NewCopy(src);
+            var copy = NewCopy(src.width, src.height, src.name);
             var m = new Made { Path = path, Drawn = src, Copy = copy, Pinned = pinned };
             made.Add(m);
             Paint(m);
@@ -134,17 +156,24 @@ namespace Lemrov.Unity.UI
                 current[i] = o;
                 recolour = true;
             }
-            var outfit = look.OutfitWorn();
+            bool redress = false;
+            for (int i = 0; i < wearing.Length; i++)
+            {
+                var o = look.Worn(CharacterLooks.OutfitParts[i]);
+                redress |= o != wearing[i];
+                wearing[i] = o;
+            }
             var weapon = look.WeaponShown();
             var usual = look.EverydayWeapon();
-            bool redress = outfit != wearing, rearm = weapon != holding || usual != everyday;
-            wearing = outfit;
+            var from = look.HeldFrom();
+            bool rearm = weapon != holding || usual != everyday || from != heldFrom;
             holding = weapon;
             everyday = usual;
+            heldFrom = from;
             if (!recolour && !redress && !rearm) return;
             if (recolour) BuildMap(map, current);
             foreach (var m in made)
-                if (recolour || (redress && m.Pinned == null) || (rearm && m.Path == PortraitPath)) Paint(m);
+                if (recolour || (redress && m.Pinned == null) || ((redress || rearm) && m.Path == PortraitPath)) Paint(m);
         }
 
         /// <summary>A look's colour as a UI colour (swatches).</summary>
@@ -154,30 +183,116 @@ namespace Lemrov.Unity.UI
             return new Color(c.r / 255f, c.g / 255f, c.b / 255f, 1f);
         }
 
-        /// <summary>The art to paint a copy from: its outfit's, else the default as drawn.</summary>
-        static Texture2D Source(Made m)
+        /// <summary>The copy's pixels in the default colours, fresh to paint on: the default outfit as drawn, else put together.</summary>
+        static Color32[] Source(Made m)
         {
-            var o = m.Own != null ? m.Own.OutfitWorn() : m.Pinned ?? wearing ?? CharacterLooks.Outfits[0];
-            var w = m.Own != null ? m.Own.WeaponShown() : m.Pinned == null || m.Pinned == wearing ? holding
-                : CharacterLooks.FindWeapon(m.Pinned.Holds) ?? everyday; // a preview holds what that outfit would
-            // The portrait also shows the look weapon: Outfits/<outfit>/Characters/player_<weapon> (the sword has no suffix;
-            // "tool" is a mastery outfit's own).
-            bool armed = m.Path == PortraitPath && w != null && w != CharacterLooks.Weapons[0];
-            if (o == CharacterLooks.Outfits[0] && !armed) return m.Drawn;
-            string key = o.Id + "/" + m.Path + (armed ? "_" + w.Id : "");
-            Texture2D tex;
-            if (!outfitArt.TryGetValue(key, out tex))
+            Outfit head, body, legs, hands;
+            string weapon = "";
+            if (m.Pinned != null)
             {
-                tex = Resources.Load<Texture2D>("Art/Outfits/" + key);
-                if (tex != null && (!tex.isReadable || tex.width != m.Drawn.width || tex.height != m.Drawn.height)) tex = null;
-                outfitArt[key] = tex;
+                head = body = legs = hands = m.Pinned;
+                if (legs.Robed) legs = CharacterLooks.Outfits[0];
             }
-            return tex ?? m.Drawn;
+            else
+            {
+                head = PartOf(m, OutfitPart.Head); body = PartOf(m, OutfitPart.Body); legs = PartOf(m, OutfitPart.Legs); hands = PartOf(m, OutfitPart.Hands);
+            }
+            if (m.Path == PortraitPath) weapon = m.Own != null ? m.Own.WeaponArt() : WeaponArt(m.Pinned);
+            string key = head.Id + "|" + body.Id + "|" + legs.Id + "|" + hands.Id + "|" + weapon;
+            if (m.DressedKey != key)
+            {
+                m.DressedKey = key;
+                var first = CharacterLooks.Outfits[0];
+                bool asDrawn = m.Path != null && head == first && body == first && legs == first && hands == first && (weapon == "" || weapon == CharacterLooks.Weapons[0].Id);
+                m.Dressed = asDrawn ? null : PutTogether(m, head, body, legs, hands, weapon);
+            }
+            return m.Dressed != null ? (Color32[])m.Dressed.Clone() : m.Drawn != null ? m.Drawn.GetPixels32() : null;
+        }
+
+        static Outfit PartOf(Made m, OutfitPart part) { return m.Own != null ? m.Own.Worn(part) : wearing[(int)part] ?? CharacterLooks.Outfits[0]; }
+
+        /// <summary>The art of the weapon shown (Art/Parts/Look), or the one an outfit preview holds: what that outfit would.</summary>
+        static string WeaponArt(Outfit pinned)
+        {
+            var w = holding ?? CharacterLooks.Weapons[0];
+            var from = heldFrom;
+            if (pinned != null && !WornWhole(pinned))
+            {
+                from = pinned.Holds != null ? pinned : null;
+                w = CharacterLooks.FindWeapon(pinned.Holds) ?? everyday ?? CharacterLooks.Weapons[0];
+            }
+            return w.Id == CharacterLooks.ToolWeapon && from != null ? "tool_" + from.SkillId : w.Id;
+        }
+
+        static bool WornWhole(Outfit o)
+        {
+            foreach (var part in CharacterLooks.OutfitParts)
+                if (wearing[(int)part] != o && !(part == OutfitPart.Legs && o.Robed)) return false;
+            return true;
+        }
+
+        /// <summary>The copy's picture from the parts' art; null when some is missing (then the default outfit is shown).</summary>
+        static Color32[] PutTogether(Made m, Outfit head, Outfit body, Outfit legs, Outfit hands, string weapon)
+        {
+            LookPieces h = PiecesOf(head), b = PiecesOf(body), l = PiecesOf(legs), n = PiecesOf(hands);
+            if (h == null || b == null || l == null || n == null) return null;
+            if (m.Path == null)
+            {
+                var bare = m.Part == OutfitPart.Hands ? Load("Look/none") : null;
+                return bare == null && m.Part == OutfitPart.Hands ? null : Flipped(LookPainter.Piece(m.Part, h, bare));
+            }
+            bool portrait = m.Path == PortraitPath;
+            var clip = parts.Find(portrait ? weapon : m.Path.Substring(m.Path.IndexOf('/') + 1));
+            var art = clip != null ? Load(portrait ? "Look/" + weapon : m.Path) : null;
+            var done = art != null ? LookPainter.Paint(clip, art, new LookMix(h, b, l, n), portrait) : null;
+            return done != null && done.W == m.Drawn.width && done.H == m.Drawn.height ? Flipped(done) : null;
+        }
+
+        static LookPieces PiecesOf(Outfit o)
+        {
+            LookPieces p;
+            if (pieces.TryGetValue(o, out p)) return p;
+            if (parts == null)
+            {
+                var text = Resources.Load<TextAsset>(Folder + "parts");
+                parts = LookParts.Parse(text != null ? text.text : "");
+            }
+            int[] cut;
+            var art = parts.Cuts.TryGetValue(o.Id, out cut) ? Load("Outfits/" + o.Id) : null;
+            return pieces[o] = art != null ? new LookPieces(art, cut[0], cut[1]) : null;
+        }
+
+        /// <summary>A picture under Art/Parts as Core reads it (rows from the top), or null. The texture itself isn't kept.</summary>
+        static LookSheet Load(string path)
+        {
+            var tex = Resources.Load<Texture2D>(Folder + path);
+            if (tex == null || !tex.isReadable) return null;
+            int w = tex.width, h = tex.height;
+            var from = tex.GetPixels32();
+            Resources.UnloadAsset(tex);
+            var px = new int[w * h];
+            for (int y = 0; y < h; y++)
+                for (int x = 0, i = (h - 1 - y) * w, to = y * w; x < w; x++, i++)
+                    if (from[i].a != 0) px[to + x] = (from[i].a << 24) | (from[i].r << 16) | (from[i].g << 8) | from[i].b; // the importer bleeds colour into see-through pixels, which would read as map flags
+            return new LookSheet(w, h, px);
+        }
+
+        /// <summary>As Unity has it: rows from the bottom.</summary>
+        static Color32[] Flipped(LookSheet s)
+        {
+            var px = new Color32[s.W * s.H];
+            for (int y = 0; y < s.H; y++)
+                for (int x = 0, i = (s.H - 1 - y) * s.W, to = y * s.W; x < s.W; x++, i++)
+                {
+                    int c = s.Px[i];
+                    px[to + x] = new Color32((byte)(c >> 16), (byte)(c >> 8), (byte)c, (byte)(c >> 24));
+                }
+            return px;
         }
 
         static void Paint(Made m)
         {
-            if (m.Copy == null || m.Drawn == null) return;
+            if (m.Copy == null) return;
             if (map.Count == 0 && current[0] == null) Apply((CharacterLook)null);
             var colours = map;
             if (m.Own != null)
@@ -186,7 +301,8 @@ namespace Lemrov.Unity.UI
                 BuildMap(ownMap, scratch);
                 colours = ownMap;
             }
-            var px = Source(m).GetPixels32();
+            var px = Source(m);
+            if (px == null) return;
             var glow = GlowKeys();
             List<int> halo = null;
             for (int i = 0; i < px.Length; i++)

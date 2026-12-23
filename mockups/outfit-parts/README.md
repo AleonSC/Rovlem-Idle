@@ -1,4 +1,4 @@
-# Mix and match outfits (mockup, not built)
+# Mix and match outfits (approved 2026-12-23, built)
 
 Asked 2026-12-23: "separate the current cosmetic character outfit into different parts ... so players can mix and match?", then "Mock up four parts".
 
@@ -14,7 +14,6 @@ Proposed rules:
 
 Checked: all 34 full sets put back together equal the game's portrait pixel for pixel, and no mix runs out of the picture.
 
-To build: the game ships each outfit pre-drawn in every clip, which can't cover the mixes, so it has to put the parts
-together itself (`PlayerLook`). `parts.py` `CUTS` has where each portrait is cut; the side view needs no new art.
+Built in `Tools/ArtGen/art/mix_parts.py` (the cuts), Core `LookPainter` and `AppearancePanel`.
 
 Rebuild: `python3 gen.py && node shot.js` (writes `data.js` and `art/`).

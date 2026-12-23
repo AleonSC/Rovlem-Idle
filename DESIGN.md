@@ -518,11 +518,14 @@ matches together.
 ## Looks
 Your character's outfit, weapon and colours change nothing but how you look (Appearance → Character). Colours are free.
 - **Everyday outfits**: 11. Adventurer is free, Gravecloth comes from the Reaper's Hall, the rest are bought in the shop's Cosmetics tab.
+- **Mix and match**: an outfit is four parts, head, body, legs (with boots) and hands, and each can come from a different outfit. Owning an
+  outfit gives you all its parts; Full set puts on all four. A robe covers the legs, so the 9 robes give a head, body and hands only.
+  Colours are shared: one tunic colour for every cloth part, and so on.
 - **Weapons**: the sword and shield and empty hands are free, the rest are bought in the same tab.
 - **Mastery outfits**: 23, one per skill, unlocked by reaching level 99 in it (Woodcutting: Elderwood Warden, Mining: Deepvein
   Delver, Questing: Living Legend...). Gold trim marks them all. Their colours are fixed except the skin. Most hold a golden
   tool of their trade; Warlord (Melee), Dragonscale Hunter (Archery) and Stormcaller (Sorcery) hold a weapon, Phoenix Heart
-  (Hitpoints) nothing. What an outfit holds is free with it; you can show another weapon you own instead. A pop-up tells you when you earn one.
+  (Hitpoints) nothing. What an outfit holds is free while you wear any part of it; you can show another weapon you own instead. A pop-up tells you when you earn one.
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,

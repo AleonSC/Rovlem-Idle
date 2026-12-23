@@ -2,9 +2,9 @@
 outfit_art.py, their hands in arms.py, the look weapons in look_weapons.py (Appearance -> Outfit; Core
 CharacterLooks.Outfits has the same ids, in the same order).
 
-The first is the default: the art in Art/Anim and Art/Characters. anim.build_outfits redraws every player clip and the
-portrait once per other outfit into Art/Outfits/<id>/<Folder>/, same names and sizes, so the game swaps the pixels in
-place (Game/UI/Fx/PlayerLook.cs). Every outfit colour is a shade (0.50-1.00) of a part's default colour, so the
+The first is the default: the art in Art/Anim and Art/Characters. mix_parts.py cuts
+every outfit into a head, body, legs and hands (Art/Parts, anim.build_parts), which the game puts together over each clip
+in any mix (Core/Cosmetics/LookPainter.cs, Game/UI/Fx/PlayerLook.cs). Every outfit colour is a shade (0.50-1.00) of a part's default colour, so the
 customizer still recolours it: hoods, robes, coats and bandanas take the tunic's colour; hats and the knight's armour the
 helm's; legs the trousers'. Fixed colours (gold, leather, beards, masks) are never shades of those, so they stay as drawn.
 
@@ -19,10 +19,10 @@ from .core import hexc, shade
 
 IDS = ("adventurer", "hooded", "robe", "wizard", "knight", "pirate", "ranger", "bandit", "gravecloth", "circuit", "sentinel") + tuple(
     mastery_art.PREFIX + s for s in mastery_art.OUTFITS)
-CURRENT = ["adventurer"]  # the outfit being drawn now (anim.build_outfits sets it)
+CURRENT = ["adventurer"]  # the outfit being drawn now (mix_parts.py sets it)
 
 # The weapon the character shows (Appearance -> Weapon; Core CharacterLooks.Weapons, same ids and order). Look only:
-# it changes the portrait (Art/Outfits/<outfit>/Characters/player_<weapon>, the default sword in the usual place), which
+# it changes the portrait (Art/Parts/Look/<weapon>, "tool_<skill>" for a mastery outfit's own), which
 # the Appearance page shows; combat still shows the real gear. "tool" is a mastery outfit's own (mastery_art.TOOLS).
 WEAPONS = ("sword", "axe", "spear", "staff", "bow", "blade", "none", "tool")
 WEAPON = ["sword"]  # the weapon being drawn now
@@ -107,6 +107,18 @@ def side_legs(c, legs, b, toes=True):
     elif m:  # gold cuffs
         _leg(c, 0.215, 0.86, 0.29, 0.875, CUFF)
         _leg(c, 0.325, 0.86, 0.40, 0.875, shade(CUFF, 0.66))
+
+
+def knee(outfit, cloth):
+    """(leg, foot) of a kneeling worker's front leg (forage_pose.knee): the outfit's, or a plain one's (outfit False)."""
+    leg = TROUSERS
+    if outfit and circuit():
+        leg = SUIT
+    elif outfit and mastery():
+        leg = mastery().skirt()
+    elif outfit and robed():
+        leg = cloth
+    return leg, shade(leg, 0.6)
 
 
 def plain_body(c, cloth, b):

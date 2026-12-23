@@ -34,7 +34,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Assets/Resources/UI/` | `Lemrov.uss` imports every style file from `Styles/` in order (later rules win, so order matters): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `banner` (the house style's parts), `book` (the open books' parts), `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `LemrovTheme.tss`: default control theme. |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `MusicImporter`, `StyleLinkCheck` (imports `Lemrov.uss` again when Unity left out one of its style files, which happens when a pull adds one while the editor is open). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator; CI skips it when it already passed on the same art and generator. A game file the generator reads goes in its `INPUTS`). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator; CI skips it when it already passed on the same art and generator. A game file the generator reads goes in its `INPUTS`) and `ArtGen/mixcheck.py` (the game puts mixed outfits together as the generator draws them). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
 
 ## How the systems fit
 Player-facing design, in plain words: `DESIGN.md`. This section is the technical side: where each rule lives.
@@ -1002,8 +1002,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   combat drops, completion log, statistics, the welcome-back window) are links to their page (`WikiLinks.cs`). New content shows up automatically.
 - Appearance layout (`AppearancePanel.cs`): one `Banner.Card` with two page tabs, Character (always what the page opens
   on) and UI. Character: the hero (the front portrait, `Characters/player`, which `PlayerLook` keeps in the worn look;
-  total level, name on a plank, Random / Reset) beside the colour rows (two across), outfit tiles (Everyday or Mastery) and a `.seg` of weapon
-  icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
+  total level, name on a plank, a box per part worn that opens its tab, Random / Reset) beside the colour rows (two across), the outfit tiles (tabs Full set, Head, Body, Legs, Hands; a switch Everyday or Mastery;
+  a part's tiles show it alone, `PlayerLook.Alone`) and a `.seg` of weapon icons; it fits a 16:9 screen without scrolling. UI: a tab per `CosmeticSlot` (with owned/total, one sideways-scrolling
   line), a grid of small tiles (preview, name, Equipped / Owned / price; click to pick) and one detail bar with the picked
   tile's description and Equip / Buy in shop (a ribbon). Colours: a box per wheel, presets as tiles of their four colours, in a
   `Carousel`. Portrait is USS only: the character page stacks and scrolls, wheels and presets go two by two (wheels big
@@ -1015,26 +1015,31 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   exact default colour and its `shade()` (f 0.50-1.00) maps to the same shade of the picked colour; a change repaints
   the copies in place, so scenes update at once. Those PNGs are imported readable (`PixelArtImporter`). Add an option:
   append it to its list (never rename an id). Recolouring a new part needs its own default colour in the player art.
-- Outfits (same page, under the swatches): a shape per `Outfit`, each a cosmetic bought in the shop (`outfit_<id>`; a locked tile shows its price and opens the shop) (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
-  Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.SetOutfit` / `OutfitOf`, saved as `"outfit"`, additive; Reset clears it).
-  ArtGen `art/outfit_art.py` holds each as pixel rows, front and side (letters = shades of the part colours, plus fixed
-  trims); `anim.build_outfits` redraws every player clip and the portrait per
-  outfit into `Art/Outfits/<id>/<Folder>/` (same names and sizes). `PlayerLook` paints its copies from the worn
-  outfit's art, so the colours still apply (hood and robe use the tunic's, the wizard hat the helm's). `Uses(part)`
-  hides rows the outfit doesn't show. Add one: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
-  its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), rebuild (a core test checks every player
-  sprite has a copy). Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
+- Outfits (same page, under the swatches): each `Outfit` is a cosmetic bought in the shop (`outfit_<id>`; a locked tile shows its price and opens the shop) (Adventurer = the art as drawn, Hooded, Robe, Wizard, Knight, Pirate, Ranger,
+  Bandit, Circuit Suit, Grid Sentinel; `CharacterLooks.Outfits`, `Game.OwnsOutfit`). It is four parts, `OutfitPart` Head, Body, Legs (with the boots), Hands, and
+  the player mixes them: `Game.SetOutfit(id)` puts on the full set, `SetOutfit(part, id)` one part, `OutfitOf(part)` says where a part comes from and
+  `OutfitOf()` which whole outfit is worn (**null in a mix**). Saved as `"outfit"` and `"outfitMix"` (the parts that differ from it), additive; Reset clears both.
+  A robe (`Outfit.Robed`) covers the legs and keeps its own boots: it has no legs to give, and the ones picked are kept under it (`CharacterLook.Hidden`).
+  `Outfit.Uses(part, colour)` says which colours each part shows: a colour's row shows while a visible part has it (a core test compares it with the art).
+  Art: ArtGen `art/outfit_art.py` holds each outfit as pixel rows, front and side (letters = shades of the part colours, plus fixed
+  trims). `art/mix_parts.py` cuts them into parts (`CUTS`: the portrait's neck and hem rows) and `anim.build_parts` writes `Art/Parts`:
+  `Outfits/<id>` (its parts), `Anim/<clip>` and `Look/<weapon>` (every player clip and portrait without an outfit, over a map of
+  where each part goes; the maps are read off the poses by drawing them with test patterns, so a new pose needs nothing extra) and `parts.txt` (cuts, and each clip's frames).
+  `LookPainter` (Core) puts a mix together over a clip, and `PlayerLook` paints its copies with it (the default outfit is the art as drawn). `Tools/ArtGen/mixcheck.py [mixes]` compares it with ArtGen
+  drawing the same mixes, every full set included (CI runs it). Add an outfit: append it to `wardrobe.IDS` and `Outfits` (same id, same order), draw
+  its rows in `outfit_art.py` (`FRONT`, `SIDE`; legs `wardrobe.side_legs`), add its cut to `CUTS`, rebuild. Under worn body armour it is `wardrobe.plain_body`, which the workers wear too.
 - Mastery outfits (same page, the Everyday / Mastery switch): one per skill, free at level 99 in it
   (`Core/Cosmetics/MasteryOutfits.cs`: `Locked`, `Unseen`; `CharacterLooks.Outfits` with a `SkillId`, ids `mastery_<skill>`).
   Colours are fixed except the skin. Each `Holds` a weapon: `"tool"` is its own golden one (`ToolName`, icon
-  `Ui/look_tool_<skill>`), offered only while it is worn; what an outfit holds is free with it, bought or not (`Game.EquippedCosmetic` is then null). Picking another one you own sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`);
+  `Ui/look_tool_<skill>`), offered while any part of it shows (`CharacterLook.Bringing`, `Game.HoldFrom`); what an outfit holds is free with it, bought or not (`Game.EquippedCosmetic` is then null). A full set is put on with it; picking another one you own sets `CharacterLook.OwnWeapon` (saved as `"ownWeapon"`).
+  A single part leaves the weapon as it is; `CharacterLook.Held` (saved as `"lookHeld"`) is the outfit whose tool a mix shows;
   the everyday weapon is kept for when the outfit comes off. `MasteryUnlock` (Windows/) pops up once per outfit
   (`GameState.MasterySeen`, saved as `"masterySeen"`), from the state, so offline levels and older profiles count too.
   Art: `Tools/ArtGen/art/mastery_art.py`, a palette and pixel rows (front, side) per outfit, and the tools.
 - Hands: nobody has arms, only big floating hands (the player's gloved by outfit; workers', the foreman's and the First
   Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
   tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
-  that differs needs a row); an outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
+  that differs needs a row); an outfit whose hands and face are covered leaves the skin (`S`) out of its `Outfits` line.
 - Thieving's marks (`npc_*`, and the loading screen's gate guards) are drawn like the portrait: `art/townsfolk.py` `FOLK`, a palette,
   gloves, pixel rows and what they hold per person. Eyes use `EYE`, which `thief_poses.py` turns to the thief when they look round.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
@@ -1048,7 +1053,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - Look weapon (same page): Sword & shield (default), Axe, Spear, Staff, Bow, Blade or None (`CharacterLooks.Weapons`,
   `Game.SetWeapon` / `WeaponOf`, saved as `"lookWeapon"`, additive; cosmetics too, `weapon_<id>`, None is free), picked from icons (`Ui/look_weapon_<id>`,
   `look_weapons.ICONS`). ArtGen `art/look_weapons.py` holds each as pixel rows, used by all three. Look only: the portrait
-  (`Outfits/<outfit>/Characters/player_<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
+  (`Parts/Look/<weapon>`, drawn by `look_weapons.front`), which the Appearance page shows; combat still
   shows the real gear.
 - Title screen looks: `ProfileSummary.Look` (copied on save, stored in the profile index as `"look"`; an older index
   reads it from the profile once) draws each slot's portrait in its own profile's look (`PlayerLook.Portrait(id, look)`,
@@ -1301,7 +1306,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     in that order, anim.py `COVERS`), then the worn legs, body, head and shield, the weapon (`gear_<item>`), and
     `player_fight_<style>_arm` on top. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0) and arm
     (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11). Body and arm are player art (recoloured and
-    redrawn per outfit by `PlayerLook`); gear keeps its own colours. Gear with no fight look (outfits, jewellery,
+    dressed in the outfit by `PlayerLook`); gear keeps its own colours. Gear with no fight look (outfits, jewellery,
     gloves) isn't drawn. `python3 Tools/ArtGen/anim.py gear` writes a sheet of sample kits.
   - Monster clips: `<id>_idle/attack/hit/death`, made from the monster's own sprite, so a new monster gets them on
     the next art build (the art test checks).

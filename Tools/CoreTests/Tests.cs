@@ -229,6 +229,8 @@ static partial class Tests
         Run("Cosmetics: own, buy, equip", CosmeticsRules);
         Run("Cosmetics: save round trip and bad data", CosmeticsSave);
         Run("Character look: pick, reset, save, bad data", CharacterLookRules);
+        Run("Outfit parts: mix, robes, tools, save", OutfitMixRules);
+        Run("Outfit parts' art: all there, put together as drawn", OutfitPartArt);
         Run("Colour scheme: free wheel picks, presets, save, contrast", ThemeColorRules);
         Run("Colour scheme: v16 paid themes are refunded and become colours", FreeThemesMigration);
         Run("Cosmetics: v26 button looks are refunded, the worn outfit and weapon kept", ButtonLooksMigration);
