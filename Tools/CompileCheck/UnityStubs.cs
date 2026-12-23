@@ -412,23 +412,7 @@ namespace UnityEditor
     public sealed class MenuItem : System.Attribute { public MenuItem(string path) { } }
     public static class EditorUtility { public static string OpenFilePanel(string title, string directory, string extension) { return null; } }
     public static class EditorApplication { public static void Exit(int code) { } public static System.Action delayCall; }
-    [System.Flags] public enum ImportAssetOptions { Default = 0, ForceUpdate = 1 }
-    public static class AssetDatabase
-    {
-        public static bool DeleteAsset(string path) { return false; }
-        public static void ImportAsset(string path, ImportAssetOptions options = ImportAssetOptions.Default) { }
-        public static T LoadAssetAtPath<T>(string path) where T : UnityEngine.Object { return null; }
-        public static string GetAssetPath(UnityEngine.Object asset) { return null; }
-    }
-    public class SerializedObject { public SerializedObject(UnityEngine.Object o) { } public SerializedProperty FindProperty(string path) { return null; } }
-    public class SerializedProperty
-    {
-        public int arraySize { get; set; }
-        public UnityEngine.Object objectReferenceValue { get; set; }
-        public SerializedProperty GetArrayElementAtIndex(int index) { return null; }
-        public SerializedProperty FindPropertyRelative(string path) { return null; }
-    }
-    [System.AttributeUsage(System.AttributeTargets.Method)] public sealed class InitializeOnLoadMethodAttribute : System.Attribute { }
+    public static class AssetDatabase { public static bool DeleteAsset(string path) { return false; } public static void ImportAsset(string path) { } }
     [System.AttributeUsage(System.AttributeTargets.Class)] public sealed class InitializeOnLoadAttribute : System.Attribute { }
     public enum BuildTarget { WebGL, Android, iOS }
     [System.Flags] public enum BuildOptions { None = 0 }

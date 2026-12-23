@@ -505,7 +505,7 @@ static partial class Tests
         if (updateTheme) File.WriteAllText(ThemeColors.UssFile, want);
         Check(File.Exists(ThemeColors.UssFile) && File.ReadAllText(ThemeColors.UssFile) == want,
             ThemeColors.UssFile + " is out of date: run Tools/CoreTests/run.sh --update-theme and commit it");
-        Check(File.ReadAllText("Assets/Resources/UI/Lemrov.uss").Contains("Styles/theme-colors.uss"), "imported by Lemrov.uss");
+        Check(StyleOrder().Contains("theme-colors"), "named in Styles/order.txt");
     }
 
     static void CharacterLookRules()

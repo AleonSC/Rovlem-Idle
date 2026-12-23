@@ -2,8 +2,7 @@
 // shadow root so the mockup kit's classes stay out. Used by shot.js built (pictures, and the fit check over every skill).
 (()=>{
 const UI='/Assets/Resources/UI/';
-async function uss(f='Lemrov.uss'){let s=(await(await fetch(UI+f)).text()).replace(/\/\*[\s\S]*?\*\//g,'');
- for(const m of[...s.matchAll(/@import url\("([^"]+)"\);/g)])s=s.replace(m[0],await uss(m[1]));return s}
+async function uss(){let s='';for(const l of(await(await fetch(UI+'Styles/order.txt')).text()).split('\n'))if(l&&l[0]!='#')s+=(await(await fetch(UI+'Styles/'+l+'.uss')).text()).replace(/\/\*[\s\S]*?\*\//g,'')+'\n';return s}
 const css=s=>s.replace(/:root/g,':host').replace(/resource\("([^"]+)"\)/g,'url("/Assets/Resources/$1.png")').replace(/-unity-font-style:\s*bold/g,'font-weight:700').replace(/-unity-font-style:\s*normal/g,'font-weight:400')
  .replace(/-unity-text-align:\s*\w+-(left|center|right)/g,'text-align:$1').replace(/-unity-background-image-tint-color/g,'--tint').replace(/-unity-slice-(left|top|right|bottom|scale)/g,'--s-$1').replace(/-unity-background-scale-mode:[^;}]+/g,'');
 // Unity's defaults: every element a column that may shrink; labels a little padded (the theme's worst case).

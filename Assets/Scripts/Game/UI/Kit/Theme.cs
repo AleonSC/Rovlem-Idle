@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Colours keyed by content (skills, item categories). The fixed palette (gold, danger, good, steel)
-    /// lives only in Lemrov.uss: use the tone-* classes for it.
+    /// lives only in the USS: use the tone-* classes for it.
     /// </summary>
     public static class Theme
     {

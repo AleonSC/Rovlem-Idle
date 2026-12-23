@@ -1033,7 +1033,7 @@ namespace Lemrov.Unity.UI
         }
 
         // Level-up burst around the player: the scene flashes gold, a ring and sparks burst out, "LEVEL n" floats up.
-        // Motion is USS transitions (".level-*" in Lemrov.uss) started a frame after each piece is added.
+        // Motion is USS transitions (".level-*") started a frame after each piece is added.
         static readonly Vector2[] SparkDirs =
         {
             new Vector2(0, -1), new Vector2(0.7f, -0.7f), new Vector2(1, 0), new Vector2(0.7f, 0.7f), new Vector2(0, 1),
