@@ -12,6 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Welcome back report, new layout (mockups/welcome-back)
+- Decision: "Build it in the game", after commenting on a mockup of the report:
+  - The name is plain text, not on a wooden plank, and the line under it ("Your adventure continues") is gone.
+  - Proficiency sits beside the level-up and fills the rest of its row; the small skill cards go in the row under it.
+  - The "Your action" section is gone; whether the action still runs, or why it stopped, is a tag beside the time away.
+  - Achievements are behind a trophy button at the top left with a red number; clicking swaps the window to their list and back. "Hide it
+    when empty".
+- Why: "i dont like the wooden plate. just do normal text. this is player facing."; "Your action" was "redundant" with the proficiency card.
+- Details (Claude's choice): news the report used to leave out (overtime, temp workers, blessings, abilities, rotation slots, quest steps, Soul
+  Ward) is small tags under the loot; the red number stays after you look (both told to the owner before building); the shack found while away
+  gets a card like a hidden place; foremen are cards above the loot; "2% to 11" sits beside LEVEL UP, not the name, so long names fit.
+
 ## 2026-12-23: Hunter part 3: three armour sets (mockups/hunter)
 - Decision: "Build Hunter part 3". Bearhide, Wolfpelt and Staghorn, with the design's materials, stats and bonuses.
 - Why: not given beyond the go-ahead; they had said Hunter's gear can sit at the same tier as other gear and "just" have "cool effects".

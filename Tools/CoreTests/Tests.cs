@@ -353,6 +353,10 @@ static partial class Tests
         Run("Equip best never arms empty hands with a weapon it has no ammo for", EquipBestNeedsAmmo);
         Run("Combat: clicked attacks add no pet or wish orb time", CombatClicksNoPetTime);
         Run("Offline: the report's stop reason matches its stop time", OfflineFirstStop);
+        Run("Offline: overtime, temp workers, blessings and quest steps are small news", OfflineNotes);
+        Run("Offline: a Soul Ward used is news, not a Mark", OfflineSoulWard);
+        Run("Offline: new abilities and rotation slots are small news", OfflineAbilities);
+        Run("Offline: finding the shack is in the report", OfflineShack);
         Run("Slayer: posters within reach, once there's something to hunt; dungeons from level 20", SlayerBoard);
         Run("Slayer: kills on the poster, points, the next poster, picking, swapping, offline", SlayerTasks);
         Run("Slayer: fresh posters, tearing down, the charm and the outfit", SlayerShop);

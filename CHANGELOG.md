@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Welcome back report: a new layout. Your name is plain text, with a tag for the time away and one that says your action is still running, or in red why it stopped. Level-ups and proficiency share one row of cards, the skills that only got xp sit under them, and loot takes the whole width. The "Your action" section is gone, as it repeated the rest
+- Welcome back report: a trophy button at the top left, with a red number, when you earned achievements. Click it to see them with what they paid, click again to go back
+- Welcome back report: small tags for news it used to leave out: a skill's overtime or temp worker ending, a god's blessing changing tier, new abilities and rotation slots, quest steps, a Soul Ward used. Finding the Abandoned Shack while away has a card of its own
+- Fixed: when a Soul Ward turned the Reaper away while you were gone, the Welcome back report said he had left his Mark
 - The Daily tasks page is a real notice board now, without Living light too: tasks pinned to framed cork as parchments, a ribbon to claim, a DONE stamp after, and the bonus on a plank with wax seals
 - Entering the game is smoother behind the keep doors: they slam and settle first, then ease into your colours instead of switching at once, and your portrait and the Welcome back card fade in gently. On a slow load the card used to skip its fade and pop up
 - New skill: Hunter. Set traps for 13 beasts in five lands, from Wood Pigeons (1) to the White Stag (99). Each catch is slower than other gathering but gives something good: hides for leather, horn, fur, fangs or musk. It has tools, hired trappers, a foreman, three ranks (Trapper, Tracker, Huntmaster), a pet to find (Tuft the Lynx), its own outfit, gloves and level 99 look
