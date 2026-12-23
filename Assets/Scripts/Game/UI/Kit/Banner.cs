@@ -49,6 +49,19 @@ namespace Lemrov.Unity.UI
 
         public static VisualElement DimCard(params string[] classes) { return DimCard(Ui.Div(classes)); }
 
+        /// <summary>A sheet of parchment under a pin (<paramref name="pin"/>: 0 red, 1 blue, 2 brass), for what is written on
+        /// paper: the quests. Text, wells, rules, sections and buttons inside turn to ink by themselves (".parchment",
+        /// banner.uss). Class "slip": a list row's narrow one, "slip worn" darker (locked).</summary>
+        public static VisualElement Parchment(int pin, params string[] classes)
+        {
+            var sheet = Ui.Div(classes);
+            sheet.AddToClassList("parchment");
+            var p = Art.Sprite(Art.Load("Ui", "note_pin_" + pin % 3), 0, "", "parchment-pin");
+            p.pickingMode = PickingMode.Ignore;
+            sheet.Add(p);
+            return sheet;
+        }
+
         /// <summary>An inline gold ◆ (the font has no ◆ glyph): either side of a tag's text ("◆ JOURNEYMAN ◆"), before
         /// a status ("◆ WORKING").</summary>
         public static VisualElement Gem(params string[] classes)

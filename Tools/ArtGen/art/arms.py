@@ -67,18 +67,19 @@ def _turned(rows, dx, dy, mirror):
     return out
 
 
-def hand_pixels(px, py, skin, size=48, way=RIGHT, spread=False, far=False, mirror=False):
-    """{(x, y): colour} of the hand about pixel (px, py). way: where it points; spread: an open hand."""
-    own, rim = glove(skin)
+def hand_pixels(px, py, skin, size=48, way=RIGHT, spread=False, far=False, mirror=False, gloves=None):
+    """{(x, y): colour} of the hand about pixel (px, py). way: where it points; spread: an open hand; gloves: a pair as
+    glove() gives, for someone not in an outfit."""
+    own, rim = gloves or glove(skin)
     k = 0.75 if far else 1.0
     col = {"H": tone(own, k), "h": tone(own, 0.7 * k), "C": tone(rim, k)}
     cells = _turned(STAMPS[32 if size == 32 else 48][1 if spread else 0], way[0], way[1], mirror)
     return {(px + i, py + j): col[ch] for (i, j), ch in cells.items()}
 
 
-def _stamp(c, x, y, skin, way, spread=False, far=False, edge=True, mirror=False):
+def _stamp(c, x, y, skin, way, spread=False, far=False, edge=True, mirror=False, gloves=None):
     """The hand at (x, y); edge: outlined where it lies over something drawn (render outlines the rest)."""
-    cells = {q: col for q, col in hand_pixels(int(x * c.n), int(y * c.n), skin, c.n, way, spread, far, mirror).items()
+    cells = {q: col for q, col in hand_pixels(int(x * c.n), int(y * c.n), skin, c.n, way, spread, far, mirror, gloves).items()
              if 0 <= q[0] < c.n and 0 <= q[1] < c.n}
     px = c.img.load()
     if edge and not far:
@@ -137,3 +138,13 @@ def front_rest(c, skin):
 def front_grip(c, at, skin):
     """The portrait's weapon hand, closed over the grip at pixel at."""
     _stamp(c, (at[0] + 0.5) / c.n, (at[1] + 0.5) / c.n, skin, RIGHT, mirror=True)
+
+
+def townsfolk_rest(c, gloves):
+    """A townsperson's empty hand (townsfolk.py), open where the player's portrait has it."""
+    _stamp(c, 0.205, 0.715, None, DOWN, True, gloves=gloves)
+
+
+def townsfolk_grip(c, at, gloves):
+    """Their other hand, closed over what they hold at pixel at."""
+    _stamp(c, (at[0] + 0.5) / c.n, (at[1] + 0.5) / c.n, None, RIGHT, mirror=True, gloves=gloves)

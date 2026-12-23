@@ -235,7 +235,7 @@ def fishing(l, t, full):
 
 
 def ferry(l, t, full):
-    """The broad ferry: an awning, benches of passengers, oars going."""
+    """The broad ferry: an awning, benches of passengers, oars going once she casts off."""
     top = lambda x: 10 + (x / 26) ** 2 * .9
     l.d.line((CX - 30, WL - 34, CX - 30, WL - 8), fill=DARK, width=2)
     l.d.line((CX + 28, WL - 34, CX + 28, WL - 8), fill=DARK, width=2)
@@ -248,8 +248,8 @@ def ferry(l, t, full):
         l.d.point((CX + x, WL - y), fill=sh(c, 1.15))
     hull(l, -54, 54, top, (164, 106, 60), (232, 214, 170), rake=14, stern=12)
     man(l, -42, -12, (86, 96, 128), (226, 206, 160), 1)
-    for i, x in enumerate((-20, 0, 20)):
-        a = math.sin(TAU * t)
+    a = math.sin(TAU * t) if full > 0 else 0  # moored, the oars rest still in the water
+    for x in (-20, 0, 20):
         l.d.line((CX + x, WL - 9, CX + x - 10 + 7 * a, WL + 3 - (2 if a > 0 else 0)), fill=(214, 172, 116), width=1)
         l.d.line((CX + x - 9 + 7 * a, WL + 2 - (2 if a > 0 else 0), CX + x - 12 + 8 * a, WL + 5 - (2 if a > 0 else 0)), fill=(236, 202, 150), width=2)
     lantern(l, -54, -22, 26)
