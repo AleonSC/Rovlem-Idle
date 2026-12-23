@@ -1,0 +1,21 @@
+/* What the board adds to the game's own styles (cosmetics.uss "Daily tasks"); everything else here is the living look's USS as it is. */
+.daily-cork { align-self: center; align-items: center; flex-shrink: 0; margin: auto 0; padding: 27px 54px 45px; background-image: url("/mockups/daily-board/art/cork.png"); background-size: 288px 288px; background-repeat: repeat; box-shadow: 9px 12px 0 rgba(0, 0, 0, 0.45); }
+.daily-frame { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: url("/mockups/daily-board/art/frame.png"); --s-left: 20; --s-top: 20; --s-right: 20; --s-bottom: 20; --s-scale: 3; }
+.daily-cork > .banner-head { align-self: stretch; }
+.daily-cork .banner-head-rule, .daily-cork .banner-head-frame { visibility: hidden; }
+.daily-scrap { position: absolute; }
+.daily-cork.wide { width: 1056px; }
+.daily-cork.wide > .banner-head { margin-bottom: 46px; }
+.daily-cork.wide > .daily-body { width: 930px; }
+.daily-cork.strips { padding: 24px 42px 40px; }
+.daily-cork.strips > .banner-head { margin-bottom: 16px; }
+.daily-cork.strips > .daily-body { width: 560px; }
+.portrait .daily-cork { align-self: stretch; margin: 0; padding: 14px 30px 34px; }
+.portrait .daily-cork .banner-head-frame { display: none; }
+.portrait .daily-cork > .daily-body { width: 100%; }
+.daily-seal { background-size: 100% 100%; }
+/* Upright, where the page has room: the old notices in a row under the bonus. */
+.daily-scraps { flex-direction: row; justify-content: space-between; align-self: stretch; margin: 16px 2px 0; }
+.daily-scraps > .daily-scrap { position: relative; flex-shrink: 0; }
+/* controls.uss .btn-secondary:disabled, which the browser copy has no state for. */
+.daily-panel .btn.btn-secondary.disabled, .daily-panel .btn.btn-secondary.disabled > .btn-text { opacity: 1; color: var(--text-dim); border-color: var(--border-light); }
