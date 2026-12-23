@@ -1,0 +1,68 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><base href="../reaper-store/">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="extra.css">
+<style>
+.main{flex:1;min-height:0;padding:16px 18px;display:flex;flex-direction:column}
+.pages{display:flex;gap:6px;border-bottom:2px solid var(--gd);margin-bottom:16px}
+.pt{width:200px;height:42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;background:var(--p2);border:1px solid var(--border);border-bottom:0;color:var(--dim)}
+.pt.on{background:var(--p3);border-color:var(--gold);color:var(--gb)}
+.ed{display:flex;gap:28px;flex:1;min-height:0}
+.hero{width:280px;display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:12px}
+.hero .frame.por{width:268px;height:268px}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:268px;margin:16px 0 14px}
+.sl{display:flex;flex-direction:column;align-items:center;background:var(--p2);border:1px solid var(--border);padding:7px 4px 7px;position:relative}
+.sl .im{height:46px;display:flex;align-items:center;justify-content:center}
+.sl .k{font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--gold)}
+.sl .v{font-size:12px;font-weight:600;margin-top:1px}
+.sl.on{background:var(--p3);border-color:var(--gold)}.sl.on .v{color:var(--gb)}
+.sl .dia{position:absolute;right:7px;top:7px}
+.parts{flex:1;min-width:0}
+.sec b{color:var(--text);letter-spacing:0;font-size:12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sw{display:flex;gap:4px;margin-bottom:14px}.sw i{width:26px;height:26px;border:1px solid #000}.sw i.on{border:2px solid var(--gb)}
+.mseg{display:flex;border:1px solid var(--bl);background:var(--deep)}.mseg span{padding:5px 14px;font-size:12px;font-weight:700;letter-spacing:.5px;white-space:nowrap;color:var(--dim)}
+.mseg span.on{background:var(--p3);color:var(--gb);box-shadow:inset 0 0 0 1px var(--gold)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
+.tabs span{height:34px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;background:var(--p2);border:1px solid var(--border);color:var(--dim)}
+.tabs .on{background:var(--p3);border-color:var(--gold);color:var(--gb)}
+.grid{display:grid;grid-template-columns:repeat(8,1fr);gap:8px;margin-bottom:14px}
+.t{position:relative;height:98px;background:var(--p2);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center}
+.t.on{border-color:var(--gold);background:var(--p3)}
+.t .im{height:72px;display:flex;align-items:center;justify-content:center;padding-top:4px}.t.lock .im{filter:grayscale(.75) brightness(.42)}
+.t .mlv{font-size:11px;font-weight:700;color:var(--dim);margin-top:2px;white-space:nowrap}.t.own .mlv{color:var(--gb)}
+.t .pb{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--deep)}.t .pb i{display:block;height:3px}
+.t .dia{position:absolute;right:6px;top:6px}
+.wp{display:flex;border:1px solid var(--bl)}.wp div{flex:1;height:54px;display:flex;align-items:center;justify-content:center;background:var(--deep)}
+.wp img{width:44px;height:44px}.wp .on{background:var(--p3);box-shadow:inset 0 0 0 1px var(--gold)}
+.soft{color:var(--dim)}
+#sheet{width:1500px;background:var(--bg);padding:26px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+#sheet .c{background:var(--panel);border:1px solid var(--gd);display:flex;flex-direction:column;align-items:center;padding:10px 8px 12px}
+#sheet .c>img{width:192px;height:192px}
+#sheet table{font-size:12px;margin-top:6px;border-spacing:8px 1px}#sheet td:first-child{color:var(--gold);font-size:10px;font-weight:700;letter-spacing:1.2px;text-align:right}
+#sheet td.n{color:var(--dim)}
+</style></head><body><div id="r"></div>
+<script src="common.js"></script><script src="../mastery-outfits/data.js"></script><script src="../outfit-parts/data.js"></script><script>
+const A=s=>`../outfit-parts/art/${s}.png`, IC=s=>`../../Assets/Resources/Art/Skills/${s}.png`, UI=s=>`../../Assets/Resources/Art/Ui/${s}.png`;
+const short=o=>NAME[o].split(' ').pop().replace(/^./,c=>c.toUpperCase());
+const Z=(src,z)=>`<img src="${src}" onload="this.style.width=this.naturalWidth*${z}+'px';this.style.height='auto'">`;
+const LV={woodcutting:99,mining:99,cooking:99,melee:99,fishing:91,smithing:88,foraging:74,thieving:62,farming:80,husbandry:57,sailing:49,cartography:38,crafting:71,fletching:83,inscription:52,herblore:45,devotion:66,construction:41,arcana:29,ranged:77,magic:60,hitpoints:94,questing:35};
+gather.forEach(g=>{if(LV[g[0]])g[2]=LV[g[0]]});
+const total=Object.values(LV).reduce((a,b)=>a+b),own=Object.values(LV).filter(v=>v>=99).length;
+const fix=h=>h.replace(/Total level [\d,]+/,'Total level '+total.toLocaleString('en-US')).replace('player_none.png',A('worn'));
+const P=['Head','Body','Legs','Hands'];
+const tile=o=>{const v=LV[o.id],k=v>=99,on='mastery_'+o.id==WORN[0];return `<div class="t ${k?'own':'lock'} ${on?'on':''}"><div class="im">${Z(A('head_mastery_'+o.id),3)}</div>${on?'<span class="dia"></span>':''}<div class="mlv">${k?o.name.split(' ').pop():'LV '+v+' / 99'}</div>${k?'':`<div class="pb"><i style="width:${v}%;background:${o.col}"></i></div>`}</div>`};
+const slot=(p,i)=>`<div class="sl ${i?'':'on'}">${i?'':'<span class="dia"></span>'}<div class="im">${Z(A(p.toLowerCase()+'_'+WORN[i]),i==0?2:i==1?2:3)}</div><div class="k">${p.toUpperCase()}</div><div class="v">${NAME[WORN[i]]}</div></div>`;
+const sw=(n,c,l,on=0)=>`<div><div class="sec">${n} <b>${l}</b><i></i></div><div class="sw">${c.map((x,i)=>`<i class="${i==on?'on':''}" style="background:${x}"></i>`).join('')}</div></div>`;
+const W=['sword','axe','spear','staff','bow','blade','none'];
+const body=`<div style="display:flex;align-items:center;gap:14px"><div class="frame" style="width:52px;height:52px">${I('appearance',40)}</div><div><div style="font-size:26px;font-weight:800">Appearance</div><div class="soft" style="font-size:12px">Your character and the game's look. Purely cosmetic.</div></div></div>
+<div class="bc main"><div class="pages"><div class="pt on">Character</div><div class="pt">UI</div></div>
+<div class="ed"><div class="hero"><div class="frame por"><span class="ft">${tag('LV '+total)}</span><img src="${A('worn')}" style="width:256px;height:256px"></div><div style="margin-top:-10px;z-index:1">${plank('GOD')}</div>
+<div class="slots">${P.map(slot).join('')}</div>
+<div style="display:flex;gap:10px"><span class="btn">Random</span><span class="btn soft">Reset</span></div></div>
+<div class="parts"><div class="cols">${sw('SKIN',['#e0b48e','#f3d4bb','#d9a878','#c48e64','#b08a5a','#a8704a','#7d4f33','#5a3a26'],'Fair')}${sw('TUNIC',['#7a2f2a','#3f6b3a','#34507a','#4f86b0','#2f6f6a','#6a3f7a','#a04a6a','#9a5a2a','#b08a2f','#4a5260','#3a3a40','#c8c0a8'],'Crimson')}</div>
+<div class="sec">HEAD <b>${NAME[WORN[0]]}</b><i></i><div class="mseg"><span>Everyday</span><span class="on">Mastery ${own} / 23</span></div></div>
+<div class="tabs"><span>Full set</span>${P.map((p,i)=>`<span class="${i?'':'on'}">${p}</span>`).join('')}</div>
+<div class="grid">${OUT.map(tile).join('')}</div>
+<div class="sec">WEAPON <b>Sword &amp; shield</b><i></i></div><div class="wp">${W.map((w,i)=>`<div class="${i?'':'on'}"><img src="${UI('look_weapon_'+w)}"></div>`).join('')}${['woodcutting','mining'].map(s=>`<div><img src="${UI('look_tool_'+s)}"></div>`).join('')}</div></div></div></div>`;
+const mix=(m,i)=>`<div class="c"><img src="${A('mix'+i)}"><table>${P.map((p,k)=>`<tr><td>${p.toUpperCase()}</td>${m[k]?`<td>${NAME[m[k]]}</td>`:'<td class="n">under the robe</td>'}</tr>`).join('')}</table></div>`;
+document.getElementById('r').innerHTML=`<div id="s0">${fix(chrome('',['../../Assets/Resources/Art/Skills/mining','Mining · Copper Rock','#b9824e',62],body))}</div><div id="sheet">${MIX.map(mix).join('')}</div>`;
+</script></body></html>

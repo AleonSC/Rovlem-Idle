@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Outfits in four parts (mockup only)
+- Decision: mock up mix and match with four parts: head, body, legs with boots, hands (`mockups/outfit-parts`). Building it is not decided yet.
+- Why: the owner asked for parts "so players can mix and match", and took the suggestion of four: feet are too few pixels to be worth a part.
+- Rejected: feet as a fifth part.
+
 ## 2026-12-23: Statistics as a record book
 - Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
 - Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik
