@@ -24,10 +24,11 @@ namespace Lemrov.Unity.UI
         float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house, Herblore's cellar
-        /// (brewing or not) and Farming's farm as bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
+        /// a tree changes the place and not the brightness, and Foraging's tent, Construction's house, Crafting's workshop,
+        /// Farming's farm and Herblore's cellar (brewing or not) as bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
         float LivingStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
-        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "herblore" || skill.Id == Home.SkillId || farm != null; } }
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "crafting" || skill.Id == "farming" || skill.Id == "herblore"
+            || skill.Id == Home.SkillId; } }
         UnityEngine.Texture2D stillTex, stillBlurTex, stillTallTex, stillTallBlurTex, livingBlurTex, livingTallBlurTex;
         int livingShown = -1;
         /// <summary>The node area is built and the loop isn't yet: it's built (and its big textures loaded) only the first
@@ -73,6 +74,7 @@ namespace Lemrov.Unity.UI
             livingFx = BackdropFx.For(layer, LivingKey);
             if (livingFx == null) livingLooks = LivingLooks.For(layer, skill.Id); // Farming, Husbandry, Cooking: one per look
             if (!HasLiving) return;
+            if (livingLooks != null) livingLooks.Strength = LivingStrength;
             livingLayer = layer;
             var be = Ui.Div("living-look");
             be.pickingMode = PickingMode.Ignore;
@@ -94,6 +96,7 @@ namespace Lemrov.Unity.UI
                 host.pickingMode = PickingMode.Ignore;
                 livingTallFx = BackdropFx.For(host, LivingKey + "_portrait");
                 if (livingTallFx == null && livingLooks != null) livingTallLooks = LivingLooks.For(host, skill.Id, "_portrait"); // upright, per look
+                if (livingTallLooks != null) livingTallLooks.Strength = LivingStrength;
                 if (livingTallFx != null || livingTallLooks != null)
                 {
                     livingTallHost = host;
@@ -127,6 +130,7 @@ namespace Lemrov.Unity.UI
             if (on != livingShown)
             {
                 livingShown = on;
+                if (craftCat != null) craftCat.Bright = on == 1 && LivingBright;
                 backdropTex = on == 1 ? ClearTex : stillTex;
                 blurTex = on == 1 && livingBlurTex != null ? livingBlurTex : stillBlurTex;
                 if (on == 0 && sceneNode != null && NodeScene(sceneNode) == null) // a job with only a loop (Thieving): back to the skill's scene
@@ -152,7 +156,6 @@ namespace Lemrov.Unity.UI
                 if (livingTallHost != null)
                 {
                     tallBackdrop.style.backgroundImage = new StyleBackground(on == 1 ? ClearTex : stillTallTex);
-                    if (livingTallLooks != null) livingTallLooks.Strength = LivingStrength; // not the layer's: LivingLooks.Strength
                     tallBackdrop.style.opacity = on == 0 ? BackdropOpacity : livingTallLooks != null ? 1f : LivingStrength;
                     tallBlurTex = on == 1 && livingTallBlurTex != null ? livingTallBlurTex : stillTallBlurTex;
                     foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
@@ -172,13 +175,8 @@ namespace Lemrov.Unity.UI
             float step = opening > 0 ? 1f : Math.Min(dt, 0.1f) / SceneFadeSeconds;
             livingVis = livingVis < target ? Math.Min(target, livingVis + step) : Math.Max(target, livingVis - step);
             float k = livingVis * livingVis * (3f - 2f * livingVis); // smoothstep, as the scene layers' fade
-            float a = LivingStrength * k;
-            if (a != livingOpacity)
-            {
-                livingOpacity = a;
-                livingLayer.style.opacity = livingLooks != null ? 1f : a;
-                if (livingLooks != null) livingLooks.Strength = a;
-            }
+            float a = livingLooks != null ? k : LivingStrength * k; // the looks take their strength themselves (LivingLooks.Strength)
+            if (a != livingOpacity) { livingOpacity = a; livingLayer.style.opacity = a; }
             if (farm != null) TintBlurs(HourTint()); // the glass is the farm by day
             if (brewFx != null || brewTallFx != null) FadeBrew(step);
             try
@@ -310,7 +308,7 @@ namespace Lemrov.Unity.UI
             {
                 livingTallHost.RemoveFromHierarchy();
                 tallBackdrop.style.backgroundImage = new StyleBackground(stillTallTex);
-                if (LivingBright) tallBackdrop.style.opacity = BackdropOpacity;
+                tallBackdrop.style.opacity = BackdropOpacity;
                 tallBlurTex = stillTallBlurTex;
                 foreach (var b in blurs) if (b.Tall != null) b.Tall.style.backgroundImage = new StyleBackground(tallBlurTex);
             }
