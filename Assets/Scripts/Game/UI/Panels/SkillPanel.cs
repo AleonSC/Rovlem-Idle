@@ -266,9 +266,11 @@ namespace Lemrov.Unity.UI
             xpRow.Add(Ui.Text("XP", "skill-xp-word"));
             xpRow.Add(Ui.Text("·", "skill-xp-sep"));
             xpToText = Ui.Text("", "skill-xp-to");
-            xpRow.Add(xpToText);
+            var left = Ui.Div("row", "skill-xp-left"); // "946 to LV 13" wraps in one piece on a phone
+            left.Add(xpToText);
             xpNextText = Ui.Text("", "skill-xp-next");
-            xpRow.Add(xpNextText);
+            left.Add(xpNextText);
+            xpRow.Add(left);
             etaText = Ui.Text("", "skill-xp-eta", "hidden");
             HoverCard.Hint(etaText, "At your XP rate over the last " + (int)(XpRate.Window / 60) + " minutes");
             xpRow.Add(etaText);

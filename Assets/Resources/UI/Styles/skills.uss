@@ -425,6 +425,7 @@
 .skill-xp-sep { font-size: 13px; color: var(--text); margin: 0 5px; }
 .skill-xp-to { font-size: 13px; color: var(--text); margin-right: 4px; }
 .skill-xp-next { font-size: 13px; color: var(--text); }
+.skill-xp-left { align-items: center; flex-shrink: 0; }
 .skill-xp-eta { font-size: 13px; color: var(--text-dim); margin-left: 12px; }
 
 /* Level tiers (SkillPanel.RefreshTier; Settings "Level tiers", off = plain): the panel gets tier-iron (Apprentice),
