@@ -4,7 +4,7 @@ of scrolls, a laden coat rack, hanging lanterns and the clerk's desk along the b
 the window, the lanterns and the desk's candles, ordered-dithered per channel (11 levels), a 4 s loop per look:
 "daily_living_<look>" (480x270) and "..._portrait" (144x256: the board over the desk, the things on wall pegs), played
 by DailyPanel through LivingLooks. Unlike a skill's scene it shows at full strength (the cards are solid parchment, notices.py) and has no
-still version: with the setting off the page is plain. Its edges fade like a skill scene's (FEATHER), and where the
+still version: with the setting off the page has the board alone (notices.py board). Its edges fade like a skill scene's (FEATHER), and where the
 page crops its top, that fades too ("fadetop", BackdropFx.cs). DailyPanel lays the cards out inside the board (its CorkWide and
 CorkTall are these scenes' cork: keep them in step).
 
