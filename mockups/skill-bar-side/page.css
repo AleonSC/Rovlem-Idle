@@ -58,22 +58,30 @@ img.cv{display:block;width:7px!important;height:10px!important;filter:brightness
 /* A: every entry an icon, its level and xp under it */
 .pa{width:50px;flex-shrink:0;padding:0;display:flex;align-items:center;justify-content:center}.pa img{width:40px;height:40px}
 .qa{width:88px;flex-shrink:0;position:relative;background:var(--p2);border:1px solid var(--gd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11px;font-weight:700}.qa img{width:26px;height:26px;position:relative}.qa>i{position:absolute;left:0;top:0;bottom:0;width:58%;background:rgba(217,173,85,.18)}.qa span{position:relative}
-.icons{flex:1;min-width:0;display:flex;justify-content:space-between;overflow:hidden}
+.icons{flex:1;min-width:0;display:flex;justify-content:space-between;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.grp{flex-shrink:0}
 .grp{display:flex;flex-direction:column}.grp h6{font-size:9px;letter-spacing:1.4px;color:var(--gold);height:13px;white-space:nowrap}.grp>div{display:flex;gap:2px}
 .grp+.grp{border-left:1px solid var(--bl);padding-left:4px}
 .ic{width:36px;display:flex;flex-direction:column;align-items:center}.ic .ti{width:36px;height:36px}.ic .ti img{width:32px;height:32px}
 .ic .xb{width:100%;height:3px;background:var(--deep);display:block}.ic b{font-size:12px;line-height:15px;color:var(--gold)}.ic small{font-size:10px;line-height:18px;color:var(--dim)}
 .ic:hover .ti{background:var(--p3)}.ic.on .ti{background:var(--p3);box-shadow:0 0 0 1px var(--gb);border-color:var(--gb)!important}.ic.on b{color:var(--gb)}
 .wide .ic{width:44px}.wide .ic .ti{width:44px;height:38px}
+/* the second line: levels move onto the icons, so two lines cost 32 px */
+.foot.two{height:118px}.two .grp>div{display:grid;grid-template-columns:repeat(var(--c),auto);gap:4px 4px;justify-content:start}.two .ic{position:relative;width:40px}.two .ic .ti{width:40px;height:36px}.wide.two .ic,.wide.two .ic .ti{width:50px}
+.two .ic b,.two .ic small{position:absolute;right:1px;bottom:4px;padding:0 3px;font-size:11px;line-height:13px;background:rgba(13,11,9,.88)}.two .ic small{display:none}.two .ic small.c{display:block;color:var(--gold);font-weight:700}.two .ic small i{display:none}.ic small i{font-style:normal}
+.ti.q{border-style:dashed;font-weight:800;color:var(--dim);font-size:15px}
 .fly{position:absolute!important;right:14px;bottom:12px;width:210px;z-index:3}
 /* B: a tab per section, the picked one's entries with their names */
 .foot.b{height:98px;padding:9px 10px 7px}
 .foot.b .pb{width:196px;flex-shrink:0;display:flex;flex-direction:column;gap:4px}.foot.b .prof{padding:3px 8px 3px 4px}.foot.b .que{margin:0;height:27px}.foot.b .que img{width:20px;height:20px}
 .mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .stabs{display:flex;gap:4px}.stabs button{flex:1;height:25px;border:1px solid var(--border);background:var(--p2);font-size:10px;font-weight:700;letter-spacing:1.5px;color:var(--dim)}.stabs button.on{background:var(--gd);border-color:var(--gold);color:#fff6e2}
-.cards{display:flex;gap:4px;flex:1}.cards .it{flex:1 1 0;max-width:190px;min-width:0;height:100%;margin:0;background:var(--p2);border-color:var(--border);padding:0 6px;gap:7px}.cards .it.on{background:var(--p3);border-color:var(--gold)}
+.cards{display:flex;gap:4px;flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.cards .it{flex:1 1 0;max-width:190px;min-width:0;height:100%;margin:0;background:var(--p2);border-color:var(--border);padding:0 4px;gap:4px}.cards .it.on{background:var(--p3);border-color:var(--gold)}
 .cards .ti{width:34px;height:34px}.cards .ti img{width:32px;height:32px}.cards .n{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cards .lv{width:auto;border:0;padding:0;font-size:12px}.cards .n small{display:block;font-size:11px;font-weight:400}.cards .n small b{color:var(--gold)}
-.foot.b .gains{width:176px;flex-shrink:0}
+.foot.b .gains{width:176px;flex-shrink:0}.cards u{text-decoration:none;display:block;overflow:hidden;text-overflow:ellipsis}
+/* two lines of the side bar's own rows */
+.foot.b.two{height:118px}.b.two .cards{display:grid;grid-template-columns:repeat(var(--c),minmax(136px,190px));grid-auto-rows:32px;gap:4px}.b.two .cards .it{height:32px;max-width:none}.b.two .cards .ti{width:24px;height:24px}.b.two .cards .ti img{width:20px;height:20px}
+.b.two .cards .n{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:4px}.b.two .cards .xb{grid-column:1/3}.b.two .cards .n small{font-size:0}.b.two .cards .n small b{font-size:12px}.b.two .prof{padding:9px 8px 9px 4px}.b.two .que{height:auto;flex:1}
+.lab h2{font-size:15px;color:var(--gb);margin:16px 0 6px}.lab .foot{border:1px solid var(--gold)}
 /* the settings page */
 .sp{width:820px}.hd{display:flex;align-items:center;margin-bottom:14px}.fr{width:52px;height:52px;border:2px solid var(--gold);background:var(--deep);display:flex;align-items:center;justify-content:center}.fr img{width:40px;height:40px}
 .rl{flex:1;display:flex;align-items:center;gap:8px;margin:0 14px}.rl i{flex:1;height:1px;background:var(--gd)}.dia{display:inline-block;width:7px;height:7px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}

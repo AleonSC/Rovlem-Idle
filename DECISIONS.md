@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: A bottom skill bar must have room for new skills (mockups/skill-bar-side)
+- Decision: whichever bottom look is built for the "Skill bar" setting (left, right or bottom, landscape only), it has to take new skills
+  later. The look itself, A or B, isn't picked yet.
+- Why: "i want the bottom ones to accomodate for new skills in the future".
+- Details (Claude's choice): one line while everything fits, a second line once it doesn't, sideways scrolling only past that.
+
 ## 2026-12-23: No node name on the animation bars
 - Decision: the chip at the top right of a skill's animation bar that named the node you're using is gone, in every skill.
 - Why: not given ("remove the chip that says what node youre using on the top right of the animation bars").
