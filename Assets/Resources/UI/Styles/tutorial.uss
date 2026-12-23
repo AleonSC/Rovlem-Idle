@@ -1,6 +1,6 @@
 /* The tutorial (TutorialWindow, TutorialTracker, GameScreen.Tutorial) and one-time tips (TipPopup), banner style. */
 
-/* Banner.GemTag: "◆ NEW TO YOU ◆", a gold tag with a gem each side. */
+/* Banner.GemTag: "◆ WHILE YOU'RE AWAY ◆", a gold tag with a gem each side. */
 .gem-tag { padding: 1px 8px; }
 .gem-tag-gem { width: 5px; height: 5px; margin: 0 5px; rotate: 45deg; background-color: var(--gold); flex-shrink: 0; }
 .gem-tag-text { font-size: 11px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold-bright); padding: 0; margin: 0; }
@@ -198,21 +198,38 @@
 .tutorial-ribbon { width: 300px; height: 46px; }
 .tutorial-ribbon > .btn { font-size: 16px; letter-spacing: 2px; }
 
-/* One-time tips (TipPopup). */
-.popup.tip-window { width: 500px; }
-.tip-kicker { align-self: flex-start; margin-top: 3px; }
-.tip-text { font-size: 14px; color: var(--text); white-space: normal; margin: 4px 0 12px 0; }
-.tip-foot { align-items: center; }
-.tip-foot > .spacer { flex-grow: 1; }
-.btn.tip-more { margin: 0; }
-.tip-ribbon { width: 160px; }
-.tip-note { -unity-text-align: middle-center; margin-top: 10px; white-space: normal; }
+/* One-time tips (TipPopup): the quests' parchment, pinned in the middle, with an ink drawing of the moment. */
+.popup.tip-sheet { width: 540px; padding: 30px 38px 30px 32px; }
+.tip-sheet > .parchment-pin { left: 50%; top: 6px; width: 16px; height: 20px; margin-left: -11px; }
+.tip-kicker { font-size: 12px; -unity-font-style: bold; letter-spacing: 3px; color: var(--book-red); -unity-text-align: middle-center; flex-shrink: 0; }
+.tip-title { font-size: 26px; -unity-font-style: bold; letter-spacing: 1px; -unity-text-align: middle-center; white-space: normal; margin: 3px 0 10px 0; flex-shrink: 0; }
+/* The drawing at 2x, in the middle; a narrow phone cuts its ragged sides evenly. */
+.tip-view { height: 144px; align-items: center; overflow: hidden; flex-shrink: 0; }
+.tip-picture { width: 424px; height: 144px; flex-shrink: 0; }
+/* The words on it, on the paper its artist kept bare (CAPTIONS, ArtGen tips.py): the middle is left + 60, top + 12. */
+.tip-mark { position: absolute; width: 120px; height: 24px; font-size: 18px; -unity-font-style: bold; -unity-text-align: middle-center; margin: 0; padding: 0; white-space: nowrap; }
+.tip-mark-death { left: 230px; top: 42px; }
+.tip-mark-click_speed { left: 120px; top: 30px; }
+.tip-mark-proficiency { left: 236px; top: 94px; }
+.tip-mark-pets { left: 182px; top: 36px; }
+.tip-rule { margin: 10px 60px; }
+.tip-text { font-size: 16px; white-space: normal; -unity-text-align: upper-center; }
+.tip-foot { align-items: center; justify-content: center; margin-top: 16px; flex-shrink: 0; }
+.btn.tip-more { height: 34px; margin: 0 20px 0 0; padding: 0 16px; font-size: 13px; color: var(--book-ink); }
+.ribbon.small.tip-ribbon { width: 190px; height: 38px; }
+.ribbon.small.tip-ribbon > .btn { font-size: 14px; letter-spacing: 3px; }
 /* The notifications question (NotifyPopup): the four kinds, one per line with a gold diamond. */
+.popup.notify-window { width: 500px; }
+.notify-kicker { align-self: flex-start; margin-top: 3px; }
+.notify-text { font-size: 14px; color: var(--text); white-space: normal; margin: 4px 0 12px 0; }
+.notify-foot { align-items: center; }
+.notify-foot > .spacer { flex-grow: 1; }
+.notify-ribbon { width: 190px; }
+.notify-note { -unity-text-align: middle-center; margin-top: 10px; white-space: normal; }
 .notify-kinds { margin: 0 0 12px 8px; }
 .notify-kind { align-items: center; margin: 2px 0; }
 .notify-kind-gem { width: 8px; height: 8px; margin: 0 10px 0 4px; rotate: 45deg; background-color: var(--gold); }
 .notify-kind-text { font-size: 14px; color: var(--text); }
-.notify-window .tip-ribbon { width: 190px; }
 
 /* Hale's offer (TutorialOffer): a new profile's first screen, over everything until accepted or declined. The
    entrance is staged: TutorialOffer.Enter adds ".in" to each part in turn; ".out" fades the layer away. */
@@ -285,7 +302,11 @@
 .strip .tutorial-tracker-body { padding: 6px 10px; }
 .strip .tutorial-tracker-bar { margin-top: 4px; }
 /* Portrait: the dialogs fill the width. */
-.portrait .popup.fd, .portrait .popup.tip-window, .portrait .popup.tutorial-decline { width: 96%; }
+.portrait .popup.fd, .portrait .popup.tip-sheet, .portrait .popup.notify-window, .portrait .popup.tutorial-decline { width: 96%; }
+.portrait .popup.tip-sheet { padding: 30px 30px 30px 24px; }
+.portrait .tip-title { font-size: 22px; letter-spacing: 0; }
+.portrait .btn.tip-more { margin-right: 14px; padding: 0 10px; }
+.portrait .ribbon.small.tip-ribbon { width: 164px; }
 .portrait .wood-plank.fd-plank { flex-grow: 0; min-width: 230px; margin: 0; }
 /* The trail fills the row, so the close box moves up onto the card's edge. */
 .portrait .btn.fd-close { right: 6px; top: -16px; }

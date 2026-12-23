@@ -50,7 +50,7 @@ namespace Lemrov.Unity.UI
         public static VisualElement DimCard(params string[] classes) { return DimCard(Ui.Div(classes)); }
 
         /// <summary>A sheet of parchment under a pin (<paramref name="pin"/>: 0 red, 1 blue, 2 brass), for what is written on
-        /// paper: the quests. Text, wells, rules, sections and buttons inside turn to ink by themselves (".parchment",
+        /// paper: the quests, the one-time tips. Text, wells, rules, sections and buttons inside turn to ink by themselves (".parchment",
         /// banner.uss). Class "slip": a list row's narrow one, "slip worn" darker (locked).</summary>
         public static VisualElement Parchment(int pin, params string[] classes)
         {
@@ -72,7 +72,7 @@ namespace Lemrov.Unity.UI
             return g;
         }
 
-        /// <summary>A gold tag between two ◆ gems: "◆ NEW TO YOU ◆". <paramref name="text"/> is its label.</summary>
+        /// <summary>A gold tag between two ◆ gems: "◆ WHILE YOU'RE AWAY ◆". <paramref name="text"/> is its label.</summary>
         public static VisualElement GemTag(string caps, out Label text, params string[] classes)
         {
             var tag = Ui.Div(classes);

@@ -348,6 +348,8 @@ static partial class Tests
         }
         foreach (var f in new[] { "hale_ledger", "hale_point", "hale_take", "hale_wave", "sun", "moon" })
             if (!File.Exists(art + "FirstDay/" + f + ".png")) missing.Add("FirstDay/" + f);
+        // The one-time tips' drawings (ArtGen tips.py, TipPopup).
+        foreach (var t in Tips.All) if (!File.Exists(art + "Tips/" + t.Id + ".png")) missing.Add("Tips/" + t.Id);
         // Skill tree talents share one icon per effect.
         foreach (var t in content.TalentList)
             if (!File.Exists(art + "Talents/" + Talents.IconId(t.Effect) + ".png") && !missing.Contains("Talents/" + Talents.IconId(t.Effect))) missing.Add("Talents/" + Talents.IconId(t.Effect));
