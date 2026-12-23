@@ -1,14 +1,13 @@
 """Portrait (144x256) "living light" scenes for the skills whose living light follows the time of day (living_looks.py:
-Husbandry, Cooking, Crafting): each drawn upright from its own art, unlit, lit per pixel by its own light at
+Farming, Husbandry, Cooking, Crafting, Inscription): each drawn upright from its own art, unlit, lit per pixel by its own light at
 each look (night, dawn, day, dusk) and ordered-dithered per channel (11 levels), as a 4 s loop per look, like the wide
 ones. backdrops.py writes "<skill>_living_<look>_portrait"; LivingLooks.cs plays them on the tall layer in portrait.
 
 - cooking: the pantry upright: narrow dresser bays of preserves at both sides, the round window high in the middle with
   its shaft breathing down onto the counter (dust in it), candle sconces flickering beside it, herbs, garlic and a ham
   swaying on a rail, a steaming pie on the counter, a mouse along a shelf.
-- farming, crafting and inscription: drawn upright in their own files (living_farm.py, living_crafting.py, living_inscription.py).
-- husbandry: barn.portrait's barn: the door open on the yard at the hour (its light pooling on the straw, dust in it),
-  the lantern lit from dusk to dawn, flies round the cow.
+- crafting, inscription, husbandry and farming: drawn upright in their own files (living_crafting.py,
+  living_inscription.py, living_barn.py, living_farm.py).
 
 Only + - * / sqrt on numpy, so the art check matches on any CPU.
 """
@@ -19,7 +18,6 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 
-from . import barn
 from . import pantry
 from .backdrop_styles import BAYER
 from .core import hexc
@@ -211,80 +209,10 @@ class Cooking:
         return feather(out)
 
 
-# ====================================================================== husbandry
-
-class Husbandry:
-    LOOKS = {  # ambient, the door's strength, the lantern's
-        "night": ((0.44, 0.47, 0.66), 0.35, 1.0), "dawn": ((0.70, 0.60, 0.64), 0.65, 0.45),
-        "day": ((0.92, 0.88, 0.82), 1.0, 0.0), "dusk": ((0.66, 0.55, 0.54), 0.75, 0.85)}
-    DOOR = (52, 120, 92, 212)
-    LANTERN = (120, 31)
-
-    def __init__(self):
-        self.base = barn.portrait(random.Random("husbandry-portrait"))
-
-    def door(self, img, li, look, t):
-        """The yard through the door at the hour (as barn.portrait's, recoloured), its trees stirring."""
-        x0, y0, x1, y1 = self.DOOR
-        d = ImageDraw.Draw(img)
-        for y in range(y0, 178):
-            k = (y - y0) / (178 - y0)
-            d.line([x0, y, x1, y], fill=tuple(int(li.top[i] + (li.bot[i] - li.top[i]) * k) for i in range(3)))
-        night = li.dim / 70.0
-        if night > 0.3:
-            r = random.Random(9)
-            for j in range(8):
-                if math.sin(TAU * (t * 2 + j * 0.37)) > -0.4:
-                    d.point((r.randint(x0 + 2, x1 - 2), r.randint(y0 + 2, 160)), fill=(220, 228, 255))
-        ox = x0 + li.p * (x1 - x0)
-        oy = 176 - math.sin(math.pi * li.p) * 46
-        d.ellipse([ox - 4, oy - 4, ox + 4, oy + 4], fill=li.orb[:3])
-        dim = 1 - 0.55 * night
-        g = lambda h: tuple(int(v * dim) for v in c(h))  # noqa: E731
-        for j, (tx, th) in enumerate(((x0 + 6, 16), (x0 + 30, 12))):
-            sw = 0.6 * math.sin(TAU * (t + j * 0.4))
-            d.line([tx, 178 - th // 2, tx, 178], fill=g("#5a4028"))
-            for ox_ in (-3, 0, 3):
-                d.ellipse([tx + ox_ - 4 + sw, 178 - th, tx + ox_ + 4 + sw, 178 - th + 8], fill=g("#3a6a38"))
-        d.rectangle([x0, 178, x1, y1], fill=g("#4a7a40"))
-        for y in range(179, y1 + 1):
-            f = (y - 179) / (y1 - 179)
-            half, cx = 1 + f * 13, 72 + 5 * (1 - f) * math.sin(f * 3)
-            d.line([int(cx - half), y, int(cx + half), y], fill=g("#9a7448"))
-
-    def frame(self, look, i):
-        t = i / N
-        amb, door, lamp = self.LOOKS[look]
-        li = Light(HOURS[look])
-        img = self.base.copy()
-        self.door(img, li, look, t)
-        lx, ly = self.LANTERN
-        d = ImageDraw.Draw(img)
-        d.rectangle([lx - 2, ly + 12, lx + 2, ly + 18], fill=c("#f0c870") if lamp > 0 else c("#4a3a28"))
-        alb = np.asarray(img.convert("RGB")).astype(np.float64) * 1.1
-        L = np.zeros((H, W, 3)) + np.array(amb)
-        x0, y0, x1, y1 = self.DOOR
-        ray = np.array(li.ray) / 255.0
-        k = np.clip((YY - y1) / (H - y1), 0, 1)
-        pool = np.clip((20 + 30 * k - np.abs(XX - 72)) / 8, 0, 1) * (YY > y1 - 2)  # the door's light spilling in
-        L += ((pool * 0.9 + blob(72, (y0 + y1) / 2, 70, 80) * 0.5) * door * (1 + 0.06 * math.sin(TAU * t)))[..., None] * ray
-        if lamp > 0:
-            L += (blob(lx, ly + 16, 70, 64) * flick(t, 0.2) * lamp * 1.2)[..., None] * WARM
-        sel = ((XX >= x0) & (XX <= x1) & (YY >= y0) & (YY <= y1))[..., None] * 0.9
-        if lamp > 0:
-            sel = np.maximum(sel, ((np.abs(XX - lx) <= 2) & (YY >= ly + 12) & (YY <= ly + 18))[..., None] * 1.0)
-        out = finish_frame(alb, L, sel)
-        d = ImageDraw.Draw(out)
-        dust(d, t, pool * door, li, (40, y1 - 4, 104, H), 50)
-        r = random.Random(4)  # flies round the cow
-        for j in range(4):
-            a = TAU * (t * 2 + j / 4)
-            fx, fy = 46 + 10 * math.cos(a + j), 214 + 5 * math.sin(a * 2 + j) + r.uniform(-2, 2)
-            d.point((fx, fy), fill=(30, 26, 22))
         return feather(out)
 
 
-SCENES = {"cooking": Cooking, "husbandry": Husbandry}
+SCENES = {"cooking": Cooking}
 _made = {}
 
 
@@ -296,6 +224,9 @@ def frames(sid, look):
     if sid == "inscription":
         from . import living_inscription  # the same
         return living_inscription.frames(look, tall=True)
+    if sid == "husbandry":
+        from . import living_barn  # the same
+        return living_barn.frames(look, tall=True)
     if sid == "farming":
         from . import living_farm  # the same
         return living_farm.frames(look, tall=True)
