@@ -1,0 +1,34 @@
+.plank{border-image-source:url(../arcana/plank_wood.png)}
+.ib.sm{width:32px;height:32px}
+/* the Gear window's slots (combat.uss .loadout-*), --c is the cell size */
+.doll{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+.drow{display:flex;justify-content:center;align-items:center}
+.gap{width:var(--c);height:var(--c)}
+.lh{width:14px;height:2px}.lh.on,.lv i.on{background:var(--gd)}
+.lvr{display:flex;height:var(--g)}.lv{width:var(--c);margin:0 7px;display:flex;justify-content:center}.lv i{width:2px;height:100%}
+.slot{width:var(--c);height:var(--c);position:relative;border:1px solid var(--gd);background:linear-gradient(#2b241e,#191512);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:14px}
+.slot b.k{position:absolute;width:11px;height:11px;border:0 solid var(--gold)}
+.k.tl{left:-1px;top:-1px;border-width:2px 0 0 2px!important}.k.tr{right:-1px;top:-1px;border-width:2px 2px 0 0!important}
+.k.bl{left:-1px;bottom:-1px;border-width:0 0 2px 2px!important}.k.br{right:-1px;bottom:-1px;border-width:0 2px 2px 0!important}
+.slot .w{width:calc(var(--c) - 40px);height:calc(var(--c) - 40px);background:var(--deep);border:1px solid var(--gd);display:flex;align-items:center;justify-content:center}
+.slot .w img{width:calc(var(--c) - 46px);height:calc(var(--c) - 46px)}
+.slot .w img.sil{opacity:.3;width:32px;height:32px}
+.slot .n{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:9px;font-weight:700;letter-spacing:1px;color:var(--dim)}
+.slot.en .w{border-color:#a98be8;background:radial-gradient(#3b2d63,#120f1c 75%);box-shadow:0 0 9px rgba(169,139,232,.5)}
+.slot.sel{border:2px solid var(--gb);box-shadow:0 0 16px rgba(243,205,117,.45)}
+.slot.off{border-color:var(--border)}
+.pips{position:absolute;top:5px;right:6px;display:flex;flex-direction:column;gap:4px}
+.pip{width:7px;height:7px;transform:rotate(45deg);border:1px solid #6d59a0;background:#120f1c;display:inline-block}
+.pip.on{background:#cdb6ff;border-color:#fff}.pip.now{border-color:#cdb6ff;background:linear-gradient(#120f1c 50%,#a98be8 50%)}
+.rk{display:flex;align-items:center;gap:12px;padding:0 12px;height:44px;background:var(--p2);border:1px solid var(--border)}
+.rk.on{background:var(--p3);border-color:var(--gold);border-left:3px solid var(--gold)}
+.rk .num{width:24px;font-size:16px;font-weight:800;color:#cdb6ff;text-align:center}
+.need{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;background:var(--deep);border:1px solid var(--border);font-size:12px;font-weight:700}
+.need small{font-weight:400;font-size:10px;color:var(--dim)}
+.eff{color:#a8dc8c;font-weight:700}
+.vio{color:#cdb6ff}
+.stage{position:relative;overflow:hidden;border-bottom:2px solid #a98be8;display:flex;align-items:center;justify-content:center;background:url(../../Assets/Resources/Art/Backdrops/arcana.png) center 62%/auto 300px;image-rendering:pixelated}
+.stage::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(120,85,210,.4),rgba(13,11,9,.78) 65%)}
+.ring{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%)}
+.phone{width:420px;height:900px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.sheet{width:1440px;background:var(--bg);padding:26px 28px;display:flex;flex-direction:column;gap:18px}

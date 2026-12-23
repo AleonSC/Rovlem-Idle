@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Arcana enchants gear slots (mockups/arcana-enchanting)
+- Decision: explore enchanting as the way to tie Arcana to Sorcery and Inscription, on the gear slot: whatever is worn there has the enchant. Mockup only so far; its look and numbers are not approved yet.
+- Why: the owner wanted "to tie arcana into sorcery and inscription", asked "could arcana be used to enchant objects?", then picked this option ("Mock up slot enchants"). Reasoning not given.
+- Rejected: enchanted versions of items (jewellery only), enchanting each item type.
+
 ## 2026-12-22: The Bank is a vault and the Shop a general store (mockups/bank-shop-living)
 - Decision: build both mockups: living light rooms behind the two pages, which keep their layouts. The bank's grid stands in an iron rack with gold and chests below it; the shop's tabs hang from an awning, its sections sit on shelves, and a counter runs along the bottom. Shown only with living light backdrops on.
 - Why: the owner asked for "nice backgrounds" for the bank and shop that "make sense and mostly keep their forms", then approved the mockup ("Build both in game").
