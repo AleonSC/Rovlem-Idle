@@ -65,7 +65,7 @@ namespace Lemrov
             SkillGloves(c);
             Spyglasses(c);
 
-            // Interface cosmetics. The id is the USS class (Lemrov.uss, "Cosmetics" section).
+            // Interface cosmetics. The id is the USS class (Styles/cosmetics.uss).
             Cosmetic(c, "theme_stone", "Stone & Gold", CosmeticSlot.Theme, 0, "Dark stone, parchment and gold. The classic look.", true);
             Cosmetic(c, "frame_plain", "Plain edges", CosmeticSlot.Frame, 0, "Thin stone edges.", true);
             Cosmetic(c, "frame_gilded", "Gilded edges", CosmeticSlot.Frame, 100000, "Thick gold trim on every card.");

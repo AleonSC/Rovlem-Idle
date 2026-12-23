@@ -18,7 +18,7 @@ namespace Lemrov.Unity.UI
     /// The moving parts of cosmetics. USS can't animate or draw glows, so an equipped cosmetic with an
     /// <see cref="FxKind"/> gets an <see cref="FxPaint"/> (Painter2D) on every element it styles: frames on each
     /// <c>.card</c>. (Backgrounds are drawn scenes: <see cref="BackgroundScene"/>.) Colours come from USS
-    /// (<c>.fx-&lt;id&gt;</c> in Lemrov.uss), shapes and motion from here. Appearance previews pin one cosmetic
+    /// (<c>.fx-&lt;id&gt;</c> in Styles/cosmetics.uss), shapes and motion from here. Appearance previews pin one cosmetic
     /// with <see cref="Pin"/>. Purely visual: reads the equipped ids, never Game rules.
     /// </summary>
     public sealed class CosmeticFx

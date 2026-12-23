@@ -4,7 +4,7 @@ namespace Lemrov
 {
     /// <summary>
     /// A part of the interface a cosmetic replaces. One cosmetic is equipped per slot.
-    /// To add a slot: add it here, give it one default cosmetic in ContentDb, and style its classes in Lemrov.uss.
+    /// To add a slot: add it here, give it one default cosmetic in ContentDb, and style its classes in Styles/cosmetics.uss.
     /// </summary>
     public enum CosmeticSlot
     {
@@ -26,7 +26,7 @@ namespace Lemrov
 
     /// <summary>
     /// A purely visual unlock. Its id is also the USS class the UI puts on the app root while it is
-    /// equipped, so its look lives in Lemrov.uss (".frame_iron .card { ... }").
+    /// equipped, so its look lives in the USS (".frame_iron .card { ... }").
     /// </summary>
     public sealed class CosmeticDef
     {

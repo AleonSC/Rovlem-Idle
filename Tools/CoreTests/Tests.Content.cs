@@ -957,22 +957,35 @@ static partial class Tests
         Check(missing.Count == 0, "missing sprites: " + string.Join(", ", missing.ToArray()));
     }
 
-    /// <summary>Lemrov.uss with each @import replaced by the file it names, in order (what Unity applies).</summary>
-    static string ReadUss(string path = "Assets/Resources/UI/Lemrov.uss")
+    /// <summary>The names in Styles/order.txt (UiStyles.cs): every style file, in the order the game puts them on.</summary>
+    static List<string> StyleOrder()
+    {
+        var names = new List<string>();
+        foreach (var line in File.ReadAllLines("Assets/Resources/UI/Styles/order.txt"))
+            if (line.Trim().Length > 0 && line[0] != '#') names.Add(line.Trim());
+        return names;
+    }
+
+    /// <summary>Every style file, joined in the order the game puts them on.</summary>
+    static string ReadUss()
     {
         var sb = new System.Text.StringBuilder();
-        foreach (var line in File.ReadAllLines(path))
-        {
-            var m = System.Text.RegularExpressions.Regex.Match(line, @"^@import url\(""([^""]+)""\);");
-            if (m.Success)
-            {
-                var part = Path.Combine(Path.GetDirectoryName(path), m.Groups[1].Value);
-                Check(File.Exists(part), "USS import missing: " + part);
-                if (File.Exists(part)) sb.AppendLine(ReadUss(part));
-            }
-            else sb.AppendLine(line);
-        }
+        foreach (var name in StyleOrder()) sb.AppendLine(File.ReadAllText("Assets/Resources/UI/Styles/" + name + ".uss"));
         return sb.ToString();
+    }
+
+    /// <summary>Each style file is in order.txt once, and none imports another: Unity can drop such a link for good, and the file's
+    /// screens then show as plain text (UiStyles.cs).</summary>
+    static void UssOrder()
+    {
+        var order = StyleOrder();
+        Check(new HashSet<string>(order).Count == order.Count, "a style file is in order.txt twice");
+        foreach (var name in order) Check(File.Exists("Assets/Resources/UI/Styles/" + name + ".uss"), "order.txt names a missing file: " + name);
+        foreach (var f in Directory.GetFiles("Assets/Resources/UI", "*.uss", SearchOption.AllDirectories))
+        {
+            Check(order.Contains(Path.GetFileNameWithoutExtension(f)), f + " is not in Styles/order.txt, so the game never uses it");
+            Check(!File.ReadAllText(f).Contains("@import"), f + " uses @import: name the file in Styles/order.txt");
+        }
     }
 
     /// <summary>Unity warns about a pseudo-class it doesn't know and ignores it (so the rule isn't limited to that child).</summary>

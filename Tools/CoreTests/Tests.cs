@@ -116,6 +116,7 @@ static partial class Tests
         Run("All content has art", ContentArt);
         Run("Worn gear is drawn on you, in fights and at work", WornGearArt);
         Run("USS: themes, categories, no hard-coded colours", UssColours);
+        Run("USS: order.txt names every style file", UssOrder);
         Run("USS: only pseudo-classes Unity knows", UssPseudoClasses);
         Run("Statistics count actions, items, combat", StatsCounting);
         Run("Record book: most fought, coins paid out, skills by time", RecordBookNumbers);

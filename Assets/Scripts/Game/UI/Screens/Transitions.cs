@@ -18,7 +18,7 @@ namespace Lemrov.Unity.UI
     /// Touches on the doors: grit puffs out of the seam on the slam (Settings.SceneParticles), a glint crosses the seal,
     /// and as the doors part the screen behind them (<see cref="Behind"/>) settles from a little too large and dim.
     /// Purely visual: the profile still loads through <see cref="GameRunner.LoadProfile"/>. Motion is set per frame
-    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Lemrov.uss ("Transitions"). Click fast-forwards the splash.
+    /// from <see cref="Tick"/> (USS can't keyframe); the look is in Styles/transitions.uss. Click fast-forwards the splash.
     /// </summary>
     public sealed class Transitions
     {

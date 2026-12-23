@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Fixed the Slayer page showing as plain stretched rows after an update, with no board or posters. Unity could lose a new style file that arrived while the editor was open; the game now loads each style file itself, so this can't happen to a new page again
 - New skill: Slayer. Its page is a board of wanted posters: the big one is your task (say, 80 Trolls), three more hang beside it to pick your next from. Every kill the poster wants gives Slayer XP on top of combat XP, whatever style you use, and hunts go on to the next poster by themselves, offline too
 - About half the wanted posters say why their target is wanted: mostly silly ("Ate a bridge. Still charges the toll."), now and then a real reason
 - Slayer bounty points from finished posters buy fresh posters, tearing one down for good, Slayer's Charm (a pocket item: +10% damage to what your poster wants) and the Bounty Hunter outfit. There's a pet to find, Snare the Bloodhound, and the Dread Hunter outfit at 99

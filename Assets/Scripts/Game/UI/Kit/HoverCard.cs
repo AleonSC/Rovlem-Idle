@@ -38,7 +38,7 @@ namespace Lemrov.Unity.UI
         const float Delay = 0.25f;
         const float Offset = 18f;
         const float LongPress = 0.45f;
-        /// <summary>Until the card has been laid out (its width is in Lemrov.uss, .item-tooltip).</summary>
+        /// <summary>Until the card has been laid out (its width is in the USS, .item-tooltip).</summary>
         const float FallbackWidth = 300f;
         /// <summary>Hold this long to open the wiki (mouse on the thing, touch on a pinned card).</summary>
         const float WikiHold = 0.6f;
