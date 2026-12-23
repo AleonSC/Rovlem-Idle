@@ -12,12 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The eye button goes beside the minimise arrow (mockups/eye-button)
+- Decision: "A, by the arrow": top right of a skill page's header, left of the button that minimises it, with a gold edge while the list is
+  hidden. Replaces bottom right over the scene from 2026-12-15.
+- Why: not given beyond the pick (they asked for a better place). Claude recommended it: both buttons hide part of the page, and it stays put
+  when the header is minimised.
+- Rejected: B, in the header's icon row; C, the corner of the animation bar.
+
 ## 2026-12-23: The eye button forgets on reload
 - Decision: a skill's hidden list comes back when the game is reloaded; it is remembered per skill only while you play. Replaces "saved per
   skill" from 2026-12-15.
 - Why: "so players are never confused and it saves per session".
 - Details (Claude's choice): entering a profile counts as a reload, so switching adventurers brings the lists back too.
-- Not decided: a better place for the button. Options mocked up in `mockups/eye-button`.
 
 ## 2026-12-23: The daily board is always a board (mockups/daily-board)
 - Decision: with Living light off, the Daily tasks page is a framed cork notice board with the tasks pinned to it, as mocked up ("Build the
