@@ -40,7 +40,7 @@ ART = {
 FRONT = {"sword": (27, 22), "axe": (26, 21), "spear": (26, 21), "staff": (26, 20), "bow": (28, 19), "blade": (27, 22)}
 
 
-def _put(c, k, at, colours=PAL):
+def put(c, k, at, colours=PAL):
     """Weapon k with its grip on pixel at."""
     rows, grip = ART[k]
     for y, row in enumerate(rows):
@@ -76,7 +76,7 @@ def front(c):
     if k == "tool":
         mastery_art.put_tool(c, _skill())
     elif k != "none":
-        _put(c, k, FRONT[k])
+        put(c, k, FRONT[k])
 
 
 def grip():
@@ -107,7 +107,7 @@ def icon(k):
         mid = 21 if k == "sword" else 16
         if k == "sword":
             _shield(c, 10, 16)
-        _put(c, k, (mid - 4 + grip[0], (32 - len(rows)) // 2 + grip[1]), ICON)
+        put(c, k, (mid - 4 + grip[0], (32 - len(rows)) // 2 + grip[1]), ICON)
     return draw
 
 

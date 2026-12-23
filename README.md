@@ -1014,6 +1014,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
   tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
   that differs needs a row); an outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
+- Thieving's marks (`npc_*`, and the loading screen's gate guards) are drawn like the portrait: `art/townsfolk.py` `FOLK`, a palette,
+  gloves, pixel rows and what they hold per person. Eyes use `EYE`, which `thief_poses.py` turns to the thief when they look round.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
   `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a soft 2 px halo of its colour

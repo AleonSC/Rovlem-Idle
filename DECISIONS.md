@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Thieving's marks match the player's style
+- Decision: the ten people you pickpocket are redrawn like the player characters: pixel by pixel, with floating hands.
+- Why: not given ("update the thieving NPCS to look like the modern character designs"). Replaces "Townsfolk keep their look" in the
+  2026-12-22 floating hands entries.
+- Details (Claude's choice): each keeps their hat, colours and what they carry, so they are still known at a glance. Quest
+  portraits and the Bandit monster are not part of this.
+
 ## 2026-12-23: Quests on parchment, as pinned notices (mockups/quest-parchment)
 - Decision: build look A: the quest log as parchment slips on pins, the picked quest on a big pinned sheet.
 - Why: "i want the quest descriptions to show up on parchment and the quest list to show up as something that matches". Why A over
