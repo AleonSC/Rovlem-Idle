@@ -434,6 +434,11 @@ namespace Lemrov
                 else if (it.Equip != null && it.Equip.SlayerDamage > 0)
                     need(it.Equip.Slot == EquipSlot.Pocket && it.Equip.SkillId == null && Gear.Score(it.Equip) == 0 && it.Equip.SlayerDamage <= 0.25 && it.Equip.Level >= 1,
                         it.Id + ": a Slayer charm is a pocket item with no other combat bonus, for any style, at most +25%");
+                else if (it.Equip != null && it.Equip.Effect != GearEffect.None)
+                    need(it.Category == ItemCategory.Equipment && (it.Equip.Slot == EquipSlot.Cape || it.Equip.Slot == EquipSlot.Boots || it.Equip.Slot == EquipSlot.Gloves)
+                        && it.Equip.Covers == null && it.Equip.SkillId == null && Gear.Score(it.Equip) == 0 && it.Equip.FreeAmmo == 0 && it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel
+                        && it.Equip.EffectValue > 0 && it.Equip.EffectValue <= GearEffects.Cap(it.Equip.Effect),
+                        it.Id + ": gear with an effect is a cape, boots or gloves with no stats, for any style, its value within GearEffects.Cap");
                 else if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
@@ -609,7 +614,12 @@ namespace Lemrov
                     // Hunter: every beast likes one bait (Bait.cs), an item something gives.
                     if (s.Id == Bait.SkillId) need(Item(n.Bait) != null && Completion.Sources(this, n.Bait).Count > 0 && n.Inputs.Count == 0 && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a beast needs the one Bait it likes (an item something gives), and no inputs, junk or scene verb");
-                    else need(n.Bait == null, n.Id + ": only Hunter's beasts have a Bait");
+                    else need(n.Bait == null && n.RareFind == null, n.Id + ": only Hunter's beasts have a Bait or a RareFind");
+                    if (n.RareFind != null)
+                    {
+                        var last = n.Outputs[n.Outputs.Count - 1];
+                        need(n.Outputs.Count > 1 && last.ItemId == n.RareFind && last.Chance > 0 && Rarity.Of(last) == DropRarity.VeryRare, n.Id + ": a RareFind is the beast's last output, under 1% a catch");
+                    }
                     // Farming plots (Game.Farm.cs) grow on their own: plain gathering nodes (a farmhand picks the plain ones beside them).
                     if (n.Plot) need(s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a plot is a plain gathering node (no theft, forage or scene verb)");

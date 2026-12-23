@@ -1828,7 +1828,7 @@ namespace Lemrov.Unity.UI
                 // (set in Refresh).
                 if (node.Outputs.Count > 0)
                 {
-                    lootBox = LootTable.Make(panel.game.Content, "node:" + node.Id, NodeLoot(node, 1), node.Forage != null || node.Burns || node.SiftsSeeds ? lootInfos : null);
+                    lootBox = LootTable.Make(panel.game.Content, "node:" + node.Id, NodeLoot(node, 1), node.Forage != null || node.Burns || node.SiftsSeeds ? lootInfos : null, node.RareFind);
                     body.Add(lootBox);
                 }
 
@@ -2188,7 +2188,7 @@ namespace Lemrov.Unity.UI
                         {
                             // Sift Weeds: a crop opened (or closed), so the rows change: build the table again in place.
                             lootInfos.Clear();
-                            var fresh = LootTable.Make(game.Content, "node:" + Node.Id, loot, lootInfos);
+                            var fresh = LootTable.Make(game.Content, "node:" + Node.Id, loot, lootInfos, Node.RareFind);
                             lootBox.parent.Insert(lootBox.parent.IndexOf(lootBox), fresh);
                             lootBox.RemoveFromHierarchy();
                             lootBox = fresh;

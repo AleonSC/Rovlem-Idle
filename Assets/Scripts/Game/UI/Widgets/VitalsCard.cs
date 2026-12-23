@@ -84,7 +84,7 @@ namespace Lemrov.Unity.UI
             row.Add(hp);
 
             restEat = Add(row, Art.Talent(TalentEffect.RestEat), "After a kill", "Steady Breath: after each kill you take a bite while under this share of max HP, never wasting one (in a fight you eat once every " + Format.Seconds(GameRules.EatSeconds) + "). HP doesn't regenerate on its own");
-            damage = Add(row, Art.Talent(TalentEffect.Toughness), "Damage taken", "Hardy cuts every hit you take; Last Stand cuts more while you're low");
+            damage = Add(row, Art.Talent(TalentEffect.Toughness), "Damage taken", "Hardy and Crocskin Boots cut every hit you take; Last Stand cuts more while you're low");
             food = Add(row, Art.Talent(TalentEffect.FoodHeal), "Food heals", "HP one bite of your chosen food heals (Hearty Appetite and your style's food talent). Light Eater sometimes saves the bite");
             eat = Add(row, Art.Talent(TalentEffect.AutoEat), "Auto-eat", "You eat when HP falls below this share of max HP (Watchful raises it)");
             knockout = Add(row, Art.Talent(TalentEffect.Knockout), "Knock-out", "How long you're out at 0 Stature while thieving (Shake It Off shortens it)");
@@ -134,7 +134,9 @@ namespace Lemrov.Unity.UI
             restEat.Set(restAt > 0 ? Format.Percent(restAt) : "—", "", restAt > 0 ? "of max HP" : "needs Steady Breath", null);
 
             double hardy = Talents.Survival(c, st, TalentEffect.Toughness), last = Talents.Survival(c, st, TalentEffect.LastStand);
-            damage.Set(hardy > 0 ? "−" + Format.Percent(hardy) : "—", "", last > 0 ? "−" + Format.Percent(last) + " more under " + Format.Percent(GameRules.LastStandFraction) : "from Hardy", null);
+            double cut = 1 - PlayerHealth.DamageTakenSteady(c, st);
+            damage.Set(cut > 0 ? "−" + Format.Percent(cut) : "—", "", last > 0 ? "−" + Format.Percent(last) + " more under " + Format.Percent(GameRules.LastStandFraction)
+                : cut > hardy + 1e-9 ? (hardy > 0 ? "from Hardy and your gear" : "from your gear") : "from Hardy", null);
 
             double heal = PlayerHealth.FoodHealBonus(c, st), light = Talents.Survival(c, st, TalentEffect.LightEater);
             if (foodItem != null && foodItem.Heal > 0)

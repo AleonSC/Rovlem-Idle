@@ -7,6 +7,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Entering the game is smoother behind the keep doors: they slam and settle first, then ease into your colours instead of switching at once, and your portrait and the Welcome back card fade in gently. On a slow load the card used to skip its fade and pop up
 - New skill: Hunter. Set traps for 13 beasts in five lands, from Wood Pigeons (1) to the White Stag (99). Each catch is slower than other gathering but gives something good: hides for leather, horn, fur, fangs or musk. It has tools, hired trappers, a foreman, three ranks (Trapper, Tracker, Huntmaster), a pet to find (Tuft the Lynx), its own outfit, gloves and level 99 look
 - Hunter bait: each beast likes one thing you already make or gather. Tick the box on its card (off until you do) and your catches take 20% less time while you have some; one bait lasts 5 catches. The slot at the top right of the scene is the same switch
+- Hunter: six beasts now have a rare find, shown in gold on their card: Musk Deer, Dire Wolf, Great Bear, Snow Leopard, Sabrecat and White Stag
+- Nine new capes, boots and gloves for fighting, made in Crafting (Hunting Gear) from lots of what Hunter catches, the best with a rare find or a Golden Fleece. No stats: each does one thing, like a harder first hit, more double loot or healing as you hit, and works with any style
+- Combat: when you and the enemy were due to swing at the same moment, who went first could differ between watching and being away. You always go first now. An enemy that bleeds to death also dies right then, not at the next swing
+- Daily tasks no longer ask you to make things that take 40 or more of one material each
 - New bows and staves made of horn, worn at 30, 50 and 70. Some of their attacks use no arrow or glyphs (10%, 15%, 20%)
 - New barbed arrows (Fletching 60, 75, 90), made with a beast's fang. They hit softer but make the enemy bleed
 - Combat: you can pick which arrow your bow fires. Click one in the Gear popup; click it again to go back to the best you have

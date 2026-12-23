@@ -400,6 +400,7 @@ item blank_staff_starhorn
 item blank_staff_titanhorn
 item blank_staff_willow
 item blank_staff_yew
+item boartusk_gloves
 item bogleather_body
 item bogleather_chaps
 item bogleather_coif
@@ -456,7 +457,9 @@ item copper_sword
 item cotton
 item cow
 item crate
+item crocskin_boots
 item crowbar
+item crowned_antler
 item crude_bow
 item crude_staff
 item custard
@@ -464,6 +467,7 @@ item cutpurse_knife
 item decoy_purse
 item diamond
 item diamond_ring
+item dire_pelt
 item drakefang
 item drakehide_body
 item drakehide_chaps
@@ -496,12 +500,15 @@ item fletchers_bench
 item foragers_basket
 item forged_seal
 item four_poster_bed
+item foxtail_cape
 item frost_yak
 item frostfur_body
 item frostfur_chaps
 item frostfur_coif
+item frostpaw_boots
 item frostplate
 item fur
+item ghost_pelt
 item glazed_moonray
 item glimmerfin
 item gloves_arcana
@@ -554,17 +561,20 @@ item gold_sapphire_band
 item gold_sapphire_pendant
 item golden_fleece
 item golden_hen
+item golden_mantle
 item golden_ram
 item golden_statue
 item golem_helm
 item grand_bookcase
 item grand_ribbon_board
+item great_claw
 item great_hearth
 item grubbs_tooth
 item hardleather_body
 item hardleather_chaps
 item hardleather_coif
 item hardtack
+item harefoot_boots
 item hay_rack
 item hen
 item hide_bog
@@ -638,6 +648,7 @@ item moonleaf
 item moonleaf_fortune
 item moonleaf_seed
 item moonleaf_tonic
+item moonlit_antler
 item moonmelon
 item moonmelon_seed
 item moonray
@@ -719,6 +730,7 @@ item pumpkin_seed
 item rabbit
 item rabbit_stew
 item raft
+item ramhorn_gloves
 item raw_anglerfish
 item raw_beef
 item raw_bison
@@ -778,6 +790,8 @@ item rose_pig
 item rowboat
 item ruby
 item ruby_ring
+item sabre_tooth
+item sabreclaw_gloves
 item sage
 item sage_focus
 item sage_hat
@@ -940,6 +954,7 @@ item wheat
 item wheat_seed
 item wheelbarrow
 item white_bison
+item whitestag_cloak
 item wild_berries
 item willow_chest
 item window
@@ -1162,6 +1177,7 @@ node craft_blank_staff_starhorn
 node craft_blank_staff_titanhorn
 node craft_blank_staff_willow
 node craft_blank_staff_yew
+node craft_boartusk_gloves
 node craft_bogleather_body
 node craft_bogleather_chaps
 node craft_bogleather_coif
@@ -1177,6 +1193,7 @@ node craft_bronze_amulet
 node craft_carpenters_bench
 node craft_cloth
 node craft_cooking_dish
+node craft_crocskin_boots
 node craft_crude_staff
 node craft_diamond_ring
 node craft_drakehide_body
@@ -1186,9 +1203,11 @@ node craft_duskite_amulet
 node craft_emerald_ring
 node craft_fletchers_bench
 node craft_foragers_basket
+node craft_foxtail_cape
 node craft_frostfur_body
 node craft_frostfur_chaps
 node craft_frostfur_coif
+node craft_frostpaw_boots
 node craft_gold_amethyst_band
 node craft_gold_amethyst_pendant
 node craft_gold_diamond_band
@@ -1200,9 +1219,11 @@ node craft_gold_ruby_band
 node craft_gold_ruby_pendant
 node craft_gold_sapphire_band
 node craft_gold_sapphire_pendant
+node craft_golden_mantle
 node craft_hardleather_body
 node craft_hardleather_chaps
 node craft_hardleather_coif
+node craft_harefoot_boots
 node craft_hay_rack
 node craft_hunting_blind
 node craft_initiate_hat
@@ -1218,11 +1239,13 @@ node craft_mystic_hat
 node craft_mystic_robe_bottom
 node craft_mystic_robe_top
 node craft_raft
+node craft_ramhorn_gloves
 node craft_rifthide_body
 node craft_rifthide_chaps
 node craft_rifthide_coif
 node craft_rowboat
 node craft_ruby_ring
+node craft_sabreclaw_gloves
 node craft_sage_hat
 node craft_sage_robe_bottom
 node craft_sage_robe_top
@@ -1278,6 +1301,7 @@ node craft_vial
 node craft_void_hat
 node craft_void_robe_bottom
 node craft_void_robe_top
+node craft_whitestag_cloak
 node craft_wyvernhide_body
 node craft_wyvernhide_chaps
 node craft_wyvernhide_coif
