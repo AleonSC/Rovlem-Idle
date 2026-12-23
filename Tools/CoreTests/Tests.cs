@@ -26,6 +26,7 @@ static partial class Tests
         Run("Player-typed names lose rich-text tags", PlayerTextStripsTags);
         Run("Settings search matches the starts of words", WordSearchFindsWordStarts);
         Run("Text size picks the UI canvas", TextSizeCanvas);
+        Run("The bottom skill bar makes room for new skills", SkillBarFits);
         Run("Content validates", ContentValidates);
         Run("Woodcutting gathers into bank", Woodcutting);
         Run("Level requirement blocks node", LevelRequirement);

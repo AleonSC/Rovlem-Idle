@@ -17,7 +17,7 @@ namespace Lemrov.Unity
         static float gainTrayX, gainTrayY;
         static float magnifierX, magnifierY, magnifierW, magnifierH, magnifierZoom;
         static float masterVolume, musicVolume, sfxVolume;
-        static int gainPopupCorner, dayNight, textSize;
+        static int gainPopupCorner, dayNight, textSize, skillBar;
 
         public static bool FullNumbers { get { return fullNumbers; } set { fullNumbers = value; Format.FullNumbers = value; Set("fullNumbers", value); } }
         public static bool ConfirmSellAll { get { return confirmSellAll; } set { confirmSellAll = value; Set("confirmSellAll", value); } }
@@ -49,6 +49,10 @@ namespace Lemrov.Unity
         public static bool BatterySaver { get { return batterySaver; } set { batterySaver = value; Set("batterySaver", value); } }
         /// <summary>An index into <see cref="UiScale.Names"/>: Small, Normal (default), Large.</summary>
         public static int TextSize { get { return textSize; } set { textSize = Mathf.Clamp(value, 0, UiScale.Names.Length - 1); PlayerPrefs.SetInt(Key("textSize"), textSize); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
+        /// <summary>Landscape: the side the skill bar sits on, an index into <see cref="SkillBarSides"/> (GameScreen.Bar follows it).</summary>
+        public static int SkillBar { get { return skillBar; } set { skillBar = Mathf.Clamp(value, 0, SkillBarSides.Length - 1); PlayerPrefs.SetInt(Key("skillBar"), skillBar); PlayerPrefs.Save(); if (Changed != null) Changed(); } }
+        public const int BarLeft = 0, BarRight = 1, BarBottom = 2;
+        public static readonly string[] SkillBarSides = { "Left", "Right", "Bottom" };
         /// <summary>Pets and wish orbs found live stop the screen (RareFindFx); off: a toast (on by default).</summary>
         public static bool RareMoments { get { return rareMoments; } set { rareMoments = value; Set("rareMoments", value); } }
         /// <summary>Chips, sparks, droplets and dust in skill scenes (SceneParticles; on by default).</summary>
@@ -94,8 +98,8 @@ namespace Lemrov.Unity
         public static readonly string[] DayNightModes = { "Real clock", "Game cycle", "Off" };
         public static readonly string[] GainPopupCorners = { "Bottom left", "Bottom right", "Top left", "Top right" };
         /// <summary>The default: bottom of the right-hand column (in the shop, the lane under the Buy card).</summary>
-        /// <summary>Landscape: the item pop-ups' Gains tray sits at the bottom of the sidebar (on by default). Off: it floats
-        /// where the player dragged it (<see cref="GainTrayX"/>, <see cref="GainTrayY"/>) and the sidebar is full height.</summary>
+        /// <summary>Landscape: the item pop-ups' Gains tray sits in the skill bar (on by default). Off: it floats
+        /// where the player dragged it (<see cref="GainTrayX"/>, <see cref="GainTrayY"/>) and the bar's list gets the room.</summary>
         public static bool GainTrayDocked { get { return gainTrayDocked; } set { gainTrayDocked = value; Set("gainTrayDocked", value); } }
         /// <summary>The Gains tray shows only the newest pop-up.</summary>
         public static bool GainTrayMin { get { return gainTrayMin; } set { gainTrayMin = value; Set("gainTrayMin", value); } }
@@ -160,7 +164,7 @@ namespace Lemrov.Unity
         }
         public static void ForgetProfile(string profileId) { PlayerPrefs.DeleteKey(FreshKey(profileId)); PlayerPrefs.Save(); }
 
-        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "livingBackdrops", "dayNight", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "showFeedback", "proficiencyToasts", "dailyToasts", "areaToasts", "reduceMotion", "batterySaver", "textSize", "masterVolume", "musicVolume", "sfxVolume" };
+        static readonly string[] Keys = { "tips", "fullNumbers", "confirmSellAll", "levelToasts", "queueToasts", "lootPopups", "xpPopups", "screenShake", "rareMoments", "sceneParticles", "levelTiers", "skillBackdrops", "livingBackdrops", "dayNight", "seeThroughPopups", "gainPopupPos", "gainTrayDocked", "gainTrayMin", "gainTrayX", "gainTrayY", "magnifierX", "magnifierY", "magnifierW", "magnifierH", "magnifierZoom", "muted", "allowPortrait", "showFeedback", "proficiencyToasts", "dailyToasts", "areaToasts", "reduceMotion", "batterySaver", "textSize", "skillBar", "masterVolume", "musicVolume", "sfxVolume" };
 
         /// <summary>Read saved settings (startup and after a reset).</summary>
         public static void Load()
@@ -175,6 +179,7 @@ namespace Lemrov.Unity
             reduceMotion = Get("reduceMotion", false);
             batterySaver = Get("batterySaver", false);
             textSize = Mathf.Clamp(PlayerPrefs.GetInt(Key("textSize"), UiScale.Normal), 0, UiScale.Names.Length - 1);
+            skillBar = Mathf.Clamp(PlayerPrefs.GetInt(Key("skillBar"), BarLeft), 0, SkillBarSides.Length - 1);
             xpPopups = Get("xpPopups", true);
             screenShake = Get("screenShake", true);
             rareMoments = Get("rareMoments", true);

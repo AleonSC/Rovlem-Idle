@@ -92,7 +92,7 @@ namespace Lemrov.Unity.UI
                 {
                     done = true;
                     game.SkipTutorial();
-                    toasts.Show("Tutorial declined: everything is open in the sidebar", "toast-info");
+                    toasts.Show("Tutorial declined: everything is open in the skill bar", "toast-info");
                     Close(layer);
                 });
             };

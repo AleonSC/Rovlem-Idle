@@ -26,7 +26,7 @@ namespace Lemrov.Unity.UI
         void BuildTutorial()
         {
             tracker = new TutorialTracker(OpenTutorial);
-            sidebar.Insert(sidebar.IndexOf(carousel) + 1, tracker.Root);
+            PlaceTracker();
             // Over the sheets (portrait's Skills tiles), under the windows' dialogs and every popup opened later.
             guide = new TutorialGuide();
             Root.Insert(Root.IndexOf(windowHost) + 1, guide.Root);
@@ -50,6 +50,12 @@ namespace Lemrov.Unity.UI
                 if (g != null) { bool any; groups.TryGetValue(g, out any); groups[g] = any || on; }
             }
             foreach (var kv in groups) Ui.Show(kv.Key, kv.Value);
+            foreach (var s in sections)
+            {
+                s.Shown = 0;
+                foreach (var n in s.Items) if (!n.Root.ClassListContains("hidden")) s.Shown++;
+            }
+            RefreshTabs();
             foreach (var kv in reachExtras) Ui.Show(kv.Value, Reached(kv.Key));
             foreach (var kv in reachTiles) Ui.Show(kv.Value, Reached(kv.Key));
             Ui.Show(tabs[CombatKey], Reached(CombatKey));
@@ -141,7 +147,8 @@ namespace Lemrov.Unity.UI
             return false;
         }
 
-        /// <summary>The visible way to a panel: its sidebar entry or sheet tile, else (portrait) its bottom tab.</summary>
+        /// <summary>The visible way to a panel: its sidebar entry or sheet tile, else its section's tab (a skill bar at the
+        /// bottom) or (portrait) its bottom tab.</summary>
         VisualElement NavTarget(string navKey, out string text)
         {
             text = null;
@@ -152,15 +159,23 @@ namespace Lemrov.Unity.UI
                     text = "OPEN " + (n.Label ?? "").ToUpperInvariant();
                     if (TutorialGuide.OnScreen(n.Root, out r)) return n.Root;
                 }
+            var section = SectionOf(navKey);
+            if (BarCards && section != null && section != picked)
+            {
+                text = "OPEN " + section.Title.ToUpperInvariant();
+                return section.Tab;
+            }
             VisualElement tab;
             string tabKey = TabOf(navKey);
             if (tabKey != null && tabs.TryGetValue(tabKey, out tab) && TutorialGuide.OnScreen(tab, out r)) return tab;
             return null;
         }
 
-        /// <summary>Pointer beside the sidebar's entries, under cards, over the portrait tab bar.</summary>
+        /// <summary>Pointer beside the sidebar's entries (over them in a bottom one), under cards, over the portrait tab bar.</summary>
         TutorialGuide.Side GuideSide(VisualElement target)
         {
+            if (barSide == Settings.BarRight && sidebar.Contains(target)) return TutorialGuide.Side.Left;
+            if (BarAtBottom && (sidebar.Contains(target) || target == tracker.Root)) return TutorialGuide.Side.Above;
             var r = target.worldBound;
             var all = Root.worldBound;
             if (!portrait && r.center.x < all.xMin + all.width * 0.3f && r.width < all.width * 0.3f) return TutorialGuide.Side.Right;
@@ -199,12 +214,16 @@ namespace Lemrov.Unity.UI
             Ui.Pulse(tracker.Root, "pulse", 0.3f);
         }
 
-        /// <summary>The tracker sits under the nav list (landscape) or just above the tab bar (portrait).</summary>
-        void PlaceTracker(bool portraitOn)
+        /// <summary>The tracker sits under the nav list (landscape), or as a strip just above the tab bar (portrait) or a
+        /// bottom skill bar.</summary>
+        void PlaceTracker()
         {
+            var body = content.parent;
             tracker.Root.RemoveFromHierarchy();
-            if (portraitOn) content.parent.Insert(content.parent.IndexOf(content), tracker.Root);
-            else sidebar.Insert(sidebar.IndexOf(carousel) + 1, tracker.Root);
+            tracker.Root.EnableInClassList("strip", portrait || BarAtBottom);
+            if (portrait) body.Insert(body.IndexOf(content), tracker.Root); // the body runs bottom to top there
+            else if (BarAtBottom) body.Insert(body.IndexOf(sidebar), tracker.Root);
+            else sidebar.Insert(sidebar.IndexOf(navMain) + 1, tracker.Root);
         }
     }
 }

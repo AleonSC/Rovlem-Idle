@@ -12,7 +12,7 @@ namespace Lemrov.Unity.UI
     /// </summary>
     public sealed class TutorialGuide
     {
-        public enum Side { Right, Below, Above }
+        public enum Side { Right, Left, Below, Above }
 
         public readonly VisualElement Root;
         readonly VisualElement glow, pointer, arrow;
@@ -67,9 +67,10 @@ namespace Lemrov.Unity.UI
             {
                 side = where;
                 pointer.EnableInClassList("right", where == Side.Right);
+                pointer.EnableInClassList("left", where == Side.Left);
                 pointer.EnableInClassList("below", where == Side.Below);
                 pointer.EnableInClassList("above", where == Side.Above);
-                Art.Set(arrow, Art.Load("Ui", where == Side.Right ? "chevron_left" : where == Side.Below ? "chevron_up" : "chevron_down"));
+                Art.Set(arrow, Art.Load("Ui", where == Side.Right ? "chevron_left" : where == Side.Left ? "chevron_right" : where == Side.Below ? "chevron_up" : "chevron_down"));
             }
         }
 
@@ -96,6 +97,7 @@ namespace Lemrov.Unity.UI
             pointer.style.opacity = 1;
             float bob = 3 * Mathf.Sin(t * 4f), x, y;
             if (side == Side.Right) { x = r.xMax + 8 + bob; y = r.center.y - ph / 2; }
+            else if (side == Side.Left) { x = r.xMin - pw - 8 - bob; y = r.center.y - ph / 2; }
             else if (side == Side.Below) { x = r.center.x - pw / 2; y = r.yMax + 6 + bob; }
             else { x = r.center.x - pw / 2; y = r.yMin - ph - 6 - bob; }
             float w = Root.resolvedStyle.width;

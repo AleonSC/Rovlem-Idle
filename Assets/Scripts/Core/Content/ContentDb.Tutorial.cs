@@ -117,7 +117,7 @@ namespace Lemrov
                 Say(hale, "That's the work. Gather, make, fight, sell, and keep a few animals."),
                 Say(hale, "One more thing: leave a job running when you go. You keep at it while you're away, up to a day, and I'll tell you what you made when you're back."),
                 Say(you, "And the rest of the camp?"),
-                Say(hale, "It's all yours now. Every skill is open in the sidebar, but one: Construction. You'll need a place of your own to build in first."),
+                Say(hale, "It's all yours now. Every skill is open in the skill bar, but one: Construction. You'll need a place of your own to build in first."),
                 Say(hale, "And look up. See that tear in the sky, past the Spire? Things climb down out of it. Nobody who's gone up has come back."),
                 Say(hale, "Someday someone will. Could be you."),
                 Say(you, "Have you SEEN my stats? Combat level {combat}. I hit for {maxhit}."),
