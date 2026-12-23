@@ -1,10 +1,14 @@
-"""The offerings and trophies about the temple (things.py puts them out). A prop's (x, y) is the middle of its foot unless said."""
+"""The offerings and trophies about Devotion's living temple (living_devotion_things.py puts them out). A prop's (x, y) is the middle of its foot unless said."""
 
 import math
 
 import numpy as np
 
-from kit import BONE, GOLD, IRON, SILVER, TAU, P, Q, arm, crest, pick, ramp, ring, rnd, turn, unit, vn, wave
+from . import living_crafting_props as P
+from . import living_questing_props as Q
+from .living_crafting_kit import TAU, pick, ramp
+from .living_devotion_kit import GOLD, IRON, ring, rnd, turn, unit
+from .living_questing_props import wave
 
 LEAF = ramp("16301c 28502a 41763a 66a04c 9ccc68")
 IVY = ramp("14241a 243c24 3a5a30 587c40 80a454")
@@ -108,7 +112,7 @@ def coinheap(c, x, y, w, h, z=26, seed=1, r=GOLD):
     c.ball(x, y - h * .3, w * .9, h * .8, r, z - 4, .30, .6)
     for k in range(int(w * h * .62)):
         u = q.uniform(-1, 1)
-        v = q.random() * (1 - abs(u) ** 1.5)
+        v = q.random() * (1 - abs(u) * math.sqrt(abs(u)))
         c.ball(x + u * w, y - v * h, 2, 1.2, r, z + (1 - v) * 6, .44 + .42 * q.random(), 1)
     for k in range(5):
         c.dots([(x + q.uniform(-w, w) * .7, y - q.random() * h * .6)], (255, 255, 240), None, .4, 1)
@@ -502,7 +506,6 @@ def web(c, x, y, s, r, sx=1, z=22, a=.6):
             q = i / (rr * 1.7) * math.pi / 2
             dip = 1 - .10 * abs(math.sin(q * 4))
             blend(c, x + sx * math.cos(q) * rr * dip, y + math.sin(q) * rr * dip, col, a * .8 * (1 - rr / r * .5), z)
-    del s
 
 
 def blend(c, x, y, col, k, z=None):

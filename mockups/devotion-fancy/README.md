@@ -1,7 +1,10 @@
 # Devotion: the temple redrawn (mockup)
 
+**Built** on 2026-12-23 at 45% (option B): `Tools/ArtGen/art/living_devotion.py` with its `living_devotion_*.py` parts, shown by
+`SkillPanel.Living`. "Today" in the pictures is from before it (`today*.png`).
+
 The living light backdrop behind the pyres, redrawn at the detail of Sailing's and Woodcutting's places. The same temple, dressed
-for each patron as today, same sizes (432x150, upright 144x256), same 4 s loops. Nothing in the game has changed.
+for each patron as today, same sizes (432x150, upright 144x256), same 4 s loops.
 
 - `0-today-vs-new.png`, `3-upright.png`: old and new, no patron and all seven gods. `<god>.gif`, `solenne-tall.gif`,
   `pellwick-tall.gif`: moving.
@@ -22,4 +25,4 @@ for each patron as today, same sizes (432x150, upright 144x256), same 4 s loops.
   Meridane carries a pearl and wears a coral sash.
 
 The page is HTML laid out after the game's styles, not a game capture; its work bar is a stand-in.
-Run: `python3 make.py` (30 s), `node shot.js`, `python3 make.py grid`. `today.py` kept today's art (run before any later build).
+Run: `python3 make.py` (30 s), `node shot.js`, `python3 make.py grid`.

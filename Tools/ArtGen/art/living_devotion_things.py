@@ -1,12 +1,17 @@
-"""What each god's faithful have brought: the hangings between the pillars, what stands about the floor, what lies on the altar,
-and all of it that moves. The same things in the same places as today's art, and a few more. Drawn with props.py."""
+"""Devotion's living temple (living_devotion.py): what each god's faithful have brought. The hangings between the pillars, what
+stands about the floor, what lies on the altar, and all of it that moves. The same things in the same places as the still's, and a
+few more. Drawn with living_devotion_props.py."""
 
 import math
 
 import numpy as np
 
-import props as p
-from kit import BONE, CREST, GOLD, IRON, SILVER, TAU, P, Q, cloth, crest, drape, pick, ramp, ring, rnd, vn, wave
+from . import living_crafting_props as P
+from . import living_devotion_props as p
+from . import living_questing_props as Q
+from .living_crafting_kit import TAU, pick, ramp, vn
+from .living_devotion_kit import CREST, GOLD, IRON, SILVER, cloth, crest, ring, rnd
+from .living_questing_props import wave
 
 CANDLE = {"none": "gold", "solenne": "gold", "aurel": "gold", "meridane": "sea", "varkhul": "fire", "pellwick": "luck", "korrath": "fire", "morvaine": "grave"}
 WARM, PALEGOLD = (1.0, .72, .38), (1.0, .82, .50)
@@ -92,7 +97,7 @@ def columns(c, god, A, T, col):
 # ------------------------------------------------------------------------------------------------ against the wall and on the floor
 
 def back(c, god, A, T):
-    fl, d = A.fl, T.d
+    d = T.d
     if A.tall:
         return back_tall(c, god, A, T)
     if god == "none":
@@ -205,8 +210,7 @@ def back(c, god, A, T):
 
 
 def back_tall(c, god, A, T):
-    fl, d = A.fl, T.d
-    L, R = 20, 124
+    d = T.d
     if god == "none":
         p.web(c, 15, 76, 1, 24, 1, 14); p.web(c, 129, 76, 1, 18, -1, 14)
         for hx in A.hangs:
@@ -505,10 +509,8 @@ def wash(rgb, c, god, A, T, t):
         k = np.clip(1 - np.abs(a - b) * 9, 0, 1)
         k = k * k * np.where(up, np.clip((Y - 20) / 90, 0, 1) * .5 + .12, .85) * (c.z < 30 + 60 * ~up) * (1 - np.clip(c.e, 0, 1))
         rgb = rgb + (k * 58)[..., None] * np.array((.62, 1.0, .96))
-        fy = np.where(T.floor)
         g = (wave(Y * .33 + X * .021 + t * 2) * wave(X * .043 - Y * .11 - t) > .72) & T.floor  # glitter on the shallows
         rgb = rgb + (g * 46)[..., None] * np.array((.8, 1.0, 1.0))
-        del fy
     elif god == "varkhul":
         m, _ = cracks(A)
         on = (m > 0) & ((T.floor) | ((Y < A.fl - 2) & (c.z < 9) & ~T.figure & (c.e < .1) & (np.sqrt((X - A.win[0]) ** 2 + (Y - A.win[1]) ** 2) > A.win[2] + 11)))
@@ -577,7 +579,6 @@ def over(d, god, A, T, t):
                 r = 1 + (q + j) % 2 + k * .6
                 a = int(200 * min(1, (1 - k) * 4))
                 d.ellipse((px - r, py - r, px + r, py + r), outline=(190, 246, 250, a)); d.point((px - r * .4, py - r * .4), fill=(255, 255, 255, a))
-        xs = [(None, 0)]
         for j, (y, ph, dirn) in enumerate(((62, 0, 1), (70, .08, 1), (54, .5, -1)) if not A.tall else ((150, 0, 1), (90, .5, -1))):  # small fish, going by
             k = (t + ph) % 1
             px = (-14 + k * (w + 28)) if dirn > 0 else (w + 14 - k * (w + 28))
@@ -587,7 +588,6 @@ def over(d, god, A, T, t):
             if not A.cx - 46 < px < A.cx + 46:
                 d.line((px - 2, py, px + 2, py), fill=col); d.line((px - 1, py - 1, px + 1, py - 1), fill=col); d.point((px, py + 1), fill=tuple(int(v * .8) for v in col))
                 d.point([(px - dirn * 3, py - f), (px - dirn * 4, py - 1), (px - dirn * 4, py + 1)], fill=tuple(int(v * .9) for v in col)); d.point((px + dirn, py), fill=(20, 30, 50))
-        del xs
     elif god == "varkhul":
         for i in range(34 if not A.tall else 22):  # embers off the cracks
             u, v, ph, s = T.bits[i]

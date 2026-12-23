@@ -1,5 +1,5 @@
-"""Mockup: Devotion's temple in living light, redrawn at the detail of Sailing's and Woodcutting's places, for no patron and
-each god. Writes a loop each (upright for four), and today's (today-all*.png, kept by today.py) against the new.
+"""Mockup (built): Devotion's temple in living light, redrawn at the detail of Sailing's and Woodcutting's places, for no patron and
+each god. Writes a loop each (upright for four), and the old one (kept in today-all*.png) against the new.
 Run: python3 mockups/devotion-fancy/make.py, then node shot.js, then python3 make.py grid."""
 
 import os
@@ -9,10 +9,10 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-import temple
-
 HERE = os.path.dirname(os.path.abspath(__file__))
-GODS = temple.GODS
+sys.path[:0] = [os.path.join(HERE, "..", "..", "Tools", "ArtGen")]
+from art.living_devotion import GODS, N, Temple  # noqa: E402 (built: the scene lives there now)
+
 NAMES = ["No patron", "Solenne, the Dawn Mother", "Aurel, the Gilded Scale", "Meridane, the Drowned Queen", "Varkhul, the Anvil-Father", "Pellwick, the Grinning Thief", "Korrath, the Red Banner", "Morvaine, the Ash Widow"]
 BG = (18, 16, 14)
 STILL = 6
@@ -41,7 +41,8 @@ def gif(fr, path):
 def one(a):
     god, tall = a
     moving = not tall or god in TALL_GIFS
-    fr = temple.frames(god, tall, None if moving else [STILL])
+    s = Temple(god, tall)
+    fr = [s.frame(i) for i in (range(N) if moving else [STILL])]
     if moving:  # whole pixels, so it stays sharp when shown bigger
         gif([flat(f).resize((f.width * 2, f.height * 2), 0) for f in fr], os.path.join(HERE, "%s%s.gif" % (god, "-tall" if tall else "")))
     return fr[STILL] if moving else fr[0]

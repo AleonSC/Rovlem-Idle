@@ -249,10 +249,13 @@ the rest) stay landscape-only.
   in their light) and their things fill the hall (Solenne's wheat, Aurel's gold balance, Meridane's nets and water, Varkhul's anvil and chains,
   Pellwick's dice and lanterns, Korrath's banners and spears, Morvaine's veils and grave-candles). The statues are
   carved in detail (faces, hands, robes with folds, the things they hold). With Settings → Graphics → Living light
-  on, the temple is lit by a shaft of the god's light from the window and the braziers' flickering fires:
-  dust drifts in the light, the hangings sway, smoke curls up, and each god adds their own (Solenne's drifting chaff,
-  Aurel's glinting coins, Meridane's rippling water light, Varkhul's glowing cracks and embers, Pellwick's lanterns
-  and fireflies, Korrath's streaming banners and sparks, Morvaine's cold candles and falling ash).
+  on, the temple is redrawn in full detail, as bright as Woodcutting's places (45%): arches between carved pillars,
+  stained glass round the window, offerings and candles on the altar, all lit by the window's light and the braziers'
+  flickering fires, which throw shadows and shine in the floor. Dust drifts, the hangings sway, smoke curls up, and
+  each god adds their own: Solenne's sunflowers, butterflies and drifting chaff; Aurel's treasure chest, glinting coins and
+  tipping scales; Meridane's coral, fish and rippling water light; Varkhul's tool racks, glowing cracks and embers;
+  Pellwick's masks, lanterns, spinning coin and black cat; Korrath's drums, helms and streaming banners; Morvaine's
+  urns, raven, cold candles and falling ash. With no patron there's ivy, rubble and a robin in a cold brazier.
   The scene above the list is your patron's living shrine at the time of day (a forgotten one in the woods before you choose). Five burns finish a rite: each lays a log and throws on the offering, which flashes in the god's colour, the fire grows, and on the fifth their sign rises from it before it burns down. Incense is made at a bench there, five to a bowl.
 - **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
   LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is

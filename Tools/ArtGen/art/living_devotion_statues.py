@@ -1,10 +1,15 @@
-"""The eight statues, standing at (x, y): the same gods, poses and things as before, carved in the round. Heights are up from the feet."""
+"""Devotion's living temple (living_devotion.py): the eight statues, standing at (x, y), carved in the round. The same gods as the still's
+(devotion_statues.py), in much the same poses. Heights are up from the feet."""
 
 import math
 
 import numpy as np
 
-from kit import BONE, GOLD, IRON, SILVER, TAU, P, Q, arm, crest, drape, head, pick, ramp, ring, rnd, stoneface, turn, unit, vn, wave
+from . import living_crafting_props as P
+from . import living_questing_props as Q
+from .living_crafting_kit import TAU, pick, ramp, vn
+from .living_devotion_kit import GOLD, IRON, SILVER, arm, crest, drape, head, ring, rnd, stoneface, turn
+from .living_questing_props import wave
 
 Z = 30
 ROSE = ramp("5a1020 961c34 cc3c50 ee7c84 ffc0c0")
@@ -348,7 +353,6 @@ RED = ramp("40060a 700e12 a81c1c d83c30 f87860")
 
 
 def korrath(c, x, y, T):
-    st = ramp("30282c 50464a 74686a 9a8e8c c0b4ae e2d8d0 fffaf4")
     steel = ramp("2c3038 4c5460 747e8c a0aab4 ccd4da f0f4f6 ffffff")
     drape(c, [(y - 60, x - 12, x + 12), (y - 40, x - 15, x + 16), (y - 16, x - 17, x + 20), (y - 1, x - 20, x + 25)], RED, Z - 6, .46, 3.6, .24, 4, GOLD, 2)  # his cloak
     for s in (-1, 1):  # legs in plate

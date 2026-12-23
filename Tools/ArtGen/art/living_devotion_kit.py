@@ -1,24 +1,19 @@
-"""What Devotion's temple is cut from, on Crafting's canvas (living_crafting_kit.py): masonry, columns, arches, carved bands,
+"""What Devotion's living temple (living_devotion.py) is cut from, on Crafting's canvas (living_crafting_kit.py): masonry, columns, arches, carved bands,
 folded cloth. Only + - * / sqrt floor on numpy arrays, as the art check needs."""
 
 import math
-import os
 import random
-import sys
 
 import numpy as np
 
-sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools", "ArtGen")]
-from art import living_crafting_props as P  # noqa: E402
-from art import living_questing_props as Q  # noqa: E402
-from art.living_crafting_kit import TAU, Cv, grain, lit, pick, ramp, vn  # noqa: E402,F401
-from art.living_questing_props import wave  # noqa: E402
+from . import living_questing_props as Q
+from .living_crafting_kit import TAU, pick, ramp, vn
+from .living_questing_props import wave
 
 GOLD = ramp("4a2a0c 84541a c0862a e8b848 fce08a fffbd8")
 SILVER = ramp("2c3440 56616e 8593a0 b4c1ca e0e9ec ffffff")
 IRON = ramp("100e12 201e24 34323a 504e58 74737e a4a4ae d8d8de")
 BONE = ramp("4a4038 7a6c5c a89a84 d0c4aa ece4cc fffcee")
-SKIN = {}
 
 
 def turn(X, Y):
@@ -117,7 +112,7 @@ def slab(c, x0, x1, y0, y1, r, z, back=4, v=.62, seed=1, joints=None, g=.2, lip=
 
 def riser(c, x0, x1, y0, y1, r, z, v=.50, seed=1, joints=None, g=.1):
     """The front of a step."""
-    c.box(x0, y0, x1, y1, r, z, v, "x" if False else None, 0, 0, .3, g)
+    c.box(x0, y0, x1, y1, r, z, v, None, 0, 0, .3, g)
     s = c.reg(x0, y0, x1, y1)
     sl, X, Y = s
     c.a[sl] *= (1 + (vn(X * .4, Y * .5, seed) - .5) * .34)[..., None]
@@ -245,7 +240,6 @@ def cloth(c, x, y, w, h, r, trim, t, ph, sign=None, amp=2.4, foot="point", z=9, 
                         if 0 <= px < c.w and 0 <= py < c.h:
                             lum = .80 + .32 * float(wave(np.array((px - x - o) / (w / 2) * .85 + .24 * .42 * math.sin(TAU * t + ph * 5) + ph * .5)))
                             c.dots([(px, py)], np.clip(cc * lum, 0, 255), None, 0, .5)
-        del q
     if rod:
         c.tube([(x - w / 2 - 3, y - 1), (x + w / 2 + 3, y - 1)], 2.6, trim if trim is not None else IRON, z + 4, .60, .5)
         for q in (-1, 1):

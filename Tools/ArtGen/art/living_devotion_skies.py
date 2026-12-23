@@ -1,4 +1,4 @@
-"""What each god's round window looks out on: n x n px at a time t in the loop. The statue's head stands in the middle of it, so
+"""Devotion's living temple (living_devotion.py): what each god's round window looks out on, n x n px at a time t in the loop. The statue's head stands in the middle of it, so
 what matters keeps to the sides and the top."""
 
 import math
@@ -7,7 +7,9 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 
-from kit import TAU, ramp, turn, vn, wave
+from .living_crafting_kit import TAU, ramp, vn
+from .living_devotion_kit import turn
+from .living_questing_props import wave
 
 
 def mix(a, b, k):
@@ -22,8 +24,8 @@ def grad(n, cols, top=0.0, bot=1.0):
     return X, Y, sky[i] + (sky[i + 1] - sky[i]) * (k - i)[..., None]
 
 
-def glow(a, X, Y, x, y, r, col, k, p=2):
-    q = np.clip(1 - np.sqrt((X - x) ** 2 + (Y - y) ** 2) / r, 0, 1) ** p * k
+def glow(a, X, Y, x, y, r, col, k):
+    q = np.clip(1 - np.sqrt((X - x) ** 2 + (Y - y) ** 2) / r, 0, 1) ** 2 * k
     return a + q[..., None] * (np.array(col, float) - a * .35)
 
 
