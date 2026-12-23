@@ -31,6 +31,15 @@ Entry format:
 - Details (Claude's choice): three small additions, a potted ivy, a patch on the canvas and birds outside. The still tent
   (setting off) and each plant's own place are unchanged.
 
+## 2026-12-22: Cooking's living light pantry redrawn, at 45% (mockups/cooking-fancy)
+- Decision: build the redrawn pantry into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%).
+- Why: the owner asked for it to be "as detailed as sailing and woodcutting" and "basically be the same scene, just better
+  details", then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice, listed with the mockup): a garden view in the window, tiles behind the counter, a lantern in each
+  dresser and a copper pan on the rail; upright, three copper pans and no lanterns. The still pantry (setting off) is unchanged.
+
 ## 2026-12-22: Crafting's living light workshop redrawn, at 45% (mockups/crafting-fancy)
 - Decision: build the redrawn workshop into the living light setting, wide and upright, at 45% strength (option B: the cards'
   own frosted glass stays at 20%).
