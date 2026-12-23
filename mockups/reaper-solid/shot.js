@@ -1,0 +1,18 @@
+// node shot.js: draws the pictures and lists anything cut off, at every size of screen. ONLY=name draws one; OUT=dir writes there.
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:+process.env.SCALE||2}),only=process.env.ONLY,out=process.env.OUT||__dirname;
+p.on('response',r=>r.status()>399&&console.log(r.status(),r.url()));p.on('pageerror',e=>console.log(e.message));
+const root=path.resolve(__dirname,'../..'),srv=http.createServer((q,r)=>{fs.readFile(path.join(root,decodeURIComponent(q.url.split('?')[0])),(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(q.url)]||'text/plain'});r.end(d)})}).listen(0,'127.0.0.1');
+await new Promise(r=>srv.on('listening',r));await p.goto(`http://127.0.0.1:${srv.address().port}/mockups/reaper-solid/index.html`,{waitUntil:'networkidle'});
+// Content areas: the screen less the sidebar (230) and top bar (64); upright, less the top bar, activity bar and tabs.
+const sizes={'16:9':[1370,836],'16:10':[1210,836],'4:3':[970,836],'21:9':[1870,836],'Large text':[1225,754],'phone':[480,860],'phone Large text':[436,780]};
+if(!process.env.NOCHECK)console.log((await p.evaluate(async sizes=>{document.getElementById('out').innerHTML='<div id="at"></div>';const host=await mount(document.getElementById('at')),out=[];
+ for(const z in sizes)for(const v of['today','a','b'])for(const c in YOU)for(const pick of v=='b'?[...OFFERS.map(o=>o.id),...YOU[c].keep.map(k=>k[0])]:['']){const a=await PAGES[v](host,...sizes[z],z.startsWith('phone'),YOU[c],pick);await new Promise(r=>requestAnimationFrame(r));misfits(a).forEach(m=>out.push(`${z} | ${v} | ${c} | ${m}`))}return[...new Set(out)]},sizes)).join('\n')||'all fits');
+const draw=async(name,list,zoom=1)=>{if(only&&!name.includes(only))return;await p.evaluate(async([list,zoom])=>{const out=document.getElementById('out');out.innerHTML=`<div id="row" style="display:flex;gap:24px;width:max-content">`+list.map(x=>`<div>${x[6]?`<div style="font:700 22px Inter,sans-serif;color:#f3cd75;padding:14px 4px 12px">${x[6]}</div>`:''}<div class="at"></div></div>`).join('')+'</div>';
+ for(const[i,[v,c,w,h,up,pick]]of list.entries()){const host=await mount(out.querySelectorAll('.at')[i]),a=await PAGES[v](host,w,h,!!up,YOU[c],pick);await new Promise(r=>requestAnimationFrame(r));await paint(host);frost(a,!!up)}Object.assign(document.getElementById('row').style,{transform:`scale(${zoom})`,transformOrigin:'0 0'})},[list,zoom]);await p.waitForTimeout(250);await p.locator('#row').screenshot({path:`${out}/${name}.png`});console.log(name)};
+const W=sizes['16:9'],P=sizes.phone;
+await draw('0-side-by-side',[['today','now',...W,0,'','Today'],['a','now',...W,0,'','A'],['b','now',...W,0,'mark_for_death','B']],.5);
+await draw('1-today',[['today','now',...W]]);await draw('2-option-a',[['a','now',...W]]);await draw('3-option-b',[['b','now',...W,0,'mark_for_death']]);
+await draw('4-phone',[['today','now',...P,1,'','Today'],['a','now',...P,1,'','A'],['b','now',...P,1,'mark_for_death','B']]);
+if(process.env.OUT){for(const z of['4:3','Large text','21:9'])for(const v of['a','b'])await draw(`${z.replace(/\W/g,'')}-${v}`,[[v,'now',...sizes[z],0,'reapers_scythe']]);await draw('full',[['a','full',...W],['b','full',...W,0,'wooden_sword']]);await draw('phone-large',[['a','full',...sizes['phone Large text'],1],['b','full',...sizes['phone Large text'],1,'mark_for_death'],['b','none',...sizes['phone Large text'],1,'soul_ward']])}
+await b.close();srv.close()})();

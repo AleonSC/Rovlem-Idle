@@ -351,6 +351,8 @@ def ui_assets():
     signs(d)
     from .stall import stall  # the Trading Post's market stall
     stall(d)
+    from .hall_pieces import hall_pieces  # the Reaper's Hall: his cabinet, cage and counter
+    hall_pieces(d)
     from .achievement_hall import achievement_hall  # the achievements page's banners and trophy shields
     achievement_hall(d)
     node_scene(d)
