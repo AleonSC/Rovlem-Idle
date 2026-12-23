@@ -1,9 +1,7 @@
-"""The Lantern in the Reeds' two places: deep in the Hollow Reeds, and inside the drowned lighthouse (../../Tools/ArtGen kits)."""
+"""The Lantern in the Reeds' two places: deep in the Hollow Reeds, and inside the drowned lighthouse (living_quests.py), on the places' kits."""
 
-from art.living_areas_kit import Area
-from art.living_thieving_kit import *  # noqa: F401,F403
-from art.living_areas_kit import GREEN  # noqa: F401
-from hen import sprite  # noqa: F401
+from .living_areas_kit import GREEN, Area
+from .living_thieving_kit import *  # noqa: F401,F403
 
 LIME = (.62, 1.0, .46)
 REED = ("#1c3428", "#34543a", "#54784a", "#84a45c", "#bcd080")

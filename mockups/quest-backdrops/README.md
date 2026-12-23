@@ -1,5 +1,8 @@
 # Quest steps: places of their own (mockup)
 
+**Built** on 2026-12-23: `Tools/ArtGen/art/living_quests.py`, shown by `SkillPanel.NodeScene` and `SkillPanel.LivingSpots`; with Living
+light off, a still of each.
+
 While you work a quest step on a skill page, the page keeps the skill's usual room (wading the Hollow Reeds shows Foraging's
 tent). These five steps happen somewhere, so each gets its own place behind the cards. Same size and style as the plants'
 and jobs' places: 432x150, 4 s loops, 45%.
@@ -19,5 +22,5 @@ Left as they are: Read the Lantern's Glyphs, Ward the Lantern, Inscribe the Star
 own bench, so the skill's room fits) and Chart the Rift's Edge (Cartography's page is its map).
 
 The page is HTML laid out after the game's styles, not a game capture; its work bar and gains are stand-ins. Wide only: no
-upright versions for phones. To build: Foraging and Thieving already swap places per node; Mining would need that added.
+upright versions for phones.
 Run: `python3 make.py` (20 s), `node shot.js`, `python3 make.py grid`.

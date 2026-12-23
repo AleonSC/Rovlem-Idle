@@ -1,4 +1,5 @@
-"""Mockup: a place of its own behind the skill page for five quest-only nodes (today the page keeps the skill's room).
+"""Mockup: a place of its own behind the skill page for five quest-only nodes, where the page kept the skill's room (built since:
+Tools/ArtGen/art/living_quests.py).
 Writes a still and a loop per node, today's rooms, the sheet and preview.html.
 Run: python3 make.py (all, or the nodes named), node shot.js, python3 make.py grid."""
 
@@ -9,12 +10,12 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from scenes import H, N, SCENES, STILL, W, frames
-
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art.living_quests import H, N, SCENES, STILL, W, frames  # noqa: E402
+
 FX = os.path.join(HERE, "..", "..", "Assets", "Resources", "Art", "BackdropFx")
-SKILL = {"quest_wade_reeds": "foraging", "quest_slip_past": "thieving", "quest_follow_feathers": "foraging",
-         "quest_stake_out": "thieving", "quest_mine_starstone": "mining"}
+SKILL = {node: skill for node, (_, skill, _) in SCENES.items()}
 QUEST = {"quest_wade_reeds": "THE LANTERN IN THE REEDS", "quest_slip_past": "THE LANTERN IN THE REEDS",
          "quest_follow_feathers": "THE HEN THIEF", "quest_stake_out": "THE HEN THIEF", "quest_mine_starstone": "THE HOLLOW STAR"}
 BG, DARK, GOLD = (18, 16, 14), (13, 11, 9), (243, 205, 117)
@@ -66,7 +67,7 @@ def sheets():
             'body{background:#12100e;color:#efe3cc;font:15px sans-serif;margin:16px auto;max-width:1296px;padding:0 12px}h1{font-size:20px;color:#f3cd75}'
             'h2{font-size:14px;letter-spacing:2px;color:#d9ad55;margin:22px 0 6px}p{color:#a8977e;margin:4px 0 12px}img{image-rendering:pixelated;display:block;width:100%}</style></head><body>'
             '<h1>Quest steps: five places of their own</h1><p>Shown at full strength. In the game they would sit dimmed behind the cards.</p>']
-    for i, (key, (name, cls)) in enumerate(SCENES.items()):
+    for i, (key, (name, _, cls)) in enumerate(SCENES.items()):
         old, new = (flat(Image.open(path(n)).convert("RGBA")).resize((W * 2, H * 2), 0) for n in ("today_%s.png" % SKILL[key], key + ".png"))
         y = pad + i * cell
         d.text((pad + 4, y), "TODAY: %s'S USUAL ROOM" % SKILL[key].upper(), (168, 151, 126), font(20))

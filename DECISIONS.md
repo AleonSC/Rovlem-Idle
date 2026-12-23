@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Quest steps get places of their own (mockups/quest-backdrops)
+- Decision: build all five mocked-up backgrounds: Wade the Hollow Reeds, Slip past the Lightkeepers, Follow the Feathers, Stake out the
+  Coop and Dig up Fallen Starstone each show their own place behind the skill page while you work them.
+- Why: not given ("can you mockup a background change for some of the nodes in quests?", then "Build all five").
+- Rejected: nothing. The other five steps weren't mocked up: four are done at your own bench, and Chart the Rift's Edge is on
+  Cartography's map.
+- Details (Claude's choice): as bright as the plants' and jobs' places (45%); a still with Living light off; no upright versions for phones,
+  as with the plants and jobs.
+
 ## 2026-12-23: Trading Post: the deal card as the Shop's Skills card, your items on the shelf (mockups/trading-post-rework)
 - Decision: in the mockup's market stall (option A), the card for the picked good looks like the Shop's Skills card (solid, ◆ rules, a strip of
   boxes, two numbers, the ribbon). Your items stand on the shelf with hanging paper tags, as in the Shop rework's Sell tab; what's for sale stays

@@ -1,8 +1,8 @@
-"""The Hollow Star's place: the Spire's slopes under the rift, where the Anchor's pieces came down (../../Tools/ArtGen kits)."""
+"""The Hollow Star's place: the Spire's slopes under the rift, where the Anchor's pieces came down (living_quests.py), on the areas' kit."""
 
-from art.living_areas_kit import (COL, Area, V, arr, blank, dexp, dots, dsin, fbm, flame, flow, h2, math, mist, mixc, np, peaks, pick, ramp, random, ridge, shaded,  # noqa: F401
+from .living_areas_kit import (COL, Area, V, arr, blank, dexp, dots, dsin, fbm, flame, flow, h2, math, mist, mixc, np, peaks, pick, ramp, random, ridge, shaded,  # noqa: F401
                                   sin, smooth, sparks, W, H, TAU)
-from art.living_thieving_kit import GOLD, IRON, WARM, WOOD
+from .living_thieving_kit import GOLD, IRON, WARM, WOOD
 
 GLOW = (1.0, .84, .52)
 
@@ -23,7 +23,8 @@ class Starstone(Area):
 
     def paint(self, p):
         self.crag(p, peaks(3, 112, ((26, 74, 40), (86, 84, 36), (180, 90, 40)), 7), ramp("1c1c44 2c3060 484c84 7074a8"), 3, (13, 12), .95, ("#6c5ca0", .2, .6), .15, 1.6)
-        top = 128 - 70 * dexp(-np.maximum(0, (432 - COL) / 74.0) ** 1.25) + ridge(9, 0, (9, 4), (33, 2.5))  # the Spire goes up to the right
+        far = np.maximum(0, (432 - COL) / 74.0)
+        top = 128 - 70 * dexp(-far * np.sqrt(np.sqrt(far))) + ridge(9, 0, (9, 4), (33, 2.5))  # the Spire goes up to the right
         self.crag(p, top - 8, ramp("1a1c40 2a2e58 444a7c 6c72a4"), 5, (18, 13), 1.0, ("#54509c", .05, .4), .4, 1.4)
         g = 118 + ridge(11, 0, (8, 3), (40, 1.5)) - 12 * dexp(-((COL - 432) / 90.0) ** 2) - 5 * dexp(-((COL - 20) / 60.0) ** 2)
         self.g = g

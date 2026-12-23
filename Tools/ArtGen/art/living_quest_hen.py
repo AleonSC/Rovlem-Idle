@@ -1,21 +1,13 @@
-"""The Hen Thief's two places: the feather trail to the old mill, and the coop by night (../../Tools/ArtGen kits)."""
+"""The Hen Thief's two places: the feather trail to the old mill, and the coop by night (living_quests.py), on the trees' and places' kits."""
 
-from art.living_areas_kit import Area
-from art.living_forage_fields import Henhouse, hedgerow, round_
-from art.living_forage_kit import bush, butterflies, cloudy, cumulus, fence, flier, gust, lane, shrub, smoke, underwood, woods  # noqa: F401
-from art.living_thieving_kit import *  # noqa: F401,F403
-from art.living_trees_kit import YY, XX, hazed, rimmed  # noqa: F401
-from art.living_construction_house import masonry
-from PIL import Image
-import os
+from .living_areas_kit import Area
+from .living_forage_fields import Henhouse, hedgerow, round_
+from .living_forage_kit import bush, butterflies, cloudy, cumulus, fence, flier, gust, lane, shrub, smoke, underwood, woods  # noqa: F401
+from .living_thieving_kit import *  # noqa: F401,F403
+from .living_trees_kit import YY, XX, hazed, rimmed  # noqa: F401
+from .living_construction_house import masonry
 
-ART = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Resources", "Art")
 WHITE = ("#8c94a8", "#d8dce8", "#ffffff")
-
-
-def sprite(path):
-    return Image.open(os.path.join(ART, path + ".png")).convert("RGBA")
-
 
 BIG = ["........www", ".....wwwwwg", "...wwwwwgg.", ".wwwwgwgg..", ".wggwgg....", "q.gg......."]
 MID = [".....ww", "..wwwwg", ".wwwgg.", "qggg..."]
