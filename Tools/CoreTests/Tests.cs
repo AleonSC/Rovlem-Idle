@@ -195,6 +195,7 @@ static partial class Tests
         Run("Queue: step count and progress of a run", QueueRunCount);
         Run("Queue: skip, pause, save, offline", QueueMore);
         Run("Achievements: unlock, reward once, save", AchievementsUnlock);
+        Run("Achievements: the page's banners, trophies and feats", AchievementsBoard);
         Run("Bank: lock and sell all unlocked", BankLockSell);
         Run("Shop: new items in the Sell tab", SellNewItems);
         Run("Bank: new items", BankNewItems);

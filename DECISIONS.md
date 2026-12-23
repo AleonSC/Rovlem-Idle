@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Achievements as a hall of banners
+- Decision: build option B: a banner per skill on the keep's wall, monsters as trophies, the picked one's steps and Next up at the right.
+  The rolled-up end of a banner is always right behind the step being worked on, never between two steps.
+- Why: "build B, but make sure the rolled up portion is always behind the current one theyre working for, some of them look like the
+  rolls are randomly in the middle between tiers". (The mockup had moved the roll along with progress inside a step.)
+- Rejected: option A (a row per skill with diamonds and squares, `mockups/achievements-layout`).
+- Details (Claude's choice, told to the owner): Collection and Wealth have two big banners each; what is neither a step nor a
+  monster is a small "feat" tile under the wall; progress inside a step shows as a bar in the card, not on the banner.
+
 ## 2026-12-23: Thieving's marks match the player's style
 - Decision: the ten people you pickpocket are redrawn like the player characters: pixel by pixel, with floating hands.
 - Why: not given ("update the thieving NPCS to look like the modern character designs"). Replaces "Townsfolk keep their look" in the
