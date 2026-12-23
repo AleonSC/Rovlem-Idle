@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Fishing with living light on: the waters behind the spot list are redrawn as detailed as Woodcutting's and Sailing's places, and show more than twice as bright (45%, was 20%). The open water has a whale and her calf, a rowing boat overhead with a baited line and a chest of gold, on phones held upright too. The coast is a coral reef with a shipwreck, a turtle and a giant clam; the lake has a duck, a frog and drowned trees; the river a plunging fall, an otter and autumn leaves; the Abyssal Trench smoking vents, whale bones and an anglerfish that shows when its lure lights
+- Fishing with living light on: Leviathan's Pool has its own water now, a drowned temple with the Leviathan winding through it. It used to share the Abyssal Trench's
 - Bank: "Where to get it" and "Used for" on an item's card are centred and folded up. Click a title to open it; each item you pick starts with both closed
 - Settings: the tabs and the settings under them are centred below the Settings sign instead of sitting at the left. New: a search box, right of the sign (under it on phones held upright, above the tabs on the title screen). Type and matching settings from every tab show together, under their tab's name; tabs without a match dim. Click a tab to end the search
 - Skill pages: the animation bar no longer has the chip at the top right naming what you're working on (FARMER and so on). Farming and Husbandry keep theirs, which show the time to the next harvest or baby

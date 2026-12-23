@@ -1,9 +1,12 @@
-# Fishing: the waters behind the spot list (mockup)
+# Fishing: the waters behind the spot list (built: option B)
+
+Built in game (2026-12-23) at 45%: `Tools/ArtGen/art/living_spots.py`.
 
 Fishing's living light backdrops, redrawn at the detail of Woodcutting's trees and Thieving's places: same waters, same
 sizes (432x150, upright 144x256), same 4 s loop. The spot's own fish still swim over them.
 
 - `0-today-vs-new.png`: today (left), new (right). `4-all-moving.gif`, `<water>.gif`, `preview.html`: moving. `3-upright.png`: phones.
+- `5-in-game-day-night.png`: the built loops at 45% with the hour's light, by day and at night (put together from the game's files).
 - `1-in-page.png`: the coast behind the cards at 45%. `2-dimming.png`: **A** today's 20% dimming, **B** 45%, as the other
   redrawn skills. The cards' own frosted glass stays at 20% either way.
 
@@ -18,5 +21,4 @@ sizes (432x150, upright 144x256), same 4 s loop. The spot's own fish still swim 
 
 Pictures are at full strength unless they show the page. The page is HTML laid out after the game's styles, not a game
 capture; its work bar is a stand-in. The stills (living light off) and the time of day's tint would stay as they are.
-`kit.py`, `waters.py`, `deep.py`: the drawing, on `living_trees_kit.py`, ready to move to `Tools/ArtGen/art/`.
-Run: `python3 make.py` (25 s), `node shot.js`, `python3 make.py grid`. `today/`: the waters as the game shows them now.
+Run: `python3 make.py` (25 s), `node shot.js`, `python3 make.py grid`. `today/`: the waters as the game showed them before.

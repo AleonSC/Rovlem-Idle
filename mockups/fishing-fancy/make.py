@@ -1,6 +1,7 @@
-"""Mockup: Fishing's waters (behind the spot list) redrawn. Writes the sheet, a loop per water, all of them moving,
+"""Mockup (built): Fishing's waters (behind the spot list) redrawn. They live in Tools/ArtGen/art/living_spots.py now.
+Writes the sheet, a loop per water, all of them moving,
 preview.html and the stills page.html needs. Run: python3 make.py (1 min), node shot.js, python3 make.py grid.
-today/: the waters as the game shows them now (living light on), kept so a rebuild can still compare."""
+today/: the waters as the game showed them before (living light on)."""
 
 import os
 import sys
@@ -10,18 +11,17 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "Tools", "ArtGen")]
-import deep  # noqa: E402
-import waters  # noqa: E402
-from kit import H, N, V, W, feather  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_spots  # noqa: E402
+from art.living_trees_kit import H, N, W  # noqa: E402
 
-SCENES = {"open": (waters.Open, "OPEN WATER", "while no spot is worked", "open"),
-          "coast": (waters.Coast, "COAST", "Shrimp, Mackerel, Sea Bass, Moonray", "coast"),
-          "lake": (waters.Lake, "LAKE", "Perch, Pike, Glimmerfin, Mirror Lake, Ferry Landing", "lake"),
-          "river": (waters.River, "RIVER", "Trout, Salmon, Catfish, Sturgeon, Sturgeon Falls", "river"),
-          "trench": (deep.Trench, "THE DEEP", "Abyssal Trench", "deep"),
-          "pool": (deep.Pool, "LEVIATHAN'S POOL", "shares the Trench's water today", "deep"),
-          "open-tall": (waters.OpenTall, "OPEN WATER, UPRIGHT", "phones held upright", "open-tall")}
+SCENES = {"open": ("OPEN WATER", "while no spot is worked", "open"),
+          "coast": ("COAST", "Shrimp, Mackerel, Sea Bass, Moonray", "coast"),
+          "lake": ("LAKE", "Perch, Pike, Glimmerfin, Mirror Lake, Ferry Landing", "lake"),
+          "river": ("RIVER", "Trout, Salmon, Catfish, Sturgeon, Sturgeon Falls", "river"),
+          "trench": ("THE DEEP", "Abyssal Trench", "deep"),
+          "pool": ("LEVIATHAN'S POOL", "shares the Trench's water today", "deep"),
+          "open-tall": ("OPEN WATER, UPRIGHT", "phones held upright", "open-tall")}
 WIDE = [k for k in SCENES if k != "open-tall"]
 BG, INK, GOLD, DIM, STILL = (18, 16, 14), (13, 11, 9), (243, 205, 117), (168, 151, 126), 17
 BEST = {"trench": 30}  # the frame shown as a still, where 17 misses something (the lure lit)
@@ -45,23 +45,8 @@ def gif(fr, path):
     q[0].save(path, save_all=True, append_images=q[1:], duration=[80, 80, 90] * (N // 3), loop=0, disposal=1)
 
 
-def today():
-    """Kept from the game's own art the first time this runs."""
-    d = os.path.join(HERE, "today")
-    if os.path.exists(os.path.join(d, "open.png")):
-        return
-    from art import living_backdrops, living_spots
-    os.makedirs(d, exist_ok=True)
-    for tall in (False, True):
-        living_backdrops.frames("fishing", tall)[STILL].save(os.path.join(d, "open-tall.png" if tall else "open.png"))
-    for k in ("coast", "lake", "river", "deep"):
-        living_spots.frames(k)[STILL].save(os.path.join(d, k + ".png"))
-
-
 def one(key):
-    V.use(1, *((144, 256) if key == "open-tall" else (W, H)), 0, 0)
-    s = SCENES[key][0](key)
-    fr = [feather(s.frame(i / N)) for i in range(N)]
+    fr = living_spots.frames("open", True) if key == "open-tall" else living_spots.frames(key)
     f = [flat(x) for x in fr]
     gif([x.resize((432, 768), 0) for x in f] if key == "open-tall" else f, os.path.join(HERE, key + ".gif"))
     k = BEST.get(key, STILL)
@@ -72,12 +57,11 @@ def one(key):
 
 
 def main():
-    today()
     with Pool(4) as p:
         res = {r[0]: r for r in p.map(one, SCENES, chunksize=1)}
     for k, _, _, d in res.values():
         print("%-10s step mean %.2f max %.2f, seam %.2f" % (k, np.mean(d[1:]), max(d[1:]), d[0]))
-    old = {k: flat(Image.open(os.path.join(HERE, "today", v[3] + ".png")).convert("RGBA")) for k, v in SCENES.items()}
+    old = {k: flat(Image.open(os.path.join(HERE, "today", v[2] + ".png")).convert("RGBA")) for k, v in SCENES.items()}
     f, pad, th = ImageFont.truetype(FONT, 18), 10, 28
     rh = H * 2 + th + pad
     sheet = Image.new("RGB", (W * 4 + pad * 3, rh * len(WIDE)), INK)
@@ -88,14 +72,14 @@ def main():
             '<h1>Fishing: the waters behind the spot list</h1><p>Shown at full strength. In the game they sit dimmed behind the cards, and the spot\'s fish swim over them.</p>']
     for i, k in enumerate(WIDE):
         y = rh * i
-        d.text((pad + 4, y + 6), SCENES[k][1] + ": TODAY", DIM, f)
+        d.text((pad + 4, y + 6), SCENES[k][0] + ": TODAY", DIM, f)
         d.text((pad * 2 + W * 2 + 4, y + 6), "NEW", GOLD, f)
         sheet.paste(old[k].resize((W * 2, H * 2), 0), (pad, y + th))
         sheet.paste(flat(res[k][1]).resize((W * 2, H * 2), 0), (pad * 2 + W * 2, y + th))
-        html.append('<h2>%s</h2><p>%s</p><img alt="" src="%s.gif">' % (SCENES[k][1], SCENES[k][2], k))
+        html.append('<h2>%s</h2><p>%s</p><img alt="" src="%s.gif">' % (SCENES[k][0], SCENES[k][1], k))
     sheet.save(os.path.join(HERE, "0-today-vs-new.png"), optimize=True)
     with open(os.path.join(HERE, "preview.html"), "w") as o:
-        o.write("".join(html) + '<h2>%s</h2><img alt="" src="open-tall.gif" style="width:432px"></body></html>' % SCENES["open-tall"][1])
+        o.write("".join(html) + '<h2>%s</h2><img alt="" src="open-tall.gif" style="width:432px"></body></html>' % SCENES["open-tall"][0])
     out = Image.new("RGB", (432 * 2 + 60, 768 + 72), INK)
     d = ImageDraw.Draw(out)
     for i, (im, n, col) in enumerate(((old["open-tall"], "TODAY", DIM), (flat(res["open-tall"][1]), "NEW", GOLD))):

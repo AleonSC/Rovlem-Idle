@@ -1,6 +1,7 @@
 """Kit for Fishing's waters: light that falls through a rippling surface (seen from below), caustics on the bed and on
-what stands on it, faceted rock, coral, kelp and reeds, shoals. On the trees' kit (living_trees_kit.py).
-Only + - * / sqrt floor on numpy arrays, so the art check matches on any CPU once this is built (dsin, datan2, dexp for the rest)."""
+what stands on it, faceted rock, coral, kelp and reeds, shoals. On the trees' kit (living_trees_kit.py). The waters drawn
+with it are in living_fishing_waters.py and living_fishing_deep.py (living_spots.py lists them).
+Only + - * / sqrt floor on numpy arrays, so the art check matches on any CPU (dsin, datan2, dexp for the rest)."""
 
 import math
 import random
@@ -9,9 +10,8 @@ from functools import lru_cache
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from art.backdrop_styles import datan2, dcos, dsin
-from art.living_trees_kit import (FPS, H, LEVELS, N, TAU, W, P, Scene, V, _new, arr, c, dexp, fbm, feather, flow, hazed,  # noqa: F401
-                                  limb, mixc, noise, ramp, sin, smooth, swayed)
+from .backdrop_styles import datan2, dsin
+from .living_trees_kit import LEVELS, TAU, Scene, V, _new, arr, c, fbm, hazed, limb, noise, ramp, sin, smooth
 
 
 # ------------------------------------------------------------------ light

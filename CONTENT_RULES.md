@@ -275,6 +275,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       (`Tools/ArtGen/art/scribe_altar.py`). A new kind of thing written needs a kind in both `ContentDb.ScribeVerb` and `kind()` there (a core test checks).
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
       each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
+      A new water, or a scene of its own, also needs its living light loop: a scene in `WATERS` and a line in `SCENES`
+      (`Tools/ArtGen/art/living_spots.py`; the same test checks).
       For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`).
 - [ ] Tree (Woodcutting): a theme in `THEMES` (`Tools/ArtGen/art/tree_scenes.py`) and a row in `TREES` (`anim.py`):
       its forest in the profile (`Anim/bg_<id>`). A place of its own behind the node list (`TreeBackdrops/<id>`, its loop

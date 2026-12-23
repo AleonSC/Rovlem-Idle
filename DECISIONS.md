@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Fishing's waters redrawn, at 45% (mockups/fishing-fancy)
+- Decision: build the redrawn waters, shown at 45% (option B). Only with living light on, as the other redrawn skills.
+- Why: "make the fishing backgrounds the same thing but fancier and upgraded"; why B over A: not given ("Build B at 45%").
+- Rejected: A, the new art at the old 20%.
+- Details (Claude's choice, told to the owner): Leviathan's Pool gets a water of its own (it shared the Abyssal Trench's). The waters
+  still take all of the time of day's light, so they are darker and bluer at night. The stills with living light off are unchanged.
+
 ## 2026-12-23: The bank card's lists are centred and start folded
 - Decision: in the bank only, an item's "Where to get it" and "Used for" are centred, fold up, and start closed.
 - Why: not given.

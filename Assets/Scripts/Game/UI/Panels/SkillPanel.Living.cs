@@ -29,11 +29,11 @@ namespace Lemrov.Unity.UI
         float brewVis, brewOpacity = -1f;
         LivingLooks livingLooks, livingTallLooks;
         /// <summary>How strong the living loop shows. Woodcutting's forest is as bright as its trees' own places, so starting
-        /// a tree changes the place and not the brightness, and Foraging's tent, Mining's cavern, Construction's house,
+        /// a tree changes the place and not the brightness, and Fishing's open water (as its spots' waters), Foraging's tent, Mining's cavern, Construction's house,
         /// Crafting's and Fletching's workshops, Farming's farm, Husbandry's barn, Cooking's pantry, Inscription's library, Herblore's cellar
         /// (brewing or not), Smithing's lava works, Arcana's sanctum, Thieving's alley and Devotion's temple as bright as they are (the owner's picks); their cards' blurs stay as over the still scene.</summary>
         float LivingStrength { get { return LivingBright ? PlaceOpacity : BackdropOpacity; } }
-        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "foraging" || skill.Id == "mining" || skill.Id == "crafting" || skill.Id == "farming" || skill.Id == "herblore"
+        bool LivingBright { get { return skill.Id == "woodcutting" || skill.Id == "fishing" || skill.Id == "foraging" || skill.Id == "mining" || skill.Id == "crafting" || skill.Id == "farming" || skill.Id == "herblore"
             || skill.Id == "husbandry" || skill.Id == "cooking" || skill.Id == "inscription" || skill.Id == "smithing" || skill.Id == "fletching" || skill.Id == "thieving" || skill.Id == Home.SkillId || skill.Id == Wells.SkillId || skill.Id == Devotion.SkillId; } }
         /// <summary>Husbandry: the cat on its round over the living barn (null otherwise).</summary>
         BarnCat barnCat;
@@ -47,8 +47,9 @@ namespace Lemrov.Unity.UI
         static UnityEngine.Texture2D clearTex;
 
         /// <summary>Foraging's living tent is showing: it has a light of its own (a sunset, living_tent.py), so it takes half
-        /// the hour's tint, as a tree's own place does.</summary>
-        bool BasePlace { get { return skill.Id == "foraging" && livingShown == 1; } }
+        /// the hour's tint, as a tree's own place does. Or Fishing's living open water: the light from above on it is as
+        /// strong as on a spot's water.</summary>
+        bool BasePlace { get { return (skill.Id == "foraging" || skill.Id == "fishing") && livingShown == 1; } }
 
         /// <summary>A skill without node scenes is showing its living loop: its still backdrop (and the still's own fx,
         /// which then don't tick) is hidden.</summary>
@@ -172,12 +173,15 @@ namespace Lemrov.Unity.UI
                     else backdrop.style.visibility = StyleKeyword.Null;
                     foreach (var b in blurs) b.El.style.backgroundImage = new StyleBackground(blurTex);
                 }
-                else if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
+                else
                 {
-                    scenePlace[sceneOn] = BasePlace;
-                    if (sceneFade >= 1f) SetSceneOpacity(sceneOn, 1f); // back to 20% for the still (mid-fade, StepFade does it)
-                    sceneLayers[sceneOn].style.backgroundImage = new StyleBackground(backdropTex);
-                    foreach (var b in blurs) Layer(b, sceneOn).style.backgroundImage = new StyleBackground(blurTex);
+                    scenePlace[sceneOn] = sceneNode != null ? BrightPlaces : BasePlace;
+                    if (sceneFade >= 1f) SetSceneOpacity(sceneOn, 1f); // back to 20% for a still that shows so (mid-fade, StepFade does it)
+                    if (sceneNode == null) // the base scene is the one showing (or fading in): swap it in place
+                    {
+                        sceneLayers[sceneOn].style.backgroundImage = new StyleBackground(backdropTex);
+                        foreach (var b in blurs) Layer(b, sceneOn).style.backgroundImage = new StyleBackground(blurTex);
+                    }
                 }
                 if (livingTallHost != null)
                 {
@@ -394,7 +398,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The hour's light on the loops, as on the scene layers (LightWater).</summary>
         void TintLiving(UnityEngine.Color tint)
         {
-            var own = BasePlace ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTint) : tint;
+            var own = BasePlace ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTintShare) : tint;
             if (livingFx != null) livingFx.Tint(own);
             if (livingTallFx != null) livingTallFx.Tint(own);
             if (brewFx != null) brewFx.Tint(tint);

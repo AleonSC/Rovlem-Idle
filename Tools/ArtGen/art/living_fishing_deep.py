@@ -1,13 +1,15 @@
-"""Fishing's deep waters, redrawn: the Abyssal Trench, and Leviathan's Pool further down the same trench."""
+"""Fishing's deep waters in living light, on living_fishing_kit.py: the Abyssal Trench, and Leviathan's Pool further down
+the same trench. living_spots.py hands them on; mockups/fishing-fancy."""
 
 import math
 import random
 
 import numpy as np
 
-from kit import (TAU, V, Water, _new, anemone, arr, c, conga, crags, dsin, fbm, fish, flow, hazed, limb, mixc, noise, put,  # noqa: F401
-                 ramp, rock, rockface, shade, sin, smooth, staghorn, tubes)
-from art.living_combat import ridge
+from .backdrop_styles import dsin
+from .living_combat import ridge
+from .living_fishing_kit import Water, crags, put, rock, rockface, shade
+from .living_trees_kit import P, TAU, V, arr, c, flow, hazed, mixc, noise, ramp, sin, smooth
 
 TEAL, VIOLET, BLUE, ROSE = "#42e8d0", "#b47aff", "#5ac8ff", "#ff7ab0"
 
@@ -243,7 +245,7 @@ class Trench(Water):
         lean = x + 16 * up * up + 5 * up * dsin(up * 7 - TAU * t)
         q = np.clip(1 - np.abs(V.X - lean) / (3 + 24 * np.sqrt(up)), 0, 1)
         n = flow(seed, t, 6, -62, 70, 12)
-        k = smooth(.42, .74, n * .8 + q * .42 - up * .24) * smooth(0, .3, q) * (V.Y < y) * (1 - up) ** .5
+        k = smooth(.42, .74, n * .8 + q * .42 - up * .24) * smooth(0, .3, q) * (V.Y < y) * np.sqrt(1 - up)
         lit = np.clip((n - np.roll(n, 2, 0)) * 5 + .35, 0, 1) * np.clip(1 - up * 1.7, 0, 1)
         col = arr(dark) + (arr(hot) * 1.5 - arr(dark)) * lit[..., None] + arr("#1c2c3c") * (up * .7)[..., None]
         return rgb * (1 - k[..., None] * .85) + col * (k * .85)[..., None]
@@ -275,7 +277,6 @@ class Pool(Trench):
     PLUME = ("#5c2494", "#b454e0", "#f0c0ff")
 
     def props(self, p, r):
-        x, y = np.meshgrid(np.arange(V.w), np.arange(V.h))
         self.coil(p)
         self.temple(p)
 
@@ -305,7 +306,8 @@ class Pool(Trench):
             along = np.where(m, s[i], along)
             across = np.where(m, (V.X - a) * nx + (V.Y - b) * ny, across)
         self.s, self.d, self.best, self.len = along, across, best, s[-1]
-        self.fat = 6 + 9 * np.clip(along / self.len, 0, 1) ** .6
+        q = np.clip(along / self.len, 0, 1)
+        self.fat = 6 + 9 * (.8 * np.sqrt(q) + .2 * q)
 
     def serpent(self, p, t):
         s, d, fat = self.s - 24 * t, self.d, self.fat   # the scales slide along the coil: 24 px a loop, 3 rows of them
@@ -402,7 +404,6 @@ class Pool(Trench):
             p.line([(a, y), (b, y)], cols[4], 0, .9)
             for x in range(a + (i * 7) % 12, b, 17):
                 p.line([(x, y + 1), (x, y + 4)], cols[1], 0, .9)
-        self.columns = ((184, 131, 62, 11, 1, 0, True), (318, 131, 88, 11, 2, 0, True))
 
     def front(self, p):
         for x, y, h, w, s, lean, cap in ((190, 132, 40, 11, 1, 0, False), (326, 132, 96, 11, 2, 0, True), (116, 142, 58, 13, 3, -3, False), (356, 141, 30, 11, 4, 0, False)):
@@ -419,7 +420,7 @@ class Pool(Trench):
 
     def dyn(self, p, t):
         self.serpent(p, t)
-        self.front_(p)
+        self.stamp_front(p)
         self.growth(p, t)
         for i, (x, y) in enumerate(self.RUNES):  # they wake one after another
             b = smooth(-.3, 1, sin(t - i * .11))
@@ -431,10 +432,9 @@ class Pool(Trench):
         for j in self.JELLY:
             self.jelly(p, *j, t)
 
-    def front_(self, p):
+    def stamp_front(self, p):
         """The columns stand before the beast: drawn once, stamped each frame."""
         if not hasattr(self, "_front"):
-            from kit import P
             q = P()
             q.img.paste((1, 2, 3), (0, 0, V.w, V.h))
             self.front(q)

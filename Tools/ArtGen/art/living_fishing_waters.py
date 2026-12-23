@@ -1,13 +1,15 @@
-"""Fishing's shallow waters, redrawn: the open water (no spot worked), the coast, the lake and the river."""
+"""Fishing's shallow waters in living light, on living_fishing_kit.py: the coast, the lake, the river, and the open water
+you see while no spot is worked (wide, and upright for phones). living_spots.py hands them on; mockups/fishing-fancy."""
 
 import math
 import random
 
 import numpy as np
 
-from kit import (H, TAU, V, W, Water, _new, flow, mixc, ring, anemone, arr, blades, brain, c, conga, crags, dexp, dsin, fan, fbm, fish, hazed,  # noqa: F401
-                 kelp, limb, noise, put, ramp, rock, shade, shell, sin, smooth, staghorn, starfish, table, tubes)
-from art.living_combat import ridge
+from .living_combat import ridge
+from .living_fishing_kit import (Water, anemone, blades, brain, conga, crags, fan, fish, kelp, ring, rock, shade,
+                                 shell, staghorn, starfish, table, tubes)
+from .living_trees_kit import TAU, V, _new, arr, c, flow, hazed, limb, mixc, noise, ramp, sin, smooth
 
 STONE = "1c2a38 2c3e4c 445a66 627a82 8a9c9c b8c4b8"
 WEED = "24482c 38683a 5a8c44 8cb458"
