@@ -20,6 +20,25 @@ Entry format:
 - Details (Claude's choice): the people, beasts and buildings added to each area, as listed with the mockup, and the upright
   scenes for phones, drawn with the build. The strip you fight in, at the top of the page, stays as it was.
 
+## 2026-12-23: Skill bar on the left, right or bottom; the bottom one is sections (mockups/skill-bar-side)
+- Decision: build the landscape-only "Skill bar" setting (left, right or bottom) with bottom look B: a tab per section, the picked one's
+  skills beside it.
+- Why: not given ("Build with bottom B"). Earlier: "i want the bottom ones to accomodate for new skills in the future".
+- Rejected: A (every icon in one bar, which Claude recommended).
+- Details (Claude's choice): one line of skills while everything fits, a second line once it doesn't, sideways scrolling only past that,
+  worked out from the content list so a new skill needs no layout work.
+
+## 2026-12-23: Fishing's waters redrawn, at 45% (mockups/fishing-fancy)
+- Decision: build the redrawn waters, shown at 45% (option B). Only with living light on, as the other redrawn skills.
+- Why: "make the fishing backgrounds the same thing but fancier and upgraded"; why B over A: not given ("Build B at 45%").
+- Rejected: A, the new art at the old 20%.
+- Details (Claude's choice, told to the owner): Leviathan's Pool gets a water of its own (it shared the Abyssal Trench's). The waters
+  still take all of the time of day's light, so they are darker and bluer at night. The stills with living light off are unchanged.
+
+## 2026-12-23: Achievements leads the Collection section
+- Decision: Achievements is the first entry under Collection in the sidebar, above Pets and Completion log.
+- Why: not given.
+
 ## 2026-12-23: No black bar under the feet at work
 - Decision: remove the black bar under the characters' feet in the work scenes too, as fights already had.
 - Why: not given ("Remove the black bar").

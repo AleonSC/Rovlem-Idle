@@ -36,6 +36,17 @@ namespace Lemrov.Unity.UI
             public Color? SkillColor;
             /// <summary>Skills only: the tile behind the icon.</summary>
             public VisualElement Tile;
+            /// <summary>Skills in the sidebar: the name's row, the rule at its right and the level's column past that.</summary>
+            public VisualElement Row, LvRule, Lv;
+
+            /// <summary>The level goes past its rule, or (cards of a bottom skill bar) in the name's row.</summary>
+            public void PlaceLevel(bool inRow)
+            {
+                if (Lv == null) return;
+                if (inRow) Row.Add(Lv);
+                else Root.Insert(Root.IndexOf(LvRule) + 1, Lv);
+            }
+
             bool maxed;
 
             /// <summary>Paints the skill colour on the tile's edge and the XP bar. A maxed skill drops it for the gold
@@ -127,6 +138,10 @@ namespace Lemrov.Unity.UI
             navByKey.Clear();
             var list = carousel.Content;
             list.Clear();
+            sections.Clear();
+            navTabs.Clear();
+            picked = null;
+            reveal = null;
             skillsSheet.Content.Clear();
             moreSheet.Content.Clear();
             skillsSheet.Close();
@@ -135,7 +150,7 @@ namespace Lemrov.Unity.UI
             if (game == null) return;
             if (game.Content.SkillList.Count > 0) Art.Set(skillsTabIcon, Art.Skill(game.Content.SkillList[0].Id));
             // "Activity" was "Town": the fold key stays so saved folds carry over. The queue is a button over the list.
-            var activity = NavGroup(list, "Activity", "nav.town");
+            var activity = AddSection("Activity", "nav.town");
             AddNav(activity, BankKey, null, "Bank");
             AddNav(activity, ShopKey, null, "Shop");
             AddNav(activity, DailyKey, null, "Daily tasks"); // once the tutorial is over (Tutorial.Reached)
@@ -143,13 +158,13 @@ namespace Lemrov.Unity.UI
             AddNav(activity, HomeKey, null, "Home"); // once the Abandoned Shack is found (Tutorial.Reached)
             AddNav(activity, HallKey, null, "Reaper's Hall"); // once Beyond the Tear is done (Tutorial.Reached)
             // Combat: the fight panel, then the combat skills.
-            var combat = NavGroup(list, "Combat", "nav." + NavKey("Combat"));
+            var combat = AddSection("Combat", "nav." + NavKey("Combat"));
             AddNav(combat, CombatKey, null, "Combat");
-            foreach (var g in NavSections) Section(list, g, g == "Combat" ? combat : null);
-            var coll = NavGroup(list, "Collection", "nav.collection");
+            foreach (var g in NavSections) Section(g, g == "Combat" ? combat : null);
+            var coll = AddSection("Collection", "nav.collection");
+            AddNav(coll, AchievementsKey, null, "Achievements");
             AddNav(coll, PetsKey, null, "Pets");
             AddNav(coll, CompletionKey, null, "Completion log");
-            AddNav(coll, AchievementsKey, null, "Achievements");
             AddNav(coll, StatsKey, null, "Statistics");
             AddNav(coll, WikiKey, null, "Wiki");
             // While the tutorial runs: what's hidden comes later (RefreshReach).
@@ -187,6 +202,7 @@ namespace Lemrov.Unity.UI
             // A box that enlarges part of the screen (Fx/Magnifier). The More sheet is portrait only, phone or desktop.
             magnifierTile = ActionTile(moreGrid, "magnifier", "Magnifier", () => { moreSheet.Close(); Magnifier.Toggle(); });
             UpdateNavHints();
+            RefreshBarLook();
         }
 
         /// <summary>Collapsed, the sidebar shows only icons: entries without a wiki card (Bank, Shop...) get their
@@ -261,14 +277,14 @@ namespace Lemrov.Unity.UI
             return d;
         }
 
-        /// <summary>A skill section; <paramref name="body"/> is a group already made (Combat, under its fight panel) or null.</summary>
-        void Section(VisualElement list, string title, VisualElement body)
+        /// <summary>A skill section; <paramref name="section"/> is one already made (Combat, under its fight panel) or null.</summary>
+        void Section(string title, BarSection section)
         {
             foreach (var s in game.Content.SkillList)
             {
                 if (NavSectionOf(s) != title) continue;
-                if (body == null) body = NavGroup(list, title, "nav." + NavKey(title));
-                AddNav(body, s.Id, s.Id, s.Name);
+                if (section == null) section = AddSection(title, "nav." + NavKey(title));
+                AddNav(section, s.Id, s.Id, s.Name);
             }
         }
 
@@ -292,7 +308,7 @@ namespace Lemrov.Unity.UI
             return body;
         }
 
-        void AddNav(VisualElement list, string key, string skillId, string label)
+        void AddNav(BarSection section, string key, string skillId, string label)
         {
             var item = new NavItem { Key = key, SkillId = skillId, Label = label, Root = Ui.Div("nav-item"), Level = Ui.Text("", "nav-level") };
             navByKey[key] = item;
@@ -326,16 +342,20 @@ namespace Lemrov.Unity.UI
             {
                 // Past a thin gold rule, a fixed-width column: a small dim "LV" over the bold gold number, so every
                 // row's name and bar keep the same width whatever the level.
-                item.Root.Add(Ui.Div("nav-lv-rule"));
-                var lv = Ui.Div("nav-lv");
+                item.Row = row;
+                item.LvRule = Ui.Div("nav-lv-rule");
+                item.Root.Add(item.LvRule);
+                var lv = item.Lv = Ui.Div("nav-lv");
                 lv.Add(Ui.Text("LV", "nav-lv-caps"));
                 lv.Add(item.Level);
                 item.Root.Add(lv);
                 item.Root.Add(NewDot());
+                item.PlaceLevel(BarAtBottom);
             }
             if (skillId != null) HoverCard.Attach(item.Root, WikiKind.Skill, skillId);
             Ui.OnClick(item.Root, e => Select(key)); // the carousel swallows the click that ends a drag
-            list.Add(item.Root);
+            section.Body.Add(item.Root);
+            section.Items.Add(item);
         }
 
         void Select(string key)
@@ -373,6 +393,8 @@ namespace Lemrov.Unity.UI
             if (GearSetOf(key) != null) game.NoteGearSet(key == CombatKey ? game.CombatSet : key); // any combat set opens as the current style's
             SwapPage(old, p);
             foreach (var n in navItems) n.SetSelected(n.Key == key);
+            var section = SectionOf(key);
+            if (section != null) PickSection(section, navByKey[key]); // a bottom skill bar shows the open page's section
             queueButton.EnableInClassList("selected", key == QueueKey);
             foreach (var kv in panelIcons) kv.Value.EnableInClassList("selected", kv.Key == key);
             // The Skills tab shows the last skill opened.

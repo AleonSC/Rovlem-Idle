@@ -21,7 +21,7 @@ namespace Lemrov.Unity.UI
             if (Settings.LevelToasts) toasts.ShowLevelUp(skill.Name, Art.Skill(skillId), Theme.Skill(skillId), level,
                 (float)XpTable.ProgressToNext(game.State.Skill(skillId).Xp));
             if (Talents.HasTree(skillId) && Talents.PointsEarned(level) > Talents.PointsEarned(level - 1))
-                toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the sidebar", "toast-info", null, Art.Skill(skillId));
+                toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the skill bar", "toast-info", null, Art.Skill(skillId));
         }
 
         /// <summary>This level opened one of the skill's nodes (its level requirement met, and no rank still in the way).</summary>
@@ -236,17 +236,15 @@ namespace Lemrov.Unity.UI
         /// <summary>The sidebar's Achievements item, for the unlock animation (null on the profile picker).</summary>
         VisualElement AchievementsNavItem()
         {
-            NavItem item;
             if (portrait) return menuButton; // the sidebar is hidden: fly to the ☰ menu, which has Achievements
-            return navByKey.TryGetValue(AchievementsKey, out item) && item.Root.panel != null ? item.Root : null;
+            return NavSpot(AchievementsKey);
         }
 
         /// <summary>Where a rare find lands (<see cref="LootFlight"/>): the Bank or Pets entry; portrait, the Bank tab or the ☰ menu.</summary>
         VisualElement LootNavItem(bool pet)
         {
-            NavItem item;
             if (portrait) return pet ? menuButton : tabs[BankKey];
-            return navByKey.TryGetValue(pet ? PetsKey : BankKey, out item) && item.Root.panel != null ? item.Root : null;
+            return NavSpot(pet ? PetsKey : BankKey);
         }
 
         void OnDailyRolled(long paid)
@@ -259,8 +257,8 @@ namespace Lemrov.Unity.UI
         {
             if (game.IsSimulating) return; // the badge shows it
             if (Settings.DailyToasts) toasts.Show("Daily task done: " + t.Describe(game.Content) + ". Claim it!", "toast-level", null, Art.Skill("daily"), 5f);
-            NavItem daily;
-            if (navByKey.TryGetValue(DailyKey, out daily)) Ui.Pulse(daily.Root, "pulse", 0.3f);
+            var daily = NavSpot(DailyKey);
+            if (daily != null) Ui.Pulse(daily, "pulse", 0.3f);
         }
 
         void OnQuestStepDone(QuestDef q, QuestStep step)
