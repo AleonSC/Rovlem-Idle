@@ -364,6 +364,14 @@ namespace Lemrov.Unity.UI
                 AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
                 sec.Add(h);
             }
+            foreach (var n in r.NodesFound)
+            {
+                var icon = Art.Sprite(Art.Node(n), 0, n.Name, "away-icon");
+                if (live) HoverCard.Attach(icon, WikiKind.Node, n.Id);
+                var h = Highlight("tone-gold", icon, "HIDDEN PLACE FOUND", n.Name, c.Skill(n.SkillId).Name + " level " + n.LevelRequired);
+                AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
+                sec.Add(h);
+            }
             foreach (var a in r.Achievements)
             {
                 var h = Highlight("tone-good", Art.Sprite(Art.Skill("achievements"), 0, a.Name, "away-icon"), "ACHIEVEMENT",

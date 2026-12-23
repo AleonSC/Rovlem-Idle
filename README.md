@@ -499,7 +499,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`Game/UI/Scenes`) is the whole panel (`SkillPanel` "map-first": no node list; the Map table's recipes, and a quest
   node while its step is on, open in a popup from the header's MAP TABLE button; the all-land and points-of-interest
   chips sit in the header). A click picks a tile (and aims its node there) and opens the drawer on the right
-  (`MapScene.Info.cs`, banner look: the node, what charting its land opens, the main action as a big ribbon); a second
+  (`MapScene.Info.cs`, banner look: the node, the hidden node found there once it's charted, the main action as a big ribbon); a second
   click surveys it. An Off / On seg toggles Auto explore. **Tile queue** (`Game.MapQueue.cs`, `State.MapQueue`, UI
   `MapScene.Queue.cs`): QUEUE mode makes clicks line tiles up (up to 40); START surveys them in order, switching
   survey node when the land changes (`MapMoveOn`, after each chart or explore); once the queue is empty, Auto explore
@@ -511,11 +511,20 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `world_map` by `worldareas.py`, which also writes the trail's dots (`Ui/world_trail.txt`); `MapScene.Areas.cs` draws each
   open area's leg of it and its name.
   **Links to other skills** (`ContentDb.CartographyLinks`):
-  - **Charted land** (`NodeDef.RequiresCharted`/`RequiresChartedTiles`, rule in `Cartography.CheckLock`): chart enough
-    tiles of a terrain and a richer node opens in another skill: Copper Hills Seam (Mining 15, copper + tin; 5 Copper
-    Hills), Royal Oak (Woodcutting 25; 12 Kingswood), Marsh Herb Beds (Foraging 30, mint and sage; 10 Hollow Marsh),
-    Mirror Lake Deeps (Fishing 48; 6 Mirror Lake), Old-Growth Yew (Woodcutting 65; 10 Old-Growth Pines), Starfall Seam
-    (Mining 75; 2 Starfall Crater). The card's lock says how many are charted.
+  - **Hidden nodes** (`NodeDef.HiddenTile`, set with `ContentDb.Hide`, or `HideAt` past Homeland; `GameContent.HiddenNodes`): a surprise. Charting one
+    exact tile turns up a richer node in another skill. Homeland tiles (column, row from 0): Copper Hills Seam (Mining 15,
+    copper + tin; 6,7), Royal Oak (Woodcutting 25; 13,8), Marsh Herb Beds (Foraging 30, mint and sage; 2,8), Mirror Lake
+    Deeps (Fishing 48; 9,6), Old-Growth Yew (Woodcutting 65; 4,3), Starfall Seam (Mining 75; 7,2), Wild Hive (Foraging 22;
+    18,5), Smuggler's Stash (Thieving 45; 1,12). World tiles (`WorldMap.Tile`): Driftwood Cove (Woodcutting 62; 25,39), Crystal
+    Geode (Mining 62; 9,23), The Dragon's Hoard (Thieving 88; 43,4). Twists: the hive's `NodeDef.Settles` (5% faster every full
+    minute of one unbroken stay, up to 25%; `Settling.cs`, kept in the save as `stayed`; a foreman gets none), the stash's
+    `TheftDef.Unguarded` (never caught; stealth adds nothing), the cove's and geode's random pools (`Drop.Random`). The only hint is that
+    the tile takes 25% more surveys (`Cartography.HiddenSurveys`), so **nothing the player sees may name one before it's
+    found**: anything that lists nodes asks `Cartography.Known(state, node)` first (skill page, wiki and its search, "where
+    to get it", completion log, foreman, proficiency window). The find is `ActionCompletedInfo.FoundNode` (a big moment on
+    screen, `GameScreen.OnNodeFound`) and `OfflineReport.NodesFound`. A hidden node isn't part of a skill's 100%
+    proficiency; working one adds its share on top, up to 100 (`Proficiency.CountingNodes`). Saves before v29 opened these
+    by charting enough of a land: the ones a save had open stay open (`State.HiddenKept`).
   - **Map table** (Cartography's recipes; with Farming's Sift Weeds, the only gathering nodes with inputs): Inscription writes Parchment from any
     bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
     (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
@@ -711,7 +720,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   lavender) are rare finds on voyages. Pet: Gully the Seagull; tools: compasses.
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
-  **Break-ins** (`breakin_*`: 8-12 s, harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
+  **Break-ins** (`breakin_*`: 8-12 s, the hidden stash aside; harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
   hits and payout). Ranks: **Cutpurse** (1-39: Farmer, Fisherman, Guard, Merchant; Farmhouse Chest, Tackle Box,
   Guardhouse Chest), **Thief** (level 40 + a smithed Crowbar: Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
   Banker; Merchant's Strongbox, Noble's Coffer), **Gang Boss** (level 60 + the guild fee, `Rank = Master`: Bank Vault,

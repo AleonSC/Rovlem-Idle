@@ -35,7 +35,8 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   items on gathering nodes (+0.1% a level, +9.8% at 99) or a chance to keep the materials on recipes (+0.1% a level
   from 50, 5% at 99). The skill's level gives no extra items. A skill's overall proficiency (0-100%) is the
   proficiency earned on its nodes, each counting up to an even share of 400 hours of work, so 100% takes about 400 hours
-  (less with speed boosts) in every skill, however many nodes it has, and needs every node; a node's own level goes on
+  (less with speed boosts) in every skill, however many nodes it has, and needs every node
+  (hidden places aside: one you find adds to it, up to 100%); a node's own level goes on
   to 99 past its share. It unlocks bonuses for the whole skill: more XP, speed, and extra items (+2% at 50%, +3% at 75%, +5% at 100%).
   Questing's comes from quests instead: each one you finish adds a fixed amount by its length and requirements (The Hen
   Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%), and every unlock is Questing XP (+2% at
@@ -167,7 +168,14 @@ the rest) stay landscape-only.
   goes on with no border: a tile there needs Cartography 40 + 2 per step from Homeland's edge (and at least its terrain's
   level), so it takes more surveys too. The map opens fitted to Homeland: drag to move, scroll or pinch to zoom, a
   button brings Homeland back; a minimap (bottom right) shows the whole world. The header counts land charted ("171 / ?":
-  how much there is stays a mystery) and sea charted. Charted land opens richer nodes in other skills; points of
+  how much there is stays a mystery) and sea charted. Eleven tiles hide a surprise: charting that
+  exact tile turns up a special place to work in another skill (three each in Woodcutting and Mining, two each in Foraging and
+  Thieving, one in Fishing). Nothing names it or hints at it before it's found; the tile just takes 25% more surveys than the land
+  around it. Five of them have a twist: the **Wild Hive** (Foraging 22: honeycomb, a food; its bees calm down, so it gets 5% faster
+  every minute you stay, up to 25%, and leaving starts that over), the **Smuggler's Stash** (Thieving 45: a break-in nobody guards, so
+  you're never caught, but it pays about half; stealth adds nothing), **Driftwood Cove** (Woodcutting 62: every tide brings 1-2 logs of
+  any kind up to Yew), the **Crystal Geode** (Mining 62: any of the five gems) and **the Dragon's Hoard** (Thieving 88, Gang Boss: a
+  heist that pays close to the Royal Treasury's rate, but being caught costs a full minute's stun and hits up to 310). Points of
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
   camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
   with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.
@@ -175,8 +183,8 @@ the rest) stay landscape-only.
   beside town, the Deep Quarry and Hollow Marsh in the far west, Frostreach, Drake's Spire and the Astral Rift on the northern
   continent). Once an area is open in Combat, its name stands by it and a dotted trail leads there from the one before (gold on
   land, white over water). The map never opens an area or starts a fight.
-  The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, what charting
-  it opens and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
+  The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, any
+  hidden place found there and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (treasure maps, scouting
   reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
   across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).

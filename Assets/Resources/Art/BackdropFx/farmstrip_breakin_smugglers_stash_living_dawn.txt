@@ -1,0 +1,10 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_breakin_smugglers_stash_living_dawn.
+scene 960 72
+loop farmstrip_cove_dawn 0 0 6 1 1
+loop farmstrip_cove_dawn_0 1 0 6 24 13
+loop farmstrip_cove_dawn_1 162 0 6 24 24
+loop farmstrip_cove_dawn_2 251 0 6 24 13
+loop farmstrip_cove_dawn_3 411 0 6 24 8
+loop farmstrip_cove_dawn_4 650 0 6 24 10
+loop farmstrip_cove_dawn_5 862 0 6 24 20
+roof top_breakin_smugglers_stash_dawn 280 -48 1 1 1

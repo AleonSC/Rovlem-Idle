@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 28;
+        public const int CurrentVersion = 29;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -83,6 +83,7 @@ namespace Lemrov.Save
                     foreach (var t in a.CrewTimers) crew.Add(t);
                     ((Dictionary<string, object>)d["action"])["crew"] = crew;
                 }
+                if (a.Stayed > 0) ((Dictionary<string, object>)d["action"])["stayed"] = a.Stayed;
             }
 
             if (s.LastAction != null)
@@ -161,10 +162,14 @@ namespace Lemrov.Save
             foreach (var id in poiIds) pois.Add(id);
             var poiSurveys = new Dictionary<string, object>();
             foreach (var kv in s.PoiProgress) poiSurveys[kv.Key] = (long)kv.Value;
+            var keptIds = new List<string>(s.HiddenKept);
+            keptIds.Sort(System.StringComparer.Ordinal);
+            var kept = new List<object>();
+            foreach (var id in keptIds) kept.Add(id);
             var mapQueue = new List<object>();
             foreach (int t in s.MapQueue) mapQueue.Add((long)t);
             d["map"] = new Dictionary<string, object> { { "charted", charted }, { "surveys", surveys }, { "targets", targets },
-                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue }, { "sea", sea } };
+                { "pois", pois }, { "poiSurveys", poiSurveys }, { "auto", s.MapAutoExplore }, { "queue", mapQueue }, { "sea", sea }, { "kept", kept } };
 
             var ach = new Dictionary<string, object>();
             foreach (var kv in s.Achievements) ach[kv.Key] = Time(kv.Value);
@@ -516,6 +521,8 @@ namespace Lemrov.Save
                     Slayer = Json.GetBool(a, "slayer"),
                     // Additive: each worker's own swing; older saves start the workers' swings afresh.
                     CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
+                    // Additive: how long you've stayed at a node that settles; older saves start it over.
+                    Stayed = Json.GetDouble(a, "stayed", 0),
                 };
             if (s.LastAction == null && s.CurrentAction != null)
                 s.LastAction = s.CurrentAction.Again(); // older saves: what was running is the last action
@@ -697,6 +704,8 @@ namespace Lemrov.Save
                             s.MapQueue.Add((int)(long)o);
                 var pois = Json.GetArray(map, "pois");
                 if (pois != null) foreach (var o in pois) if (o is string) s.PoisExplored.Add((string)o);
+                var kept = Json.GetArray(map, "kept"); // v29
+                if (kept != null) foreach (var o in kept) if (o is string) s.HiddenKept.Add((string)o);
                 var poiSurveys = Json.GetObject(map, "poiSurveys");
                 if (poiSurveys != null)
                     foreach (var kv in poiSurveys)

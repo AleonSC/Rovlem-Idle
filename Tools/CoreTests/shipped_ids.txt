@@ -558,6 +558,7 @@ item hide_tanned
 item hide_troll
 item hide_wyvern
 item hill_painting
+item honeycomb
 item hushstone
 item incense_ash
 item incense_glowcap
@@ -958,6 +959,7 @@ node bison
 node breakin_barracks
 node breakin_estate
 node breakin_jeweller
+node breakin_smugglers_stash
 node breakin_townhouse
 node breakin_warehouse
 node brew_ashen_draught
@@ -1268,6 +1270,7 @@ node goat
 node golden_hen
 node golden_ram
 node heist_bank_vault
+node heist_dragons_hoard
 node heist_royal_treasury
 node heist_wizard_tower
 node hen
@@ -1358,6 +1361,7 @@ node rock_clay
 node rock_coal
 node rock_copper
 node rock_copper_seam
+node rock_crystal_geode
 node rock_deep_coal
 node rock_diamond
 node rock_duskite
@@ -1513,6 +1517,7 @@ node transmute_logs_coal
 node transmute_sand_glass
 node transmute_silver_gold
 node tree_birch
+node tree_driftwood_cove
 node tree_elderwood
 node tree_ironwood
 node tree_maple
@@ -1525,6 +1530,7 @@ node tree_willow
 node tree_yew
 node wheat_field
 node white_bison
+node wild_hive
 node yak
 pet pet_arcana
 pet pet_cartography

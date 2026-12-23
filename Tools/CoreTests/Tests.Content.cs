@@ -1368,7 +1368,7 @@ static partial class Tests
                 if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
                 if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
                 if (n.Repair > 0) ng.State.ShackRepairs = n.Repair - 1; // the shack's repairs go in order (Shack.cs)
-                if (n.Survey != null || n.RequiresCharted != '\0' || n.Edge != EdgeSite.None) ng.DevChartMap(); // Cartography: its terrain in reach; charted land opens nodes; the map's edge reached
+                if (n.Survey != null || n.Hidden || n.Edge != EdgeSite.None) ng.DevChartMap(); // Cartography: its terrain in reach; hidden nodes found; the map's edge reached
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 if (n.Pyre != null) // Devotion: a pyre burns for a patron, with one of their offerings
                 {
@@ -1474,14 +1474,14 @@ static partial class Tests
         var c = ContentDb.CreateDefault();
         var s = c.AddSkill(new SkillDef { Id = "beekeeping", Name = "Beekeeping", Kind = SkillKind.Gathering });
         s.AddNode(new NodeDef { Id = "hive_honey", Name = "Honey Hive", LevelRequired = 5, Xp = 0 });
-        c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb", Category = ItemCategory.Food });
+        c.AddItem(new ItemDef { Id = "royal_jelly", Name = "Royal Jelly", Category = ItemCategory.Food });
         c.AddMonster(new MonsterDef { Id = "rat", Name = "Rat" });
         var errors = string.Join("\n", c.Validate().ToArray());
         foreach (var want in new[] {
             "beekeeping: skill needs Color", "beekeeping: skill needs About text", "beekeeping: skill needs a pet", "beekeeping: no level achievements",
             "beekeeping: skill needs a scene Verb", "beekeeping: skill needs a Sound", "beekeeping: skill needs shop upgrades",
             "beekeeping: no level 1 node", "hive_honey: Xp must be > 0", "hive_honey: node gives nothing",
-            "honeycomb: needs a SellValue", "honeycomb: Food items need Heal", "honeycomb: nothing gives this item",
+            "royal_jelly: needs a SellValue", "royal_jelly: Food items need Heal", "royal_jelly: nothing gives this item",
             "rat: monster drops nothing", "rat: no kill achievement" })
             Check(errors.Contains(want), "expected: " + want);
         c.AddItem(new ItemDef { Id = "honeycomb", Name = "Honeycomb 2", SellValue = 1 });

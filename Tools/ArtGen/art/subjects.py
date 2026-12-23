@@ -12,6 +12,7 @@ from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, i
 from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, gem, icon_mask, pet_ferret, plated, ring, stew, tool_gloves
 from .townsfolk import person
 from .slayer import SUBJECTS as SLAYER
+from .hidden import SUBJECTS as HIDDEN
 from .gear import GEAR_METALS
 from .late_monsters import fish, fish_spot, reaper
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, tool_knife, totem, totem_id
@@ -535,6 +536,7 @@ SUBJECTS = {
     "pet_construction": ("Pets", pet_badger()),
     **{"construction_tool_%s" % m: ("Upgrades", tool_saw(METALS[m])) for m in METALS},
     "home": ("Skills", icon_home()),
+    **HIDDEN,  # the hidden places of the map, and the wild hive's honeycomb (hidden.py)
     **SLAYER,  # Slayer and the Troll Cave: icon, pet, the points shop, chests (slayer.py)
 }
 

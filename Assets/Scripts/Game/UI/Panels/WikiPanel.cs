@@ -28,6 +28,8 @@ namespace Lemrov.Unity.UI
         readonly List<VisualElement> tabs = new List<VisualElement>();
         WikiKind? filter;
         string lastQuery;
+        /// <summary>Hidden nodes known when the list was built (Cartography.KnownHidden).</summary>
+        int listHidden;
         WikiEntry current;
         List<WikiEntry> found = new List<WikiEntry>();
         /// <summary>Opened from elsewhere: turn the list to the entry's page once the results are in.</summary>
@@ -78,10 +80,10 @@ namespace Lemrov.Unity.UI
             Root.Add(book);
 
             var marks = Ui.Div("book-tabs");
-            marks.Add(Tab("All", Art.Skill("wiki"), wiki.Entries.Count, null));
+            marks.Add(Tab("All", Art.Skill("wiki"), wiki.Count(null, game.State), null));
             foreach (WikiKind k in Enum.GetValues(typeof(WikiKind)))
             {
-                int n = wiki.Count(k);
+                int n = wiki.Count(k, game.State);
                 if (n > 0) marks.Add(Tab(KindName(k), KindIcon(k), n, k));
             }
             Root.Add(marks);
@@ -172,9 +174,11 @@ namespace Lemrov.Unity.UI
         {
             string q = search.value ?? "";
             Ui.Show(placeholder, q.Length == 0);
-            if (q != lastQuery)
+            int hidden = Cartography.KnownHidden(game.Content, game.State); // a hidden node just found joins the list
+            if (q != lastQuery || hidden != listHidden)
             {
                 lastQuery = q;
+                listHidden = hidden;
                 BuildResults(q);
             }
             // Building the page model to diff it isn't cheap: only when something it reads may have moved (and every
@@ -196,7 +200,7 @@ namespace Lemrov.Unity.UI
         void BuildResults(string q)
         {
             bool typed = q.Trim().Length > 0;
-            found = wiki.Search(q, int.MaxValue, filter);
+            found = wiki.Search(q, int.MaxValue, filter, game.State); // hidden nodes only once found
             Ui.Show(clear, q.Length > 0);
             Ui.SetText(resultTitle, (filter.HasValue ? KindName(filter.Value) : "Everything").ToUpperInvariant());
             Ui.SetText(resultCount, !typed ? Format.Whole(found.Count) : found.Count == 0 ? "No matches" : Format.Whole(found.Count) + " found");

@@ -97,6 +97,7 @@ namespace Lemrov.Unity.UI
             {
                 var n = (NodeDef)chip.userData;
                 string why = game.CanAssignForeman(skill.Id, n.Id);
+                Ui.Show(chip, Cartography.Known(game.State, n)); // a hidden node shows once it's found
                 chip.EnableInClassList("selected", node == n);
                 chip.EnableInClassList("locked", why != null);
                 HoverCard.Hint(chip, why != null ? n.Name + ": " + why : n.Name + "  ·  a trip every " + Format.Seconds(game.ForemanSeconds(n)));

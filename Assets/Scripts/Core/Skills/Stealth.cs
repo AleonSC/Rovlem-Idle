@@ -95,14 +95,14 @@ namespace Lemrov
         /// stealth above its perception, up to <see cref="GameRules.StealthDoubleMax"/>.</summary>
         public static double DoubleBonus(NodeDef node, int stealth)
         {
-            if (node.Theft == null) return 0;
+            if (node.Theft == null || node.Theft.Unguarded) return 0;
             return Math.Max(0, Math.Min(GameRules.StealthDoubleMax, (stealth - node.Theft.Perception) * GameRules.StealthDoublePerPoint));
         }
 
         /// <summary>The stealth item drop's chance is multiplied by this: (100 + stealth) / (100 + perception), at least 1.</summary>
         public static double ItemFactor(NodeDef node, int stealth)
         {
-            if (node.Theft == null) return 1;
+            if (node.Theft == null || node.Theft.Unguarded) return 1;
             return Math.Max(1, (GameRules.StealthBase + stealth) / (GameRules.StealthBase + node.Theft.Perception));
         }
 

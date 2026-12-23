@@ -34,7 +34,7 @@ namespace Lemrov
                 "The longer the voyage, the richer the hold.")
                 .Feed("farming", "herb seeds");
             About(c, "cartography",
-                "Explore the world map and chart it, tile by tile. Each charted tile opens the land around it, and with it new places to work.",
+                "Explore the world map and chart it, tile by tile. Each charted tile opens the land around it.",
                 "Every terrain asks for its own survey; the far edges of the map hold the strangest country.");
             About(c, "farming",
                 "Work the land: start on other people's farms, then tend beds, herb planters and orchards of your own. Crops grow by themselves while you do anything else.",
