@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Lemrov.Util;
 
@@ -7,18 +8,21 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The "Welcome back" panel, shared by the in-game modal (<see cref="OfflineModal"/>) and the keep doors
-    /// (<see cref="Transitions"/>): a banner card (<see cref="Banner"/>) with a header (kicker, name plank, subtitle,
-    /// time-away tag, ◆ rule), a scrolling body of report sections and a Collect ribbon. Sections, in order: alerts (Reaper), totals, highlights (level-ups, pets, achievements), then
-    /// two columns: your action and foremen on the left, loot and extras on the right. Empty ones are left out.
+    /// (<see cref="Transitions"/>): a banner card (<see cref="Banner"/>) with a header (kicker, your name, tags for the time
+    /// away and whether the action still runs or why it stopped, ◆ rule), a scrolling body of report sections and a Collect ribbon.
+    /// Sections, in order, empty ones left out: alerts (Reaper), totals, what you gained (cards in rows of three: level-ups,
+    /// pets, places found, then proficiency; under them a smaller card per skill that gained xp without a level), foremen,
+    /// loot, small news. Achievements sit behind the trophy button at the top left (a red count; not there when none were
+    /// earned), which swaps the body for their list and back (<see cref="ShowAchievements"/>).
     /// Each section is a direct child of <see cref="Body"/> with class "away-sec".
     ///
     /// Reveal (<see cref="Play"/>, then <see cref="Tick"/> each frame): every row is a "beat" (a stat chip, a
-    /// highlight, an xp row, a foreman, a loot tile) that slides in after the one before, with a tick, while its
-    /// number rolls up from 0 and its xp bar fills. Its section fades in with its first beat. Level-ups, pets and rare
+    /// card, a foreman, a loot tile) that slides in after the one before, with a tick, while its
+    /// number rolls up from 0 and its bar fills. Its section fades in with its first beat. Level-ups, pets and rare
     /// loot get their own sound (rare tiles also glow). The whole reveal is squeezed into <see cref="MaxSeconds"/>, and a
     /// tap on the card skips to the end (<see cref="Finish"/>), then the Collect ribbon pops in.
-    /// Intro (<see cref="Intro"/>): the header comes in piece by piece first (kicker lines draw out, the name plank
-    /// unrolls, the subtitle rises, the time tag pops, the ◆ rule draws out). The look is in modal.uss ("Away report").
+    /// Intro (<see cref="Intro"/>): the header comes in piece by piece first (kicker lines draw out, the name slides
+    /// down, the tags pop, the ◆ rule draws out). The look is in modal.uss ("Away report").
     /// </summary>
     public sealed class AwayReport
     {
@@ -27,12 +31,13 @@ namespace Lemrov.Unity.UI
         public readonly VisualElement Body;
         public readonly Button Collect;
         readonly GameRunner runner;
-        readonly Label kicker, nameText, subtitle, pillText;
-        readonly VisualElement plank, pill, footer, ribbon;
+        readonly Label kicker, nameText, subtitle, pillText, statusText, trophyCount;
+        readonly VisualElement tags, status, footer, ribbon;
+        readonly Button trophy;
         /// <summary>The header pieces, in the order <see cref="Intro"/> brings them in.</summary>
         readonly VisualElement[] introSteps;
         int introRun;
-        readonly Carousel scroll;
+        readonly Carousel scroll, achievements;
         /// <summary>Hover cards and wiki links on items (off on the doors: they sit above the hover layer).</summary>
         readonly bool live;
         readonly Action leave;
@@ -76,26 +81,41 @@ namespace Lemrov.Unity.UI
             Panel = Banner.Card("card", "away");
             Root.Add(Panel);
 
-            // Banner header: "── WELCOME BACK ──", the name on a plank, a subtitle, the time-away tag, a ◆ rule.
+            // Banner header: "── WELCOME BACK ──", the name (plain text: this is player-facing), the tags, a ◆ rule.
             Header = Ui.Div("away-header");
             var kick = Banner.Kicker("WELCOME BACK", out kicker, "away-kicker");
             Header.Add(kick);
-            plank = Banner.Plank("", false, out nameText, "away-plank");
-            Header.Add(plank);
-            subtitle = Ui.Text("", "away-subtitle");
+            nameText = Ui.Text("", "away-player");
+            Header.Add(nameText);
+            subtitle = Ui.Text("", "away-subtitle"); // the greeting alone (no report) says a line instead of the tags
             Header.Add(subtitle);
-            pill = Banner.IconTag(Art.Load("Ui", "icon_time"), "Time", out pillText, "away-pill");
-            Header.Add(pill);
+            tags = Ui.Div("away-tags");
+            tags.Add(Banner.IconTag(Art.Load("Ui", "icon_time"), "Time", out pillText, "away-pill"));
+            status = Ui.Div("gold-tag", "away-pill", "away-status");
+            status.Add(Banner.Gem("away-status-gem"));
+            statusText = Ui.Text("", "gold-tag-text", "away-status-text");
+            status.Add(statusText);
+            tags.Add(status);
+            Header.Add(tags);
             var rule = Banner.Rule("away-rule");
             Header.Add(rule);
             Panel.Add(Header);
-            introSteps = new[] { kick, plank, subtitle, pill, rule };
+            introSteps = new[] { kick, nameText, subtitle, tags, rule };
 
             // A long report scrolls (Carousel sized to its content) once the panel hits its max-height; Collect stays.
             scroll = new Carousel("away-scroll") { FitContent = true };
             Body = scroll.Content;
             Body.AddToClassList("away-body");
             Panel.Add(scroll);
+            achievements = new Carousel("away-scroll") { FitContent = true };
+            achievements.Content.AddToClassList("away-body");
+            Panel.Add(achievements);
+
+            trophy = Ui.IconBtn(Art.Skill("achievements"), () => ShowAchievements(!trophy.ClassListContains("selected")), "Achievements earned", "away-trophy");
+            trophyCount = Ui.Text("", "top-icon-badge");
+            trophyCount.pickingMode = PickingMode.Ignore;
+            trophy.Add(trophyCount);
+            Panel.Add(trophy);
 
             // A tap on the card while it is still revealing skips to the end.
             Panel.RegisterCallback<PointerDownEvent>(e => { if (!done) Finish(); });
@@ -244,13 +264,25 @@ namespace Lemrov.Unity.UI
         public void Build(string name, bool isNew, OfflineReport r)
         {
             Ui.SetText(kicker, isNew ? "WELCOME" : "WELCOME BACK");
-            Ui.Show(plank, name != null);
+            Ui.Show(nameText, name != null);
             Ui.SetText(nameText, name ?? "");
-            Ui.SetText(subtitle, Subtitle(isNew, r));
-            Ui.Show(pill, r != null);
+            Ui.Show(subtitle, r == null);
+            Ui.SetText(subtitle, isNew ? "Your adventure begins" : "Your adventure continues");
+            Ui.Show(tags, r != null);
             if (r != null)
+            {
                 Ui.SetText(pillText, Format.Duration(r.SecondsAway) + " away" + (r.Capped ? "  ·  only " + GameRules.OfflineCapHours + "h counts" : ""));
+                bool stopped = r.StopReason != null;
+                Ui.Show(status, stopped || r.ActionDescription != null); // idle: nothing ran, nothing stopped
+                status.EnableInClassList("stopped", stopped);
+                Ui.SetText(statusText, stopped ? "Stopped after " + Format.Duration(r.StoppedAfterSeconds) + ": " + r.StopReason : "Still running");
+                if (live) HoverCard.Hint(status, r.ActionDescription);
+            }
             Body.Clear();
+            achievements.Content.Clear();
+            ShowAchievements(false);
+            Ui.Show(trophy, r != null && r.Achievements.Count > 0);
+            trophy.RemoveFromClassList("beat-in"); // kept between reports, unlike the rest: it waits for its turn again
             beats.Clear();
             clock = -1;
             done = true;
@@ -265,14 +297,15 @@ namespace Lemrov.Unity.UI
             scroll.ScrollToStart();
         }
 
-        static string Subtitle(bool isNew, OfflineReport r)
+        /// <summary>The trophy button: swaps the report for the list of achievements earned, and back. The list is at least as
+        /// tall as the report was, so the window doesn't jump.</summary>
+        void ShowAchievements(bool on)
         {
-            if (isNew) return "Your adventure begins";
-            if (r == null) return "Your adventure continues";
-            if (r.ActionDescription != null && r.StopReason == null) return "You kept busy. Here's what happened.";
-            if (r.ActionDescription == null && r.ForemanTrips.Count > 0)
-                return r.ForemanTrips.Count == 1 ? "You were idle. Your foreman kept working." : "You were idle. Your foremen kept working.";
-            return "Here's what happened while you were away.";
+            if (on) achievements.style.minHeight = scroll.layout.height;
+            Ui.Show(scroll, !on);
+            Ui.Show(achievements, on);
+            trophy.EnableInClassList("selected", on);
+            achievements.ScrollToStart();
         }
 
         // ---------------- Sections ----------------
@@ -283,26 +316,38 @@ namespace Lemrov.Unity.UI
             Add(Alerts(r));
             var totals = Totals(r);
             Add(totals);
-            Add(Highlights(r, c));
-            Add(ProficiencyStrip(r, c));
-
-            var left = Ui.Div("away-col");
-            AddTo(left, Action(r, game));
-            AddTo(left, Foremen(r, game));
-            var right = Ui.Div("away-col");
-            AddTo(right, Loot(r, c, left.childCount > 0));
-            AddTo(right, Extras(r));
-            var cols = Ui.Div("away-sec", "away-cols");
-            if (left.childCount > 0) cols.Add(left);
-            if (right.childCount > 0) cols.Add(right);
-            cols.EnableInClassList("away-cols-2", cols.childCount == 2);
-            if (cols.childCount > 0) Body.Add(cols);
-            // Two columns or the totals strip need the room; a small report stays narrow.
-            Root.EnableInClassList("away-wide", cols.childCount == 2 || totals != null);
+            Add(Gains(r, game));
+            BuildAchievements(r);
+            var foremen = Foremen(r, game);
+            Add(foremen);
+            // The totals strip or foremen side by side need the room; a small report stays narrow.
+            bool wide = totals != null || foremen != null;
+            Root.EnableInClassList("away-wide", wide);
+            Add(Loot(r, c, wide ? 4 : 3));
+            Add(Extras(r, totals != null));
         }
 
         void Add(VisualElement sec) { if (sec != null) { sec.AddToClassList("away-sec"); Body.Add(sec); } }
-        static void AddTo(VisualElement col, VisualElement block) { if (block != null) col.Add(block); }
+
+        /// <summary>Adds <paramref name="el"/> to the last row of <paramref name="rows"/>, starting a new one after
+        /// <paramref name="perRow"/>. Rows are built here because Yoga sizes the items of a wrapping flex box late and stacks
+        /// them. Upright phones stack a row's cards (USS; loot stays in rows of two).</summary>
+        static void AddToRow(VisualElement rows, VisualElement el, int perRow)
+        {
+            var row = rows.childCount > 0 ? rows[rows.childCount - 1] : null;
+            if (row == null || row.childCount >= perRow) { row = Ui.Div("away-cards"); rows.Add(row); }
+            row.Add(el);
+        }
+
+        /// <summary>Fill the last row with empty cards (<paramref name="cls"/>: the cards' class, for the same padding), so its
+        /// cards stay as wide as the rows' above.</summary>
+        static void EvenOut(VisualElement rows, int perRow, string cls)
+        {
+            if (rows.childCount < 2) return; // one row: its items share the width
+            var row = rows[rows.childCount - 1];
+            while (row.childCount < perRow) row.Add(Ui.Div("away-cell", cls, "away-gap"));
+        }
+
 
         VisualElement Alerts(OfflineReport r)
         {
@@ -351,183 +396,205 @@ namespace Lemrov.Unity.UI
             return t;
         }
 
-        VisualElement Highlights(OfflineReport r, GameContent c)
+        /// <summary>What you gained, a card each: level-ups, pets and places found, then proficiency, three to a row. One card and
+        /// one proficiency: the proficiency takes the other two columns. Then two to a row, smaller, the skills that gained
+        /// xp but no level.</summary>
+        VisualElement Gains(OfflineReport r, Game game)
         {
-            var sec = Ui.Div("away-highlights");
-            foreach (var kv in r.Levels)
-            {
-                var skill = c.Skill(kv.Key);
-                string n = skill != null ? skill.Name : kv.Key;
-                var h = Highlight("tone-gold", Art.Sprite(Art.Skill(kv.Key), 0, n, "away-icon"), "LEVEL UP", n + " " + kv.Value[0] + " → " + kv.Value[1]);
-                AddBeat(h, "proficiency", 0.6f, 2f).Flash = true;
-                sec.Add(h);
-            }
+            var c = game.Content;
+            var sec = Ui.Div("away-gains");
+            var cards = Ui.Div("away-rows");
+            var xp = new List<KeyValuePair<string, double>>(r.Xp);
+            xp.Sort((a, b) => b.Value.CompareTo(a.Value));
+            int big = 0;
+            foreach (var kv in xp)
+                if (r.Levels.ContainsKey(kv.Key)) { AddToRow(cards, LevelUp(game, kv.Key, r.Levels[kv.Key], kv.Value), 3); big++; }
             foreach (var p in r.Pets)
             {
                 var icon = Art.Sprite(Art.Load("Pets", p.Id), 0, p.Name, "away-icon");
                 if (live) HoverCard.Attach(icon, WikiKind.Pet, p.Id);
                 double after;
                 string when = r.PetFoundAfterSeconds.TryGetValue(p.Id, out after) ? "Found after " + Format.Duration(Math.Max(60, after)) : null;
-                var h = Highlight("tone-pet", icon, "NEW PET", p.Name, when);
-                AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
-                sec.Add(h);
+                AddToRow(cards, Find("tone-pet", icon, "NEW PET", p.Name, when), 3);
+                big++;
             }
             foreach (var n in r.NodesFound)
             {
                 var icon = Art.Sprite(Art.Node(n), 0, n.Name, "away-icon");
                 if (live) HoverCard.Attach(icon, WikiKind.Node, n.Id);
-                var h = Highlight("tone-gold", icon, "HIDDEN PLACE FOUND", n.Name, c.Skill(n.SkillId).Name + " level " + n.LevelRequired);
-                AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
-                sec.Add(h);
+                AddToRow(cards, Find("tone-gold", icon, "HIDDEN PLACE FOUND", n.Name, c.Skill(n.SkillId).Name + " level " + n.LevelRequired), 3);
+                big++;
             }
-            foreach (var a in r.Achievements)
+            if (r.ShackFound)
             {
-                var h = Highlight("tone-good", Art.Sprite(Art.Skill("achievements"), 0, a.Name, "away-icon"), "ACHIEVEMENT",
-                    a.Name + (a.RewardCoins > 0 ? "  +" + Format.Compact(a.RewardCoins) + "g" : ""));
-                AddBeat(h, "claim", 0.5f, 2f);
-                sec.Add(h);
+                AddToRow(cards, Find("tone-gold", Art.Sprite(Art.Skill(Home.SkillId), 0, "Construction", "away-icon"), "NEW SKILL",
+                    c.Skill(Home.SkillId).Name, "The Abandoned Shack is yours: open Home"), 3);
+                big++;
             }
+            foreach (var p in r.Proficiency)
+            {
+                var card = ProficiencyCard(p, c);
+                AddToRow(cards, card, 3);
+                if (big == 1 && r.Proficiency.Count == 1) card.AddToClassList("away-span-2");
+            }
+            if (cards.childCount > 0) sec.Add(cards);
+
+            var small = Ui.Div("away-rows");
+            foreach (var kv in xp)
+                if (!r.Levels.ContainsKey(kv.Key)) AddToRow(small, SkillXp(game, kv.Key, kv.Value), 2);
+            EvenOut(small, 2, "away-skill");
+            if (small.childCount > 0) sec.Add(small);
             return sec.childCount > 0 ? sec : null;
         }
 
-        /// <summary>A strip of chips under the highlights, one per node (or combat style) that gained proficiency:
-        /// its level before → after and a bar toward the next.</summary>
-        VisualElement ProficiencyStrip(OfflineReport r, GameContent c)
+        /// <summary>"LEVEL UP: Fishing 4 → 10", how far to the next, and the bar.</summary>
+        VisualElement LevelUp(Game game, string skillId, int[] levels, double xp)
         {
-            if (r.Proficiency.Count == 0) return null;
-            var sec = Ui.Div("away-prof");
-            var profIcon = Art.Load("Ui", "icon_proficiency");
-            foreach (var p in r.Proficiency)
-            {
-                var node = p.NodeId != null ? c.Node(p.SkillId, p.NodeId) : null;
-                var skill = c.Skill(p.SkillId);
-                string name = node != null ? node.Name : skill != null ? skill.Name : p.SkillId;
-                bool up = p.LevelAfter > p.LevelBefore;
-
-                var chip = Ui.Div("away-prof-chip");
-                var well = Ui.Div("away-well", "away-prof-well");
-                well.Add(Art.Sprite(node != null ? Art.Node(node) : Art.Skill(p.SkillId), 0, name, "away-icon-small"));
-                chip.Add(well);
-                var col = Ui.Div("away-grow");
-                var line = Ui.Div("away-row");
-                line.Add(Ui.Text(name, "away-prof-name"));
-                line.Add(Ui.Div("away-grow"));
-                line.Add(Art.Sprite(profIcon, 0, "Proficiency", "away-prof-icon"));
-                line.Add(Ui.Text(up ? p.LevelBefore + " → " + p.LevelAfter : p.LevelAfter.ToString(), "away-prof-lv", up ? "up" : "same"));
-                col.Add(line);
-                var bar = Ui.Div("away-prof-bar");
-                var fill = Ui.Div("away-bar-fill", "away-prof-fill");
-                float to = p.LevelAfter >= XpTable.MaxLevel ? 100f : (float)(p.Progress * 100);
-                fill.style.width = Length.Percent(to);
-                bar.Add(fill);
-                col.Add(bar);
-                chip.Add(col);
-                if (live) HoverCard.Hint(chip, up ? name + " proficiency " + p.LevelBefore + " → " + p.LevelAfter : name + " proficiency " + p.LevelAfter);
-                sec.Add(chip);
-                var beat = AddBeat(chip, "click", up ? 0.4f : 0.3f, 1f);
-                beat.Bar = fill;
-                beat.BarTo = to;
-                beat.Flash = up;
-            }
-            return sec;
+            var skill = game.Content.Skill(skillId);
+            string n = skill != null ? skill.Name : skillId;
+            VisualElement caps, line;
+            var card = Card("tone-gold", Art.Sprite(Art.Skill(skillId), 0, n, "away-icon"), "LEVEL UP", n + " " + levels[0] + " → " + levels[1], out caps, out line);
+            var beat = AddBeat(card, "levelup", 0.5f, 2f);
+            beat.Flash = true;
+            AddProgress(game, skillId, caps, card[1], beat); // beside the caps: "Construction 96 → 98" needs its whole line
+            if (live) HoverCard.Hint(card, "+" + Format.Compact(xp) + " " + n + " xp");
+            return card;
         }
 
-        static VisualElement Highlight(string tone, VisualElement icon, string kind, string text, string detail = null)
+        /// <summary>A skill that gained xp but no level: a smaller card.</summary>
+        VisualElement SkillXp(Game game, string skillId, double xp)
         {
-            var h = Ui.Div("away-highlight", tone);
+            var skill = game.Content.Skill(skillId);
+            string n = skill != null ? skill.Name : skillId;
+            var card = Ui.Div("away-cell", "away-skill");
+            card.Add(Art.Sprite(Art.Skill(skillId), 0, n, "away-icon"));
+            var col = Ui.Div("away-grow");
+            var line = Ui.Div("away-row");
+            line.Add(Ui.Text(n, "away-skill-name"));
+            line.Add(Ui.Text("LV " + XpTable.LevelForXp(game.State.Skill(skillId).Xp), "away-skill-lv"));
+            var amount = Ui.Text("+" + Format.Compact(xp) + " xp", "away-skill-xp");
+            line.Add(amount);
+            col.Add(line);
+            card.Add(col);
+            var beat = AddBeat(card);
+            AddProgress(game, skillId, line, col, beat);
+            Counts(beat, amount, xp, v => "+" + Format.Compact(v) + " xp");
+            return card;
+        }
+
+        /// <summary>"2% to 11" at the end of <paramref name="line"/> (nothing at the top level), and the skill's bar under it.</summary>
+        static void AddProgress(Game game, string skillId, VisualElement line, VisualElement col, Beat beat)
+        {
+            double now = game.State.Skill(skillId).Xp;
+            int level = XpTable.LevelForXp(now);
+            bool top = level >= XpTable.MaxLevel;
+            line.Add(Ui.Div("away-fill-gap"));
+            if (!top) line.Add(Ui.Text(Format.Percent(XpTable.ProgressToNext(now)) + " to " + (level + 1), "away-next"));
+            AddBar(col, beat, top ? 100f : (float)(XpTable.ProgressToNext(now) * 100)).style.backgroundColor = Theme.Skill(skillId);
+        }
+
+        static VisualElement AddBar(VisualElement col, Beat beat, float percent)
+        {
+            var bar = Ui.Div("away-bar");
+            var fill = Ui.Div("away-bar-fill");
+            fill.style.width = Length.Percent(percent);
+            bar.Add(fill);
+            col.Add(bar);
+            beat.Bar = fill;
+            beat.BarTo = percent;
+            return fill;
+        }
+
+        /// <summary>A pet, a hidden place, a new skill: something found, with its fanfare.</summary>
+        VisualElement Find(string tone, VisualElement icon, string kind, string text, string detail)
+        {
+            VisualElement caps, line;
+            var card = Card(tone, icon, kind, text, out caps, out line);
+            if (detail != null) card[1].Add(Ui.Text(detail, "away-next"));
+            AddBeat(card, "pet", 0.7f, 2.5f).Flash = true;
+            return card;
+        }
+
+        /// <summary>A node (or combat style) that gained proficiency: its level before → after and a bar toward the next.</summary>
+        VisualElement ProficiencyCard(ProficiencyGain p, GameContent c)
+        {
+            var node = p.NodeId != null ? c.Node(p.SkillId, p.NodeId) : null;
+            var skill = c.Skill(p.SkillId);
+            string name = node != null ? node.Name : skill != null ? skill.Name : p.SkillId;
+            bool up = p.LevelAfter > p.LevelBefore;
+            string level = up ? p.LevelBefore + " → " + p.LevelAfter : p.LevelAfter.ToString();
+            VisualElement caps, line;
+            var card = Card("tone-steel", Art.Sprite(node != null ? Art.Node(node) : Art.Skill(p.SkillId), 0, name, "away-icon"), null, name, out caps, out line);
+            line.Add(Ui.Div("away-fill-gap"));
+            line.Add(Art.Sprite(Art.Load("Ui", "icon_proficiency"), 0, "Proficiency", "away-prof-icon"));
+            line.Add(Ui.Text(level, "away-prof-lv", up ? "up" : "same"));
+            var beat = AddBeat(card, "click", up ? 0.4f : 0.3f, 1f);
+            beat.Flash = up;
+            AddBar(card[1], beat, p.LevelAfter >= XpTable.MaxLevel ? 100f : (float)(p.Progress * 100));
+            if (live) HoverCard.Hint(card, name + " proficiency " + level);
+            return card;
+        }
+
+        /// <summary>A card: the icon in a well, a small caps <paramref name="kind"/> (or none) over <paramref name="text"/>.
+        /// <paramref name="caps"/> and <paramref name="line"/> are their rows, for what goes at the right; card[1] is the column,
+        /// for what goes under them.</summary>
+        static VisualElement Card(string tone, VisualElement icon, string kind, string text, out VisualElement caps, out VisualElement line)
+        {
+            var card = Ui.Div("away-cell", "away-highlight", tone);
             var well = Ui.Div("away-well");
             well.Add(icon);
-            h.Add(well);
-            var col = Ui.Div("away-grow");
-            col.Add(Ui.Text(kind, "away-highlight-kind"));
-            col.Add(Ui.Text(text, "away-highlight-text"));
-            if (detail != null) col.Add(Ui.Text(detail, "away-dim"));
-            h.Add(col);
-            return h;
+            card.Add(well);
+            var col = Ui.Div("away-grow", "away-highlight-col");
+            caps = Ui.Div("away-row");
+            caps.Add(Ui.Text(kind ?? "", "away-highlight-kind"));
+            if (kind != null) col.Add(caps);
+            line = Ui.Div("away-row", "away-highlight-line");
+            line.Add(Ui.Text(text, "away-highlight-text"));
+            col.Add(line);
+            card.Add(col);
+            return card;
         }
 
-        /// <summary>The action you left running: whether it still is, and the xp each skill got (with its level bar).</summary>
-        VisualElement Action(OfflineReport r, Game game)
+        /// <summary>The trophy button's count (it comes in with the reveal) and the list behind it.</summary>
+        void BuildAchievements(OfflineReport r)
         {
-            if (r.ActionDescription == null && r.Xp.Count == 0) return null;
-            var c = game.Content;
-            var block = Ui.Div("away-block");
-            block.Add(Section("Your action", null));
-            var card = Ui.Div("away-card");
-
-            var xp = new List<KeyValuePair<string, double>>(r.Xp);
-            xp.Sort((a, b) => b.Value.CompareTo(a.Value));
-
-            var head = Ui.Div("away-row");
-            var well = Ui.Div("away-well");
-            var sa = r.StopReason == null ? game.CurrentAction as SkillAction : null;
-            if (sa != null && sa.Describe == r.ActionDescription) well.Add(Art.Sprite(Art.Node(sa.Node), 0, sa.Node.Name, "away-icon"));
-            else if (xp.Count > 0) well.Add(Art.Sprite(Art.Skill(xp[0].Key), 0, xp[0].Key, "away-icon"));
-            if (well.childCount > 0) head.Add(well);
-            var col = Ui.Div("away-grow");
-            col.Add(Ui.Text(r.ActionDescription ?? "Experience", "away-name"));
-            if (r.StopReason != null) col.Add(Ui.Text("Stopped after " + Format.Duration(r.StoppedAfterSeconds) + ": " + r.StopReason, "away-stopped"));
-            head.Add(col);
-            if (r.ActionDescription != null && r.StopReason == null)
+            if (r.Achievements.Count == 0) return;
+            Ui.SetText(trophyCount, r.Achievements.Count.ToString());
+            AddBeat(trophy, "claim", 0.5f, 2f);
+            achievements.Content.Add(Section("Achievements", r.Achievements.Count + " earned"));
+            foreach (var a in r.Achievements)
             {
-                var status = Ui.Div("away-status");
-                status.Add(Ui.Div("away-status-dot"));
-                status.Add(Ui.Text("Still running", "away-status-text"));
-                head.Add(status);
+                var card = Ui.Div("away-achievement");
+                var well = Ui.Div("away-well");
+                well.Add(Art.Sprite(Art.Skill("achievements"), 0, a.Name, "away-icon"));
+                card.Add(well);
+                var col = Ui.Div("away-grow");
+                col.Add(Ui.Text(a.Name, "away-achievement-name"));
+                col.Add(Ui.Text(a.Description, "away-dim"));
+                card.Add(col);
+                if (a.RewardCoins > 0)
+                {
+                    card.Add(ItemIcon.Plain(runner.Game.Content.Item(ItemIds.Coins), ItemIds.Coins, "icon-small"));
+                    card.Add(Ui.Text("+" + Format.Whole(a.RewardCoins), "away-tile-count", "away-achievement-coins"));
+                }
+                achievements.Content.Add(card);
             }
-            card.Add(head);
-            AddBeat(head);
-
-            foreach (var kv in xp)
-            {
-                var skill = c.Skill(kv.Key);
-                double now = game.State.Skill(kv.Key).Xp;
-                int level = XpTable.LevelForXp(now);
-                int[] lv;
-                bool up = r.Levels.TryGetValue(kv.Key, out lv);
-
-                var row = Ui.Div("away-xp");
-                var line = Ui.Div("away-row");
-                if (xp.Count > 1) line.Add(Art.Sprite(Art.Skill(kv.Key), 0, skill != null ? skill.Name : kv.Key, "away-icon-small"));
-                if (xp.Count > 1) line.Add(Ui.Text(skill != null ? skill.Name : kv.Key, "away-xp-skill"));
-                line.Add(Ui.Text(up ? "LV " + lv[0] + " → " + lv[1] : "LV " + level, "away-lv", up ? "up" : "same"));
-                var amount = Ui.Text("+" + Format.Compact(kv.Value) + " xp", "away-xp-amount");
-                line.Add(amount);
-                line.Add(Ui.Div("away-grow"));
-                if (level < XpTable.MaxLevel)
-                    line.Add(Ui.Text(Format.Percent(XpTable.ProgressToNext(now)) + " to " + (level + 1), "away-dim"));
-                row.Add(line);
-                var bar = Ui.Div("away-bar");
-                var fill = Ui.Div("away-bar-fill");
-                fill.style.width = Length.Percent((float)(XpTable.ProgressToNext(now) * 100));
-                fill.style.backgroundColor = Theme.Skill(kv.Key);
-                bar.Add(fill);
-                row.Add(bar);
-                card.Add(row);
-                var beat = AddBeat(row, up ? "levelup" : "click", up ? 0.5f : 0.3f, up ? 2f : 1.2f);
-                beat.Bar = fill;
-                beat.BarTo = (float)(XpTable.ProgressToNext(now) * 100);
-                beat.Flash = up;
-                Counts(beat, amount, kv.Value, v => "+" + Format.Compact(v) + " xp");
-            }
-            block.Add(card);
-            return block;
         }
 
-        /// <summary>One row per foreman: where they worked and what they brought back (items only, no xp).</summary>
+        /// <summary>A card per foreman, two to a row: where they worked and what they brought back (items only, no xp).</summary>
         VisualElement Foremen(OfflineReport r, Game game)
         {
             if (r.ForemanTrips.Count == 0) return null;
             var c = game.Content;
-            var block = Ui.Div("away-block");
+            var block = Ui.Div("away-foremen");
             block.Add(Section(r.ForemanTrips.Count == 1 ? "Foreman" : "Foremen", "items only, no xp"));
-            var card = Ui.Div("away-card", "away-list");
+            var rows = Ui.Div("away-rows");
             foreach (var kv in r.ForemanTrips)
             {
                 var skill = c.Skill(kv.Key);
                 var u = game.ForemanUpgrade(kv.Key);
                 string name = skill != null ? skill.Name + " " + skill.ForemanWord : "Foreman";
-                var row = Ui.Div("away-row", "away-foreman");
+                var row = Ui.Div("away-cell", "away-foreman");
                 var well = Ui.Div("away-well");
                 well.Add(u != null ? Art.Sprite(Art.Upgrade(u), 0, u.Name, "away-icon") : Art.Sprite(Art.Skill(kv.Key), 0, name, "away-icon"));
                 row.Add(well);
@@ -536,7 +603,7 @@ namespace Lemrov.Unity.UI
                 col.Add(Ui.Text(Format.Whole(kv.Value) + (kv.Value == 1 ? " trip" : " trips") + Where(c, r, kv.Key), "away-dim"));
                 row.Add(col);
 
-                // Chips under the text, the same for every foreman (the loot grid names the items).
+                // Chips under the text (the loot grid names the items).
                 Dictionary<string, long> items;
                 if (r.ForemanItems.TryGetValue(kv.Key, out items))
                 {
@@ -551,10 +618,11 @@ namespace Lemrov.Unity.UI
                     }
                     if (chips.childCount > 0) col.Add(chips);
                 }
-                card.Add(row);
+                AddToRow(rows, row, 2);
                 AddBeat(row);
             }
-            block.Add(card);
+            EvenOut(rows, 2, "away-foreman");
+            block.Add(rows);
             return block;
         }
 
@@ -573,24 +641,22 @@ namespace Lemrov.Unity.UI
             return "  ·  " + string.Join("  ·  ", where.ToArray());
         }
 
-        /// <summary>Net bank change: gains (biggest first), then what was used up, in red.</summary>
-        VisualElement Loot(OfflineReport r, GameContent c, bool twoCols)
+        /// <summary>Net bank change: gains (biggest first), then what was used up, in red. Up to <paramref name="most"/> to a row.</summary>
+        VisualElement Loot(OfflineReport r, GameContent c, int most)
         {
-            if (r.Items.Count == 0) return null;
             var list = new List<KeyValuePair<string, long>>(r.Items);
+            list.RemoveAll(kv => kv.Value == 0);
+            if (list.Count == 0) return null;
             list.Sort((a, b) => (a.Value < 0) != (b.Value < 0) ? (a.Value < 0 ? 1 : -1) : Math.Abs(b.Value).CompareTo(Math.Abs(a.Value)));
-            var block = Ui.Div("away-block");
+            var block = Ui.Div("away-loot");
             block.Add(Section("Loot", list.Count == 1 ? "1 item" : list.Count + " items"));
-            // Rows built here (not a wrapping flex box: Yoga resolves % widths in a wrap late and stacks them).
-            int perRow = twoCols ? 2 : 3;
-            var grid = Ui.Div("away-loot");
-            VisualElement line = null;
+            // A few fill the row; more sit in even rows.
+            int tiles = list.Count, perRow = UiRoot.Portrait ? 2 : tiles <= most ? tiles : tiles <= 6 || tiles == 9 ? 3 : most;
+            var grid = Ui.Div("away-rows");
             foreach (var kv in list)
             {
-                if (kv.Value == 0) continue;
-                if (line == null || line.childCount == perRow) { line = Ui.Div("away-loot-row"); grid.Add(line); }
                 var item = c.Item(kv.Key);
-                var tile = Ui.Div("away-tile", kv.Value < 0 ? "used" : "gained");
+                var tile = Ui.Div("away-cell", "away-tile", kv.Value < 0 ? "used" : "gained");
                 bool rare = kv.Value > 0 && IsRare(item, kv.Key);
                 tile.EnableInClassList("away-tile-rare", rare);
                 tile.Add(live ? ItemIcon.Make(item, kv.Key, "icon-small") : ItemIcon.Plain(item, kv.Key, "icon-small"));
@@ -606,9 +672,9 @@ namespace Lemrov.Unity.UI
                     ? WikiLinks.Make(Ui.Text(n, "away-tile-name"), WikiKind.Item, item.Id, leave)
                     : Ui.Text(n, "away-tile-name"));
                 tile.Add(col);
-                line.Add(tile);
+                AddToRow(grid, tile, perRow);
             }
-            if (line != null) while (line.childCount < perRow) line.Add(Ui.Div("away-tile", "away-tile-gap")); // keep widths even
+            EvenOut(grid, perRow, "away-tile");
             block.Add(grid);
             return block;
         }
@@ -632,24 +698,38 @@ namespace Lemrov.Unity.UI
             return Rarity.IsRare(Rarity.OfItem(drops, itemId));
         }
 
-        VisualElement Extras(OfflineReport r)
+        /// <summary>Small news, a tag each. Kills only when no totals strip shows them.</summary>
+        VisualElement Extras(OfflineReport r, bool totals)
         {
-            var chips = Ui.Div("away-chips", "away-extras");
-            if (r.DailyTasks.Count > 0) chips.Add(Extra("daily", r.DailyTasks.Count + (r.DailyTasks.Count == 1 ? " daily task done" : " daily tasks done")));
-            if (r.DailyCoins > 0) chips.Add(Extra("daily", "Daily tasks paid " + Format.Whole(r.DailyCoins) + " coins"));
-            if (r.SlayerTasks > 0) chips.Add(Extra(SkillIds.Slayer, r.SlayerTasks + (r.SlayerTasks == 1 ? " Slayer task done" : " Slayer tasks done") + ", +" + Format.Whole(r.SlayerPoints) + " " + Slayer.PointsShort));
-            if (r.DungeonRuns > 0) chips.Add(Extra("dungeon", Format.Whole(r.DungeonRuns) + (r.DungeonRuns == 1 ? " dungeon run cleared" : " dungeon runs cleared")));
-            if (r.Kills > 0) chips.Add(Extra("combat", Format.Whole(r.Kills) + (r.Kills == 1 ? " monster defeated" : " monsters defeated")));
-            foreach (var chip in chips.Children()) AddBeat(chip);
-            return chips.childCount > 0 ? chips : null;
+            var tags = Ui.Div("away-chips", "away-extras");
+            if (r.DailyTasks.Count > 0) tags.Add(Extra(Art.Skill("daily"), r.DailyTasks.Count + (r.DailyTasks.Count == 1 ? " daily task done" : " daily tasks done")));
+            if (r.DailyCoins > 0) tags.Add(Extra(Art.Skill("daily"), "Daily tasks paid " + Format.Whole(r.DailyCoins) + " coins"));
+            if (r.SlayerTasks > 0) tags.Add(Extra(Art.Skill(SkillIds.Slayer), r.SlayerTasks + (r.SlayerTasks == 1 ? " Slayer task done" : " Slayer tasks done") + ", +" + Format.Whole(r.SlayerPoints) + " " + Slayer.PointsShort));
+            if (r.DungeonRuns > 0) tags.Add(Extra(Art.Skill("dungeon"), Format.Whole(r.DungeonRuns) + (r.DungeonRuns == 1 ? " dungeon run cleared" : " dungeon runs cleared")));
+            if (r.Kills > 0 && !totals) tags.Add(Extra(Art.Skill("combat"), Format.Whole(r.Kills) + (r.Kills == 1 ? " monster defeated" : " monsters defeated")));
+            foreach (var n in r.Notes) tags.Add(Extra(NoteArt(n), n.Text));
+            foreach (var tag in tags.Children()) AddBeat(tag);
+            return tags.childCount > 0 ? tags : null;
         }
 
-        static VisualElement Extra(string icon, string text)
+        static Texture2D NoteArt(OfflineNote n)
         {
-            var chip = Ui.Div("away-chip");
-            chip.Add(Art.Sprite(Art.Skill(icon), 0, text, "away-icon-small"));
-            chip.Add(Ui.Text(text, "away-chip-text"));
-            return chip;
+            switch (n.Kind)
+            {
+                case OfflineNoteKind.Ability: return Art.Ability(n.Id);
+                case OfflineNoteKind.Blessing: return Art.Skill(Devotion.SkillId);
+                case OfflineNoteKind.Quest: return Art.Skill(SkillIds.Questing);
+                case OfflineNoteKind.SoulWard: return Art.Character("reaper");
+                default: return Art.Skill(n.Id); // overtime, temp worker, rotation slot: the skill's
+            }
+        }
+
+        static VisualElement Extra(Texture2D icon, string text)
+        {
+            var tag = Ui.Div("away-chip", "away-note");
+            tag.Add(Art.Sprite(icon, 0, text, "away-icon-small"));
+            tag.Add(Ui.Text(text, "away-chip-text"));
+            return tag;
         }
 
         static VisualElement Section(string text, string note) { return Banner.Section(text, note); }

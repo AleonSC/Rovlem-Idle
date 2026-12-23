@@ -106,8 +106,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   years) and what the jump could have earned (at most the cap) is owed (`ClockDebtSeconds`, saved as `"clockDebt"`)
   and paid from the next absences, so forward-and-back still can't be repeated. Saves stamp the time actually
   ticked (`GameRunner`), not the clock, so time that never ran (a minimised window) is owed at the next load. A frame
-  longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is run as offline time too. Daily tasks finished
-  while away are listed in the report.
+  longer than `GameRules.MaxLiveTickSeconds` (sleep, long hitch) is run as offline time too. `OfflineReport`
+  holds what the Welcome back report shows; small news with no list of its own (overtime, temp workers, a blessing's tier, new
+  abilities and rotation slots, quest steps, a Soul Ward used) is an `OfflineNote` (a kind and one line), which shows as a small tag: add new
+  news there. `AwayReport.cs` draws it, on the keep doors and in the window (`modal.uss`); `node mockups/welcome-back/shot.js check` lays it out
+  with the game's USS in every state and screen size and lists what doesn't fit.
 - **Action queue** (`Core/Queue`, `Game.Queue.cs`, `Game.QueueGoals.cs`, `QueuePanel` + `QueuePanel.Editor.cs`): "+ Queue"
   on any node, recipe or monster adds a step. Each step has a **time cap** (default 1 h; −/+ in 15 min under an hour,
   then 1 h; Max fills the free time) and a **goal** (`QueueLimit`), and ends at whichever comes first: Time only;
@@ -1040,7 +1043,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Sort by box, not by page: on the Slayer page the board of posters is character-facing, the points and tally cards beside
     it player-facing.
   - Looks the owner approved before this rule stay until a new mockup is approved: the wooden title planks and ribbons on
-    player-facing pages, the parchment tips, the open books (wiki, completion log, Statistics).
+    player-facing pages, the parchment tips, the open books (wiki, completion log, Statistics). The Welcome back report's name is
+    already plain text, on the owner's word ("this is player facing"); its Collect ribbon stays.
 - Palette: modern medieval fantasy. Dark stone panels, parchment text, gold accents. The palette lives
   only in USS (variables in `Styles/palette.uss`); use the `tone-gold/danger/good/steel/pet` classes on badges,
   bars and toasts, and `Theme.Category` (a `tone-cat-*` class) for item tiles. Skill colours come from content

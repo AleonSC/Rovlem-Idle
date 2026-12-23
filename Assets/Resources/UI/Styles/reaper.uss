@@ -62,12 +62,17 @@
 .hall-mark-ribbon { width: 180px; height: 46px; margin-left: 12px; }
 
 .portrait .away-frame { width: 94%; }
-.portrait .away-cols { flex-direction: column; margin: 0 0 14px 0; }
-.portrait .away-col { margin: 0; flex-grow: 0; flex-basis: auto; } /* stacked: basis 0 would collapse each column */
+.portrait .away-player { font-size: 20px; margin: 10px 44px 0 44px; } /* clear of the trophy button */
+.portrait .away-tags { flex-direction: column; align-items: center; }
+.portrait .away-status { margin-top: 6px; max-width: 100%; }
 .portrait .away-totals { flex-wrap: wrap; }
 .portrait .away-stat { flex-basis: 40%; margin-bottom: 8px; } /* basis 0 + wrap makes Yoga mis-size the rows */
-.portrait .away-highlights { flex-direction: column; flex-wrap: nowrap; margin: 0 0 6px 0; } /* wrap mis-sizes rows here too: the 2nd card spilled over the next section */
-.portrait .away-highlight { flex-basis: auto; min-width: 0; margin: 0 0 8px 0; }
+.portrait .away-cards { flex-direction: column; margin: 0; }
+.portrait .away-cell { flex-grow: 0; flex-basis: auto; margin: 0 0 8px 0; } /* stacked: basis 0 would collapse each card */
+.portrait .away-gap { display: none; }
+.portrait .away-loot .away-cards { flex-direction: row; margin: 0 -5px 8px -5px; } /* loot: two to a row (AwayReport.Loot) */
+.portrait .away-loot .away-cell { flex-grow: 1; flex-basis: 0; margin: 0 5px; }
+.portrait .away-loot .away-gap { display: flex; }
 .portrait .reaper-card { margin-bottom: 10px; }
 .portrait .reaper-keep-row { margin-right: 0; width: 100%; }
 .portrait .reaper-keep-name { flex-grow: 1; }
