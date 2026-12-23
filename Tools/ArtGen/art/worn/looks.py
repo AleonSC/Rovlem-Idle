@@ -11,7 +11,7 @@ import math
 
 from PIL import Image
 
-from . import extras, held, leather, plate, practice, robes
+from . import extras, held, hunting, leather, plate, practice, robes
 from .pixels import F, SKIN, fist, layer, mix, over, palette, stamp, turned
 from ..core import OUTLINE, ground as shadow_under, hexc, shade
 from ..crafting import TOTEM_WOOD
@@ -332,6 +332,10 @@ def _looks():
     for kind, table in (("head", extras.HEAD), ("body", extras.BODY), ("legs", extras.LEGS), ("cape", extras.CAPE), ("boots", extras.BOOTS)):
         for item, (col, rows, own) in table.items():
             L[item] = Look(kind, rows, palette(col, own), glove=extras.CUFFS.get(item))
+    for kind, table in (("head", hunting.HEAD), ("body", hunting.BODY), ("legs", hunting.LEGS)):
+        for item, (col, rows, own) in table.items():
+            hand, rim = hunting.CUFFS.get(item, (None, None))
+            L[item] = Look(kind, rows, palette(col, own), glove=rim and (hexc(hand) if hand else SKIN, hexc(rim)), robe=item == "staghorn_robe_top")
     for style, items in practice.ITEMS.items():
         p = palette(practice.COLOUR[style], practice.OWN[style])
         for kind, item, table in zip(("head", "body", "legs"), items, (practice.HEAD, practice.BODY, practice.LEGS)):

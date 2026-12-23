@@ -42,7 +42,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 ### Core rules
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Pottery & Glass, Rank Items).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Hunting Sets, Pottery & Glass, Rank Items).
   Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
@@ -368,6 +368,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     first hit on a monster at full HP), `Shelter` (less damage taken, with Hardy under `MaxDamageCut`), `Crit`, `Chill` (monsters attack slower; nothing in
     Cautious, where you wait for their swing), `Bleed` (as barbed arrows, added to them) and `Leech` (heals you). `GearEffects.Of` sums what you wear;
     `CombatLoadout` carries it into the fight. The forecasts (time per kill, damage taken) count all but Leech, as they leave out the lifesteal talent.
+  - **Armour sets** (`Core/Combat/ArmourSets.cs`, `EquipStats.Set`, `GameContent.ArmourSetList`): a helmet, body and legs that do one gear effect together, on top of
+    their stats. The bonus counts while you wear all three and fight with their style (`ArmourSet.Full`; `GearEffects.Of` adds it). Hunter's three (`HunterSets`, worn at
+    60, the stats of Starsteel, Wyvern Hide and Arcane): Bearhide `Shelter` 8%, Wolfpelt `Crit` 3%, Staghorn `Thrift` 15% (casts that use no glyphs, added to a horn
+    staff's). Hovers and the wiki say the bonus and how many of the three you wear. Of two pieces with the same stats, "Equip best" takes the one from a set.
+    (Not `GearSets`, the loadouts you save.)
   - **Armour soaks damage**: gear defence D cuts a monster's hits by D / (D + 2 × its combat level)
     (`CombatFormulas.DamageReduction`, `GameRules.ArmourSoakPerLevel`), so a set blocks less against stronger monsters.
     A hit rolls from `MonsterMinHit` (a share of the max: `GameRules.MinHitShareLow` 10% at level 1 to
@@ -780,7 +785,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Horn makes bows and staves (`HornWeapons`, worn at 30, 50, 70), fangs barbed arrows, fur cloth (a `NodeDef.Materials` option), and musk stands in
   for sage, thyme or lavender (`MuskFor`). Six beasts have a **rare find** (`NodeDef.RareFind`, the last of their `Outputs`: one about every 3 to 5 hours
   at base speed; keen gloves help), a gold line on the card (`LootTable`). `HunterGear` makes a catch into nine capes, boots and gloves with an effect each
-  (Gear effects, below). The three armour sets are designed but not built (`mockups/hunter/README.md`).
+  (Gear effects, above), and `HunterSets` three sets of armour (Armour sets, above); only a set's body takes a rare find.
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark

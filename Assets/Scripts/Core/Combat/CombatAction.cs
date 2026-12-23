@@ -25,7 +25,7 @@ namespace Lemrov
         public SpellDef Spell;
         /// <summary>The arrow the next shot fires (Archery, in the bank), or null.</summary>
         public ItemDef Arrow;
-        /// <summary>Chance an attack uses no ammo (the weapon's <see cref="EquipStats.FreeAmmo"/>).</summary>
+        /// <summary>Chance an attack uses no ammo (the weapon's <see cref="EquipStats.FreeAmmo"/>, a set's <see cref="GearEffect.Thrift"/>).</summary>
         public double FreeAmmo;
         /// <summary>Your armour tier (<see cref="ArmourTiers.Of"/>).</summary>
         public int ArmourTier;
@@ -47,7 +47,7 @@ namespace Lemrov
                 lo.Spell = Spells.Casting(c, s, lo.Style);
                 lo.Arrow = Arrows.Firing(c, s);
                 var held = c.Item(Lemrov.Gear.Worn(s, EquipSlot.Weapon));
-                lo.FreeAmmo = held != null && held.Equip != null ? held.Equip.FreeAmmo : 0;
+                lo.FreeAmmo = (held != null && held.Equip != null ? held.Equip.FreeAmmo : 0) + GearEffects.Of(c, s, GearEffect.Thrift);
                 lo.Crit = GearEffects.Of(c, s, GearEffect.Crit);
                 lo.Bleed = GearEffects.Of(c, s, GearEffect.Bleed) + (lo.Arrow != null ? lo.Arrow.Arrow.Bleed : 0);
                 lo.Ambush = GearEffects.Of(c, s, GearEffect.Ambush);
