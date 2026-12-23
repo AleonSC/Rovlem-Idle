@@ -1,4 +1,4 @@
-"""Mockup: Inscription's library in living light, redrawn at the detail of Sailing's and Woodcutting's places. Writes a loop per time
+"""Mockup (built): Inscription's library in living light, redrawn at the detail of Sailing's and Woodcutting's places. Writes a loop per time
 of day, wide and upright, and today against new (the old art is kept in today-all*.png).
 Run: python3 mockups/inscription-fancy/make.py, then node shot.js, then python3 make.py grid.
 python3 make.py stills: the still pictures alone (3 s)."""
@@ -11,8 +11,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "Tools", "ArtGen")]
-from room import LOOKS, N, Library  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, "..", "..", "Tools", "ArtGen")]
+from art.living_inscription import LOOKS, N, Library  # noqa: E402 (built: the scene lives there now)
 
 BG = (18, 16, 14)
 STILL = 8
@@ -51,14 +51,7 @@ def save(a):
 
 
 def today():
-    """The old art, drawn once and kept."""
-    if not os.path.exists(name("today-all.png")):
-        from art import living_inscription as old
-        for tall, size, f in ((False, (432, 600), "today-all.png"), (True, (576, 256), "today-all-tall.png")):
-            sheet = Image.new("RGBA", size)
-            for k, look in enumerate(LOOKS):
-                sheet.paste(old.frames(look, tall)[6], (k * 144, 0) if tall else (0, k * 150))
-            sheet.save(name(f), optimize=True)
+    """The old art, kept from before the new was built."""
     a, b = Image.open(name("today-all.png")), Image.open(name("today-all-tall.png"))
     return [a.crop((0, k * 150, 432, k * 150 + 150)) for k in range(4)], [b.crop((k * 144, 0, k * 144 + 144, 256)) for k in range(4)]
 

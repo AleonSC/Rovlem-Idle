@@ -1,4 +1,4 @@
-"""Out of the library's windows: one wide valley seen from high in a tower, so each window shows its own part of it. A snow peak
+"""Out of the windows of Inscription's living library (living_inscription.py): one wide valley seen from high in a tower, so each window shows its own part of it. A snow peak
 with a waterfall to the left, the scribes' spire over a lake in the middle, the town to the right; one sun or moon crosses all
 three. Only + - * / sqrt floor on numpy arrays, so the art check matches on any CPU."""
 
@@ -8,8 +8,8 @@ import random
 import numpy as np
 from PIL import Image, ImageDraw
 
-from art.living_crafting import CLOUD, HAZE, SKY, SUN, TINT
-from art.living_crafting_kit import TAU, ramp, vn
+from .living_crafting import CLOUD, HAZE, SKY, SUN, TINT
+from .living_crafting_kit import TAU, ramp, vn
 
 FARK = {"dawn": .36, "day": .34, "dusk": .40, "night": .20}  # the far peaks: how hazy, and the haze's colour, cooler than the sky
 FARC = {"dawn": (158, 116, 176), "day": (176, 212, 234), "dusk": (112, 64, 132), "night": (60, 84, 150)}

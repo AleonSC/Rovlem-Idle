@@ -1,12 +1,12 @@
-"""What stands in Inscription's library (room.py), each piece drawn from an origin so the wide and the upright room can both place
-it, on Crafting's canvas (Tools/ArtGen/art/living_crafting_kit.py): the lights shape it and throw its shadow."""
+"""What stands in Inscription's living library (living_inscription.py), each piece drawn from an origin so the wide and the upright
+room can both place it, on Crafting's canvas (living_crafting_kit.py): the lights shape it and throw its shadow."""
 
 import math
 import random
 
 import numpy as np
 
-from art.living_crafting_kit import TAU, grain, pick, ramp, vn
+from .living_crafting_kit import TAU, grain, pick, ramp, vn
 
 STONE = ramp("1a1626 2c2740 433c5a 5e5578 7f7699 a59dba cdc7da")
 OAK = ramp("2a140e 46231a 68382a 8e5034 b87044 dc9c60 f8cc90")

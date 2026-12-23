@@ -1,5 +1,8 @@
 # Inscription: the library redrawn (mockup)
 
+**Built** on 2026-12-23 at 45% (option B): `Tools/ArtGen/art/living_inscription.py` with `living_inscription_props.py` and
+`living_inscription_view.py`, shown by `SkillPanel.Living`. "Today" in the pictures is from before it (`today*.png`).
+
 The living light backdrop behind the Inscription recipes, redrawn at the detail of Sailing's and Woodcutting's places. The same
 room as today with the same things in the same spots: shelves round three arched windows, the ladder, the rune rug, the floating
 grimoire, floating candles, books on the wing. Same sizes (432x150, upright 144x256), same 4 s loop per time of day.
