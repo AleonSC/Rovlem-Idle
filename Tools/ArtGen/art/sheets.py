@@ -349,6 +349,8 @@ def ui_assets():
     book.save(os.path.join(d, "icon_about.png"))
     from .signs import signs  # the banner kit's planks and ribbons
     signs(d)
+    from .stall import stall  # the Trading Post's market stall
+    stall(d)
     from .achievement_hall import achievement_hall  # the achievements page's banners and trophy shields
     achievement_hall(d)
     node_scene(d)

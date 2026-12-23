@@ -427,11 +427,10 @@ static partial class Tests
                 if (id.StartsWith("farmstrip")) continue; // not a skill's backdrop: Farming's plot strip and chores, Woodcutting's trees, Fishing's waters, Thieving's places, Crafting's workshop and Smithing's forge, checked below
                 if (id == "citygate") continue; // the launch screen's gate, checked below
                 bool page = id == "daily" || id == "bank" || id == "shop"; // whole pages (living_daily.py, living_rooms.py): solid cards, no still scene, so no blurs
-                if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still; the cards' blurs per look
+                if (id == "trading") // the Trading Post page (living_market.py, PageScene): no still, and no frosted cards, so no blurs
                 {
                     foreach (var look in new[] { "night", "dawn", "day", "dusk" })
-                        foreach (var need in new[] { "BackdropFx/trading_living_" + look + ".txt", "BackdropFx/trading_living_" + look + "_portrait.txt",
-                            "LivingBackdrops/trading_" + look + "_blur.png", "LivingBackdrops/trading_" + look + "_tall_blur.png" })
+                        foreach (var need in new[] { "BackdropFx/trading_living_" + look + ".txt", "BackdropFx/trading_living_" + look + "_portrait.txt" })
                             if (!File.Exists(art + need)) missing.Add(need);
                     continue;
                 }
@@ -905,7 +904,11 @@ static partial class Tests
         // The banner kit's planks and ribbons (ArtGen signs()).
         foreach (var id in new[] { "plank_wood", "plank_wood_mid", "plank_wood_small", "ribbon_roll", "ribbon_roll_small", "ribbon_face", "ribbon_face_small", "ribbon_face_off", "ribbon_face_off_small",
             // The achievements page's banners and trophies (ArtGen achievement_hall.py).
-            "banner_rod", "banner_cloth", "banner_cloth_trim", "banner_roll", "banner_roll_caps", "banner_tail", "banner_tail_hem", "banner_ghost", "trophy_shield", "trophy_shield_done" })
+            "banner_rod", "banner_cloth", "banner_cloth_trim", "banner_roll", "banner_roll_caps", "banner_tail", "banner_tail_hem", "banner_ghost", "trophy_shield", "trophy_shield_done",
+            // The Trading Post's market stall (ArtGen stall.py).
+            "stall_awning", "stall_awning_dye", "stall_wall", "stall_shelf", "stall_post", "stall_counter", "stall_counter_front", "stall_pennant", "stall_pennant_dye",
+            "stall_crate", "stall_crate_on", "stall_crate_small", "stall_crate_small_on", "stall_price", "stall_price_small", "stall_sign", "stall_sign_on", "stall_beam",
+            "stall_chain", "stall_lantern", "stall_glow", "stall_tag", "stall_tag_on", "stall_pin" })
             if (!File.Exists(art + "Ui/" + id + ".png")) missing.Add("Ui/" + id);
         // Cursor cosmetics are sprites (ArtGen cursors()), named by cosmetic id.
         foreach (var c in content.CosmeticsFor(CosmeticSlot.Cursor))

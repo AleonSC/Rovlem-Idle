@@ -1,6 +1,8 @@
-# Trading Post rework (mockup)
+# Trading Post rework (built)
 
-The owner asked for a visual rework of the Trading Post (2026-12-23). **Latest: `7`, `8`, `9`**, option A with the deal card and items the owner asked for. Not built yet.
+The owner asked for a visual rework of the Trading Post (2026-12-23). **Latest: `7`, `8`, `9`**, option A with the deal card and items the owner asked for.
+Built the same day ("Build it"): `TradingPostPanel*.cs`, `trading.uss`, art in `Tools/ArtGen/art/stall.py`. `10-built.png` and `11-built-phone.png` show it as built (`12-built-art.png`: its sprites),
+laid out with the game's own USS and art by `node built-shot.js` (not a game capture; it also checks every screen size for cut-off text).
 
 Today (`0-today.png`): a list of stalls at the left, tall buy cards, and the Sell list under them. The Cooking stall offers 18 goods,
 which pushes the Sell list far below the fold.
@@ -36,4 +38,4 @@ phone with Large text): nothing. `OUT=dir node shot.js` also draws Cooking, Mini
 
 HTML at the game's own canvas size with its own styles and art, not a game capture. Levels, bank and stock left are made up; `data.js` (goods, prices, ranks,
 one restock) is dumped from the game's content. The stall's art (awning, crates, signs, lanterns) is a stand-in drawn in `kit.js`: the real thing would
-come from `Tools/ArtGen`.
+come from `Tools/ArtGen` (and does).

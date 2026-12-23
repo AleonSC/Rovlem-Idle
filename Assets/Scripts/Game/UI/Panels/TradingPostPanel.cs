@@ -1,28 +1,39 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UIElements;
 using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The Trading Post (TradingPost.cs), opened by exploring its site on the Cartography map. Left, the stalls (one
-    /// per skill, with your level and what the stall pays you); right, the picked stall: what it pays (by your rank,
-    /// with a bar to the next), the goods it has in stock this restock (a rotating pick that changes every 4 hours: stock, amount, Buy), then your goods it buys (shop price struck through, the stall's price, Sell 100 / Sell all).
-    /// mockups/trading-post.
+    /// The Trading Post (TradingPost.cs), opened by exploring its site on the Cartography map: a market stall per skill
+    /// (mockups/trading-post-rework, option A). This file: the head, the hanging signs that pick a stall, and which good is
+    /// picked. TradingPostPanel.Stall.cs: the stall, with what's for sale in crates and your items on the shelf under them.
+    /// TradingPostPanel.Deal.cs: the picked good's card, to buy or sell it.
     /// </summary>
-    public sealed class TradingPostPanel : Panel
+    public sealed partial class TradingPostPanel : Panel
     {
+        sealed class Sign { public string SkillId; public VisualElement Root; public Label Tag; }
+
+        /// <summary>Narrower than this (4:3 screens) the deal card is slimmer and the merchant leaves; under the second, the signs drop
+        /// their names.</summary>
+        const float SlimWidth = 1050f, NamesWidth = 1112f;
+
         readonly Game game;
         readonly Toasts toasts;
         readonly Label coins, restock, restockLine;
-        readonly VisualElement closed, body, stallRows, stallBody;
+        readonly VisualElement closed, body;
         readonly PageScene scene;
-        bool portrait;
-        /// <summary>Per-frame updates for the stall card's numbers (change-only setters).</summary>
-        readonly List<Action> live = new List<Action>();
-        readonly List<Action> listLive = new List<Action>();
-        string pick;
+        readonly List<Sign> signs = new List<Sign>();
+        Carousel signScroll;
+        bool portrait, slim;
+
+        /// <summary>The stall on show; the picked good, and whether it's one of yours (to sell) or one for sale.</summary>
+        string stallId, pick;
+        bool selling;
+        /// <summary>When the pick last moved by itself (it sold out).</summary>
+        float pickMoved = -1;
         long stamp = -1;
         Throttle clock;
 
@@ -33,11 +44,11 @@ namespace Lemrov.Unity.UI
             scene = new PageScene(Root, "trading", true);
             VisualElement left, right, col;
             Root.Add(Banner.Head(Art.Sprite(Art.Skill("trading"), 0, "Trading Post"), "Trading Post", out left, out right, out col));
-            var counter = Banner.Card("trade-coins");
-            counter.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "trade-coins-icon"));
+            var purse = Banner.Card("trade-coins");
+            purse.Add(Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "trade-coins-icon"));
             coins = Ui.Text("", "trade-coins-num");
-            counter.Add(coins);
-            left.Add(counter);
+            purse.Add(coins);
+            left.Add(purse);
             var clockBox = Banner.DimCard("trade-restock");
             clockBox.Add(Art.Sprite(Art.Load("Ui", "icon_time"), 0, "Restock", "trade-restock-icon"));
             var clockCol = Ui.Div("trade-restock-col");
@@ -47,9 +58,8 @@ namespace Lemrov.Unity.UI
             clockBox.Add(clockCol);
             HoverCard.Hint(clockBox, "Every " + GameRules.TradeRotateHours + " hours each stall restocks with a new pick of its goods, while you're away too.");
             right.Add(clockBox);
-            col.Add(Ui.Text("Buy what you don't gather. Sell what you do, for more as you rank up.", "dim"));
             // Portrait: the top bar shows the coins and the head has no room for the clock box, so the restock time
-            // goes on its own line under the subtitle (USS shows one or the other).
+            // goes on its own line under the title (USS shows one or the other).
             restockLine = Ui.Text("", "dim", "small", "trade-restock-line");
             col.Add(restockLine);
 
@@ -57,30 +67,30 @@ namespace Lemrov.Unity.UI
             Root.Add(closed);
 
             body = Ui.Div("trade-body");
-            var list = Banner.DimCard("trade-stalls");
-            list.Add(Banner.Section("Stalls", null));
-            var listScroll = new Carousel("trade-stall-scroll");
-            stallRows = Ui.Div("trade-stall-rows");
-            listScroll.Add(stallRows);
-            list.Add(listScroll);
-            list.Add(Ui.Text("A stall pays you more for its skill's goods as you rank up: +"
-                + Format.Percent(GameRules.TradeSellPractitioner) + " at Practitioner (" + Ranks.PractitionerLevel + "), +"
-                + Format.Percent(GameRules.TradeSellMaster) + " at Master (" + Ranks.MasterLevel + ").", "dim", "small", "trade-stalls-note"));
-            body.Add(list);
-            scene.Frost(list);
-            var scroll = new Carousel("panel-scroll", "trade-scroll");
-            var stallCard = Banner.Card("trade-stall");
-            stallBody = Ui.Div("trade-stall-body"); // rebuilt on its own: the card keeps its inner line and frost
-            stallCard.Add(stallBody);
-            scene.Frost(stallCard);
-            scroll.Add(stallCard);
-            body.Add(scroll);
+            var row = Ui.Div("trade-row");
+            row.Add(BuildStall());
+            row.Add(BuildDeal());
+            body.Add(row);
+            body.Add(BuildSigns()); // after the stall, so their tags hang over its awning (USS puts them on top)
+            body.RegisterCallback<GeometryChangedEvent>(e => FitWidth(e.newRect.width));
             Root.Add(body);
         }
 
-        public override void OnShow() { stamp = -1; clock.Reset(); }
+        void FitWidth(float width)
+        {
+            if (!(width > 0)) return;
+            slim = !portrait && width < SlimWidth;
+            body.EnableInClassList("slim", slim);
+            body.EnableInClassList("bare-signs", !portrait && width < NamesWidth);
+        }
 
-        public override void SetPortrait(bool p) { portrait = p; }
+        public override void OnShow() { stamp = -1; clock.Reset(); confirmUntil = -1; }
+
+        public override void SetPortrait(bool p)
+        {
+            portrait = p;
+            PlaceDeal();
+        }
 
         public override void Refresh()
         {
@@ -90,241 +100,124 @@ namespace Lemrov.Unity.UI
             Ui.Show(body, open);
             scene.Tick(open, portrait);
             if (!open) return;
-            if (pick == null || game.Stall(pick) == null) pick = game.Stalls.Count > 0 ? game.Stalls[0].SkillId : null;
-            // Structure: the pick, every skill's rank (stall tags), which of the pick's goods you hold or have locked.
-            var s = new Stamp().Add(pick).Add(game.TradeWindow());
+            if (stallId == null || game.Stall(stallId) == null) PickStall(game.Stalls.Count > 0 ? game.Stalls[0].SkillId : null);
+            if (stallId == null) return;
+            KeepPick();
+            // Structure: the stall, its stock, every rank (the signs' tags), which of its goods you have or keep locked, the room.
+            var s = new Stamp().Add(stallId).Add(game.TradeWindow()).Add(portrait).Add(slim).Add((long)goodsWidth);
             foreach (var sl in game.Stalls) s = s.Add(TradingPost.RankOf(game.Content, st, sl.SkillId));
-            var stall = game.Stall(pick);
-            if (stall != null)
-                foreach (var g in stall.Goods) s = s.Add(st.Bank.Count(g.ItemId) > 0).Add(st.LockedItems.Contains(g.ItemId));
-            if (s.Changed(ref stamp)) { BuildList(); BuildStall(); }
+            foreach (var g in game.Stall(stallId).Goods) s = s.Add(st.Bank.Count(g.ItemId) > 0).Add(st.LockedItems.Contains(g.ItemId));
+            if (s.Changed(ref stamp)) { MarkSigns(); FillStall(); }
             Ui.SetText(coins, Format.Whole(st.Coins));
             if (clock.Due(1f))
             {
                 string left = Format.Duration(Math.Ceiling(game.TradeRestockIn().TotalSeconds));
                 Ui.SetText(restock, left);
                 Ui.SetText(restockLine, "New stock in " + left);
+                LightLanterns();
             }
-            foreach (var a in listLive) a();
-            foreach (var a in live) a();
+            RefreshStall();
+            RefreshDeal();
         }
 
-        // ---------------- The stall list ----------------
+        // ---------------- The signs ----------------
 
-        void BuildList()
+        /// <summary>A sign per stall, hung from a beam: the skill, and in a gold tag what the stall pays you over the shop. In portrait
+        /// they scroll sideways and only the picked one is named.</summary>
+        VisualElement BuildSigns()
         {
-            stallRows.Clear();
-            listLive.Clear();
+            var box = Ui.Div("trade-signs");
+            box.Add(Ui.Div("trade-beam"));
+            signScroll = new Carousel("trade-sign-scroll");
+            signScroll.SetHorizontal(true);
             foreach (var sl in game.Stalls)
             {
                 var sk = game.Content.Skill(sl.SkillId);
                 var id = sl.SkillId;
-                var row = Ui.Div("trade-stall-row");
-                row.EnableInClassList("selected", id == pick);
-                var well = Banner.Well(Art.Sprite(Art.Skill(id), 0, sk.Name), "trade-stall-well");
-                var c = Theme.Skill(id);
-                well.style.borderTopColor = c; well.style.borderBottomColor = c; well.style.borderLeftColor = c; well.style.borderRightColor = c;
-                row.Add(well);
-                var text = Ui.Div("trade-stall-text");
-                text.Add(Ui.Text(sk.Name, "trade-stall-name"));
-                var lv = Ui.Text("", "dim", "small");
-                text.Add(lv);
-                row.Add(text);
-                double b = TradingPost.SellBonus(game.Content, game.State, id);
-                row.Add(b > 0 ? (VisualElement)Banner.Tag("+" + Format.Percent(b), "small", "trade-stall-tag") : Ui.Text("shop price", "dim", "small"));
-                listLive.Add(() => Ui.SetText(lv, "Lv " + game.State.Level(id)));
-                Ui.OnClick(row, e => { pick = id; stamp = -1; });
-                stallRows.Add(row);
+                var sign = new Sign { SkillId = id, Root = Ui.Div("trade-sign") };
+                var chains = Ui.Div("trade-sign-chains");
+                chains.Add(Ui.Div("trade-sign-chain"));
+                chains.Add(Ui.Div("trade-sign-chain"));
+                sign.Root.Add(chains);
+                var board = Ui.Div("trade-sign-board");
+                board.Add(Art.Sprite(Art.Skill(id), 0, sk.Name, "trade-sign-icon"));
+                board.Add(Ui.Text(sk.Name, "trade-sign-name"));
+                sign.Root.Add(board);
+                sign.Tag = Banner.Tag("", "small", "trade-sign-tag");
+                sign.Root.Add(sign.Tag);
+                HoverCard.Hint(sign.Root, sk.Name + " stall");
+                Ui.OnClick(sign.Root, e =>
+                {
+                    if (stallId == id) return;
+                    UiSound.OnPress(UiSounds.Tab);
+                    PickStall(id);
+                });
+                // In portrait the picked sign grows (its name shows): once it's laid out, bring it into view.
+                sign.Root.RegisterCallback<GeometryChangedEvent>(e => { if (stallId == id) signScroll.ScrollIntoView(sign.Root); });
+                signs.Add(sign);
+                signScroll.Add(sign.Root);
             }
-        }
-
-        // ---------------- The picked stall ----------------
-
-        void BuildStall()
-        {
-            stallBody.Clear();
-            live.Clear();
-            var stall = game.Stall(pick);
-            if (stall == null) return;
-            var c = game.Content;
-            var st = game.State;
-            var sk = c.Skill(pick);
-            int rank = TradingPost.RankOf(c, st, pick);
-            double bonus = TradingPost.SellBonusAt(rank);
-
-            // Head: the skill in a frame, "Woodcutting stall", its rank and level; at the right what it pays you.
-            var head = Ui.Div("trade-stall-head");
-            head.Add(Banner.Frame(Art.Sprite(Art.Skill(pick), 0, sk.Name), "trade-stall-frame"));
-            var title = Ui.Div("trade-stall-title");
-            title.Add(Ui.Text(sk.Name + " stall", "h2"));
-            var tags = Ui.Div("row", "trade-stall-tags");
-            tags.Add(Banner.Tag(RankName(sk, rank).ToUpperInvariant(), "small", "trade-stall-tag-item"));
-            var lvTag = Banner.Tag("", "small", "dim", "trade-stall-tag-item");
-            tags.Add(lvTag);
-            title.Add(tags);
-            head.Add(title);
-            head.Add(PaysBox(sk, rank, bonus));
-            stallBody.Add(head);
-            live.Add(() => Ui.SetText(lvTag, "LV " + st.Level(pick)));
-
-            // Buy: this restock's pick of the stall's goods.
-            stallBody.Add(Banner.Section("Buy · in stock now", "a new pick every " + GameRules.TradeRotateHours + " hours · same price for everyone · bought goods give no XP"));
-            var buys = Ui.Div("trade-buys");
-            foreach (var g in game.TradeOffer(pick)) buys.Add(BuyTile(g));
-            stallBody.Add(buys);
-
-            // Sell: your goods of this skill, at the stall's price.
-            stallBody.Add(Banner.Section("Sell to the stall", bonus > 0 ? "pays +" + Format.Percent(bonus) + " over the shop"
-                : "pays the shop's price until Practitioner (" + Ranks.PractitionerLevel + ")"));
-            var sells = Ui.Div("trade-sells");
-            int held = 0;
-            foreach (var g in stall.Goods)
-            {
-                if (st.Bank.Count(g.ItemId) <= 0) continue;
-                sells.Add(SellRow(g, bonus));
-                held++;
-            }
-            if (held == 0) sells.Add(Ui.Text("You have none of this stall's goods yet.", "dim", "small", "trade-sells-empty"));
-            stallBody.Add(sells);
-        }
-
-        static string RankName(SkillDef sk, int rank)
-        {
-            return sk.HasRanks ? sk.Ranks[Math.Min(rank, sk.Ranks.Count - 1)].Name : Ranks.Names[rank];
-        }
-
-        /// <summary>"PAYS YOU +25%", and under it the next rank's bonus with a bar of your level toward it.</summary>
-        VisualElement PaysBox(SkillDef sk, int rank, double bonus)
-        {
-            var box = Ui.Div("trade-pays");
-            box.EnableInClassList("earning", bonus > 0);
-            var top = Ui.Div("row", "trade-pays-top");
-            top.Add(Ui.Text("PAYS YOU", "trade-pays-label"));
-            top.Add(Ui.Text(bonus > 0 ? "+" + Format.Percent(bonus) : "Shop price", bonus > 0 ? "trade-pays-value" : "trade-pays-none"));
-            box.Add(top);
-            if (rank >= Ranks.Master) return box;
-            int nextRank = rank + 1;
-            int from = rank >= Ranks.Practitioner ? Ranks.PractitionerLevel : 0;
-            int to = nextRank == Ranks.Master ? Ranks.MasterLevel : Ranks.PractitionerLevel;
-            var line = Ui.Div("row", "trade-pays-next");
-            line.Add(Ui.Text(RankName(sk, nextRank) + " (" + to + "): +" + Format.Percent(TradingPost.SellBonusAt(nextRank)), "dim", "small"));
-            var have = Ui.Text("", "small", "trade-pays-have");
-            line.Add(have);
-            box.Add(line);
-            var bar = new Bar("bar-thin", "trade-pays-bar");
-            bar.SetColor(Theme.Skill(sk.Id));
-            box.Add(bar);
-            var id = sk.Id;
-            live.Add(() =>
-            {
-                int lvl = game.State.Level(id);
-                Ui.SetText(have, Math.Min(lvl, to) + " / " + to);
-                bar.Set(Math.Max(0, Math.Min(1, (lvl - from) / (double)(to - from))));
-            });
-            if (sk.HasRanks) HoverCard.Hint(box, "Claim the rank in " + sk.Name + "'s Ranks to raise what this stall pays.");
+            Ui.MarkEnds(signScroll.Content);
+            box.Add(signScroll);
             return box;
         }
 
-        /// <summary>A good on sale (<see cref="BuyCard"/>), with this restock's stock under its picture.</summary>
-        VisualElement BuyTile(StallGood g)
+        void MarkSigns()
         {
-            var item = game.Content.Item(g.ItemId);
-            var id = g.ItemId;
-            BuyCard card = null;
-            card = new BuyCard(id, item.Name, 1, n => Buy(id, n), () => RefreshBuy(card, g), "trade-buy");
-            var stockRow = Ui.Div("row", "trade-buy-stock");
-            stockRow.Add(Ui.Text("IN STOCK", "trade-buy-label"));
-            var stock = Ui.Text("", "small", "trade-buy-left");
-            stockRow.Add(stock);
-            card.Extra.Add(stockRow);
-            var bar = new Bar("bar-thin", "trade-stock-bar");
-            card.Extra.Add(bar);
-            live.Add(() =>
+            foreach (var s in signs)
             {
-                long left = game.TradeStockLeft(id);
-                Ui.SetText(stock, Format.Whole(left) + " / " + Format.Whole(g.Stock));
-                bar.Set(g.Stock > 0 ? (double)left / g.Stock : 0);
-                card.Root.EnableInClassList("sold-out", left <= 0);
-                RefreshBuy(card, g);
-            });
-            return card.Root;
-        }
-
-        /// <summary>Buy's state: sold out, more than the stock left, or short of coins.</summary>
-        void RefreshBuy(BuyCard card, StallGood g)
-        {
-            long left = game.TradeStockLeft(g.ItemId);
-            long n = card.Amount;
-            string why = left <= 0 ? "Sold out until the next restock"
-                : n > left ? "Only " + Format.Whole(left) + " left in stock"
-                : n > 0 && game.State.Coins < n * g.Price ? "Need " + Format.Compact(n * g.Price - game.State.Coins) + " more coins"
-                : null;
-            card.Set(g.Price, game.State.Bank.Count(g.ItemId), why, left <= 0 ? "Sold out" : null);
-        }
-
-        VisualElement SellRow(StallGood g, double bonus)
-        {
-            var item = game.Content.Item(g.ItemId);
-            var id = g.ItemId;
-            var row = Ui.Div("trade-sell-row");
-            row.Add(Banner.Well(ItemIcon.Make(item, id, "icon-small"), "trade-sell-well"));
-            row.Add(Ui.Text(item.Name, "trade-sell-name"));
-            var count = Ui.Text("", "trade-sell-count");
-            row.Add(count);
-            string each = Each(item.SellValue);
-            var eachText = Ui.Text(bonus > 0 ? "<s>" + each + "g</s>  <b>" + Each(item.SellValue * (1 + bonus)) + "g</b> each"
-                : each + "g each (shop price)", "small", "trade-sell-each");
-            eachText.EnableInClassList("raised", bonus > 0);
-            row.Add(eachText);
-            var total = Ui.Text("", "gold-text", "trade-sell-total");
-            row.Add(total);
-            var extra = Ui.Text("", "good-text", "small", "trade-sell-extra");
-            row.Add(extra);
-            var side = Ui.Div("row", "trade-sell-side");
-            if (game.State.LockedItems.Contains(id))
-            {
-                side.Add(Ui.Text("Locked: kept", "dim", "small"));
-                row.Add(side);
-                live.Add(() => Ui.SetText(count, "×" + Format.Whole(game.State.Bank.Count(id))));
-                return row;
+                s.Root.EnableInClassList("selected", s.SkillId == stallId);
+                double b = TradingPost.SellBonus(game.Content, game.State, s.SkillId);
+                Ui.SetText(s.Tag, "+" + Format.Percent(b));
+                Ui.Show(s.Tag, b > 0);
             }
-            var some = Ui.Btn("Sell 100", () => Sell(id, 100), "btn-danger", "btn-small", "trade-sell-btn");
-            var all = Ui.Btn("", () => Sell(id, game.State.Bank.Count(id)), "btn-danger", "btn-small", "trade-sell-btn", "trade-sell-all");
-            side.Add(some);
-            side.Add(all);
-            row.Add(side);
-            live.Add(() =>
+        }
+
+        // ---------------- The pick ----------------
+
+        void PickStall(string id)
+        {
+            stallId = id;
+            pick = null;
+            selling = false;
+            confirmUntil = -1;
+            goods.ScrollToStart();
+            stamp = -1;
+        }
+
+        /// <summary>Moves the pick on by itself once it's gone: after your last of an item, your next one; after a restock (or with none of
+        /// your items left), the first good that's still in stock.</summary>
+        void KeepPick()
+        {
+            if (pick != null && (selling ? game.State.Bank.Count(pick) > 0 : game.TradeOnOffer(pick))) return;
+            string next = null;
+            if (selling)
             {
-                long have = game.State.Bank.Count(id);
-                long worth = game.TradeSellPrice(id, have);
-                Ui.SetText(count, "×" + Format.Whole(have));
-                Ui.SetText(total, Format.Whole(worth) + "g");
-                long more = worth - game.SellPrice(id, have);
-                Ui.SetText(extra, more > 0 ? "+" + Format.Whole(more) + "g extra" : "");
-                Ui.SetText(all, "Sell all · " + Format.Compact(worth) + "g");
-                Ui.Show(some, have > 100);
-            });
-            return row;
+                // The one after it on the shelf, or the last one before it.
+                bool past = false;
+                foreach (var g in game.Stall(stallId).Goods)
+                {
+                    if (g.ItemId == pick) { past = true; continue; }
+                    if (game.State.Bank.Count(g.ItemId) <= 0) continue;
+                    next = g.ItemId;
+                    if (past) break;
+                }
+            }
+            bool sell = next != null;
+            if (next == null)
+                foreach (var g in game.TradeOffer(stallId))
+                    if (next == null || game.TradeStockLeft(next) <= 0 && game.TradeStockLeft(g.ItemId) > 0) next = g.ItemId;
+            if (pick != null) pickMoved = Time.unscaledTime;
+            PickGood(next, sell);
         }
 
-        /// <summary>A unit price: "1", "1.25", "12.5".</summary>
-        static string Each(double v) { return v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture); }
-
-        // ---------------- Amounts and actions ----------------
-
-        void Buy(string id, long n)
+        void PickGood(string id, bool sell)
         {
-            var why = game.TradeBuy(id, n);
-            if (why != null) { toasts.Show(why, "toast-danger"); return; }
-            toasts.Show("Bought " + Format.Whole(n) + " " + game.Content.ItemName(id), "toast-info", null, Art.Item(id));
-        }
-
-        void Sell(string id, long n)
-        {
-            n = Math.Min(n, game.State.Bank.Count(id));
-            long got = game.TradeSell(id, n);
-            if (got <= 0) { toasts.Show("Nothing sold", "toast-danger"); return; }
-            toasts.Show("Sold " + Format.Whole(n) + " " + game.Content.ItemName(id) + " for " + Format.Whole(got) + " coins", "toast-info", null, Art.Item(ItemIds.Coins));
+            if (id != null && id == pick && sell == selling) return;
+            pick = id;
+            selling = sell;
+            MarkPick();
+            ShowDeal();
         }
     }
 }
