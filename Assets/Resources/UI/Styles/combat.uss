@@ -253,10 +253,11 @@
 .route-stop.locked .route-sprite { display: none; }
 .route-stop.locked .route-lock { display: flex; }
 .route-stop.here .route-well { border-bottom-width: 2px; border-bottom-color: var(--danger); } /* where you fight */
-.route-name { font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; margin-top: 4px; color: var(--text); }
+/* Shadows: the names sit right on the area's scene (CombatBackdrop, 45%). */
+.route-name { font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; margin-top: 4px; color: var(--text); text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
 .route-stop.selected .route-name { color: var(--gold-bright); }
 .route-stop.locked .route-name { color: var(--text-dim); }
-.route-sub { font-size: 10px; color: var(--text-dim); -unity-text-align: middle-center; }
+.route-sub { font-size: 10px; color: var(--text); -unity-text-align: middle-center; text-shadow: 0 1px 2px rgba(0, 0, 0, 1); }
 /* The picked area's fold header: its name in gold; a centred box with its flavour, the lock reason, then the cards. */
 .area-head { margin: 2px 0 12px 0; }
 .area-head .fold-head-title { font-size: 16px; letter-spacing: 0; }

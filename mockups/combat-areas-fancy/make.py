@@ -1,6 +1,7 @@
-"""Mockup: the eleven combat areas behind the Combat page, redrawn. Nothing in the game changes.
-Writes the sheet, a loop and a still per area, all of them moving and preview.html.
-Run: python3 make.py (1 min), node shot.js, python3 make.py grid. today/: the areas as the game shows them now."""
+"""Mockup (built): the eleven combat areas behind the Combat page, redrawn. The scenes live in
+Tools/ArtGen/art/living_areas.py now. Writes the sheet, a loop and a still per area, all of them moving, the upright views
+and preview.html.
+Run: python3 make.py (1 min), node shot.js, python3 make.py grid. today/: the areas as the game showed them before."""
 
 import os
 import sys
@@ -9,18 +10,12 @@ from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-import kit
-import lands
-import realms
-import wilds
-from kit import H, W
-
-N = kit.N
 HERE = os.path.dirname(os.path.abspath(__file__))
-AREAS = {"training_yard": lands.TrainingYard, "town_outskirts": lands.Outskirts, "forest_road": lands.ForestRoad, "old_barrow": lands.OldBarrow,
-         "troll_hills": wilds.TrollHills, "wyvern_crags": wilds.WyvernCrags, "deep_quarry": wilds.DeepQuarry, "hollow_marsh": wilds.HollowMarsh,
-         "frostreach": realms.Frostreach, "drakes_spire": realms.DrakesSpire, "astral_rift": realms.AstralRift}
-BG, STILL = (18, 16, 14), 26
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art import living_areas as scenes  # noqa: E402
+from art.living_areas import AREAS, H, N, STILL, TH, TW, W  # noqa: E402
+
+BG = (18, 16, 14)
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 
 
@@ -46,13 +41,17 @@ def gif(fr, path):
 
 
 def one(key):
-    fr = kit.frames(AREAS[key])
+    fr = scenes.frames(key)
     f = [flat(x) for x in fr]
     gif(f, os.path.join(HERE, key + ".gif"))
     fr[STILL].save(os.path.join(HERE, key + ".png"))
     q = [np.asarray(x).astype(int) for x in f]
     d = [np.abs(q[i] - q[i - 1]).mean() for i in range(N)]  # d[0] is the seam: last frame to first
     return key, fr[STILL], f, d
+
+
+def upright(key):
+    return flat(scenes.frames(key, True, [STILL])[0])
 
 
 def main():
@@ -84,6 +83,16 @@ def main():
             im.paste(fr[t], (W // 2 + 3 if i == 10 else (i % 2) * (W + 6), i // 2 * (H + 4)))
         out.append(im)
     gif(out, os.path.join(HERE, "3-all-moving.gif"))
+    with Pool(4) as p:
+        tall = p.map(upright, AREAS, chunksize=1)
+    cw, ch = TW * 2 + pad, TH * 2 + th + pad
+    sheet = Image.new("RGB", (cw * 6 + pad, ch * 2 + pad), (13, 11, 9))
+    d = ImageDraw.Draw(sheet)
+    for i, (k, im) in enumerate(zip(AREAS, tall)):
+        x, y = pad + i % 6 * cw, pad + i // 6 * ch
+        d.text((x + 4, y + 4), title(k), (243, 205, 117), f)
+        sheet.paste(im.resize((TW * 2, TH * 2), 0), (x, y + th))
+    sheet.save(os.path.join(HERE, "4-upright.png"), optimize=True)
 
 
 def grid():

@@ -1,6 +1,9 @@
 # Combat: the eleven areas behind the page (mockup)
 
-**Not built.** What fades in behind Combat's route and monster cards, redrawn at the detail of Thieving's job places and
+**Built** on 2026-12-23 at 45% (option B): `Tools/ArtGen/art/living_areas.py`, shown by `CombatBackdrop`. "Today" in the
+pictures is from before it (`today/`).
+
+What fades in behind Combat's route and monster cards, redrawn at the detail of Thieving's job places and
 Woodcutting's trees. The same eleven areas, light and landmarks, the same size (432x150) and the same 4 s loop.
 
 - `0-today-vs-new.png`: today (left), new (right). `3-all-moving.gif`: all eleven moving. `<area>.gif`, `preview.html`: one by one.
@@ -21,8 +24,8 @@ Woodcutting's trees. The same eleven areas, light and landmarks, the same size (
 | Drake's Spire | lava lake, black keep, a drake on an old skull, another circling |
 | Astral Rift | floating temple and arch, a ring of rune stones, broken stair, ringed planet |
 
-- Not redrawn: the fight strip at the top of the page (576x72). The upright (phone) views would come with the build.
+- Not redrawn: the fight strip at the top of the page (576x72). The upright (phone) views were drawn with the build:
+  `4-upright.png`.
 - The page is HTML laid out after the game's styles, not a game capture; its numbers are samples.
 
-Files: `lands.py`, `wilds.py`, `realms.py` (the areas), `kit.py` (shared drawing, on `Tools/ArtGen/art`), `today/` (the areas
-as the game shows them now). Run: `python3 make.py` (1 min), `node shot.js`, `python3 make.py grid`.
+Files: `make.py` (draws from `Tools/ArtGen/art/living_areas.py`), `today/` (the areas as the game showed them before). Run: `python3 make.py` (1 min), `node shot.js`, `python3 make.py grid`.

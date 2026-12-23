@@ -5,10 +5,10 @@ import random
 
 import numpy as np
 
-from kit import (Area, BARK, BLUE, COL, FIRE, GOLD, GREY, H, IRON, LAMP, P, PLUM, RED, STONE, TAU, V, VIOLET, W, WARM, WATER, WOOD, arr, beam, blank,
-                 cells, clouds, datan2, dexp, dhyp, dlog, dots, dsin, fbm, fir, flame, flow, full, ground, h2, hazed, limb, mist, mixc, noise,
-                 peaks, pick, ramp, ridge, sh, shaded, sin, smooth, sparks)
-from wilds import WyvernCrags
+from .living_areas_kit import (Area, BLUE, COL, FIRE, GOLD, H, P, RED, STONE, TAU, V, W, WARM, WATER, WOOD, arr, beam,
+                               blank, cells, datan2, dexp, dhyp, dlog, dots, dsin, fbm, fir, flow, full, ground, h2, mist,
+                               mixc, noise, peaks, pick, ramp, ridge, sh, shaded, sin, smooth, sparks)
+from .living_areas_wilds import WyvernCrags
 
 
 class Frostreach(Area):
@@ -22,9 +22,11 @@ class Frostreach(Area):
     shore, water = 112, ("#8cb8dc", .34)
     SNOW = ramp("5878b0 88a8d8 b8d4f0 e0f0ff ffffff")
     ICE = ramp("1c5890 3c94cc 7cd0f0 c4f4ff ffffff")
+    walks, wades = 300, 78                  # where the giant sets out from, and how deep behind the range
+    tall = {"cx": 224, "walks": 270, "wades": 91, "stars_n": 100}
 
     def paint(self, p):
-        far = peaks(3, 100, ((44, 36, 60), (112, 58, 40), (176, 44, 50), (262, 30, 70), (340, 54, 46), (400, 34, 60)), 5)
+        far = peaks(3, 100, ((44, 36, 60), (112, 58, 40), (176, 30, 50), (222, 44, 40), (304, 18, 60)) if self.up else ((44, 36, 60), (112, 58, 40), (176, 44, 50), (262, 30, 70), (340, 54, 46), (400, 34, 60)), 5)
         self.farm = far
         self.crag(p, far, ramp("2c4878 40649c 6c94c4 a0c4e4"), 3, (17, 16), .92, ("#6ca0cc", .22, .7), .16, 1.9, snow=(ramp("5c84bc 8cb4e0 c4e0f8 ecfaff"), 26, 2.6))
         self.crag(p, peaks(5, 108, ((-10, 60, 60), (74, 80, 46), (330, 84, 40), (384, 62, 50), (440, 56, 50)), 4), ramp("243c68 385888 5c80b4 90b4dc"), 5, (14, 13), .95, ("#5c8cbc", .05, .5), .4, 1.8, snow=(ramp("6c90c8 9cc0e8 d4e8fc ffffff"), 22, 2.4))
@@ -162,14 +164,15 @@ class Frostreach(Area):
     def curtain(self, t, X, Y):
         x = X / W * TAU
         out = np.zeros(X.shape + (3,))
-        for k, (y0, col, col2, a) in enumerate(((54, "#30f0a0", "#3878f0", 1.0), (38, "#48f0c8", "#a050f0", .95), (66, "#60f088", "#30b0e0", .7))):
+        hi, big = (-34, 2.6) if self.up else (0, 1.0)  # the upright view: higher, with far longer rays
+        for k, (y0, col, col2, a) in enumerate(((54 + hi * .2, "#30f0a0", "#3878f0", 1.0), (38 + hi, "#48f0c8", "#a050f0", .95), (66 + hi * .2, "#60f088", "#30b0e0", .7))):
             w = TAU * t
             base = y0 + 11 * dsin(x * (1 + k) + w + k * 2) + 5 * dsin(x * (3 + k) - w + k)
             up = base - Y
             ray = .55 + .45 * dsin(x * (31 + 8 * k) + 2.6 * dsin(x * 3 + w) + w * (1 if k % 2 else -1))
             sweep = .5 + .5 * dsin(x * (1 + k % 2) - w + k * 2.1)
-            v = np.where(up > 0, dexp(-np.abs(up) / 24), dexp(-np.abs(up) / 2.4)) * ray * (.28 + .72 * sweep) * a
-            m = np.clip(up / 40, 0, 1)[..., None]
+            v = np.where(up > 0, dexp(-np.abs(up) / (24 * big)), dexp(-np.abs(up) / (9 if self.up else 2.4))) * ray * (.28 + .72 * sweep) * a
+            m = np.clip(up / (40 * big), 0, 1)[..., None]
             out = out + v[..., None] * (arr(col) * (1 - m) + arr(col2) * m)
         return out * .92
 
@@ -178,14 +181,14 @@ class Frostreach(Area):
 
     def move(self, p, t):
         # the giant, half hidden by the range, one stride a loop
-        x = 300 - 22 * (t - sin(t * 2) * .06)
+        x = self.walks - 22 * (t - sin(t * 2) * .06)
         k = min(1.0, 8 * t, 8 * (1 - t))
         lay = P()
-        self.giant(lay, x, 78 + 1.5 * abs(sin(t)), t)
+        self.giant(lay, x, self.wades + 1.5 * abs(sin(t)), t)
         m = (np.asarray(lay.ca) > 0) & (V.Y < np.interp(V.X, COL, self.farm))
         sky = self.sky(t)
         a = np.asarray(lay.img).astype(np.float64)
-        p.paste(m, (a * .62 + arr("#3c6ca0") * .38) * k + sky * (1 - k), 0, .004)
+        p.paste(m, (a * .62 + arr("#3c6ca0") * .38) * k + sky / np.array(self.amb) * (1 - k), 0, .004)  # / amb: unlit, it is the sky again
         # the wolf
         up = float(smooth(.15, .28, np.array(t)) * (1 - smooth(.78, .92, np.array(t))))
         x, y = 172, 78
@@ -231,11 +234,11 @@ class Frostreach(Area):
         return mist(rgb, L, t, 114, "#e8f4ff", 138, 7, .34, 130)
 
     def spark(self, d, t):
-        for i in range(190):  # snow, three depths
+        for i in range(323 if self.up else 190):  # snow, three depths
             z = i % 3
             q = (t * (1 + (z == 2)) + i * .6180339) % 1
             x = (i * 53.7) % W + (40 + 26 * z) * q + 4 * sin(t + i * .17)
-            y = q * (H + 6) - 3
+            y = V.top + q * (H + 6 - V.top) - 3
             col = ((132, 164, 214), (196, 220, 248), (255, 255, 255))[z]
             d.point((int(x) % W, int(y)), fill=col)
             if z == 2 and i % 2:
@@ -261,18 +264,26 @@ class DrakesSpire(Area):
     amb, rim, rimk = (.58, .44, .54), "#ff9c54", .55
     R = ramp("180f18 32222c 543a42 7c5852 ac8068")
     LAVA = (1.0, .44, .15)
+    rise, rests, wheels = 1.0, 100, (306, 30, 36)  # how tall the cone stands; where the skull lies; the other drake's round
+    tall = {"cx": 206, "rise": 1.5, "rests": 180, "wheels": (186, 20, -48)}
+
+    def lift(self, y):
+        """A height on the cone, whose foot stays put."""
+        return 116 - (116 - y) * self.rise
 
     def paint(self, p):
+        self.mouth = self.lift(36)
         self.crag(p, peaks(3, 104, ((24, 58, 50), (80, 74, 40), (352, 56, 54), (420, 66, 50)), 6), ramp("381828 542430 7c3838 a85440"), 3, (13, 13), .95, ("#b04428", .15, .7), .10, 1.6)
         x = COL
         q = np.abs(x - 216) / 158
-        top = 32 + 84 * np.array([min(1.0, v) ** .74 for v in q.tolist()]) + (noise(5, x, 0, 90, 1) - .5) * 6
-        top = np.where(np.abs(x - 216) < 17, 37 - np.abs(x - 216) * .16 + 2 * noise(8, x, 0, 120, 1), top)
+        top = self.lift(32) + 84 * self.rise * np.array([min(1.0, v) ** .74 for v in q.tolist()]) + (noise(5, x, 0, 90, 1) - .5) * 6
+        top = np.where(np.abs(x - 216) < 17, self.mouth + 1 - np.abs(x - 216) * .16 + 2 * noise(8, x, 0, 120, 1), top)
         self.cone_ = top = np.where(q < 1, top, 999.0)
         self.crag(p, top, self.R, 7, (13, 12), .95, ("#a04430", .0, .25), .85, 1.6)
         # lava's beds, down from the rim
         self.beds = (((216, 38), (212, 48), (219, 58), (209, 72), (215, 86), (206, 100), (208, 116)), ((221, 39), (232, 50), (240, 60), (252, 72), (257, 86), (272, 100), (280, 116)),
                      ((210, 39), (200, 50), (188, 58), (178, 72), (171, 84), (167, 99), (170, 116)), ((257, 86), (250, 98), (252, 116)))
+        self.beds = tuple(tuple((a, self.lift(b)) for a, b in bed) for i, bed in enumerate(self.beds) if i != 2 or not self.up)  # the drake lies before that one
         self.keep(p, 330, 98)
         # the cliff's edge, the lake below
         edge = 116 + ridge(11, 0, (9, 3), (44, 1.5))
@@ -293,7 +304,10 @@ class DrakesSpire(Area):
                 p.poly([(xx, 140 - hh), (xx + 2, 138 - hh), (xx + w - 2, 138 - hh), (xx + w - 1, 140 - hh)], self.R[4])
                 for y in range(int(140 - hh) + 9, 138, 13):
                     p.line([(xx, y), (xx + w - 1, y)], self.R[0])
-        self.skull(p, 100, 138)
+        bare = np.asarray(p.img)
+        self.skull(p, self.rests, 138)
+        a = np.asarray(p.img)
+        self.bones = (a != bare).any(-1), a.astype(np.float64)
         # stepping stones over the lake, a broken bridge of them
         for x_, y_, w in ((190, 131, 20), (214, 135, 18), (238, 131, 22), (264, 136, 18), (290, 131, 20)):
             p.ell(x_ - w / 2, y_ - 3, x_ + w / 2, y_ + 3, self.R[0]); p.ell(x_ - w / 2 + 1, y_ - 4, x_ + w / 2 - 1, y_ + 1, self.R[2]); p.line([(x_ - w / 2 + 3, y_ - 3), (x_ + w / 2 - 3, y_ - 3)], self.R[4]); p.line([(x_ - 2, y_ - 3), (x_ + 2, y_)], self.R[0])
@@ -358,19 +372,21 @@ class DrakesSpire(Area):
     def near(self, rgb, t):
         """The plume, lit from under, with lightning in it."""
         n = flow(124, t, 16, -46, 26, 15, 4)
-        up = np.clip(38 - V.Y, 0, 60)
-        wid = 15 + up * 1.35
-        lean = 216 + up * .9
+        foot = self.mouth + 2
+        up = np.clip(foot - V.Y, 0, 120 if self.up else 60)
+        wid = 15 + up * (.62 if self.up else 1.35)
+        lean = 216 + up * (.12 if self.up else .9)
         u = np.abs(V.X - lean) / wid
-        k = (np.clip((1.18 - u) * 2.4, 0, 1) * smooth(.26, .50, n + (1 - u) * .16) * (V.Y < 41))[..., None]
-        g = np.clip((V.Y - 2) / 38, 0, 1)[..., None] ** 1.4
+        k = (np.clip((1.18 - u) * 2.4, 0, 1) * smooth(.26, .50, n + (1 - u) * .16) * (V.Y < foot + 3))[..., None]
+        g = np.clip((V.Y - foot + 36) / 38, 0, 1)[..., None] ** 1.4
         col = (arr("#30202c") * (1 - g) + arr("#ff8c3c") * g * self.pulse(t)) * (.55 + .95 * n[..., None])
-        f = self.flash(t) * dexp(-(((V.X - 236) / 40) ** 2 + ((V.Y - 14) / 18) ** 2))[..., None]
+        f = self.flash(t) * dexp(-(((V.X - 236) / 40) ** 2 + ((V.Y - foot + 24) / 18) ** 2))[..., None]
         return rgb * (1 - k) + (col + arr("#ffd0c0") * f * .8) * k
 
     def move(self, p, t):
         X, Y = V.X, V.Y
-        p.ell(201, 34, 231, 41, "#ff9034", 1); p.ell(205, 35, 227, 39, "#ffe48c", 1)
+        y = self.mouth
+        p.ell(201, y - 2, 231, y + 5, "#ff9034", 1); p.ell(205, y - 1, 227, y + 3, "#ffe48c", 1)
         for i, pts in enumerate(self.beds):
             s = i * 7
             for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
@@ -378,17 +394,19 @@ class DrakesSpire(Area):
                 for z in range(n):
                     q = z / n
                     x, y = x0 + (x1 - x0) * q + 1.0 * math.sin(s * .5), y0 + (y1 - y0) * q
-                    w = (1.2 + (y - 36) / 19) * (.6 if i == 3 else 1) * (1 + .22 * math.sin(s * .33 + i))
+                    w = (1.2 + (y - self.mouth) / (19 * self.rise)) * (.6 if i == len(self.beds) - 1 else 1) * (1 + .22 * math.sin(s * .33 + i))
                     p.line([(x - w - 1.4, y), (x + w + 1.4, y)], "#8c2414", .75)
                     for a in range(-int(w + .5), int(w + .5) + 1):
                         v = .45 + .32 * math.sin(TAU * (s / 23 - t * 3) + a * .5) + .22 * math.sin(TAU * (s / 9.0 - t * 5) - a * .8) - .30 * abs(a) / (w + 1)
                         p.dot(x + a, y, self.hot(v + .10), 1)
                     s += .5
-        for x, w in ((208, 6), (280, 5), (170, 6), (252, 3)):  # over the cliff
+        for x, w in ((208, 6), (280, 5), (252, 3)) + (() if self.up else ((170, 6),)):  # over the cliff
             for a in range(-w, w + 1):
                 for y in range(115, 127):
                     v = .55 + .3 * math.sin(TAU * (y / 11 - t * 5) + a * 1.3) + .2 * math.sin(a * 2.1) - .25 * abs(a) / w
                     p.dot(x + a, y, self.hot(v), 1)
+        if self.up:  # the lava comes down behind the skull
+            p.paste(*self.bones, 0, 1)
         n = flow(134, t, 46, 0, 26, 7, 3, X, Y * 2.2)  # the lake: skin and cracks
         tone, e, _, _ = cells(X + 4 * dsin(TAU * t + Y * .2), Y * 2.6 + 3 * dsin(TAU * t + X * .05), 31, 19, 17)
         v = 1.1 - 3.2 * np.clip(e - .05, 0, .5) + 1.5 * (n - .5) + .25 * dsin(TAU * t * 2 + tone * 6)
@@ -408,8 +426,9 @@ class DrakesSpire(Area):
         p.ell(sx - 2, sy - 2, sx + 3, sy + 3, sh("#ff7830", b), .8); p.dot(sx, sy, "#ffe890", 1)
         # the drake asleep on it, one wing easing out
         cols = ("#48141c", "#8c2828", "#f07848", "#d8a45c")
-        WyvernCrags.wyvern(self, p, 306 - 30 * math.cos(TAU * t), 36 + 7 * math.sin(TAU * t * 2), 1 if math.sin(TAU * t) > 0 else -1, .62 * math.sin(TAU * t * 4) + .1, ("#200c14", "#4c1a20", "#e0683c", "#8c4830"), .3, .5, math.sin(TAU * t * 2))
-        self.resting(p, 104, 100, t, cols)
+        x, r, y = self.wheels
+        WyvernCrags.wyvern(self, p, x - r * math.cos(TAU * t), y + 7 * math.sin(TAU * t * 2), 1 if math.sin(TAU * t) > 0 else -1, .62 * math.sin(TAU * t * 4) + .1, ("#200c14", "#4c1a20", "#e0683c", "#8c4830"), .3, .5, math.sin(TAU * t * 2))
+        self.resting(p, self.rests + 4, 100, t, cols)
 
     def resting(self, p, x, y, t, cols):
         k, m, l, e = cols
@@ -451,30 +470,32 @@ class DrakesSpire(Area):
 
     def glow(self, t):
         b = self.pulse(t)
-        out = [(216, 38, 190, 70, self.LAVA, .95 * b, .13), (216, 38, 60, 34, self.LAVA, .5 * b, .20)]
+        y = self.mouth + 2
+        out = [(216, y, 190, 70, self.LAVA, .95 * b, .13), (216, y, 60, 34, self.LAVA, .5 * b, .20)]
         out += [(x, 104, 92, 62, self.LAVA, .75 * self.pulse(t, i * .3), .05) for i, x in enumerate((170, 208, 268))]
         out += [(x, 134, 120, 50, self.LAVA, .85 * self.pulse(t, x * .0031), .04) for x in range(30, W, 74)]
-        return out + [(232, 10, 240, 120, (.9, .8, 1.0), .6 * self.flash(t), 0)]
+        return out + [(232, y - 28, 240, 120, (.9, .8, 1.0), .6 * self.flash(t), 0)]
 
     def breath(self, rgb, L, t):
         k = np.clip((V.Y - 96) / 20, 0, 1) * (V.Y < 124) * np.clip((V.X - 150) / 20, 0, 1) * np.clip((366 - V.X) / 20, 0, 1)  # heat shimmer
         s = np.floor(1.2 * dsin(V.Y * .9 - TAU * t * 3 + V.X * .05) * k + .5).astype(int)
-        rgb = rgb[V.Y.astype(int), np.clip(V.X.astype(int) + s, 0, W - 1)]
+        rgb = rgb[V.Y.astype(int) - V.y0, np.clip(V.X.astype(int) + s - V.x0, 0, V.w - 1)]
         return mist(rgb, L, t, 127, "#c05c38", 112, 12, .26, 36)
 
     def spark(self, d, t):
-        sparks(d, 216, 36, t, 40, 30, 40, ["#fff4b0", "#ffb040", "#ff6a20", "#a02c18"], .1, 2)
+        y0 = self.mouth
+        sparks(d, 216, y0, t, 40, 30, 40, ["#fff4b0", "#ffb040", "#ff6a20", "#a02c18"], .1, 2)
         for i in range(14):  # bombs thrown out of the crater
             q = (t * 2 + i * .29) % 1
             vx = (i * 37 % 60 - 30) * 1.5
-            x, y = 216 + vx * q, 36 - 74 * q + 96 * q * q
+            x, y = 216 + vx * q, y0 - 74 * q + 96 * q * q
             if q < .85:
                 d.point((x, y), fill=(255, 220, 120)); d.point((x - vx * .02, y + (1 if q < .4 else -1)), fill=(240, 110, 40))
         for i in range(12):
             sparks(d, 14 + i * 37, 142, t, 5, 34, 110, ["#ffe080", "#ff9a30", "#e04a18", "#7a2414"], i * .137)
         if .60 < t < .64 or .685 < t < .715:
             pts = [(232, 30), (238, 23), (233, 17), (243, 10), (240, 3)] if t < .65 else [(250, 24), (246, 16), (254, 10), (252, 2)]
-            d.line(pts, fill=(255, 236, 240))
+            d.line([(a, b - 36 + y0) for a, b in pts], fill=(255, 236, 240))
         x, y = self.snout
         for i in range(6):  # smoke and a spark on its breath
             q = (t * 2 + i / 6) % 1
@@ -484,10 +505,9 @@ class DrakesSpire(Area):
 def Drake_base(s):
     """The still picture's own floor under the lake: what isn't it (skull, stones, spears) stays in front."""
     img = np.asarray(s.p.img).astype(int)
-    q = P(); 
-    from kit import ground as g_
+    q = P()
     edge = 116 + ridge(11, 0, (9, 3), (44, 1.5))
-    g_(q, edge, "#2c1c24", "#7c5048", 11, "#d87848", tex=(60, 5), sun=1, haze=("#a84c30", .15))
+    ground(q, edge, "#2c1c24", "#7c5048", 11, "#d87848", tex=(60, 5), sun=1, haze=("#a84c30", .15))
     b = np.asarray(q.img).astype(int)
     return np.where((img == b).all(-1)[..., None], img, -1)
 
@@ -503,6 +523,9 @@ class AstralRift(Area):
     S = ramp("1c163c 382c68 5c4c98 8c78cc c8b4f8")
     C = ramp("1c5cb0 2ca0dc 64e0f0 c0ffff ffffff")
     R = (216, 60)
+    long, lean, world = 62, 13, (336, 20, 12)  # half the tear's length, how it leans; the ringed world: x, y, how big
+    isles = ((66, 52, 74, 0.0, "temple"), (380, 52, 66, .35, "arch"), (140, 26, 26, .6, "tree"), (284, 24, 22, .15, "bare"), (30, 90, 24, .8, "crystal"), (338, 78, 20, .5, "tree"), (118, 78, 14, .3, "bare"), (312, 72, 14, .75, "crystal"))
+    tall = {"R": (216, 10), "long": 106, "lean": -13, "world": (268, -66, 14), "isles": ((175, -40, 66, 0.0, "temple"), (263, 0, 50, .35, "arch"), (164, 34, 28, .6, "tree"), (276, 52, 16, .15, "bare"), (160, 80, 16, .8, "crystal"), (262, 78, 22, .5, "tree"), (272, -30, 12, .3, "bare"), (160, -4, 14, .75, "crystal"))}
 
     def paint(self, p):
         self.crag(p, peaks(3, 118, ((20, 70, 40), (74, 88, 44), (136, 96, 36), (300, 92, 36), (356, 74, 48), (420, 82, 44)), 7), ramp("20164c 34246c 54409c 7c64c8"), 3, (13, 12), .95, ("#7c4cb8", .1, .65), .2, 1.6)
@@ -511,8 +534,7 @@ class AstralRift(Area):
         X, Y = V.X, V.Y
         # the pool the light falls in, cut round with a paved ring
         r_ = np.sqrt(((X - 216) / 74) ** 2 + ((Y - 134) / 11) ** 2)
-        a = np.arctan2 if False else datan2
-        ang = a((Y - 134) * 6.7, X - 216) / TAU % 1
+        ang = datan2((Y - 134) * 6.7, X - 216) / TAU % 1
         m = (r_ < 1) & (Y > 121)
         p.paste(m, shaded(self.S, 2.7 + 1.0 * (h2(np.floor(ang * 26), np.floor(r_ * 5), 3) - .5) - 1.7 * ((ang * 26 % 1 < .07) | (np.abs(r_ * 5 % 1 - .04) < .05)) + .7 * (r_ > .95)), 0, 1)
         self.pool = r_ < .50
@@ -547,7 +569,6 @@ class AstralRift(Area):
             for a, w, h, l in ((-9, 6, 13, -5), (9, 6, 15, 6), (-4, 7, 22, -3), (4, 7, 18, 3), (0, 9, 30, 1)):
                 self.shard(p, x + a * s, y + 1, w * s, h * s, l * s, self.C, .30, .6)
             self.light(x, y - 10 * s, 50 * s, 34 * s, (.4, .85, 1.0), .7, .08, x * .003)
-        self.isles = ((66, 52, 74, 0.0, "temple"), (380, 52, 66, .35, "arch"), (140, 26, 26, .6, "tree"), (284, 24, 22, .15, "bare"), (30, 90, 24, .8, "crystal"), (338, 78, 20, .5, "tree"), (118, 78, 14, .3, "bare"), (312, 72, 14, .75, "crystal"))
         self.art = [self.isle(w, kind, i) for i, (x, y, w, ph, kind) in enumerate(self.isles)]
 
     def pillar(self, p, x, g, w, h, lean, i):
@@ -606,7 +627,7 @@ class AstralRift(Area):
                 d.rectangle((cx + x, y0 + y, cx + x + 2, y0 + y + 2), fill="#a0f8ff")
         elif kind == "tree":
             d.line((cx, y0, cx + 1, y0 - 12), fill="#4c2c5c", width=3); d.line((cx, y0 - 8, cx - 6, y0 - 15), fill="#4c2c5c", width=2)
-            from kit import leaves
+            from .living_areas_kit import leaves
             leaves(d, [(cx + 2, y0 - 19, 11, 7), (cx - 7, y0 - 17, 6, 4), (cx + 9, y0 - 15, 6, 4)], ramp("5c2c88 8c44b8 c070e0 f0a8f8 ffe0ff"), r, (1.6, 2.6))
         elif kind == "crystal":
             for x, h in ((-3, 8), (3, 9), (0, 14)):
@@ -619,8 +640,9 @@ class AstralRift(Area):
     def field(self, t):
         """Signed 'inside' of the tear."""
         x, y = self.R
-        v = (V.Y - y + 4) / 62
-        mid = x + 13 * dsin(v * 3.1) + 5 * dsin(v * 8 + 1) + 2 * dsin(v * 19)
+        z = self.long / 62
+        v = (V.Y - y + 4) / self.long
+        mid = x + self.lean * dsin(v * 3.1) + 5 * dsin(v * 8 * z + 1) + 2 * dsin(v * 19 * z)
         keep = np.clip(1 - v * v, 0, 1)
         wid = 19 * np.sqrt(keep) * (.9 + .1 * sin(t)) + 2.6 * dsin(V.Y * .34 + TAU * t) * keep + 1.6 * dsin(V.Y * .9 - TAU * t * 2) * keep
         return wid - np.abs(V.X - mid), mid, np.abs(v) < 1
@@ -630,12 +652,12 @@ class AstralRift(Area):
         n, m = flow(132, t, 30, 8, 6, 34, 4)[..., None], flow(140, t, -26, 5, 5, 40, 4)[..., None]
         rgb = rgb + arr("#8c34d0") * smooth(.46, .80, n) * .72 + arr("#1c98b8") * smooth(.50, .84, m) * .62
         # a ringed world, low on the left
-        px, py, pr = 336, 20, 12
+        px, py, pr = self.world
         q = np.sqrt((X - px) ** 2 + (Y - py) ** 2) / pr
         sh_ = np.clip(.95 + .5 * (X - px) / pr - .2 * (Y - py) / pr, .15, 1.4)[..., None]
         body = (arr("#7c50c8") + (arr("#e098e8") - arr("#7c50c8")) * (.5 + .5 * dsin((Y - py) * .9 + 1.4 * dsin(X * .10)))[..., None]) * sh_
         u, w = (X - px) + (Y - py) * .35, (Y - py) - (X - px) * .28
-        ring = np.sqrt((u / 23) ** 2 + (w / 5.0) ** 2)
+        ring = np.sqrt((u / (23 * pr / 12)) ** 2 + (w / (5.0 * pr / 12)) ** 2)
         band = (ring > .72) & (ring < 1) & (np.abs(ring - .86) > .03)
         rgb = np.where((band & (w < 0))[..., None], arr("#c8a0e8") * .8, rgb)
         rgb = np.where((q < 1)[..., None], body, rgb)
@@ -685,7 +707,7 @@ class AstralRift(Area):
             self.rk.append(k)
             for j in range(3 if h > 32 else 2):
                 rune = ("#.##..#.#", ".#.#.#.#.", "##..#..##", "#.#.#.###", ".####.#..", "#...#.###")[(i + j * 2) % 6]
-                cy, z0 = g - h * .78 + j * 10, 0
+                cy = g - h * .78 + j * 10
                 cx = x + (g - cy) * lean
                 for z, ch in enumerate(rune):
                     if ch == "#":
@@ -709,14 +731,14 @@ class AstralRift(Area):
             r = 12 + 150 * q ** 1.3
             a = TAU * (i * .381966 + (1 - q) * .9)
             x, y = x0 + r * math.cos(a), y0 + r * .55 * math.sin(a)
-            if 0 <= y < 118 and q > .06:
+            if V.top <= y < 118 and q > .06:
                 c_ = (255, 255, 255) if q > .55 else (196, 168, 255)
                 d.point((x, y), fill=c_)
                 if i % 4 == 0:
                     a2 = a - .05
                     d.line([x, y, x0 + (r + 4) * math.cos(a2), y0 + (r + 4) * .55 * math.sin(a2)], fill=(150, 130, 240))
         if .12 < t < .19 or .62 < t < .69:  # an arc, earthing on an island
-            tx, ty = (92, 44) if t < .4 else (346, 30)
+            tx, ty = ((198, -52) if t < .4 else (246, -20)) if self.up else (92, 44) if t < .4 else (346, 30)
             pts = [(x0 + (tx - x0) * i / 11, y0 - 8 + (ty - y0 + 8) * i / 11 + (0 if i in (0, 11) else ((i * 37 + int(t * 48)) % 11) - 5)) for i in range(1, 12)]
             d.line([(a, b + 1) for a, b in pts], fill=(110, 150, 255)); d.line(pts, fill=(216, 255, 255))
         for i in range(30):  # motes lifting off the ring
@@ -724,6 +746,6 @@ class AstralRift(Area):
             d.point((216 + ((i * 43) % 170 - 85) + 4 * sin(q + i * .2), 142 - q * 62), fill=(170, 250, 255) if q < .5 else (140, 110, 230))
         q = (t * 1.0 + .3) % 1  # a comet
         if q < .35:
-            x, y = 420 - q * 330, 8 + q * 44
+            x, y = (300 - q * 420, -92 + q * 90) if self.up else (420 - q * 330, 8 + q * 44)
             for i in range(14):
                 d.point((x + i * 1.4, y - i * .5), fill=tuple(int(v * (1 - i / 15)) for v in (230, 240, 255)))

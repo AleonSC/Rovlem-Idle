@@ -384,7 +384,7 @@ class Place(Alley):
         p.stamp(im, x - w - 6, y - h - 5)
 
     def tufts(self, p, n, y0, y1, seed=5, keep=None, h=(2, 5), cols=None):
-        grass(p, random.Random(seed), n, y0, y1, cols or [mixc(LEAF[i], "#4c6c50", .2) for i in (1, 2, 3, 4, 5)], h, keep=keep)
+        grass(p, random.Random(seed), n, y0, y1, cols or [mixc(LEAF[i], "#4c6c50", .2) for i in (1, 2, 3, 4, 5)], h, x1=W, keep=keep)
 
     # ---------------------------------------------------------------- the frame
     def sky(self, t):
@@ -486,7 +486,7 @@ class Place(Alley):
 
 
 def full(col):
-    return np.broadcast_to(arr(col), (H, W, 3))
+    return np.broadcast_to(arr(col), (V.h, V.w, 3))
 
 
 def blank(w, h):

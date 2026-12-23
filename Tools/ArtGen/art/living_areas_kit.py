@@ -1,25 +1,30 @@
-"""Kit for the combat areas' page scenes in detail (lands.py, wilds.py, realms.py): Thieving's kit (stone, tiles, windows,
-torches, people), plus rock, crags, puffy clouds, beasts, and a light that can be a moon, a sun or neither.
-432x150, a 4 s loop. Only + - * / sqrt floor on numpy arrays, as the art check needs."""
+"""Kit for the combat areas behind the Combat page (living_areas.py): Thieving's kit (stone, tiles, windows, torches, people),
+plus rock, crags, puffy clouds, beasts, and a light that can be a moon, a sun or neither. A scene is 432x150 with more of
+itself above y 0, which only the upright view sees (V.top: draw what runs off the top from there).
+Only + - * / sqrt floor on numpy arrays, so the art check matches on any CPU."""
 
 import math
-import os
 import random
-import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools", "ArtGen"))
-from art.living_alley import dots, h2, shaded  # noqa: E402
-from art.living_combat import V, arr, c, datan2, dexp, dhyp, dlog, dsin, fbm, flow, noise, peaks, ridge, sin, smooth  # noqa: E402,F401
-from art.living_combat_scenes import clouds, flame, mist, sparks  # noqa: E402,F401
-from art.living_construction_house import IVY, STONE, TILE, WOOD, beam, masonry, pick, plaster, sh, tiles  # noqa: E402,F401
-from art.living_thieving_halls import Barracks, Tower  # noqa: E402
-from art.living_thieving_kit import (BARK, BLUE, BOARD, FIRE, GLOW, GOLD, GREEN, GREY, IRON, LAMP, LEAF, MARBLE, MOON, PLUM, RED,  # noqa: E402,F401
-                                     SAND, SLATE, TEAL, VIOLET, WARM, H, N, P, Place, W, blank, full)
-from art.living_trees_kit import TAU, WATER, broad, feather, fern, fir, grass, ground, hazed, leaves, limb, mixc, ramp, rays, rimmed, roots, shafts, swayed  # noqa: E402,F401
+from .living_alley import dots, h2, shaded  # noqa: F401
+from .living_combat import V, arr, datan2, dexp, dhyp, dlog, dsin, fbm, flow, noise, peaks, ridge, sin, smooth  # noqa: F401
+from .living_combat_scenes import clouds, flame, mist, sparks  # noqa: F401
+from .living_construction_house import STONE, TILE, WOOD, beam, masonry, pick, sh  # noqa: F401
+from .living_thieving_halls import Barracks, Tower  # noqa: F401
+from .living_thieving_kit import (BARK, BLUE, FIRE, GOLD, GREEN, IRON, LAMP, MOON, RED, WARM, H, P, Place,  # noqa: F401
+                                  W, blank, full)
+from .living_trees_kit import (TAU, WATER, broad, feather, fern, fir, ground, hazed, leaves, limb, mixc,  # noqa: F401
+                               ramp, rays, shafts)
 
 COL = np.arange(576)
+
+
+def on(m, x, y):
+    """Is the scene's (x, y) inside mask m? Never, outside the view."""
+    i, j = int(y) - V.y0, int(x) - V.x0
+    return 0 <= i < V.h and 0 <= j < V.w and bool(m[i, j])
 
 
 def cells(X, Y, seed, cw, ch):
@@ -46,7 +51,32 @@ class Area(Place):
     beam_, facec, halo = "#8ca0e8", "#fffbe8", ("#8ca4f0", "#c8d0ff")
     cells_, cy, v = 6, 11, 22               # clouds: how many across, how tall, how far they drift a loop
 
+    tall = {}                               # the upright view: cx, the middle of its 144 px, and what else changes there
+    side = None                             # the light's side, when `moon` doesn't say it: 1 right, -1 left
+
     target, dummy, rack, bare = Barracks.target, Barracks.dummy, Barracks.rack, Tower.bare
+
+    def __init__(self, name):
+        self.up = V.y0 < 0
+        if self.up:
+            for k, v in self.tall.items():
+                setattr(self, k, v)
+        Place.__init__(self, name)
+
+    def build(self, p):
+        self.sun = self.side or self.sun
+        Place.build(self, p)
+        if self.up and self.stars_n:  # more sky, more stars
+            r = random.Random("sky-" + self.name)
+            self.stars += [(r.uniform(0, W), r.uniform(V.top, 0), r.random(), r.random() ** 2) for _ in range(int(self.stars_n * -V.top / self.far * 1.5))]
+
+    def grad(self, *cols, bottom):
+        """The sky's colours, from a little above the wide view's top; darker still overhead."""
+        if self.up:
+            top = V.top * .45
+            ys, a = [V.top] + list(np.linspace(top, bottom, len(cols))), [arr(cols[0]) * .72] + [arr(k) for k in cols]
+            return np.stack([np.interp(V.Y, ys, [q[k] for q in a]) for k in range(3)], -1)
+        return Place.grad(self, *cols, bottom=bottom)
 
     # ---------------------------------------------------------------- rock
     def stone(self, p, m, cols, seed, cell=(11, 9), base=2.0, k=1.0, catch=1.0, light=None, rough=1.0, crack=1.0):
@@ -103,8 +133,9 @@ class Area(Place):
         p.poly([(b, y), (b + lean * .55, y - h * .56), tip, (m + lean * .5, y - h * .5), (m, y)], r_, em * .7, lit)
         p.line([tip, (m + lean * .5, y - h * .5), (m, y)], cols[-2], min(1, em * 1.3), lit); p.line([(a + lean * .55, y - h * .62), tip], cols[-2], em, lit); p.dot(*tip, cols[-1], min(1, em * 2), lit)
 
-    def puffs(self, rgb, t, list_, cols):
-        """Fair-weather clouds: heaps of round puffs on a flat foot, breathing. list_: (x, foot, width, height, seed)."""
+    def puffs(self, rgb, t, list_, cols, low=False):
+        """Fair-weather clouds: heaps of round puffs on a flat foot, breathing. list_: (x, foot, width, height, seed). low: lit from
+        below, by a sun near the ground."""
         for x, y, w, h, seed in list_:
             r = random.Random(seed)
             x = x + 2.5 * sin(t + seed * .13)
@@ -119,7 +150,9 @@ class Area(Place):
                 best = np.where(near, q, best)
                 shade = np.where(near, -.55 * dy + .35 * self.sun * dx + .25 * (y - V.Y) / h, shade)
             m = (best > 0) & (V.Y < y + 1.2 * dsin(V.X * .35 + seed))
-            col = shaded(cols, 2.0 + 2.6 * shade - .8 * np.clip(1 - (y - V.Y) / 5, 0, 1))
+            if low:
+                shade = .30 - shade * .55 + .8 * np.clip(1 - (y - V.Y) / h, 0, 1) - .35
+            col = shaded(cols, 2.0 + 2.6 * shade - (0 if low else .8) * np.clip(1 - (y - V.Y) / 5, 0, 1))
             k = np.clip(best * 6 + .35, 0, 1)[..., None] * m[..., None]
             rgb = rgb * (1 - k) + col * k
         return rgb
@@ -219,12 +252,3 @@ class Area(Place):
             rgb = mist(rgb, L, t, 342, self.low[0], H - 8, 9, self.low[1], 44, 7)
         mx, my, _ = self.moon
         return rays(rgb, mx, my, self.beam_, self.ray, t, 1.1, 18, 150, .6) if self.ray else rgb
-
-
-def frames(cls, n=N, only=None):
-    V.use(1, W, H, 0, 0)
-    try:
-        s = cls(cls.__name__.lower())
-        return [feather(s.frame(i / N)) for i in (range(n) if only is None else only)]
-    finally:
-        V.use()

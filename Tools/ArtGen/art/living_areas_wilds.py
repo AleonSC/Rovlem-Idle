@@ -5,9 +5,9 @@ import random
 
 import numpy as np
 
-from kit import (Area, BARK, COL, FIRE, GOLD, GREEN, GREY, H, IRON, IVY, LAMP, LEAF, P, RED, STONE, TAU, V, W, WARM, WATER, WOOD, arr, beam, blank,
-                 broad, clouds, dexp, dots, dsin, fbm, fern, fir, flame, flow, full, ground, h2, hazed, leaves, limb, mist, mixc, noise, peaks, pick,
-                 ramp, rays, ridge, sh, shaded, sin, smooth, sparks, swayed)
+from .living_areas_kit import (Area, BARK, COL, FIRE, GOLD, GREEN, H, IRON, LAMP, RED, STONE, TAU, V, W, WARM, WATER, WOOD,
+                               arr, beam, blank, broad, datan2, dexp, dots, dsin, fbm, fir, flow, full, ground, h2, limb,
+                               mist, mixc, noise, on, peaks, pick, ramp, ridge, sh, shaded, sin, smooth)
 
 
 class TrollHills(Area):
@@ -20,8 +20,11 @@ class TrollHills(Area):
     amb, rim, rimk, smokec = (.80, .84, .90), "#f4fcd0", .45, "#ecf0f4"
     G = ramp("1c4430 2c6438 4c8c3c 84b444 c4dc68 f0f09c")
     R = ramp("3c4054 5c6478 848c98 b0b8b8 dce0d0")
+    tall = {"cx": 222}
 
     def paint(self, p):
+        if self.up:  # the great peak behind the hills
+            self.crag(p, peaks(13, 98, ((246, -44, 104), (158, 6, 70), (300, 0, 60)), 6), ramp("6c90c4 88acd8 a8c8e8 cce0f4"), 13, (19, 17), 1.0, ("#a8d0f0", .10, .8), .04, 1.9, snow=(ramp("90b0dc c0d8f0 f0f8ff ffffff"), 44, 4.0), fade=90)
         self.crag(p, peaks(3, 96, ((30, 60, 70), (118, 42, 74), (210, 62, 60), (300, 38, 84), (404, 52, 70)), 4), ramp("5c7cac 7898c0 98b4d4 c0d4e8"), 3, (15, 12), 1.0, ("#b4d4ec", .18, .75), .06, 1.5, snow=(ramp("90b0dc c0d8f0 f0f8ff ffffff"), 15, 1.6))
         ground(p, ridge(5, 86, (5, 8), (22, 2)), "#5c9c7c", "#8cc088", 5, lit=.10, haze=("#a8d4b8", .5), sun=-1)
         for i, (x, h) in enumerate(((20, 13), (32, 17), (150, 12), (162, 15), (276, 13), (290, 18), (302, 13))):
@@ -61,10 +64,10 @@ class TrollHills(Area):
         for s, col in ((-1, "#e85848"), (1, "#f0b040")):
             p.poly([(298 + s * 2, 93), (298 + s * 9, 82), (298 + s * 5, 93)], col)
         self.pot(p, 326, 130)
-        self.tufts(p, 520, 112, 149, 8, lambda x, y: 0 <= x < W and 0 <= y < H and bank[min(H - 1, y), min(W - 1, x)] or 176 < x < 250 and y < 131, (2, 6), list(self.G[1:5]) + ["#3c7c3c"])
+        self.tufts(p, 520, 112, 149, 8, lambda x, y: on(bank, x, y) or 176 < x < 250 and y < 131, (2, 6), list(self.G[1:5]) + ["#3c7c3c"])
         for i in range(110):
             x, y = r.randint(4, 428), r.randint(116, 146)
-            if not bank[y, x] and not (176 < x < 250 and y < 132):
+            if not on(bank, x, y) and not (176 < x < 250 and y < 132):
                 p.dot(x, y, ("#ffffff", "#ffe050", "#f07c9c", "#b48cf0", "#ffffff")[i % 5]); p.dot(x, y + 1, self.G[1])
         for a, b in ((352, 138), (364, 142), (274, 145)):  # bones
             p.line([(a, b), (a + 10, b - 2)], "#ece4cc"); p.ell(a - 1, b - 1, a + 1, b + 1, "#fffce8"); p.ell(a + 9, b - 3, a + 11, b - 1, "#fffce8")
@@ -78,7 +81,7 @@ class TrollHills(Area):
         p.paste(m & arch, full("#141c24"), 0, 1)
         self.stone(p, m & ~arch, self.R, 21, (10, 7), 2.2, 1.0, 1, -.5 * (X - x) / 47)
         ring = np.abs(np.sqrt(((X - x) / 21) ** 2 + (np.minimum(0, Y - g - 3) / 20) ** 2) - 1) < .10
-        p.paste(m & ring & ~arch, shaded(self.R, 3.0 - 2.4 * (np.floor(np.arctan2(np.minimum(0, Y - g - 3), X - x) * 7) % 2 == 0)), 0, 1)
+        p.paste(m & ring & ~arch, shaded(self.R, 3.0 - 2.4 * (np.floor(datan2(np.minimum(0, Y - g - 3), X - x) * 7) % 2 == 0)), 0, 1)
         p.paste(m & (up > deck - 4), shaded(self.R, 3.4 - 1.5 * (X % 8 < 1) - .9 * (up < deck - 3)), 0, 1)
         q = m & ~arch & (h2(X // 2, Y // 2, 4) < np.clip(.5 - (deck - up) / 14, 0, .4) + np.clip((Y - g + 8) / 20, 0, .4))
         p.paste(q, shaded(self.G[1:5], 2.6 * h2(X, Y, 6)), 0, 1)
@@ -193,6 +196,8 @@ class TrollHills(Area):
         return [(x, y, 40, 22, (1, .8, .3), .5 * self.o, .04)]
 
     def near(self, rgb, t):
+        if self.up:
+            rgb = self.puffs(rgb, t, ((176, -46, 88, 30, 9), (282, -72, 76, 26, 4), (300, -18, 50, 14, 6)), ramp("88b4e0 b0d0f0 d8e8f8 f4faff ffffff"))
         return self.puffs(rgb, t, ((40, 40, 104, 26, 3), (160, 26, 70, 16, 5), (262, 46, 110, 30, 8), (396, 30, 96, 24, 11), (330, 62, 60, 12, 14)), ramp("88b4e0 b0d0f0 d8e8f8 f4faff ffffff"))
 
     def breath(self, rgb, L, t):
@@ -203,7 +208,7 @@ class TrollHills(Area):
     def spark(self, d, t):
         for i in range(3):  # buzzards
             a = TAU * (t + i / 3)
-            self.bird(d, 300 + (30 + i * 8) * math.cos(a), 24 + 7 * math.sin(a) + i * 5, .6 * sin(t * 3 + i * .3) + .5, (44, 60, 96), 4)
+            self.bird(d, (214 if self.up else 300) + (30 + i * 8) * math.cos(a), (-30 if self.up else 24) + 7 * math.sin(a) + i * 5, .6 * sin(t * 3 + i * .3) + .5, (44, 60, 96), 4)
         for i in range(5):  # butterflies
             x, y = 150 + i * 56 + 12 * sin(t + i * .31), 126 + 6 * sin(t * 2 + i * .17) + i % 3 * 4
             f = sin(t * 14 + i * .3) > 0
@@ -220,16 +225,19 @@ class WyvernCrags(Area):
     stars_n, ray, low, fall, fallk = 0, 0, ("#a8b0d0", .28), (.72, .78, 1.0), .40
     amb, rim, rimk = (.72, .78, .94), "#d4e4f8", .55
     R = ramp("201e2c 3a3848 5c5868 8c8890 c4c0c0")
+    fallat, sits = (66, 74, 124), 112       # the waterfall (x, from, to); where the knight sat down
+    storm, circle = (292, 16), (116, 38, 40, 8)  # where the lightning swells; the mother's round (x, y, how far each way)
+    tall = {"storm": (252, -52), "circle": (212, 8, 22, 12), "sits": 264, "fallat": (158, 20, 124)}
 
     def flash(self, t):
         a = lambda c0, w: max(0.0, 1 - abs(t - c0) / w)  # two soft swells, not a strobe
-        return .60 * a(.29, .10) + .42 * a(.44, .09)
+        return (.60 * a(.29, .10) + .42 * a(.44, .09)) * (.6 if self.up else 1)  # it fills the upright view
 
     def paint(self, p):
         self.crag(p, peaks(3, 108, ((20, 62, 40), (76, 40, 46), (150, 66, 40), (262, 52, 44), (330, 34, 50), (410, 50, 50)), 5), ramp("48688c 5c80a0 7c9cb8 a4c0d0"), 3, (22, 20), .95, ("#94b4c0", .35, .85), .10, 1.8)
         self.crag(p, peaks(5, 118, ((-6, 44, 60), (52, 70, 40), (116, 92, 50), (300, 88, 44), (356, 52, 46), (428, 70, 50)), 6), ramp("26304c 384868 546888 7890a8 a8bcc8"), 5, (17, 17), .95, ("#5c7890", .0, .55), .45, 1.8)
-        # the fall off the left crag
-        self.fallat = (66, 74, 124)
+        if self.up:  # nearer crags, one each side
+            self.crag(p, peaks(15, 126, ((140, -26, 42), (170, 34, 30), (292, -52, 46), (262, 26, 32)), 7), ramp("222840 343f60 4c5c80 6c80a0 98acc0"), 15, (15, 16), .95, ("#50688c", .0, .6), .5, 1.8)
         # the stack
         x = COL
         w = np.abs(x - 214)
@@ -245,7 +253,7 @@ class WyvernCrags(Area):
         for a, b, w_, h in self.pools:
             p.ell(a - w_ / 2, b - h, a + w_ / 2, b + h, "#4c5484"); p.ell(a - w_ / 2 + 2, b - h + 1, a + w_ / 2 - 2, b + h - 1, "#8088b8")
         self.nest(p, 214, 78)
-        self.knight(p, 112, 137)
+        self.knight(p, self.sits, 137)
         # a fallen one: ribs and spine along the rocks
         for i in range(9):
             a = 310 + i * 7
@@ -304,7 +312,6 @@ class WyvernCrags(Area):
         k, m, l, e = cols
         far = [(x + d * 14, y - 26 * f - 6), (x + d * 1, y - 25 * f - 1), (x - d * 11, y - 14 * f + 2), (x - d * 9, y + 2)]
         self.wing(p, x + d * 5, y - 3, far, sh(k, .9), m, sh(k, .7), 0, lit)
-        pts = [(x - d * 48, y + 5 + 3 * rate), (x - d * 38, y + 6 - 2 * rate), (x - d * 26, y + 5 + rate), (x - d * 14, y + 3)]
         for i in range(74):  # tail
             q = i / 73
             a = -48 + 36 * q
@@ -343,7 +350,8 @@ class WyvernCrags(Area):
         p.line([(x + 4, y + 2), (x + 14, y + 7), (x + 16 + 3 * sin(t * 2), y + 15)], cols[1], 0, .7, 3)
         # the mother, round the nest
         a = TAU * t
-        mx, my = 116 + 40 * math.sin(a), 38 + 8 * math.sin(a * 2)
+        x, y, rx, ry = self.circle
+        mx, my = x + rx * math.sin(a), y + ry * math.sin(a * 2)
         self.wyvern(p, mx, my, 1, .62 * math.sin(TAU * t * 4) + .12, ("#1c3444", "#2c6464", "#8cd4bc", "#4c9c84"), 0, 1.0, math.sin(TAU * t * 2))
         # the middle egg: rocks, cracks, somebody looks out
         ex, ey, w, h = self.shells[2]
@@ -358,7 +366,7 @@ class WyvernCrags(Area):
             look = 1 if .6 < q < .75 else 0
             p.rect(ex - 3 + look, b, ex - 2 + look, b + 1, "#14142c"); p.rect(ex + 2 + look, b, ex + 3 + look, b + 1, "#14142c"); p.dot(ex - 3 + look, b, "#ffffff"); p.dot(ex + 2 + look, b, "#ffffff"); p.line([(ex + 1, b - 3), (ex + 2, b - 6)], "#e8f8c8"); p.line([(ex - 2, b - 3), (ex - 3, b - 6)], "#e8f8c8")
             p.poly([(ex - 6, b - 3), (ex - 4, b - 8), (ex + 1, b - 9), (ex + 4, b - 6), (ex + 2, b - 3), (ex, b - 5), (ex - 3, b - 3)], "#d4f8dc")
-        self.pennant(p, 95, 88, t, RED, 26, 13, .2, -1, True)
+        self.pennant(p, self.sits - 17, 88, t, RED, 26, 13, .2, -1, True)
 
     def glow(self, t):
         f = self.flash(t)
@@ -369,7 +377,7 @@ class WyvernCrags(Area):
 
     def near(self, rgb, t):
         f = self.flash(t)
-        g = dexp(-(((V.X - 292) / 110) ** 2 + ((V.Y - 16) / 46) ** 2))[..., None]
+        g = dexp(-(((V.X - self.storm[0]) / 110) ** 2 + ((V.Y - self.storm[1]) / 46) ** 2))[..., None]
         return rgb * (1 + .30 * f) + arr("#d0d8ff") * g * f * .8
 
     def breath(self, rgb, L, t):
@@ -394,6 +402,8 @@ class WyvernCrags(Area):
     def spark(self, d, t):
         if .26 < t < .33 or .42 < t < .46:  # the bolt
             pts = [(284, 0), (290, 9), (283, 17), (292, 28), (286, 36), (294, 47), (289, 56)] if t < .38 else [(270, 0), (264, 10), (270, 18), (262, 28), (266, 40)]
+            if self.up:  # from higher up, and longer
+                pts = [(a - 40 if t < .38 else a - 86, b * 1.45 - 100) for a, b in pts]
             for o, col in ((1, (150, 166, 240)), (0, (244, 248, 255))):
                 d.line([(a + o, b) for a, b in pts], fill=col)
             a, b = pts[3]
@@ -418,13 +428,39 @@ class DeepQuarry(Area):
     skyc, far = ("#1c1824", "#1c1824"), 100
     amb, rim, rimk = (.52, .50, .66), "#c8a890", .0
     R = ramp("2c2834 4c4450 74686c a08c80 ccb49c ecd8bc")
+    at_, mast = 108, 276                    # the giant; the crane
+    tall = {"cx": 154, "at_": 124, "mast": 266, "skyc": ("#0c1434", "#1c2c64", "#40549c", "#8088c8"), "far": -36, "stars_n": 60, "cloud": ("#2c3c78", "#98a8e0", .50, .7)}
 
     def edge(self, p):
         pass
 
+    def shaft(self, p):
+        """The upright view: up the walls to the open sky, the hoist's bridges, more lanterns and seams."""
+        X, Y = V.X, V.Y
+        rim = np.interp(X, (76, 92, 104, 118, 134, 156, 178, 192, 206, 218, 232), (-40, -52, -66, -78, -84, -86, -82, -74, -60, -52, -38)) + 7 * (noise(3, X, Y * 0, 80, 1) - .5)
+        for i, (dy, k, cell) in enumerate(((0, .50, (15, 12)), (22, .60, (17, 14)))):  # a lip, then the wall under it
+            self.stone(p, (Y >= rim + dy + (i * 7 * (noise(5, X, Y * 0, 50, 1) - .5))) & (Y < 3), self.R, 31 + i, cell, 1.5, k, .55, 1.6 * np.clip(1 - (Y - rim - dy) / 5, 0, 1))
+        r = random.Random(4)
+        for x in range(82, 230, 3):  # grass over the edge
+            y = float(np.interp(x, X[0], rim[0])) if V.x0 <= x < V.x0 + V.w else 0
+            if y:
+                p.line([(x, y + 1), (x + r.choice((-1, 0, 1)), y - r.randint(1, 5))], r.choice(("#38544c", "#4c705c", "#2c443c")), 0, .3)
+        for y, x0, x1 in ((-14, 76, 232), (-48, 100, 214)):  # bridges for the hoist
+            self.boards(p, x0, y, x1, y + 3, WOOD, 9, 60 + y, catch=1); p.line([(x0, y + 4), (x1, y + 4)], WOOD[0]); p.line([(x0, y - 9), (x1, y - 9)], WOOD[3])
+            for x in range(x0 + 6, x1, 16):
+                p.line([(x, y - 9), (x, y)], WOOD[2])
+        for x, y0, y1 in ((100, -14, 16), (192, -14, 16), (118, -48, -14), (186, -48, -14)):
+            beam(p, x, y0 + 4, x, y1, 4); p.line([(x + 2, y0 + 14), (x + 10, y0 + 5)], WOOD[3], w=2); p.line([(x - 2, y0 + 14), (x - 10, y0 + 5)], WOOD[2], w=2)
+        for a in (152, 160):  # a ladder between them
+            p.line([(a, -46), (a, 12)], WOOD[4]); p.line([(a + 1, -46), (a + 1, 12)], WOOD[1])
+        for y in range(-42, 12, 5):
+            p.line([(152, y), (160, y)], WOOD[3])
+
     def paint(self, p):
         X, Y = V.X, V.Y
         self.sun = -1
+        if self.up:
+            self.shaft(p)
         # the deep wall, then three cut terraces, each nearer and lighter
         self.stone(p, Y >= -1, self.R, 3, (17, 13), 1.0, .62, .55)
         for i, (y0, k, seed) in enumerate(((34, .74, 5), (64, .88, 7), (94, 1.0, 9))):
@@ -442,7 +478,7 @@ class DeepQuarry(Area):
             v = np.where(d < 4, 3.9 - .5 * d + .8 * (h2(X // 3, d, seed) - .5), v)
             p.paste(m, shaded(self.R, v) * k, 0, (.7, .9, 1)[i])
             p.paste(m & (d >= 4) & (d < 7), shaded(self.R, .3 + d * 0), 0, 1)
-        self.giant(p, 108, 118)
+        self.giant(p, self.at_, 118)
         self.tunnel(p, 372, 122)
         # timber: the great frame overhead, props, a ladder, scaffold
         for x in (26, 178, 312, 420):
@@ -461,11 +497,11 @@ class DeepQuarry(Area):
         for a in (36, 76):
             beam(p, a, 40, a, 124, 2)
         p.line([(36, 88), (76, 60)], WOOD[2]); p.line([(36, 122), (76, 92)], WOOD[2])
-        self.crane(p, 276, 124)
+        self.crane(p, self.mast, 124)
         # gems in the seams
         self.gems = []
-        for x, y, cols, em, s in ((198, 56, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), 1.0), (330, 56, "442070 8c44d0 c488f8 e8c8ff ffffff", (.76, .45, 1), 1.0), (156, 27, "442070 8c44d0 c488f8 e8c8ff ffffff", (.76, .45, 1), .7), (404, 88, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), 1.0),
-                                  (252, 90, "6c3810 d08820 ffc848 ffeca0 ffffff", (1, .74, .3), 1.0), (22, 88, "6c3810 d08820 ffc848 ffeca0 ffffff", (1, .74, .3), .9), (292, 28, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), .7), (396, 30, "6c3810 d08820 ffc848 ffeca0 ffffff", (1, .74, .3), .7), (58, 30, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), .6)):
+        for x, y, cols, em, s in ((self.mast - 78, 56, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), 1.0), (330, 56, "442070 8c44d0 c488f8 e8c8ff ffffff", (.76, .45, 1), 1.0), (156, 27, "442070 8c44d0 c488f8 e8c8ff ffffff", (.76, .45, 1), .7), (404, 88, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), 1.0),
+                                  (252, 90, "6c3810 d08820 ffc848 ffeca0 ffffff", (1, .74, .3), 1.0), (22, 88, "6c3810 d08820 ffc848 ffeca0 ffffff", (1, .74, .3), .9), (292, 28, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), .7), (396, 30, "6c3810 d08820 ffc848 ffeca0 ffffff", (1, .74, .3), .7), (58, 30, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), .6)) + (((210, -28, "442070 8c44d0 c488f8 e8c8ff ffffff", (.76, .45, 1), .8), (96, -20, "0c5068 28a8c8 70e8f4 b8fcff ffffff", (.35, .9, 1), .8), (138, -20, "6c3810 d08820 ffc848 ffeca0 ffffff", (1, .74, .3), .5)) if self.up else ()):
             cr = ramp(cols)
             for a, w, h, l in ((-8, 5, 9, -4), (8, 5, 10, 5), (-4, 6, 14, -3), (4, 6, 13, 3), (0, 7, 18, 0)):
                 self.shard(p, x + a * s, y + 1, w * s, h * s, l * s, cr, .26, .5)
@@ -473,8 +509,6 @@ class DeepQuarry(Area):
             self.gems.append((x, y - 7 * s, em, s))
         # the floor, rails, blocks waiting to go up
         ground(p, 122 + ridge(17, 0, (30, 1.2)), "#3c3440", "#9c8474", 17, "#c8ac90", tex=(70, 4), sun=-1)
-        for y in (131, 140):
-            pass
         for x in range(-4, W, 11):
             p.poly([(x + 3, 130), (x + 8, 130), (x + 4, 142), (x - 2, 142)], WOOD[2]); p.line([(x + 3, 130), (x + 8, 130)], WOOD[4])
         for y in (132, 139):
@@ -488,7 +522,7 @@ class DeepQuarry(Area):
         for x, s in ((190, 1), (300, -1)):  # picks
             p.line([(x, 128), (x + s * 11, 110)], WOOD[4], w=2); p.line([(x + s * 5, 106), (x + s * 12, 109), (x + s * 16, 116)], "#b8c0dc", w=2)
         self.barrel(p, 60, 129, .75); self.crate(p, 72, 129, 11, 0)
-        self.hang = ((26, 14, 24, .0), (178, 14, 22, .3), (312, 14, 24, .55), (420, -14, 24, .8))
+        self.hang = ((82, 14, 22, .0), (178, 14, 18, .3), (132, -45, 20, .55), (206, -45, 18, .8)) if self.up else ((26, 14, 24, .0), (178, 14, 22, .3), (312, 14, 24, .55), (420, -14, 24, .8))
 
     def giant(self, p, x, g):
         """Head and shoulders out of the living rock, the chest still in the block."""
@@ -551,13 +585,13 @@ class DeepQuarry(Area):
         x, y, l, ph = self.hang[i]
         a = .22 * sin(t + ph)
         x0 = x + (11 if y > 0 else -11)
-        return x0, x0 + l * math.sin(a), 16 + l * math.cos(a)
+        return x0, x0 + l * math.sin(a), (y if y < 0 and self.up else 14) + 2 + l * math.cos(a)
 
     def move(self, p, t):
         # the block on its chain, turning
-        x = 276 - 61 + 3 * sin(t)
+        x = self.mast - 61 + 3 * sin(t)
         for y in range(30, 66):
-            a = 215 + 3 * sin(t) * (y - 30) / 36
+            a = self.mast - 61 + 3 * sin(t) * (y - 30) / 36
             p.rect(a, y, a + (y % 4 < 2), y, "#b8bcd4" if y % 4 < 2 else "#5c6080")
         w = 17 + 3.5 * math.cos(TAU * t)
         p.line([(x, 65), (x - w, 73)], "#8c90ac"); p.line([(x, 65), (x + w, 73)], "#8c90ac")
@@ -581,7 +615,7 @@ class DeepQuarry(Area):
         p.ell(wx - 2, wy - 2, wx + 2, wy + 2, IRON[3])
         for i in range(4):
             x0, lx, ly = self.swing(i, t)
-            p.line([(x0, 16), (lx, ly - 4)], IRON[2]); self.head(p, lx, ly)
+            p.line([(x0, ly - 4 - self.hang[i][2] * .8), (lx, ly - 4)] if self.up else [(x0, 16), (lx, ly - 4)], IRON[2]); self.head(p, lx, ly)
         # his eyes
         q = t % 1
         self.b = b = float(np.clip(math.sin(math.pi * (q - .12) / .76), 0, 1)) if .12 < q < .88 else 0.0
@@ -614,6 +648,7 @@ class DeepQuarry(Area):
         for i in range(4):
             _, x, y = self.swing(i, t)
             f = 1 + .07 * sin(t * 3 + i * .3) + .04 * sin(t * 7 + i)
+            f *= .72 if self.up else 1  # they hang closer together there
             out += [(x, y + 6, 122, 96, (1, .70, .40), 1.25 * f, .07), (x, y + 4, 34, 34, LAMP, .5 * f, .16)]
         for i, (x, y, col, s) in enumerate(self.gems):
             out.append((x, y, 48 * s, 34 * s, col, .55 + .25 * sin(t + i * .23), .10))
@@ -649,6 +684,9 @@ class HollowMarsh(Area):
     shore, water = 104, ("#143c44", .30)
     WISP = (.44, 1.0, .78)
     HOMES = ((222, 74, 34, .0), (290, 88, 20, .35), (62, 80, 24, .6), (172, 94, 16, .8), (398, 72, 22, .15), (256, 52, 24, .5), (18, 96, 12, .9), (330, 100, 18, .25))
+    tree, crosses = (112, 126), (268, 26)   # the old tree; the hooded one: the middle of his walk, and how far
+    tall = {"cx": 332, "body": "moon", "moon": (352, -50, 17), "side": -1, "facec": "#e4f8dc", "halo": ("#5cb8a4", "#b8f0d0"), "ray": .10, "beam_": "#8cdcc4", "tree": (284, 130), "crosses": (296, 24),
+            "HOMES": ((300, 84, 12, .0), (320, 92, 16, .35), (390, 78, 14, .15), (346, -4, 26, .5), (306, -58, 16, .8), (330, 104, 22, .25), (384, -34, 12, .6))}
 
     def paint(self, p):
         ground(p, ridge(3, 84, (8, 7), (40, 3)), "#2c5c60", "#4c807c", 3, lit=.06, haze=("#80b4a4", .5), sun=-1)
@@ -675,7 +713,8 @@ class HollowMarsh(Area):
                 a = r.uniform(-w / 2, w / 2)
                 b = y - h * math.sqrt(max(0, 1 - (a / (w / 2)) ** 2)) + 1
                 p.line([(x + a, b + 1), (x + a + r.choice((-1, 0, 1)), b - r.randint(2, 6))], r.choice(("#3c6c48", "#6c9c5c", "#24483c")))
-        self.gnarl(p, 112, 126)
+        if not self.up:
+            self.gnarl(p, *self.tree)
         self.boat(p, 226, 124)
         # the walk, what's left of it
         for i, x in enumerate(range(262, 330, 9)):
@@ -687,6 +726,8 @@ class HollowMarsh(Area):
             p.ell(x - w, y - 2, x + w, y + 2, "#24583c"); p.ell(x - w + 1, y - 2, x + w - 1, y + 1, "#4c8c50"); p.poly([(x, y), (x + w, y - 1), (x + w, y + 1)], WATER); p.line([(x - w + 2, y - 2), (x + w - 4, y - 2)], "#84bc70")
         for x, y in ((174, 129), (304, 123)):
             p.poly([(x - 4, y), (x - 2, y - 4), (x, y - 1), (x + 2, y - 4), (x + 4, y), (x, y + 1)], "#e8b8e0"); p.poly([(x - 2, y), (x, y - 5), (x + 2, y)], "#fff0fc"); p.dot(x, y - 1, "#ffe070")
+        if self.up:
+            self.arms(p); self.gnarl(p, *self.tree)
         # the near bank
         top = 140 - 9 * dexp(-(((COL - 40) / 70.0) ** 2) ** 1) - 8 * dexp(-((COL - 410) / 60.0) ** 2) + ridge(17, 0, (30, 2))
         ground(p, top, "#10241c", "#3c6444", 17, "#6c9c5c", tex=(70, 4), sun=-1)
@@ -695,6 +736,25 @@ class HollowMarsh(Area):
             p.rect(x - 1, y - s, x, y, "#c8ece0", .2); p.ell(x - s, y - s * 2, x + s - 1, y - s + 1, "#38b8a0", .55); p.ell(x - s + 1, y - s * 2, x + s - 3, y - s, "#98fce0", .8)
             self.light(x, y - s, 22, 13, self.WISP, .5, .06, x * .17)
         self.reeds = [(x, r.randint(14, 28), r.random(), r.random() < .45, 134 + r.randint(0, 8)) for x in [r.gauss(26, 16) for _ in range(34)] + [r.gauss(414, 13) for _ in range(26)] + [r.gauss(140, 12) for _ in range(16)] + [r.gauss(270, 10) for _ in range(12)]]
+
+    def arms(self, p):
+        """The upright view: a greater tree over the hut, its boughs right across the sky."""
+        im, d = blank(180, 262)
+        r = random.Random(8)
+        bk = ramp("101a20 1c2c30 304440 4c6858 749478")
+        limb(d, 142, 250, 150, 100, 26, 20, bk, r, 7); limb(d, 150, 102, 134, 24, 20, 12, bk, r, -7)
+        self.over = []
+        def grow(a, b, ang, l, w, n):
+            e, f = a + math.sin(ang) * l, b - math.cos(ang) * l
+            limb(d, a, b, e, f, w, max(1, w * .6), bk, r, r.uniform(-3, 3))
+            self.over.append((e, f, n))
+            if n:
+                for s in (-1, 1):
+                    grow(e, f, ang + s * r.uniform(.25, .70), l * r.uniform(.58, .78), max(1, w * .6), n - 1)
+        for a, b, ang, l, w in ((149, 112, -1.15, 40, 11), (146, 74, -1.35, 46, 10), (138, 40, -.95, 40, 9), (134, 28, .30, 26, 8)):
+            grow(a, b, ang, l, w, 3)
+        p.stamp(im, 246, V.top - 6, .7)
+        self.over = [(246 + a, V.top - 6 + b, r.randint(9, 28), r.random()) for a, b, n in self.over if n < 3 and r.random() < .7]
 
     def hut(self, p, x, g):
         bd = ramp("241c24 3c3034 5c4c48 80706a a49484")
@@ -748,7 +808,7 @@ class HollowMarsh(Area):
         for a, e, w in ((-13, -34, 8), (12, 36, 8), (-6, -18, 7), (7, 20, 7), (0, 4, 8)):
             limb(d, cx + a * .6, cy - 10, cx + e, cy + 6, w, 2, bk, r, -a * .25)
         p.stamp(im, x - cx, g - cy)
-        self.strands = [(x - cx + a, g - cy + b, r.randint(7, 20), r.random()) for a, b, n in tips if n in (0, 1, 2) and r.random() < .62 and 0 < g - cy + b < 100]
+        self.strands = [(x - cx + a, g - cy + b, r.randint(7, 20), r.random()) for a, b, n in tips if n in (0, 1, 2) and r.random() < .62 and 0 < g - cy + b < 100] + getattr(self, "over", [])
         p.ell(x - 12, g - 38, x - 1, g - 20, "#080c10"); p.line([(x - 12, g - 34), (x - 9, g - 38), (x - 4, g - 39)], bk[4])
         self.hollow = (x - 7, g - 30)
         for a, b in ((-15, -14), (14, -10), (-11, -52), (10, -20)):  # bracket fungus
@@ -768,7 +828,7 @@ class HollowMarsh(Area):
 
     def move(self, p, t):
         # the hooded one on the far bank
-        x, y = 268 - 26 * math.cos(TAU * t), 98 + 1.2 * sin(t * 3)
+        x, y = self.crosses[0] - self.crosses[1] * math.cos(TAU * t), 98 + 1.2 * sin(t * 3)
         for j in range(26):
             q = j / 25
             s = 2.4 * q * q * sin(t * 2 - q * .4)

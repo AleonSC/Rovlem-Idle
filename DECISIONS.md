@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The areas behind the Combat page redrawn, at 45% (mockups/combat-areas-fancy)
+- Decision: build the eleven redrawn areas, at 45% strength like the other redrawn pages (option B). The same places as before.
+- Why: the owner asked for "the same thing but fancier and upgraded", then picked the brightness ("Build at 45%"). Claude had
+  recommended 45%.
+- Rejected: showing them at 20% (option A).
+- Details (Claude's choice): the people, beasts and buildings added to each area, as listed with the mockup, and the upright
+  scenes for phones, drawn with the build. The strip you fight in, at the top of the page, stays as it was.
+
 ## 2026-12-23: No black bar under the feet at work
 - Decision: remove the black bar under the characters' feet in the work scenes too, as fights already had.
 - Why: not given ("Remove the black bar").
