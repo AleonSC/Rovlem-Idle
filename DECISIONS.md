@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: The bank card's lists are centred and start folded
+- Decision: in the bank only, an item's "Where to get it" and "Used for" are centred, fold up, and start closed.
+- Why: not given.
+- Details (Claude's choice): every item you pick starts closed, so nothing is remembered between items. Hover cards stay as they were.
+
 ## 2026-12-23: Statistics as a record book
 - Decision: build look A: Statistics as an open book like the wiki's, with a bookmark tab per chapter.
 - Why: not given ("Build A, record book"). The ask was a look "that matches recent things like the quest window ui rework and wik
