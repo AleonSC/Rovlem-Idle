@@ -768,7 +768,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page and pads the page's foot so the scene's gold or counter stays in view. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
   Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
-- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list (its title folds it) beside the picked quest, none until you click one; in portrait a click opens it in a popup): story quests with requirements
+- **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list (its title folds it) as pinned slips beside the picked quest on a parchment sheet (`Banner.Parchment`), none until you click one; in portrait a click opens the sheet as a popup): story quests with requirements
   (skill levels, combat level, an open area, another quest). Steps run in order: talk to an NPC, idle a quest node
   (a node in a normal skill, stored in `SkillDef.QuestNodes`, shown at the top of that skill's page only while you're
   on its step), hand in items, beat a quest boss (`GameContent.AddQuestBoss`, fightable only on its step) or pick a
@@ -881,7 +881,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `Banner.DimCard`: the same with a `--gold-dark` edge, for secondary boxes (the sidebar's Gains tray).
     `dim` (class) gives it a `--gold-dark` edge: cards inside a card, hover cards. Every `Window` and `Popup` is one, with the panels'
     `Banner.Head` (framed icon, TITLE plank, close box in the right slot, dim subtitle under it).
-  - The wiki is the one screen on paper (`WikiPanel`, `Styles/wiki.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from the
+  - `Banner.Parchment`: a pinned sheet of paper for what is written down (the quests; `slip` = a list row, `slip worn` = darker,
+    locked), `.parchment` in `banner.uss`, art in `Tools/ArtGen/art/parchment.py`. Text, wells, rules, sections, tags and buttons
+    inside turn to ink by themselves, in fixed colours (`--book-*`, `--note-*`): give new text there an ink colour, never `--text` or `--gold`.
+  - The wiki is a book of its own (`WikiPanel`, `Styles/wiki.uss`, art in `Tools/ArtGen/art/book.py`): dark ink from the
     `--book-*` colours, its own small inked buttons (`wiki-btn`), the WIKI plank over
     the cover instead of `Banner.Head`. Its list turns pages (Back, Next, mouse wheel); the entry scrolls.
   - `Banner.Head`: every panel's head except skill pages, the wiki and Combat, which use the skill header (badge portrait + name tag) (the shop's look): its art in a `Banner.Frame` and optional extras (the shop's
@@ -1011,6 +1014,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Mate's bare). Every pose calls `art/arms.py` (`arm` with the shoulder and where the hand is, `hand` to close over a
   tool), never a bare skin line; `arms.nearer` steps the body in where the hands would float far off. `arms.glove` holds each outfit's glove and rim colours (a new outfit
   that differs needs a row); an outfit whose hands and face are covered leaves `LookPart.Skin` out of `Outfits`.
+- Thieving's marks (`npc_*`, and the loading screen's gate guards) are drawn like the portrait: `art/townsfolk.py` `FOLK`, a palette,
+  gloves, pixel rows and what they hold per person. Eyes use `EYE`, which `thief_poses.py` turns to the thief when they look round.
 - Glowing looks: the Circuit Suit and Grid Sentinel outfits draw their seams in `wardrobe.GLOW` and the Blade weapon its
   beam in `wardrobe.BLADE`, the defaults of `LookPart.Glow` / `LookPart.Blade`, so they recolour like any part.
   `core.render` runs `wardrobe.bloom` on every pixel sprite: each GLOW / BLADE pixel gets a soft 2 px halo of its colour

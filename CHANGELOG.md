@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- Sailing: the ferry's oars rest while it's moored at the pier. They used to keep rowing while you were idle; now they start when it casts off
+- Thieving: the ten people you pickpocket are redrawn in the style of your own character: proper faces, belts and boots, big floating hands, and what each carries held in one of them (the fisherman has a catch on his line, the banker a ledger, the treasurer a great gold key). The two guards at the city gate on the loading screen change with them
+- Quests are written on parchment. The quest log is a row of notices, each on its own pin, and the picked one slides out beside a big sheet with the quest on it (phones held upright: the sheet opens over the list). Locked quests are on darker paper, finished ones are stamped DONE. Requirements and rewards sit side by side, every reward has its picture, and the ink stays readable whatever colours you play with
 - Husbandry: breeding takes hours now. A pair has a baby every 4 to 12 hours instead of a chance every 10 minutes: 12 hours if neglected, about 5 if happy, 4 if happy with every need maxed at each harvest. The breeding pen shows the time to the next baby and a bar filling towards it. Taking a parent out starts the wait over
 - Husbandry: rare babies are likelier, now that babies take hours: 15% from a plain pair, was 3% (25% with one rare parent and always with two, as before)
 - Workers never cost you XP. Your own actions now give their full XP and workers' give none, so clicking is worth as much with a crew as alone, and a Thieving worker who gets knocked out no longer cuts your XP (it was up to 20% less with four workers)
