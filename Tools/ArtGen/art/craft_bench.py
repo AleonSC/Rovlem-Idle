@@ -30,10 +30,14 @@ PIPE, PIPE2 = hexc("#3c3e46"), hexc("#969aa4")
 FIXED = {"wood": WOOD, "thread": THREAD, "pipe": PIPE, "pipe2": PIPE2}
 BONE = ("#8f8670", "#c2b99c", "#ebe4cc")
 PLANK, OWN_WOOD = ("#74502e", "#a37542", "#cfa268"), ("totem", "unstrung", "blank", "crude", "bark", "altar")
+DEERSKIN = ("#86532e", "#a8683a", "#d29662")  # the staghorn set's hide (its green trim would tint the colour taken from it)
 CLAY, MOLTEN = ("#6c6260", "#948884", "#b8aca6"), ("#d8641e", "#ff9c38", "#ffe08a")
 SEWN = ("bowstring", "thread", "cloth")
 # Hunter's capes, boots and gloves (ContentDb.Hunter HunterGear, Crafting's "Hunting Gear" group).
 HUNTING_GEAR = ("harefoot_boots", "foxtail_cape", "boartusk_gloves", "crocskin_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak")
+# Hunter's armour sets (HunterSets, the "Hunting Sets" group): all three are hide, the staghorn robe too.
+HUNTING_SETS = tuple(s + p for s, ps in (("bearhide", ("_helmet", "_leggings", "_coat")), ("wolfpelt", ("_coif", "_chaps", "_body")),
+                                         ("staghorn", ("_hat", "_robe_bottom", "_robe_top"))) for p in ps)
 
 
 def kind(node_id):
@@ -43,9 +47,11 @@ def kind(node_id):
         return "clay"
     if i in ("molten_glass", "vial"):
         return "glass"
+    if i in HUNTING_GEAR + HUNTING_SETS:
+        return "leather"
     if i in SEWN or i.endswith(("_hat", "_robe_top", "_robe_bottom")):
         return "cloth"
-    if i == "bellows" or i in HUNTING_GEAR or i.endswith(("_coif", "_chaps", "_body")):
+    if i == "bellows" or i.endswith(("_coif", "_chaps", "_body")):
         return "leather"
     if i.endswith(("_ring", "_amulet", "_band", "_pendant")):
         return "jewel"
@@ -339,7 +345,7 @@ def node_clips(node_id, sprite):
     """A recipe's clips for the strip. sprite: the item's 32 px art."""
     k, item = kind(node_id), node_id[len("craft_"):]
     fin = finished(k, sprite, item.startswith("unstrung_"), "totem" in item or item in ("cooking_dish", "vial"))
-    raw = {"clay": CLAY, "glass": MOLTEN}.get(k, BONE if item.startswith("bone_") else
+    raw = {"clay": CLAY, "glass": MOLTEN}.get(k, BONE if item.startswith("bone_") else DEERSKIN if item.startswith("staghorn_") else
                                               PLANK if k == "wood" and not item.startswith(OWN_WOOD) else None)
     spins = SPIN if k == "clay" else 1
     return {"work": [_on_bench(k, s, i, piece(k, fin, raw, s)) for s in range(PARTS) for i in range(spins)],
