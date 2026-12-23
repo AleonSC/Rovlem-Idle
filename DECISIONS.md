@@ -40,6 +40,15 @@ Entry format:
 - Details (Claude's choice): the river now flows left, so the wheel turns the right way to lift full buckets; the quay,
   lanterns, obsidian and salamander are small additions, listed with the mockup. The still lava works (setting off) are unchanged.
 
+## 2026-12-22: Mining's living light is a crystal cavern, at 45% (mockups/mining-cavern)
+- Decision: build the mockup into the living light setting, wide and upright, at 45% strength (option B), in place of the
+  lantern-lit wall. The cards' own frosted glass stays at 20%.
+- Why: the owner asked for "an upgrade to the mining skills background live light image", "as detailed as sailing and
+  woodcutting", then approved it ("Build it at 45%").
+- Rejected: showing it at 20%, as the wall was (option A).
+- Details (Claude's choice): what stands in the cavern, and that it looks the same at every hour, as it is underground. The still
+  tunnel (setting off) is unchanged.
+
 ## 2026-12-22: Cooking's living light pantry redrawn, at 45% (mockups/cooking-fancy)
 - Decision: build the redrawn pantry into the living light setting, wide and upright, at 45% strength (option B: the cards'
   own frosted glass stays at 20%).
