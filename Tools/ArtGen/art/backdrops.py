@@ -58,7 +58,6 @@ from . import scribe_strip
 from . import pen_strip
 from . import shrine_strip
 from . import wood_strip
-from . import forage_scenes
 from . import library
 from . import pantry
 from . import tree_scenes
@@ -113,7 +112,7 @@ def _loops():
     calls += [(living_market.frames, look, tall) for look in living_market.LOOK_NAMES for tall in both]
     calls += [(living_spots.frames, look) for look in living_spots.SCENES.values()]
     calls += [(living_trees.frames, key) for key in tree_scenes.TREE_IDS]
-    calls += [(living_forage.frames, node) for node in forage_scenes.NODES]
+    calls += [(living_forage.frames, node) for node in living_forage.SCENES]
     calls += [(living_thieving.frames, place) for place in living_thieving.SCENES.values()]
     return calls
 
@@ -285,11 +284,19 @@ def backdrops():
         still.save(os.path.join(td, key + ".png"))
         still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(tdb, key + ".png"))
         imgs.append((key, still))
-    # Foraging's plant scenes in living light (living_forage.py): one loop per plant, played the same way, and its blur.
-    for node in forage_scenes.NODES:
+    # Foraging's plants, each one's own place (living_forage.py; shown while you forage it), the same way as the trees: a
+    # still (Art/ForageBackdrops) and, in living light, a loop; each with its blur.
+    fd, fdb = os.path.join(ART, "ForageBackdrops"), os.path.join(ART, "ForageBackdropBlur")
+    os.makedirs(fd, exist_ok=True)
+    os.makedirs(fdb, exist_ok=True)
+    for node in living_forage.SCENES:
         frames = draw(living_forage.frames, node)
         style_fx["foraging_living_" + node] = {"loops": [("living_forage_" + node, 0, 0, living_forage.FPS, frames)]}
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(dl_, "foraging_" + node + "_blur.png"))
+        still = frames[living_forage.STILL]
+        still.save(os.path.join(fd, node + ".png"))
+        still.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(fdb, node + ".png"))
+        imgs.append((node, still))
     # Thieving's job scenes in living light (living_thieving.py): one loop per place, shared by its jobs, played the
     # same way while you work a job (Thieving has no still job scenes), and each job's blur.
     for job, place in living_thieving.SCENES.items():
@@ -358,15 +365,6 @@ def backdrops():
         frames[0].filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(pdb, sid + ".png"))
         style_fx[sid + "_portrait"] = {"scene_w": tw, "scene_h": th,
                                       "loops": [("style_" + sid + "_tall", 0, 0, styles.FPS, frames)]}
-    # Each Foraging plant's own place (forage_scenes.py; shown while you forage it, SkillPanel): Art/ForageBackdrops + blur.
-    fd, fdb = os.path.join(ART, "ForageBackdrops"), os.path.join(ART, "ForageBackdropBlur")
-    os.makedirs(fd, exist_ok=True)
-    os.makedirs(fdb, exist_ok=True)
-    for nid in forage_scenes.NODES:
-        img = finish(forage_scenes.backdrop(nid))
-        img.save(os.path.join(fd, nid + ".png"))
-        img.filter(ImageFilter.GaussianBlur(BLUR)).save(os.path.join(fdb, nid + ".png"))
-        imgs.append((nid, img))
     # Inscription's, Cooking's and Crafting's windows every half hour, cut down to what changes, laid over the scene (SkillPanel,
     # WindowLight.cs).
     dl = os.path.join(ART, "BackdropLight")

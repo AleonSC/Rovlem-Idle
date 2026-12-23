@@ -14,4 +14,5 @@ would replace the stills (`ForageBackdrops`) and the living light loops.
 - Silverbark keeps every trunk under the leaves (the owner's rule).
 
 The page is HTML laid out after the game's styles, not a game capture. Phones keep the upright tent they have now.
-Remake: `python3 make.py` (30 s; or name the plants), `node shot.js`, `python3 make.py grid`. `look.py` shows single frames.
+**Built** (option B) on 2026-12-23: the scenes and their kit moved to `Tools/ArtGen/art/living_forage.py` (`_fields`, `_deep`,
+`_kit`). Remaking (`python3 make.py`, `node shot.js`, `python3 make.py grid`) now shows them as "today" too.

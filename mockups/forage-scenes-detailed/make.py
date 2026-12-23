@@ -1,5 +1,6 @@
-"""Mockup: Foraging's 13 plant scenes at the detail of Woodcutting's trees, each the place it is today. Writes a still and a
-loop per plant, the sheets and preview.html. Run: python3 make.py (all, or the plants named), node shot.js, python3 make.py grid."""
+"""Mockup: Foraging's 13 plant scenes at the detail of Woodcutting's trees, each the place it was (built since:
+Tools/ArtGen/art/living_forage.py). Writes a still and a loop per plant, the sheets and preview.html.
+Run: python3 make.py (all, or the plants named), node shot.js, python3 make.py grid."""
 
 import os
 import sys
@@ -9,12 +10,11 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-from plants import FPS, H, N, V, W, feather  # noqa: E402
-from scenes import SCENES  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, "..", "..", "Tools", "ArtGen"))
+from art.living_forage import H, N, SCENES, STILL, W, frames  # noqa: E402
 
 TODAY = os.path.join(HERE, "..", "..", "Assets", "Resources", "Art", "ForageBackdrops")
-BG, DARK, GOLD, STILL = (18, 16, 14), (13, 11, 9), (243, 205, 117), 6
+BG, DARK, GOLD = (18, 16, 14), (13, 11, 9), (243, 205, 117)
 FONT = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
 
 
@@ -33,9 +33,7 @@ def flat(im):
 
 
 def one(key):
-    V.use(1, W, H, 0, 0)
-    s = SCENES[key][1](key)
-    fr = [feather(s.frame(i / N)) for i in range(N)]
+    fr = frames(key)
     fr[STILL].save(path(key + ".png"))
     f = [flat(a) for a in fr]
     a = np.concatenate([np.asarray(q).reshape(-1, 3) for q in f[::6]])  # one palette for the loop: still pixels never shimmer

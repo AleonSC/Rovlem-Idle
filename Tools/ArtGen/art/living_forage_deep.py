@@ -1,8 +1,8 @@
 """Foraging's deeper plants: the mushroom ring, the sea cliff, the glowcap hollow, the herb marsh, the silverbark thicket and
-the starbloom glade. Each is the place it is today (Tools/ArtGen/art/forage_scenes.py), redrawn on the trees' kit."""
+the starbloom glade, on the trees' kit. living_forage.py lists them."""
 
-from plants import *  # noqa: F401,F403
-from plants import _new
+from .living_forage_kit import *  # noqa: F401,F403
+from .living_forage_kit import _new
 
 
 def trunk(p, x, w, base, seed, bark, moss, lit=1.0, top=0):
@@ -189,14 +189,15 @@ class CliffsideNests(Scene):
         self.wheel = [(r.uniform(196, 400), r.uniform(20, 84), r.uniform(10, 26), r.uniform(4, 10), r.random(), r.choice((3, 4, 4, 5)), i % 4 == 3) for i in range(11)]
 
     def edge(self, y):
-        return 181 + 10 * np.sin(np.asarray(y) / 14.0) + 5 * (noise(97, np.asarray(y) * 7.0 % W, 0, 40, 1) - .5) * 2
+        return 181 + 10 * lc.dsin(np.asarray(y) / 14.0) + 5 * (noise(97, np.asarray(y) * 7.0 % W, 0, 40, 1) - .5) * 2
 
     def cliff(self, p):
         """Beds of rock, a little tilted, broken into blocks: each lit on its upper edge and the side that faces the sea."""
         X, Y = V.X, V.Y
         s = Y + X * .055 + 5 * (noise(90, X, 0, 9, 1) - .5) + 1.6 * (noise(91, X, Y, 60, 6) - .5)
-        b = np.floor(s / 8.5 + .35 * np.sin(np.floor(s / 8.5) * 2.4)).astype(int)
-        f = s / 8.5 + .35 * np.sin(np.floor(s / 8.5) * 2.4) - b
+        f = s / 8.5 + .35 * lc.dsin(np.floor(s / 8.5) * 2.4)
+        b = np.floor(f).astype(int)
+        f = f - b
         rnd = np.random.RandomState(92).rand(64, 64)
         big = fbm(93, X + Y * .25, Y, 20, 46, 3)                               # buttresses: tall bulges and hollows of the face
         slope = big - fbm(93, X + 3 + Y * .25, Y + 1, 20, 46, 3)

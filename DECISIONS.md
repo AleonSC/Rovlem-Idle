@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Foraging's 13 plant scenes in detail, at 45% (mockups/forage-scenes-detailed)
+- Decision: build the 13 redrawn plant scenes as shown, at 45% strength (option B: the cards' own frosted glass stays at 20%).
+- Why: the owner asked for "the 13 plant scenes in the same detail" as the tent, then picked the brightness ("Build at 45%").
+  Claude had recommended 45%, the same as Woodcutting's trees, as 20% hides most of the detail.
+- Rejected: showing them at 20% (option A).
+- Details (Claude's choice, shown in the mockup): landmarks added to the same places (a cottage, a village spire, a barn and
+  cart, a windmill, a cock, a hare, a lighthouse, sailing boat and puffins, willows, a stag), and the marsh warmer. As with the trees, they
+  replace the stills too, so living light off shows the same picture still, and they take half of the hour's tint.
+
 ## 2026-12-23: Husbandry's living light barn redrawn, at 45% (mockups/husbandry-fancy)
 - Decision: build the redrawn barn into the living light setting, wide and upright, at 45% strength (option B: the cards' own
   frosted glass stays at 20%). The same barn with everything in its place, still following the time of day.

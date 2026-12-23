@@ -1,5 +1,5 @@
 """Foraging's work scenes, one per plant (Anim/bg_<node>, anim.py NODE_BACKGROUNDS): the same places as the backdrops
-behind the node list (forage_scenes.py), cut down to a 128x48 strip that tiles left-right, with the worker kneeling on
+behind the node list (living_forage.py), cut down to a 128x48 strip that tiles left-right, with the worker kneeling on
 the bottom 8 rows. Day and night: DayNight swaps the 4 sky bands for the time of day's and grades the rest, so each
 plant's sky bands and daytime lift are also in DayLight.Plants (DayLight.cs); check_daylight fails the build if they
 drift. Land is drawn dusky (the day grade brightens it). Don't draw a moon or stars: DayNight adds its own."""

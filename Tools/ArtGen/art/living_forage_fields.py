@@ -1,8 +1,8 @@
-"""Foraging's plants of the open country: flax, berries, cotton, a nesting hedge, the henhouse, sunfruit. Each is the place it
-is today (Tools/ArtGen/art/forage_scenes.py) with everything where it stood, redrawn on the trees' kit."""
+"""Foraging's plants of the open country: flax, berries, cotton, a nesting hedge, the henhouse, sunfruit. A field, lane
+or farmyard by daylight, on the trees' kit. living_forage.py lists them."""
 
-from plants import *  # noqa: F401,F403
-from plants import _new
+from .living_forage_kit import *  # noqa: F401,F403
+from .living_forage_kit import _new
 
 MEADOW = ("#3a6a2a", "#5a8c34", "#88b444", "#b8d85c")
 SUN = (1.0, .92, .66)

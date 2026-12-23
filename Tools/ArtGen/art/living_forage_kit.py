@@ -1,21 +1,18 @@
-"""What grows and lives in Foraging's 13 plant scenes (day.py, deep.py): sprites and small drawings on the trees' kit
-(Tools/ArtGen/art/living_trees_kit.py). A sprite is (image, its foot's x), as the kit's trees, so p.tree stands it on the
-ground. Only + - * / sqrt floor on numpy arrays, so the art check would match on any CPU."""
+"""What grows and lives in Foraging's plant scenes (living_forage_fields.py, living_forage_deep.py): sprites and small
+drawings on the trees' kit (living_trees_kit.py). A sprite is (image, its foot's x), as the kit's trees, so p.tree stands it
+on the ground. Only + - * / sqrt floor on numpy arrays (lc.dsin for a sine), so the art check matches on any CPU."""
 
 import math
-import os
 import random
-import sys
 from functools import lru_cache
 
 import numpy as np
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Tools", "ArtGen"))
-from art import living_combat as lc  # noqa: E402,F401
-from art.living_trees import OAKB, birds, falling, fireflies, flowers, woods  # noqa: E402,F401
-from art.living_trees_kit import *  # noqa: E402,F401,F403
-from art.living_trees_kit import _new, ramp  # noqa: E402,F401
+from . import living_combat as lc  # noqa: F401
+from .living_trees import OAKB, birds, falling, fireflies, flowers, woods  # noqa: F401
+from .living_trees_kit import *  # noqa: F401,F403
+from .living_trees_kit import _new, ramp  # noqa: F401
 
 GREEN = "24501f 3a7029 5a9636 86bc48 bce070"        # broad leaves in the sun
 HEDGE = "1c4428 2e6434 4a8a3c 78b44c b0d868"

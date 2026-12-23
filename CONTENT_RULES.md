@@ -281,8 +281,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Rock (Mining): its ore in the wall in `WALLS` or `ORE` (`Tools/ArtGen/art/mine_walls.py`). That draws its wall
       (`Anim/bg_<id>`) and its mine behind the work scene (`MineStrip/<id>`, `mine_strip.py`; if it shines, also a row in
       `GLOW` there). A core test checks the art.
-- [ ] Foraging plants: a scene in `NODES` (`Tools/ArtGen/art/forage_scenes.py`), drawn behind the node list while you
-      forage it (`ForageBackdrops/<id>` + blur), and a strip in `BARS` (`forage_bars.py`) for the
+- [ ] Foraging plants: a place of its own in `SCENES` (`Tools/ArtGen/art/living_forage.py`), shown behind the node list while you
+      forage it (`ForageBackdrops/<id>`, its loop and blurs), and a strip in `BARS` (`forage_bars.py`) for the
       profile (`Anim/bg_<id>`). For the work scene, a row in `PLANTS` and a place of its own in `place()`
       (`Tools/ArtGen/art/forage_strip.py`), the plant in five parts in `plant()` (`forage_plants.py`) and what it gives in
       `PLANT_GIVES` (`anim.py`); one that gives its own light also goes in `GLOW` and `WorkScene.Glowing`. Its strip's sky bands and lift also go in `DayLight.Plants` (`DayLight.cs`): the art build fails

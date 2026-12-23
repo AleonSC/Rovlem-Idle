@@ -25,4 +25,5 @@ sunfruit) breathe. By day the sun's warm light breathes and a gust of light runs
 Files: `0-today-vs-living.png` (today left, living right, one row per scene), `NN-<plant>.gif`, `preview.html`
 (all animated; keep it next to the GIFs). Run: `python3 mockups/forage-scenes-living/make.py`.
 
-Built into the game (Tools/ArtGen/art/living_forage.py, played by SkillPanel.LivingSpots).
+Built into the game, then replaced on 2026-12-23 by the detailed scenes (mockups/forage-scenes-detailed). `make.py` draws on
+the old `art/forage_scenes.py`, removed with them: remake it from a commit before that.
