@@ -27,11 +27,12 @@ namespace Lemrov
         /// <summary>A slot of the breeding pen.</summary>
         public static bool IsBreedSlot(int slot) { return PenTier(slot) == BreedTier; }
         /// <summary>
-        /// The breeding pen: a pair of one kind (an animal and its rare count as one kind) may have a baby at each harvest,
-        /// with this chance at full happiness (times the pair's happiness), plus <see cref="BreedChancePerMaxed"/> for each
-        /// maxed need of the two. Free: nothing is used up. The baby goes to the bank as stock.
+        /// The breeding pen: a pair of one kind (an animal and its rare count as one kind) has a baby every
+        /// <see cref="BreedHours"/> hours when neglected. Full happiness adds <see cref="BreedHappySpeed"/> to that speed
+        /// (times the pair's happiness) and each maxed need of the two <see cref="MaxedBonus"/>: 5 hours happy, 4 with all
+        /// six maxed at every harvest. Free: nothing is used up. The baby goes to the bank as stock.
         /// </summary>
-        public const double BreedChance = 0.2, BreedChancePerMaxed = 0.03;
+        public const double BreedHours = 12, BreedHappySpeed = 1.4;
         /// <summary>The chance a baby is its kind's rare variant: from a plain pair, with one rare parent, with two.</summary>
         public const double RareBirthChance = 0.03, RareBirthOneParent = 0.25, RareBirthTwoParents = 1;
         /// <summary>The pen (and Husbandry rank) of a slot; <see cref="BreedTier"/> for the breeding pen.</summary>

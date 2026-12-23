@@ -12,6 +12,22 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Breeding takes 4 to 12 hours a baby
+- Decision: a pair has a baby every 4 to 12 hours, instead of a chance at every 10-minute harvest (about 2 an hour at best).
+- Why: "breeding should be good income but take longer than normal harvests. like 4-12 hours to get a breed". An audit had found a
+  tended White Bison pair making about 277K coins an hour.
+- Rejected: cutting what bred animals sell for (Claude's suggestion).
+- Details (Claude's choice, told to the owner): the wait is a sure one that fills up, not a dice roll, so it always lands in the
+  range; happiness and maxed needs decide where in it (12h neglected, 5h happy, 4h happy and maxed), for every animal alike;
+  taking a parent out starts over, so rares can't be swapped in at the last moment. The rare chance is unchanged.
+
+## 2026-12-23: Audit fixes: crew XP, farm time, queue estimates; the Thieving pet waits
+- Decision: fix three bugs from the gameplay audit: workers cutting your XP (clicking, Thieving knockouts), Farming time and pet
+  rolls counting twice during a chore, and queue estimates for Thieving crews. Leave the Thieving pet alone for now (stunned time
+  doesn't count towards it, so it takes longer than other pets).
+- Why: "fix 1. fix 2. fix 3. leave 4 alone for now."; no reason given for leaving the pet.
+- Rejected: none.
+
 ## 2026-12-23: The title screen's keep hall (mockups/menu-bricks)
 - Decision: build option B, the keep hall: castle stone, two leaded windows the light comes from and a flagstone floor, for adventurers with no scene of their own.
 - Why: the owner asked for "a better visual for the background brick texture and the rays of light", then picked it ("build the keep hall"); no

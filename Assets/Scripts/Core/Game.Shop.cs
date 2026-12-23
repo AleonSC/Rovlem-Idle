@@ -67,18 +67,19 @@ namespace Lemrov
             return node.ActionSeconds * m / (b.SpeedMultiplier * gloves * band * blessed * skillProf * wells * (1 + Quests.SpeedBonus(Content, State, node.SkillId)));
         }
 
-        /// <summary>
-        /// Share of a completed action's XP and proficiency that is yours: hired workers (and their overtime) only add items,
-        /// so each action gives 1 / <see cref="SkillBoosts.WorkerPower"/> of the node's XP. XP per hour stays what you
-        /// would earn alone, while items per hour grow with the crew. 1 for quest nodes and farm plots (no workers).
-        /// </summary>
-        public double XpShare(NodeDef node)
-        {
-            if (node.QuestId != null || node.Plot || node.Animal) return 1;
-            return 1 / Boosts(node.SkillId).WorkerPower;
-        }
+        /// <summary>Hired and temp workers work this node with you (not quest nodes, farm plots or animals).</summary>
+        public static bool Crewed(NodeDef node) { return node.QuestId == null && !node.Plot && !node.Animal; }
 
-        /// <summary>XP one completed action of this node gives now (before pet, outfit, jewellery and totem bonuses).</summary>
+        /// <summary>
+        /// Share of the crew's actions that are yours: only those give XP and proficiency (all of the node's), hired workers
+        /// (and their overtime) only add items. So the crew's actions average 1 / <see cref="SkillBoosts.WorkerPower"/> of
+        /// the node's XP: XP per hour stays what you would earn alone, while items per hour grow with the crew. 1 for quest
+        /// nodes and farm plots (no workers).
+        /// </summary>
+        public double XpShare(NodeDef node) { return Crewed(node) ? 1 / Boosts(node.SkillId).WorkerPower : 1; }
+
+        /// <summary>XP one of the crew's actions on this node gives now on average (before pet, outfit, jewellery and totem
+        /// bonuses): goes with <see cref="ActionSeconds(NodeDef)"/>, the time the crew takes for one.</summary>
         public double XpPerAction(NodeDef node) { return node.Xp * XpShare(node); }
 
         /// <summary>Your stealth on a Thieving mark (<see cref="Lemrov.Stealth"/>): level + proficiency of it + stealth items.</summary>

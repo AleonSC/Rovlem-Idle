@@ -321,6 +321,64 @@ static partial class Tests
             "the worker is knocked out alone, their Stature refilled");
     }
 
+    /// <summary>A thief at level 60 with the best tea, hired workers and a real or a fixed roll.</summary>
+    static Game Thief(int hired, IRng rng)
+    {
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
+        g.DevOpenAllAreas();
+        AllMasters(g);
+        g.DevSetLevel("thieving", 60);
+        for (int w = 2; w < 2 + hired; w++) g.State.Upgrades["thieving_worker" + w] = 1;
+        g.InvalidateStats();
+        ItemDef tea = null;
+        foreach (var it in content.ItemList) if (it.Stature > 0 && (tea == null || it.Stature > tea.Stature)) tea = it;
+        g.DevGive(tea.Id, 1000000);
+        g.SetTea(tea.Id);
+        return g;
+    }
+
+    /// <summary>Workers getting caught and knocked out cost items, never your XP; queue estimates match what a crew takes.</summary>
+    static void CrewThievesXpAndQueue()
+    {
+        string why;
+        // Everyone is always caught: the same XP alone and with four workers in the same time.
+        double[] xp = new double[2];
+        for (int k = 0; k < 2; k++)
+        {
+            var g = Thief(k * 4, new FixedRng { Value = 0.999 });
+            double was = g.State.Skill("thieving").Xp;
+            Check(g.StartSkill("thieving", "npc_banker", out why), "rob the banker: " + why);
+            g.Tick(3600);
+            xp[k] = g.State.Skill("thieving").Xp - was;
+        }
+        double one = content.Node("thieving", "npc_banker").Xp * GameRules.TheftFailXp;
+        Check(xp[0] > 0 && Math.Abs(xp[0] - xp[1]) <= one * 1.5, "knocked-out workers don't cost you XP: " + xp[0] + " alone, " + xp[1] + " with four");
+
+        // The estimate for 2000 attempts against running them, at a fixed level: alone, with a crew, and alone without tea.
+        foreach (int hired in new[] { 0, 1, 4, -1 })
+        {
+            var g = Thief(Math.Max(0, hired), new SystemRng(7));
+            if (hired < 0) g.SetTea(null);
+            var e = QueueEntry.Skill("thieving", "npc_banker", 60, QueueLimit.Actions, 2000);
+            double est = g.QueueStopSeconds(e), t = 0, start = g.State.Skill("thieving").Xp;
+            int done = 0;
+            g.ActionCompleted += i => done++;
+            Check(g.StartSkill("thieving", "npc_banker", out why), "rob the banker: " + why);
+            for (; done < 2000 && t < 100 * 3600; t += 5)
+            {
+                g.Tick(5);
+                g.State.Skill("thieving").Xp = start;
+                g.State.Skill("thieving").ProficiencyXp.Clear();
+            }
+            Check(Math.Abs(t / est - 1) < 0.08, (hired < 0 ? "no tea" : hired + " hired") + ": the queue says " + (int)(est / 60) + " min for 2000 attempts, it took " + (int)(t / 60));
+        }
+
+        // A level goal goes by your own pace: a crew doesn't bring it closer or push it away.
+        var level = QueueEntry.Skill("thieving", "npc_banker", 60, QueueLimit.Level, 70);
+        double alone = Thief(0, new SystemRng(7)).QueueStopSeconds(level), crew = Thief(4, new SystemRng(7)).QueueStopSeconds(level);
+        Check(alone > 0 && Math.Abs(crew / alone - 1) < 1e-6, "level 70 takes as long with a crew: " + alone + " vs " + crew);
+    }
+
     static void StatureTeas()
     {
         // Max Stature grows with Thieving; HP plays no part.

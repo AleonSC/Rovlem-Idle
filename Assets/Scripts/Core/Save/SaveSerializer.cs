@@ -353,7 +353,8 @@ namespace Lemrov.Save
                 }
                 pens.Add(e);
             }
-            var pensOut = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) } };
+            // "breed" is additive: a pair from before breeding took time starts at 0.
+            var pensOut = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) }, { "breed", Math.Max(0, s.BreedProgress) } };
             // Additive: none = every animal in the bank is new. Each animal is its three needs, then which are maxed.
             var stocked = new Dictionary<string, object>();
             foreach (var kv in s.Stocked.ByItem)
@@ -941,6 +942,8 @@ namespace Lemrov.Save
             {
                 double clock = Json.GetDouble(pensObj, "clock");
                 s.PenClock = clock >= 0 && clock <= GameRules.PenHarvestSeconds ? clock : 0;
+                double breed = Json.GetDouble(pensObj, "breed");
+                s.BreedProgress = breed >= 0 && breed <= 1 ? breed : 0;
                 var ps = Json.GetArray(pensObj, "slots");
                 for (int i = 0; ps != null && i < ps.Count && i < s.Pens.Length; i++)
                 {

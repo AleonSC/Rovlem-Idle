@@ -272,6 +272,21 @@ static partial class Tests
         Check(Math.Abs(crewM - soloM) <= node.ProficiencyXpPerAction * 2, "same proficiency XP per hour: " + soloM + " vs " + crewM);
         long soloLogs = solo.State.Bank.Count("log_normal"), crewLogs = crew.State.Bank.Count("log_normal");
         Check(crewLogs > soloLogs * 4.5, "five times the logs: " + soloLogs + " vs " + crewLogs);
+
+        // Your own swings give all of the node's XP, a worker's none.
+        crew.ActionCompleted += i => Check(i.Xp == (i.Member == 0 ? node.Xp : 0), "member " + i.Member + " gives " + i.Xp + " xp");
+        crew.Tick(60);
+
+        // Clicking pushes your own swing, so it's worth as much XP whatever the crew.
+        Func<int, double> clicked = workers =>
+        {
+            var g = run(workers);
+            double was = g.State.Skill("woodcutting").Xp;
+            for (int i = 0; i < 2400; i++) { g.ActiveClick(); g.Tick(0.25); }
+            return g.State.Skill("woodcutting").Xp - was;
+        };
+        double aloneClicks = clicked(1), crewClicks = clicked(5);
+        Check(aloneClicks > (soloXp / 6) * 2 && Math.Abs(crewClicks - aloneClicks) <= node.Xp * 2, "clicks give the same XP with a crew: " + aloneClicks + " vs " + crewClicks);
     }
 
     static void ShopProcessingUpgrades()

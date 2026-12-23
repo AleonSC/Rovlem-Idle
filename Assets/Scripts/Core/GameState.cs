@@ -226,6 +226,9 @@ namespace Lemrov
         public readonly StockedAnimals Stocked;
         /// <summary>Husbandry: seconds since the pens were last harvested (0..GameRules.PenHarvestSeconds).</summary>
         public double PenClock;
+        /// <summary>Husbandry: how far the breeding pen's pair is to its next baby (0..1, moved at each harvest). Starts over
+        /// when a parent is taken out.</summary>
+        public double BreedProgress;
         /// <summary>Overtime paid for, by skill id: seconds left (Game.BuyOvertime).</summary>
         public readonly Dictionary<string, double> Overtime = new Dictionary<string, double>();
         /// <summary>Temp worker time paid for, by skill id: seconds left (Game.BuyTempWorker).</summary>
