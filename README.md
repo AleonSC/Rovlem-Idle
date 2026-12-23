@@ -120,7 +120,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   bought with coins up to 24, `GameRules.QueueHourCost`; saved as `queueHours`): what's left of the running
   step plus every waiting step's cap. Steps planned past a smaller cap keep their time. "+ Queue" shortens a step to fit, or refuses when full. A step also ends if its
   action stops (out of materials, knocked out). Then the next step starts. `Game.QueueStopSeconds` estimates a goal
-  at today's speed (combat: `CombatFormulas.SecondsPerKill`; finds: the average wait, with `QueueFindOdds` /
+  at today's speed (combat: `CombatFormulas.SecondsPerKill`; theft: each crew member's own swings, stuns and knockouts;
+  a level: your own actions only; finds: the average wait, with `QueueFindOdds` /
   `QueueFindSeconds` for the chance within a time, Poisson); the timeline, row estimates, "Fit goal" / "For 90%"
   (`FitQueuedTime`) and warnings such as "Level 99 needs about 6d 2h; this step ends after 3h" use it. Steps that
   can't start are skipped with a message. Stop or starting something by hand pauses the queue. It runs offline and
@@ -131,9 +132,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   top bar only. Shop → Skills sells, per skill (combat skills: Training and their training gear), in three groups (`ShopPanel.Group`): **Skill upgrades**
   ("Upgrades" in landscape: tools, encyclopedia, yield = thrift + surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves, training gear). Supplies holds only consumables (things used up); gear always sits with its skill:
   - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
-    worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: each action gives
-    `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) of its XP and proficiency XP, so XP per hour is what you'd earn alone
-    (totem charges are spent at the same share). Each one appears in the work scene with their own target
+    worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: only your own actions
+    (`SkillAction` member 0) give XP and proficiency XP, all of it, so XP per hour is what you'd earn alone (they alone spend
+    totem and potion charges too). `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) is the average over the crew's actions. Each one appears in the work scene with their own target
     (tree, rock, anvil...); lanes spread evenly across the strip (`WorkScene.PlaceLanes`). In portrait a crew
     that doesn't fit shows only you (or the foreman) and the first worker, with a "+3 WORKERS" tag for the rest (`WorkScene.ShowLanes`).
   - **Tools**: bronze (level 10, 500 + 25 bronze bars), iron (level 20, 2.5K + 50 iron bars), steel (level 40, 10K +
@@ -638,9 +639,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `TickPens`, so offline too) each animal gives floor(produce × its pen's happiness), XP and proficiency the same way,
   straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
   The **breeding pen** (`GameRules.BreedTier`, the last `BreedSlots` = 2 slots, level 30 and coins, any rank) holds a pair
-  of any one kind (an animal and its rare count as one). It gives no produce; instead, at each harvest, the pair may have
-  a baby (`Game.BreedChance`: 20% times the pair's happiness, +3% per maxed need), free, to the bank as stock. A baby is
-  sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 3% from a plain pair, 25% with
+  of any one kind (an animal and its rare count as one). It gives no produce; instead each harvest brings the pair
+  nearer a baby (`State.BreedProgress`, saved as "breed" in "pens"; `GameRules.BreedHours` = 12 hours when neglected, faster
+  by `BreedHappySpeed` with happiness and `MaxedBonus` per maxed need, 4 at best; taking a parent out starts over), free, to
+  the bank as stock. A baby is
+  sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 15% from a plain pair, 25% with
   one rare parent, always with two): bred only, never sold, twice the produce, in the plain kind's pen.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
   - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or

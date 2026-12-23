@@ -101,6 +101,24 @@ static partial class Tests
         Check(!g.Uproot(10, out why), "nothing left to uproot");
     }
 
+    /// <summary>Farming's time trained is real time: a chore while crops grow counts once (and so does the pet's roll).</summary>
+    static void FarmTimeCountsOnce()
+    {
+        var g = NewGame();
+        string why;
+        var key = Stat.SkillSeconds("farming");
+        g.DevGive("potato_seed", 1);
+        Check(g.Plant(0, "potato_patch", out why), "plant: " + why);
+        g.Tick(30);
+        Check(Math.Abs(g.State.Stats.Get(key) - 30) < 1e-6, "a growing field counts as training: " + g.State.Stats.Get(key));
+        Check(g.StartSkill("farming", "pull_weeds", out why), "pull weeds: " + why);
+        for (int i = 0; i < 30; i++) g.Tick(1);
+        Check(!g.PlotRipe(0) && Math.Abs(g.State.Stats.Get(key) - 60) < 1e-6, "a chore while it grows counts once: " + g.State.Stats.Get(key));
+        Check(g.StartSkill("woodcutting", "tree_normal", out why), "chop: " + why);
+        g.Tick(30);
+        Check(Math.Abs(g.State.Stats.Get(key) - 90) < 1e-6, "the field counts while you do another skill: " + g.State.Stats.Get(key));
+    }
+
     static void FarmExtras()
     {
         var g = NewGame();

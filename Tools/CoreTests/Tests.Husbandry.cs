@@ -185,25 +185,45 @@ static partial class Tests
         g.DevGive(hen.Stock, 2);
         g.DevGive(duck.Stock, 1);
         Check(g.PlaceAnimal(a, hen.Id, out why), "a hen in the breeding pen: " + why);
-        Check(g.BreedChance() == 0, "one animal can't breed");
+        Check(g.BreedSecondsLeft() == -1 && g.BreedProgress01() == 0, "one animal can't breed");
         Check(!g.PlaceAnimal(b, duck.Id, out why), "a pair must be one kind: " + why);
         Check(g.PlaceAnimal(b, hen.Id, out why), "a second hen: " + why);
         NodeDef pa, pb;
         Check(g.BreedingPair(out pa, out pb), "a pair");
-        Check(Math.Abs(g.BreedChance() - GameRules.BreedChance * GameRules.NewAnimalNeed / 100) < 1e-9, "the chance follows the pair's happiness: " + g.BreedChance());
+        Check(g.RareBirthChance() == 0.15 && g.RareBirthChance() < GameRules.RareBirthOneParent, "a plain pair: 15% rare, less than with a rare parent: " + g.RareBirthChance());
+        Check(g.BreedSecondsLeft() > 5 * 3600 && g.BreedSecondsLeft() <= 6 * 3600, "a new pair (75% happy): a baby in about 6 hours: " + g.BreedSecondsLeft());
         Check(g.AnimalYield(a, hen.Outputs[0]) == 0, "the breeding pen gives no produce");
         long feathers = g.State.Bank.Count("feather");
         long hens = g.State.Bank.Count(hen.Stock), coins = g.State.Bank.Count("coins");
         int born = 0, rare = 0;
         g.ActionCompleted += i => { if (i.Bred) { born++; if (i.RareBirth) rare++; } };
-        for (int h = 0; h < 200; h++)
+        // Hours to the next baby with every need held at need (maxed: tended to 100 before each harvest, as tending would).
+        Func<double, bool, double> hours = (need, maxed) =>
         {
-            // Keep them happy (as tending would), so the chance stays put.
-            foreach (var s in new[] { a, b }) for (int k = 0; k < 3; k++) g.State.Pens[s].Needs[k] = 100;
-            g.Tick(GameRules.PenHarvestSeconds);
-        }
-        Check(born > 0 && g.State.Bank.Count(hen.Stock) + g.State.Bank.Count("golden_hen") - hens == born, "babies go to the bank as stock: " + born);
-        Check(born > 200 * 0.1 && born < 200 * 0.35, "about 20% a harvest at full happiness: " + born);
+            int before = born;
+            for (int h = 1; h <= 200; h++)
+            {
+                foreach (var s in new[] { a, b }) for (int k = 0; k < 3; k++) { g.State.Pens[s].Needs[k] = need; g.State.Pens[s].Maxed[k] = maxed; }
+                double left = g.BreedSecondsLeft();
+                Check(!maxed || Math.Abs(left - (4 * 3600 - (h - 1) * GameRules.PenHarvestSeconds)) < 1, "counts down to the baby: " + left);
+                g.Tick(GameRules.PenHarvestSeconds);
+                if (born > before) return h * GameRules.PenHarvestSeconds / 3600;
+            }
+            return -1;
+        };
+        double best = hours(100, true), happy = hours(100, false), sad = hours(0, false);
+        Check(Math.Abs(best - 4) < 1e-9, "a happy pair maxed at every harvest: 4 hours: " + best);
+        Check(happy > 5 - 1e-9 && happy < 5.4, "a happy pair: about 5 hours: " + happy);
+        Check(Math.Abs(sad - GameRules.BreedHours) < 1e-9, "a neglected pair: 12 hours: " + sad);
+        Check(born == 3 && g.State.Bank.Count(hen.Stock) + g.State.Bank.Count("golden_hen") - hens == born, "babies go to the bank as stock: " + born);
+
+        // One big tick (offline) breeds as many small ones do.
+        var json = SaveSerializer.ToJson(g.State);
+        Game one = new Game(content, SaveSerializer.FromJson(json)), many = new Game(content, SaveSerializer.FromJson(json));
+        one.Tick(20 * 3600);
+        for (int i = 0; i < 20 * 60; i++) many.Tick(60);
+        Check(one.State.Stats.Get(Stat.AnimalsBred) == many.State.Stats.Get(Stat.AnimalsBred) && one.State.Stats.Get(Stat.AnimalsBred) > born
+            && Math.Abs(one.State.BreedProgress - many.State.BreedProgress) < 1e-6, "offline breeds the same: " + one.State.BreedProgress + " vs " + many.State.BreedProgress);
         Check(g.State.Bank.Count("coins") >= coins, "breeding is free: " + (g.State.Bank.Count("coins") - coins));
         Check(g.State.Bank.Count("feather") == feathers, "breeding animals don't produce: " + (g.State.Bank.Count("feather") - feathers));
         Check(g.State.Stats.Get(Stat.AnimalsBred) == born && g.State.Stats.Get(Stat.RaresBred) == rare, "births are counted");
@@ -214,9 +234,13 @@ static partial class Tests
         Check(golden.Outputs[0].Min == 2 * hen.Outputs[0].Min, "a rare gives twice the produce");
         var ram = content.Node("husbandry", "golden_ram");
         Check(ram.RareOf == "sheep" && content.Item("golden_ram").ShopPrice == 0, "the Golden Ram is the Sheep's rare, never sold");
+        g.Tick(3600);
+        Check(g.State.BreedProgress > 0.08 && g.State.BreedProgress < 0.25, "an hour on the way: " + g.State.BreedProgress);
+        Check(Math.Abs(SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)).BreedProgress - g.State.BreedProgress) < 1e-9, "the wait is saved");
         g.RemoveAnimal(a, out why);
+        Check(g.State.BreedProgress == 0, "taking a parent out starts over (no swapping rares in at the last moment)");
         g.RemoveAnimal(b, out why);
-        g.DevGive(golden.Stock, 2);
+        g.DevGive(golden.Stock, 3);
         Check(g.PlaceAnimal(a, golden.Id, out why) && g.PlaceAnimal(b, hen.Id, out why), "a golden hen and a hen are one kind: " + why);
         Check(g.RareBirthChance() == GameRules.RareBirthOneParent, "one rare parent: " + g.RareBirthChance());
         g.RemoveAnimal(b, out why);

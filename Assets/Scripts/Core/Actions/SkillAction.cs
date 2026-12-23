@@ -59,7 +59,7 @@ namespace Lemrov
         }
 
         /// <summary>Hired and temp workers work this node (not quest nodes, plots or tending).</summary>
-        bool Crewed { get { return PenSlot < 0 && Node.QuestId == null && !Node.Plot && !Node.Animal; } }
+        bool Crewed { get { return PenSlot < 0 && Game.Crewed(Node); } }
 
         /// <summary>Workers on the job besides you: the timers follow the crew as it is hired or a temp worker leaves.</summary>
         void SyncCrew(SkillBoosts b)
@@ -74,8 +74,7 @@ namespace Lemrov
         double MemberSeconds(SkillBoosts b, int i)
         {
             if (!Crewed) return Duration;
-            double power = i >= 1 && i <= b.Hired ? b.HiredPower : 1;
-            return Duration * b.WorkerPower / power;
+            return Duration * b.WorkerPower / b.MemberPower(i);
         }
 
         /// <summary>Members working now: you, then each hired worker and a temp worker.</summary>
@@ -216,8 +215,8 @@ namespace Lemrov
             if (full != null) { Game.StopAction(full); return; }
 
             int proficiency = ProficiencyLevel;
-            double share = Game.XpShare(Node); // workers add items, not XP
-            var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = Node.Xp * share, FromClick = fromClick, Member = member };
+            bool yours = member == 0; // workers add items, not XP: only your own swings give it (and use what boosts it)
+            var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = yours ? Node.Xp : 0, FromClick = fromClick, Member = member };
 
             if (Node.Theft != null && Game.Rng.NextDouble() >= TheftChance())
             {
@@ -269,10 +268,16 @@ namespace Lemrov
             else Game.DrinkWells(Node); // a well helping this action gives up a unit
 
             Game.CountAction(Node, info.Doubled, info.Junk);
-            Game.AddXp(Skill.Id, info.Xp, Node.QuestId == null ? XpCharges.Both : XpCharges.Totem); // quest work spends no potion
-            Game.SpendTotem(TotemKind.Skilling, share);
-            if (Node.QuestId == null) Game.SpendPotion(PotionKind.Skilling, share);
-            if (Node.QuestId == null) Game.AddProficiencyXp(Skill.Id, Node.Id, Node.ProficiencyXpPerAction * share * (1 + PerkValue(gloves, GlovePerk.Proficiency)));
+            if (yours)
+            {
+                Game.AddXp(Skill.Id, info.Xp, Node.QuestId == null ? XpCharges.Both : XpCharges.Totem); // quest work spends no potion
+                Game.SpendTotem(TotemKind.Skilling);
+                if (Node.QuestId == null)
+                {
+                    Game.SpendPotion(PotionKind.Skilling);
+                    Game.AddProficiencyXp(Skill.Id, Node.Id, Node.ProficiencyXpPerAction * (1 + PerkValue(gloves, GlovePerk.Proficiency)));
+                }
+            }
             double seconds = PetSeconds();
             if (Node.Pyre != null) Game.PyreBurned(Node, info, favor, seconds); // Devotion: favor and the relic roll
             if (devotion) Game.SpendIncense(); // a Devotion action uses a charge of the lit stick
@@ -336,8 +341,8 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>), and the one caught (you or a worker)
-        /// loses their own Stature (a worker's is hidden) and is stunned while the rest carry on. At 0 they're knocked
+        /// Failed pickpocket: no loot, 25% XP (<see cref="GameRules.TheftFailXp"/>; none for a worker), and the one caught
+        /// (you or a worker) loses their own Stature (a worker's is hidden) and is stunned while the rest carry on. At 0 they're knocked
         /// out: a long stun (<see cref="GameRules.KnockoutStunSeconds"/>), then their Stature refills.
         /// </summary>
         void Caught(ActionCompletedInfo info, int member)
@@ -345,7 +350,7 @@ namespace Lemrov
             var st = Game.State;
             PlayerStature.Ensure(st);
             info.Failed = true;
-            info.Xp = Game.XpPerAction(Node) * GameRules.TheftFailXp;
+            info.Xp *= GameRules.TheftFailXp;
             Game.AddXp(Skill.Id, info.Xp);
             info.Damage = Node.Theft.RollHit(Game.Rng.NextDouble(), Game.State.Skill(Skill.Id).ProficiencyLevel(Node.Id));
             st.Stats.Add(Stat.SkillActions(Skill.Id), 1);

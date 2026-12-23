@@ -211,6 +211,7 @@ namespace Lemrov
             GainItem(node.Stock, 1);
             State.Stocked.Keep(node.Stock, State.Pens[slot].Needs, State.Pens[slot].Maxed);
             State.Pens[slot].AnimalId = null;
+            if (GameRules.IsBreedSlot(slot)) State.BreedProgress = 0; // a new pair starts over
             for (int k = 0; k < 3; k++) State.Pens[slot].Maxed[k] = false;
             return true;
         }
@@ -374,14 +375,30 @@ namespace Lemrov
             return a != null && b != null && Kind(a) == Kind(b);
         }
 
-        /// <summary>0..1: the chance the breeding pair has a baby at the next harvest (0 without a pair).</summary>
-        public double BreedChance()
+        /// <summary>How much of a baby the pair makes by the next harvest at its happiness now (0 without a pair).</summary>
+        double BreedStep()
         {
             NodeDef a, b;
             if (!BreedingPair(out a, out b)) return 0;
             int first = GameRules.BreedTier * GameRules.PenSlotsPerTier;
-            double happy = (AnimalHappiness(first) + AnimalHappiness(first + 1)) / 200;
-            return Math.Min(1, GameRules.BreedChance * happy + GameRules.BreedChancePerMaxed * (MaxedNeeds(first) + MaxedNeeds(first + 1)));
+            double speed = 1 + GameRules.BreedHappySpeed * PenHappiness(GameRules.BreedTier) / 100 + GameRules.MaxedBonus * (MaxedNeeds(first) + MaxedNeeds(first + 1));
+            return speed * GameRules.PenHarvestSeconds / (GameRules.BreedHours * 3600);
+        }
+
+        /// <summary>0..1: how far the breeding pair is to its next baby, the time since the last harvest included (0 without a pair).</summary>
+        public double BreedProgress01()
+        {
+            double step = BreedStep();
+            return step <= 0 ? 0 : Math.Min(1, State.BreedProgress + step * PenClock01);
+        }
+
+        /// <summary>Seconds until the pair's next baby (born at a harvest) if it stays as happy as it is now; -1 without a pair.</summary>
+        public double BreedSecondsLeft()
+        {
+            double step = BreedStep();
+            if (step <= 0) return -1;
+            double harvests = Math.Max(1, Math.Ceiling((1 - State.BreedProgress) / step - 1e-6));
+            return (harvests - 1) * GameRules.PenHarvestSeconds + PenSecondsLeft;
         }
 
         /// <summary>0..1: the chance a baby of the pair is its kind's rare (more with rare parents).</summary>
@@ -393,13 +410,15 @@ namespace Lemrov
             return rares == 2 ? GameRules.RareBirthTwoParents : rares == 1 ? GameRules.RareBirthOneParent : GameRules.RareBirthChance;
         }
 
-        /// <summary>The breeding pen at a harvest: maybe a baby (its kind, or its rare) to the bank as stock, with XP.</summary>
+        /// <summary>The breeding pen at a harvest: the pair gets on, and once it's time a baby (its kind, or its rare) goes to
+        /// the bank as stock, with XP.</summary>
         void Breed()
         {
             NodeDef a, b;
-            double chance = BreedChance();
-            if (chance <= 0 || Rng.NextDouble() >= chance) return;
-            BreedingPair(out a, out b);
+            if (!BreedingPair(out a, out b)) return;
+            State.BreedProgress += BreedStep();
+            if (State.BreedProgress < 1 - 1e-6) return;
+            State.BreedProgress = 0;
             var plain = PenSkill.Node(Kind(a));
             bool rare = plain.Rare != null && Rng.NextDouble() < RareBirthChance();
             var baby = rare ? PenSkill.Node(plain.Rare) : plain;

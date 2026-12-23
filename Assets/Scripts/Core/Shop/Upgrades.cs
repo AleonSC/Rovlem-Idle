@@ -19,7 +19,7 @@ namespace Lemrov
         /// (Game.Foreman.cs), at GameRules.ForemanRate of your speed. No XP.</summary>
         Foreman,
         /// <summary>Endless, opens with the last worker: each hired worker makes +Value more items per level (no XP:
-        /// XpShare divides by WorkerPower).</summary>
+        /// only your own actions give it).</summary>
         Drill,
         /// <summary>Cartography only, repeatable: points of interest need Value fewer surveys per level (Signal Flags).</summary>
         Explore,
@@ -157,6 +157,9 @@ namespace Lemrov
         {
             get { return 1 + Hired * HiredPower + (Temp ? 1 : 0); }
         }
+
+        /// <summary>Crew member i's output: you (0) and a temp worker 1, a hired worker <see cref="HiredPower"/>.</summary>
+        public double MemberPower(int i) { return i >= 1 && i <= Hired ? HiredPower : 1; }
 
         public double SpeedMultiplier
         {

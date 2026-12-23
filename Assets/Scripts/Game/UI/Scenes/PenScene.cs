@@ -592,13 +592,13 @@ namespace Lemrov.Unity.UI
             SceneKit.Tint(player, sky.Tint);
         }
 
-        /// <summary>The nest between the pair: a heart in it while they may have a baby, then the baby for a while.</summary>
+        /// <summary>The nest between the pair: a heart in it while a baby is on its way, then the baby for a while.</summary>
         void TickNest()
         {
             SceneKit.Tint(nest, sky.Tint);
             SceneKit.Tint(nestFront, sky.Tint);
             SceneKit.Tint(baby, sky.Tint);
-            bool born = babyLeft > 0, pair = !born && game.BreedChance() > 0;
+            bool born = babyLeft > 0, pair = !born && game.BreedSecondsLeft() >= 0;
             Ui.Show(baby, born);
             Ui.Show(nestHeart, pair);
             Ui.Show(nestFront, !born);
@@ -609,15 +609,17 @@ namespace Lemrov.Unity.UI
         {
             long secs = (long)Math.Ceiling(game.PenSecondsLeft);
             bool breed = tier == GameRules.BreedTier, any = game.PenAnimals(tier) > 0, popping = popLeft > 0, born = babyLeft > 0;
-            double chance = breed ? game.BreedChance() : 0, rare = breed ? game.RareBirthChance() : 0;
+            double rare = breed ? game.RareBirthChance() : 0;
+            long untilBaby = breed ? (long)Math.Ceiling(game.BreedSecondsLeft()) : -1;
+            int grown = breed ? (int)(game.BreedProgress01() * 100) : 0;
             int share = (int)Math.Round(game.PenHappiness(tier));
-            if (!new Stamp().Add(secs).Add(tier).Add(any).Add(popping).Add(born).Add(chance).Add(rare).Add(share).Changed(ref captionStamp)) return;
+            if (!new Stamp().Add(secs).Add(tier).Add(any).Add(popping).Add(born).Add(untilBaby).Add(grown).Add(rare).Add(share).Changed(ref captionStamp)) return;
             string left = Format.Duration(secs);
             if (breed)
             {
                 Ui.SetText(caption, (born ? Format.Article(babyName) + " was born"
-                    : chance > 0 ? "Baby " + Math.Round(chance * 100) + "% · rare " + Math.Round(rare * 100) + "%" : "Needs a pair").ToUpperInvariant());
-                Ui.SetText(captionGold, chance > 0 && !born ? left.ToUpperInvariant() : "");
+                    : untilBaby >= 0 ? "Baby in " + Format.Duration(untilBaby) + " · rare " + Math.Round(rare * 100) + "%" : "Needs a pair").ToUpperInvariant());
+                Ui.SetText(captionGold, untilBaby >= 0 && !born ? grown + "%" : "");
                 return;
             }
             Ui.SetText(caption, (!any ? "No animals yet" : popping ? "Harvested" : "Harvest in " + left).ToUpperInvariant());

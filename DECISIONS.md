@@ -12,6 +12,29 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Rare babies at 15%
+- Decision: a plain pair's baby is a rare 15% of the time, up from 3%.
+- Why: the owner took Claude's suggestion ("Raise rares to 15%"). With babies taking 4 to 12 hours, 3% meant about 5 to 17 days for
+  a kind's first rare; 15% makes it about 1 to 3 days.
+- Rejected: keeping 3%.
+- Unchanged: 25% with one rare parent, always with two.
+
+## 2026-12-23: Breeding takes 4 to 12 hours a baby
+- Decision: a pair has a baby every 4 to 12 hours, instead of a chance at every 10-minute harvest (about 2 an hour at best).
+- Why: "breeding should be good income but take longer than normal harvests. like 4-12 hours to get a breed". An audit had found a
+  tended White Bison pair making about 277K coins an hour.
+- Rejected: cutting what bred animals sell for (Claude's suggestion).
+- Details (Claude's choice, told to the owner): the wait is a sure one that fills up, not a dice roll, so it always lands in the
+  range; happiness and maxed needs decide where in it (12h neglected, 5h happy, 4h happy and maxed), for every animal alike;
+  taking a parent out starts over, so rares can't be swapped in at the last moment.
+
+## 2026-12-23: Audit fixes: crew XP, farm time, queue estimates; the Thieving pet waits
+- Decision: fix three bugs from the gameplay audit: workers cutting your XP (clicking, Thieving knockouts), Farming time and pet
+  rolls counting twice during a chore, and queue estimates for Thieving crews. Leave the Thieving pet alone for now (stunned time
+  doesn't count towards it, so it takes longer than other pets).
+- Why: "fix 1. fix 2. fix 3. leave 4 alone for now."; no reason given for leaving the pet.
+- Rejected: none.
+
 ## 2026-12-23: Devotion's living light temple redrawn, at 45% (mockups/devotion-fancy)
 - Decision: build the redrawn temple into the living light setting, for no patron and all seven gods, wide and upright, at 45%
   strength (option B: the cards' own frosted glass stays at 20%). Same scene as before.

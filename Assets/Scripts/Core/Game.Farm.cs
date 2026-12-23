@@ -461,8 +461,10 @@ namespace Lemrov
                 if (p.Planted) p.Grown = Math.Min(grow, t);
             }
             // "Time trained" for Farming is the time its field has been growing, and the pet rolls on that time once,
-            // however many plots grow (wish orbs come from what you're doing, not from the field).
-            if (growing)
+            // however many plots grow, but not twice while you do a farm chore (the action counts and rolls it). Wish orbs
+            // come from what you're doing, not from the field.
+            var working = current as SkillAction;
+            if (growing && (working == null || working.Skill != skill))
             {
                 State.Stats.Add(Stat.SkillSeconds(skill.Id), dt);
                 RollPet(skill.Id, dt);
