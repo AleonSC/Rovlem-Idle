@@ -266,9 +266,11 @@ namespace Lemrov.Unity.UI
             xpRow.Add(Ui.Text("XP", "skill-xp-word"));
             xpRow.Add(Ui.Text("·", "skill-xp-sep"));
             xpToText = Ui.Text("", "skill-xp-to");
-            xpRow.Add(xpToText);
+            var left = Ui.Div("row", "skill-xp-left"); // "946 to LV 13" wraps in one piece on a phone
+            left.Add(xpToText);
             xpNextText = Ui.Text("", "skill-xp-next");
-            xpRow.Add(xpNextText);
+            left.Add(xpNextText);
+            xpRow.Add(left);
             etaText = Ui.Text("", "skill-xp-eta", "hidden");
             HoverCard.Hint(etaText, "At your XP rate over the last " + (int)(XpRate.Window / 60) + " minutes");
             xpRow.Add(etaText);
@@ -707,7 +709,7 @@ namespace Lemrov.Unity.UI
             nodeArea.Add(scroll);
             // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
             if (groups.Count == 0 && cards.Count > 0) nodeArea.Add(FoldAllStrip());
-            if (backdrop != null) nodeArea.Add(eyeBtn = EyeButton());
+            if (backdrop != null && !mapFirst) header.Add(eyeBtn = EyeButton()); // the map has no list to hide
             Root.Add(nodeArea);
         }
 
@@ -1086,16 +1088,15 @@ namespace Lemrov.Unity.UI
             foreach (var b in blurs) Layer(b, i).style.opacity = BackdropOpacity * k;
         }
 
-        /// <summary>The eye, bottom right over the backdrop: hides the node list (headers, cards, fold buttons) so the
-        /// scene shows clear, or brings it back. Saved per skill.</summary>
+        /// <summary>The eye, top right of the header beside its minimize button (there while minimized too): hides the
+        /// node list (headers, cards, fold buttons) so the scene shows clear, or brings it back; lit gold while hidden. Per skill, until the game is reloaded (Settings.NodeListHidden).</summary>
         Button eyeBtn;
         VisualElement eyeIcon;
-        string NodeListKey { get { return "skill-node-list:" + skill.Id; } }
 
         Button EyeButton()
         {
-            var btn = Ui.IconBtn("icon_eye", () => { Settings.SetOpen(NodeListKey, !Settings.IsOpen(NodeListKey, true)); ApplyEye(); },
-                "Hide the list", "node-eye-btn");
+            var btn = Ui.IconBtn("icon_eye", () => { Settings.SetNodeListHidden(skill.Id, !Settings.NodeListHidden(skill.Id)); ApplyEye(); },
+                "Hide the list", "square-fold-btn", "header-eye-btn");
             eyeIcon = btn[0]; // IconBtn's only child: the icon
             return btn;
         }
@@ -1103,8 +1104,9 @@ namespace Lemrov.Unity.UI
         void ApplyEye()
         {
             if (eyeBtn == null) return;
-            bool hidden = backdropShown == 1 && !Settings.IsOpen(NodeListKey, true);
+            bool hidden = backdropShown == 1 && Settings.NodeListHidden(skill.Id);
             nodeArea.EnableInClassList("nodes-hidden", hidden);
+            eyeBtn.EnableInClassList("selected", hidden);
             Art.Set(eyeIcon, Art.Load("Ui", hidden ? "icon_eye_closed" : "icon_eye"));
             HoverCard.Hint(eyeBtn, hidden ? "Show the list" : "Hide the list to see the scene");
         }
@@ -1220,7 +1222,12 @@ namespace Lemrov.Unity.UI
             if (sceneLayers != null) Ui.Show(sceneLayers[1], on == 1);
             if (craftCat != null) Ui.Show(craftCat.Layer, on == 1);
             nodeArea.EnableInClassList("themed", on == 1);
-            if (eyeBtn != null) { Ui.Show(eyeBtn, on == 1); ApplyEye(); }
+            if (eyeBtn != null)
+            {
+                Ui.Show(eyeBtn, on == 1);
+                header.EnableInClassList("has-eye", on == 1); // the xp line and bar leave it room
+                ApplyEye();
+            }
         }
 
         /// <summary>Smithing: the backdrop's bucket-lift shaft (Tools/ArtGen art/backdrop_lava.py LIFT_X, its centre in art px)
@@ -1828,7 +1835,7 @@ namespace Lemrov.Unity.UI
                 // (set in Refresh).
                 if (node.Outputs.Count > 0)
                 {
-                    lootBox = LootTable.Make(panel.game.Content, "node:" + node.Id, NodeLoot(node, 1), node.Forage != null || node.Burns || node.SiftsSeeds ? lootInfos : null);
+                    lootBox = LootTable.Make(panel.game.Content, "node:" + node.Id, NodeLoot(node, 1), node.Forage != null || node.Burns || node.SiftsSeeds ? lootInfos : null, node.RareFind);
                     body.Add(lootBox);
                 }
 
@@ -2188,7 +2195,7 @@ namespace Lemrov.Unity.UI
                         {
                             // Sift Weeds: a crop opened (or closed), so the rows change: build the table again in place.
                             lootInfos.Clear();
-                            var fresh = LootTable.Make(game.Content, "node:" + Node.Id, loot, lootInfos);
+                            var fresh = LootTable.Make(game.Content, "node:" + Node.Id, loot, lootInfos, Node.RareFind);
                             lootBox.parent.Insert(lootBox.parent.IndexOf(lootBox), fresh);
                             lootBox.RemoveFromHierarchy();
                             lootBox = fresh;

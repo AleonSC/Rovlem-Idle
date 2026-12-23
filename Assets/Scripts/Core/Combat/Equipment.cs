@@ -36,6 +36,11 @@ namespace Lemrov
         public double FreeAmmo;
         /// <summary>Extra damage (0.1 = +10%) to what your Slayer poster wants (<see cref="Slayer.CharmBonus"/>): the charm, a pocket item.</summary>
         public double SlayerDamage;
+        /// <summary>What a cape, boots or gloves do in a fight instead of adding stats (<see cref="GearEffects"/>), and how much.</summary>
+        public GearEffect Effect;
+        public double EffectValue;
+        /// <summary>The set of armour it belongs to (a helmet, body and legs that do something together), or null.</summary>
+        public ArmourSet Set;
     }
 
     /// <summary>The bonuses of everything worn, added up.</summary>
@@ -115,6 +120,17 @@ namespace Lemrov
             return Counts(e, style) ? Score(e) : e.Defence;
         }
 
+        /// <summary>Whether "Equip best" takes <paramref name="a"/> over <paramref name="b"/>: the better score for the style; between two
+        /// pieces with an effect (<see cref="GearEffects"/>), more of the same one, or else the higher level; of two pieces of armour just as
+        /// good, the one from a set.</summary>
+        public static bool Beats(EquipStats a, EquipStats b, string style)
+        {
+            int x = Score(a, style), y = Score(b, style);
+            if (x != y) return x > y;
+            if (a.Effect == GearEffect.None) return a.Set != null && b.Set == null && Counts(a, style);
+            return a.Effect == b.Effect ? a.EffectValue > b.EffectValue : a.Level > b.Level;
+        }
+
         /// <summary>Short stat line: "+22 accuracy · +11 max hit · +14 defence".</summary>
         public static string Describe(EquipStats e)
         {
@@ -122,30 +138,41 @@ namespace Lemrov
             if (e.Accuracy != 0) parts.Add("+" + e.Accuracy + " accuracy");
             if (e.Strength != 0) parts.Add("+" + e.Strength + " max hit");
             if (e.Defence != 0) parts.Add("+" + e.Defence + " defence");
-            if (e.FreeAmmo > 0) parts.Add(Util.Format.Percent(e.FreeAmmo) + (e.SkillId == SkillIds.Magic ? " of casts use no glyphs" : " of shots use no arrow"));
-            if (e.SlayerDamage > 0) parts.Add("+" + Util.Format.Percent(e.SlayerDamage) + " damage to what your Slayer poster wants");
+            string perk = Perk(e);
+            if (perk != null) parts.Add(perk);
             return string.Join("  ·  ", parts.ToArray());
         }
 
-        /// <summary><see cref="Describe(EquipStats)"/> plus, for style armour, which style its accuracy and max hit need.</summary>
-        public static string Describe(GameContent c, EquipStats e)
+        /// <summary>What a piece does besides its stats (free ammo, a Slayer charm's damage, a gear effect), or null.</summary>
+        public static string Perk(EquipStats e)
+        {
+            if (e.FreeAmmo > 0) return Util.Format.Percent(e.FreeAmmo) + (e.SkillId == SkillIds.Magic ? " of casts use no glyphs" : " of shots use no arrow");
+            if (e.SlayerDamage > 0) return "+" + Util.Format.Percent(e.SlayerDamage) + " damage to what your Slayer poster wants";
+            return e.Effect != GearEffect.None ? GearEffects.Describe(e.Effect, e.EffectValue) : null;
+        }
+
+        /// <summary><see cref="Describe(EquipStats)"/> plus, for style armour, which style its accuracy and max hit need, and a set's bonus
+        /// (with how many pieces you wear, given the state).</summary>
+        public static string Describe(GameContent c, EquipStats e, GameState s = null)
         {
             if (e.NoAmmo && e.SkillId != SkillIds.Melee) return Describe(e) + "\nNeeds no " + (e.SkillId == SkillIds.Magic ? "glyphs" : "arrows") + " (no ammo bonus)";
             string style = ArmourStyle(e);
             if (style == null || (e.Accuracy == 0 && e.Strength == 0)) return Describe(e);
             var sk = c.Skill(style);
-            return Describe(e) + "\nAccuracy and max hit only with " + (sk != null ? sk.Name : style);
+            string only = " only with " + (sk != null ? sk.Name : style);
+            if (e.Set != null) return Describe(e) + "\n" + (s != null ? e.Set.Describe(s) : e.Set.Describe()) + "\nAccuracy, max hit and the set's bonus" + only;
+            return Describe(e) + "\nAccuracy and max hit" + only;
         }
 
         /// <summary>One line for a gear list: bonuses and requirement, or for a skilling outfit what it does.</summary>
-        public static string ItemLine(GameContent c, ItemDef it)
+        public static string ItemLine(GameContent c, ItemDef it, GameState s = null)
         {
             if (it.Outfit != null) return Outfits.Describe(c, it.Outfit);
             if (it.Glove != null) return Gloves.Describe(it.Glove);
             if (it.HeldTool != null) return HeldTools.Describe(c, it.HeldTool) + "  ·  " + Requirement(c, it.Equip);
             if (it.Jewel != null) return Jewellery.Describe(c, it.Jewel);
             if (it.Stealth > 0) return Stealth.Describe(it) + "  ·  " + Requirement(c, it.Equip);
-            return Describe(c, it.Equip).Replace("\n", "  ·  ") + "  ·  " + Requirement(c, it.Equip);
+            return Describe(c, it.Equip, s).Replace("\n", "  ·  ") + "  ·  " + Requirement(c, it.Equip);
         }
 
         public static string SlotName(EquipSlot slot) { return slot == EquipSlot.Pocket2 ? "Pocket" : slot.ToString(); }

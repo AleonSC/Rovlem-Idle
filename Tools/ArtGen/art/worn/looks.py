@@ -11,7 +11,7 @@ import math
 
 from PIL import Image
 
-from . import extras, held, leather, plate, practice, robes
+from . import extras, held, hunting, leather, plate, practice, robes
 from .pixels import F, SKIN, fist, layer, mix, over, palette, stamp, turned
 from ..core import OUTLINE, ground as shadow_under, hexc, shade
 from ..crafting import TOTEM_WOOD
@@ -332,6 +332,10 @@ def _looks():
     for kind, table in (("head", extras.HEAD), ("body", extras.BODY), ("legs", extras.LEGS), ("cape", extras.CAPE), ("boots", extras.BOOTS)):
         for item, (col, rows, own) in table.items():
             L[item] = Look(kind, rows, palette(col, own), glove=extras.CUFFS.get(item))
+    for kind, table in (("head", hunting.HEAD), ("body", hunting.BODY), ("legs", hunting.LEGS)):
+        for item, (col, rows, own) in table.items():
+            hand, rim = hunting.CUFFS.get(item, (None, None))
+            L[item] = Look(kind, rows, palette(col, own), glove=rim and (hexc(hand) if hand else SKIN, hexc(rim)), robe=item == "staghorn_robe_top")
     for style, items in practice.ITEMS.items():
         p = palette(practice.COLOUR[style], practice.OWN[style])
         for kind, item, table in zip(("head", "body", "legs"), items, (practice.HEAD, practice.BODY, practice.LEGS)):
@@ -344,7 +348,8 @@ def _looks():
 LOOKS = _looks()
 # Item id -> (hand, rim) the wearer's hands show: skill gloves and stealth gloves, else the body armour's.
 GLOVES = dict({i: l.glove for i, l in LOOKS.items() if l.glove},
-              eelskin_gloves=(hexc("#2f6a5e"), hexc("#1f4a42")),
+              eelskin_gloves=(hexc("#2f6a5e"), hexc("#1f4a42")), boartusk_gloves=(hexc("#6e4a3c"), hexc("#efe2c0")),
+              ramhorn_gloves=(hexc("#6c8090"), hexc("#efe2c0")), sabreclaw_gloves=(hexc("#a04a34"), hexc("#ecc256")),
               **{"gloves_" + s: (hexc(v[0]), hexc("#e0b040")) for s, v in SKILL_GLOVES.items()})
 
 

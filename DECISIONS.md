@@ -26,6 +26,59 @@ Entry format:
 - Why: the owner wanted "to tie arcana into sorcery and inscription", asked "could arcana be used to enchant objects?", then picked this option ("Mock up slot enchants"). Reasoning not given.
 - Rejected: enchanted versions of items (jewellery only), enchanting each item type.
 
+## 2026-12-23: The eye button goes beside the minimise arrow (mockups/eye-button)
+- Decision: "A, by the arrow": top right of a skill page's header, left of the button that minimises it, with a gold edge while the list is
+  hidden. Replaces bottom right over the scene from 2026-12-15.
+- Why: not given beyond the pick (they asked for a better place). Claude recommended it: both buttons hide part of the page, and it stays put
+  when the header is minimised.
+- Rejected: B, in the header's icon row; C, the corner of the animation bar.
+
+## 2026-12-23: The eye button forgets on reload
+- Decision: a skill's hidden list comes back when the game is reloaded; it is remembered per skill only while you play. Replaces "saved per
+  skill" from 2026-12-15.
+- Why: "so players are never confused and it saves per session".
+- Details (Claude's choice): entering a profile counts as a reload, so switching adventurers brings the lists back too.
+
+## 2026-12-23: Hunter part 3: three armour sets (mockups/hunter)
+- Decision: "Build Hunter part 3". Bearhide, Wolfpelt and Staghorn, with the design's materials, stats and bonuses.
+- Why: not given beyond the go-ahead; they had said Hunter's gear can sit at the same tier as other gear and "just" have "cool effects".
+- Details (Claude's choice, not yet approved): the bonus counts only while you fight with the set's own style, as its accuracy and max hit do. It adds to
+  gear that does the same (Crocskin Boots, Ramhorn Gloves, a horn staff). Crafting levels 66 to 68, a group of their own called Hunting Sets, a piece
+  sells for 1.2 times its materials. "Equip best" picks a set's piece over one with the same stats, but better stats still come first.
+
+## 2026-12-23: The daily board is always a board (mockups/daily-board)
+- Decision: with Living light off, the Daily tasks page is a framed cork notice board with the tasks pinned to it, as mocked up ("Build the
+  board"). Built the same day. It replaces three plain cards.
+- Why: it follows the rule below: "the daily task board would be something the character can interact with".
+- Details (Claude's choice): the papers, stamp, plank and seals are the ones from the Living light page; the old notices round them are only
+  decoration; the board also shows while a bought background is worn. With Living light on the page is as before.
+
+## 2026-12-23: Player-facing and character-facing UI
+- Decision: every piece of UI is one of two kinds. "Player-facing UI", which only the person playing the game sees, looks like Combat's
+  "Route from town" box. "Character-facing UI" is what the player's character would see and could interact with, such as the daily task board.
+- Why: "this is UI that only the player, as in the person playing the game, would see"; "character-facing UI is UI that would be seen by the
+  character the player is using. for example the daily task board would be something the character can interact with".
+- Details (Claude's choice): character-facing UI is drawn as the object it is, with Living light off too; it's decided per box, not per page; the
+  examples in README "UI style". Looks approved earlier stay until a new mockup is approved.
+- Open: whether player-facing pages lose their wooden title planks and ribbons, and which kind the parchment tips, the wiki, completion
+  log and Statistics books, and the Bank are.
+
+## 2026-12-23: Hunter part 2: rare finds, capes, boots and gloves (mockups/hunter)
+- Decision: "Build Hunter part 2". The six rare drops and the nine pieces, with the design's numbers.
+- Why: not given beyond the go-ahead.
+- Later, on the owner's word: part 3 (the three armour sets), which is what the Crowned Antler, Dire Pelt and Great Claw are for.
+- Details (Claude's choice, not yet approved): Crafting levels 18 to 95, a group of their own called Hunting Gear, a piece sells for 1.2 times its
+  materials. Frostpaw Boots do nothing in the Cautious stance, which waits for the monster's swing (slower monsters would only slow you down).
+  "Better in the bank" only marks a piece that does more of the same thing, never a different effect. Daily tasks skip recipes that take 40 or
+  more of one material.
+
+## 2026-12-23: Softer keep doors after the slam
+- Decision: once the doors are shut, the change to the adventurer's colours and the Welcome back card should both come in gently.
+- Why: "the animation after the doors close when selecting a profile is a little stiff. first off the UI color switch is really fast. and
+  the "welcome back" pops up very suddenly".
+- Details (Claude's choice): the colours ease over 0.8 s, the card fades in over 0.6 s as they finish; the portrait fades and settles instead of
+  popping from nothing; the doors stay shut about a second longer.
+
 ## 2026-12-23: Hunter goes in the game, part 1 first (mockups/hunter)
 - Decision: "Build Hunter part 1". The design and the page's look are approved; part 1 is the skill itself: beasts, bait, materials, shop, ranks,
   pet, horn weapons and barbed arrows.

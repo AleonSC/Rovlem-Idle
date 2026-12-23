@@ -40,6 +40,15 @@ pass. Finish the content instead.
 - [ ] **A chapter in the completion log:** food, gear, materials and the like sort themselves (`LogChapters.Of`); one it can't place
       (mostly `Misc` items) gets a row in `LogChapters.Placed` (`ContentWiredIn` test checks).
 - [ ] Sprite: `Items/<id>`.
+- [ ] Gear with an effect (`EquipStats.Effect`): a cape, boots or gloves with no stats, for any style, one `GearEffect` each, its value within
+      `GearEffects.Cap` (`Validate()` checks). Made in bulk from a catch: a row in `HunterGear` (`ContentDb.Hunter.cs`), its id in `HUNTING_GEAR`
+      (`Tools/ArtGen/art/craft_bench.py`), its icon in `art/hunter_gear.py`, and how it looks on you in `CAPE`/`BOOTS` (`art/worn/extras.py`) or
+      `GLOVES` (`art/worn/looks.py`). A new effect needs its words in `GearEffects.Describe`, its place in `CombatFormulas` (so the forecasts count it) and a
+      line in the `GearEffectsInFights` test.
+- [ ] A set of armour (`ArmourSet`, `GameContent.ArmourSetList`): a helmet, body and legs of one style, level and tier, `EquipStats.Set` on each, and one
+      `GearEffect` for wearing all three, within `GearEffects.Cap` (`Validate()` checks). Its stats are those of the armour worn at that level: the bonus is the extra.
+      A Hunter's set is a row in `HunterSets` (`ContentDb.Hunter.cs`), its ids in `HUNTING_SETS` (`art/craft_bench.py`), and its worn rows, front views and cuffs in
+      `art/worn/hunting.py` (the icons come from them). A line in the `ArmourSetsInFights` test.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
       (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
       needs accuracy or strength. Jewellery passes `null`. Armour needs defence and passes the style it is made
@@ -306,6 +315,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       Art: a row in `BEASTS` in both `Tools/ArtGen/art/wild_beasts.py` (the beast) and `art/hunt_poses.py` (what lands in the pack). A new land needs a row in
       `PLACES` and `SHOWS` (`art/hunt_strip.py`) and in `LANDS` (`art/hunt_backdrops.py`). A core test checks the art.
       It has no inputs, junk or scene verb. Show its time with `Game.CrewSeconds`, which counts the bait.
+      A `RareFind` (`RareFind(hunter, beast, item, oneIn)`) is its last output, under 1% a catch, about one every 3 to 5 hours at base speed, and
+      used in gear (`Validate()` checks the first two).
 - [ ] Rock (Mining): its ore in the wall in `WALLS` or `ORE` (`Tools/ArtGen/art/mine_walls.py`). That draws its wall
       (`Anim/bg_<id>`) and its mine behind the work scene (`MineStrip/<id>`, `mine_strip.py`; if it shines, also a row in
       `GLOW` there). A core test checks the art.

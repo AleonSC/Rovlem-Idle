@@ -225,7 +225,7 @@ namespace Lemrov
                 if (skill.Kind == SkillKind.Combat || skill.HasPlots) continue; // plots grow at their own pace: no daily goal fits
                 // The best node you can do now; its first output is what you gather or make.
                 NodeDef best = null;
-                foreach (var n in skill.Nodes) if (!n.Animal && n.Repair == 0 && Ranks.NodeOpen(c, s, n) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
+                foreach (var n in skill.Nodes) if (!n.Animal && n.Repair == 0 && !BigJob(n) && Ranks.NodeOpen(c, s, n) && (best == null || n.LevelRequired > best.LevelRequired)) best = n;
                 if (best == null) continue;
                 bool coinsOut = best.Outputs.Count == 0 || best.Outputs[0].ItemId == ItemIds.Coins;
                 if (!coinsOut)
@@ -266,6 +266,13 @@ namespace Lemrov
             }
             foreach (var t in picked) t.Baseline = s.Stats.Get(t.StatKey);
             return picked;
+        }
+
+        /// <summary>A recipe whose work is gathering for it (a horn bow's 60 horn, a rowboat's 40 logs): "make 15" would take days.</summary>
+        static bool BigJob(NodeDef n)
+        {
+            foreach (var i in n.Inputs) if (i.Count >= GameRules.DailyMaxInput) return true;
+            return false;
         }
 
         static double Minutes(Random rnd) { return 15 + rnd.Next(4) * 5; }

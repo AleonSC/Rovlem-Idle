@@ -1,9 +1,9 @@
-# Hunter: design, and the page mocked up (part 1 is in the game)
+# Hunter: design, and the page mocked up (all of it is in the game)
 
 The owner took the design below as the base for the page on 2026-12-23, then changed how its gear is made: a lot of certain
 materials and maybe a rare drop, no trophies. Trails, alphas and trophies went with that. Bait stayed, as the right food for each beast
-to catch it quicker. The owner approved the page and the design with "Build Hunter part 1" on 2026-12-23; part 1 of the build order at the end is in
-the game, parts 2 and 3 are not.
+to catch it quicker. The owner approved the page and the design with "Build Hunter part 1" on 2026-12-23; all three parts of the build
+order at the end are in the game.
 
 - `1-page.png`: the Hunter page. You hide behind a bush with the rope while the beast comes to the trap. The bait slot is top right of
   the scene, like Thieving's tea and Farming's compost. Bait is ticked for the Great Bear only.
@@ -158,8 +158,8 @@ rare drop, so the other two never wait on luck. About 2.5 hours of materials a s
 ## Build order
 
 1. The skill: beasts, bait, materials, shop, ranks, pet, horn weapons, barbed arrows. **Done** (2026-12-23).
-2. The rare drops and the nine capes, boots and gloves.
-3. The three sets.
+2. The rare drops and the nine capes, boots and gloves. **Done** (2026-12-23).
+3. The three sets. **Done** (2026-12-23).
 
 New rules the game needs: bait, gear effects, a way to pick which arrow you fire (it always takes the best one now).
 Leather keeps its 4s a hide, and barbed arrows take as long to fletch as metal ones.

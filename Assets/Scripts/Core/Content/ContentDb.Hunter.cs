@@ -13,6 +13,13 @@ namespace Lemrov
             Item(c, "fur", "Fur", ItemCategory.Resource, 14);
             Item(c, "fang", "Fang", ItemCategory.Resource, 40);
             Item(c, "musk", "Musk", ItemCategory.Resource, 45);
+            // The rare finds (NodeDef.RareFind): one beast each, one piece of gear each: a cape, boots, gloves or a set's body.
+            Item(c, "crowned_antler", "Crowned Antler", ItemCategory.Resource, 1200);
+            Item(c, "dire_pelt", "Dire Pelt", ItemCategory.Resource, 1500);
+            Item(c, "great_claw", "Great Claw", ItemCategory.Resource, 1800);
+            Item(c, "ghost_pelt", "Ghost Pelt", ItemCategory.Resource, 2000);
+            Item(c, "sabre_tooth", "Sabre Tooth", ItemCategory.Resource, 3500);
+            Item(c, "moonlit_antler", "Moonlit Antler", ItemCategory.Resource, 5000);
         }
 
         /// <summary>
@@ -24,6 +31,7 @@ namespace Lemrov
         {
             var hunter = Skill(c, Bait.SkillId, "Hunter", SkillKind.Gathering, "#5a8f72", "#2f6b4a", "hunt", "hunt the ", "trap");
             hunter.HowTo = "Set traps and wait for a beast: hides for leather, horn for bows and staves, fur for cloth, fangs for barbed arrows, and musk that stands in for herbs. "
+                + "The bigger beasts also have a rare find, for the best capes, boots, gloves and armour Crafting makes from a hunter's catch. "
                 + "Every beast likes one bait. Tick the box on its card and catches take " + Util.Format.Percent(GameRules.BaitCut) + " less time while you have some; one bait lasts "
                 + GameRules.BaitCatches + " catches. Bait is off until you tick it, and your trappers don't use it.";
 
@@ -40,6 +48,21 @@ namespace Lemrov
             Beast(hunter, "Frostwild", "beast_leopard", "Snow Leopard", 76, 31, 262.6, "raw_mutton", new Drop("hide_frost"), new Drop("fur", 1, 2, 0.5));
             Beast(hunter, "Frostwild", "beast_sabrecat", "Sabrecat", 88, 26, 239.8, "raw_yak", new Drop("fang", 2, 4), new Drop("fur", 1, 3, 0.5));
             Beast(hunter, "Highlands", "beast_stag", "White Stag", 99, 28, 281.6, "moonmelon", new Drop("horn", 5, 7), new Drop("musk"), new Drop("fur", 1, 3, 0.5));
+
+            // Rare finds, rolled on every catch like Thieving's stealth gear: about one every 3 to 5 hours at base speed.
+            RareFind(hunter, "beast_deer", "crowned_antler", 540);
+            RareFind(hunter, "beast_wolf", "dire_pelt", 450);
+            RareFind(hunter, "beast_bear", "great_claw", 432);
+            RareFind(hunter, "beast_leopard", "ghost_pelt", 348);
+            RareFind(hunter, "beast_sabrecat", "sabre_tooth", 554);
+            RareFind(hunter, "beast_stag", "moonlit_antler", 643);
+        }
+
+        static void RareFind(SkillDef hunter, string beast, string item, int oneIn)
+        {
+            var n = hunter.Node(beast);
+            n.RareFind = item;
+            n.Outputs.Add(new Drop(item, 1, 1, 1.0 / oneIn));
         }
 
         static void Beast(SkillDef hunter, string land, string id, string name, int level, double seconds, double xp, string bait, params Drop[] loot)
@@ -80,6 +103,83 @@ namespace Lemrov
                     Recipe(crafting, "craft_" + part.Id, part.Name, t.Craft + k.Later, t.Sec, Math.Round(t.Xp * (bow ? 1 / 3.0 : 1.5 / 4) * t.Sec), part.Id, from.ToArray()).Group = k.G;
                     if (bow) Recipe(fletching, "fletch_" + it.Id, it.Name, t.Craft, 2.5, t.Xp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;
                 }
+        }
+
+        /// <summary>
+        /// Capes, boots and gloves for fighting: no stats, one effect each (GearEffects), for any style. The work is mostly the
+        /// hunting: about half an hour to 2.5 hours of catches a piece, so making one takes a set time. XP a second is the
+        /// leather's worn at that level.
+        /// </summary>
+        static void HunterGear(GameContent c, SkillDef crafting)
+        {
+            foreach (var g in new[] {
+                new { Id = "harefoot_boots", N = "Harefoot Boots", Slot = EquipSlot.Boots, Wear = 10, Craft = 18, Sec = 60.0, Xp = 4.0, E = GearEffect.Haste, V = 1.0,
+                    From = new[] { new ItemStack("hide_leather", 120) } },
+                new { Id = "foxtail_cape", N = "Foxtail Cape", Slot = EquipSlot.Cape, Wear = 20, Craft = 28, Sec = 75.0, Xp = 5.5, E = GearEffect.Loot, V = 0.03,
+                    From = new[] { new ItemStack("hide_tanned", 150), new ItemStack("hide_leather", 60) } },
+                new { Id = "boartusk_gloves", N = "Boar-Tusk Gloves", Slot = EquipSlot.Gloves, Wear = 20, Craft = 29, Sec = 75.0, Xp = 5.5, E = GearEffect.Ambush, V = 0.5,
+                    From = new[] { new ItemStack("hide_hard", 200), new ItemStack("hide_tanned", 50) } },
+                new { Id = "crocskin_boots", N = "Crocskin Boots", Slot = EquipSlot.Boots, Wear = 40, Craft = 48, Sec = 90.0, Xp = 9.0, E = GearEffect.Shelter, V = 0.04,
+                    From = new[] { new ItemStack("hide_bog", 200), new ItemStack("fang", 15) } },
+                new { Id = "ramhorn_gloves", N = "Ramhorn Gloves", Slot = EquipSlot.Gloves, Wear = 40, Craft = 49, Sec = 90.0, Xp = 9.0, E = GearEffect.Crit, V = 0.02,
+                    From = new[] { new ItemStack("horn", 250), new ItemStack("hide_hard", 100), new ItemStack("bar_titanium", 10) } },
+                new { Id = "golden_mantle", N = "Golden Fleece Mantle", Slot = EquipSlot.Cape, Wear = 60, Craft = 68, Sec = 120.0, Xp = 13.0, E = GearEffect.Loot, V = 0.08,
+                    From = new[] { new ItemStack("fur", 1000), new ItemStack("golden_fleece", 1) } },
+                new { Id = "frostpaw_boots", N = "Frostpaw Boots", Slot = EquipSlot.Boots, Wear = 70, Craft = 78, Sec = 120.0, Xp = 15.0, E = GearEffect.Chill, V = 0.06,
+                    From = new[] { new ItemStack("hide_frost", 200), new ItemStack("fur", 300), new ItemStack("bar_starforged", 10), new ItemStack("ghost_pelt", 1) } },
+                new { Id = "sabreclaw_gloves", N = "Sabreclaw Gloves", Slot = EquipSlot.Gloves, Wear = 80, Craft = 88, Sec = 135.0, Xp = 17.5, E = GearEffect.Bleed, V = 0.05,
+                    From = new[] { new ItemStack("fang", 800), new ItemStack("fur", 300), new ItemStack("bar_starforged", 10), new ItemStack("sabre_tooth", 1) } },
+                new { Id = "whitestag_cloak", N = "White Stag Cloak", Slot = EquipSlot.Cape, Wear = 90, Craft = 95, Sec = 150.0, Xp = 22.0, E = GearEffect.Leech, V = 0.02,
+                    From = new[] { new ItemStack("horn", 1500), new ItemStack("fur", 400), new ItemStack("musk", 250), new ItemStack("moonlit_antler", 1) } } })
+            {
+                double worth = 0;
+                foreach (var i in g.From) worth += i.Count * c.Item(i.ItemId).SellValue;
+                var it = Wear(Item(c, g.Id, g.N, ItemCategory.Equipment, (int)Math.Round(worth * 1.2)), g.Slot, 0, 0, 0, null, g.Wear);
+                it.Equip.Effect = g.E;
+                it.Equip.EffectValue = g.V;
+                Recipe(crafting, "craft_" + g.Id, g.N, g.Craft, g.Sec, Math.Round(g.Xp * g.Sec), g.Id, g.From).Group = HunterGearGroup;
+            }
+        }
+
+        const string HunterGearGroup = "Hunting Gear", HunterSetGroup = "Hunting Sets";
+
+        /// <summary>
+        /// Three sets of armour worn at 60, one a style, each with a bonus for wearing all of it (<see cref="ArmourSet"/>). The stats are those of
+        /// the plate, leather and robes worn at that level. Head, legs and body take one, two and three shares of the catch, and only the body the
+        /// rare find, so the other two never wait on luck: two to three hours of hunting a set.
+        /// </summary>
+        static void HunterSets(GameContent c, SkillDef crafting)
+        {
+            var slots = new[] { EquipSlot.Head, EquipSlot.Legs, EquipSlot.Body };
+            foreach (var t in new[] {
+                new { Id = "bearhide", N = "Bearhide", Names = new[] { "Helmet", "Leggings", "Coat" },
+                    Like = new[] { "starsteel_helmet", "starsteel_platelegs", "starsteel_platebody" }, E = GearEffect.Shelter, V = 0.08,
+                    Share = new[] { new ItemStack("fur", 300), new ItemStack("fang", 15) }, Rare = "great_claw" },
+                new { Id = "wolfpelt", N = "Wolfpelt", Names = new[] { "Coif", "Chaps", "Body" },
+                    Like = new[] { "wyvernhide_coif", "wyvernhide_chaps", "wyvernhide_body" }, E = GearEffect.Crit, V = 0.03,
+                    Share = new[] { new ItemStack("fang", 75), new ItemStack("fur", 100) }, Rare = "dire_pelt" },
+                new { Id = "staghorn", N = "Staghorn", Names = new[] { "Hat", "Robe Bottom", "Robe Top" },
+                    Like = new[] { "arcane_hat", "arcane_robe_bottom", "arcane_robe_top" }, E = GearEffect.Thrift, V = 0.15,
+                    Share = new[] { new ItemStack("horn", 100), new ItemStack("musk", 20), new ItemStack("fur", 50) }, Rare = "crowned_antler" } })
+            {
+                var ids = new string[slots.Length];
+                for (int i = 0; i < slots.Length; i++) ids[i] = t.Id + "_" + t.Names[i].ToLowerInvariant().Replace(' ', '_');
+                var set = new ArmourSet { Id = t.Id, Name = t.N, Effect = t.E, EffectValue = t.V, Pieces = new[] { ids[0], ids[2], ids[1] } };
+                c.ArmourSetList.Add(set);
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var from = new List<ItemStack>();
+                    foreach (var s in t.Share) from.Add(new ItemStack(s.ItemId, s.Count * (i + 1)));
+                    if (slots[i] == EquipSlot.Body) from.Add(new ItemStack(t.Rare, 1));
+                    double worth = 0, sec = 40.0 * (i + 1);
+                    foreach (var f in from) worth += f.Count * c.Item(f.ItemId).SellValue;
+                    var like = c.Item(t.Like[i]).Equip;
+                    var it = Wear(Item(c, ids[i], t.N + " " + t.Names[i], ItemCategory.Equipment, (int)Math.Round(worth * 1.2)), slots[i],
+                        like.Accuracy, like.Strength, like.Defence, like.SkillId, like.Level, like.ArmourTier);
+                    it.Equip.Set = set;
+                    Recipe(crafting, "craft_" + it.Id, it.Name, 66 + i, sec, 13 * sec, it.Id, from.ToArray()).Group = HunterSetGroup;
+                }
+            }
         }
 
         /// <summary>Crafting's Hunting Blind: what a Trapper becomes a Tracker with (Careers).</summary>

@@ -394,6 +394,8 @@ namespace Lemrov
             StaffInscriptions(c, inscription);
             MagicSpells(c);
             RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
+            HunterGear(c, crafting);
+            HunterSets(c, crafting);
             PotteryRecipes(c, crafting);
             Workplaces(c, crafting, smithing); // some take cloth
         }
@@ -793,7 +795,7 @@ namespace Lemrov
             if (i == "cooking_dish") return "craft_clay";
             if (i == "molten_glass" || i == VialId) return "craft_glass";
             if (i == "bowstring" || i == "thread" || n.Group == "Robes") return "craft_cloth";
-            if (i == "bellows" || n.Group == "Leather") return "craft_leather";
+            if (i == "bellows" || n.Group == "Leather" || n.Group == HunterGearGroup || n.Group == HunterSetGroup) return "craft_leather";
             if (n.Group == "Jewellery" || n.Group == "Skilling Jewellery") return "craft_jewel";
             return "craft_wood";
         }

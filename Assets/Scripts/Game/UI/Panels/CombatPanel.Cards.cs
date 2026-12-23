@@ -208,7 +208,7 @@ namespace Lemrov.Unity.UI
             row.Add(Banner.Well(ItemIcon.Make(item, item.Id, "icon-large"), "slot-picker-well"));
             col = Ui.Div("slot-picker-col");
             col.Add(Ui.Text(item.Name, "slot-picker-name"));
-            col.Add(Ui.Text(Gear.ItemLine(game.Content, item) + "  ·  " + where, "dim", "small", "slot-picker-line"));
+            col.Add(Ui.Text(Gear.ItemLine(game.Content, item, game.State) + "  ·  " + where, "dim", "small", "slot-picker-line"));
             row.Add(col);
             return row;
         }

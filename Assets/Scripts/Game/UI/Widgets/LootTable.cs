@@ -12,7 +12,8 @@ namespace Lemrov.Unity.UI
     {
         /// <param name="infos">If given, gets each row's "x 1 - 100%" label (same order as drops), so the caller can
         /// update chances that change (foraging: <see cref="Info"/> with <c>ForageDef.Loot</c> at the new proficiency).</param>
-        public static VisualElement Make(GameContent c, string key, IList<Drop> drops, List<Label> infos = null)
+        /// <param name="rare">A Hunter beast's rare find (<see cref="NodeDef.RareFind"/>): its row is gold, under a line.</param>
+        public static VisualElement Make(GameContent c, string key, IList<Drop> drops, List<Label> infos = null, string rare = null)
         {
             var box = Ui.Div("loot-table");
             var head = Ui.Div("row", "loot-head");
@@ -25,6 +26,7 @@ namespace Lemrov.Unity.UI
             {
                 // One line: "Raw Shrimp x 1 - 100%".
                 var row = Ui.Div("row", "loot-row");
+                row.EnableInClassList("rare-row", rare != null && d.ItemId == rare);
                 row.Add(ItemIcon.Make(c.Item(d.ItemId), d.ItemId, "icon-small"));
                 row.Add(d.Label != null ? Ui.Text(d.Label, "loot-name") : WikiLinks.Item(c, d.ItemId, "loot-name"));
                 var info = Ui.Text(Info(d), "loot-info");

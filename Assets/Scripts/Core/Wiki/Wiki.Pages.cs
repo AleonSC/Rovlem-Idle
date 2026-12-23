@@ -68,6 +68,12 @@ namespace Lemrov
                 var e = it.Equip;
                 o.Add("Worn on", Gear.SlotName(e.Slot) + (Gear.Worn(st, e.Slot) == it.Id ? "  ·  you're wearing it" : ""), null, Gear.Worn(st, e.Slot) == it.Id ? ToneGood : 0);
                 o.Add("Bonuses", Gear.Describe(e));
+                if (e.Set != null)
+                {
+                    bool full = ArmourSet.Full(c, st) == e.Set;
+                    o.Add("Set bonus", e.Set.Describe(st) + ", while you fight with " + c.Skill(e.SkillId).Name, null, full ? ToneGood : 0);
+                    foreach (var p in e.Set.Pieces) if (p != it.Id) o.Add("Set piece", c.Item(p).Name + (Gear.Worn(st, c.Item(p).Equip.Slot) == p ? "  ·  you're wearing it" : ""), Find(WikiKind.Item, p));
+                }
                 if (e.ArmourTier > 0)
                     o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, against the tier a monster suggests (yours: "
                         + ArmourTiers.Of(c, st) + ")");
@@ -588,6 +594,8 @@ namespace Lemrov
             if (n.Bait != null)
                 o.Add("Bait", ItemName(n.Bait) + ": " + BaitText() + "  ·  " + (g.BaitOn(n) ? "on" : "off: tick it on the beast's card") + (g.BaitLeft(n) > 0 ? ", " + g.BaitLeft(n) + " catches left on this one" : ""),
                     Find(WikiKind.Item, n.Bait), g.Baited(n) ? ToneGood : 0);
+            if (n.RareFind != null)
+                o.Add("Rare find", ItemName(n.RareFind) + "  ·  about 1 in " + Format.Whole(1 / n.Outputs[n.Outputs.Count - 1].Chance) + " catches", Find(WikiKind.Item, n.RareFind));
             if (n.Settles) o.Add("Settling in", Settling.Describe() + ". Leave and it starts over; a foreman gets none of it");
             var needRank = Ranks.Needed(c, n);
             if (needRank != null)
@@ -721,7 +729,7 @@ namespace Lemrov
             o.Add("Hitpoints", m.Hitpoints.ToString());
             double taken = PlayerHealth.DamageTakenSteady(c, st);
             o.Add("Max hit", m.MaxHit + "  ·  " + Format.Whole(CombatFormulas.MonsterMinHit(c, st, m) * taken) + " to " + Format.Whole(CombatFormulas.MonsterMaxHit(c, st, m) * taken)
-                + " on you (after your armour and skill tree; armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st, m)) + ")", null,
+                + " on you (after your armour, gear and skill tree; armour soaks " + Format.Percent(CombatFormulas.DamageReduction(c, st, m)) + ")", null,
                 CombatFormulas.IsDangerous(c, st, m) || CombatFormulas.OutpacesFood(c, st, m) ? ToneBad : 0);
             string armour = ArmourTiers.Describe(m, ArmourTiers.Of(c, st));
             if (armour != null) o.Add("Suggested armour", armour, null, ArmourTiers.Behind(m, ArmourTiers.Of(c, st)) > 0 ? ToneBad : ToneGood);

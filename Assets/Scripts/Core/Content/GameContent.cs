@@ -64,6 +64,8 @@ namespace Lemrov
 
         /// <summary>Arrows (items with <see cref="ItemDef.Arrow"/>), in level order; bows fire the best one you have.</summary>
         public readonly List<ItemDef> ArrowList = new List<ItemDef>();
+        /// <summary>Armour whose helmet, body and legs do something together (<see cref="ArmourSet"/>).</summary>
+        public readonly List<ArmourSet> ArmourSetList = new List<ArmourSet>();
         /// <summary>The seven wish orbs (1 to 7 stars): a very rare find on any action, one of each at most (<see cref="Game.RollWishOrb"/>).</summary>
         public readonly List<ItemDef> WishOrbList = new List<ItemDef>();
         /// <summary>Thieving's stealth gear (<see cref="ItemDef.Stealth"/>), in level order: at least one for every gear slot.</summary>
@@ -434,6 +436,11 @@ namespace Lemrov
                 else if (it.Equip != null && it.Equip.SlayerDamage > 0)
                     need(it.Equip.Slot == EquipSlot.Pocket && it.Equip.SkillId == null && Gear.Score(it.Equip) == 0 && it.Equip.SlayerDamage <= 0.25 && it.Equip.Level >= 1,
                         it.Id + ": a Slayer charm is a pocket item with no other combat bonus, for any style, at most +25%");
+                else if (it.Equip != null && it.Equip.Effect != GearEffect.None)
+                    need(it.Category == ItemCategory.Equipment && (it.Equip.Slot == EquipSlot.Cape || it.Equip.Slot == EquipSlot.Boots || it.Equip.Slot == EquipSlot.Gloves)
+                        && it.Equip.Covers == null && it.Equip.SkillId == null && Gear.Score(it.Equip) == 0 && it.Equip.FreeAmmo == 0 && it.Equip.Level >= 1 && it.Equip.Level <= XpTable.MaxLevel
+                        && it.Equip.EffectValue > 0 && it.Equip.EffectValue <= GearEffects.Cap(it.Equip.Effect) && it.Equip.Effect != GearEffect.Thrift,
+                        it.Id + ": gear with an effect is a cape, boots or gloves with no stats, for any style, its value within GearEffects.Cap");
                 else if (it.Equip != null)
                 {
                     need(Gear.Score(it.Equip) > 0, it.Id + ": gear needs at least one bonus (accuracy, strength or defence)");
@@ -609,7 +616,12 @@ namespace Lemrov
                     // Hunter: every beast likes one bait (Bait.cs), an item something gives.
                     if (s.Id == Bait.SkillId) need(Item(n.Bait) != null && Completion.Sources(this, n.Bait).Count > 0 && n.Inputs.Count == 0 && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a beast needs the one Bait it likes (an item something gives), and no inputs, junk or scene verb");
-                    else need(n.Bait == null, n.Id + ": only Hunter's beasts have a Bait");
+                    else need(n.Bait == null && n.RareFind == null, n.Id + ": only Hunter's beasts have a Bait or a RareFind");
+                    if (n.RareFind != null)
+                    {
+                        var last = n.Outputs[n.Outputs.Count - 1];
+                        need(n.Outputs.Count > 1 && last.ItemId == n.RareFind && last.Chance > 0 && Rarity.Of(last) == DropRarity.VeryRare, n.Id + ": a RareFind is the beast's last output, under 1% a catch");
+                    }
                     // Farming plots (Game.Farm.cs) grow on their own: plain gathering nodes (a farmhand picks the plain ones beside them).
                     if (n.Plot) need(s.Kind == SkillKind.Gathering && n.Theft == null && n.Forage == null && n.SceneVerb == null,
                         n.Id + ": a plot is a plain gathering node (no theft, forage or scene verb)");
@@ -1025,6 +1037,7 @@ namespace Lemrov
                 need(it.Stealth == 0 || StealthItemList.Contains(it), it.Id + ": an item with Stealth goes in StealthItemList");
             }
             ValidateStealth(need);
+            ValidateArmourSets(need);
             ValidateDevotion(need);
             ValidateHome(need);
             need(ArrowList.Count > 0 && ArrowList[0].Arrow != null && ArrowList[0].Arrow.Level == 1, "Archery needs a level 1 arrow");
@@ -1224,6 +1237,28 @@ namespace Lemrov
         /// <summary>Thieving (Stealth.cs): stealth gear is unique Equipment dropped by a Thieving job, worn in the Thieving
         /// gear set (a pocket item in a pocket), with at least one piece for every gear slot; every mark has a perception,
         /// and at Thieving 99 with proficiency 99 and the best stealth gear it never fails.</summary>
+        /// <summary>A set of armour: a helmet, body and legs that match, and a bonus for wearing all three.</summary>
+        void ValidateArmourSets(Action<bool, string> need)
+        {
+            foreach (var set in ArmourSetList)
+            {
+                need(!string.IsNullOrEmpty(set.Id) && !string.IsNullOrEmpty(set.Name) && set.Pieces != null && set.Pieces.Length == ArmourTiers.Slots.Length, "armour set " + set.Id + ": a name and a helmet, body and legs");
+                need(set.Effect != GearEffect.None && set.EffectValue > 0 && set.EffectValue <= GearEffects.Cap(set.Effect), "armour set " + set.Id + ": a bonus within GearEffects.Cap");
+                if (set.Pieces == null || set.Pieces.Length != ArmourTiers.Slots.Length) continue;
+                var head = Item(set.Pieces[0]);
+                for (int i = 0; i < set.Pieces.Length; i++)
+                {
+                    var it = Item(set.Pieces[i]);
+                    need(it != null && it.Equip != null && it.Equip.Set == set && it.Equip.Slot == ArmourTiers.Slots[i] && it.Equip.Covers == null, "armour set " + set.Id + ": " + set.Pieces[i] + " is its " + ArmourTiers.Slots[i] + " piece");
+                    need(it != null && it.Equip != null && head != null && head.Equip != null && CombatStyle.IsStyle(it.Equip.SkillId) && it.Equip.SkillId == head.Equip.SkillId
+                        && it.Equip.Level == head.Equip.Level && it.Equip.ArmourTier == head.Equip.ArmourTier, "armour set " + set.Id + ": one style, level and tier for all three");
+                }
+                need(set.Effect != GearEffect.Thrift || head != null && head.Equip != null && head.Equip.SkillId == SkillIds.Magic, "armour set " + set.Id + ": only Sorcery's casts use glyphs");
+            }
+            foreach (var it in ItemList)
+                need(it.Equip == null || it.Equip.Set == null || ArmourSetList.Contains(it.Equip.Set) && Array.IndexOf(it.Equip.Set.Pieces, it.Id) >= 0, it.Id + ": its armour set is in ArmourSetList and lists it");
+        }
+
         void ValidateStealth(Action<bool, string> need)
         {
             int all = Stealth.MaxFromItems(this);

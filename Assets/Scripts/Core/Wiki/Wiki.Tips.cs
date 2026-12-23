@@ -263,6 +263,9 @@ namespace Lemrov
                 if (eq.Accuracy != 0) top.Stats.Add(new WikiStat("+" + eq.Accuracy, "accuracy", ToneGood));
                 if (eq.Strength != 0) top.Stats.Add(new WikiStat("+" + eq.Strength, "max hit", ToneGood));
                 if (eq.Defence != 0) top.Stats.Add(new WikiStat("+" + eq.Defence, "defence", ToneGood));
+                string perk = Gear.Perk(eq);
+                if (perk != null) top.Add(perk, "", null, ToneGood);
+                if (eq.Set != null) top.Add(eq.Set.Describe(st), "", null, eq.Set.Worn(st) == eq.Set.Pieces.Length ? ToneGood : 0);
                 tip.Notice = new WikiLine("Requires " + Gear.Requirement(c, eq), "", null, Gear.CanWear(c, st, it.Id) == null ? ToneGood : ToneBad);
                 if (it.Stealth > 0 ? Stealth.Wearing(st, it.Id) : Gear.Worn(st, eq.Slot) == it.Id) top.Add("Wearing it", "", null, ToneGood);
             }
