@@ -5,7 +5,7 @@ something always moves.
 
 - woodcutting: a clearing in the pines, as detailed as each tree's own place (living_forest.py; no round trees, no
   foreground trunks: the owner's call): a brook falling into a pool, a fox asleep by a felled pine, beams in the haze.
-- foraging: the forager's tent redrawn as plainly as Arcana's sanctum (living_tent.py; mockups/forage-tent-fancy): sunset
+- foraging: the forager's tent, as detailed as the trees' places (living_tent.py; mockups/forage-tent-detailed): a low sun
   through the open flap, a swinging lantern, a few baskets of finds, herbs drying, shelves, glowcaps, a robin.
 - fishing: the open water you see while you aren't fishing (underwater.py "empty"; mockups/fishing-detailed): the
   surface rippling and glinting, sun shafts swaying, a caustic net on the bed and the upper water, bubbles rising,

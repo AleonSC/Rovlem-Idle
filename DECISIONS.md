@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Foraging's living light tent as detailed as Woodcutting and Sailing (mockups/forage-tent-detailed)
+- Decision: build the detailed tent into the living light setting, wide and upright, in place of the plainer one of the day
+  before. Every prop stays where it was, and so do the 45% strength and half of the hour's tint.
+- Why: the owner asked to "make it as detailed as sailing and woodcutting", as "basically the same scene, just better
+  details", then approved the mockup ("Build it in game"). This replaces "something like arcana" (below) for the tent.
+- Rejected before, still so: 11 baskets and props overlapping. The room between the props stays.
+- Details (Claude's choice): three small additions, a potted ivy, a patch on the canvas and birds outside. The still tent
+  (setting off) and each plant's own place are unchanged.
+
 ## 2026-12-22: Fletching's living light workshop redrawn, at 45% (mockups/fletching-fancy)
 - Decision: build the redrawn workshop into the living light setting, wide and upright, at 45% strength (option B: the
   cards' own frosted glass stays at 20%). The same room with the same props.
@@ -21,6 +30,16 @@ Entry format:
 - Details (Claude's choice): a few props moved so none overlap; small additions, pointed out in the mockup as easy to drop
   (a log pile, a bow's drawing, a hank of strings, a shelf under the bench, green lower panels, an archery range and a robin
   outside). The still workshop (setting off) is unchanged.
+
+## 2026-12-22: Crafting's living light workshop redrawn, at 45% (mockups/crafting-fancy)
+- Decision: build the redrawn workshop into the living light setting, wide and upright, at 45% strength (option B: the cards'
+  own frosted glass stays at 20%).
+- Why: the owner asked for it "as detailed as sailing and woodcutting", "basically ... the same scene, just better details",
+  then picked the brightness ("Build it at 45%"). Claude had recommended 45%, as 20% hides most of the detail.
+- Rejected: showing it at 20% (option A).
+- Details (Claude's choice): props added to fill bare spots (wall timbers, dyed yarn, an apron, a rope coil, a trunk, bench
+  drawers, a cushion for the cat), pointed out in the mockup with the offer to take any out. The cat shows at 55% over the
+  brighter room (30% over the still one), so it is still easy to spot. The still workshop (setting off) is unchanged.
 
 ## 2026-12-22: Herblore's living light cellar redrawn, at 45% (mockups/herblore-fancy)
 - Decision: build the redrawn cellar into the living light setting, idle and brewing, wide and upright, at 45% strength
