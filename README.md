@@ -49,7 +49,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a rank item
   (code: `WorkplaceId`) another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
   workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
-  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain; Hunter is Trapper, Tracker, Huntmaster. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
+  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain; Hunter is Trapper, Tracker, Huntmaster; Divination is Seeker, Diviner, Oracle. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
   as a track of portraits, then a checklist of what the next one needs, with have / need, "Make in Smithing" to jump to the rank item's recipe, and the
   Claim ribbon; a ladder in portrait). A node locked by rank says how to claim it (`Ranks.Lock`: "Needs Practitioner
   rank: claim it with a Mine Cart (Smithing 25)"); its card shows `RankClaimStrip` and a click opens the popup; a skill whose rank can be
@@ -168,7 +168,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     plots or pens (`Game.CrewTimeLeft` / `SpendCrewTime`). Hiring the first worker (`Game.Buy`) ends it and refunds
     the coins its time left cost (`GameState.TempWorkersPaid`, shrunk as the time is used). Saved as `"tempWorkers"`
     (`left`, `paid`; additive).
-  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Hunter, Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60 (Master),
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Hunter, Divination (wisps), Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60 (Master),
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/encyclopedia/overtime counted), items only: no XP,
@@ -790,6 +790,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for sage, thyme or lavender (`MuskFor`). Six beasts have a **rare find** (`NodeDef.RareFind`, the last of their `Outputs`: one about every 3 to 5 hours
   at base speed; keen gloves help), a gold line on the card (`LootTable`). `HunterGear` makes a catch into nine capes, boots and gloves with an effect each
   (Gear effects, above), and `HunterSets` three sets of armour (Armour sets, above); only a set's body takes a rare find.
+- **Divination** (`ContentDb.Divination.cs`; `Skills/Omens.cs` and `Game.Omens.cs`): 12 wisps (`wisp_*`), filed by the energy they give (`Surge.Order`:
+  Vital, Ember, Shade, Astral), and six **omens** (`NodeDef.Omen`, group "Omens") that use it. Page: `Widgets/SurgeStrip`, `Widgets/OmenBoard`, `divination.uss`.
+  - **Surge**: one energy at a time gives `GameRules.SurgeBonus` (50%) more (`Game.SurgeBonus`, part of `ExtraChance`) for `SurgeSeconds` (4 hours) of game
+    time, then the next (`Surge.Next`; Astral joins once you could draw it). `Game.Tick` splits at each change, so one long tick and many short ones
+    agree. `Game.SetFollowSurge`: you move to `BestWisp` at each change, unless the queue runs you or you read an omen.
+  - **Omens**: an action is a reading (`Game.ReadOmen`); after `OmenDef.Readings` it waits (`GameState.OmenLeft`: its uses), three at most, one of each
+    (`FullReason` stops the action). It comes true at the next matching act: that code asks `Game.OmenDue(kind)` (none while held back) and
+    calls `SpendOmen`. Plenty: harvests (farmhands' too); Vein: a mined gem (workers' too); Unseen and Beast: your own thefts and catches; Star: a dungeon chest;
+    Giant (Ill Omen): `CombatAction.Giant`, `MonsterMaxHp`, spent when it falls. Never a quest foe or in a dungeon, and with nobody watching only one you'd
+    beat (`Omens.WouldWin`, `CombatAction.CalmGiant`). A new kind: `OmenKind`, its hook, `Validate()`, a test in `Tests.Divination.cs`.
+  - Nine monsters drop energy; a staff's kills give `SiphonBonus` (50%) more (`Game.SiphonEnergy`). Saved as `"divination"` (additive).
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
@@ -1273,6 +1284,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     behind a bush with the trap's rope (`player_hunt_strip`), and `<beast>_job` as the barn chores' (rope, trap, beast and the pack, five catches to a job); the beasts
     themselves in `art/wild_beasts.py`, drawn big and used for their cards too. A lane is 134 units wide, so a phone shows only you (`WorkScene.PlaceHunt`)
     and a full crew stands a little closer than that. `BaitSlot` puts the beast's name and its bait over the scene.
+    Divination: strip mode too, as close up and as wide as Hunter's (`WorkScene.WideJob`, `PlaceWide`), a place per energy and the omens' hill (`art/divine_strip.py`
+    `PLACES`, "farmstrip_div_<land>", `WorkScene.WispLand`; vents, rift and hill are the same at every hour). `art/divine_poses.py`: `player_draw_strip` for a wisp,
+    `player_read_strip` for an omen (`SceneVerb` "read"), over `<node>_job`, five goes to a job; the icons are in `art/divining.py`.
     Crafting: strip mode too, as close up, every recipe in one workshop (`art/craft_strip.py`, "farmstrip_workshop", opaque: it draws its own window view;
     `FarmStripSky.IndoorTints`). `art/craft_bench.py`: six kinds of bench work (`NodeDef.SceneVerb` from `ContentDb.CraftVerb`: `craft_wood`, `craft_jewel`,
     `craft_leather`, `craft_cloth`, `craft_clay`, `craft_glass`; the first three have tool tiers), 12-frame loops by the clock, as an action can take minutes.
@@ -1366,6 +1380,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     old woods, a sea cliff, a marsh and night glades later (`living_forage_deep.py`), what grows in them in `living_forage_kit.py`.
     Hunter: each land the same way (`HuntBackdrops/<land>`, `SkillPanel.SceneFile`), borrowing places the game has: a field, a cliff and a marsh of Foraging's, the forest
     road and Frostreach of Combat's (`Tools/ArtGen/art/hunt_backdrops.py`); its loops play those places' own sheets.
+    Divination: each energy's place and the hill the same way (`DivineBackdrops/<land>`, loops `divination_living_<land>`; `Tools/ArtGen/art/living_divining.py`,
+    `divine_backdrops.py`); the page's own scene is the rift, and each card shows its place too (`SkillPanel.PlacePicture`).
     Foraging's small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
     Quest steps: one that happens somewhere of its own has a place too, in any skill, at the same 45% (`QuestBackdrops/<nodeId>`, with living
     light off, and its loop `<skill>_living_<nodeId>`; `Tools/ArtGen/art/living_quests.py`, scenes in `living_quest_marsh.py`, `living_quest_hen.py`

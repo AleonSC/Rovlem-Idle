@@ -159,7 +159,8 @@ namespace Lemrov
                 + Devotion.Bonus(Content, State, BlessingKind.Yield, node.SkillId)
                 + Proficiency.SkillBonus(SkillProficiency(node.SkillId), SkillUnlockKind.Yield)
                 + (withPotion ? Potions.SkillBonus(Content, State, node.SkillId, PotionEffect.Extra) : 0)
-                + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0);
+                + (node.Theft != null ? Lemrov.Stealth.DoubleBonus(node, StealthOn(node)) : 0)
+                + SurgeBonus(node); // Divination: this wisp's energy surges
         }
 
         /// <summary>How many extra lots one action gives: the whole part of <see cref="ExtraChance"/> for sure, plus one

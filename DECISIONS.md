@@ -12,6 +12,17 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Divination is built, with omens
+- Decision: "Build Divination with omens": the skill, the surge and the six omens from the mockup, as drawn and with its numbers. Enchanting (arcana-enchanting) is not
+  part of it.
+- Why: not given beyond approving the mockups.
+- Rejected: none.
+- Details (Claude's choice, not yet approved): the surge lasts 4 hours of game time, runs on while you're away, and helps workers and the foreman too. "Follow the surge" doesn't
+  move you while the queue runs you or you read an omen. The Unseen and the Beast count only your own thefts and catches. Ill Omen's giant is never a quest's foe
+  or in a dungeon, is used up only when it falls, and while you're away comes only for a monster you'd beat. Ranks Seeker, Diviner and Oracle (Scrying Bowl, Crafting 19); wands; the pet
+  Mote; Diviner's Gloves (the surge gives 75%). Nine monsters drop energy at up to about half a wisp's rate (75% with a staff, the side-income limit), and
+  a little less gold so they're worth the same.
+
 ## 2026-12-23: Divination charges omens (mockups/divination)
 - Decision: Divination also uses energies to charge omens. Mockup only; its look, omens and numbers are not approved yet.
 - Why: "i think divination should also use energies to charge "omens"". Reasoning not given; settles the 2026-12-15 question of omens in a skill

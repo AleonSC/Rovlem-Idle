@@ -47,6 +47,12 @@
     --good: #79a85a;
     --good-bright: #92c46e; /* hovered green buttons (a plot's Harvest) */
     --good-wash: #222a1c; /* behind good news (away report achievements) */
+    /* Divination's omens: the night they're read under, its edge, its words, and a reading's bar */
+    --omen-bg: #1e1c36;
+    --omen: #7668be;
+    --omen-light: #baaef6;
+    --omen-fill: #4a3e7a;
+    --wisp: #95eee3; /* the specks a wisp lets go */
     --stature: #8a72d0;
     --stealth: #6c4f94; /* Thieving's stealth bar fill (SkillPanel.NodeCard) */
     --steel: #6489b3;

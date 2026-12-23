@@ -465,6 +465,82 @@ OUTFITS = {
 ....DDDDDDDdd
 ...FCFFCFFCfcf
 ...CFCCFCCFccf""")),
+    # Stargazer
+    "divination": Mastery({"E": "#1c130d", "G": "#e0b040", "H": "#dfe6ee", "h": "#a4b0c2", "K": "#6b452a", "k": "#472c1a",
+                         "N": "#2b3170", "n": "#1c2050", "S": "#f2fbff", "s": "#a8d8e8", "T": "#2f8f8e", "t": "#1e6268",
+                         "Y": "#fff0a0"},
+        "#e0b48e", "#e0b040", "T", True, "tool",
+        (0, """
+..................YY
+................NNnY
+...............NNSn
+..............NNNnn
+.............NSNNnnn
+.............NNNNnsnn
+............NNNSNnnnn
+...........GGGGYYGGGG
+.......NNNNNNNNNnnnnnnnnn
+..........HHaaaaaaaahh
+..........HHaEaaaaEahh
+..........HHaEaaaaEahh
+..........HHaaaaaaaahh
+..........HHHaaaaaahhh
+...........HGGGGGGGGh
+........TTTTTTTYYttttttt
+.......TTSTTTTTGGtttttstt
+.......TTTTTTSTYYtstttttt
+........TTTTTTTGGttttttt
+.........TTSTTTYYtttstt
+...........GGGGYYGGGG
+..........TTNNNNnnnntt
+..........TTNSNNnnsntt
+.........TTTNNNNnnnnttt
+.........TSTNNSNnnnntst
+.........TTTNNNNnsnnttt
+........TTTTNSNNnnnntttt
+........GGGGGGGGGGGGGGGG
+...........kkk....kkk"""),
+        (3, """
+..YNN
+...NNNN
+....NNNNn
+....NSNNNn
+....NNNNNn
+....NNNNNnn
+....NNNSNNnn
+....NNNNNNnn
+....NSNNNNNnn
+....GGGGGGGGYG
+.NNNNNNNNNnnnnnn
+...HHHHaaaaa
+....HHHaaaaa
+....HHHaaaEa
+....HHaaaaEa
+....HHaaaaaaa
+....HHHaaaaa
+....HHHHaaa
+....HHHH
+.....HHH"""), (23, """
+.....GGGGGG
+....TTTTTTtt
+..TTTTTTTTYGt
+..TSTTTTTTGYt
+...TTTTSTTTYt
+....TTTTTTTGt
+....TTSTTTTYt
+....TTTTTTTGt
+....GGGGGGGGYG
+....TTTTTTNNnt
+...TTSTTTTNSnt
+...TTTTTTTNNntt
+...TTTTTSTNNntt
+...TTTTTTTSNntt
+..TTSTTTTTNNnttt
+..TTTTTTTTNNnttt
+..TTTTTSTTNSnttt
+..TTTTTTTTNNnttt
+..TTSTTTTTNNnttt
+..GGGGGGGGGGGGGG""")),
     # Golden Shepherd
     "husbandry": Mastery({"C": "#efe6d0", "c": "#c4b89c", "E": "#1c130d", "F": "#f0d88a", "f": "#c4a452", "G": "#e0b040",
                          "H": "#a8703c", "h": "#744a24", "K": "#6b452a", "k": "#472c1a", "T": "#8a5232", "t": "#5f3620",
@@ -1778,6 +1854,22 @@ GGGGGGG
 ....Ww...
 ....Ww...
 ....GG...""".split(), (4, 14), (26, 20)),
+    "divination": ("""
+.....Y...
+....YAY..
+.G.YAHAY.
+.G..YAY.G
+.GG..Y.GG
+..GGGGGG.
+....GG...
+....YG...
+....Ww...
+....YG...
+....Ww...
+....Ww...
+....Ww...
+....GG...
+....Y....""".split(), (4, 10), (26, 21)),
     "hunter": ("""
 ....GGGG.
 ...GYVVYG

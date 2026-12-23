@@ -1,0 +1,7 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_div_grove_living_dawn.
+scene 960 72
+loop farmstrip_div_grove_dawn 0 0 6 1 1
+loop farmstrip_div_grove_dawn_0 0 1 6 24 4
+loop farmstrip_div_grove_dawn_1 526 9 6 24 7
+loop farmstrip_div_grove_dawn_2 805 2 6 24 13
+roof top_div_grove_dawn 280 -48 1 1 1

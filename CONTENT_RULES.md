@@ -323,6 +323,13 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       It has no inputs, junk or scene verb. Show its time with `Game.CrewSeconds`, which counts the bait.
       A `RareFind` (`RareFind(hunter, beast, item, oneIn)`) is its last output, under 1% a catch, about one every 3 to 5 hours at base speed, and
       used in gear (`Validate()` checks the first two).
+- [ ] Wisp (Divination): a `Wisp(...)` row in `ContentDb.Divination.cs`: its energy (`Group`), Hunter's XP per hour at its level, one energy as its only output (`Validate()`
+      checks). Art: a row in `WISPS` (`Tools/ArtGen/art/divining.py`). A new energy: `Surge.Order` and its item, a place (`art/divine_strip.py`,
+      `art/living_divining.py`, `art/divine_backdrops.py`, `WorkScene.WispLand`).
+- [ ] Omen (Divination): an `Omen(...)` row there: energy inputs only, no outputs, `Readings`, what it `Does` and `Waits` for, `UsesWord` if it helps more than once; about 15%
+      more XP an hour than a wisp of its level. A one-time event, never a timed boost (potions, totems, wells and blessings are those). One omen a kind: a new
+      `OmenKind` needs its hook (README "Divination") and a test. Art: a row in `SIGNS` (`art/divining.py`).
+- [ ] Energy from monsters: under 50% of the best wisp's rate, as a staff gives half as much again and the side-income limit is 75%.
 - [ ] Rock (Mining): its ore in the wall in `WALLS` or `ORE` (`Tools/ArtGen/art/mine_walls.py`). That draws its wall
       (`Anim/bg_<id>`) and its mine behind the work scene (`MineStrip/<id>`, `mine_strip.py`; if it shines, also a row in
       `GLOW` there). A core test checks the art.

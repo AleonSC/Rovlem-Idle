@@ -78,6 +78,7 @@ namespace Lemrov.Save
                 if (a.DungeonId != null) { ((Dictionary<string, object>)d["action"])["dungeon"] = a.DungeonId; ((Dictionary<string, object>)d["action"])["fight"] = (long)a.Fight; }
                 if (a.Slayer) ((Dictionary<string, object>)d["action"])["slayer"] = true;
                 if (a.Spill > 0) ((Dictionary<string, object>)d["action"])["spill"] = (long)a.Spill;
+                if (a.Giant) ((Dictionary<string, object>)d["action"])["giant"] = true;
                 if (a.CrewTimers != null && a.CrewTimers.Count > 0)
                 {
                     var crew = new List<object>();
@@ -128,6 +129,7 @@ namespace Lemrov.Save
             var mats = new Dictionary<string, object>();
             foreach (var kv in s.NodeMaterials) mats[kv.Key] = kv.Value;
             d["materials"] = mats;
+            WriteDivination(s, d);
             // Hunter's bait. Additive: saves without it load with every box unticked, so no version bump.
             if (s.BaitOn.Count > 0 || s.BaitLeft.Count > 0)
             {
@@ -530,6 +532,7 @@ namespace Lemrov.Save
                     Slayer = Json.GetBool(a, "slayer"),
                     // Additive: a Storm Philter's leftover damage; older saves have none.
                     Spill = Json.GetInt(a, "spill"),
+                    Giant = Json.GetBool(a, "giant"),
                     // Additive: each worker's own swing; older saves start the workers' swings afresh.
                     CrewTimers = ReadDoubles(Json.GetArray(a, "crew")),
                     // Additive: how long you've stayed at a node that settles; older saves start it over.
@@ -651,6 +654,7 @@ namespace Lemrov.Save
 
             var mats = Json.GetObject(d, "materials");
             if (mats != null) foreach (var kv in mats) if (kv.Value is string) s.NodeMaterials[kv.Key] = (string)kv.Value;
+            ReadDivination(d, s);
             var bait = Json.GetObject(d, "bait"); // checked against the content by Bait.Normalize when the Game is made
             if (bait != null)
             {

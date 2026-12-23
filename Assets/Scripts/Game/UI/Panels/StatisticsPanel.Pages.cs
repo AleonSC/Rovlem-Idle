@@ -443,6 +443,9 @@ namespace Lemrov.Unity.UI
             Trade(box, Bait.SkillId);
             Row(box, "Bait used", Stat.BaitUsed);
             Row(box, "Catches made quicker by bait", Stat.BaitedCatches);
+            Trade(box, Omens.SkillId);
+            Row(box, "Omens charged", Stat.OmensCharged);
+            Row(box, "Omens come true", Stat.OmensTrue);
             Trade(box, "sailing");
             Row(box, "Sea charts used", Stat.SuppliesUsed);
             Ui.MarkEnds(box);

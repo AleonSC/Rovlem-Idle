@@ -202,6 +202,7 @@ namespace Lemrov
             Mastery("fishing", "Leviathan Angler", "tool", "Golden rod"),
             Mastery("foraging", "Starbloom Druid", "tool", "Blossom basket", legs: null),
             Mastery("hunter", "Beastmaster", "tool", "Golden horn"),
+            Mastery("divination", "Stargazer", "tool", "Golden wand", legs: null, hands: "S"),
             Mastery("thieving", "Midnight Phantom", "tool", "Skeleton key", head: ""),
             Mastery("farming", "Harvest King", "tool", "Golden pitchfork"),
             Mastery("husbandry", "Golden Shepherd", "tool", "Golden crook"),

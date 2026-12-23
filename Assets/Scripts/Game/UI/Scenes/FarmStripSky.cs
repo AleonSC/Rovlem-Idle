@@ -67,11 +67,12 @@ namespace Lemrov.Unity.UI
         public const string Library = "farmstrip_library";
         static readonly Color[] LibraryTints = { Rgb(208, 200, 222), Rgb(246, 228, 226), Color.white, Rgb(238, 208, 198) };
 
-        /// <summary>Quest steps at a place where it is always night (quest_strip.py): their land has a sky of its own over this one, and this is
+        /// <summary>Quest steps at a place where it is always night (quest_strip.py), or has its own light at any hour: their land has a sky of its own over this one, and this is
         /// the light on who stands there at any hour.</summary>
         static readonly Dictionary<string, Color> Nights = new Dictionary<string, Color>
         {
             { "farmstrip_quest_wade_reeds", Rgb(196, 228, 214) }, { "farmstrip_quest_slip_past", Rgb(190, 220, 206) }, { "farmstrip_quest_stake_out", Rgb(206, 208, 236) },
+            { "farmstrip_div_vents", Rgb(244, 208, 200) }, { "farmstrip_div_rift", Rgb(214, 210, 252) }, { "farmstrip_div_hill", Rgb(190, 204, 244) }, // Divination's (divine_strip.py)
         };
 
         /// <summary>Per look, how far a fire lights up what's round it (<see cref="FireGlow"/>).</summary>

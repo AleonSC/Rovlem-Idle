@@ -267,6 +267,11 @@ namespace Lemrov.Unity.UI
             return NavSpot(pet ? PetsKey : BankKey);
         }
 
+        // Divination (Omens.cs): the welcome-back report lists both when you were away.
+        void OnOmenCharged(NodeDef omen) { if (!game.IsSimulating) toasts.ShowOmen(omen, "NEW OMEN READY", "Waits for " + omen.Omen.Waits); }
+
+        void OnOmenCameTrue(NodeDef omen, string did) { if (!game.IsSimulating) toasts.ShowOmen(omen, "OMEN CAME TRUE", did); }
+
         void OnDailyRolled(long paid)
         {
             if (game.IsSimulating || !Settings.DailyToasts) return; // the badge shows it

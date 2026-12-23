@@ -545,6 +545,8 @@ namespace Lemrov.Unity.UI
                 game.StyleProficiencyLevelUp -= OnStyleProficiencyLevelUp;
                 game.ActionChanged -= OnActionChanged;
                 game.PetFound -= OnPetFound;
+                game.OmenCharged -= OnOmenCharged;
+                game.OmenCameTrue -= OnOmenCameTrue;
                 game.ActionCompleted -= OnAnimalBorn;
                 game.ActionCompleted -= OnShack;
                 game.ActionCompleted -= OnDungeonFound;
@@ -602,6 +604,8 @@ namespace Lemrov.Unity.UI
             game.StyleProficiencyLevelUp += OnStyleProficiencyLevelUp;
             game.ActionChanged += OnActionChanged;
             game.PetFound += OnPetFound;
+            game.OmenCharged += OnOmenCharged;
+            game.OmenCameTrue += OnOmenCameTrue;
             game.ActionCompleted += OnAnimalBorn;
             game.ActionCompleted += OnShack;
             game.ActionCompleted += OnDungeonFound;

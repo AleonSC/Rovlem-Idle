@@ -239,14 +239,14 @@ namespace Lemrov
         {
             if (PenSlot >= 0) { CompleteTend(fromClick); return; }
             if (!Game.HasInputs(Node)) { Game.StopAction("Out of materials"); return; }
-            string full = Game.WellFullReason(Node); // Arcana: no room left in the store
+            string full = Game.FullReason(Node); // Arcana: no room left in the store; Divination: the omen waits already
             if (full != null) { Game.StopAction(full); return; }
 
             int proficiency = ProficiencyLevel;
             bool yours = member == 0; // workers add items, not XP: only your own swings give it (and use what boosts it)
             var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, Xp = yours ? Node.Xp : 0, FromClick = fromClick, Member = member };
 
-            if (Node.Theft != null && Game.Rng.NextDouble() >= TheftChance())
+            if (Node.Theft != null && !(yours && Game.OmenOfTheUnseen(Node, TheftChance())) && Game.Rng.NextDouble() >= TheftChance())
             {
                 Caught(info, member);
                 return;
@@ -266,6 +266,7 @@ namespace Lemrov
             if (Node.Edge != EdgeSite.None) Game.EdgeTry(Node, info); // the ice wall or the firmament: a remark (before CountAction)
             if (Node.Well != null) Game.FillWell(Node); // Arcana: the cast fills its store
             else Game.DrinkWells(Node); // a well helping this action gives up a unit
+            if (Node.Omen != null) Game.ReadOmen(Node); // Divination: one reading of it
 
             Game.CountAction(Node, info.Doubled, info.Junk);
             bool reflect = yours && Node.QuestId == null && Node.Repair == 0 && Potions.ReflectionDue(Game.Content, Game.State); // a repair is done once
@@ -285,11 +286,11 @@ namespace Lemrov
             if (yours && Game.BaitSet(Node)) Game.SpendBait(Node);
             RollFinds(seconds * (1 + star)); // quest work can turn up the Questing pet too
             Game.RaiseCompleted(info);
-            if (reflect && Game.CurrentAction == this && Game.WellFullReason(Node) == null) Reflect(info, proficiency, gloves);
+            if (reflect && Game.CurrentAction == this && Game.FullReason(Node) == null) Reflect(info, proficiency, gloves);
 
             if (info.Repaired) Game.StopAction("Repaired"); // a repair is done once
             else if (!Game.HasInputs(Node)) Game.StopAction("Out of materials");
-            else if (Game.WellFullReason(Node) != null) Game.StopAction(Game.WellFullReason(Node));
+            else if (Game.FullReason(Node) != null) Game.StopAction(Game.FullReason(Node));
             else if (info.Charted || info.PoiExplored)
                 Game.MapMoveOn(Node, info.Charted); // Cartography: the tile queue, else auto explore (off: stop)
             if (yours && Game.CurrentAction == this) Game.SetOutBait(Node); // Hunter: the next catch's bait
@@ -312,6 +313,7 @@ namespace Lemrov
             double keen = PerkValue(gloves, GlovePerk.Keen);
             if (star > 0) outputs = Gloves.Likelier(outputs, star, GameRules.HallRareBelow); // a Star Philter: the rare ones
             if (keen > 0) outputs = Gloves.Likelier(outputs, keen);
+            if (info.Member == 0 && !info.Mirrored) outputs = Game.OmenOfTheBeast(Node, outputs); // Divination: your own catches
             if (cooked > 0 && Game.Rng.NextDouble() < cooked) outputs = Gloves.Cook(Game.Content, outputs);
             // Thieving: stealth above the mark's perception makes its stealth item likelier.
             if (Node.Theft != null) outputs = Stealth.BoostItems(Game.Content, outputs, Stealth.ItemFactor(Node, Game.StealthOn(Node)));
@@ -331,6 +333,7 @@ namespace Lemrov
             }
             GlovePerks(gloves, info);
             PayMidas(info);
+            if (Skill.Id == "mining" && Node.QuestId == null) Game.OmenOfTheVein(info); // Divination: the next gem is ten
         }
 
         /// <summary>Mirror Philter: right after yours, your reflection does the same action once more for nothing. It rolls its own loot
@@ -348,6 +351,7 @@ namespace Lemrov
                 yours.PoiExplored = info.PoiExplored;
             }
             if (Node.Well != null) Game.FillWell(Node);
+            if (Node.Omen != null) Game.ReadOmen(Node);
             Game.CountAction(Node, info.Doubled, info.Junk);
             Game.AddXp(Skill.Id, info.Xp, XpCharges.None);
             Game.AddProficiencyXp(Skill.Id, Node.Id, Node.ProficiencyXpPerAction * (1 + PerkValue(gloves, GlovePerk.Proficiency)));

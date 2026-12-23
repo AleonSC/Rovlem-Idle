@@ -1,4 +1,4 @@
-# Divination: a gathering skill for energy, and the omens it charges (mockup, not approved)
+# Divination: a gathering skill for energy, and the omens it charges (built 2026-12-23; README "Divination")
 
 You draw energy out of wisps into a jar. The four energies feed Arcana's slot enchants (`../arcana-enchanting`).
 

@@ -34,6 +34,20 @@ namespace Lemrov.Unity.UI
         /// <summary>The picture itself (its hover card goes on it).</summary>
         public readonly AnimSprite Sprite = new AnimSprite(0, "combat-sprite", "beast-sprite");
         readonly Clip[] clips = new Clip[4];
+        /// <summary>Drawn this many times its size (Ill Omen's giant). It grows from its feet, as it has no size of its own.</summary>
+        float size = 1;
+        public bool Giant { get { return size > 1; } }
+
+        /// <summary>A giant: twice the size, or as much bigger as the scene's height has room for.</summary>
+        public void SetGiant(bool giant)
+        {
+            float plain = -shape.Parts[0].Top * Scale, to = !giant ? 1f : plain * 2f <= SceneHeight ? 2f : plain * 1.5f <= SceneHeight ? 1.5f : 1.25f;
+            if (to == size) return;
+            size = to;
+            style.scale = new UnityEngine.UIElements.Scale(new Vector3(to, to, 1));
+        }
+
+        const float SceneHeight = 150; // .scene-stage, and a head may go a little over
         Shape shape = None;
         string id;
 
@@ -45,11 +59,11 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Half its body's width, how far it reaches right of its feet as it stands, and left of them as it strikes, in screen px.</summary>
-        public float Half { get { return shape.Half * Scale; } }
-        public float Right { get { return (shape.Parts[0].Left + shape.Parts[0].Width) * Scale; } }
-        public float StrikeReach { get { return -shape.Parts[(int)Part.Attack].Left * Scale; } }
+        public float Half { get { return shape.Half * Scale * size; } }
+        public float Right { get { return (shape.Parts[0].Left + shape.Parts[0].Width) * Scale * size; } }
+        public float StrikeReach { get { return -shape.Parts[(int)Part.Attack].Left * Scale * size; } }
         /// <summary>How tall it stands, in screen px.</summary>
-        public float Height { get { return -shape.Parts[0].Top * Scale; } }
+        public float Height { get { return -shape.Parts[0].Top * Scale * size; } }
 
         static Shape ShapeOf(string monster)
         {

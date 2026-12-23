@@ -17,6 +17,7 @@ outfit mastery_foraging 14 -1
 outfit mastery_thieving 13 24
 outfit mastery_farming 15 24
 outfit mastery_hunter 14 25
+outfit mastery_divination 14 -1
 outfit mastery_husbandry 14 25
 outfit mastery_sailing 14 23
 outfit mastery_cartography 15 26
@@ -49,6 +50,7 @@ clip tool_foraging 32 s,0:0:0,0:0,-,-
 clip tool_thieving 32 s,0:0:0,0:0,-,-
 clip tool_farming 32 s,0:0:0,0:0,-,-
 clip tool_husbandry 32 s,0:0:0,0:0,-,-
+clip tool_divination 32 s,0:0:0,0:0,-,-
 clip tool_hunter 32 s,0:0:0,0:0,-,-
 clip tool_sailing 32 s,0:0:0,0:0,-,-
 clip tool_cartography 32 s,0:0:0,0:0,-,-
@@ -368,6 +370,54 @@ clip player_hunt_strip_duskite 64 l,0:0:16,0:4,0:4,0*4 l,0:0:16,0:5,0:5,0*7 l,0:
 clip player_hunt_strip_idle_duskite 64 l,0:0:16,0:4,0:4,0 l,0:0:16,0:5,0:5,0
 clip player_hunt_strip_starsteel 64 l,0:0:16,0:4,0:4,0*4 l,0:0:16,0:5,0:5,0*7 l,0:0:16,0:6,0:6,0*12 l,0:0:16,0:5,0:5,0 l,0:0:16,0:2,0:2,0 l,0:0:16,0:3,0:3,0
 clip player_hunt_strip_idle_starsteel 64 l,0:0:16,0:4,0:4,0 l,0:0:16,0:5,0:5,0
+clip player_draw 48 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_draw_idle 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_bronze 48 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_draw_idle_bronze 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_iron 48 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_draw_idle_iron 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_steel 48 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_draw_idle_steel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_duskite 48 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_draw_idle_duskite 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_starsteel 48 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_draw_idle_starsteel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read 48 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:0,0:0,0 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_read_idle 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_bronze 48 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:0,0:0,0 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_read_idle_bronze 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_iron 48 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:0,0:0,0 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_read_idle_iron 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_steel 48 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:0,0:0,0 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_read_idle_steel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_duskite 48 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:0,0:0,0 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_read_idle_duskite 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_starsteel 48 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:0,0:0,0 l,0:0:0,0:-1,0:-1,0 l,0:0:0,0:1,0:1,0*2
+clip player_read_idle_starsteel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_strip 48 l,0:0:0,0:0,0:0,0*22 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_draw_strip_idle 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_strip_bronze 48 l,0:0:0,0:0,0:0,0*22 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_draw_strip_idle_bronze 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_strip_iron 48 l,0:0:0,0:0,0:0,0*22 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_draw_strip_idle_iron 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_strip_steel 48 l,0:0:0,0:0,0:0,0*22 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_draw_strip_idle_steel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_strip_duskite 48 l,0:0:0,0:0,0:0,0*22 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_draw_strip_idle_duskite 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_draw_strip_starsteel 48 l,0:0:0,0:0,0:0,0*22 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_draw_strip_idle_starsteel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_strip 48 l,0:0:0,0:0,0:0,0*11 l,0:0:0,0:-1,0:-1,0*7 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_read_strip_idle 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_strip_bronze 48 l,0:0:0,0:0,0:0,0*11 l,0:0:0,0:-1,0:-1,0*7 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_read_strip_idle_bronze 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_strip_iron 48 l,0:0:0,0:0,0:0,0*11 l,0:0:0,0:-1,0:-1,0*7 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_read_strip_idle_iron 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_strip_steel 48 l,0:0:0,0:0,0:0,0*11 l,0:0:0,0:-1,0:-1,0*7 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_read_strip_idle_steel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_strip_duskite 48 l,0:0:0,0:0,0:0,0*11 l,0:0:0,0:-1,0:-1,0*7 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_read_strip_idle_duskite 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_read_strip_starsteel 48 l,0:0:0,0:0,0:0,0*11 l,0:0:0,0:-1,0:-1,0*7 l,0:0:0,0:0,0:0,0*4 l,0:0:0,0:-1,0:-1,0*2 l,0:0:0,0:1,0:1,0*2
+clip player_read_strip_idle_starsteel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
 clip player_harvest 48 s,0:0:0,0:0,0:0,0*7
 clip player_harvest_idle 48 s,0:0:0,0:0,0:0,0 s,0:0:0,0:1,0:1,0
 clip player_harvest_bronze 48 s,0:0:0,0:0,0:0,0*7

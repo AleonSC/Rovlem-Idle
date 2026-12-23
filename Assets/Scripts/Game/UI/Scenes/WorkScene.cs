@@ -76,6 +76,10 @@ namespace Lemrov.Unity.UI
     /// And Hunter (mockups/hunter, art/hunt_strip.py, hunt_poses.py, wild_beasts.py), a place per land: you kneel behind a bush with the
     /// trap's rope, the beast creeps up to the bait as the action winds up, and a job of five catches fills the pack.
     ///
+    /// And Divination (mockups/divination, art/divine_strip.py, divine_poses.py), a place per kind of energy (<see cref="WispLand"/>): your
+    /// wand draws light out of the wisp into a jar, full after five draws. An omen ("&lt;who&gt;_read_strip") is read on a hill where
+    /// it's always night, its sign rising out of the bowl over five readings.
+    ///
     /// A quest step at a place of its own (mockups/quest-strip, art/quest_strip.py, quest_work.py) has that place and its own thing to work, in its skill's
     /// clips, while you work it; then the skill's last ordinary node is back (<see cref="usual"/>).
     ///
@@ -226,13 +230,17 @@ namespace Lemrov.Unity.UI
         /// <summary>A barn chore's or a spell's job (barn_poses.py FRAMES, COLS): frames per go, and a sheet's frames to a row.</summary>
         const int JobFrames = 40, JobCols = 20;
         /// <summary>Where a job's frame starts in the worker's, and how wide it is, in units (48 high): AT and WIDE in barn_poses.py,
-        /// in arcana_poses.py for a spell's, which starts left of the worker, and in hunt_poses.py for a trap and its beast.</summary>
-        internal static int JobAt(NodeDef n) { return n.SkillId == Wells.SkillId ? -2 : Hunt(n) ? 34 : 8; }
-        internal static int JobWide(NodeDef n) { return n.SkillId == Wells.SkillId ? 104 : Hunt(n) ? 106 : 90; }
+        /// in arcana_poses.py for a spell's, which starts left of the worker, in hunt_poses.py for a trap and its beast, and in
+        /// divine_poses.py for a wisp or an omen.</summary>
+        internal static int JobAt(NodeDef n) { return n.SkillId == Wells.SkillId ? -2 : Hunt(n) || Divine(n) ? 34 : 8; }
+        internal static int JobWide(NodeDef n) { return n.SkillId == Wells.SkillId ? 104 : Hunt(n) ? 106 : Divine(n) ? 92 : 90; }
         static bool Hunt(NodeDef n) { return n != null && n.SkillId == Bait.SkillId; }
-        /// <summary>What shows of a hunter's lane, in units: from the bush's leaves to the back of a beast at the trap. A phone is just wide
-        /// enough for it (PlaceHunt).</summary>
-        const int HuntFrom = 10, HuntTo = 127;
+        static bool Divine(NodeDef n) { return n != null && n.SkillId == Omens.SkillId; }
+        /// <summary>What shows of a hunter's lane, in units: from the bush's leaves to the back of a beast at the trap; and of a diviner's:
+        /// from their back to the wisp's far side. A phone is just wide enough for either (PlaceWide).</summary>
+        static bool WideJob(NodeDef n) { return Hunt(n) || Divine(n); }
+        static int WideFrom(NodeDef n) { return Hunt(n) ? 10 : 7; }
+        static int WideTo(NodeDef n) { return Hunt(n) ? 127 : 124; }
         /// <summary>The lane a job likes to have (its last few units are only shadow and sparks).</summary>
         static int JobRoom(NodeDef n) { return JobAt(n) + JobWide(n) - 6; }
         /// <summary>A brew (Herblore's strip, brew_poses.py): the cauldron is the worked clip, the rack of five potions the creel. Where
@@ -273,8 +281,8 @@ namespace Lemrov.Unity.UI
         static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade", "build_window_pane" };
         /// <summary>Quest steps where it's always night: what's worked is drawn in that light already (quest_work.py).</summary>
         static readonly HashSet<string> Nights = new HashSet<string> { "quest_wade_reeds", "quest_slip_past", "quest_stake_out", "quest_mine_starstone" };
-        /// <summary>The hour's tint on what's worked (a spell's gives its own light too).</summary>
-        internal static Color TargetTint(NodeDef n, Color hour) { return Nights.Contains(n.Id) ? Color.white : Glowing.Contains(n.Id) || n.SkillId == Wells.SkillId ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
+        /// <summary>The hour's tint on what's worked (a spell's gives its own light too, and a wisp or a sign is nothing but light).</summary>
+        internal static Color TargetTint(NodeDef n, Color hour) { return Nights.Contains(n.Id) || Divine(n) ? Color.white : Glowing.Contains(n.Id) || n.SkillId == Wells.SkillId ? Color.Lerp(hour, Color.white, 0.5f) : hour; }
         /// <summary>The shown node is the fallen starstone: rock as tall as a tree, whose own clips throw the splinters.</summary>
         bool Starstone { get { return mine != null && tallClip != null; } }
         /// <summary>The side of the target's frame, in units.</summary>
@@ -407,11 +415,24 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Strip mode: a node's own place behind the scene; Devotion's is the patron god's (null: no patron yet), Construction's
-        /// the yard with the house at this stage (Home.BuildStage), a beast's the land it lives in (its group).</summary>
+        /// the yard with the house at this stage (Home.BuildStage), a beast's the land it lives in (its group), a wisp's or an omen's <see cref="WispLand"/>.</summary>
         internal static string LandId(NodeDef n, string patron, int house)
         {
             return IsBuild(n) ? "farmstrip_yard" + house : IsCook(n) ? FarmStripSky.Kitchen : IsScribe(n) ? FarmStripSky.Library : IsForge(n) ? FarmStripSky.Forge : IsCraft(n) ? FarmStripSky.Workshop : IsFletch(n) ? FarmStripSky.Fletchery : RiteFx.Is(n) ? "farmstrip_shrine_" + (patron ?? "none")
-                : Hunt(n) ? "farmstrip_hunt_" + n.Group.ToLowerInvariant() : "farmstrip_" + n.Id;
+                : Hunt(n) ? "farmstrip_hunt_" + n.Group.ToLowerInvariant() : Divine(n) ? "farmstrip_div_" + WispLand(n) : "farmstrip_" + n.Id;
+        }
+
+        /// <summary>Where a wisp lives, by its energy; omens are read on the hill (art/divine_strip.py PLACES).</summary>
+        internal static string WispLand(NodeDef n)
+        {
+            switch (Surge.EnergyOf(n))
+            {
+                case Surge.Vital: return "grove";
+                case Surge.Ember: return "vents";
+                case Surge.Shade: return "barrows";
+                case Surge.Astral: return "rift";
+                default: return "hill";
+            }
         }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
@@ -831,11 +852,11 @@ namespace Lemrov.Unity.UI
             float total = 0;
             laneUnits = LaneUnits;
             // Portrait: a crew that doesn't fit is you (or the foreman) and the first worker; a tag counts the others. A trap and
-            // its beast leave no room for a worker beside you.
-            int keep = Hunt(node) && !foremanMode ? 1 : 2;
+            // its beast, or a jar and its wisp, leave no room for a worker beside you.
+            int keep = WideJob(node) && !foremanMode ? 1 : 2;
             if (shown.Count > keep && Portrait())
             {
-                if (Hunt(node)) laneUnits = JobRoom(node);
+                if (WideJob(node)) laneUnits = JobRoom(node);
                 foreach (var l in shown) total += LaneWidth(l);
                 laneUnits = LaneUnits;
                 if (w - total < (Theft ? petRoom * (shown.Count + 1) : 0)) shown.RemoveRange(keep, shown.Count - keep);
@@ -849,9 +870,9 @@ namespace Lemrov.Unity.UI
                 int scales = 0;
                 foreach (var l in shown) scales += l.Scale;
                 if (room * scales <= w) laneUnits = room;
-                else if (Hunt(node)) // a beast's back may go behind the next hunter's bush, no more than it has to
+                else if (WideJob(node)) // a beast's back (or a wisp's glow) may go behind the next worker, no more than it has to
                 {
-                    if (PlaceHunt(shown, w)) return;
+                    if (PlaceWide(shown, w)) return;
                     laneUnits = Math.Max(LaneUnits, (int)(w / scales));
                 }
             }
@@ -885,18 +906,19 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>A phone's hunt: you alone at the stage's width (a little smaller if it's narrower than that), or the foreman with the
+        /// <summary>A phone's hunt or wisp: you alone at the stage's width (a little smaller if it's narrower than that), or the foreman with the
         /// first worker at the right. False: more of them than that, which spread out as anywhere.</summary>
-        bool PlaceHunt(List<Lane> shown, float w)
+        bool PlaceWide(List<Lane> shown, float w)
         {
             if (shown.Count > 2 || shown.Count == 2 && !foremanMode) return false;
             var l = shown[shown.Count - 1];
-            float need = (HuntTo - HuntFrom) * l.Scale;
+            int to = WideTo(node);
+            float need = (to - WideFrom(node)) * l.Scale;
             float shrink = w >= need - 6 * l.Scale ? 1f : w / need; // a few leaves may be cut off
             foreach (var each in lanes) each.Root.style.scale = new Scale(Vector2.one);
             if (shown.Count == 2) shown[0].Root.style.left = 0f;
             l.Root.style.scale = new Scale(new Vector2(shrink, shrink));
-            l.Root.style.left = w - HuntTo * l.Scale * shrink - Mathf.Max(0, (w - need) / 2f);
+            l.Root.style.left = w - to * l.Scale * shrink - Mathf.Max(0, (w - need) / 2f);
             PlacePlate(l, w);
             return true;
         }

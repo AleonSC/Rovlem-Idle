@@ -91,6 +91,8 @@ namespace Lemrov
         public static string SkillFails(string skillId) { return Key("skill.fails.", skillId); }
         /// <summary>Foraging: picks that turned up junk.</summary>
         public static string SkillJunk(string skillId) { return Key("skill.junk.", skillId); }
+        /// <summary>Divination: omens charged, and those that came true (Omens.cs).</summary>
+        public const string OmensCharged = "divination.omensCharged", OmensTrue = "divination.omensTrue";
         /// <summary>Hunter: baits set out, and your catches that came quicker for one (Bait.cs).</summary>
         public const string BaitUsed = "hunter.baitUsed", BaitedCatches = "hunter.baitedCatches";
         /// <summary>Cartography: map tiles charted.</summary>

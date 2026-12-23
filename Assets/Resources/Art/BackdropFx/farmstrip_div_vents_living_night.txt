@@ -1,0 +1,5 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_div_vents_living_night.
+scene 960 72
+loop farmstrip_div_vents 0 0 6 1 1
+loop farmstrip_div_vents_0 0 2 6 24 2
+roof top_div_vents_night 280 -48 1 1 1

@@ -223,6 +223,8 @@ namespace Lemrov
         public string Bait;
         /// <summary>Hunter beast: the drop it gives only once in hundreds of catches (one of its Outputs), shown in gold on its card, or null.</summary>
         public string RareFind;
+        /// <summary>Divination: the omen this node reads (Omens.cs): each action is one reading, and gives no items. Null for other nodes.</summary>
+        public OmenDef Omen;
         /// <summary>Cooking: a food recipe that may burn into Burnt Food (Burning.cs). Teas don't.</summary>
         public bool Burns;
         /// <summary>Farming's Sift Weeds: its seeds follow the crops you can plant (Sifting.cs), not Outputs.</summary>

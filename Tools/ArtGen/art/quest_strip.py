@@ -587,11 +587,16 @@ MINED = ("quest_mine_starstone",)  # Mining's: MineStrip.cs
 
 
 def frame(step, look, t):
-    """The whole strip at t (0-1 round its loop); see-through where the hour's own sky shows."""
-    fn, amb = STEPS[step]
+    return paint(step, STEPS[step], look, t)
+
+
+def paint(name, place, look, t):
+    """The whole strip at t (0-1 round its loop); see-through where the hour's own sky shows. place: (its drawing, the light
+    on it or None) as in STEPS (also Divination's: divine_strip.py)."""
+    fn, amb = place
     s = ts.Scene(t)
     s.sky, s.post, s.pending = None, None, []
-    fn(s, random.Random(step))
+    fn(s, random.Random(name))
     light = np.ones((H, W, 3)) * np.array(amb if amb else fs.LOOKS[look][1])
     if amb is None:
         _, _, (sx, sc, strength), _ = fs.LOOKS[look]
@@ -619,14 +624,14 @@ def frame(step, look, t):
     if amb is None:
         out[~solid] = 0
     else:  # its whole width, opaque
-        assert s.sky is not None or solid.all(), step + ": a place that is always at night draws its own sky"
+        assert s.sky is not None or solid.all(), name + ": a place that is always at night draws its own sky"
     return out
 
 
-def _loops(name, step, look):
+def _loops(name, step, look, places=STEPS):
     """A place as its first frame without what moves, and a loop per box of what does (as thief_strip.fx)."""
     from .farm_chores import _boxes
-    fr = np.stack([frame(step, look, i / FRAMES) for i in range(FRAMES)])
+    fr = np.stack([paint(step, places[step], look, i / FRAMES) for i in range(FRAMES)])
     still, loops = fr[0].copy(), []
     for i, (a, b, c, d) in enumerate(_boxes((fr != fr[0]).any(axis=(0, 3)))):
         loops.append(("%s_%d" % (name, i), a, b, FPS, [Image.fromarray(f[b:d, a:c].copy(), "RGBA") for f in fr]))
@@ -644,9 +649,25 @@ def fx(steps):
             out["minestrip_" + step] = {"scene_w": W, "scene_h": H, "loops": loops}
             continue
         for look in fs.LOOKS:
-            if STEPS[step][1] is None or look == "night":  # an always-night place: one picture, whatever the hour
-                name = "farmstrip_%s" % step + ("_" + look if STEPS[step][1] is None else "")
-                _, still, loops = _loops(name, step, look)
-                spec = {"scene_w": W, "scene_h": H, "loops": [(name, 0, 0, FPS, [still])] + loops}
+            if STEPS[step][1] is None or look == "night":
+                spec = _strip(step, look, STEPS)
             out["farmstrip_%s_living_%s" % (step, look)] = dict(spec)
+    return out
+
+
+def _strip(step, look, places):
+    """A place's BackdropFx content in one look; an always-night place is one picture, whatever the hour."""
+    name = "farmstrip_%s" % step + ("_" + look if places[step][1] is None else "")
+    _, still, loops = _loops(name, step, look, places)
+    return {"scene_w": W, "scene_h": H, "loops": [(name, 0, 0, FPS, [still])] + loops}
+
+
+def strips(places):
+    """Another skill's places drawn with this kit (id -> its drawing and light), as fx()."""
+    out = {}
+    for p in places:
+        for look in fs.LOOKS:
+            if places[p][1] is None or look == "night":
+                spec = _strip(p, look, places)
+            out["farmstrip_%s_living_%s" % (p, look)] = dict(spec)
     return out

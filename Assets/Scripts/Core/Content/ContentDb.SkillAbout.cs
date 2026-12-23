@@ -29,6 +29,9 @@ namespace Lemrov
                 "Set traps in the meadow, the woods, the marsh and the high snows, and wait for the beasts to come. They give hides, horn, fur and fangs, and now and then a little musk.",
                 "Every beast has one food it can't resist. A patient hunter finds out which.")
                 .Feed("crafting", "hides, horn, fur").Feed("fletching", "fangs, feathers").Feed("herblore", "musk").Feed("devotion", "musk").Feed("cooking", "raw meat");
+            About(c, Omens.SkillId,
+                "Draw energy out of wisps with a wand and a jar: life from the grove, fire from the vents, dusk from the barrows and starlight from the rift. One energy surges at a time. Read an omen with what you gather, and a small part of the future is settled.",
+                "The bowl never lies. It only chuckles."); // what it makes, it uses itself: the omens
             About(c, "thieving",
                 "Live by quick hands and quiet feet: pick pockets, crack chests, break into homes and, in time, plan heists. The surest road to coin, but every mark watches back.",
                 "Getting caught costs you your standing; a good cup of tea helps you carry on.")

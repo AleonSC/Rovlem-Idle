@@ -16,6 +16,7 @@ namespace Lemrov
             Pet(c, "pet_smithing", "Ember the Salamander", "smithing", "Naps in the furnace. Somehow fine.");
             Pet(c, "pet_foraging", "Bramble the Hedgehog", "foraging", "Finds every berry. Eats most of them.");
             Pet(c, "pet_hunter", "Tuft the Lynx", Bait.SkillId, "Tracks anything. Mostly dinner.");
+            Pet(c, "pet_divination", "Mote the Wisp", Omens.SkillId, "Climbed out of the jar and stayed. Knows what's coming. Only hums about it.");
             Pet(c, "pet_sailing", "Gully the Seagull", "sailing", "Rides the mast. Steals your lunch at every port.");
             Pet(c, "pet_thieving", "Slink the Ferret", "thieving", "Returns your coin pouch. Usually.");
             Pet(c, "pet_cooking", "Crumb the Raccoon", "cooking", "Taste-tests everything. Twice.");
@@ -50,6 +51,7 @@ namespace Lemrov
             Upgrades(c, "thieving", "Fingerguards", "pickpocket");
             Upgrades(c, "foraging", "Sickle", "forager");
             Upgrades(c, Bait.SkillId, "Trap", "trapper");
+            Upgrades(c, Omens.SkillId, "Wand", "diviner");
             Upgrades(c, "sailing", "Compass", "sailor");
             Upgrades(c, "crafting", "Knife", "crafter");
             Upgrades(c, "inscription", "Stylus", "scribe");
@@ -283,7 +285,7 @@ namespace Lemrov
             foreach (var o in new[] {
                 new { Skill = "woodcutting", N = "Lumberjack" }, new { Skill = "mining", N = "Prospector" },
                 new { Skill = "fishing", N = "Angler" }, new { Skill = "foraging", N = "Forager" },
-                new { Skill = Bait.SkillId, N = "Trapper" }, new { Skill = "thieving", N = "Rogue" }, new { Skill = "sailing", N = "Sailor" },
+                new { Skill = Bait.SkillId, N = "Trapper" }, new { Skill = Omens.SkillId, N = "Diviner" }, new { Skill = "thieving", N = "Rogue" }, new { Skill = "sailing", N = "Sailor" },
                 new { Skill = "smithing", N = "Blacksmith" }, new { Skill = "cooking", N = "Chef" },
                 new { Skill = "crafting", N = "Artisan" }, new { Skill = "fletching", N = "Fletcher" },
                 new { Skill = "inscription", N = "Scribe" }, new { Skill = "farming", N = "Farmer" },
@@ -309,6 +311,7 @@ namespace Lemrov
                 new { Skill = "fishing", N = "Angler's Gloves", P = GlovePerk.Cooked, V = 0.25 },
                 new { Skill = "foraging", N = "Forager's Gloves", P = GlovePerk.NoJunk, V = 0.0 },
                 new { Skill = Bait.SkillId, N = "Trapper's Gloves", P = GlovePerk.Keen, V = 0.25 },
+                new { Skill = Omens.SkillId, N = "Diviner's Gloves", P = GlovePerk.Surging, V = 0.25 },
                 new { Skill = "thieving", N = "Rogue's Gloves", P = GlovePerk.Slippery, V = 0.5 },
                 new { Skill = "sailing", N = "Sailor's Gloves", P = GlovePerk.Swift, V = 0.15 },
                 new { Skill = "smithing", N = "Blacksmith's Gloves", P = GlovePerk.Keep, V = 0.15 },
@@ -383,6 +386,9 @@ namespace Lemrov
             Career(c, c.Skill(Bait.SkillId), "hunting_blind", "Set snares in the meadow for pigeons, hares and foxes.",
                 "Hide in a blind of your own: beavers and deer, and later wolves and bears.", "Lead the hunt: hire trappers and a foreman to work your traps.",
                 null, new[] { "Trapper", "Tracker", "Huntmaster" });
+            Career(c, c.Skill(Omens.SkillId), "scrying_bowl", "Draw energy from the small wisps, and read the first omens in borrowed bowls.",
+                "Read a scrying bowl of your own: the old wisps, and omens of beasts and giants.", "Lead a circle of seers: hire diviners and a foreman to draw energy for you.",
+                null, new[] { "Seeker", "Diviner", "Oracle" });
             Career(c, c.Skill("thieving"), "crowbar", "Lift purses in town and pick the locks of small chests.",
                 "With a crowbar of your own, break into townhouses and shops, and rob couriers, nobles and bankers.",
                 "Run a gang: pull heists, take on the richest marks and hire pickpockets to steal for you.",

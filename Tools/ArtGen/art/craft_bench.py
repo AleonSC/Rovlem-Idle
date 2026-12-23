@@ -177,7 +177,7 @@ def finished(kind, a, flip, shadow):
     a = Image.fromarray(a, "RGBA")
     a = a.crop(a.getbbox())
     b = np.asarray(a).astype(int)
-    dark = [(b[y][b[y][:, 3] > 0][:, :3].sum(axis=1).mean() < 135) for y in range(len(b))]
+    dark = [b[y][:, 3].any() and (b[y][b[y][:, 3] > 0][:, :3].sum(axis=1).mean() < 135) for y in range(len(b))]
     n = len(b)
     while shadow and n > 2 and dark[n - 1] and dark[n - 2]:  # a shadow painted under it: one dark row is its edge
         n -= 1

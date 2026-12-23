@@ -373,6 +373,13 @@ namespace Lemrov
         double monsterTimer;  // seconds until the monster's next swing
         double respawnTimer;  // > 0 while waiting for the next spawn
         public double MonsterHp { get; private set; }
+        /// <summary>This monster is a giant (Divination's Ill Omen): more health, and as many times the loot when it falls. The omen is
+        /// only used up then, so leaving or dying loses nothing.</summary>
+        public bool Giant { get; private set; }
+        /// <summary>The health this monster came with (a giant's is several times its kind's).</summary>
+        public double MonsterMaxHp { get { return Monster.Hitpoints * (Giant ? GiantHealth : 1); } }
+        double GiantHealth { get { var o = IllOmen; return o == null ? 1 : o.Omen.Health; } }
+        NodeDef IllOmen { get { foreach (var n in Omens.All(Game.Content)) if (n.Omen.Kind == OmenKind.Giant) return n; return null; } }
         /// <summary>Kills since this fight started (live and offline).</summary>
         public int Kills { get; private set; }
 
@@ -429,7 +436,7 @@ namespace Lemrov
         public AbilityDef NextAbility { get { return PickAbility(CombatStyle.Of(Game.Content, Game.State)); } }
 
         public CombatAction(Game game, MonsterDef monster, double playerTimer, double monsterHp,
-            double monsterTimer = -1, double respawnTimer = 0, DungeonDef dungeon = null, int fight = 0, bool slayer = false, int spill = 0) : base(game)
+            double monsterTimer = -1, double respawnTimer = 0, DungeonDef dungeon = null, int fight = 0, bool slayer = false, int spill = 0, bool giant = false) : base(game)
         {
             Monster = monster;
             Dungeon = dungeon;
@@ -440,7 +447,8 @@ namespace Lemrov
             double monsterSwing = CombatFormulas.MonsterAttackSeconds(game.Content, game.State, monster);
             this.monsterTimer = monsterTimer >= 0 ? Math.Min(monsterTimer, monsterSwing) : monsterSwing;
             this.respawnTimer = Math.Max(0, Math.Min(respawnTimer, CombatFormulas.RespawnSeconds(game.Content, game.State)));
-            MonsterHp = monsterHp > 0 ? monsterHp : monster.Hitpoints;
+            Giant = giant && monsterHp > 0 && game.OmenUsesLeft(IllOmen) > 0;
+            MonsterHp = monsterHp > 0 ? Math.Min(monsterHp, MonsterMaxHp) : monster.Hitpoints;
             PlayerHealth.Ensure(game.Content, game.State);
         }
 
@@ -599,7 +607,7 @@ namespace Lemrov
             foreach (var a in rotation)
             {
                 if (a.Kind == AbilityKind.Riposte || CooldownLeft(a.Id) > 0) continue;
-                if (a.Kind == AbilityKind.Execute && MonsterHp > Monster.Hitpoints * GameRules.ExecuteBelow) continue;
+                if (a.Kind == AbilityKind.Execute && MonsterHp > MonsterMaxHp * GameRules.ExecuteBelow) continue;
                 return a;
             }
             return null;
@@ -697,7 +705,8 @@ namespace Lemrov
                 OpenedChest = null;
                 timingValid = false; // each monster swings at its own pace
             }
-            MonsterHp = Monster.Hitpoints;
+            Giant = Game.IllOmenFor(Monster, Dungeon) != null;
+            MonsterHp = MonsterMaxHp;
             monsterTimer = TickMonsterSeconds;
             undyingUsed = false;
             if (spill > 0) Spill();
@@ -764,7 +773,7 @@ namespace Lemrov
                     hit.Crit = crit > 0 && Game.Rng.NextDouble() < crit;
                     int max = CombatFormulas.PlayerMaxHit(c, st, lo, Monster);
                     int rolled = hit.Crit ? CombatFormulas.CritHit(c, st, lo, Monster) : Game.Rng.Range(1, max);
-                    double first = MonsterHp >= Monster.Hitpoints - spill ? 1 + lo.Ambush : 1; // unhurt (by you): your first hit on it
+                    double first = MonsterHp >= MonsterMaxHp - spill ? 1 + lo.Ambush : 1; // unhurt (by you): your first hit on it
                     if (power * boost * marked * first != 1) rolled = Math.Max(1, (int)Math.Round(rolled * power * boost * marked * first));
                     hit.Damage = (int)Math.Min(MonsterHp, rolled);
                     MonsterHp -= hit.Damage;
@@ -834,7 +843,10 @@ namespace Lemrov
             if (doubled) st.Stats.Add(Stat.DoubleLoot, 1);
             LastLoot.Clear();
             var drops = Game.HallDrops(Monster); // a Mark for Death doubles the rare ones
-            Game.RollDrops(drops, doubled ? 2 : 1, LastLoot);
+            var ill = Giant ? IllOmen : null;
+            for (int i = ill == null ? 1 : (int)ill.Omen.Power; i > 0; i--) Game.RollDrops(drops, doubled ? 2 : 1, LastLoot);
+            if (ill != null) Merge(LastLoot);
+            if (style == SkillIds.Magic) Game.SiphonEnergy(LastLoot); // a staff draws more energy out of it
             // A scouting report (Cartography) rolls the drops once more, when switched on and the bank holds one:
             // all but the cargo (other skills' materials, Drop.Cargo), which stays under the skill that makes it.
             if (!st.ScoutingReportsOff && st.Bank.TryRemove(ItemIds.ScoutingReport, 1))
@@ -856,11 +868,36 @@ namespace Lemrov
                 Fight = -1;
                 Game.SlayerRun(Dungeon);
             }
+            Giant = false;
             Game.RaiseKilled(Monster.Id);
+            if (ill != null) Game.SpendOmen(ill, "You beat a giant " + Monster.Name + ": " + (int)ill.Omen.Power + " times the loot");
             if (cleared) Game.RaiseCleared(OpenedChest);
             TryEat(true); // auto-eat, or Steady Breath's bite
             respawnTimer = TickRespawnSeconds;
             Game.SlayerFollow(this);
+        }
+
+        /// <summary>One entry an item (a giant's many rolls).</summary>
+        static void Merge(List<ItemStack> loot)
+        {
+            var sum = new Dictionary<string, long>();
+            var order = new List<string>();
+            foreach (var l in loot)
+            {
+                long n;
+                if (!sum.TryGetValue(l.ItemId, out n)) order.Add(l.ItemId);
+                sum[l.ItemId] = n + l.Count;
+            }
+            loot.Clear();
+            foreach (var id in order) loot.Add(new ItemStack(id, sum[id]));
+        }
+
+        /// <summary>You're leaving a giant to fight on with nobody watching: if you'd lose, it shrinks back and the omen waits for you.</summary>
+        internal void CalmGiant()
+        {
+            if (!Giant || Omens.WouldWin(Game.Content, Game.State, Monster, GiantHealth)) return;
+            Giant = false;
+            MonsterHp = Math.Min(MonsterHp, Monster.Hitpoints);
         }
 
         /// <summary>What the last kill dropped (filled before MonsterKilled fires), for the scene's loot pops.</summary>
@@ -939,6 +976,7 @@ namespace Lemrov
                 Fight = Fight,
                 Slayer = ForSlayer,
                 Spill = spill,
+                Giant = Giant,
             };
         }
     }

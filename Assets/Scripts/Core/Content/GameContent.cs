@@ -586,7 +586,19 @@ namespace Lemrov
                     need(n.ActionSeconds > 0, n.Id + ": ActionSeconds must be > 0");
                     need(n.Xp > 0, n.Id + ": Xp must be > 0");
                     need(n.LevelRequired >= 1 && n.LevelRequired <= XpTable.MaxLevel, n.Id + ": LevelRequired must be 1.." + XpTable.MaxLevel);
-                    need(n.Outputs.Count > 0 || n.Repair > 0 || n.Well != null, n.Id + ": node gives nothing (only the shack's repairs and Arcana's wells may: Shack.cs, Wells.cs)");
+                    need(n.Outputs.Count > 0 || n.Repair > 0 || n.Well != null || n.Omen != null, n.Id + ": node gives nothing (only the shack's repairs, Arcana's wells and Divination's omens may: Shack.cs, Wells.cs, Omens.cs)");
+                    // Divination: a wisp gives one energy, an omen takes energy (Omens.cs).
+                    if (n.Omen != null)
+                    {
+                        var o = n.Omen;
+                        need(s.Id == Omens.SkillId && n.Outputs.Count == 0 && n.Inputs.Count > 0 && n.Group == Omens.Group, n.Id + ": an omen is a Divination node in the Omens group that takes energy and gives no items");
+                        foreach (var i in n.Inputs) need(Surge.IsEnergy(i.ItemId), n.Id + ": an omen is read with energy only");
+                        need(o.Readings > 0 && o.Uses > 0 && o.Health >= 1 && (o.Kind == OmenKind.Unseen ? o.Uses > 1 : o.Power > 1), n.Id + ": an omen needs Readings and Uses above 0, and a Power above 1");
+                        need(!string.IsNullOrEmpty(o.Does) && !string.IsNullOrEmpty(o.Waits) && (o.Uses == 1) == (o.UsesWord == null), n.Id + ": an omen says what it Does and what it Waits for, and one with several uses what they are (UsesWord)");
+                        foreach (var m in s.Nodes) if (m != n && m.Omen != null) need(m.Omen.Kind != o.Kind, n.Id + ": two omens of the kind " + o.Kind);
+                    }
+                    else if (s.Id == Omens.SkillId)
+                        need(n.Inputs.Count == 0 && n.Outputs.Count == 1 && Surge.IsEnergy(n.Outputs[0].ItemId) && n.Outputs[0].Chance >= 1, n.Id + ": a wisp gives one energy, for sure");
                     if (n.Well != null)
                     {
                         var w = n.Well;
@@ -608,8 +620,8 @@ namespace Lemrov
                     // skills' recipes.
                     else if (n.SiftsSeeds)
                         need(s.HasPlots && n.Inputs.Count == 1 && n.Outputs.Count > 0, n.Id + ": a sift is a Farming recipe with one input and its seeds as outputs");
-                    else if (s.Id != Cartography.SkillId || n.Survey != null)
-                        need(n.Inputs.Count == 0, n.Id + ": only processing nodes, chests, Cartography's Map table and Sift Weeds take inputs");
+                    else if ((s.Id != Cartography.SkillId || n.Survey != null) && n.Omen == null)
+                        need(n.Inputs.Count == 0, n.Id + ": only processing nodes, chests, Cartography's Map table, Sift Weeds and omens take inputs");
                     // Thieving nodes sit under their kind's header (Pickpockets, Chests, Break-ins, Heists).
                     if (n.Theft != null) need(n.Group == TheftDef.Group(n.Theft.Kind), n.Id + ": a theft node's Group is its kind's (TheftDef.Group: " + TheftDef.Group(n.Theft.Kind) + ")");
                     if (n.Forage != null)

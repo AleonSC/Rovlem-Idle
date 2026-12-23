@@ -660,7 +660,7 @@ static partial class Tests
         Check(g.SetOutfit(OutfitPart.Head, "robe") && g.SetOutfit(OutfitPart.Hands, "robe") && g.OutfitOf().Id == "robe", "head, body and hands of a robe are the robe");
         Check(g.SetOutfit(OutfitPart.Body, "wizard") && g.OutfitOf() == null && worn(OutfitPart.Legs) == "knight", "another robe is a mix");
         Check(g.SetOutfit("robe") && g.SetOutfit(OutfitPart.Body, "pirate") && worn(OutfitPart.Legs) == "adventurer", "a robe put on whole has the default trousers under it");
-        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Robed).Length == 9, "nine robes");
+        Check(Array.FindAll(CharacterLooks.Outfits, o => o.Robed).Length == 10, "ten robes");
 
         // A colour's row shows while a visible part has it.
         g.SetOutfit("circuit");

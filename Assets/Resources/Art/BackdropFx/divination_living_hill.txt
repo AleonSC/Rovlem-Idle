@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/divination_living_hill.
+loop living_divining_hill 0 0 12 48 4

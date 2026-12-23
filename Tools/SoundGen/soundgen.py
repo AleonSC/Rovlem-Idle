@@ -724,6 +724,24 @@ def cast():
     return out
 
 
+def wisp():
+    """Divination: light drawn out of a wisp: a breath of air that swells and rises with a soft wavering tone, then three glass
+    drops as it runs into the jar. Own fixed seed, like carve()."""
+    r = np.random.default_rng(97)
+    sec = 0.7
+    n = int(SR * 0.34)
+    x = np.arange(n) / n
+    swell = np.sin(np.pi * x) ** 1.5
+    air = lowpass(highpass(r.uniform(-1, 1, n), 2200), 6500) * swell * 0.16
+    f = (520 + 420 * x * x) * (1 + 0.012 * np.sin(2 * np.pi * 9 * x))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    tone = (np.sin(ph) + 0.6 * np.sin(ph * 1.006) + 0.25 * np.sin(2 * ph)) * swell * 0.13
+    out = at(air + tone, 0.0, sec)
+    for start, f, k in ((0.27, 1760, 0.15), (0.34, 1319, 0.13), (0.43, 2093, 0.10)):
+        out += at(bell(f, 0.26, decay=0.10, partials=((1, 1), (2.76, 0.18))) * k, start, sec)
+    return out
+
+
 SFX = {
     "chop": chop, "fish": fish, "smith": smith, "cook": cook,
     "pickpocket": pickpocket, "caught": caught, "coin": coin, "levelup": levelup, "pet": pet,
@@ -734,7 +752,7 @@ SFX = {
     "kill": kill, "crit": crit, "equip": equip, "open": open_sfx, "close": close_sfx, "reaper": reaper,
     "hover": hover, "pyre": pyre, "brew": brew, "double": double, "tend": tend, "build": hammer, "talk": talk,
     "cast": cast, "nav": nav, "tab": tab, "unfold": unfold, "fold": fold, "page": page, "switch_on": switch_on,
-    "switch_off": switch_off, "locked": locked,
+    "switch_off": switch_off, "locked": locked, "wisp": wisp,
 }
 
 

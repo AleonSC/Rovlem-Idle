@@ -13,6 +13,8 @@ namespace Lemrov
         Cooked,
         /// <summary>Foraging: picks never turn up junk.</summary>
         NoJunk,
+        /// <summary>Divination: the surge gives Value more on top of its own (0.25 = a quarter more energy).</summary>
+        Surging,
         /// <summary>Hunter: what a beast only gives now and then comes 1 + Value times as often.</summary>
         Keen,
         /// <summary>Thieving: the chance of getting caught is cut by Value (0.5 = half as often).</summary>
@@ -154,6 +156,7 @@ namespace Lemrov
                 case GlovePerk.Cooked: return p + " chance your catch comes out already cooked";
                 case GlovePerk.NoJunk: return "Picks never turn up junk";
                 case GlovePerk.Keen: return "Anything a beast only sometimes gives comes " + p + " more often";
+                case GlovePerk.Surging: return "The surging energy gives another +" + p;
                 case GlovePerk.Slippery: return "Caught " + p + " less often, so fewer stuns";
                 case GlovePerk.Swift: return "Actions " + p + " faster";
                 case GlovePerk.Keep: return "+" + p + " chance to keep your materials";

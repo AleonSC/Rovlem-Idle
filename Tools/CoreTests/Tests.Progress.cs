@@ -226,6 +226,7 @@ static partial class Tests
                 if (finished > 0) { expect -= d.Tasks[0].RewardCoins; Dailies.Claim(g, 0); } // claimed by hand: not paid twice
                 if (finished == Dailies.TaskCount) expect += d.BonusCoins;
                 long before = g.State.Coins, told = 0;
+                double feats = g.State.Stats.Get(Stat.CoinsFromAchievements); // what the tasks unlock on the way isn't theirs
                 string what = finished + " finished, " + (away ? "away" : "playing") + ": ";
                 g.DailyRolled += paid => told += paid;
                 now = T0.AddHours(20);
@@ -235,6 +236,7 @@ static partial class Tests
                     Check(r.DailyCoins == expect, what + "in the report: " + r.DailyCoins);
                 }
                 else g.CheckDailies();
+                before += (long)(g.State.Stats.Get(Stat.CoinsFromAchievements) - feats);
                 Check(g.State.Coins - before == expect && told == expect, what + "paid " + (g.State.Coins - before) + ", expected " + expect);
                 Check(d.Day == Dailies.DayOf(now) && !d.BonusClaimed && Dailies.Claimable(g.State) == 0, what + "then new tasks");
                 g.CheckDailies();
@@ -722,7 +724,8 @@ static partial class Tests
         long coins = g.State.Coins;
         g.Tick(1);
         Check(got.Contains("lvl_mining_10") && got.Contains("lvl_mining_25") && !got.Contains("lvl_mining_50"), "level achievements: " + string.Join(",", got.ToArray()));
-        Check(g.State.Coins == coins + 100 + 1000, "rewards paid: " + (g.State.Coins - coins));
+        long total = got.Contains("total_50") ? content.Achievement("total_50").RewardCoins : 0; // every skill's level 1 counts too
+        Check(g.State.Coins == coins + 100 + 1000 + total, "rewards paid: " + (g.State.Coins - coins));
         int n = got.Count;
         g.Tick(5);
         Check(got.Count == n, "never twice");
@@ -775,10 +778,10 @@ static partial class Tests
         h.State.Stats.Add(Stat.SkillActions("sailing"), 931);
         h.CheckAchievements();
         var up = AchievementBoard.NextUp(content, h.State, a => a.Value(h.State), 4);
-        Check(up.Count == 4 && up[0].Id == "lvl_sailing_25" && up[1].Id == "total_50" && up[2].Id == "act_sailing_1000", "closest first: " + string.Join(",", up.ConvertAll(a => a.Id).ToArray()));
+        Check(up.Count == 4 && up[0].Id == "total_50" && up[1].Id == "lvl_sailing_25" && up[2].Id == "act_sailing_1000", "closest first: " + string.Join(",", up.ConvertAll(a => a.Id).ToArray()));
         Check(up.TrueForAll(a => !h.State.Achievements.ContainsKey(a.Id)), "only unfinished ones");
-        Check(AchievementBoard.Left(up[0], 24) == "1 level" && AchievementBoard.Left(up[2], 931) == "69 actions", "what's left: " + AchievementBoard.Left(up[2], 931));
-        Check(AchievementBoard.Amount(up[0], 24) == "24 / 25" && AchievementBoard.Amount(content.Achievement("items_50"), 31.7) == "31% / 50%", "how far along");
+        Check(AchievementBoard.Left(up[1], 24) == "1 level" && AchievementBoard.Left(up[2], 931) == "69 actions", "what's left: " + AchievementBoard.Left(up[2], 931));
+        Check(AchievementBoard.Amount(up[1], 24) == "24 / 25" && AchievementBoard.Amount(content.Achievement("items_50"), 31.7) == "31% / 50%", "how far along");
         Check(AchievementBoard.Left(content.Achievement("items_50"), 31.7) == "19%" && AchievementBoard.Left(content.Achievement("deaths_1"), 0) == "", "percent, and a yes or no");
 
         // Rows as even as they can be.

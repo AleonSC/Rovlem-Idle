@@ -384,6 +384,7 @@ namespace Lemrov
             if (water > 0) MoreCrop(node, info, water);
             if (p.Composted) CompostBonus(node, info);
             p.Composted = false; // used up by this harvest
+            OmenOfPlenty(node, info); // Divination: all of it again
             CountAction(node, info.Doubled, false);
             AddXp(node.SkillId, node.Xp, XpCharges.Totem); // a harvest spends a totem charge, not a potion dose
             SpendTotem(TotemKind.Skilling);

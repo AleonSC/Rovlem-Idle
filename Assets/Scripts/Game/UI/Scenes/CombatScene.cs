@@ -110,6 +110,9 @@ namespace Lemrov.Unity.UI
                 var fight = game.CurrentAction as CombatAction;
                 return fight != null ? new HoverRef(WikiKind.Monster, fight.Monster.Id) : new HoverRef();
             });
+            var omenGlow = Ui.Div("combat-giant-glow"); // Ill Omen's red light behind a giant (USS)
+            omenGlow.pickingMode = PickingMode.Ignore;
+            monster.Add(omenGlow);
             monster.Add(beast);
             monsterSplats = Ui.Div("splats");
             monsterSplatPops = new PopLayer(monsterSplats, game, true);
@@ -128,6 +131,9 @@ namespace Lemrov.Unity.UI
             stunTag = Banner.Tag("STUNNED  ·  SKIPS 1 ATTACK", "combat-stun-tag");
             Ui.Show(stunTag, false);
             monsterPlate.Add(stunTag);
+            omenTag = Banner.Tag("ILL OMEN", "combat-stun-tag", "combat-omen-tag");
+            Ui.Show(omenTag, false);
+            monsterPlate.Add(omenTag);
             Root.Add(monsterPlate);
             MonsterPlate = monsterPlate;
             abilityPop = Banner.Tag("", "combat-ability-pop");
@@ -161,7 +167,7 @@ namespace Lemrov.Unity.UI
         }
 
         // The enemy plate's state tag; the ability's name over the foe.
-        Label stunTag, abilityPop;
+        Label stunTag, omenTag, abilityPop;
         float abilityPopT = 99f;
         const float AbilityPopSeconds = 1.1f;
 
@@ -432,6 +438,9 @@ namespace Lemrov.Unity.UI
 
             if (beast.Load(ca != null ? ca.Monster.Id : IdleMonster))
                 SetMonster(MonsterState.Idle);
+            // Ill Omen's giant (Omens.cs): twice as big, in a red light, until the next one shows up.
+            if (ca == null || ca.MonsterAlive) beast.SetGiant(ca != null && ca.Giant);
+            monster.EnableInClassList("giant", beast.Giant);
             float px = PlayerX(), mx = MonsterX();
             // How far each goes to strike: you until your sword bites, it until its blow lands on you.
             float reach = Math.Max(0, mx - px - beast.Half - SwordReach);
@@ -480,12 +489,13 @@ namespace Lemrov.Unity.UI
             if (ca != null)
             {
                 var m = ca.Monster;
-                monsterHp.Set(alive ? ca.MonsterHp / m.Hitpoints : 0);
+                monsterHp.Set(alive ? ca.MonsterHp / ca.MonsterMaxHp : 0);
                 monsterSwing.Set(ca.MonsterSwing01);
-                if (new Stamp().Add(alive).Add((long)ca.MonsterHp).Add(m).Changed(ref monsterStamp))
+                if (new Stamp().Add(alive).Add((long)ca.MonsterHp).Add(m).Add(ca.Giant).Changed(ref monsterStamp))
                 {
-                    Ui.SetText(monsterName, m.Name);
-                    Ui.SetText(monsterHpText, alive ? (int)ca.MonsterHp + " / " + m.Hitpoints : "respawning");
+                    Ui.SetText(monsterName, (ca.Giant ? "Giant " : "") + m.Name);
+                    Ui.Show(omenTag, ca.Giant);
+                    Ui.SetText(monsterHpText, alive ? (int)ca.MonsterHp + " / " + ca.MonsterMaxHp : "respawning");
                 }
             }
             else
@@ -493,6 +503,7 @@ namespace Lemrov.Unity.UI
                 monsterHp.Set(0);
                 monsterSwing.Set(0);
                 Ui.SetText(monsterName, "No enemy");
+                Ui.Show(omenTag, false);
                 Ui.SetText(monsterHpText, "");
                 monsterStamp = 0;
             }

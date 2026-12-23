@@ -594,6 +594,22 @@ namespace Lemrov
             if (n.Bait != null)
                 o.Add("Bait", ItemName(n.Bait) + ": " + BaitText() + "  ·  " + (g.BaitOn(n) ? "on" : "off: tick it on the beast's card") + (g.BaitLeft(n) > 0 ? ", " + g.BaitLeft(n) + " catches left on this one" : ""),
                     Find(WikiKind.Item, n.Bait), g.Baited(n) ? ToneGood : 0);
+            if (n.Omen != null)
+            {
+                p.Summary = "An omen. Each reading gives XP and proficiency; after " + n.Omen.Readings + " it is charged and waits, then comes true once, away too. " + Omens.MaxWaiting + " can wait at once. Hold it on its card to keep it for later.";
+                int left = g.OmenUsesLeft(n);
+                o.Add("Comes true as", n.Omen.Does);
+                o.Add("Readings", left > 0 ? "charged" + (n.Omen.Uses > 1 && left < n.Omen.Uses ? "  ·  " + left + " " + n.Omen.UsesWord + " left" : "") + (g.OmenHeld(n) ? "  ·  held back" : "")
+                    : g.OmenReadings(n) + " / " + n.Omen.Readings, null, left > 0 ? ToneGood : 0);
+                if (n.Omen.Kind == OmenKind.Giant) o.Add("Where", "Any monster but quest foes and a dungeon's. Away, only one you'd beat; it is used up when the giant falls");
+            }
+            if (Surge.EnergyOf(n) != null)
+            {
+                string e = Surge.EnergyOf(n);
+                double wait = g.SurgeIn(e);
+                o.Add("Surge", wait <= 0 ? "now: +" + Format.Percent(g.SurgePower) + " energy for " + Format.Duration(st.SurgeLeft)
+                    : double.IsInfinity(wait) ? "from level " + Surge.LevelOf(c, e) : "+" + Format.Percent(g.SurgePower) + " energy in " + Format.Duration(wait), null, wait <= 0 ? ToneGood : 0);
+            }
             if (n.RareFind != null)
                 o.Add("Rare find", ItemName(n.RareFind) + "  ·  about 1 in " + Format.Whole(1 / n.Outputs[n.Outputs.Count - 1].Chance) + " catches", Find(WikiKind.Item, n.RareFind));
             if (n.Settles) o.Add("Settling in", Settling.Describe() + ". Leave and it starts over; a foreman gets none of it");

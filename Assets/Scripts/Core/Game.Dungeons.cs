@@ -24,6 +24,7 @@ namespace Lemrov
         {
             var run = new DungeonRun { Dungeon = d, Boss = boss };
             RollDrops(boss ? d.Chest : d.SmallChest, 1, run.Loot);
+            OmenOfTheStar(d, boss ? d.Chest : d.SmallChest, run.Loot); // Divination: it opens twice
             State.Stats.Add(Stat.DungeonRuns(d.Id), 1);
             State.Stats.Add(Stat.DungeonRunsTotal, 1);
             return run;

@@ -39,6 +39,7 @@ namespace Lemrov.Unity.UI
         static readonly string[] Dirt = { "pt-dirt", "pt-dirt-dark" };
         static readonly string[] Paper = { "pt-paper", "pt-paper-dark" };
         static readonly string[] Arcane = { "pt-arcane", "pt-arcane-light" };
+        static readonly string[] Wisp = { "pt-wisp", "pt-wisp-pale" };
         static readonly string[] DustColors = { "pt-dust", "pt-dust-dark" };
 
         static Kind Chips(string[] c, int min = 5, int extra = 3) { return new Kind { Min = min, Extra = extra, Speed = 140, Up = 260, Spread = 120, Gravity = 1200, Life = 0.8f, Size = 8, Away = true, Colors = c }; }
@@ -68,6 +69,7 @@ namespace Lemrov.Unity.UI
             { "devotion", new[] { Rising(Ember), Sparks(Spark) } },
             { "herblore", new[] { Rising(Leaf), Puff(Water) } },
             { "arcana", new[] { Rising(Arcane), Sparks(Arcane) } }, // the spell lands in a burst of violet motes
+            { "divination", new[] { Rising(Wisp), Sparks(Wisp) } }, // a wisp's light, or a star of the sign, as it lets go
             { "construction", new[] { Chips(Wood, 4, 3), Puff(DustColors) } }, // wood chips and sawdust
         };
         static readonly Kind[] Default = { Puff(DustColors) };

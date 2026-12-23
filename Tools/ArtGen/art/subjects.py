@@ -35,6 +35,7 @@ from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, tool_compass, work
 from .cartography import TERRAINS, firmament_chip, flat_pebble, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
 from .outfits import OUTFITS, outfit, skill_gloves
+from . import divining
 from . import hunter
 from . import hunter_gear
 from .butchery import MEAT_DISHES, RAW_MEAT
@@ -461,6 +462,7 @@ SUBJECTS = {
     **{w: ("Items", workplace(w)) for w in ("logging_camp", "mine_cart", "rowboat", "foragers_basket",
                                                "bellows", "iron_stove", "tool_chest", "scribes_desk", "fletchers_bench", "hunting_blind")},
     **hunter.SUBJECTS,
+    **divining.SUBJECTS,
     **hunter_gear.SUBJECTS,
     "skiff": ("Items", boat("skiff", water=None)),
     "ship": ("Items", boat("ship", water=None)),

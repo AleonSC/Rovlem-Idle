@@ -21,6 +21,7 @@ from . import living_areas
 from . import living_combat
 from . import living_construction
 from . import living_devotion
+from . import living_divining
 from . import living_forage
 from . import living_questing
 from . import living_quests
@@ -54,6 +55,8 @@ from . import fish_strip
 from . import first_day
 from . import thief_strip
 from . import forage_strip
+from . import divine_backdrops
+from . import divine_strip
 from . import hunt_backdrops
 from . import hunt_strip
 from . import barn_strip
@@ -348,6 +351,9 @@ def backdrops():
         tall[living_areas.STILL].save(os.path.join(cd, area + "_tall.png"))
         imgs.append(("combat " + area, wide[living_areas.STILL]))
     hunt_backdrops.add(style_fx, areas, plants, BLUR)
+    for made, img in jobs.run([(divine_backdrops.fx, land, BLUR) for land in living_divining.LANDS]):  # Divination's five lands
+        style_fx.update(made)
+        imgs.append(img)
     # Sailing: layers of a voyage (Art/Voyage, voyage.py; SailingBackdrop.cs moves them), and the harbour as a still.
     img = voyage.build(BLUR, seas)
     img.save(os.path.join(d, "sailing.png"))
@@ -362,11 +368,11 @@ def backdrops():
     farm_strip.build()
     style_fx.update(mine_strip.fx())  # Mining's work scene (MineStrip.cs): what moves in it; its stills go in Art/MineStrip
     # and each chore's place along it (WorkScene.cs), Woodcutting's (a forest per tree), Fishing's (a water per spot),
-    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Hunter's (a place per land), Crafting's, Fletching's, Smithing's, Cooking's and Inscription's (a workshop each, one forge, one kitchen, one library, a job per look), Herblore's (six places its potions share), Construction's (one yard, a place per stage of the house), Sailing's (a sea, deck or quay per job), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs), Arcana's (a place per well, a laboratory for alchemy) and the quest steps' that have one of their own
+    # Foraging's (a place per plant), Thieving's (ten places its jobs share), Hunter's (a place per land), Divination's (a place per kind of wisp, and the hill of omens), Crafting's, Fletching's, Smithing's, Cooking's and Inscription's (a workshop each, one forge, one kitchen, one library, a job per look), Herblore's (six places its potions share), Construction's (one yard, a place per stage of the house), Sailing's (a sea, deck or quay per job), Devotion's (a shrine per god), Husbandry's (a place per pen, PenScene.cs), Arcana's (a place per well, a laboratory for alchemy) and the quest steps' that have one of their own
     for made in jobs.run([(pen_strip.fx,)] + [(m.fx, (one,)) for m, ids in (
             (farm_chores, farm_chores.PLACES), (wood_strip, wood_strip.TREES), (fish_strip, fish_strip.SPOTS),
             (forage_strip, forage_strip.PLANTS), (thief_strip, thief_strip.PLACES), (hunt_strip, hunt_strip.PLACES),
-            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (build_strip, build_strip.PLACES), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES), (quest_strip, quest_strip.STEPS)) for one in ids]):
+            (barn_strip, barn_strip.PLACES), (craft_strip, craft_strip.LOOKS), (fletch_strip, fletch_strip.LOOKS), (forge_strip, forge_strip.LOOKS), (build_strip, build_strip.PLACES), (cook_strip, cook_strip.LOOKS), (scribe_strip, scribe_strip.LOOKS), (sail_strip, sail_strip.SEAS), (brew_strip, brew_strip.PLACES), (arcana_strip, arcana_strip.PLACES), (shrine_strip, shrine_strip.PLACES), (quest_strip, quest_strip.STEPS), (divine_strip, divine_strip.PLACES)) for one in ids]):
         style_fx.update(made)
     menu_scene.build()  # The title screen (MenuScene.cs): what goes over each place (its view is taller), and what's in front
     jobs.run([(menu_hall.build, size) for size in menu_hall.SIZES])  # and the keep's hall, for who is resting or fighting (KeepHall.cs)

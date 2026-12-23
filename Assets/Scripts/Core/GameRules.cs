@@ -198,6 +198,11 @@ namespace Lemrov
         public const double PetAverageHours = 30;
         // Foraging (ForageDef): the junk chance shrinks to nothing at this node proficiency.
         public const int ForageCleanProficiency = 50;
+        /// <summary>Divination's surge (Omens.cs): how long each energy's turn lasts, and how much more of it a draw gives.</summary>
+        public const double SurgeSeconds = 4 * 3600, SurgeBonus = 0.5;
+        /// <summary>Divination: how much more energy a monster gives when a staff brings it down.</summary>
+        public const double SiphonBonus = 0.5;
+
         /// <summary>Hunter's bait (Bait.cs): your catches take this much less time with it, and one lasts this many.</summary>
         public const double BaitCut = 0.20;
         public const int BaitCatches = 5;

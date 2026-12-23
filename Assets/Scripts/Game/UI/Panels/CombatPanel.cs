@@ -813,8 +813,8 @@ namespace Lemrov.Unity.UI
                 Ui.Show(o.Hp, fighting);
                 if (!fighting) continue;
                 double hp = ca.MonsterAlive ? ca.MonsterHp : 0;
-                o.Hp.Set(hp / o.Monster.Hitpoints);
-                Ui.SetText(o.HpText, ca.MonsterAlive ? Format.Whole(Math.Ceiling(hp)) + " / " + Format.Whole(o.Monster.Hitpoints) + " HP" : "Respawning");
+                o.Hp.Set(hp / ca.MonsterMaxHp);
+                Ui.SetText(o.HpText, ca.MonsterAlive ? Format.Whole(Math.Ceiling(hp)) + " / " + Format.Whole(ca.MonsterMaxHp) + " HP" : "Respawning");
             }
             RefreshTabs(ca);
             RefreshRoute(ca);

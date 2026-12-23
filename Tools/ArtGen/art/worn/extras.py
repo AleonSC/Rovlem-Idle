@@ -573,6 +573,19 @@ HATS = {
 ..DdDDdDDdDDd
 ..dDDdDDdDDdD
 ..DdDdDDdDdDd""" + FACE),
+    "stars": (12, """
+......122
+....11D2222
+...11222D222
+..1D222222333
+..122222DDDDD
+..12D222Dssss
+..122222DssEs
+..1222D2DssEs
+..2222222Dssss
+..3D22222Dsss
+...322D33DDS
+..DDDDDDDDDD"""),
     "tricorn": (12, """
 ......dddd
 .D..ddddddd

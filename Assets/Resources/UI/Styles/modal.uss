@@ -144,6 +144,9 @@
 .away-highlight.tone-pet .away-highlight-kind { color: var(--pet); }
 .away-highlight.tone-good { background-color: var(--good-wash); border-color: var(--good); -unity-background-image-tint-color: var(--good-wash); }
 .away-highlight.tone-good .away-highlight-kind { color: var(--good); }
+.away-highlight.tone-omen { background-color: var(--omen-bg); border-color: var(--omen); -unity-background-image-tint-color: var(--omen-bg); }
+.away-highlight.tone-omen .away-highlight-kind { color: var(--omen-light); }
+.away-highlight.tone-omen.omen-ready { background-color: var(--panel-2); border-color: var(--border-light); -unity-background-image-tint-color: var(--panel-2); }
 
 /* Proficiency strip (AwayReport.ProficiencyStrip): a steel-blue chip per node that gained proficiency. */
 .away-prof { flex-direction: row; flex-wrap: wrap; margin: 0 -5px 6px -5px; }

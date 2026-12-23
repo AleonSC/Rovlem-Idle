@@ -10,6 +10,7 @@ profile
 transitions
 game-screen
 skills
+divination
 bank
 combat
 abilities

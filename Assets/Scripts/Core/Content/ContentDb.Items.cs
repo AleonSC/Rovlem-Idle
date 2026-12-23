@@ -132,6 +132,7 @@ namespace Lemrov
             foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
 
             HunterMaterials(c);
+            Energies(c);
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
@@ -193,13 +194,15 @@ namespace Lemrov
             new GemDef { Id = "diamond", N = "Diamond", Value = 27, Rock = "rock_diamond", RockName = "Diamond Rock", Lvl = 85, Sec = 7.2, Xp = 52.0, Chance = 1,
                 RingLvl = 86, RingXp = 340, RingWear = 80, RingAcc = 8, RingStr = 8, RingDef = 14 } };
 
+        public static bool IsGem(string itemId) { return Array.Exists(Gems, g => g.Id == itemId); }
+
         /// <summary>Skilling jewellery (<see cref="Jewellery"/>): each gem helps a group of skills. Crafting makes a silver
         /// and a gold band (speed) and pendant (XP) per gem; Silver/Gold are the Crafting levels.</summary>
         public static readonly JewelGem[] JewelGems = {
             new JewelGem { Gem = "amethyst", Silver = 20, Gold = 45, Skills = new[] { "woodcutting", "fletching", Bait.SkillId, Devotion.SkillId } },
             new JewelGem { Gem = "sapphire", Silver = 35, Gold = 60, Skills = new[] { "fishing", "cooking", "sailing", "cartography" } },
             new JewelGem { Gem = "emerald", Silver = 50, Gold = 70, Skills = new[] { "foraging", "farming", "herblore", "husbandry" } },
-            new JewelGem { Gem = "ruby", Silver = 65, Gold = 80, Skills = new[] { "mining", "smithing", Home.SkillId } },
+            new JewelGem { Gem = "ruby", Silver = 65, Gold = 80, Skills = new[] { "mining", "smithing", Home.SkillId, Omens.SkillId } },
             new JewelGem { Gem = "diamond", Silver = 80, Gold = 90, Skills = new[] { "crafting", "inscription", "thieving", Wells.SkillId } } };
 
         public sealed class JewelGem { public string Gem; public int Silver, Gold; public string[] Skills; }

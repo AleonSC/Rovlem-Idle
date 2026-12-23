@@ -79,6 +79,8 @@ namespace Lemrov.Unity.UI
         readonly bool hasTheft;
         FoodBox teaBox; // only when there's no scene to hold the tea icon
         TeaBar tea; // the tea icon top right of the scene (opens the Tea window)
+        SurgeStrip surge; // Divination only: the four energies and "Follow the surge", under the scene
+        OmenBoard omens; // Divination only: the Omens group over the wisps
         BaitSlot bait; // Hunter only: the hunted beast's name and bait switch on the scene
         List<WellSlot> wells; // Arcana's stores serving this skill: icons top left of the scene (Wells.cs)
         FarmField farmField; // Farming only: the plots
@@ -219,6 +221,7 @@ namespace Lemrov.Unity.UI
                 // A worker's Stature is hidden: their loss isn't shown, and only your own knockout gets a toast.
                 int lost = info.Member == 0 ? info.Damage : 0;
                 foreach (var c in cards) if (c.Node.Id == info.NodeId) { if (info.Failed) c.Caught(lost); else c.Hit(); }
+                if (omens != null) omens.Hit(info.NodeId);
                 if (info.KnockedOut && info.Member == 0) toasts.Show("Knocked out! Back on your feet in " + (int)GameRules.KnockoutStunSeconds + "s. Brew tea to keep your Stature up.", "toast-danger");
             };
             game.ActionCompleted += onCompleted;
@@ -450,6 +453,7 @@ namespace Lemrov.Unity.UI
                 else { teaBox = new FoodBox(game, true); Root.Add(teaBox.Root); }
             }
             if (skill.Id == Bait.SkillId && sceneCard != null) bait = new BaitSlot(game, sceneCard);
+            if (skill.Id == Omens.SkillId) Root.Add((surge = new SurgeStrip(game, ShowWisps)).Root);
         }
 
         /// <summary>The scrolling node list: the farm field or shrine, quest nodes, node cards under their group headers, and a combat style's skill tree.</summary>
@@ -480,6 +484,12 @@ namespace Lemrov.Unity.UI
                 censer = new CenserBar(game, toasts);
                 if (sceneCard != null) sceneCard.Add(censer.Root);
                 else scroll.Add(censer.Root);
+            }
+            // Divination: the omens over the wisps.
+            if (skill.Id == Omens.SkillId)
+            {
+                omens = new OmenBoard(game, n => ClickNode(n, null), n => toasts.Enqueue(game, QueueEntry.DefaultFor(n)));
+                scroll.Add(omens.Root);
             }
             // Quest nodes: a gold "Quest" section at the top, each card shown only while its quest is on that step.
             if (skill.QuestNodes.Count > 0)
@@ -532,7 +542,7 @@ namespace Lemrov.Unity.UI
                 // Farming's vegetables are planted from the field's beds (FarmField), not listed as cards.
                 if (n.Plot && n.PlotTier == 0) continue;
                 // Husbandry's animals live in the pens (PenField), not as cards.
-                if (n.Animal) continue;
+                if (n.Animal || n.Omen != null) continue; // Divination's omens have their own cards (OmenBoard)
                 // Cartography: surveys are worked from the map; everything else goes in the Map table popup.
                 if (mapFirst && (n.Survey != null || n.Edge != EdgeSite.None)) continue; // (the ice wall too: its rim on the map)
                 var card = new NodeCard(this, n);
@@ -699,6 +709,7 @@ namespace Lemrov.Unity.UI
                     foreach (var c in cards) AddBlur(c.Root, blurTex);
                     foreach (var g in groups) AddBlur(g.Head, blurTex);
                     if (questHead != null) AddBlur(questHead, blurTex);
+                    if (omens != null) { AddBlur(omens.Head, blurTex); foreach (var o in omens.CardRoots) AddBlur(o, blurTex); }
                     if (farmField != null) AddBlur(farmField.Head, blurTex);
                     if (penField != null) AddBlur(penField.Head, blurTex);
                 }
@@ -928,7 +939,8 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Skills whose nodes have their own scene behind the node list: Fishing (Art/Underwater, its fish
         /// swimming in it), Woodcutting (Art/TreeBackdrops, Tools/ArtGen living_trees.py), Foraging (Art/ForageBackdrops,
-        /// living_forage.py) and Hunter (Art/HuntBackdrops, one per land, hunt_backdrops.py).</summary>
+        /// living_forage.py), Hunter (Art/HuntBackdrops, one per land, hunt_backdrops.py) and Divination (Art/DivineBackdrops,
+        /// one per energy and the hill where omens are read, divine_backdrops.py).</summary>
         static bool NodeScenes(string skillId) { return skillId == "fishing" || ArtScenes(skillId) != null; }
 
         /// <summary>Skills whose nodes have scenes only in living light (SkillPanel.LivingSpots): Thieving's jobs. With the
@@ -952,11 +964,28 @@ namespace Lemrov.Unity.UI
             if (skillId == "woodcutting") return "TreeBackdrops";
             if (skillId == "foraging") return "ForageBackdrops";
             if (skillId == Bait.SkillId) return "HuntBackdrops";
+            if (skillId == Omens.SkillId) return "DivineBackdrops";
             return null;
         }
 
-        /// <summary>The scene's file: the node's own, but Hunter's beasts share their land's (NodeDef.Group).</summary>
-        static string SceneFile(NodeDef n) { return n.SkillId == Bait.SkillId && n.QuestId == null ? n.Group.ToLowerInvariant() : n.Id; }
+        /// <summary>The scene's file: the node's own, but Hunter's beasts share their land's (NodeDef.Group) and Divination's wisps
+        /// their energy's place.</summary>
+        static string SceneFile(NodeDef n)
+        {
+            if (n.QuestId != null) return n.Id;
+            if (n.SkillId == Omens.SkillId) return WorkScene.WispLand(n);
+            return n.SkillId == Bait.SkillId ? n.Group.ToLowerInvariant() : n.Id;
+        }
+
+        /// <summary>The node's place as a picture to stand it in front of (a wisp's card, an omen's).</summary>
+        internal static VisualElement PlacePicture(NodeDef n, string cls)
+        {
+            var e = Ui.Div(cls);
+            e.pickingMode = PickingMode.Ignore;
+            var tex = NodeScene(n);
+            if (tex != null) e.style.backgroundImage = new StyleBackground(tex);
+            return e;
+        }
 
         /// <summary>A node's own scene, or null when it has none (then the skill's own backdrop shows).</summary>
         static UnityEngine.Texture2D NodeScene(NodeDef n)
@@ -1351,6 +1380,7 @@ namespace Lemrov.Unity.UI
             if (teaBox != null) teaBox.Refresh();
             if (tea != null) tea.Refresh();
             if (bait != null) bait.Refresh();
+            if (surge != null) surge.Refresh();
             if (wells != null) foreach (var w in wells) w.Refresh();
             // Farming and Husbandry: your field or pens show in the scene, unless you're doing a chore for someone else.
             var doing = game.CurrentAction as SkillAction;
@@ -1382,6 +1412,7 @@ namespace Lemrov.Unity.UI
             if (mapTableBtn != null) mapTableBtn.EnableInClassList("quest", anyQuest);
             // Guarded one by one: a card that throws must not freeze the other cards and the scene's animations.
             foreach (var c in cards) { try { c.Refresh(ss, statsChanged, doing, foremanAt); } catch (Exception e) { UiRoot.Report(e); } }
+            if (omens != null) { try { omens.Refresh(statsChanged, doing); } catch (Exception e) { UiRoot.Report(e); } }
             foreach (var g in groups) { try { g.Refresh(statsChanged, doing); } catch (Exception e) { UiRoot.Report(e); } }
             if (ownField) { try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
@@ -1540,6 +1571,13 @@ namespace Lemrov.Unity.UI
         void FocusPending()
         {
             if (focusNodeId == null) return;
+            var omen = omens != null ? omens.Focus(focusNodeId) : null;
+            if (omen != null)
+            {
+                focusNodeId = null;
+                if (nodeScroll != null) nodeScroll.ScrollToChild(omen);
+                return;
+            }
             NodeCard card = null;
             foreach (var c in cards) if (c.Node.Id == focusNodeId) card = c;
             if (card == null) return; // another skill's: it waits for that panel
@@ -1561,15 +1599,33 @@ namespace Lemrov.Unity.UI
                 if (!PlantInFirstEmpty(n, out reason)) toasts.Show(reason, "toast-danger");
                 return;
             }
+            ClickNode(n, card);
+        }
+
+        /// <summary>Starts a node, or gives a hand if it's the one you're at (an omen's card isn't a NodeCard: null).</summary>
+        void ClickNode(NodeDef n, NodeCard card)
+        {
+            string reason;
             var sa = game.CurrentAction as SkillAction;
             if (sa != null && sa.Node == n)
             {
                 game.ActiveClick();
-                Ui.Pulse(card.Root, "pulse");
-                card.Hit();
+                if (card != null) { Ui.Pulse(card.Root, "pulse"); card.Hit(); }
+                else omens.Hit(n.Id);
                 return;
             }
             if (!game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
+        }
+
+        /// <summary>Divination: opens an energy's wisps and scrolls to them (a click on its tile in the surge strip).</summary>
+        void ShowWisps(string energy)
+        {
+            foreach (var g in groups)
+            {
+                if (g.Energy != energy) continue;
+                g.SetOpen(true, false);
+                UiRoot.After(0.05f, () => { if (nodeScroll != null) nodeScroll.ScrollToChild(g.Root); }); // after layout
+            }
         }
 
         /// <summary>A folding header ("[bar] Bronze · 6 recipes ▸") over the cards of one NodeDef.Group.</summary>
@@ -1584,6 +1640,9 @@ namespace Lemrov.Unity.UI
             readonly List<NodeCard> cards = new List<NodeCard>();
             readonly Game game;
             readonly string foldKey;
+            /// <summary>Divination: the energy its wisps give (null for other skills), and the green tag shown while it surges.</summary>
+            public readonly string Energy;
+            readonly Label surgeTag;
             /// <summary>The folding header (the panel puts a blurred backdrop behind it).</summary>
             public readonly VisualElement Head;
             public NodeGroup(SkillPanel panel, NodeDef first)
@@ -1618,6 +1677,8 @@ namespace Lemrov.Unity.UI
                 countWord = Ui.Text("", "node-group-count-word");
                 count.Add(countWord);
                 head.Add(count);
+                Energy = Surge.EnergyOf(first);
+                if (Energy != null) head.Add(surgeTag = Banner.Tag("", "surge-tag", "hidden"));
                 // A gold rule fading out toward the fold buttons.
                 head.Add(Ui.Div("node-group-rule"));
                 head.Add(GroupFoldButtons(folded =>
@@ -1658,6 +1719,12 @@ namespace Lemrov.Unity.UI
                 bool guided = false;
                 if (!Root.ClassListContains("open")) foreach (var c in cards) if (Tutorial.Guides(game.Content, game.State, c.Node.Id, null)) guided = true;
                 TutorialGuide.Mark(Head, guided, guided ? "OPEN " + Name.ToUpperInvariant() : null);
+                if (surgeTag != null && statsChanged)
+                {
+                    bool on = game.State.SurgeEnergy == Energy;
+                    Ui.Show(surgeTag, on);
+                    if (on) Ui.SetText(surgeTag, "SURGING +" + Format.Percent(game.SurgePower));
+                }
                 if (!statsChanged && unlockedCount >= 0) return;
                 int unlocked = 0, known = 0, lowest = int.MaxValue;
                 foreach (var c in cards)
@@ -1708,6 +1775,8 @@ namespace Lemrov.Unity.UI
             readonly Bar wellBar; // Arcana's wells only: how full the store is
             readonly BaitLine bait; // Hunter's beasts only: the check box for what it likes
             readonly Label wellText;
+            readonly VisualElement drawRow; // Divination's wisps only: the energy a draw gives, in place of a loot list
+            readonly Label drawSurge;
             long wellStamp;
             readonly List<Label> lootInfos = new List<Label>(); // foraging: loot chances change with proficiency
             VisualElement lootBox; // Sift Weeds: rebuilt when the seeds you can plant change
@@ -1739,6 +1808,8 @@ namespace Lemrov.Unity.UI
                 scene.style.unityBackgroundImageTintColor = color;
                 scene.pickingMode = PickingMode.Ignore;
                 art.Add(scene);
+                bool wisp = Surge.EnergyOf(node) != null; // stands before its own place instead
+                if (wisp) { Root.AddToClassList("wisp-card"); art.Add(PlacePicture(node, "node-place")); }
                 var soil = Ui.Div("node-soil");
                 soil.pickingMode = PickingMode.Ignore;
                 art.Add(soil);
@@ -1833,7 +1904,18 @@ namespace Lemrov.Unity.UI
                 if (node.Inputs.Count > 0 || node.Seed != null) body.Add(BuildNeeds(node));
                 // Foraging lists the junk too, Cooking's dishes the Burnt Food; their chances follow level and proficiency
                 // (set in Refresh).
-                if (node.Outputs.Count > 0)
+                if (wisp)
+                {
+                    var d = node.Outputs[0];
+                    drawRow = Ui.Div("row", "draw-row");
+                    drawRow.Add(ItemIcon.Plain(panel.game.Content.Item(d.ItemId), d.ItemId, "draw-icon"));
+                    drawRow.Add(Ui.Text(panel.game.Content.ItemName(d.ItemId), "draw-name"));
+                    drawRow.Add(Ui.Text("x " + d.Min + (d.Max > d.Min ? "–" + d.Max : ""), "draw-count"));
+                    drawRow.Add(drawSurge = Ui.Text("", "draw-surge"));
+                    HoverCard.Attach(drawRow, WikiKind.Item, d.ItemId);
+                    body.Add(drawRow);
+                }
+                else if (node.Outputs.Count > 0)
                 {
                     lootBox = LootTable.Make(panel.game.Content, "node:" + node.Id, NodeLoot(node, 1), node.Forage != null || node.Burns || node.SiftsSeeds ? lootInfos : null, node.RareFind);
                     body.Add(lootBox);
@@ -2102,12 +2184,18 @@ namespace Lemrov.Unity.UI
                     string q = step != null && step.Node == Node ? "QUEST " + questDone + "/" + step.Goal : null;
                     SetStatus(stunned ? (sa.KnockedOut ? "KNOCKED OUT " : "STUNNED ") + (tenths / 10.0).ToString("0.0") + "s"
                         : q != null ? (active ? "WORKING · " : "") + q
-                        : active ? (bait != null ? "HUNTING" : "WORKING") : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
+                        : active ? (bait != null ? "HUNTING" : drawRow != null ? "DRAWING" : "WORKING") : foreman ? game.Content.Skill(Node.SkillId).ForemanTitle.ToUpperInvariant() : "");
                 }
 
                 RefreshProficiency(ss, statsChanged);
                 RefreshHave();
                 if (wellBar != null) RefreshWell();
+                if (drawRow != null && statsChanged)
+                {
+                    double more = locked ? 0 : game.SurgeBonus(Node);
+                    drawRow.EnableInClassList("on", more > 0);
+                    Ui.SetText(drawSurge, more > 0 ? "+" + Format.Percent(more) : "");
+                }
                 if (bait != null) bait.Refresh();
                 if (settleText != null) RefreshSettle(ss, statsChanged, active ? sa : null);
             }

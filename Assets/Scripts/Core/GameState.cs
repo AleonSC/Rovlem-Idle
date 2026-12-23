@@ -23,6 +23,8 @@ namespace Lemrov
         public double RespawnTimer;
         /// <summary>Combat only: the Storm Philter's leftover damage (CombatAction.spill).</summary>
         public int Spill;
+        /// <summary>The monster is a giant (Divination's Ill Omen).</summary>
+        public bool Giant;
         /// <summary>Combat only: the dungeon this fight is part of (null: none), which fight of the run it is (-1 = between
         /// two runs), and whether the Slayer page started it (the fight then follows the posters).</summary>
         public string DungeonId;
@@ -118,6 +120,18 @@ namespace Lemrov
         public readonly HashSet<string> BaitOn = new HashSet<string>();
         /// <summary>Hunter: catches left on the bait in each beast's trap. No entry = none set out.</summary>
         public readonly Dictionary<string, int> BaitLeft = new Dictionary<string, int>();
+
+        /// <summary>Divination: readings done towards each omen not yet charged (node ids; Omens.cs).</summary>
+        public readonly Dictionary<string, int> OmenReadings = new Dictionary<string, int>();
+        /// <summary>Divination: charged omens and the uses each has left. No entry = not charged.</summary>
+        public readonly Dictionary<string, int> OmenLeft = new Dictionary<string, int>();
+        /// <summary>Divination: charged omens the player holds back.</summary>
+        public readonly HashSet<string> OmensHeld = new HashSet<string>();
+        /// <summary>Divination: the energy that surges now, and the seconds until the next one does (<see cref="Surge"/>).</summary>
+        public string SurgeEnergy = Surge.Vital;
+        public double SurgeLeft = GameRules.SurgeSeconds;
+        /// <summary>Divination: move to the surging energy's best wisp at each change. Off to start with.</summary>
+        public bool FollowSurge;
 
         /// <summary>Devotion: favor per god (0..Devotion.MaxFavor). No entry = none.</summary>
         public readonly Dictionary<string, double> Favor = new Dictionary<string, double>();

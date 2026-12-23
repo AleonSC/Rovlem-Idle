@@ -28,7 +28,7 @@ import sys
 from PIL import Image, ImageChops, ImageDraw
 
 import artgen
-from art import arcana, arcana_poses, arms, barn_poses, beasts, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, hunt_poses, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, quest_work, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art import arcana, arcana_poses, arms, barn_poses, beasts, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, divine_poses, divining, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, hunt_poses, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, quest_work, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
 from art.worn import at_work, looks
 from artgen import hexc, shade, render, STYLES, OUTLINE
 
@@ -875,7 +875,7 @@ SMELT_ORE = {"smelt_copper": "#d0844a", "smelt_bronze": "#c9ccd2", "smelt_iron":
              "smelt_titanium": "#e4e0d8", "smelt_gold": "#f0c848", "smelt_duskite": "#8a68c0", "smelt_starsteel": "#7fe3e0",
              "smelt_starforged": "#7fe3e0", "smelt_aurorite": "#8ff0b0", "smelt_astralite": "#c9c4ff"}
 NODE_VERBS = {"sail_coastal_run": "steer", "sail_chart_waters": "steer", "sail_island_hop": "steer", "sail_river_trade": "steer", **{n: "smelt" for n in SMELT_ORE},
-              "mend_fences": "build", **{n: v for v, n in chore_poses.VERBS.items()}}  # Farming's chores (tilling: its own hoe)
+              "mend_fences": "build", **{n: v for v, n in chore_poses.VERBS.items()}, **{n: divine_poses.READ for n in divining.SIGNS}}  # Farming's chores (tilling: its own hoe)
 SW = 48 - 26 + 48  # one lane: the worker frame plus the target TREE_OFFSET in (WorkScene.LaneUnits)
 BOW = (42, 31)  # where the bow meets the water, in the node's frame (TREE_OFFSET right of the boat's frame)
 
@@ -963,6 +963,8 @@ def target_clips(skill, node_id):
         return dict(sawhorse_clips(item), **build_bench.node_clips(node_id, item_small(item, 32)))  # small (the fallback), and the work scene's
     if skill == "hunter":  # small (the fallback), and the work scene's: "_job" (_skill_clips)
         return dict(hunt_poses.small_clips(node_id, TREE_OFFSET), burst=hunt_poses.burst_clip(node_id, TREE_OFFSET))
+    if skill == "divination":  # as Hunter's
+        return dict(divine_poses.small_clips(node_id), burst=divine_poses.burst_clip(node_id, TREE_OFFSET))
     if skill == "sailing":
         if node_id in artgen.DOCK_CHORES:  # on the quay: the job itself, like a farmhand's chore
             return dict(chore_clips(node_id), burst=sail_poses.burst_clip(node_id, TREE_OFFSET))
@@ -993,7 +995,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
                + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench", "craft_hunting_blind"]
+                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench", "craft_hunting_blind", "craft_scrying_bowl"]
                + ["craft_" + g for g in craft_bench.HUNTING_GEAR + craft_bench.HUNTING_SETS]
                + ["craft_cooking_dish", "craft_molten_glass", "craft_vial"])
 CRAFT_SHOW = {}
@@ -1017,6 +1019,7 @@ SCENE_NODES = {
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in BOW_WOODS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS) + quest_work.of("foraging"),
     "hunter": list(hunt_poses.NODES),
+    "divination": list(divine_poses.NODES),
     "farming": list(artgen.CHORES) + list(FARM_CROPS),
     "husbandry": list(artgen.BARN_CHORES) + list(artgen.ANIMALS) + list(artgen.RARE_ANIMALS),
     "sailing": list(artgen.DOCK_CHORES) + list(VOYAGES),
@@ -1179,7 +1182,7 @@ VERB_IDLE = {"chop": -28, "mine": -28, "smith": -40, "steal": -75, "forage": -55
 VERB_GRIP = {"chop": 0.12, "mine": 0.12, "smith": 0.04, "harvest": 0.10, "tend": 0.12, "build": 0.03}
 REST_FLOOR = 44  # the lowest row a resting tool's metal may reach (its outline is one lower; the feet end at 47)
 # Skill -> verb (WorkScene.cs has the same table).
-SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "hunter": "hunt", "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build", "arcana": "cast"}
+SKILL_VERB = {"woodcutting": "chop", "mining": "mine", "fishing": "fish", "smithing": "smith", "cooking": "cook", "thieving": "steal", "crafting": "carve", "fletching": "fletch", "inscription": "inscribe", "foraging": "forage", "hunter": "hunt", "divination": divine_poses.DRAW, "sailing": "sail", "farming": "harvest", "cartography": "survey", "devotion": "pray", "herblore": "brew", "husbandry": "tend", "construction": "build", "arcana": "cast"}
 
 
 def steer_pose(who="player", metal=None, fill=1.0, tiller=0.0, pitch=0.0, bob=0, surge=0, lean=0, flag=0, wake=0):
@@ -1279,7 +1282,7 @@ def steer_clips(who="player", metal=None):
 
 # Husbandry's care kinds (Game.Pens.cs CareKind; WorkScene.SceneVerb picks one while tending a pen animal): art/care_poses.py.
 CARE_VERBS = care_poses.VERBS
-EXTRA_VERBS = {"hunter": [hunt_poses.VERB], "husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "smithing": forge_bench.VERBS, "construction": build_bench.VERBS, "cooking": cook_station.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS), "sailing": list(sail_poses.VERBS), "foraging": [quest_work.WADE]}  # these but the care kinds: strip mode's
+EXTRA_VERBS = {"hunter": [hunt_poses.VERB], "divination": list(divine_poses.VERBS), "husbandry": CARE_VERBS + list(barn_poses.VERBS), "fishing": list(fish_poses.VERBS), "thieving": list(thief_poses.VERBS), "crafting": craft_bench.VERBS, "fletching": fletch_bench.VERBS, "smithing": forge_bench.VERBS, "construction": build_bench.VERBS, "cooking": cook_station.VERBS, "inscription": scribe_altar.VERBS, "herblore": [brew_poses.VERB], "arcana": [arcana_poses.VERB], "devotion": list(rite_poses.VERBS), "sailing": list(sail_poses.VERBS), "foraging": [quest_work.WADE]}  # these but the care kinds: strip mode's
 
 
 def care_pose(verb, i, bob=0, who="player", metal=None, idle=False):
@@ -1339,6 +1342,9 @@ def player_clips(who="player", metal=None, verb="chop"):
     if verb in (hunt_poses.SMALL, hunt_poses.VERB):  # behind a bush, the trap's rope in hand: the peg has tiers
         look = LOOKS[who]
         return hunt_poses.clips(verb, bare_body(who), hexc(look["skin"]), hexc(AXE_METALS[metal]))
+    if verb in (divine_poses.DRAW, divine_poses.READ) or verb in divine_poses.VERBS:  # the wand's tip has tiers
+        look, body = LOOKS[who], bare_body(who)
+        return divine_poses.clips(verb, lambda dy: body(dy, False), hexc(look["skin"]), hexc(AXE_METALS[metal]))
     if verb == arcana_poses.VERB:  # strip mode's caster
         look, body = LOOKS[who], bare_body(who)
         pose = lambda f, bob=0, idle=False: arcana_poses.worker(f, lambda dy: body(dy, False), hexc(look["skin"]), hexc(AXE_METALS[metal]), bob, idle)
@@ -2553,7 +2559,7 @@ def check_sea_daylight(path):
 BAR_LIGHT = {"inscription": (library.bar, background_inscription_base), "cooking": (pantry.bar, pantry.bar_base)}
 
 BACKGROUNDS = {
-    "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing, "hunter": background_hunter,
+    "woodcutting": background_woodcutting, "mining": background_mining, "fishing": background_fishing, "hunter": background_hunter, "divination": lambda w=128, h=48: divining.bar(w, h, _sky),
     "smithing": background_smithing, "cooking": background_cooking, "thieving": background_thieving,
     "crafting": background_crafting, "fletching": background_fletching, "inscription": background_inscription, "foraging": background_foraging,
     "sailing": background_sailing, "farming": background_farming, "cartography": background_cartography,
@@ -2592,7 +2598,7 @@ def _skill_clips(skill, nodes):
     """A skill's targets, ships and backgrounds. Returns the clips written."""
     names = [_save("%s_%s" % (node_id, name), frames) for node_id in nodes for name, frames in target_clips(skill, node_id).items()]
     for node_id in nodes:
-        poses = next((m for m in (barn_poses, arcana_poses, hunt_poses) if node_id in m.NODES), None)
+        poses = next((m for m in (barn_poses, arcana_poses, hunt_poses, divine_poses) if node_id in m.NODES), None)
         if poses is not None:  # a sheet, not a strip: five stages of a job
             poses.job(node_id).save(os.path.join(ANIM, node_id + "_job.png"))
     if skill == "sailing":

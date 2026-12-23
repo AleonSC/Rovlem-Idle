@@ -231,6 +231,27 @@ namespace Lemrov.Unity.UI
             UiRoot.After(Lifetime, () => Leave(t));
         }
 
+        /// <summary>An omen (Divination) came true, or is charged: its sign, a caps line, its name and what it did.</summary>
+        public void ShowOmen(NodeDef omen, string caps, string line)
+        {
+            var t = Ui.Div("toast", "toast-levelup", "omen-toast");
+            var tile = Ui.Div("lvl-icon");
+            tile.Add(Art.Sprite(Art.Node(omen), 40, omen.Name, "lvl-icon-sprite"));
+            t.Add(tile);
+            var col = Ui.Div("lvl-col");
+            col.Add(Ui.Text(caps, "lvl-label"));
+            col.Add(Ui.Text(omen.Name, "omen-toast-name"));
+            col.Add(Ui.Text(line, "omen-toast-sub"));
+            t.Add(col);
+            Wire(t);
+            Root.Add(t);
+            live.Enqueue(t);
+            while (live.Count > MaxShown) live.Dequeue().RemoveFromHierarchy();
+            UiRoot.After(0.02f, () => t.AddToClassList("toast-in"));
+            UiRoot.After(0.15f, () => tile.AddToClassList("lvl-icon-pop"));
+            UiRoot.After(Lifetime, () => Leave(t));
+        }
+
         /// <summary>Add a step to the queue and say so.</summary>
         public void Enqueue(Game game, QueueEntry entry)
         {

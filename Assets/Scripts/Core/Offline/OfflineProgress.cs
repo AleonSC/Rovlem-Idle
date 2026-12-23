@@ -35,6 +35,9 @@ namespace Lemrov
         public readonly Dictionary<string, Dictionary<string, long>> ForemanNodes = new Dictionary<string, Dictionary<string, long>>();
         /// <summary>skillId -> (itemId -> count): what each foreman brought back (also counted in Items).</summary>
         public readonly Dictionary<string, Dictionary<string, long>> ForemanItems = new Dictionary<string, Dictionary<string, long>>();
+        /// <summary>Divination: omens that came true while away with what each did, and those charged (Omens.cs).</summary>
+        public readonly List<KeyValuePair<NodeDef, string>> OmensTrue = new List<KeyValuePair<NodeDef, string>>();
+        public readonly List<NodeDef> OmensCharged = new List<NodeDef>();
         /// <summary>Daily tasks finished while away (the live toast is skipped during catch-up).</summary>
         public readonly List<DailyTask> DailyTasks = new List<DailyTask>();
         /// <summary>Coins paid at midnight for finished daily tasks you hadn't claimed (also in Items).</summary>
@@ -46,7 +49,7 @@ namespace Lemrov
         /// <summary>Every node (and combat style) that gained proficiency while away, most gained first.</summary>
         public readonly List<ProficiencyGain> Proficiency = new List<ProficiencyGain>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || NodesFound.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || NodesFound.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || OmensTrue.Count > 0 || OmensCharged.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0; } }
     }
 
     /// <summary>Proficiency gained on one node (or one combat style, when <see cref="NodeId"/> is null) while away.</summary>
@@ -157,6 +160,10 @@ namespace Lemrov
             game.AchievementUnlocked += onAch;
             Action<ActionCompletedInfo> onDone = info => { if (info.FoundNode != null) report.NodesFound.Add(info.FoundNode); };
             game.ActionCompleted += onDone;
+            Action<NodeDef, string> onOmen = (n, did) => report.OmensTrue.Add(new KeyValuePair<NodeDef, string>(n, did));
+            game.OmenCameTrue += onOmen;
+            Action<NodeDef> onCharged = n => report.OmensCharged.Add(n);
+            game.OmenCharged += onCharged;
             Action<DailyTask> onDaily = t => report.DailyTasks.Add(t);
             game.DailyTaskDone += onDaily;
             Action<SlayerTask, int> onSlayer = (t, points) => { report.SlayerTasks++; report.SlayerPoints += points; };
@@ -172,6 +179,8 @@ namespace Lemrov
             game.MonsterKilled += onKill;
             game.ActionChanged += onStop;
             game.IsSimulating = true;
+            var fight = game.CurrentAction as CombatAction;
+            if (fight != null) fight.CalmGiant();
             // Dates (daily reset, achievement and pet dates) follow simulated time, starting when the player left.
             var realNow = game.Now;
             DateTime leftAt = realNow() - TimeSpan.FromSeconds(report.SecondsAway);
@@ -204,6 +213,8 @@ namespace Lemrov
                 game.PetFound -= onPet;
                 game.AchievementUnlocked -= onAch;
                 game.ActionCompleted -= onDone;
+                game.OmenCameTrue -= onOmen;
+                game.OmenCharged -= onCharged;
                 game.DailyTaskDone -= onDaily;
                 game.SlayerTaskDone -= onSlayer;
                 game.DungeonCleared -= onRun;

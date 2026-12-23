@@ -141,7 +141,7 @@ def top_of(place, im):
         rgb = _room(im)
     elif place == "crew_ferry":
         rgb = _awning(im)
-    elif place.startswith("sail_") or place in ("starbloom_glade", "brew_starbloom_elixir", "quest_wade_reeds", "quest_stake_out"):
+    elif place.startswith("sail_") or place in ("starbloom_glade", "brew_starbloom_elixir", "quest_wade_reeds", "quest_stake_out", "div_vents", "div_rift", "div_hill"):
         rgb = _sky(im)
     else:
         return _canopy(im), True

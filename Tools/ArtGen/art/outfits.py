@@ -31,6 +31,12 @@ def outfit(col, trim, hat="cap"):
         elif hat == "tricorn":
             c.poly([(0.22, 0.26), (0.36, 0.10), (0.64, 0.10), (0.78, 0.26), (0.50, 0.20)], shade(t, 0.5))
             c.line([(0.24, 0.25), (0.50, 0.19), (0.76, 0.25)], t, 0.03)
+        elif hat == "stars":  # a deep hood lined with night, stars sewn round it and down the coat
+            c.ellipse(0.30, 0.04, 0.70, 0.36, h)
+            c.ellipse(0.50, 0.06, 0.70, 0.36, shade(h, 0.8))
+            c.ellipse(0.38, 0.12, 0.62, 0.34, hexc("#171c40"))
+            for x, y in ((0.34, 0.14), (0.50, 0.06), (0.66, 0.14), (0.24, 0.48), (0.38, 0.56), (0.62, 0.50), (0.76, 0.52), (0.44, 0.76), (0.60, 0.76)):
+                c.circle(x, y, 0.022, t)
         elif hat == "fur":  # a felt hat in a band of fur, a feather in it; fur round the shoulders
             c.line([(0.62, 0.18), (0.78, 0.02)], hexc("#c2483f"), 0.06)
             c.ellipse(0.36, 0.06, 0.64, 0.28, shade(h, 0.85))
@@ -66,7 +72,7 @@ OUTFITS = {
     "cartography": ("#6a5a3e", "#8a9bb0", "tricorn"), "devotion": ("#5a4a4e", "#b8475e", "hood"),
     "herblore": ("#4e7a3e", "#d8c890", "hood"), "husbandry": ("#7a5a3a", "#d8b860", "cap"),
     "construction": ("#c2804a", "#5a4a3a", "apron"), "arcana": ("#5a3e8a", "#d6c4ff", "hood"),
-    "hunter": ("#3f6b5a", "#b88a5a", "fur"),
+    "hunter": ("#3f6b5a", "#b88a5a", "fur"), "divination": ("#2f7f80", "#c8f0e0", "stars"),
 }
 
 def skill_gloves(col, trim, emblem):
@@ -121,6 +127,9 @@ def skill_gloves(col, trim, emblem):
             c.ellipse(0.42, 0.56, 0.52, 0.64, e)
             for dx, dy in ((-0.055, 0.0), (0.0, -0.035), (0.055, 0.0)):
                 c.circle(0.47 + dx, 0.545 + dy, 0.02, e)
+        elif emblem == "eye":
+            c.poly([(0.39, 0.57), (0.47, 0.50), (0.55, 0.57), (0.47, 0.64)], e)
+            c.circle(0.47, 0.57, 0.03, t)
         elif emblem == "feather":
             c.line([(0.42, 0.63), (0.52, 0.50)], e, 0.03)
         else:  # quill: a nib

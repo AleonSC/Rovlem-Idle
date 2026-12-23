@@ -165,6 +165,7 @@ namespace Lemrov
             Totems.Normalize(content, state);
             Potions.Normalize(content, state);
             Bait.Normalize(content, state);
+            Omens.Normalize(content, state);
             Incense.Normalize(content, state);
             if (state.RiteGod != null && content.God(state.RiteGod) == null) { state.RiteGod = null; state.RiteSeconds = 0; }
             RestoreAction();
@@ -210,7 +211,7 @@ namespace Lemrov
             if (locked != null) return locked;
             if (node.Pyre != null && Devotion.Patron(Content, State) == null) return "Choose a patron god first";
             if (!HasInputs(node)) return "Missing materials";
-            var full = WellFullReason(node); // Arcana: a full store has no room for another cast
+            var full = FullReason(node); // Arcana: a full store has no room for another cast; Divination: a charged omen waits
             if (full != null) return full;
             return Tutorial.NodeFull(Content, State, node);
         }
@@ -302,6 +303,20 @@ namespace Lemrov
 
         /// <summary>Advance the game by dt seconds. Safe with large dt (exact event ordering).</summary>
         public void Tick(double dt)
+        {
+            // Divination's surge changes what a draw gives (and may move you to another wisp): run up to each change first.
+            while (dt > State.SurgeLeft)
+            {
+                double first = State.SurgeLeft;
+                Run(first);
+                TickSurge(first);
+                dt -= first;
+            }
+            Run(dt);
+            if (dt > 0) TickSurge(dt);
+        }
+
+        void Run(double dt)
         {
             if (dt <= 0) return;
             if (!IsSimulating) State.PlayTimeSeconds += dt;
@@ -462,7 +477,7 @@ namespace Lemrov
                     else current = new CombatAction(this, Content.Monster(d.MonsterAt(0)), a.Timer, -1, -1, 0, d, 0, a.Slayer);
                 }
                 else if (m != null && (!Content.IsQuestBoss(m) || Quests.BossQuest(Content, State, m) != null))
-                    current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer, null, 0, a.Slayer, a.Spill);
+                    current = new CombatAction(this, m, a.Timer, a.MonsterHp, a.MonsterTimer, a.RespawnTimer, null, 0, a.Slayer, a.Spill, a.Giant);
                 else State.CurrentAction = null; // content changed or materials gone: go idle
             }
         }

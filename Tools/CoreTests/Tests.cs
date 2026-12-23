@@ -14,10 +14,19 @@ static partial class Tests
 
     static bool updateShipped, updateTheme;
 
+    /// <summary>--only=text: just the tests with it in their name. --part=k/n: every n-th test from the k-th, so parts can run side by side.</summary>
+    static string only;
+    static int part = 1, parts = 1, seen;
+
     static int Main(string[] args)
     {
         updateShipped = Array.IndexOf(args, "--update-shipped") >= 0;
         updateTheme = Array.IndexOf(args, "--update-theme") >= 0;
+        foreach (var a in args)
+        {
+            if (a.StartsWith("--only=")) only = a.Substring(7);
+            if (a.StartsWith("--part=")) { var kn = a.Substring(7).Split('/'); part = int.Parse(kn[0]); parts = int.Parse(kn[1]); }
+        }
         Run("XpTable", XpCurve);
         Run("Level tiers: apprentice, journeyman (40), master (80)", LevelTiers);
         Run("Bank", BankBasics);
@@ -406,6 +415,15 @@ static partial class Tests
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
         Run("Husbandry: the breeding pen: a pair of one kind has a baby every 4 to 12 hours (free), now and then a rare", PensBreeding);
         Run("Husbandry: tending spends no overtime, pen time counts once, no Train daily, pen harvests get no totem bonus", PensFairShare);
+        Run("Divination: wisps for four energies up to 99, omens that pay a little more", DivinationWisps);
+        Run("Divination: the surge gives 50% more energy and takes turns", SurgeTurns);
+        Run("Divination: following the surge, away too", SurgeFollowed);
+        Run("Divination: omens charge, wait three at a time, can be held, are saved", OmensCharge);
+        Run("Divination: Omen of Plenty and of the Vein", OmensPlentyVein);
+        Run("Divination: Omen of the Unseen and of the Beast", OmensUnseenBeast);
+        Run("Divination: Ill Omen brings a giant, away only one you'd beat", OmenGiant);
+        Run("Divination: Omen of the Star; a staff draws more energy", OmenStarAndSiphon);
+        Run("Divination: omens are the same away as watched", OmensAway);
         Run("Hunter: every beast has a bait and a land, new beasts every 20 levels or less, up to 99", HunterBeasts);
         Run("Hunter: bait is off until ticked, makes your catches 20% quicker, one lasts 5", BaitSpeed);
         Run("Hunter: out of bait, the box stays ticked and picks up again", BaitRunsOut);
@@ -431,6 +449,8 @@ static partial class Tests
 
     static void Run(string name, Action test)
     {
+        if (only != null && name.IndexOf(only, StringComparison.OrdinalIgnoreCase) < 0) return;
+        if (seen++ % parts != part - 1) return;
         current = name;
         try { test(); }
         catch (Exception e) { failed++; Console.WriteLine("FAIL " + name + ": " + e.GetType().Name + " " + e.Message + "\n" + e.StackTrace); }

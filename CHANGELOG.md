@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-23
 
+- New skill: Divination. Draw energy out of 12 kinds of wisp with a wand, from Dew Wisps (1) to First Light (99). One of the four energies surges at a time and gives 50% more; the surge moves on every 4 hours, and "Follow the surge" moves you with it, away too. It has wands, hired diviners, a foreman, a pet, gloves and ranks like the other skills
+- Omens: Divination uses energy to charge six of them. A charged omen waits, then comes true once: a double harvest, ten gems from one rock, 50 thefts nobody notices, better odds of a rare find, a giant monster with 50 times the loot, or a dungeon chest that opens twice. Three can wait at once, and you can hold one back. They come true while you're away too, and the Welcome back report says so
+- Nine monsters now drop energy with every kill, and a little less gold to make up for it. Beat them with a staff and you get half as much energy again
+- With Living light on, the lands behind Hunter's cards move again: they had been standing still
 - Arcana: six philters, a new kind of potion (levels 57 to 92). Each is made from a finished Herblore potion and some glyphs, and goes on the same potion belt. It loses the potion's boost and bends a rule instead. Storm: leftover damage from a kill strikes the next monster. Mist: 1 in 8 enemy attacks passes through you. Mirror: your reflection does every 12th action free. Midas: what you gather also pays 20% of its price in coins. Void: monsters fall at 10% HP. Star: pets, wish orbs and rare drops are 25% likelier
 - Potion belt: once you have a philter, the Choose window shows potions and philters in a row each
 - The eye button that hides a skill's list to show the scene has moved to the top right of the page, beside the arrow that minimises the header, and has a gold edge while the list is hidden

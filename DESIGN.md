@@ -16,10 +16,10 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
   own skill's rate: enough to get by, slower than training it. Bones, feathers and hides have no such limit.
 
-## Skills (25)
+## Skills (26)
 | Kind | Skills |
 |---|---|
-| Gathering (10) | Woodcutting, Mining, Fishing, Foraging, Hunter, Farming, Husbandry, Sailing, Thieving, Cartography |
+| Gathering (11) | Woodcutting, Mining, Fishing, Foraging, Hunter, Divination, Farming, Husbandry, Sailing, Thieving, Cartography |
 | Processing (9) | Smithing, Cooking, Crafting, Fletching, Inscription, Herblore, Devotion, Construction, Arcana |
 | Combat (5) | Melee, Archery, Sorcery, Hitpoints, Slayer |
 | Other (1) | Questing (quests only) |
@@ -134,6 +134,29 @@ the rest) stay landscape-only.
   - The scene, close up like the others: you kneel behind a bush with the trap's rope while the beast creeps up to the bait; the jaws snap, it's gone in
     a puff and its hide lands in your pack, five to a pack. Each land has its own place (meadow, bear den, high crags, marsh, snowfield) that follows the
     time of day, and the page behind the cards shows that land too (45%).
+- **Divination**: draw energy out of wisps with a wand, and use it to charge omens. XP is about Hunter's at every level.
+  - Vital: Dew Wisp 1, Fern Wisp 25, Heartwood Wisp 54. Ember: Cinder Wisp 8, Vent Wisp 34, Magma Wisp 62. Shade: Gloom Wisp 16, Grave Wisp 43,
+    Veil Wisp 70. Astral: Rift Wisp 80, Star Wisp 90, First Light 99. A draw takes 6s to 18s and gives 1 to 5 energy.
+  - **The surge**: one energy at a time gives 50% more (not more XP), for you, your workers and your foreman. It lasts 4 hours, then the next takes its turn, played or
+    away: Vital, Ember, Shade, and Astral from level 80. A strip under the scene shows what you hold, which surges and what's next. Tick
+    "Follow the surge" and you move to your best wisp of it at each change.
+  - Monsters that drop energy with every kill: Skeleton and Wraith (Shade); Troll, Cave Hound and Wyvern (Vital); Stone Golem and Elder Drake (Ember); Rift
+    Stalker and Astral Titan (Astral). At most about half of what drawing it gives. Beat them with a staff and half as much energy again comes with it.
+  - **Omens**: a one-time stroke of luck. A reading takes 8s and some energy and gives about 15% more XP than a wisp. After enough readings the omen
+    waits, then comes true the next time you do what it's about, away too. Three can wait at once, one of each. Hold one to keep it for later.
+    | Omen | Level | Readings | Energy each | Comes true |
+    |---|---|---|---|---|
+    | of Plenty | 10 | 40 | 3 Vital | your next farm harvest gives double |
+    | of the Vein | 22 | 50 | 3 Ember | the next gem you mine is ten gems |
+    | of the Unseen | 36 | 60 | 4 Shade | you can't be caught for 50 thefts |
+    | of the Beast | 50 | 70 | 2 Vital, 2 Shade | 100 catches are 5 times as likely to bring a rare find |
+    | Ill Omen | 65 | 80 | 3 Ember, 3 Shade | the next monster is a giant: 5 times the health, 50 times the loot |
+    | of the Star | 85 | 100 | 3 Astral | your next dungeon chest opens twice |
+  - Ill Omen's giant is never a quest's foe or in a dungeon. It is used up only when the giant falls. While you're away it comes only for a monster you'd beat.
+  - Ranks: Seeker, Diviner (40 + a Scrying Bowl, Crafting 19), Oracle (60 + the fee: hired diviners and a foreman; hired hands draw but never read). Pet:
+    Mote the Wisp. Diviner's Gloves: the surge gives 75% more instead of 50%.
+  - The scene: your wand pulls a stream of light out of the wisp into a jar, full after five. Omens are read on a hill of standing stones, always at night: the
+    sign rises out of the bowl like a constellation. Each energy has its own place, which shows behind the cards too.
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on

@@ -380,6 +380,8 @@ namespace Lemrov.Unity.UI
                 AddBeat(h, "pet", 0.7f, 2.5f).Flash = true;
                 sec.Add(h);
             }
+            foreach (var o in r.OmensTrue) sec.Add(Omen(o.Key, "OMEN CAME TRUE", o.Key.Name, o.Value, false));
+            foreach (var o in r.OmensCharged) sec.Add(Omen(o, "NEW OMEN READY", o.Name, "Waits for " + o.Omen.Waits, true));
             foreach (var a in r.Achievements)
             {
                 var h = Highlight("tone-good", Art.Sprite(Art.Skill("achievements"), 0, a.Name, "away-icon"), "ACHIEVEMENT",
@@ -388,6 +390,17 @@ namespace Lemrov.Unity.UI
                 sec.Add(h);
             }
             return sec.childCount > 0 ? sec : null;
+        }
+
+        /// <summary>Divination: an omen that came true or was charged while you were away.</summary>
+        VisualElement Omen(NodeDef omen, string kind, string text, string detail, bool ready)
+        {
+            var icon = Art.Sprite(Art.Node(omen), 0, omen.Name, "away-icon");
+            if (live) HoverCard.Attach(icon, WikiKind.Node, omen.Id);
+            var h = Highlight("tone-omen", icon, kind, text, detail);
+            if (ready) h.AddToClassList("omen-ready");
+            AddBeat(h, "proficiency", 0.6f, 2f);
+            return h;
         }
 
         /// <summary>A strip of chips under the highlights, one per node (or combat style) that gained proficiency:
