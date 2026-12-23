@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-23: Chemistry gets a mockup, as an oils and bombs skill (mockups/chemistry)
+- Decision: "Mock up Chemistry", the version that makes weapon oils and bombs to use on monsters. Only the mockup: building it is not decided.
+- Why: not given. The owner asked if a chemistry skill would be viable; Claude's answer was yes, if it stays clear of Herblore (potions you
+  drink) and Arcana (turning items into others).
+- Details (Claude's choice): 19 recipes, an oil slot and a bomb slot on the Potion belt, a bomb thrown every 40 seconds of fighting.
+
 ## 2026-12-23: Hunter part 3: three armour sets (mockups/hunter)
 - Decision: "Build Hunter part 3". Bearhide, Wolfpelt and Staghorn, with the design's materials, stats and bonuses.
 - Why: not given beyond the go-ahead; they had said Hunter's gear can sit at the same tier as other gear and "just" have "cool effects".

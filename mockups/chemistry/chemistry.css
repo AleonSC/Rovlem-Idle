@@ -1,0 +1,25 @@
+/* Only what Chemistry adds to the game's own styles (written as the USS would be). */
+.node-potion.lab-bomb { color: rgb(240, 150, 70); }
+.node-potion.lab-oil { color: var(--good); }
+.lab-makes { position: absolute; right: 8px; bottom: 6px; padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--gold-bright); background-color: var(--bg-deep); border: 1px solid var(--gold-dark); }
+.app .node-card .node-status { left: 6px; right: auto; padding: 1px 6px 1px 4px; background-color: var(--bg-deep); border: 1px solid var(--gold-dark); }
+.app .node-card .node-art .queue-add { white-space: nowrap; }
+/* the scene */
+.lab-bg { position: absolute; left: 50%; top: -54px; width: 1440px; height: 216px; margin-left: -720px; background-size: 100% 100%; }
+.lab-art { position: absolute; background-size: 100% 100%; }
+.lab-plate { position: absolute; width: 72px; height: 20px; border: 1px solid var(--gold-dark); background-color: #0d0b09; flex-direction: row; align-items: center; justify-content: center; }
+.lab-plate-fill { position: absolute; left: 0; top: 0; bottom: 0; background-color: rgb(110, 88, 45); }
+.work-scene > .lab-caption { font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: var(--gold-bright); flex-direction: row; align-items: center; }
+.lab-caption .banner-gem { margin-right: 8px; }
+/* the fight: the oil and the bomb beside your plate, as Arcana's stores sit on a scene */
+.lab-slots { position: absolute; left: 262px; top: 13px; }
+.app .btn.slot-btn.lab-slot { position: relative; top: auto; right: auto; margin: 0 8px 0 0; }
+.lab-spark { position: absolute; width: 6px; height: 6px; border: 1px solid rgb(90, 34, 16); }
+.lab-splat { position: absolute; font-size: 18px; font-weight: 700; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }
+.splat-poison { color: rgb(130, 220, 90); }
+.portrait .skill-xp-to { margin-left: 6px; }
+.portrait .work-scene > .lab-caption { left: auto; right: 8px; }
+.lab-tight .combat-bar-chips, .lab-tighter .combat-bar-chevron { display: none; }
+.lab-tighter .combat-bar-icon { width: 28px; height: 28px; margin-right: 8px; }
+.lab-tighter .combat-bar-btn { padding: 0 8px; }
+.portrait .node-group-count-nums { flex-shrink: 0; }
