@@ -110,7 +110,7 @@ namespace Lemrov
             Cosmetic(c, "cursor_rune_ring", "Rune Ring", CosmeticSlot.Cursor, 200000, "A violet reticle with runes, slowly turning.");
 
             // The character's outfits and look weapons: one per CharacterLooks entry, id = prefix + its id.
-            Cosmetic(c, "outfit_adventurer", "Adventurer", CosmeticSlot.Outfit, 0, "Tunic, helm and sturdy trousers.", true);
+            Cosmetic(c, "outfit_adventurer", "Adventurer", CosmeticSlot.Outfit, 0, "Tunic, helm and sturdy trousers. While you work, your skilling outfit, gloves and stealth gear show over it.", true);
             Cosmetic(c, "outfit_hooded", "Hooded", CosmeticSlot.Outfit, 75000, "A deep hood for quiet roads.");
             Cosmetic(c, "outfit_robe", "Robe", CosmeticSlot.Outfit, 75000, "A long, plain scholar's robe.");
             Cosmetic(c, "outfit_wizard", "Wizard", CosmeticSlot.Outfit, 150000, "Robe and tall pointed hat.");

@@ -231,6 +231,7 @@ namespace Lemrov.Unity.UI
                 bool open = !box.ClassListContains("open");
                 box.EnableInClassList("open", open);
                 Settings.SetOpen(key, open);
+                UiSound.Fold(open);
             });
         }
 
@@ -240,7 +241,13 @@ namespace Lemrov.Unity.UI
         {
             Button btn = null;
             Action apply = null;
-            btn = IconBtn("icon_minus", () => { Settings.SetOpen(key, card.ClassListContains("minimized")); apply(); }, "Minimize", "min-btn");
+            btn = IconBtn("icon_minus", () =>
+            {
+                bool open = card.ClassListContains("minimized");
+                Settings.SetOpen(key, open);
+                apply();
+                UiSound.Fold(open);
+            }, "Minimize", "min-btn");
             var icon = btn[0]; // pixel art, not a "–"/"+" glyph (the font lacks most symbols)
             apply = () =>
             {

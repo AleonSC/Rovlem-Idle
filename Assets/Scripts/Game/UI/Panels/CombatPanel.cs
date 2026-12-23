@@ -476,6 +476,7 @@ namespace Lemrov.Unity.UI
                 bool folded = !card.ClassListContains("folded");
                 applyFold(folded);
                 Settings.SetOpen(foldKey, !folded);
+                UiSound.Fold(!folded);
             });
             head.Add(fold);
             applyFold(!Settings.IsOpen(foldKey, true));

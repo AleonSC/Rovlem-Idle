@@ -33,7 +33,13 @@ namespace Lemrov.Unity.UI
         {
             Button btn = null;
             Action apply = null;
-            btn = Ui.Btn("", () => { Settings.SetOpen(key, header.ClassListContains("minimized")); apply(); }, "btn-ghost", "square-fold-btn", "header-fold-btn");
+            btn = Ui.Btn("", () =>
+            {
+                bool open = header.ClassListContains("minimized");
+                Settings.SetOpen(key, open);
+                apply();
+                UiSound.Fold(open);
+            }, "btn-ghost", "square-fold-btn", "header-fold-btn");
             var icon = Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "Minimize", "header-fold-icon");
             btn.Add(icon);
             apply = () =>
@@ -134,13 +140,16 @@ namespace Lemrov.Unity.UI
         int sceneOn;
         float sceneFade = 1f; // 0..1 through the cross-fade; 1 = settled
         const float SceneFadeSeconds = 0.9f, BackdropOpacity = 0.2f; // as .node-backdrop / .node-blur in skills.uss
-        /// <summary>A tree's or plant's own place, and the place of a Thieving job (living light only), show brighter (the owner's picks,
-        /// as Sailing's 45%). A tree's or plant's takes only half the hour's tint, as it has a light of its own (a moon, a sunset); a job's
-        /// is always at night and takes none. Their cards' blurs stay at BackdropOpacity, so they read as well.</summary>
+        /// <summary>A tree's or plant's own place, and (living light only) the place of a Thieving job and Fishing's waters, show brighter
+        /// (the owner's picks, as Sailing's 45%). A tree's or plant's takes only half the hour's tint, as it has a light of its own (a moon,
+        /// a sunset); a water takes all of it (<see cref="PlaceTintShare"/>); a job's is always at night and takes none. Their cards' blurs
+        /// stay at BackdropOpacity, so they read as well.</summary>
         const float PlaceOpacity = 0.45f, PlaceTint = 0.5f;
-        /// <summary>Per scene layer: it shows such a place (or Foraging's living tent, <see cref="BasePlace"/>).</summary>
+        /// <summary>Per scene layer: it shows such a place (or Foraging's living tent or Fishing's living open water, <see cref="BasePlace"/>).</summary>
         readonly bool[] scenePlace = new bool[2];
-        bool BrightPlaces { get { return ArtScenes(skill.Id) != null || skill.Id == "thieving"; } }
+        bool BrightPlaces { get { return ArtScenes(skill.Id) != null || skill.Id == "thieving" || (skill.Id == "fishing" && livingShown == 1); } }
+        /// <summary>How much of the hour's tint a bright place takes: all of it under water, where the only light is the sky's.</summary>
+        float PlaceTintShare { get { return skill.Id == "fishing" ? 1f : PlaceTint; } }
         UnityEngine.Texture2D backdropTex, blurTex;
         NodeDef sceneNode;
         /// <summary>Devotion: the patron whose temple shows (Devotion.BackdropId); swapped when you choose another.</summary>
@@ -730,6 +739,7 @@ namespace Lemrov.Unity.UI
                 foreach (var g in groups) g.SetOpen(!folded, false);
                 foreach (var c in cards) c.SetFolded(folded, false);
                 Settings.SaveFolds(); // once, not per card
+                UiSound.Fold(!folded);
             }, "btn-ghost", "fold-all-btn", "square-fold-btn");
             // Two chevrons stacked: "all" rather than one card's fold.
             btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
@@ -747,7 +757,7 @@ namespace Lemrov.Unity.UI
             {
                 bool f = folded;
                 string chevron = f ? "chevron_up" : "chevron_down", hint = f ? "Fold every card here" : "Unfold every card here";
-                var btn = Ui.Btn("", () => fold(f), "btn-ghost", "group-fold-btn", "square-fold-btn");
+                var btn = Ui.Btn("", () => { fold(f); UiSound.Fold(!f); }, "btn-ghost", "group-fold-btn", "square-fold-btn");
                 btn.RegisterCallback<ClickEvent>(e => e.StopPropagation());
                 btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
                 btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
@@ -987,7 +997,7 @@ namespace Lemrov.Unity.UI
             if (bubbles != null) bubbles.SetLight(tint);
             for (int i = 0; i < sceneLayers.Length; i++)
             {
-                var g = scenePlace[i] ? new UnityEngine.Color(glow.r, glow.g, glow.b, glow.a * PlaceTint) : glow;
+                var g = scenePlace[i] ? new UnityEngine.Color(glow.r, glow.g, glow.b, glow.a * PlaceTintShare) : glow;
                 sceneLayers[i].style.unityBackgroundImageTintColor = LayerTint(i, tint);
                 waterLights[i].style.unityBackgroundImageTintColor = g;
                 Ui.Show(waterLights[i], glow.a > 0);
@@ -1003,7 +1013,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The hour's tint as scene layer i takes it.</summary>
         UnityEngine.Color LayerTint(int i, UnityEngine.Color tint)
         {
-            return scenePlace[i] ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTint) : tint;
+            return scenePlace[i] ? UnityEngine.Color.Lerp(UnityEngine.Color.white, tint, PlaceTintShare) : tint;
         }
 
         static UnityEngine.Color Step(UnityEngine.Color c)
@@ -1799,7 +1809,9 @@ namespace Lemrov.Unity.UI
                 Ui.OnClick(fold, e =>
                 {
                     e.StopPropagation(); // folding shouldn't start/stop the card's action
-                    SetFolded(!Root.ClassListContains("folded"));
+                    bool shut = !Root.ClassListContains("folded");
+                    SetFolded(shut);
+                    UiSound.Fold(!shut);
                 });
                 Root.Add(fold);
                 foldKey = "fold.node/" + node.Id;

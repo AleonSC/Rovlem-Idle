@@ -200,7 +200,12 @@ namespace Lemrov.Unity.UI
             item.userData = "Error log bugs crash";
             var body = Ui.Div("set-body");
             var row = Row(item, "Error log", "", out errorNote,
-                Ui.Btn("View", () => FoldMotion.Set(item, body, !item.ClassListContains("open")), "btn-small"),
+                Ui.Btn("View", () =>
+                {
+                    bool open = !item.ClassListContains("open");
+                    FoldMotion.Set(item, body, open);
+                    UiSound.Fold(open);
+                }, "btn-small"),
                 Ui.Btn("Copy", CopyErrors, "btn-small"));
             row.EnableInClassList("set-first", !HasRow(card));
             errorList = Ui.Div("error-log-list");

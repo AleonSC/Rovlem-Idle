@@ -75,7 +75,7 @@ namespace Lemrov.Unity.UI
             Ui.SetText(next, i == UiTour.Steps.Count - 1 ? "GOT IT" : "NEXT");
             int k = 0;
             foreach (var p in pips.Children()) p.EnableInClassList("on", k++ == i);
-            AudioManager.Sfx("open", 0.35f);
+            UiSound.Play(UiSounds.Open);
             if (entered != null) entered(UiTour.Steps[i].Target);
         }
 

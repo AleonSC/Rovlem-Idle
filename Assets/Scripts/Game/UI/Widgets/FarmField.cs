@@ -284,6 +284,7 @@ namespace Lemrov.Unity.UI
                     bool fold = !Root.ClassListContains("folded");
                     Root.EnableInClassList("folded", fold);
                     Settings.SetOpen(foldKey, !fold);
+                    UiSound.Fold(!fold);
                 });
 
                 // The art: a node card's little scene (sky and hills in the skill's colour over the soil strip), the plot's
