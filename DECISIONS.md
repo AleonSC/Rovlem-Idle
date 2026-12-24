@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: Food icons: no plate behind cooked food (mockups/item-icons)
+- Decision: "No plate behind cooked food". A cooked fish or cut is the raw one browned, with the grill's bars on it. Applies to every cooked food icon.
+- Why: not given (said on seeing the cooked fish drawn on a round white plate).
+- Rejected: the plate behind every cooked fish and roast.
+
 ## 2026-12-24: The robes' fabrics are drawn again (mockups/item-icons)
 - Decision: "Use the folded fabrics and put them all in": set B of `10-fabrics` (each cloth a folded square; Harpy Feather and Phoenix Plume are feathers),
   and the 36 leather and robe icons and 4 hides go in the game with them.

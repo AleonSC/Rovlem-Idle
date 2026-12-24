@@ -179,6 +179,7 @@ redraw one this way, never touch it up in the old style.
 - [ ] Big shapes, three flat tones a colour (`plain` does this), a dark outline. No texture, no small detail that has to be seen (under 2 px).
 - [ ] One accent colour at most besides the object's own: a red band, a gold collar, a badge.
 - [ ] A thing you could pick up. No plus signs, arrows, stars or sparks floating over it.
+- [ ] Cooked food: the raw one browned, with the grill's bars on it. No plate behind it; a stew or pie has its bowl or dish.
 - [ ] Tool tiers share the object and change its material (`METAL`), so a line of upgrades reads as one thing. Weapons and armour are the other
       way round: every tier has a shape of its own, the one you see worn (see Item).
 - [ ] Long tools lean to the right, head at the top (a pen, nib down); everything else stands on the bottom of the frame.

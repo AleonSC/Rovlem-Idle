@@ -6,11 +6,12 @@ import subprocess
 from PIL import Image, ImageDraw
 
 import gamekit  # noqa: F401
-from art.item_icons import ITEM_ICONS
 from art.core import font
+import farm
+import food
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BEFORE = "3ed71346c"  # the last commit with these sets' first icons
+BEFORE = "6a795a7eb"  # the last commit with this group's first icons
 BACK, CARD, INK, GOLD = "#15110f", "#231d1a", "#cbbfae", "#ecc468"
 S = 3
 
@@ -20,14 +21,23 @@ def old(k):
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
-ROBES = "linen cotton shroud wool spidersilk harpy mothsilk wispweave phoenix".split()
+W = lambda s: s.split()
+FISH = "shrimp perch trout mackerel salmon pike sea_bass catfish sturgeon glimmerfin moonray anglerfish"
+HERBS = "mint sage thyme lavender moonleaf"
+CROPS = "potato onion cabbage wheat pumpkin moonmelon emberpepper starwheat"
 SHEETS = {
-    "9-new-leather-and-robes": ("The new leather, robes and hides", [[t + "_" + p for t in ROBES] for p in ("hat", "robe_top", "robe_bottom")]
-                                + [["%s_%s" % (t, p) for t in ("snakeskin", "pigskin", "shadowhide") for p in ("coif", "body", "chaps")], ["hide_" + h for h in "snake pig shadow fox".split()]]),
+    "12-fish-and-meat": ("Fish and meat", [["raw_" + k for k in W(FISH)], W(FISH), ["raw_" + k for k in W("chicken duck rabbit goat mutton pork beef yak bison")],
+                                           W("roast_chicken roast_duck rabbit_stew goat_curry mutton_chop pork_roast beef_steak yak_stew bison_roast")]),
+    "13-dishes-and-drinks": ("Dishes, rations and drinks", [W("bread baked_potato vegetable_soup omelette pumpkin_pie custard cheese fish_pie truffle_pie ember_stew fish_stew"),
+                                                            W("starbread glazed_moonray starfeast burnt_food cooking_dish hardtack trail_biscuit trail_ration field_ration soldiers_ration"),
+                                                            W("nettle_tea berry_tea sunfruit_tea mint_tea sage_tea thyme_tea lavender_tea mushroom_brew glowcap_brew starbloom_tonic moonleaf_tonic")]),
+    "14-farm": ("Farm goods", [W(CROPS + " apple pear plum cherry starfruit"), W("wild_berries mushroom sunfruit glowcap starbloom weeds " + HERBS),
+                               W("egg wool milk truffle golden_fleece honeycomb compost") + [k + "_sapling" for k in W("apple pear plum cherry starfruit")],
+                               [k + "_seed" for k in W(CROPS + " " + HERBS)]]),
 }
 
 
-NEW = {k: ITEM_ICONS[k][1] for _, lines in SHEETS.values() for ks in lines for k in ks}
+NEW = dict(food.ICONS, **farm.ICONS)
 
 
 def sheet(name, title, lines):
@@ -62,4 +72,4 @@ def small(name, icons, s=2, n=15):
 if __name__ == "__main__":
     for k, v in SHEETS.items():
         sheet(k, *v)
-    small("11-small", NEW, n=13)
+    small("15-small", NEW, n=13)
