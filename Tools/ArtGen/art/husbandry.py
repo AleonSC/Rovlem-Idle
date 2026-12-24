@@ -1,4 +1,4 @@
-"""Husbandry: animals kept in pens (ContentDb.Husbandry), their produce and a stablehand's barn chores."""
+"""Husbandry: animals kept in pens (ContentDb.Husbandry) and a stablehand's barn chores (what they give: item_icons/farm.py)."""
 
 from PIL import Image, ImageDraw, ImageOps
 
@@ -280,73 +280,6 @@ RARE_ANIMALS["golden_ram"] = (golden_ram, ("#e8b84a", "#fff4c0", "#c8902a"))
 
 
 # ---------------- Produce ----------------
-
-def egg():
-    shell = hexc("#f2e6c8")
-
-    def draw(c):
-        _shadow(c, 0.28, 0.72, 0.86)
-        c.ellipse(0.28, 0.18, 0.72, 0.86, shade(shell, 0.8))
-        c.ellipse(0.30, 0.18, 0.70, 0.82, shell)
-        c.ellipse(0.38, 0.28, 0.48, 0.42, hexc("#fffaf0"))
-    return draw
-
-
-def wool():
-    w = hexc("#efeae0")
-
-    def draw(c):
-        _shadow(c, 0.16, 0.84, 0.84)
-        for x, y, r in ((0.32, 0.56, 0.16), (0.52, 0.46, 0.18), (0.70, 0.58, 0.15), (0.46, 0.66, 0.15), (0.62, 0.70, 0.12)):
-            c.circle(x, y + 0.02, r, shade(w, 0.78))
-            c.circle(x, y, r, w)
-        c.line([(0.24, 0.60), (0.78, 0.50)], hexc("#c8a060"), 0.02)  # a tie of twine
-    return draw
-
-
-def milk():
-    """A wooden pail of milk."""
-    wood, cream = hexc("#8a6237"), hexc("#f6f2e8")
-
-    def draw(c):
-        _shadow(c, 0.16, 0.84, 0.88)
-        c.poly([(0.18, 0.34), (0.82, 0.34), (0.74, 0.86), (0.26, 0.86)], wood)
-        for x in (0.34, 0.50, 0.66):
-            c.line([(x, 0.36), (x - (x - 0.5) * 0.16, 0.84)], shade(wood, 0.75), 0.015)
-        c.rect(0.20, 0.48, 0.80, 0.52, hexc("#5a5e66"))
-        c.rect(0.24, 0.72, 0.76, 0.76, hexc("#5a5e66"))
-        c.ellipse(0.18, 0.28, 0.82, 0.40, shade(wood, 0.8))
-        c.ellipse(0.22, 0.30, 0.78, 0.38, cream)
-        c.line([(0.18, 0.34), (0.50, 0.10), (0.82, 0.34)], hexc("#5a5e66"), 0.02)
-    return draw
-
-
-def truffle():
-    t = hexc("#3a2a24")
-
-    def draw(c):
-        _shadow(c, 0.18, 0.82, 0.86)
-        c.circle(0.42, 0.58, 0.22, shade(t, 0.8))
-        c.circle(0.40, 0.56, 0.20, t)
-        c.circle(0.66, 0.66, 0.15, shade(t, 0.85))
-        for x, y in ((0.34, 0.50), (0.46, 0.62), (0.62, 0.62), (0.40, 0.66)):
-            c.circle(x, y, 0.02, hexc("#6a5448"))
-        c.line([(0.58, 0.40), (0.66, 0.30)], hexc("#5f8a3e"), 0.03)  # a sprig of earth's green
-    return draw
-
-
-def golden_fleece():
-    g = hexc("#e8b84a")
-
-    def draw(c):
-        _shadow(c, 0.12, 0.88, 0.86)
-        c.poly([(0.14, 0.40), (0.86, 0.34), (0.80, 0.78), (0.20, 0.82)], shade(g, 0.75))
-        for x, y, r in ((0.30, 0.48, 0.13), (0.50, 0.44, 0.14), (0.70, 0.46, 0.12), (0.36, 0.66, 0.13), (0.58, 0.66, 0.13)):
-            c.circle(x, y, r, g)
-        for x, y in ((0.30, 0.42), (0.56, 0.40), (0.62, 0.64)):
-            c.circle(x, y, 0.03, hexc("#fff4c0"))
-    return draw
-
 
 # ---------------- A stablehand's chores (Husbandry rank 0) ----------------
 

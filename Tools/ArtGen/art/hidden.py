@@ -1,27 +1,10 @@
 """The hidden places Cartography finds in the middle of the map (ContentDb.Cartography.cs) that have no kin among the other
-nodes, and the honeycomb the wild hive gives. mockups/hidden-nodes has the ten the owner chose from."""
+nodes (the honeycomb the wild hive gives: item_icons/farm.py). mockups/hidden-nodes has the ten the owner chose from."""
 
 from .core import hexc, shade
 
 SH = (0, 0, 0, 70)
 LOGS = (("#8a5a32", "#dcb47c"), ("#d8d0be", "#f0e2c0"), ("#7a3a2a", "#e0905a"), ("#7a7444", "#d6cc8a"))  # bark, cut end: whatever the tide brings
-
-
-def honeycomb(c):  # a broken slab of comb, honey running off it
-    wall, wax, honey = hexc("#9a5410"), hexc("#d08420"), hexc("#ffbe34")
-    c.poly([(0.10, 0.34), (0.26, 0.12), (0.72, 0.08), (0.92, 0.30), (0.88, 0.64), (0.68, 0.82), (0.28, 0.80), (0.08, 0.60)], wall)
-    c.poly([(0.10, 0.60), (0.28, 0.73), (0.68, 0.75), (0.90, 0.56), (0.88, 0.64), (0.68, 0.82), (0.28, 0.80)], wax)
-    u = 1 / 32
-    for y0, xs, gone in ((5, (8, 13, 18, 23), 3), (10, (5, 10, 15, 20, 25), 1), (15, (8, 13, 18, 23), 2), (20, (10, 15, 20), 9)):
-        for i, x0 in enumerate(xs):  # cells 4 px across, the wax showing between them
-            cell = honey if i != gone else hexc("#5a2c0a")
-            c.rect((x0 + 1) * u, y0 * u, (x0 + 3) * u, (y0 + 4) * u, cell)
-            c.rect(x0 * u, (y0 + 1) * u, (x0 + 4) * u, (y0 + 3) * u, cell)
-            if i != gone:
-                c.rect((x0 + 1) * u, (y0 + 1) * u, (x0 + 2) * u, (y0 + 2) * u, hexc("#fff6c0"))
-    c.line([(0.38, 0.78), (0.38, 0.90)], honey, 0.07)
-    c.circle(0.38, 0.92, 0.045, honey)
-    c.line([(0.60, 0.80), (0.60, 0.85)], honey, 0.06)
 
 
 def wild_hive(c):  # a hollow trunk with golden comb showing, bees round it
@@ -113,6 +96,6 @@ def dragons_hoard(c):  # a red dragon asleep round a hill of gold
         c.circle(x, y, 0.03, shade(gold, 1.5))
 
 
-SUBJECTS = {"honeycomb": ("Items", honeycomb), "wild_hive": ("Nodes", wild_hive), "breakin_smugglers_stash": ("Nodes", smugglers_stash),
+SUBJECTS = {"wild_hive": ("Nodes", wild_hive), "breakin_smugglers_stash": ("Nodes", smugglers_stash),
             "tree_driftwood_cove": ("Nodes", driftwood_cove), "rock_crystal_geode": ("Nodes", crystal_geode),
             "heist_dragons_hoard": ("Nodes", dragons_hoard)}

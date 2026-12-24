@@ -6,34 +6,6 @@ from .core import hexc, shade
 from . import arms, look_weapons, outfit_art, wardrobe
 
 
-def shrimp(body):
-    body = hexc(body)
-
-    def draw(c):
-        # C-shaped curl: head top-left, body arcs round the right, tail tucks in at the bottom.
-        cx, cy, R = 0.50, 0.50, 0.24
-        angles = [150, 112, 74, 36, -2, -40, -78]
-        pts = []
-        for i, deg in enumerate(angles):
-            a = math.radians(deg)
-            pts.append((cx + math.cos(a) * R, cy - math.sin(a) * R, 0.15 - i * 0.013))
-        tx, ty, tr = pts[-1]
-        c.poly([(tx - 0.02, ty), (tx - 0.20, ty - 0.02), (tx - 0.16, ty + 0.10)], shade(body, 0.80))  # tail fan
-        c.line([(tx - 0.03, ty + 0.01), (tx - 0.17, ty + 0.03)], shade(body, 1.2), 0.012)
-        for i, (x, y, r) in reversed(list(enumerate(pts))):
-            c.circle(x, y + 0.012, r, shade(body, 0.72))
-            c.circle(x, y, r * 0.92, body if i % 2 == 0 else shade(body, 0.93))
-            c.circle(x - r * 0.25, y - r * 0.35, r * 0.32, shade(body, 1.35))
-        hx, hy, hr = pts[0]
-        for k in range(3):  # little legs under the body
-            x, y, r = pts[2 + k]
-            c.line([(x - r * 0.5, y + r * 0.6), (x - r * 0.9, y + r * 1.1)], shade(body, 0.6), 0.015)
-        c.line([(hx - 0.06, hy - 0.08), (0.10, 0.12), (0.34, 0.06)], shade(body, 0.55), 0.015)  # antennae
-        c.line([(hx - 0.02, hy - 0.10), (0.24, 0.08), (0.46, 0.10)], shade(body, 0.55), 0.012)
-        c.circle(hx - 0.04, hy - 0.03, 0.028, (20, 14, 10, 255))
-    return draw
-
-
 def tree(leaf, trunk="#6b4426", shape="round", marks=None, sparkle=None):
     """marks: dark streaks on the trunk (birch); sparkle: glints in the crown (silverbark)."""
     leaf, trunk = hexc(leaf), hexc(trunk)

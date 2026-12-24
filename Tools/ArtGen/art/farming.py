@@ -2,21 +2,6 @@
 
 from .core import hexc, shade
 from .pets import _eye
-from .thieving import bread
-
-
-def compost():
-    """Farming's compost (from the bin): a steaming heap of dark soil flecked with green and char."""
-    def draw(c):
-        soil = hexc("#4a3424")
-        c.ellipse(0.14, 0.80, 0.86, 0.94, (0, 0, 0, 70))
-        c.poly([(0.14, 0.86), (0.30, 0.50), (0.50, 0.40), (0.70, 0.50), (0.86, 0.86)], shade(soil, 0.8))
-        c.poly([(0.20, 0.82), (0.34, 0.52), (0.50, 0.44), (0.66, 0.52), (0.80, 0.82)], soil)
-        for x, y, col in ((0.36, 0.62, "#7a9a3a"), (0.58, 0.58, "#a89a4a"), (0.48, 0.72, "#7a9a3a"), (0.66, 0.72, "#2a2420"), (0.30, 0.76, "#2a2420")):
-            c.circle(x, y, 0.04, hexc(col))
-        c.line([(0.44, 0.36), (0.40, 0.26), (0.46, 0.16)], (170, 170, 170, 130), 0.04)  # steam
-        c.line([(0.58, 0.38), (0.62, 0.28)], (170, 170, 170, 110), 0.03)
-    return draw
 
 
 def icon_compost_bin():
@@ -142,156 +127,6 @@ def head_starwheat(c, x):
         c.ellipse(x, y + 0.02, x + 0.06, y + 0.08, shade(g, 1.3))
     c.poly([(x + 0.1, 0.12), (x + 0.12, 0.18), (x + 0.1, 0.24), (x + 0.08, 0.18)], hexc("#ffffff"))
 
-def potato():
-    s = hexc("#c49a5a")
-    def draw(c):
-        c.ellipse(0.16, 0.80, 0.84, 0.92, (0, 0, 0, 60))
-        c.ellipse(0.14, 0.32, 0.86, 0.84, shade(s, 0.72))
-        c.ellipse(0.14, 0.28, 0.84, 0.78, s)
-        c.ellipse(0.26, 0.34, 0.54, 0.48, shade(s, 1.3))
-        for x, y in ((0.40, 0.60), (0.64, 0.46), (0.68, 0.66)):
-            c.circle(x, y, 0.025, shade(s, 0.55))
-    return draw
-
-def onion():
-    s = hexc("#c8743a")
-    def draw(c):
-        c.ellipse(0.20, 0.82, 0.80, 0.94, (0, 0, 0, 60))
-        c.poly([(0.44, 0.24), (0.50, 0.06), (0.56, 0.24)], hexc("#7cb04a"))
-        c.circle(0.50, 0.56, 0.32, shade(s, 0.7))
-        c.circle(0.49, 0.54, 0.30, s)
-        c.poly([(0.40, 0.30), (0.50, 0.20), (0.60, 0.30)], s)
-        for dx in (-0.14, 0.0, 0.14):
-            c.line([(0.50 + dx * 0.3, 0.26), (0.50 + dx, 0.56), (0.50 + dx * 0.3, 0.84)], shade(s, 1.25), 0.015)
-        c.line([(0.42, 0.86), (0.40, 0.94)], hexc("#e6dcc4"), 0.015)
-        c.line([(0.56, 0.86), (0.60, 0.94)], hexc("#e6dcc4"), 0.015)
-    return draw
-
-def cabbage():
-    g = hexc("#8cc05a")
-    def draw(c):
-        c.ellipse(0.14, 0.82, 0.86, 0.94, (0, 0, 0, 60))
-        c.circle(0.50, 0.54, 0.36, shade(g, 0.6))
-        c.circle(0.50, 0.52, 0.33, g)
-        c.ellipse(0.26, 0.22, 0.74, 0.62, shade(g, 1.25))
-        c.ellipse(0.34, 0.30, 0.62, 0.50, shade(g, 1.5))
-        c.line([(0.50, 0.40), (0.50, 0.82)], shade(g, 0.7), 0.025)
-        c.line([(0.50, 0.60), (0.30, 0.48)], shade(g, 0.7), 0.02)
-        c.line([(0.50, 0.66), (0.72, 0.52)], shade(g, 0.7), 0.02)
-    return draw
-
-def wheat():
-    g = hexc("#e0b24a")
-    def draw(c):
-        for i, dx in enumerate((-0.14, -0.05, 0.05, 0.14)):
-            top = (0.50 + dx * 1.8, 0.14 + (i % 2) * 0.04)
-            c.line([(0.50 + dx * 0.4, 0.92), top], shade(g, 0.7), 0.03)
-            for k in range(4):
-                y = top[1] + k * 0.06
-                c.ellipse(top[0] - 0.05, y, top[0] + 0.01, y + 0.06, g)
-                c.ellipse(top[0] - 0.01, y + 0.02, top[0] + 0.05, y + 0.08, shade(g, 1.2))
-        c.rect(0.38, 0.64, 0.62, 0.71, hexc("#8a6237"))
-    return draw
-
-def pumpkin():
-    p = hexc("#e07a26")
-    def draw(c):
-        c.ellipse(0.10, 0.82, 0.90, 0.94, (0, 0, 0, 60))
-        c.ellipse(0.10, 0.30, 0.90, 0.88, shade(p, 0.65))
-        c.ellipse(0.10, 0.28, 0.90, 0.84, p)
-        c.ellipse(0.30, 0.28, 0.70, 0.84, shade(p, 1.12))
-        c.line([(0.30, 0.32), (0.28, 0.80)], shade(p, 0.72), 0.02)
-        c.line([(0.70, 0.32), (0.72, 0.80)], shade(p, 0.72), 0.02)
-        c.ellipse(0.38, 0.34, 0.50, 0.46, shade(p, 1.45))
-        c.rect(0.46, 0.14, 0.56, 0.32, hexc("#6b4426"))
-        c.poly([(0.56, 0.20), (0.80, 0.10), (0.70, 0.26)], hexc("#4a7d34"))
-    return draw
-
-def moonmelon():
-    s = hexc("#6a8ad0")
-    def draw(c):
-        c.ellipse(0.10, 0.82, 0.90, 0.94, (0, 0, 0, 60))
-        c.ellipse(0.10, 0.24, 0.90, 0.88, shade(s, 0.65))
-        c.ellipse(0.10, 0.22, 0.90, 0.84, s)
-        for x in (0.30, 0.50, 0.70):
-            c.line([(x, 0.26), (x + 0.02, 0.82)], shade(s, 1.35), 0.03)
-        c.ellipse(0.24, 0.30, 0.40, 0.42, hexc("#eef2ff"))
-        c.circle(0.68, 0.36, 0.025, hexc("#fff6c8"))
-    return draw
-
-def emberpepper():
-    r = hexc("#d83a26")
-    def draw(c):
-        c.ellipse(0.20, 0.84, 0.80, 0.94, (0, 0, 0, 60))
-        c.poly([(0.30, 0.28), (0.66, 0.28), (0.74, 0.46), (0.40, 0.90), (0.30, 0.60)], shade(r, 0.7))
-        c.poly([(0.32, 0.28), (0.64, 0.28), (0.70, 0.44), (0.42, 0.84), (0.32, 0.58)], r)
-        c.poly([(0.40, 0.32), (0.52, 0.32), (0.42, 0.62)], hexc("#ff9a3a"))
-        c.rect(0.44, 0.16, 0.52, 0.28, hexc("#4a7d34"))
-        c.poly([(0.30, 0.28), (0.66, 0.28), (0.48, 0.22)], hexc("#5f9a43"))
-    return draw
-
-def starwheat():
-    base = wheat()
-    def draw(c):
-        base(c)
-        for x, y in ((0.20, 0.16), (0.82, 0.24), (0.66, 0.06)):
-            c.poly([(x, y - 0.06), (x + 0.02, y), (x, y + 0.06), (x - 0.02, y)], hexc("#fff6c8"))
-            c.poly([(x - 0.06, y), (x, y - 0.02), (x + 0.06, y), (x, y + 0.02)], hexc("#fff6c8"))
-    return draw
-
-class _Inset:
-    """Draws onto part of a canvas: (x, y) in 0..1 lands at (ox + x * k, oy + y * k)."""
-
-    def __init__(self, c, ox, oy, k):
-        self.c, self.ox, self.oy, self.k = c, ox, oy, k
-
-    def _x(self, x):
-        return self.ox + x * self.k
-
-    def _y(self, y):
-        return self.oy + y * self.k
-
-    def ellipse(self, x0, y0, x1, y1, col):
-        self.c.ellipse(self._x(x0), self._y(y0), self._x(x1), self._y(y1), col)
-
-    def circle(self, cx, cy, r, col):
-        self.c.circle(self._x(cx), self._y(cy), r * self.k, col)
-
-    def rect(self, x0, y0, x1, y1, col):
-        self.c.rect(self._x(x0), self._y(y0), self._x(x1), self._y(y1), col)
-
-    def poly(self, pts, col):
-        self.c.poly([(self._x(x), self._y(y)) for x, y in pts], col)
-
-    def line(self, pts, col, w):
-        self.c.line([(self._x(x), self._y(y)) for x, y in pts], col, w * self.k)
-
-
-def seed_pouch(crop_draw, seed):
-    """A Farming seed (ContentDb.Farming): a tied cloth pouch with its crop on the front and seeds spilling out."""
-    cloth, sd = hexc("#c8b088"), hexc(seed)
-
-    def draw(c):
-        c.ellipse(0.06, 0.84, 0.94, 0.96, (0, 0, 0, 60))
-        c.poly([(0.36, 0.26), (0.64, 0.26), (0.88, 0.54), (0.84, 0.90), (0.16, 0.90), (0.12, 0.54)], shade(cloth, 0.7))
-        c.poly([(0.37, 0.26), (0.63, 0.26), (0.85, 0.53), (0.81, 0.86), (0.19, 0.86), (0.15, 0.53)], cloth)
-        c.poly([(0.32, 0.08), (0.42, 0.18), (0.50, 0.06), (0.58, 0.18), (0.68, 0.08), (0.62, 0.28), (0.38, 0.28)], shade(cloth, 0.9))
-        c.line([(0.34, 0.27), (0.66, 0.27)], hexc("#7a5130"), 0.05)  # string
-        crop_draw(_Inset(c, 0.22, 0.32, 0.56))  # the crop, on the front
-        for x, y in ((0.86, 0.90), (0.94, 0.86), (0.08, 0.90)):  # spilled seeds
-            c.ellipse(x - 0.05, y - 0.035, x + 0.05, y + 0.035, shade(sd, 0.65))
-            c.ellipse(x - 0.045, y - 0.04, x + 0.035, y + 0.02, sd)
-    return draw
-
-
-# Farming seeds (ContentDb.Farming): seed id -> (the crop drawn on the pouch, seed colour).
-SEEDS = {
-    "potato_seed": (potato, "#a07a44"), "onion_seed": (onion, "#3a3028"), "cabbage_seed": (cabbage, "#6b4426"),
-    "wheat_seed": (wheat, "#d8b46a"), "pumpkin_seed": (pumpkin, "#f0e6c8"), "moonmelon_seed": (moonmelon, "#8fd0f0"),
-    "emberpepper_seed": (emberpepper, "#ff9a3a"), "starwheat_seed": (starwheat, "#fff6c8"),
-}
-
-
 def icon_watering_can():
     m = hexc("#6f8a9a")
     def draw(c):
@@ -393,150 +228,6 @@ def pet_rabbit():
         _eye(c, 0.22, 0.54, 0.035)
         c.circle(0.10, 0.62, 0.025, hexc("#d07080"))
         c.poly([(0.44, 0.88), (0.62, 0.70), (0.66, 0.78), (0.50, 0.92)], hexc("#8cc05a"))  # a cabbage leaf
-    return draw
-
-
-def baked_potato():
-    s = hexc("#a87a48")
-
-    def draw(c):
-        c.ellipse(0.10, 0.80, 0.90, 0.94, (0, 0, 0, 70))
-        c.ellipse(0.10, 0.38, 0.90, 0.86, shade(s, 0.7))
-        c.ellipse(0.10, 0.36, 0.90, 0.82, s)
-        c.poly([(0.30, 0.46), (0.70, 0.46), (0.62, 0.62), (0.38, 0.62)], hexc("#f4e2a8"))
-        c.rect(0.44, 0.40, 0.58, 0.50, hexc("#ffe46a"))
-        c.rect(0.46, 0.40, 0.52, 0.44, hexc("#fff4b0"))
-        for x in (0.40, 0.60):
-            c.line([(x, 0.30), (x + 0.04, 0.20), (x, 0.10)], (236, 236, 236, 150), 0.03)
-    return draw
-
-
-def soup(broth, bits, wood="#8a5a32"):
-    """A wooden bowl of soup: broth colour and (x, y, r, colour) chunks."""
-    wood, broth = hexc(wood), hexc(broth)
-
-    def draw(c):
-        c.ellipse(0.10, 0.84, 0.90, 0.96, (0, 0, 0, 70))
-        c.poly([(0.08, 0.50), (0.92, 0.50), (0.78, 0.86), (0.22, 0.86)], wood)
-        c.poly([(0.14, 0.64), (0.86, 0.64), (0.80, 0.80), (0.20, 0.80)], shade(wood, 0.8))
-        c.ellipse(0.08, 0.42, 0.92, 0.58, shade(wood, 1.2))
-        c.ellipse(0.13, 0.44, 0.87, 0.56, broth)
-        for x, y, r, col in bits:
-            c.circle(x, y, r, hexc(col))
-        for x in (0.36, 0.56):
-            c.line([(x, 0.36), (x + 0.04, 0.26), (x, 0.16)], (236, 236, 236, 150), 0.03)
-    return draw
-
-
-def pumpkin_pie():
-    crust, fill = hexc("#d8a050"), hexc("#e07a26")
-
-    def draw(c):
-        c.ellipse(0.04, 0.70, 0.96, 0.92, (0, 0, 0, 70))
-        c.poly([(0.08, 0.52), (0.92, 0.52), (0.84, 0.82), (0.16, 0.82)], shade(crust, 0.75))
-        c.ellipse(0.06, 0.40, 0.94, 0.64, crust)
-        c.ellipse(0.14, 0.43, 0.86, 0.61, fill)
-        c.ellipse(0.24, 0.45, 0.50, 0.53, shade(fill, 1.3))
-        for x in (0.14, 0.30, 0.50, 0.70, 0.86):
-            c.circle(x, 0.52, 0.04, shade(crust, 1.15))
-        c.ellipse(0.42, 0.44, 0.58, 0.52, hexc("#f8f0e0"))  # cream
-    return draw
-
-
-def truffle_pie():
-    """A golden pie with a dark truffle filling showing through slits, a truffle on top."""
-    crust, fill, truf = hexc("#d8a050"), hexc("#4a3428"), hexc("#2e2420")
-
-    def draw(c):
-        c.ellipse(0.04, 0.70, 0.96, 0.92, (0, 0, 0, 70))
-        c.poly([(0.08, 0.52), (0.92, 0.52), (0.84, 0.82), (0.16, 0.82)], shade(crust, 0.75))
-        c.ellipse(0.06, 0.40, 0.94, 0.64, crust)
-        c.ellipse(0.14, 0.43, 0.86, 0.61, shade(crust, 1.12))
-        for x in (0.30, 0.50, 0.70):
-            c.line([(x - 0.06, 0.48), (x + 0.04, 0.56)], fill, 0.035)  # slits
-        for x in (0.14, 0.30, 0.50, 0.70, 0.86):
-            c.circle(x, 0.52, 0.04, shade(crust, 1.15))
-        c.circle(0.50, 0.40, 0.09, truf)  # the truffle on top
-        c.circle(0.46, 0.36, 0.025, shade(truf, 1.6))
-    return draw
-
-
-def starbread():
-    base = bread()
-
-    def draw(c):
-        base(c)
-        for x, y in ((0.30, 0.46), (0.62, 0.40), (0.48, 0.60)):
-            c.circle(x, y, 0.025, hexc("#fff6c8"))
-        for x, y in ((0.14, 0.18), (0.84, 0.22)):
-            c.poly([(x, y - 0.06), (x + 0.02, y), (x, y + 0.06), (x - 0.02, y)], hexc("#fff6c8"))
-            c.poly([(x - 0.06, y), (x, y - 0.02), (x + 0.06, y), (x, y + 0.02)], hexc("#fff6c8"))
-    return draw
-
-
-def omelette():
-    """A folded omelette on a plate, flecks of onion."""
-    plate, egg = hexc("#e8e4da"), hexc("#f2c94a")
-
-    def draw(c):
-        c.ellipse(0.04, 0.70, 0.96, 0.92, (0, 0, 0, 70))
-        c.ellipse(0.04, 0.50, 0.96, 0.86, shade(plate, 0.8))
-        c.ellipse(0.06, 0.48, 0.94, 0.82, plate)
-        c.poly([(0.16, 0.66), (0.30, 0.44), (0.62, 0.38), (0.84, 0.52), (0.80, 0.68), (0.30, 0.74)], shade(egg, 0.8))
-        c.poly([(0.20, 0.62), (0.32, 0.44), (0.62, 0.40), (0.80, 0.52), (0.70, 0.60), (0.32, 0.66)], egg)
-        c.ellipse(0.34, 0.44, 0.56, 0.52, shade(egg, 1.2))
-        for x, y in ((0.40, 0.56), (0.56, 0.50), (0.66, 0.56)):
-            c.circle(x, y, 0.025, hexc("#8cc05a"))
-    return draw
-
-
-def custard():
-    """Pale yellow custard set in a clay dish, a browned top."""
-    clay, cream = hexc("#b0663a"), hexc("#f4dc8a")
-
-    def draw(c):
-        c.ellipse(0.08, 0.80, 0.92, 0.94, (0, 0, 0, 70))
-        c.poly([(0.10, 0.52), (0.90, 0.52), (0.82, 0.86), (0.18, 0.86)], clay)
-        c.poly([(0.16, 0.68), (0.84, 0.68), (0.80, 0.82), (0.20, 0.82)], shade(clay, 0.8))
-        c.ellipse(0.08, 0.42, 0.92, 0.62, shade(clay, 1.2))
-        c.ellipse(0.14, 0.45, 0.86, 0.59, cream)
-        c.ellipse(0.30, 0.48, 0.52, 0.54, hexc("#d8a04a"))
-        c.ellipse(0.56, 0.50, 0.70, 0.55, hexc("#d8a04a"))
-        c.ellipse(0.20, 0.47, 0.36, 0.51, shade(cream, 1.15))
-    return draw
-
-
-def cheese():
-    """A cheese wheel with a wedge cut out."""
-    rind, body = hexc("#d89a30"), hexc("#f6d667")
-
-    def draw(c):
-        c.ellipse(0.06, 0.78, 0.94, 0.94, (0, 0, 0, 70))
-        c.rect(0.08, 0.46, 0.92, 0.78, shade(rind, 0.85))
-        c.ellipse(0.08, 0.64, 0.92, 0.90, shade(rind, 0.85))
-        c.ellipse(0.08, 0.32, 0.92, 0.60, rind)
-        c.ellipse(0.12, 0.35, 0.88, 0.57, body)
-        c.poly([(0.50, 0.46), (0.88, 0.40), (0.92, 0.48), (0.92, 0.78), (0.50, 0.78)], body)  # the cut face
-        c.line([(0.50, 0.46), (0.50, 0.78)], shade(body, 0.8), 0.02)
-        for x, y, r in ((0.30, 0.44, 0.035), (0.62, 0.60, 0.04), (0.78, 0.68, 0.03), (0.44, 0.50, 0.025)):
-            c.circle(x, y, r, shade(body, 0.8))
-    return draw
-
-
-def fish_pie():
-    """A pie in a clay dish: mashed potato lid, a fish tail poking out."""
-    clay, mash = hexc("#b0663a"), hexc("#f2e2b0")
-
-    def draw(c):
-        c.ellipse(0.06, 0.80, 0.94, 0.94, (0, 0, 0, 70))
-        c.poly([(0.08, 0.54), (0.92, 0.54), (0.84, 0.86), (0.16, 0.86)], clay)
-        c.ellipse(0.06, 0.42, 0.94, 0.64, shade(clay, 1.2))
-        c.ellipse(0.12, 0.40, 0.88, 0.60, mash)
-        for x in (0.26, 0.42, 0.58, 0.74):
-            c.circle(x, 0.46, 0.06, shade(mash, 1.08))
-            c.circle(x + 0.02, 0.44, 0.025, hexc("#e0a85a"))
-        c.poly([(0.66, 0.40), (0.78, 0.22), (0.86, 0.30), (0.74, 0.42)], hexc("#e88a6a"))  # tail
-        c.poly([(0.78, 0.22), (0.72, 0.14), (0.90, 0.20), (0.86, 0.30)], hexc("#c8664a"))
     return draw
 
 
@@ -673,26 +364,6 @@ def planter_crop(head, stage):
     return draw
 
 
-def herb_bunch(leaf, flower=None, tie="#c8a060"):
-    """A herb item: a bunch of sprigs tied with twine."""
-    lf, tie = hexc(leaf), hexc(tie)
-
-    def draw(c):
-        c.ellipse(0.20, 0.84, 0.80, 0.96, (0, 0, 0, 60))
-        for i, (x0, x1) in enumerate(((0.46, 0.22), (0.48, 0.40), (0.52, 0.62), (0.54, 0.80))):
-            c.line([(0.50, 0.90), (x0, 0.60), (x1, 0.20)], shade(lf, 0.65), 0.03)
-            for k in range(3):
-                t = 0.25 + k * 0.25
-                x, y = x0 + (x1 - x0) * t, 0.60 - 0.40 * t
-                c.ellipse(x - 0.07, y - 0.045, x + 0.07, y + 0.045, lf if (i + k) % 2 else shade(lf, 1.2))
-            if flower:
-                c.ellipse(x1 - 0.04, 0.10, x1 + 0.04, 0.24, hexc(flower))
-                c.circle(x1, 0.12, 0.02, shade(hexc(flower), 1.4))
-        c.rect(0.42, 0.66, 0.58, 0.72, tie)
-        c.line([(0.50, 0.72), (0.40, 0.82)], tie, 0.02)
-    return draw
-
-
 # Herbs (ContentDb.Farming): item -> (leaf colour, flower colour or None, tall stems, seed colour, glow).
 HERBS = {
     "mint": ("#5fc06a", None, False, "#3a2c20", None),
@@ -701,18 +372,6 @@ HERBS = {
     "lavender": ("#7a9a7a", "#9a6ad8", True, "#2a2030", None),
     "moonleaf": ("#b8d0e8", "#eef6ff", True, "#c8e0ff", "#fff6c8"),
 }
-
-
-def herb_item(herb):
-    leaf, flower, _, _, glow = HERBS[herb]
-    base = herb_bunch(leaf, flower)
-
-    def draw(c):
-        base(c)
-        if glow:
-            for x, y in ((0.18, 0.30), (0.84, 0.40)):
-                c.poly([(x, y - 0.06), (x + 0.02, y), (x, y + 0.06), (x - 0.02, y)], hexc(glow))
-    return draw
 
 
 def herb_head(herb):
@@ -787,47 +446,6 @@ def tree_crop(head, stage):
     return draw
 
 
-def fruit(col, shape="round", leaf="#5f9a43"):
-    """A fruit item: apple/plum round, pear, cherry pair, starfruit."""
-    f, lf = hexc(col), hexc(leaf)
-
-    def draw(c):
-        c.ellipse(0.16, 0.82, 0.84, 0.94, (0, 0, 0, 60))
-        if shape == "pear":
-            c.circle(0.50, 0.64, 0.26, shade(f, 0.7))
-            c.circle(0.49, 0.62, 0.24, f)
-            c.ellipse(0.36, 0.22, 0.62, 0.56, f)
-            c.ellipse(0.30, 0.52, 0.44, 0.66, shade(f, 1.3))
-            c.line([(0.50, 0.24), (0.54, 0.10)], hexc("#6b4426"), 0.03)
-            c.poly([(0.54, 0.14), (0.74, 0.08), (0.62, 0.22)], lf)
-        elif shape == "pair":
-            c.line([(0.34, 0.60), (0.50, 0.14), (0.68, 0.62)], hexc("#5a7a2a"), 0.025)
-            c.poly([(0.50, 0.16), (0.70, 0.06), (0.60, 0.22)], lf)
-            for x, y in ((0.32, 0.68), (0.68, 0.70)):
-                c.circle(x, y, 0.17, shade(f, 0.7))
-                c.circle(x - 0.01, y - 0.01, 0.15, f)
-                c.circle(x - 0.06, y - 0.06, 0.04, shade(f, 1.6))
-        elif shape == "star":
-            pts = []
-            import math
-            for k in range(10):
-                a = -math.pi / 2 + k * math.pi / 5
-                r = 0.40 if k % 2 == 0 else 0.18
-                pts.append((0.50 + r * math.cos(a), 0.54 + r * math.sin(a)))
-            c.poly([(x, y + 0.03) for x, y in pts], shade(f, 0.65))
-            c.poly(pts, f)
-            c.circle(0.50, 0.54, 0.08, shade(f, 1.3))
-            for x, y in ((0.16, 0.14), (0.86, 0.20)):
-                c.poly([(x, y - 0.06), (x + 0.02, y), (x, y + 0.06), (x - 0.02, y)], hexc("#fff6c8"))
-        else:
-            c.circle(0.50, 0.58, 0.32, shade(f, 0.68))
-            c.circle(0.48, 0.56, 0.30, f)
-            c.ellipse(0.28, 0.36, 0.44, 0.50, shade(f, 1.45))
-            c.line([(0.50, 0.28), (0.52, 0.12)], hexc("#6b4426"), 0.035)
-            c.poly([(0.52, 0.16), (0.74, 0.10), (0.62, 0.24)], lf)
-    return draw
-
-
 # Fruit trees (ContentDb.Farming): node id -> (fruit item, leaf colour, fruit colour, fruit shape).
 FRUIT_TREES = {
     "apple_tree": ("apple", "#4f8a3a", "#d8402e", "round"),
@@ -836,26 +454,6 @@ FRUIT_TREES = {
     "cherry_tree": ("cherry", "#5a8a3a", "#c82838", "pair"),
     "starfruit_tree": ("starfruit", "#6aa84a", "#f6d84a", "star"),
 }
-FRUITS = {"apple": ("#d8402e", "round"), "pear": ("#c8c84a", "pear"), "plum": ("#7a3a8a", "round"),
-          "cherry": ("#c82838", "pair"), "starfruit": ("#f6d84a", "star")}
-
-
-def sapling(leaf):
-    """A sapling item: a young tree with its roots in a tied sack of soil."""
-    lf, sack = hexc(leaf), hexc("#b89a6a")
-
-    def draw(c):
-        c.ellipse(0.16, 0.84, 0.84, 0.96, (0, 0, 0, 60))
-        c.line([(0.50, 0.66), (0.50, 0.20)], hexc("#7a5434"), 0.04)
-        c.line([(0.50, 0.40), (0.34, 0.28)], hexc("#7a5434"), 0.025)
-        for x, y in ((0.50, 0.16), (0.32, 0.24), (0.64, 0.28), (0.42, 0.36)):
-            c.ellipse(x - 0.08, y - 0.05, x + 0.08, y + 0.05, lf)
-        c.ellipse(0.22, 0.58, 0.78, 0.92, shade(sack, 0.75))
-        c.ellipse(0.24, 0.56, 0.76, 0.88, sack)
-        c.rect(0.34, 0.60, 0.66, 0.65, hexc("#7a5130"))
-    return draw
-
-
 # ---------------- A farmhand's chores (Farming rank 0) ----------------
 
 def chore_pull_weeds():

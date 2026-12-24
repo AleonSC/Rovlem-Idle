@@ -3,19 +3,19 @@
 from .look_weapons import ICONS as WEAPON_ICONS
 from .item_icons import ITEM_ICONS
 from .beasts import beast
-from .basics import fishing_spot, player, shrimp, tree
+from .basics import fishing_spot, player, tree
 from .rocks import ROCK_DRAW
 from .shop_goods import GOODS
-from .pottery import cooking_dish, node_clay, node_sand
+from .pottery import node_clay, node_sand
 from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pack, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_medal, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_gear, icon_graphs, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_trophy, icon_wiki
-from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, icon_mask, pet_ferret, plated, ring, stew
+from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, icon_mask, pet_ferret, ring
 from .townsfolk import person
 from .slayer import SUBJECTS as SLAYER
 from .hidden import SUBJECTS as HIDDEN
 from .gear import GEAR_METALS
-from .late_monsters import fish, fish_spot, reaper
+from .late_monsters import fish_spot, reaper
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, totem, totem_id
 from .survival import SURVIVAL_ICONS
 from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
@@ -24,7 +24,7 @@ from .herblore import POTIONS, apothecary_table, icon_mortar, pet_toad, potion, 
 from .arcana import SPELLS, arcane_lectern, icon_orb, pet_moth
 from .philters import PHILTERS, philter
 from .inscription import GLYPHS, glyph, icon_inkwell, pet_octopus
-from .foraging import berries, bush, cliff_nests, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, weeds, burnt_food
+from .foraging import bush, cliff_nests, flax_plants, icon_forage, mushroom_ring, pet_hedgehog, saplings, tea
 from .quest_lantern import drowned_lighthouse, ferry_landing, icon_quest, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
 from .quest_star import chart_rift, mine_starstone, quest_hollow_star, star_anchor, star_binding
 from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, hood_icon, pet_icon, frame_icon
@@ -35,10 +35,9 @@ from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain
 from .map_table import scouting_report, sea_chart, treasure_map
 from . import hunter
-from .butchery import MEAT_DISHES, RAW_MEAT
-from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, egg, golden_fleece, hay_rack, icon_husbandry, milk, pet_sheepdog, truffle, wool
+from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, hay_rack, icon_husbandry, pet_sheepdog
 from .construction import FURNITURE, REPAIRS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon
-from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, baked_potato, cabbage, cheese, compost, custard, icon_compost_bin, emberpepper, fish_pie, icon_watering_can, moonmelon, omelette, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, truffle_pie, seed_pouch, soup, starbread, starwheat, wheat, wheelbarrow, wish_orb, smoke_ring
+from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, planter_crop, tree_crop, tree_head, icon_compost_bin, icon_watering_can, pet_rabbit, plot_crop, wheelbarrow, wish_orb, smoke_ring
 
 
 SUBJECTS = {
@@ -50,11 +49,8 @@ SUBJECTS = {
     "wish_orb_5": ("Items", wish_orb(5)),
     "wish_orb_6": ("Items", wish_orb(6)),
     "wish_orb_7": ("Items", wish_orb(7)),
-    "cooking_dish": ("Items", cooking_dish()),
     "rock_clay": ("Nodes", node_clay),
     "rock_sand": ("Nodes", node_sand),
-    "raw_shrimp": ("Items", shrimp("#d9a39a")),
-    "shrimp": ("Items", shrimp("#ee7a45")),
     # Gathering nodes (processing nodes use their output item's sprite)
     "tree_normal": ("Nodes", tree("#5f9a43")),
     "tree_oak": ("Nodes", tree("#4a7d34", shape="oak")),
@@ -100,7 +96,6 @@ SUBJECTS = {
     "gear": ("Skills", icon_armour()),
     "magnifier": ("Skills", icon_magnifier()),
     "feedback": ("Skills", icon_feedback()),
-    "bread": ("Items", bread()),
     "gold_ring": ("Items", ring()),
     "npc_farmer": ("Nodes", person("farmer")),
     "npc_fisherman": ("Nodes", person("fisherman")),
@@ -160,14 +155,8 @@ SUBJECTS = {
     "will_o_wisp": ("Monsters", beast("will_o_wisp")),
     "phoenix": ("Monsters", beast("phoenix")),
     # Fish (raw and cooked), their fishing spots, late monsters and their rare gear
-    "raw_trout": ("Items", fish("#8a9a6a", "#e8d8b8", "#6a7a4a", spots="#3a3a2a")),
-    "trout": ("Items", fish("#8a9a6a", "#e8d8b8", "#6a7a4a", cooked=True, spots="#3a3a2a")),
     "spot_trout": ("Nodes", fish_spot("#4a8a9a", "#8a9a6a")),
-    "raw_salmon": ("Items", fish("#b8c0c8", "#f08a6a", "#8a929a", spots=None)),
-    "salmon": ("Items", fish("#b8c0c8", "#f08a6a", "#8a929a", cooked=True, spots=None)),
     "spot_salmon": ("Nodes", fish_spot("#3f7fa6", "#b8c0c8")),
-    "raw_pike": ("Items", fish("#5a7a3a", "#d8e0a8", "#8a6a2a", spots="#c8d890")),
-    "pike": ("Items", fish("#5a7a3a", "#d8e0a8", "#8a6a2a", cooked=True, spots="#c8d890")),
     "spot_pike": ("Nodes", fish_spot("#3a6a4a", "#5a7a3a")),
     # Cartography's links (ContentDb.CartographyLinks): the Map table's parchment and maps, and the charted-land nodes
     "treasure_map": ("Items", treasure_map()),
@@ -180,33 +169,12 @@ SUBJECTS = {
     "tree_royal_oak": ("Nodes", tree("#3f7a2a", trunk="#5a3a20", shape="oak", sparkle="#f0d060")),
     "tree_old_growth_yew": ("Nodes", tree("#1f4a2e", trunk="#4a2e20", shape="pine", marks="#2e1c12")),
     "marsh_herb_beds": ("Nodes", bush("#b08ad8", leaf="#3f6a4a")),
-    "raw_sea_bass": ("Items", fish("#6a7a8a", "#e0e6ea", "#3a4a5a", stripes="#4a5866")),
-    "sea_bass": ("Items", fish("#6a7a8a", "#e0e6ea", "#3a4a5a", cooked=True, stripes="#4a5866")),
     "spot_sea_bass": ("Nodes", fish_spot("#2f5f86", "#6a7a8a")),
-    "raw_catfish": ("Items", fish("#5a4a3a", "#c8b898", "#3a2e24", spots="#7a6a52")),
-    "catfish": ("Items", fish("#5a4a3a", "#c8b898", "#3a2e24", cooked=True, spots="#7a6a52")),
     "spot_catfish": ("Nodes", fish_spot("#3a5a5a", "#5a4a3a")),
-    "raw_glimmerfin": ("Items", fish("#4fb0c8", "#d8f4fa", "#e0c04a", spots="#fff6c0")),
-    "glimmerfin": ("Items", fish("#4fb0c8", "#d8f4fa", "#e0c04a", cooked=True, spots="#fff6c0")),
     "spot_glimmerfin": ("Nodes", fish_spot("#2f8a9a", "#4fb0c8")),
-    "raw_moonray": ("Items", fish("#5a5a8a", "#c8c8e8", "#8a8ac8", spots="#eaeaff")),
-    "moonray": ("Items", fish("#5a5a8a", "#c8c8e8", "#8a8ac8", cooked=True, spots="#eaeaff")),
-    "fish_stew": ("Items", stew()),
-    "glazed_moonray": ("Items", plated([_plate_fish("#4a4a6e", "#f0a838"), _fruit_slice(0.80, 0.72)])),
-    "starfeast": ("Items", plated([_plate_fish("#4a4a6e", "#f0a838", x0=0.10, x1=0.62, y=0.52), _small_cap(0.76, 0.58),
-                                   _fruit_slice(0.26, 0.74, 0.06), _fruit_slice(0.44, 0.76, 0.06)],
-                                  plate="#e8d8a0", sparkle="#fff6c0")),
     "spot_moonray": ("Nodes", fish_spot("#2a3f6a", "#5a5a8a")),
-    "raw_perch": ("Items", fish("#7a9a3a", "#e8e0a0", "#e0702a", stripes="#2f3f1a")),
-    "perch": ("Items", fish("#7a9a3a", "#e8e0a0", "#e0702a", cooked=True, stripes="#2f3f1a")),
     "spot_perch": ("Nodes", fish_spot("#3f7a5a", "#7a9a3a")),
-    "raw_mackerel": ("Items", fish("#3a7a9a", "#eef2f4", "#5a6a7a", stripes="#1a2a3a")),
-    "mackerel": ("Items", fish("#3a7a9a", "#eef2f4", "#5a6a7a", cooked=True, stripes="#1a2a3a")),
     "spot_mackerel": ("Nodes", fish_spot("#2a5f8a", "#3a7a9a")),
-    "raw_sturgeon": ("Items", fish("#6a6458", "#d8d0c0", "#4a463e", spots="#c8c0a8")),
-    "sturgeon": ("Items", fish("#6a6458", "#d8d0c0", "#4a463e", cooked=True, spots="#c8c0a8")),
-    "raw_anglerfish": ("Items", fish("#2f4a3a", "#9ab8a0", "#1f3028", spots="#b8ff9a")),
-    "anglerfish": ("Items", fish("#2f4a3a", "#9ab8a0", "#1f3028", cooked=True, spots="#b8ff9a")),
     "spot_sturgeon_falls": ("Nodes", fish_spot("#4a8ab0", "#6a6458", foam="#f0faff")),
     "spot_anglerfish": ("Nodes", fish_spot("#14233a", "#2f4a3a", foam="#b8ff9a")),
     "spot_leviathan_pool": ("Nodes", fish_spot("#2a1a4a", "#2f4a3a", foam="#e0c0ff")),
@@ -275,32 +243,13 @@ SUBJECTS = {
     **{name: ("Talents", fn()) for name, fn in SURVIVAL_ICONS.items()},  # Hitpoints' Survival tree
     **{name: ("Abilities", fn()) for name, fn in ABILITY_ICONS.items()},
     # Foraging: plants, their produce, the bowstring, skill icon, pet and sickle tools
-    "wild_berries": ("Items", berries()),
-    "mushroom": ("Items", mushroom()),
-    "weeds": ("Items", weeds()),
-    "burnt_food": ("Items", burnt_food()),
-    "compost": ("Items", compost()),
     "smoke_ring": ("Items", smoke_ring()),
     "icon_compost_bin": ("Ui", icon_compost_bin()),
     "hint_arrow": ("Ui", hint_arrow()),  # points at a button to teach it (SlotButton.SetHint: the tea button)
     "icon_tea": ("Ui", tea("#a8642a", garnish="#4f8a3a")),  # the Tea window's button on theft skills' scenes
     "icon_pack": ("Ui", icon_pack()),  # Combat: the button that shows and hides the loadout bar
     **{name: ("Ui", fn) for name, fn in WEAPON_ICONS.items()},  # Appearance -> Weapon picker  # the compost strip on Farming's field
-    "sunfruit": ("Items", sunfruit()),
-    "glowcap": ("Items", mushroom(cap="#3a5aa8", stalk="#c8d8f0", glow="#7fe3e0")),
-    "starbloom": ("Items", starbloom()),
     # Teas (Cooking): restore Stature while thieving.
-    "nettle_tea": ("Items", tea("#7a9a3a", garnish="#4f8a3a")),
-    "berry_tea": ("Items", tea("#b0344f", garnish="#7a2a8a")),
-    "mushroom_brew": ("Items", tea("#7a5a3a", vessel="mug", body="#9aa0a6")),
-    "sunfruit_tea": ("Items", tea("#f0a030", garnish="#3f7a3a")),
-    "glowcap_brew": ("Items", tea("#4fc8d0", vessel="mug", body="#3a5aa8", glow="#7fe3e0")),
-    "starbloom_tonic": ("Items", tea("#c8c0ff", vessel="vial", body="#d8e8f0", glow="#fff0c4")),
-    "mint_tea": ("Items", tea("#8ad07a", garnish="#5fc06a")),
-    "sage_tea": ("Items", tea("#a8b07a", vessel="mug", body="#b8805a", garnish="#8aa88a")),
-    "thyme_tea": ("Items", tea("#c0a050", garnish="#6a9a4a")),
-    "lavender_tea": ("Items", tea("#b89ae0", body="#f0ecf8", garnish="#9a6ad8")),
-    "moonleaf_tonic": ("Items", tea("#c8e0ff", vessel="vial", body="#e0ecf8", glow="#eef6ff")),
     "sunfruit_bush": ("Nodes", bush("#f0a030", leaf="#3f7a3a")),
     "cliffside_nests": ("Nodes", cliff_nests()),
     "glowcap_hollow": ("Nodes", mushroom_ring(cap="#3a5aa8", moss="#2f4a3a", glow="#7fe3e0")),
@@ -377,37 +326,14 @@ SUBJECTS = {
     "ship": ("Items", boat("ship", water=None)),
     "sailing": ("Skills", icon_wheel()),
     # Farming (ContentDb.Farming): crops, the plots in their ripe stage (their growth stages are in anim.py), dishes
-    "potato": ("Items", potato()),
-    "onion": ("Items", onion()),
-    "cabbage": ("Items", cabbage()),
-    "wheat": ("Items", wheat()),
-    "pumpkin": ("Items", pumpkin()),
-    "moonmelon": ("Items", moonmelon()),
-    "emberpepper": ("Items", emberpepper()),
-    "starwheat": ("Items", starwheat()),
-    **{sid: ("Items", seed_pouch(crop(), sd)) for sid, (crop, sd) in SEEDS.items()},
-    "baked_potato": ("Items", baked_potato()),
-    "vegetable_soup": ("Items", soup("#c8a050", ((0.32, 0.49, 0.05, "#e6d4a0"), (0.50, 0.47, 0.045, "#c8743a"), (0.66, 0.50, 0.05, "#8cc05a")))),
-    "pumpkin_pie": ("Items", pumpkin_pie()),
-    "ember_stew": ("Items", soup("#b8402a", ((0.32, 0.49, 0.05, "#e6d4a0"), (0.50, 0.47, 0.045, "#ff9a3a"), (0.66, 0.50, 0.05, "#d83a26")))),
-    "starbread": ("Items", starbread()),
-    "omelette": ("Items", omelette()),
-    "custard": ("Items", custard()),
-    "cheese": ("Items", cheese()),
-    "fish_pie": ("Items", fish_pie()),
-    "truffle_pie": ("Items", truffle_pie()),
     "wheelbarrow": ("Items", wheelbarrow()),
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
     # a farmhand's chores
     **{n: ("Nodes", fn()) for n, (fn, _) in CHORES.items()},
     **{n: ("Nodes", fn()) for n, (fn, _) in DOCK_CHORES.items()},
     # herb planters: the herbs, their seeds (a pouch with the herb on it), the planter ripe
-    **{h: ("Items", herb_item(h)) for h in HERBS},
-    **{h + "_seed": ("Items", seed_pouch(herb_item(h), HERBS[h][3])) for h in HERBS},
     **{h + "_planter": ("Nodes", planter_crop(herb_head(h), 3)) for h in HERBS},
     # fruit trees: the fruit, the sapling, the tree in fruit
-    **{f: ("Items", fruit(col, shape)) for f, (col, shape) in FRUITS.items()},
-    **{FRUIT_TREES[t][0] + "_sapling": ("Items", sapling(FRUIT_TREES[t][1])) for t in FRUIT_TREES},
     **{t: ("Nodes", tree_crop(tree_head(leaf, col, shape), 3)) for t, (_, leaf, col, shape) in FRUIT_TREES.items()},
     "farming": ("Skills", icon_watering_can()),
     "pet_farming": ("Pets", pet_rabbit()),
@@ -415,18 +341,11 @@ SUBJECTS = {
     **{a: (("Items", "Nodes"), fn()) for a, (fn, _) in ANIMALS.items()},
     **{a: (("Items", "Nodes"), fn()) for a, (fn, _) in RARE_ANIMALS.items()},
     **{n: ("Nodes", fn()) for n, (fn, _) in BARN_CHORES.items()},
-    "egg": ("Items", egg()),
-    "wool": ("Items", wool()),
-    "milk": ("Items", milk()),
-    "truffle": ("Items", truffle()),
-    "golden_fleece": ("Items", golden_fleece()),
     "hay_rack": ("Items", hay_rack()),
     "husbandry": ("Skills", icon_husbandry()),
     "pet_husbandry": ("Pets", pet_sheepdog()),
     # Butchery (Cooking): butcher_<animal> shows the animal; the raw meat and the dishes cooked from it
     **{"butcher_" + a: ("Nodes", fn()) for a, (fn, _) in ANIMALS.items()},
-    **{m: ("Items", fn) for m, fn in RAW_MEAT.items()},
-    **{d: ("Items", fn) for d, fn in MEAT_DISHES.items()},
     # Cartography: a survey node per terrain, icon, pet, spyglasses and the raft (Surveyor's workplace)
     **{n: ("Nodes", terrain(n)) for n in TERRAINS},
     "cartography": ("Skills", icon_map()),
@@ -442,7 +361,7 @@ SUBJECTS = {
     "construction": ("Skills", icon_construction()),
     "pet_construction": ("Pets", pet_badger()),
     "home": ("Skills", icon_home()),
-    **HIDDEN,  # the hidden places of the map, and the wild hive's honeycomb (hidden.py)
+    **HIDDEN,  # the hidden places of the map (hidden.py)
     **SLAYER,  # Slayer and the Troll Cave: icon, pet, the points shop, chests (slayer.py)
 }
 

@@ -1,24 +1,8 @@
-"""Pottery & Glass: Mining's clay and sand nodes, and the cooking dish Crafting fires (clay, sand and glass themselves: item_icons/materials.py)."""
+"""Pottery & Glass: Mining's clay and sand nodes (what they give, and what Crafting makes of it: item_icons/)."""
 from .core import hexc, shade
 from .rocks import Px, rough_base
 
 CLAY, SAND = "#9a8a82", "#e0c27a"
-
-
-def cooking_dish():
-    """A round fired-clay dish, terracotta, with a scorched base and a pale rim."""
-    clay_col, rim = hexc("#b8643a"), hexc("#d88a5a")
-
-    def draw(c):
-        c.ellipse(0.08, 0.66, 0.92, 0.90, (0, 0, 0, 60))
-        c.ellipse(0.06, 0.40, 0.94, 0.84, shade(clay_col, 0.65))  # the outside wall
-        c.rect(0.06, 0.52, 0.94, 0.66, shade(clay_col, 0.65))
-        c.ellipse(0.06, 0.34, 0.94, 0.66, rim)                     # rim
-        c.ellipse(0.14, 0.38, 0.86, 0.62, clay_col)                # inside
-        c.ellipse(0.22, 0.44, 0.78, 0.62, shade(clay_col, 0.85))   # the floor of the dish
-        c.ellipse(0.34, 0.50, 0.60, 0.58, shade(clay_col, 0.55))   # scorch mark
-        c.ellipse(0.10, 0.36, 0.40, 0.42, shade(rim, 1.2))         # rim highlight
-    return draw
 
 
 def node_clay(c):

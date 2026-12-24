@@ -52,15 +52,16 @@ class Plain(Clay):
 
 
 def plain(draw):
-    def make():
-        c = Plain(seed=3)
+    def make(px=32):
+        """px: smaller for a work scene, with its outline still 1 px."""
+        c = Plain(seed=3, scale=px / 32)
         draw(c)
         im = c.finish(under=False)
         x0, y0, x1, y1 = im.getbbox()
-        assert x1 - x0 <= 32 and y1 - y0 <= 32, "%s is %d x %d px: it doesn't fit its frame" % (getattr(draw, "__name__", draw), x1 - x0, y1 - y0)
-        x, y = max(x1 - 32, min(x0, CX - 16)), max(y1 - 32, min(y0, GROUND - 32))  # moved just enough that no edge cuts it
-        return im.crop((x, y, x + 32, y + 32))
-    return Icon(make)
+        assert px < 32 or x1 - x0 <= 32 and y1 - y0 <= 32, "%s is %d x %d px: it doesn't fit its frame" % (getattr(draw, "__name__", draw), x1 - x0, y1 - y0)
+        x, y = max(x1 - px, min(x0, CX - px // 2)), max(y1 - px, min(y0, GROUND - px))  # moved just enough that no edge cuts it
+        return im.crop((x, y, x + px, y + px))
+    return Icon(make, make)
 
 
 # ---- Shapes ----

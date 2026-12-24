@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The food, fish and farm icons go in the game (mockups/item-icons)
+- Decision: "Yes, put them in and start on the potions", to the 123 icons of sheets 12 to 14. Potions, incense, glyphs and relics are drawn next.
+- Why: not given.
+
 ## 2026-12-24: Food icons: no plate behind cooked food (mockups/item-icons)
 - Decision: "No plate behind cooked food". A cooked fish or cut is the raw one browned, with the grill's bars on it. Applies to every cooked food icon.
 - Why: not given (said on seeing the cooked fish drawn on a round white plate).

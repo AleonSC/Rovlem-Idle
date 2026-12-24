@@ -34,7 +34,7 @@ pass. Finish the content instead.
 - [ ] `ContentDb.Item(...)`: id, name, category, `SellValue > 0` (only `Currency` may be 0).
 - [ ] `Food` ⇔ `Heal > 0` (food, auto-eaten in combat) or `Stature > 0` (tea, auto-drunk while thieving), never
       both (`Validate()` checks). A new tea goes in `ContentDb.Teas` (Cooking brews it as `brew_<id>`) and in `TEAS`
-      in `Tools/ArtGen/art/foraging.py` with a `tea(...)` sprite.
+      in `Tools/ArtGen/art/foraging.py`; its icon goes in `DRINKS` in `art/item_icons/food.py` (a cup, mug or round flask).
 - [ ] A Cooking meal (the "Meals" group) sells for about 3x its ingredients' sell values, at least 2.5x
       (`CookingMealsProfit` test; `LEMROV_MEAL_PRICES=1 Tools/CoreTests/run.sh` prints each).
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
@@ -166,7 +166,7 @@ pass. Finish the content instead.
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
       raw meat and the dish cooked from it, healing between the dishes around its level; `Validate()` checks every plain
-      animal has one). Sprites: its meat in `RAW_MEAT` and dish in `MEAT_DISHES` (`Tools/ArtGen/art/butchery.py`); the
+      animal has one). Sprites: its meat and dish in `MEATS` or `BOWLS`, the dish listed in `MEAT_DISHES` (`Tools/ArtGen/art/item_icons/food.py`); the
       butcher card shows the animal (`subjects.py`).
 - [ ] A Husbandry animal gets an Altar dedication in `ContentDb.AltarDedications` (favor and Rite hours, growing with its
       price; `Validate()` checks every animal has one and only animals do).
@@ -316,7 +316,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Smithing recipe: its id starts with `smelt_` or `smith_`, and its work scene is made from the item's sprite. If the id doesn't name its metal,
       add it to `raw()` (`Tools/ArtGen/art/forge_bench.py`), the bar it starts as; if its sprite has a painted shadow, add it to `SHADOWED` there.
 - [ ] Cooking recipe: its work scene is made from the items' sprites. If it isn't fried in a pan, name its station in both
-      `ContentDb.CookVerb` and `recipe()` (`Tools/ArtGen/art/cook_station.py`); a pan dish that isn't made from `raw_<dish>` goes in `RAW` there.
+      `ContentDb.CookVerb` and `recipe()` (`Tools/ArtGen/art/cook_station.py`); a pan dish that isn't made from `raw_<dish>` goes in `RAW` there, a pot dish's colour in `SOUP` (`art/item_icons/food.py`).
 - [ ] Construction recipe: its work scene is made from the item's sprite. If it isn't joined from boards with a hammer, name its kind of work in both
       `ContentDb.BuildVerb` and `kind()` (`Tools/ArtGen/art/build_bench.py`); if its frame isn't plain planks, its wood goes in `WOOD` there, or its metal in `BARE` (a core test checks the art is there).
 - [ ] Inscription recipe: its work scene is made from the item's sprite; add the light it is made in to `LIGHT` and the glyphs it uses to `USES`

@@ -1,10 +1,9 @@
 """Fish, meat, dishes and drinks in the icon standard. A cooked fish or cut is the raw one browned, with the grill's bars on it, and no plate behind it (the owner)."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import mix, ramp
-from art.item_icons.kit import BONE, star
-from art.plain import CREAM, EMBER, GOLD, INK, RED, WHITE, box, flat, oval, plain
+from ..beasts.clay import mix, ramp
+from ..plain import CREAM, EMBER, GOLD, INK, RED, WHITE, box, flat, oval, plain
+from .kit import BONE, star
 
 BROWN = ramp("#38180c", "#74381a", "#b06830", "#dc9c54", "#f8d494")
 CHAR = ramp("#160e0c", "#2c1a14", "#48281c", "#6c4430", "#a07858")
@@ -363,6 +362,7 @@ def parsley(c, x, y, r=1.9):
         c.ball(x + dx, y + dy, r, r, GREEN)
 
 
+MEAT_DISHES = "roast_chicken roast_duck rabbit_stew goat_curry mutton_chop pork_roast beef_steak yak_stew bison_roast".split()  # Cooking's, one per animal (anim.py)
 MEATS = {
     "raw_chicken": plain(raw_chicken), "raw_duck": plain(raw_duck), "raw_rabbit": plain(raw_rabbit), "raw_goat": plain(raw_goat),
     "raw_mutton": chop(MEAT, FAT, marbling(((-7, 16), (-3, 17.6), (0, 16)), ((-4, 9.6), (0, 11), (2.4, 13)))),
@@ -481,6 +481,8 @@ BOWLS = {
     "rabbit_stew": bowl(BOWLWOOD, GRAVY, rabbit_stew), "goat_curry": bowl(BRASS, CURRY, goat_curry, True), "yak_stew": bowl(IRON, DARKSTEW, yak_stew),
     "fish_stew": bowl(BLUEWARE, CHOWDER, fish_stew), "vegetable_soup": bowl(GREENWARE, BROTH, vegetable_soup), "ember_stew": bowl(BASALT, HOTRED, ember_stew, low=cinders),
 }
+# What the pot holds while it cooks (art/cook_station.py), a dish made in one and its colour.
+SOUP = {"rabbit_stew": GRAVY, "goat_curry": CURRY, "yak_stew": DARKSTEW, "fish_stew": CHOWDER, "vegetable_soup": BROTH, "ember_stew": HOTRED, "cheese": BUTTER}
 
 
 # ---------------- Baked ----------------

@@ -1,11 +1,10 @@
 """What grows, what is gathered and what the animals give, in the icon standard; the seeds in their pouch, the fruit trees as saplings."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.kit import star
-from art.plain import CREAM, EMBER, GOLD, INK, RED, SACK, WHITE, WOOD, box, flat, oval, plain
-from food import BUTTER, CAPGLOW, GRAPE, GREEN, HERBGREY, HIDEY, HOTRED, LILAC, MOONY, NETTLE, ORANGE, PUMPKIN, ROASTED, ROSY, TRUFFLE, YOLK, moon
+from ..beasts.clay import ramp
+from ..plain import CREAM, EMBER, GOLD, RED, SACK, WHITE, WOOD, box, flat, oval, plain
+from .food import BUTTER, CAPGLOW, GRAPE, GREEN, HERBGREY, HIDEY, HOTRED, LILAC, MOONY, NETTLE, ORANGE, PUMPKIN, ROASTED, ROSY, TRUFFLE, YOLK, moon
+from .kit import star
 
 EARTH = ramp("#24160e", "#442a1a", "#6a452c", "#94684a", "#c49c7c")
 ONION = ramp("#542408", "#a05420", "#dc8c40", "#f8c080", "#ffe8c4")

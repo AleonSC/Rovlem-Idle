@@ -4,127 +4,30 @@ import math
 
 from .core import hexc, shade
 from .pets import _eye
-from .ranged_magic import _star
 
 
 FLAX_STEM, FLAX_FLOWER = "#7aa04a", "#7f9fe8"
 
 
-def berries():
-    """A little heap of dark red and purple berries with a leaf."""
-    leaf = hexc("#5f9a43")
+def tea(liquid, garnish, body="#e8e0d0"):
+    """A cup of tea on its saucer, steaming, a leaf on the rim (the Tea button; the teas themselves: item_icons/food.py)."""
+    liquid, body, g = hexc(liquid), hexc(body), hexc(garnish)
 
     def draw(c):
-        c.poly([(0.52, 0.30), (0.84, 0.16), (0.70, 0.40)], leaf)
-        c.line([(0.54, 0.32), (0.80, 0.18)], shade(leaf, 0.7), 0.02)
-        for x, y, col in ((0.30, 0.66, "#8a2f5a"), (0.50, 0.70, "#c2384a"), (0.70, 0.66, "#8a2f5a"), (0.40, 0.50, "#c2384a"),
-                          (0.60, 0.50, "#6a3a8a"), (0.50, 0.36, "#8a2f5a")):
-            col = hexc(col)
-            c.circle(x, y, 0.11, shade(col, 0.65))
-            c.circle(x - 0.01, y - 0.01, 0.095, col)
-            c.circle(x - 0.04, y - 0.04, 0.025, shade(col, 1.8))
-    return draw
-
-
-def mushroom(cap="#9a5a32", stalk="#ece2c8", glow=None):
-    """A plump forest mushroom with a cream stalk. glow: a soft halo and bright spots (Glowcap)."""
-    cap, stalk = hexc(cap), hexc(stalk)
-
-    def draw(c):
-        c.ellipse(0.22, 0.82, 0.78, 0.94, (0, 0, 0, 60))
-        if glow:
-            g = hexc(glow)
-            c.ellipse(0.04, 0.08, 0.96, 0.66, (g[0], g[1], g[2], 70))
-        c.poly([(0.38, 0.88), (0.40, 0.52), (0.60, 0.52), (0.64, 0.88)], stalk)
-        c.poly([(0.54, 0.52), (0.60, 0.52), (0.64, 0.88), (0.56, 0.88)], shade(stalk, 0.8))
-        c.ellipse(0.12, 0.22, 0.88, 0.62, shade(cap, 0.7))
-        c.ellipse(0.12, 0.18, 0.88, 0.56, cap)
-        c.ellipse(0.22, 0.24, 0.54, 0.38, shade(cap, 1.35))
-        c.rect(0.16, 0.50, 0.84, 0.56, shade(cap, 0.6))
-        for x, y in ((0.62, 0.30), (0.72, 0.40), (0.40, 0.44)):
-            c.circle(x, y, 0.03, hexc(glow) if glow else shade(cap, 1.6))
-    return draw
-
-
-def sunfruit():
-    """A round golden-orange fruit with a sunburst blush and a leaf."""
-    skin = hexc("#f0a030")
-
-    def draw(c):
-        c.ellipse(0.20, 0.84, 0.80, 0.94, (0, 0, 0, 60))
-        c.circle(0.50, 0.56, 0.32, shade(skin, 0.7))
-        c.circle(0.48, 0.54, 0.30, skin)
-        c.circle(0.56, 0.62, 0.16, hexc("#e0602a"))  # warm blush
-        c.circle(0.38, 0.42, 0.08, hexc("#ffe07a"))  # shine
-        c.circle(0.36, 0.40, 0.03, hexc("#fff6d0"))
-        c.line([(0.50, 0.26), (0.52, 0.14)], hexc("#6b4426"), 0.04)
-        c.poly([(0.52, 0.18), (0.80, 0.08), (0.66, 0.26)], hexc("#5f9a43"))
-    return draw
-
-
-def starbloom():
-    """A five-petalled pale flower with a glowing gold heart and sparkles."""
-    petal, heart = hexc("#e8e4ff"), hexc("#f2d23c")
-
-    def draw(c):
-        c.line([(0.50, 0.90), (0.48, 0.60)], hexc("#5f9a43"), 0.05)
-        c.poly([(0.48, 0.80), (0.30, 0.70), (0.46, 0.72)], hexc("#5f9a43"))
-        _star(c, 0.50, 0.42, 0.40, 0.18, 5, hexc("#a8a0e0"))
-        _star(c, 0.50, 0.40, 0.36, 0.16, 5, petal)
-        c.circle(0.50, 0.40, 0.11, shade(heart, 0.8))
-        c.circle(0.49, 0.39, 0.08, heart)
-        c.circle(0.47, 0.37, 0.03, hexc("#fff6d0"))
-        for x, y, r in ((0.14, 0.18, 0.04), (0.86, 0.26, 0.035), (0.82, 0.74, 0.03)):
-            c.poly([(x, y - r * 1.8), (x + r * 0.5, y), (x, y + r * 1.8), (x - r * 0.5, y)], hexc("#fff0c4"))
-            c.poly([(x - r * 1.8, y), (x, y - r * 0.5), (x + r * 1.8, y), (x, y + r * 0.5)], hexc("#fff0c4"))
-    return draw
-
-
-def tea(liquid, vessel="cup", body="#e8e0d0", garnish=None, glow=None):
-    """A Stature tea: a cup on a saucer, a clay mug, or a corked vial; steam curls above. garnish: a leaf or
-    petal on the rim; glow: sparkles for the rare brews."""
-    liquid, body = hexc(liquid), hexc(body)
-    steam = (236, 236, 244, 200)
-
-    def draw(c):
-        if vessel == "vial":
-            c.ellipse(0.24, 0.84, 0.76, 0.96, (0, 0, 0, 60))
-            c.rect(0.42, 0.10, 0.58, 0.22, hexc("#9a6a3a"))  # cork
-            c.rect(0.40, 0.20, 0.60, 0.34, shade(body, 0.85))  # neck
-            c.ellipse(0.22, 0.30, 0.78, 0.92, shade(body, 0.75))
-            c.ellipse(0.25, 0.42, 0.75, 0.90, liquid)
-            c.ellipse(0.30, 0.46, 0.60, 0.62, shade(liquid, 1.35))
-            c.rect(0.33, 0.36, 0.38, 0.70, (255, 255, 255, 150))  # glass glint
-        else:
-            mug = vessel == "mug"
-            if not mug:
-                c.ellipse(0.08, 0.78, 0.92, 0.94, shade(body, 0.7))  # saucer
-                c.ellipse(0.12, 0.76, 0.88, 0.88, body)
-            x0, x1, top, bot = (0.20, 0.72, 0.38, 0.88) if mug else (0.20, 0.76, 0.46, 0.82)
-            # handle on the right
-            c.ellipse(x1 - 0.06, top + 0.08, x1 + 0.16, bot - 0.10, shade(body, 0.7))
-            c.d.ellipse(c._box(x1 - 0.02, top + 0.14, x1 + 0.09, bot - 0.16), fill=(0, 0, 0, 0))
-            if mug:
-                c.rect(x0, top, x1, bot, shade(body, 0.85))
-                c.rect(x0, top, x0 + 0.12, bot, shade(body, 1.15))
-                c.rect(x0, top + 0.18, x1, top + 0.22, shade(body, 0.65))  # clay band
-            else:
-                c.poly([(x0, top), (x1, top), (x1 - 0.06, bot), (x0 + 0.06, bot)], body)
-                c.poly([(x0, top), (x0 + 0.12, top), (x0 + 0.16, bot), (x0 + 0.06, bot)], shade(body, 1.15))
-            c.ellipse(x0, top - 0.09, x1, top + 0.08, shade(body, 0.6))  # rim
-            c.ellipse(x0 + 0.04, top - 0.06, x1 - 0.04, top + 0.06, liquid)
-            c.ellipse(x0 + 0.10, top - 0.04, x0 + 0.26, top + 0.00, shade(liquid, 1.4))
-            if garnish:
-                g = hexc(garnish)
-                c.poly([(x1 - 0.14, top - 0.02), (x1 - 0.02, top - 0.14), (x1 + 0.02, top - 0.04)], g)
-                c.line([(x1 - 0.12, top - 0.03), (x1 - 0.02, top - 0.11)], shade(g, 0.7), 0.02)
-            for sx in (0.36, 0.54):  # steam
-                c.line([(sx, top - 0.10), (sx - 0.04, top - 0.18), (sx + 0.02, top - 0.26), (sx - 0.02, top - 0.34)], steam, 0.035)
-        if glow:
-            gl = hexc(glow)
-            for x, y, r in ((0.14, 0.22, 0.04), (0.86, 0.18, 0.035), (0.88, 0.62, 0.03)):
-                c.poly([(x, y - r * 1.8), (x + r * 0.5, y), (x, y + r * 1.8), (x - r * 0.5, y)], gl)
-                c.poly([(x - r * 1.8, y), (x, y - r * 0.5), (x + r * 1.8, y), (x, y + r * 0.5)], gl)
+        x0, x1, top, bot = 0.20, 0.76, 0.46, 0.82
+        c.ellipse(0.08, 0.78, 0.92, 0.94, shade(body, 0.7))  # saucer
+        c.ellipse(0.12, 0.76, 0.88, 0.88, body)
+        c.ellipse(x1 - 0.06, top + 0.08, x1 + 0.16, bot - 0.10, shade(body, 0.7))  # handle on the right
+        c.d.ellipse(c._box(x1 - 0.02, top + 0.14, x1 + 0.09, bot - 0.16), fill=(0, 0, 0, 0))
+        c.poly([(x0, top), (x1, top), (x1 - 0.06, bot), (x0 + 0.06, bot)], body)
+        c.poly([(x0, top), (x0 + 0.12, top), (x0 + 0.16, bot), (x0 + 0.06, bot)], shade(body, 1.15))
+        c.ellipse(x0, top - 0.09, x1, top + 0.08, shade(body, 0.6))  # rim
+        c.ellipse(x0 + 0.04, top - 0.06, x1 - 0.04, top + 0.06, liquid)
+        c.ellipse(x0 + 0.10, top - 0.04, x0 + 0.26, top + 0.00, shade(liquid, 1.4))
+        c.poly([(x1 - 0.14, top - 0.02), (x1 - 0.02, top - 0.14), (x1 + 0.02, top - 0.04)], g)
+        c.line([(x1 - 0.12, top - 0.03), (x1 - 0.02, top - 0.11)], shade(g, 0.7), 0.02)
+        for sx in (0.36, 0.54):  # steam
+            c.line([(sx, top - 0.10), (sx - 0.04, top - 0.18), (sx + 0.02, top - 0.26), (sx - 0.02, top - 0.34)], (236, 236, 244, 200), 0.035)
     return draw
 
 
@@ -171,42 +74,6 @@ def saplings(bark="#c8d0dc", leaf="#a8c8e0", sparkle="#f2f8ff"):
         for x, y in ((0.30, 0.24), (0.68, 0.30)):
             c.poly([(x, y - 0.06), (x + 0.02, y), (x, y + 0.06), (x - 0.02, y)], hexc(sparkle))
             c.poly([(x - 0.06, y), (x, y - 0.02), (x + 0.06, y), (x, y + 0.02)], hexc(sparkle))
-    return draw
-
-
-def weeds():
-    """Foraging junk: a limp, yellowing clump of weeds with clods of dirt on the roots."""
-    stem, dry = hexc("#7a8a4a"), hexc("#a89a4a")
-
-    def draw(c):
-        c.ellipse(0.24, 0.74, 0.76, 0.90, hexc("#5a4030"))  # dirt clod
-        c.circle(0.34, 0.80, 0.06, hexc("#6a4c38"))
-        c.circle(0.62, 0.82, 0.05, hexc("#4a3426"))
-        for x, top, lean, col in ((0.34, 0.34, -0.16, stem), (0.44, 0.22, -0.04, dry), (0.52, 0.28, 0.10, stem),
-                                  (0.60, 0.40, 0.20, dry), (0.40, 0.46, -0.24, shade(stem, 0.8))):
-            c.line([(0.50, 0.78), (x, 0.56), (x + lean, top)], col, 0.04)
-            c.poly([(x + lean * 0.5, (0.56 + top) / 2), (x + lean * 0.5 + 0.08, (0.56 + top) / 2 + 0.04), (x + lean * 0.5, (0.56 + top) / 2 + 0.06)], shade(col, 0.85))
-        for x, y in ((0.30, 0.86), (0.48, 0.88), (0.66, 0.86)):
-            c.line([(x, y), (x - 0.04, y + 0.06)], hexc("#c9b48a"), 0.015)  # roots
-    return draw
-
-
-def burnt_food():
-    """Cooking junk (any dish that burnt): a black, cracked lump of char with ember glints and a curl of smoke."""
-    char, ember = hexc("#2a2420"), hexc("#e0782a")
-
-    def draw(c):
-        c.ellipse(0.16, 0.80, 0.84, 0.94, (0, 0, 0, 70))  # shadow
-        c.ellipse(0.18, 0.50, 0.82, 0.88, shade(char, 0.7))
-        c.ellipse(0.22, 0.46, 0.78, 0.82, char)
-        c.ellipse(0.28, 0.50, 0.58, 0.62, shade(char, 1.35))  # a duller crust on top
-        c.circle(0.66, 0.70, 0.04, shade(char, 1.25))
-        c.line([(0.26, 0.64), (0.34, 0.68), (0.36, 0.76), (0.44, 0.80)], ember, 0.025)  # ember cracks
-        c.line([(0.60, 0.56), (0.64, 0.62), (0.72, 0.64)], ember, 0.02)
-        c.circle(0.52, 0.72, 0.018, hexc("#ffc060"))
-        smoke = (150, 150, 150, 160)
-        c.line([(0.50, 0.44), (0.44, 0.34), (0.52, 0.24), (0.46, 0.12)], smoke, 0.05)
-        c.line([(0.62, 0.48), (0.66, 0.40), (0.62, 0.32)], (170, 170, 170, 120), 0.035)
     return draw
 
 
