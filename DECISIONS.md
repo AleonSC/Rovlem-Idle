@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: Shop icons keep the shading but read at a glance (mockups/shop-icons)
+- Decision: icons get the shaded style in a simpler form: few tones, big shapes, one clear object. Which set (A or B) is still open.
+- Why: "I like the shaded style but for icons and such I want them to be a little easier to read. Try some simpler mockups".
+- Rejected: the first round's detailed icons, as drawn.
+
 ## 2026-12-23: Welcome back report, new layout (mockups/welcome-back)
 - Decision: "Build it in the game", after commenting on a mockup of the report:
   - The name is plain text, not on a wooden plank, and the line under it ("Your adventure continues") is gone.

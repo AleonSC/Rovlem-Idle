@@ -1,9 +1,10 @@
-"""The mockup's icons into art/ and the close-up sheets (1-shelf.png, 2-tiers-and-crew.png). python3 mockups/shop-icons/make.py"""
+"""The mockup's icons into art/first, art/a and art/b, and the close-up sheets (1-shelf, 2-tiers-and-crew, 5-simple). python3 mockups/shop-icons/make.py"""
 import os
 
 from PIL import Image, ImageDraw, ImageFont
 
 from icons import HERE, ICONS, ROOT
+from simple import SETS
 
 ART = os.path.join(ROOT, "Assets", "Resources", "Art")
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
@@ -13,7 +14,7 @@ SHELF = [("Tools", "Upgrades/smithing_tool_iron", "a real smith's hammer"), ("En
 MORE = [(m.title() + " Hammer", "Upgrades/smithing_tool_" + m, "") for m in ("bronze", "iron", "steel", "duskite", "starsteel")] + [
     ("Second worker", "Upgrades/worker2", ""), ("Third worker", "Upgrades/worker3", ""), ("Fourth worker", "Upgrades/worker4", ""), ("Fifth worker", "Upgrades/worker5", ""), ("Foreman", "Upgrades/foreman", "")]
 now = lambda k: Image.open(os.path.join(ART, k + ".png")).convert("RGBA")
-new = lambda k: Image.open(os.path.join(HERE, "art", os.path.basename(k) + ".png"))
+new = lambda k, look="first": Image.open(os.path.join(HERE, "art", look, os.path.basename(k) + ".png"))
 
 
 def sheet(rows, cols, name, s=5):
@@ -35,9 +36,29 @@ def sheet(rows, cols, name, s=5):
     im.convert("RGB").save(os.path.join(HERE, name + ".png"), optimize=True)
 
 
+def compare(rows, name, s=4):
+    """Now, A and B in three columns, a row for each good."""
+    w, h, left = 32 * s + 40, 32 * s + 14, 190
+    im = Image.new("RGBA", (left + 3 * w + 16, 52 + len(rows) * h + 10), (17, 13, 11, 255))
+    d = ImageDraw.Draw(im)
+    big, small = ImageFont.truetype(FONT, 22), ImageFont.truetype(FONT, 18)
+    for i, t in enumerate(("NOW", "A", "B")):
+        d.text((left + i * w + w / 2, 28), t, font=big, fill=(236, 196, 104), anchor="mm")
+    for r, (title, key) in enumerate(rows):
+        y = 52 + r * h
+        d.rectangle((8, y + 3, im.width - 9, y + h - 4), fill=(19, 32, 31, 255), outline=(94, 72, 40, 255))
+        d.text((24, y + h / 2), title, font=small, fill=(240, 226, 198), anchor="lm")
+        for i, art in enumerate((now(key), new(key, "a"), new(key, "b"))):
+            im.alpha_composite(art.resize((32 * s, 32 * s), 0), (left + i * w + 20, y + 7))
+    im.convert("RGB").save(os.path.join(HERE, name + ".png"), optimize=True)
+
+
 if __name__ == "__main__":
-    os.makedirs(os.path.join(HERE, "art"), exist_ok=True)
-    for k, f in ICONS.items():
-        f.picture().save(os.path.join(HERE, "art", os.path.basename(k) + ".png"), optimize=True)
+    for look, icons in (("first", ICONS), ("a", SETS["a"]), ("b", SETS["b"])):
+        os.makedirs(os.path.join(HERE, "art", look), exist_ok=True)
+        for k, f in icons.items():
+            f.picture().save(os.path.join(HERE, "art", look, os.path.basename(k) + ".png"), optimize=True)
     sheet(SHELF, 3, "1-shelf")
     sheet(MORE, 5, "2-tiers-and-crew", 4)
+    compare([r[:2] for r in SHELF[:6]] + [("2nd worker", "Upgrades/worker2"), ("3rd worker", "Upgrades/worker3"), ("4th worker", "Upgrades/worker4"), ("5th worker", "Upgrades/worker5"),
+                                          ("Foreman", "Upgrades/foreman")] + [r[:2] for r in SHELF[6:]], "5-simple")

@@ -1,5 +1,14 @@
 # Shop icons (mockup, 2026-12-24, waiting for the owner's pick)
 
+## Second round: simpler
+The owner liked the shading but wants icons easier to read. Three tones, no texture, big shapes, one accent each (`simple.py`).
+
+- **A**: the first round's ideas with fewer parts. **B**: one bold object each (an open book, a piggy bank, crates, hats, a whistle).
+- `5-simple`: now, A and B for every good. `6-simple-phone`: both on the phone's shelves (most things unlocked, the page a little taller than a phone, to show them all).
+- To weigh in B: a piggy bank may say "saves coins" (Thrift saves materials), hats may look like gear for sale, Surplus and Abundance are both crates.
+
+## First round: detailed (too busy)
+
 New art for what stands on the Shop's Skills shelves, drawn in the same shaded style as the Hunter's gear. Same 32 x 32 size, same names.
 
 | Picture | Shows |
@@ -29,4 +38,4 @@ New art for what stands on the Shop's Skills shelves, drawn in the same shaded s
 - The workers in the scenes keep their plain faces (no beard, braid or moustache there).
 - Drawn from the game's own styles (`../shop-rework/built.js`), not a game capture; levels and coins are made up.
 
-**Redo**: `python3 make.py`, then `node shot.js`.
+**Redo**: `python3 make.py`, then `node shot.js`. Art: `art/first`, `art/a`, `art/b`.
