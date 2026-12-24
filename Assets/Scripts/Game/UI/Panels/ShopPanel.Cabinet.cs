@@ -509,8 +509,9 @@ namespace Lemrov.Unity.UI
         const float CounterX = 364f, CounterY = 107f, CardY = CounterY + 14f, SpotX = CounterX + 8.5f, SpotY = CounterY + 5f;
         /// <summary>Upright: the counter's top, the card's, and the thing's left and foot.</summary>
         const float TallCounterY = 210f, TallCardY = TallCounterY + 12f, TallSpotX = 10.7f, TallSpotY = TallCounterY + 3.3f;
-        /// <summary>The card's width, and how far it stays from the page's right edge.</summary>
-        const float CardLeast = 340f, CardMost = 440f, CardRight = 3f;
+        /// <summary>The card is as wide as the counter it stands before (so the cabinet ends where the counter starts, clear of the
+        /// thing on it), but never under this; and how far it stays from the page's right edge.</summary>
+        const float CardLeast = 340f, CardRight = 3f;
         /// <summary>An upright page keeps this much free under its card.</summary>
         const float TallFoot = 21f;
         /// <summary>Upright: the least height between the cabinet and the card for a thing on the counter.</summary>
@@ -534,7 +535,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(stand, lit && (view == ShopView.Sell ? sellPick != null : picked != null));
             if (lit && !portrait && room.At(CounterX, CardY, out at, out s))
             {
-                wide = Mathf.Round(Mathf.Clamp(Root.layout.width - CardRight - at.x, CardLeast, CardMost));
+                wide = Mathf.Round(Mathf.Max(Root.layout.width - CardRight - at.x, CardLeast));
                 top = Mathf.Round(at.y - body.layout.y);
             }
             else if (portrait && room.At(0f, TallCardY, out at, out s)) high = Mathf.Round(Mathf.Max(0f, Root.layout.height - TallFoot - at.y));

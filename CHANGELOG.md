@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-24
+
+- Shop, on wide screens with Living light: the cabinet no longer covers the left end of the shopkeeper's counter. The thing you picked stands on the counter again, and the box with Buy is as wide as the counter
+
 ## 2026-12-23
 
 - Welcome back report: a new layout. Your name is plain text, with a tag for the time away and one that says your action is still running, or in red why it stopped. Level-ups and proficiency share one row of cards, the skills that only got xp sit under them, and loot takes the whole width. The "Your action" section is gone, as it repeated the rest

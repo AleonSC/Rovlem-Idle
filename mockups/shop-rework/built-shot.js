@@ -1,7 +1,7 @@
 // The page as built, from the game's own USS and art (built.js). node built-shot.js [name]: built-*.png.
 // node built-shot.js check: what doesn't fit, over every skill, tab, cosmetic and screen size. OUT=folder puts the pictures there.
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const SIZES={'16:9':[1322,816],'16:10':[1162,816],'4:3':[922,816],'21:9':[1822,816],'16:9 Large text':[1180,710],'4:3 Large text':[822,710],'phone 20:9':[460,849,1],'phone 16:9':[460,640,1]};
+const SIZES={'16:9':[1322,816],'16:10':[1162,816],'4:3':[922,816],'21:9':[1822,816],'wide phone':[1612,813],'16:9 Large text':[1180,710],'4:3 Large text':[822,710],'phone 20:9':[460,849,1],'phone 16:9':[460,640,1]};
 if(process.argv[2]=='check'&&!process.argv[3]){const run=require('child_process').execFile,left=Object.keys(SIZES),go=()=>{const z=left.shift();if(z)run(process.execPath,[__filename,'check',z],{maxBuffer:1e8},(e,o)=>{console.log((o+(e||'')).trim());go()})};for(let i=0;i<4;i++)go();return} // a browser per size, four at once
 (async()=>{const check=process.argv[2]=='check',only=check?null:process.argv[2],b=await chromium.launch(),p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:check?1:+process.env.SCALE||2});
 p.on('console',m=>m.type()=='error'||m.text().startsWith('missing')?console.log(m.text()):0);p.on('pageerror',e=>console.log(e.stack));

@@ -26,15 +26,28 @@ function drawers(){const a=ALL(),box=k=>{const s=a[k]||{s:{n:'Hunter'},fresh:[]}
 function skill(id){const a=stock(id),next=a.locked.filter(g=>g.lv>a.lv).sort((p,q)=>p.lv-q.lv)[0];
  return{n:0,parts:[el('ph-head',el('ph-back',pic('Ui/chevron_left','ph-chev'),tx('All skills','ph-back-t')),pic('Skills/'+id,'ph-head-icon'),tx(a.s.n,'ph-head-name'),tx('Speed '+x(a.now),'ph-head-fact')),...[...a.fresh,...a.open].map(g=>row(g)),
   el('ph-later',pic('Ui/lock','ph-later-lock'),el('ph-later-w',tx(a.locked.length+' still locked','ph-name'),tx(`Next: ${next.short} at level ${next.lv}`,'ph-does')),pic('Ui/chevron_down','ph-chev'))]}}
+// ---- Landscape: the cabinet, the counter and the card stay; what the shelves hold is new. ----
+const at=id=>{const[lvl,tools,Thrift,Surplus,Efficiency]=ME_AT[id];return{lvl,tools,workers:0,Efficiency,Thrift,Surplus,Explore:1,bars:100,outfit:0,gloves:0}};
+const goods=id=>skillBays(id,at(id));
+const wideStrip=(...k)=>el('shop-strip ph-strip',k);
+function wideReady(){const first='thieving',mine=goods(first).bays.flatMap(b=>b[1]).filter(g=>g.nw),rest=Object.keys(SHOP).filter(k=>k!=first).flatMap(k=>goods(k).bays.flatMap(b=>b[1]).filter(g=>g.nw)).sort((a,b)=>price(a.cost)-price(b.cost));
+ [...mine,...rest].forEach(g=>{g.name=g.title;g.nw=false;g.count=null});const p=pages(0);p.children[0].append(count(mine.length+rest.length));
+ return{n:mine.length+rest.length,strip:wideStrip(p),data:{bays:[[null,[...mine,...rest]]],base:el('shop-base-line',tx('What you can buy now: your current skill first, then cheapest','shop-base-note'))}}}
+function wideSkill(id){const d=goods(id),all=d.bays.flatMap(b=>b[1]),open=all.filter(g=>!g.lock&&!g.own),shut=all.filter(g=>g.lock);all.forEach(g=>{g.nw=false;g.count=null;if(/hammer/i.test(g.title))g.name=g.title});
+ return{n:0,strip:wideStrip(el('ph-back',pic('Ui/chevron_left','ph-chev'),tx('All skills','ph-back-t')),pic('Skills/'+id,'ph-head-icon'),tx(SHOP[id].n,'ph-head-name')),data:{bays:[['UNLOCKED',open],['LOCKED',shut]],base:d.base,rows:()=>[[['UNLOCKED',open]],[['LOCKED',shut]]]}}}
+/** view: today, ready, drawers, or a skill's id. */
+window.wide=(at_,view,look,w,h)=>{if(view=='today'){built(at_,{tab:'skills',skill:'smithing',look,cap:440,state:at('smithing')},w,h).root.querySelector('.shop-tab-new').textContent='17 NEW';return}
+ const v=SHOP[view]?wideSkill(view):wideReady();if(view=='drawers')v.strip=wideStrip(pages(1));
+ const{root}=built(at_,{tab:'skills',skill:'smithing',look,data:v.data,strip:v.strip,lay:view=='ready'?'supplies':null,pick:0},w,h);root.classList.add('pw');root.querySelector('.shop-tab-new').textContent='17 NEW';
+ if(view=='drawers'){root.querySelector('.shop-shelves').replaceWith(el('ph-shelves fit',drawers().parts.slice(1)));root.querySelector('.shop-base-note').textContent='A number is how many things you can buy now'}return v.n};
 /** view: today, ready, drawers, or a skill's id. */
 window.phone=(at,view,look,w,h)=>{const o={tab:'skills',skill:view=='today'||!SHOP[view]?'smithing':view,portrait:1,look,state:{lvl:27,tools:1,workers:0,Efficiency:0,Thrift:0,Surplus:0,bars:50,outfit:0}};
  const{root}=built(at,o,w,h);root.querySelector('.shop-tab-new').textContent='17 NEW';if(view=='today')return;
  const v=view=='ready'?ready():view=='drawers'?drawers():skill(view);
  root.classList.add('ph');const inside=root.querySelector('.shop-inside');inside.querySelector('.shop-strip').remove();inside.querySelector('.shop-shelves').replaceWith(el('ph-shelves '+(view=='drawers'?'fit':''),v.parts));
- root.querySelector('.shop-card').remove();root.querySelector('.shop-stand')?.remove();return v.n};
+ root.querySelector('.shop-counter-side').remove();root.querySelector('.shop-stand')?.remove();return v.n};
 window.PHONE_CSS=`
 .ph .shop-tab-icon{display:none!important}.ph .shop-tabs .shop-tab-label{font-size:13px!important}
-.ph .shop-counter-side{flex-grow:0}.ph .shop-counter-gap{height:0!important}
 .ph-shelves{flex:1 1 0;overflow:hidden;padding:8px 18px 0}
 .ph-pages{flex-direction:row;flex-shrink:0;margin:0 8px 4px;height:38px;border:1px solid var(--gold-dark);background:var(--panel)}
 .ph-page{flex:1 1 0;display:flex;flex-direction:row;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text-dim)}
@@ -65,5 +78,9 @@ window.PHONE_CSS=`
 .ph-head-icon{width:30px;height:30px;margin-right:8px}.ph-head-name{font-size:18px;font-weight:700;color:var(--gold-bright);flex-grow:1;padding:0}
 .ph-head-fact{font-size:13px;font-weight:700;color:var(--text)}
 .ph-later{flex-direction:row;align-items:center;flex-shrink:0;margin:14px 8px 0;padding:10px 12px;background:var(--panel);border:1px solid var(--border)}
-.ph-later-w{flex:1 1 0}.ph-later-lock{width:22px;height:26px;margin-right:12px}`;
+.ph-later-w{flex:1 1 0}.ph-later-lock{width:22px;height:26px;margin-right:12px}
+.pw .ph-strip{margin:0 40px 2px;justify-content:center;height:46px}.pw .ph-pages{width:430px;margin:0;height:36px}
+.pw .ph-back{position:absolute;left:0;top:5px}.pw .ph-head-name{flex-grow:0}
+.pw .ph-shelves{padding:4px 40px 0;justify-content:space-around}.pw .ph-drawer{flex-basis:calc(20% - 10px);height:60px;margin:4px 5px;padding-left:14px}
+.pw .ph-drawer-name{font-size:14px}.pw .ph-drawer-icon{width:36px;height:36px;margin-right:9px}.pw .ph-drawers{margin:0}`;
 })();
