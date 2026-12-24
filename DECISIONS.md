@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The robes' fabrics are drawn again (mockups/item-icons)
+- Decision: the first fabric icons are turned down. Redrawn two ways, to pick from: `10-fabrics`.
+- Why: "The fabrics look bad".
+
 ## 2026-12-24: The material icons go in the game, the newest leather and robes are drawn next (mockups/item-icons)
 - Decision: "Yes, draw the 36 and put the 89 in". The wood, ore, bar, gem, hide, cloth and Hunter icons are in. The icons of Snakeskin, Pigskin, Shadowhide
   and the nine new robes, with their hides and fabrics, are a mockup until the owner has seen the sheet.

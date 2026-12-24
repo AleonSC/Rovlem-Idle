@@ -6,7 +6,7 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 |---|---|---|
 | 1. Weapons and armour (219) | `1-plate`, `2-leather-and-robes`, `3-bows-staves-arrows`, `4-rare-and-stealth`, `5-small` | In the game (`Tools/ArtGen/art/item_icons/`) |
 | 2. Wood, ore, bars, gems, hides, cloth, Hunter's finds (88) | `6-wood-ore-bars`, `7-hides-gems-rest`, `8-small` | In the game (`Tools/ArtGen/art/item_icons/materials.py`) |
-| New sets that came in with the merge of 12-24: Snakeskin, Pigskin, Shadowhide, nine robes (36), their hides and fabrics (13) | `9-new-leather-and-robes`, `10-new-hides-and-fabrics`, `11-small` | Mockup: waiting for the owner's word |
+| New sets that came in with the merge of 12-24: Snakeskin, Pigskin, Shadowhide, nine robes (36), their hides (4) and fabrics (9, and Cloth again) | `9-new-leather-and-robes`, `11-small`; the fabrics in `10-fabrics` | Mockup: waiting for the owner's word |
 | 3. Food, fish and farm goods | | To draw |
 | 4. Potions, incense, glyphs and relics | | To draw |
 | 5. Jewellery, totems, Hunter's and Thieving's finds | | To draw |
@@ -24,5 +24,6 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 - Each piece keeps its shape and mark on you: the snake's fangs, the pig's snout, the moth's blue eyes, the wisp's lights. None glows (group 1's rule).
 - The spider robe's bottom has a spider let down from the belt; the web on you is too fine to read at this size.
 - The Fox Pelt is the old Tanned Hide.
+- The first fabrics were turned down ("The fabrics look bad"): every one was a different thing and the folded ones looked like slabs. Now the cloths share one object, drawn two ways: A, a bolt; B, folded. The Harpy Feather and Phoenix Plume are feathers in both. Cloth is in the game already and changes with them.
 
-**Redo**: `python3 make.py` (the new sets; the icons are in `new_sets.py`).
+**Redo**: `python3 make.py` (the new sets; the icons are in `new_sets.py` and `fabrics.py`).

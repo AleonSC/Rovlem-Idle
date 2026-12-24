@@ -1,12 +1,12 @@
-"""The leather, robes, hides and fabrics that came in on 2026-12-24 (one animal, one fabric a tier), in the icon standard. Each piece keeps the shape
-and the mark it has on you (art/worn/leather.py, robes.py); a hide or fabric keeps the colours of the set it makes."""
+"""The leather, robes and hides that came in on 2026-12-24 (one animal, one fabric a tier), in the icon standard. Each piece keeps the shape and the
+mark it has on you (art/worn/leather.py, robes.py); a hide keeps the colours of the set it makes. The fabrics: fabrics.py."""
 import math
 
 import gamekit  # noqa: F401
 from art.beasts.clay import ramp
-from art.item_icons.cloth import ASTRAL, brim, chaps, collar, eye, hood, jerkin, robe, skirt, teeth
-from art.item_icons.kit import BONE, NIGHT, PINK, mirror, star
-from art.plain import CREAM, EMBER, GOLD, HIDE, INK, LEAF, RED, SEA, WHITE, WOOD, box, flat, oval, plain
+from art.item_icons.cloth import brim, chaps, collar, eye, hood, jerkin, robe, skirt, teeth
+from art.item_icons.kit import BONE, NIGHT, mirror
+from art.plain import CREAM, EMBER, GOLD, HIDE, INK, RED, SEA, WHITE, WOOD, box, flat, oval, plain
 
 SNAKE = ramp("#2c260e", "#625622", "#9c8c38", "#c8b85c", "#f0e4a0")
 PIG = ramp("#5c2a2c", "#a45c56", "#dc9084", "#f4b8ac", "#ffe0d6")
@@ -466,107 +466,7 @@ def hide_fox(c):
     c.plate([(-2, 24.6), (.8, 21), (1, 13), (-2, 9), (-5, 13), (-4.8, 21)], FLEECE, bevel=1.4)
 
 
-# ---------------- Fabrics ----------------
-
-def folded(c, col, top=None, layers=(4.6, 10, 15.4)):
-    """A folded pile, as cloth is."""
-    for y in layers:
-        c.limb([(-10, y, 2.9), (11, y, 2.9)], col)
-        c.carve([(-7, y - 2.4), (13, y - 2.4)], 2)
-    c.plate([(-12.6, 16), (-7, 24.6), (13.4, 24.6), (12.6, 16)], top or col, bevel=1.4)
-
-
-def cloth_linen(c):
-    """Tied up with twine, a sprig of flax tucked in."""
-    folded(c, LINEN)
-    c.limb([(-4.6, 24, 1.2), (-6, 16, 1.2), (-6, 3, 1.2)], WOOD)
-    c.limb([(4, 20, 1), (-3, 17, 1)], LEAF)
-    flower(c, 5.6, 21, 2.8)
-
-
-def cloth_shroud(c):
-    """Grave wrappings wound in a ball, one frayed end loose."""
-    c.plate([(0, 7), (6, 2.4), (13.6, 2), (11.8, 4.4), (14, 6.6), (8, 7.4), (4, 10)], WRAP, bevel=1.1, lift=-1)
-    c.ball(-1, 17, 11.6, 12, WRAP)
-    for pts in ([(-12, 20), (-3, 24.6), (7.4, 25)], [(-12.4, 14.6), (-2, 19.6), (10, 20)], [(-10, 9), (-1, 14), (10.4, 14)]):
-        c.curve([p + (.9,) for p in pts], SHROUD, edge=0, lift=-1)
-    c.curve([(-6, 27, .9), (-1.6, 17, .9), (4, 6.4, .9)], SHROUD, edge=0, lift=-1)
-    c.curve([(-1, 28.6, .9), (4, 18, .9), (8.6, 9.4, .9)], SHROUD, edge=0, lift=-1)
-
-
-def cloth_wool(c):
-    """Thick green wool, fleece all along the fold."""
-    folded(c, WOOL, layers=(5, 12))
-    fluff(c, ((-11, 17.6), (-6, 16.6), (-1, 16.6), (4, 16.6), (9, 16.6), (13, 17.6)), 3)
-
-
-def cloth_spider(c):
-    """Silk wound on a twig, the spider let down from it."""
-    c.limb([(-13, 5.6, 1.5), (12, 28, 1.3)], WOOD)
-    c.ball(-1, 16.6, 12, 7.2, SILK, deg=42)
-    for k in (-6, -2, 2, 6):
-        x, y = -1 + k * .74, 16.6 + k * .68
-        c.carve([(x - 4.4, y + 4.6), (x + 4.4, y - 4.6)], 1)
-    c.limb([(10, 25, .7), (10, 12, .7)], SILK, edge=0)
-    for s in (-1, 1):
-        for a, b in ((4, 12), (4.4, 7.6), (3.4, 3.6)):
-            c.limb([(10, 8, .8), (10 + s * a, b, .7)], SPIDER, edge=0)
-    c.ball(10, 8, 3, 3.4, SPIDER)
-    flat(c, box(9, 7, 11, 9), RED, 3)
-
-
-def plume(c, col, end, bars=()):
-    """A long feather leaning right: quill, two vanes, notches where they have parted, a tip of its own colour."""
-    c.limb([(-12.6, 2.6, 1.2), (-6, 9.6, 1.2)], CREAM)
-    c.plate([(-8, 7), (-9.6, 12.6), (-7.6, 19), (-5.4, 17.6), (-5, 23), (1, 27.6), (7, 30.2), (13.4, 30.4), (13.6, 24), (11, 17.6), (7.6, 17.6), (8, 13), (3, 8.6), (-3, 6.4)], col, bevel=1.8)
-    c.plate([(3, 28.4), (7, 30.2), (13.4, 30.4), (13.6, 24), (12, 20), (8, 24)], end, bevel=1.3)
-    for x, y in bars:
-        c.limb([(x - 5, y + 2.4, 1.2), (x, y, 1.2)], end, edge=0)
-        c.limb([(x, y, 1.2), (x + 2.6, y - 5, 1.2)], end, edge=0, lift=-1)
-    c.limb([(-7, 8.6, .8), (12, 28.6, .7)], col, edge=0, lift=-2)
-
-
-def cloth_harpy(c):
-    """A long flight feather barred with cream."""
-    plume(c, RUSSET, CREAM, ((-2, 14), (4, 20.4)))
-
-
-def cloth_moth(c):
-    """Rose silk off the roll, a moth's eye woven in."""
-    c.plate([(-10, 25), (10, 25), (11.4, 5), (6, 3), (0, 5), (-6, 3), (-11.4, 5)], MOTH, bevel=1.8)
-    c.limb([(-10.6, 5.6, 1.2), (-6, 3.8, 1.2), (0, 5.6, 1.2), (6, 3.8, 1.2), (10.6, 5.6, 1.2)], GOLD, edge=0)
-    eyespot(c, 0, 14, 5.6)
-    c.limb([(-13, 26, 1.8), (13, 26, 1.8)], WOOD)
-    c.limb([(-9.4, 26, 3.4), (9.4, 26, 3.4)], MOTH, lift=1)
-
-
-def cloth_wisp(c):
-    """Marsh-dark cloth, lights moving in it."""
-    points(c, (-9, -3, 3, 9), 5, 3.2, WISP, 3)
-    folded(c, WISP, layers=(7, 13))
-    for x, y, r in ((2.4, 20.6, 3.2), (-6, 13, 2), (7, 8, 2)):
-        light(c, x, y, r)
-
-
-def cloth_phoenix(c):
-    """A tail plume still alight: an eye at its end, flames off its edge."""
-    for pts in ([(-9, 8), (-13.6, 18), (-5, 17)], [(-8, 15), (-11, 27), (-1, 24)], [(-4, 21), (-3.6, 30.6), (6, 28)], [(-3, 7), (6, 3), (6, 12)], [(4, 9), (13.4, 9.6), (9, 19)]):
-        c.plate(pts, GOLD, bevel=1.3)
-    plume(c, FIRE, EMBER)
-    c.ball(5.4, 21.6, 4.4, 4.4, GOLD)
-    c.ball(5.4, 21.6, 2.2, 2.2, SEA)
-
-
-def cloth_astral(c):
-    """A fold of night sky."""
-    folded(c, ASTRAL)
-    c.limb([(-12, 16, 1.3), (12.4, 16, 1.3)], PINK)
-    star(c, 1, 20.8, 4, CREAM)
-    for x, y in ((-6, 10), (5, 11), (1, 5)):
-        flat(c, box(x - 1, y - 1, x + 1, y + 1), CREAM, 3)
-
-
 TIERS = {"_coif _body _chaps": "snakeskin pigskin shadowhide", "_hat _robe_top _robe_bottom": "linen cotton shroud wool spidersilk harpy mothsilk wispweave phoenix"}
 NAMES = [t + p for ps, ts in TIERS.items() for p in ps.split() for t in ts.split()]
-NAMES += ["hide_" + h for h in "snake pig shadow fox".split()] + ["cloth_" + f for f in "linen shroud wool spider harpy moth wisp phoenix astral".split()]
+NAMES += ["hide_" + h for h in "snake pig shadow fox".split()]
 ICONS = {k: plain(globals()[k]) for k in NAMES}
