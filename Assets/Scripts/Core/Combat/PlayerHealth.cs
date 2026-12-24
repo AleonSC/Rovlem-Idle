@@ -113,7 +113,8 @@ namespace Lemrov
             if (s.PlayerHp < max) s.PlayerHp = Math.Min(max, s.PlayerHp + perSecond * seconds);
         }
 
-        /// <summary>Eat one of the chosen food now (the Combat panel's Eat button). Null if eaten, else why not.</summary>
+        /// <summary>Eat one of the chosen food now (the Combat panel's Eat button). A fight allows it
+        /// <see cref="GameRules.ManualEatSeconds"/> after the last bite. Null if eaten, else why not.</summary>
         public static string EatOne(Game game)
         {
             var st = game.State;
@@ -122,14 +123,14 @@ namespace Lemrov
             if (Current(game.Content, st) >= Max(game.Content, st)) return "You're at full HP";
             if (st.Bank.Count(food.Id) <= 0) return "No " + food.Name + " left";
             var fight = game.CurrentAction as CombatAction;
-            if (fight != null && fight.EatCooldownLeft > 0) return "Still eating: " + Format.Seconds(fight.EatCooldownLeft);
+            if (fight != null && fight.ManualEatCooldownLeft > 0) return "Still eating: " + Format.Seconds(fight.ManualEatCooldownLeft);
             Bite(game, food);
             if (fight != null) fight.Ate();
             return null;
         }
 
-        /// <summary>One bite of the chosen food if below the auto-eat line. True if eaten. A fight allows one bite every
-        /// <see cref="GameRules.EatSeconds"/> (<see cref="CombatAction"/> keeps the wait).</summary>
+        /// <summary>One bite of the chosen food if below the auto-eat line. True if eaten. In a fight it waits
+        /// <see cref="GameRules.EatSeconds"/> after the last bite (<see cref="CombatAction"/> keeps the wait).</summary>
         public static bool AutoEat(Game game)
         {
             var c = game.Content;

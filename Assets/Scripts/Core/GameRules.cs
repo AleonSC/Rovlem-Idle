@@ -167,9 +167,11 @@ namespace Lemrov
         /// <summary>Armour soaks part of every hit: gear defence D cuts a monster's damage by D / (D + this x its combat
         /// level), so the same armour blocks less against stronger monsters. No gear takes it all.</summary>
         public const double ArmourSoakPerLevel = 2;
-        /// <summary>Food in a fight: one bite at most every this many seconds (auto-eat, Steady Breath and the Eat
-        /// button share it), so food can only make up so much damage a second. Under-geared, a monster outpaces it.</summary>
-        public const double EatSeconds = 4;
+        /// <summary>Food in a fight: auto-eat and Steady Breath wait this many seconds after any bite, so food can only
+        /// make up so much damage a second. Under-geared, a monster outpaces it.</summary>
+        public const double EatSeconds = 3;
+        /// <summary>The Eat button waits only this long after any bite, so eating by hand can outdo auto-eat.</summary>
+        public const double ManualEatSeconds = 1.5;
         /// <summary>A monster's hit rolls from a share of its max hit up to the max: this share at combat level 1...</summary>
         public const double MinHitShareLow = 0.1;
         /// <summary>...rising to this at level 99, so strong monsters hit steadily.</summary>

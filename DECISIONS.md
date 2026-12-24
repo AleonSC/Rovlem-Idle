@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The Eat button waits 1.5 seconds, auto-eat 3
+- Decision: "Make it so the manual eat cool down is only 1.5 seconds" and "Put auto eat at 3s" (both were 4, one shared wait).
+- Why: not given.
+- Details (Claude's choice): Steady Breath waits as long as auto-eat. The Deadly tag counts auto-eat only. Any bite, by hand or not, starts both
+  waits over. At 3 seconds, monsters that swing every 3 to 3.4 seconds gave you a bite for every hit, so you could beat them with no armour, against the
+  2026-12-17 rule that no armour dies. The 7 of them now swing every 2.9 seconds with a lower max hit, but for the Frost Giant (food used in their tier's armour is about the same).
+
 ## 2026-12-24: The last item icons go in the game: furniture, animals, workplaces, boats, maps, ribbons (mockups/item-icons)
 - Decision: "Yes, put them in and merge", to the 93 icons of sheets 22 to 25. The rooms of the house keep the furniture drawings they had, as said with the sheets.
 - Why: not given. (Told with the sheets: an icon fills its frame, so in a room a stool would stand as big as a wardrobe.)

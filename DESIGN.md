@@ -86,7 +86,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   starsteel 60, starforged 70 (skyshard ore + coal), aurorite 80 (+ coal), astralite 90 (+ coal); silver 20 and gold 45
   for jewellery. Bars make gear, arrows, lockpicks and workplaces, and buy tools.
 - **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
-  little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line, one bite every 4 seconds in a fight) is how you heal, plus
+  little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line, one bite every 3 seconds in a fight, or every 1.5 with the Eat button) is how you heal, plus
   a Mint Mending potion (1% of max HP a second while it lasts) and lifesteal. No food, and you'll be knocked out sooner or later.
 - **Meat**: Husbandry animals from the bank → raw meat (Cooking's Butchery) → meat dishes, each healing a little more
   than the fish of the same level (Roast Chicken 32 to Bison Roast 335).
@@ -508,10 +508,10 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   Plain Cloth is also what furniture and workplaces take.
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
   level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
-  (10% of its max at level 1, rising to 40% at 99) and its max. In a fight you eat at most one bite every 4 seconds
-  (auto-eat, Steady Breath and the Eat button share it), so a monster that hurts you faster than that knocks you out
-  whatever food you carry. At its level, with level-fitting fish: its tier's set costs a little food; one tier behind
-  about 1.2-1.6x as much; two behind about 1.5-2.6x, and early on (Skeleton) it can kill; no armour dies within
+  (10% of its max at level 1, rising to 40% at 99) and its max. In a fight you eat on your own (auto-eat, Steady Breath)
+  at most one bite every 3 seconds, so a monster that hurts you faster than that knocks you out whatever food you carry.
+  The Eat button is quicker: ready 1.5 seconds after your last bite, so eating by hand can keep you up for longer.
+  At its level, with level-fitting fish: its tier's set costs a little food; one tier behind about 1.2-1.6x as much; two behind about 1.5-2.6x, and early on (Skeleton) it can kill; no armour dies within
   minutes from the Bandit on. Leather and robes soak less than plate (from tier 5 they get extra defence: leather ×1.2,
   robes ×1.6); with a shield they hold at the suggested tier. Robes without a shield are risky early (Bandit to Troll).
   The Deadly tag means an hour of it will likely knock you out.
