@@ -466,8 +466,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Bars buy tools: each tool costs coins **and** bars of its metal (bronze 25, iron 50, steel 100, duskite 200,
     starsteel 400 bars).
   - Bars make gear: Smithing turns them into weapons and armour, and gear makes combat faster and safer.
-  - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp,
-    eggs and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
+  - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop feathers
+    and eggs, Goblins drop copper ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
     Raw fish comes as a small extra from Goblins (perch), Bandits (trout), Trolls (pike) and Wyverns (sea bass).
     Raw meat too: Chickens and Goblins (chicken), Cows and Wild Oxen (a little beef), Bandits (rabbit), Trolls (goat), Wyverns (mutton), Frost Giants (yak).
     Every monster outside the Training Yard also tops up Archery and Sorcery (`ContentDb.CombatSupplies`): arrows of its

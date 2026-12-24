@@ -16,6 +16,18 @@ Entry format:
 - Decision: "Yes, put them in and merge", to the 93 icons of sheets 22 to 25. The rooms of the house keep the furniture drawings they had, as said with the sheets.
 - Why: not given. (Told with the sheets: an icon fills its frame, so in a room a stool would stand as big as a wardrobe.)
 
+## 2026-12-24: Chickens and Goblins drop less loot
+- Decision: "Goblins and chickens give way too much loot", so both are cut.
+- Why: the owner's complaint. An hour of either was worth about 5,200 coins, against 3,100 for the Cow and 3,300 for the level 14 Wild Ox, and Chickens
+  gave the most items an hour of any monster.
+- Details (Claude's choice): Chicken to about 2,300 coins an hour, Goblin to about 3,200, between the Cow and the Wild Ox (`EarlyLootStaysSmall` test).
+  Smaller and rarer stacks of nearly everything; shrimp and logs leave the Chicken, tin ore, iron ore and cabbage seeds the Goblin. The Goblin's copper ore
+  stays as its signature material, and both keep the raw meat the owner asked for (15-30% a kill).
+
+## 2026-12-24: The session streak is removed
+- Decision: Remove the "session streak" mechanic. The "SESSION STREAK: n" count beside the target in the work scenes is gone. Combat's kill streak ("×12") stays, as it wasn't named.
+- Why: not given.
+
 ## 2026-12-24: The jewellery, totem and lockpick icons go in the game (mockups/item-icons)
 - Decision: "Build and merge", to the 64 icons of sheets 19 and 20.
 - Why: not given.
