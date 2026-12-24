@@ -41,6 +41,8 @@ async function main(){
   const track=a.querySelector('.trade-goods>.carousel-track'),goods=track.parentNode;if(track.offsetHeight>goods.offsetHeight+1)goods.classList.add('more-after');if(s.scroll)track.style.translate=`0 ${-Math.min(s.scroll,track.offsetHeight-goods.offsetHeight)}px`;
   const pick=a.querySelector('.trade-sign.selected'),row=pick.parentNode,over=pick.offsetLeft+pick.offsetWidth-row.parentNode.offsetWidth;if(over>0)row.style.translate=-over+'px 0';
   for(const e of a.querySelectorAll('div'))await tinted(e);await paint(a);await new Promise(q=>setTimeout(q,60));return check(a,o,s,track,goods)};
+ /** For ../trading-post-skills, which draws other pages out of the same parts. */
+ window.tp={STALLS,YOU,stallOf,el,tx,pic,S,fmt,short,card,plank,btn,tag,head,shelves,crate,item,stall,fillGoods,deal,booth,scene,tinted,paint,css};
  const check=(a,o,s,track,goods)=>{const out=[`goods ${track.offsetHeight} in ${goods.offsetHeight}`],box=e=>e.getBoundingClientRect(),A=box(a);
   a.querySelectorAll('.lb').forEach(e=>{if(!e.offsetWidth)return;if(e.scrollWidth>e.clientWidth+1)out.push(`cut: ${e.textContent} ${e.scrollWidth}>${e.clientWidth}`);const b=box(e);if(!e.closest('.trade-signs')&&!e.closest('.trade-goods')&&(b.right>A.right+1||b.bottom>A.bottom+1))out.push('off the page: '+e.textContent)});
   const c=box(a.querySelector('.trade-deal'));a.querySelectorAll('.trade-deal .lb,.trade-deal .trade-lot-well').forEach(e=>{const b=box(e);if(b.width&&(b.right>c.right-6||b.bottom>c.bottom-6||b.left<c.left+6))out.push('past the card: '+e.textContent)});if(c.bottom>A.bottom)out.push(`card ${Math.round(c.bottom-A.bottom)} past the page`);
