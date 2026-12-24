@@ -4,46 +4,6 @@ from .core import hexc, shade
 from .pets import _eye
 
 
-# Bark: outer colour, inner (curled) colour, mark colour, and an optional glow for the magic barks.
-# Raw bark strips: birch (low tier), basic (any tree, crafted into Inscription Bark), silver (high tier).
-BARKS = {"birch": ("#ece6da", "#d8a86a", "#2a2622", None), "basic": ("#6e4a2a", "#c99a5c", "#4a3020", None),
-         "silver": ("#c8d0dc", "#9fb4d8", "#8a96a8", "#f2f8ff")}
-
-
-def bark_sheet():
-    """Inscription Bark: basic bark flattened and trimmed into a neat sheet, tied with twine, ready to write on."""
-    face, edge, line, twine = hexc("#d9b77e"), hexc("#8a5a32"), hexc("#b08a56"), hexc("#c23a3a")
-
-    def draw(c):
-        c.poly([(0.18, 0.30), (0.78, 0.22), (0.84, 0.74), (0.24, 0.82)], shade(edge, 0.8))  # back sheet
-        c.poly([(0.14, 0.26), (0.74, 0.18), (0.80, 0.70), (0.20, 0.78)], edge)
-        c.poly([(0.18, 0.29), (0.71, 0.22), (0.76, 0.66), (0.23, 0.74)], face)
-        for k in range(3):  # bark grain
-            y = 0.36 + k * 0.12
-            c.line([(0.24, y + 0.03), (0.68, y - 0.03)], line, 0.025)
-        c.line([(0.46, 0.20), (0.52, 0.76)], twine, 0.05)  # twine around the sheets
-        c.rect(0.46, 0.44, 0.52, 0.50, shade(twine, 0.7))
-    return draw
-
-
-def bark(outer, inner, mark, glow=None):
-    """A strip of bark peeled off the tree, curling up at the right end."""
-    o, i, m = hexc(outer), hexc(inner), hexc(mark)
-
-    def draw(c):
-        c.poly([(0.10, 0.70), (0.62, 0.30), (0.74, 0.46), (0.22, 0.86)], o)
-        c.poly([(0.16, 0.82), (0.70, 0.42), (0.74, 0.46), (0.22, 0.86)], shade(o, 0.75))  # underside
-        c.circle(0.72, 0.34, 0.15, shade(i, 0.8))  # the curl, inner side out
-        c.circle(0.72, 0.34, 0.10, i)
-        c.circle(0.74, 0.32, 0.05, shade(i, 0.75))
-        for x0, y0 in ((0.24, 0.66), (0.38, 0.56), (0.50, 0.46)):
-            c.line([(x0, y0), (x0 + 0.07, y0 + 0.05)], m, 0.03)  # streaks across the strip
-        if glow:
-            for x, y in ((0.30, 0.60), (0.56, 0.42)):
-                c.rect(x - 0.02, y - 0.02, x + 0.02, y + 0.02, hexc(glow))
-    return draw
-
-
 # Glyph element colours (ContentDb.InscriptionRecipes).
 GLYPHS = {"air": "#8fb4d8", "water": "#4f97d8", "earth": "#7aa04a", "fire": "#ee6a2a",
           "dust": "#6a5a7a", "mud": "#7a5a3a", "storm": "#f2d23c", "smoke": "#8a8a96", "steam": "#d8e8f0",

@@ -74,8 +74,8 @@ pass. Finish the content instead.
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it, and a second material if it takes one, `Hide2`; give a
       monster around the level it is worn at the drop, and add both to the `LeatherTiersAndHides` test), a robe
       tier in `ContentDb.RobeTiers` (its fabric is added with it: weave it in `RobeRecipes` or give a monster around that level the drop, and add it to the
-      `RobeTiersAndFabrics` test; robes take no glyphs). Add the tier to `LEATHER`/`ROBES`, every new hide to `HIDES` and every new fabric to `FABRICS`, in
-      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
+      `RobeTiersAndFabrics` test; robes take no glyphs). Add the tier to `LEATHER`/`ROBES` in
+      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up. The hide's or fabric's icon goes in `art/item_icons/materials.py`.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
       A staff is two recipes too: Crafting carves `blank_<staff>`, and Inscription writes

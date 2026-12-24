@@ -1,4 +1,4 @@
-"""Construction (ContentDb.Construction.cs): planks, nails, bricks and panes, the carpenter's bench, saws, the skill
+"""Construction (ContentDb.Construction.cs): the carpenter's bench, the skill
 icon, the pet, the monster ribbons, and the furniture for the house (Home.cs).
 
 Furniture sprites double as the in-room art in the side-on house view, so they are drawn side-on (front elevation):
@@ -58,70 +58,6 @@ def _wood(name):
 
 
 # ---------------------------------------------------------------- materials
-
-def plank(wood):
-    """A stack of three sawn planks, tinted like the log they came from."""
-    face = hexc(WOODS[wood][1])
-    bark = hexc(WOODS[wood][0])
-
-    def draw(c):
-        for ox, y in ((4, 21), (7, 15), (3, 9)):
-            R(c, ox + 1, y, ox + 23, y + 1, shade(face, 1.18))  # top face
-            R(c, ox, y + 2, ox + 22, y + 5, face)  # front
-            R(c, ox, y + 5, ox + 22, y + 5, shade(face, 0.78))
-            R(c, ox + 23, y + 1, ox + 24, y + 5, shade(bark, 1.1))  # end grain
-            P(c, ox + 23, y + 3, shade(bark, 0.8))
-            R(c, ox + 4, y + 3, ox + 10, y + 3, shade(face, 0.86))  # grain
-            R(c, ox + 13, y + 4, ox + 19, y + 4, shade(face, 0.86))
-    return draw
-
-
-def nails(metal):
-    """A handful of nails in the bar's metal."""
-    m = hexc(METAL[metal])
-
-    def draw(c):
-        for x, y in ((8, 7), (13, 4), (18, 8), (23, 5)):
-            R(c, x - 1, y, x + 1, y, shade(m, 1.25))  # head
-            R(c, x, y + 1, x, y + 12, m)
-            P(c, x, y + 13, shade(m, 0.7))  # point
-        R(c, 6, 24, 22, 24, m)  # one lying down
-        R(c, 5, 23, 5, 25, shade(m, 1.25))
-        P(c, 23, 24, shade(m, 0.7))
-        R(c, 10, 28, 24, 28, shade(m, 0.85))
-        R(c, 9, 27, 9, 29, shade(m, 1.1))
-    return draw
-
-
-def brick():
-    """A fired clay brick, three-quarter view, with its frog on top."""
-    red = hexc("#a8503a")
-
-    def draw(c):
-        POLY(c, [(8, 10), (28, 10), (25, 14), (5, 14)], shade(red, 1.25))  # top
-        R(c, 5, 14, 24, 24, red)  # front
-        POLY(c, [(25, 14), (28, 10), (28, 20), (25, 24)], shade(red, 0.7))  # end
-        R(c, 11, 11, 20, 12, shade(red, 0.9))  # frog
-        for x, y in ((8, 17), (15, 20), (20, 16), (11, 22)):
-            P(c, x, y, shade(red, 0.82))
-        R(c, 5, 24, 24, 24, shade(red, 0.75))
-    return draw
-
-
-def window_pane():
-    """A square of clear glass with a gleam across it."""
-    glass = hexc("#bfe0ec")
-
-    def draw(c):
-        R(c, 6, 6, 25, 25, shade(glass, 0.75))
-        R(c, 7, 7, 24, 24, glass)
-        for k in range(6):
-            P(c, 10 + k, 15 - k, (255, 255, 255, 255))
-            P(c, 11 + k, 15 - k, (255, 255, 255, 255))
-        for k in range(3):
-            P(c, 17 + k, 22 - k, (240, 250, 255, 255))
-    return draw
-
 
 def carpenters_bench():
     """Construction's workplace: a heavy bench with a vice, a saw hung on the side and a mallet on top."""
@@ -706,14 +642,8 @@ FURNITURE = {
     "golden_statue": golden_statue,
 }
 
-MATERIALS = {
-    "plank": plank("normal"), **{"plank_" + w: plank(w) for w in WOODS if w != "normal"},
-    "nails_copper": nails("copper"), "nails_bronze": nails("bronze"), "nails_iron": nails("iron"), "nails_steel": nails("steel"),
-    "brick": brick(), "window_pane": window_pane(),
-}
-
 # Construction's recipes (ContentDb.BuildRows): build_<id> makes <id>.
-BUILD_IDS = list(MATERIALS) + list(FURNITURE)
+BUILD_IDS = ["plank"] + ["plank_" + w for w in WOODS if w != "normal"] + ["nails_" + m for m in ("copper", "bronze", "iron", "steel")] + ["brick", "window_pane"] + list(FURNITURE)
 
 # Furniture widths in grid cells (ContentDb.BuildRows) and wall pieces: only for the preview (house.py).
 _WIDTH = {"plain_table": 2, "oak_bookshelf": 2, "oak_door": 2, "stone_hearth": 2, "red_rug": 3, "ribbon_board": 2,

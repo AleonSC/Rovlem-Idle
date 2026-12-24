@@ -8,32 +8,18 @@ from .core import hexc, shade
 LEATHER = {"leather": ("#9a6a3c", "#e6dcc4"), "hardleather": ("#5a3520", "#a8b0b8"), "snakeskin": ("#8a7c34", "#2e2226"), "pigskin": ("#d08a7c", "#6a3a34"), "trollhide": ("#6a7a52", "#3a3226"),
            "frostfur": ("#d4e2ea", "#5a8ab0"), "wyvernhide": ("#3f7a62", "#c9b26a"), "shadowhide": ("#3a3454", "#8fd8c8"), "drakehide": ("#9a3a2a", "#f0c04a"),
            "rifthide": ("#2a1e44", "#7ff0e0")}
-# Each hide's own colours, marks and kind of pelt (hide(), below)
-HIDES = {"hide_leather": ("#9a6a3c", "#e6dcc4"), "hide_hard": ("#5a3520", "#a8b0b8"), "hide_snake": ("#a3923e", "#33262a", "snake"), "hide_pig": ("#dc9688", "#7a443c", "pig"),
-         "hide_troll": ("#6a7a52", "#3a3226"), "hide_frost": ("#d4e2ea", "#5a8ab0"), "hide_wyvern": ("#3f7a62", "#c9b26a"), "hide_scale": ("#4a6e80", "#c4d4dc"),
-         "hide_shadow": ("#453e66", "#8fd8c8", "shadow"), "hide_drake": ("#9a3a2a", "#f0c04a"), "hide_rift": ("#2a1e44", "#7ff0e0"),
-         "hide_bog": ("#4e6a3a", "#a8b868"), "hide_fox": ("#cc6428", "#fff0dc", "fox")}
+# The hides not redrawn in the icon standard yet (the others: item_icons/materials.py): colour, marks, drawn by
+HIDES = {"hide_snake": ("#a3923e", "#33262a", "snake"), "hide_pig": ("#dc9688", "#7a443c", "pig"), "hide_shadow": ("#453e66", "#8fd8c8", "shadow"),
+         "hide_fox": ("#cc6428", "#fff0dc", "fox")}
 # Robe tiers (ContentDb.RobeTiers): cloth colour, trim
 ROBES = {"linen": ("#d3c298", "#6f8fd0"), "cotton": ("#5a86bc", "#e9e4da"), "shroud": ("#74776c", "#d6ceb2"), "wool": ("#4c7a4e", "#f1e7cf"),
          "spidersilk": ("#bcc0d8", "#3c2e52"), "harpy": ("#b26c34", "#f0e2c4"), "mothsilk": ("#b86aa0", "#f0c86a"), "wispweave": ("#2c6a68", "#8fd0a0"),
          "phoenix": ("#cc3626", "#ffc24a"), "astral": ("#1e2a5a", "#f06a9a")}
 
 
-def hide(col, trim, kind="pelt"):
-    """A stretched-out pelt: four legs and a scruffy edge; or a shed snakeskin, a pig's hide, a wraith's, a fox's with its brush."""
-    h, t = hexc(col), hexc(trim)
-    if kind != "pelt":
-        return {"snake": snakeskin, "pig": pigskin, "shadow": shadowhide, "fox": foxpelt}[kind](h, t)
-
-    def draw(c):
-        c.poly([(0.20, 0.20), (0.36, 0.26), (0.64, 0.26), (0.80, 0.20), (0.74, 0.40), (0.78, 0.62), (0.86, 0.82), (0.66, 0.76),
-                (0.50, 0.86), (0.34, 0.76), (0.14, 0.82), (0.22, 0.62), (0.26, 0.40)], h)
-        c.poly([(0.50, 0.26), (0.64, 0.26), (0.80, 0.20), (0.74, 0.40), (0.78, 0.62), (0.86, 0.82), (0.66, 0.76), (0.50, 0.86)], shade(h, 0.8))
-        c.ellipse(0.34, 0.36, 0.66, 0.70, shade(h, 1.15))
-        c.line([(0.50, 0.30), (0.50, 0.80)], shade(h, 0.65), 0.025)  # spine
-        for x, y in ((0.40, 0.44), (0.58, 0.56), (0.44, 0.64)):
-            c.circle(x, y, 0.025, shade(t, 0.9))  # markings
-    return draw
+def hide(col, trim, kind):
+    """A shed snakeskin, a pig's hide, a wraith's, a fox's with its brush."""
+    return {"snake": snakeskin, "pig": pigskin, "shadow": shadowhide, "fox": foxpelt}[kind](hexc(col), hexc(trim))
 
 
 def snakeskin(h, t):
@@ -94,48 +80,6 @@ def foxpelt(h, t):
         c.line([(0.47, 0.62), (0.52, 0.74), (0.66, 0.84)], h, 0.14)
         c.line([(0.50, 0.76), (0.64, 0.87)], shade(h, 0.8), 0.05)
         c.circle(0.76, 0.87, 0.065, t)
-    return draw
-
-
-def thread():
-    """A wooden spool wound with pale flax thread, a loose end hanging off."""
-    wood, cord = hexc("#8a6237"), hexc("#e6dcc4")
-
-    def draw(c):
-        c.rect(0.26, 0.16, 0.74, 0.26, wood)  # top and bottom flanges
-        c.rect(0.26, 0.74, 0.74, 0.84, shade(wood, 0.8))
-        c.rect(0.32, 0.26, 0.68, 0.74, cord)
-        c.rect(0.50, 0.26, 0.68, 0.74, shade(cord, 0.82))
-        for y in (0.34, 0.44, 0.54, 0.64):
-            c.line([(0.32, y), (0.68, y + 0.04)], shade(cord, 0.7), 0.015)
-        c.line([(0.68, 0.60), (0.80, 0.72), (0.76, 0.90)], cord, 0.025)
-    return draw
-
-
-def cotton():
-    """Three fluffy white bolls on a brown husk."""
-    husk, fluff = hexc("#7a5130"), hexc("#f4f0e8")
-
-    def draw(c):
-        c.line([(0.50, 0.90), (0.50, 0.62)], hexc("#5f7a3a"), 0.05)
-        c.poly([(0.30, 0.66), (0.50, 0.56), (0.70, 0.66), (0.50, 0.76)], husk)
-        for x, y, r in ((0.34, 0.46, 0.17), (0.66, 0.46, 0.17), (0.50, 0.34, 0.19)):
-            c.circle(x, y, r, shade(fluff, 0.85))
-            c.circle(x - 0.02, y - 0.02, r - 0.03, fluff)
-    return draw
-
-
-def cloth():
-    """A folded bolt of woven cotton cloth."""
-    cl = hexc("#e8dcc0")
-
-    def draw(c):
-        c.poly([(0.14, 0.40), (0.62, 0.24), (0.86, 0.36), (0.38, 0.54)], shade(cl, 1.1))  # top fold
-        c.poly([(0.14, 0.40), (0.38, 0.54), (0.38, 0.80), (0.14, 0.66)], shade(cl, 0.9))
-        c.poly([(0.38, 0.54), (0.86, 0.36), (0.86, 0.62), (0.38, 0.80)], shade(cl, 0.75))
-        for y in (0.60, 0.68):
-            c.line([(0.40, y), (0.84, y - 0.16)], shade(cl, 0.6), 0.015)  # layers
-        c.line([(0.30, 0.38), (0.70, 0.26)], hexc("#c9a678"), 0.02)  # weave
     return draw
 
 
@@ -333,6 +277,6 @@ def astral_silk():
     return lit(draw, "#fff0c4", "#ffffff")
 
 
-# Sorcery's fabrics (ContentDb.RobeTiers), one a tier, in the colours of its robes; plain cloth() is the second.
+# Sorcery's fabrics (ContentDb.RobeTiers), one a tier, in the colours of its robes; the second, plain cloth, is in item_icons/materials.py.
 FABRICS = {"cloth_linen": linen_cloth, "cloth_shroud": shroud_cloth, "cloth_wool": wool_cloth, "cloth_spider": spider_silk, "cloth_harpy": harpy_feather,
            "cloth_moth": moth_silk, "cloth_wisp": wispweave_cloth, "cloth_phoenix": phoenix_plume, "cloth_astral": astral_silk}

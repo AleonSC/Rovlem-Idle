@@ -2,13 +2,12 @@
 standard. Woods, metals and hides keep the colours of the gear made of them (weapons.WOODS, kit.METALS, cloth.LEATHER)."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.plain import CREAM, EMBER, GLASS, GOLD, GREY, HIDE, INK, LEAF, PLUM, RED, SACK, SEA, SLATE, STONE, WHITE, WOOD, box, flat, oval, plain, roll, shaped, slant
-from art.item_icons.cloth import BEAR, BROWNFUR, FUR, LEATHER, WOLF, cracks
-from art.item_icons.kit import BONE, COPPER, CYAN, METALS, MOSS, NIGHT, PINK, TEAL, VIOLET, mirror, star
-from art.item_icons.plate import cross, diamond, leaf, sun
-from art.item_icons.weapons import WOODS
+from ..beasts.clay import ramp
+from ..plain import CREAM, EMBER, GLASS, GOLD, HIDE, INK, LEAF, RED, SACK, SEA, SLATE, STONE, WHITE, WOOD, box, flat, oval, plain, roll, shaped, slant
+from .cloth import BEAR, BROWNFUR, CROC, FUR, LEATHER, SCALE, WOLF, cracks
+from .kit import BONE, COPPER, CYAN, METALS, MOSS, NIGHT, PINK, TEAL, mirror, star
+from .plate import cross, diamond, leaf, sun
+from .weapons import WOODS
 
 TIN = ramp("#40444c", "#8a919c", "#c0c8d0", "#e8eef2", "#ffffff")
 RUST = ramp("#3c140c", "#7c3020", "#b45438", "#dc8460", "#f8bca0")
@@ -409,19 +408,19 @@ def spine(c):
     c.carve([(0, 26), (0, 7)], 1)
 
 
-def smooth(c):
-    c.plate(mirror([(-2.4, 25), (-5.4, 20), (-5.4, 11), (-2.4, 7)]), SACK, bevel=1.4)
-
-
 def ribs(c):
     spine(c)
     for y in (22, 17, 12):
         c.carve([(-6.4, y - 1.4), (0, y + 1), (6.4, y - 1.4)], 2)
 
 
-def mossy(c):
-    for x, y, r in ((-5, 21, 4), (6, 23.6, 3), (4, 12, 4.4), (-7, 8.6, 2.8)):
-        c.ball(x, y, r, r * .8, MOSS)
+def scutes(c):
+    """A crocodile's back: two rows of ridges, darker down the flanks."""
+    for y in (24.4, 19.4, 14.4, 9.4):
+        for x in (-3.4, 3.4):
+            c.plate([(x - 2.4, y - 1.8), (x - 1.8, y + 1.4), (x, y + 2.6), (x + 1.8, y + 1.4), (x + 2.4, y - 1.8)], CROC, bevel=1, lift=1)
+    for x, y in ((-8.6, 22), (8.6, 22), (-7.4, 8), (7.4, 8)):
+        c.ball(x, y, 1.5, 1.4, CROC, lift=-1)
 
 
 def mane(c):
@@ -435,7 +434,7 @@ def scales(c):
     """A handful of a wyvern's scales, one over the other."""
     for y, xs in ((22, (-9, 0, 9)), (15.6, (-4.6, 4.6)), (9, (-9, 0, 9))):
         for x in xs:
-            c.plate([(x - 5, y + 6), (x + 5, y + 6), (x + 5, y), (x, y - 6.4), (x - 5, y)], LEATHER["scaleleather"], bevel=1.8)
+            c.plate([(x - 5, y + 6), (x + 5, y + 6), (x + 5, y), (x, y - 6.4), (x - 5, y)], SCALE, bevel=1.8)
 
 
 def furry(col):
@@ -462,8 +461,8 @@ def torn_sky(c):
     cracks(c, [(-9, 23), (-4, 20), (-1, 14), (2, 9)], [(8, 24), (4, 18), (-1, 14)], [(2, 9), (8, 6)], [(2, 9), (-3, 5)])
 
 
-HIDES = {"leather": hide(LEATHER["leather"], spine), "tanned": hide(LEATHER["studded"], smooth), "hard": hide(LEATHER["hardleather"], ribs),
-         "bog": hide(LEATHER["bogleather"], mossy), "troll": hide(LEATHER["trollhide"], mane), "scale": plain(scales),
+HIDES = {"leather": hide(LEATHER["leather"], spine), "hard": hide(LEATHER["hardleather"], ribs),
+         "bog": hide(CROC, scutes), "troll": hide(LEATHER["trollhide"], mane), "scale": plain(scales),
          "wyvern": hide(LEATHER["wyvernhide"], spined(GOLD)), "frost": hide(LEATHER["frostfur"], spine, furry(FUR)), "drake": hide(LEATHER["drakehide"], plated),
          "rift": hide(LEATHER["rifthide"], torn_sky)}
 

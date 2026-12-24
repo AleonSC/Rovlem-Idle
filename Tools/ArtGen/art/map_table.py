@@ -1,4 +1,4 @@
-"""Cartography's Map table (ContentDb.CartographyLinks): parchment (Inscription) and the maps drawn on it."""
+"""Cartography's Map table (ContentDb.CartographyLinks): the maps drawn on Inscription's parchment."""
 
 import math
 
@@ -13,17 +13,6 @@ def _sheet(c, x0, y0, x1, y1, paper=PAPER):
     c.rect(x0, y0, x1, y1, p)
     c.rect(x0, y0, x1, y0 + 0.04, shade(p, 0.82))
     c.rect(x0, y1 - 0.04, x1, y1, shade(p, 0.82))
-
-
-def parchment():
-    """Three pale sheets stacked a little askew, the top one blank."""
-    def draw(c):
-        _sheet(c, 0.20, 0.22, 0.84, 0.82, "#d8c494")
-        _sheet(c, 0.16, 0.18, 0.80, 0.78, "#e0cc9c")
-        _sheet(c, 0.12, 0.14, 0.76, 0.74, "#efe2bc")
-        for y in (0.30, 0.42, 0.54):  # faint ruled lines
-            c.line([(0.20, y), (0.68, y)], shade(hexc("#efe2bc"), 0.9), 0.015)
-    return draw
 
 
 def treasure_map():

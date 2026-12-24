@@ -4,14 +4,14 @@ from .look_weapons import ICONS as WEAPON_ICONS
 from .item_icons import ITEM_ICONS
 from .worn.icons import WORN_ICONS
 from .beasts import beast
-from .basics import bar, bones, coal, coins, feather, fishing_spot, log, nest, ore, player, shrimp, tree
+from .basics import fishing_spot, player, shrimp, tree
 from .rocks import ROCK_DRAW
 from .shop_goods import GOODS
-from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
+from .pottery import cooking_dish, node_clay, node_sand
 from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pack, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_medal, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_gear, icon_graphs, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_trophy, icon_wiki
-from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, gem, icon_mask, pet_ferret, plated, ring, stew
+from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, icon_mask, pet_ferret, plated, ring, stew
 from .townsfolk import person
 from .slayer import SUBJECTS as SLAYER
 from .hidden import SUBJECTS as HIDDEN
@@ -20,40 +20,31 @@ from .late_monsters import fish, fish_spot, reaper
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, totem, totem_id
 from .survival import SURVIVAL_ICONS
 from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
-from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, ash, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic
+from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic
 from .herblore import POTIONS, apothecary_table, icon_mortar, pet_toad, potion, vial
 from .arcana import SPELLS, arcane_lectern, icon_orb, pet_moth
 from .philters import PHILTERS, philter
-from .inscription import BARKS, GLYPHS, bark, bark_sheet, glyph, icon_inkwell, pet_octopus
-from .foraging import berries, bowstring, bush, cliff_nests, flax, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, weeds, burnt_food
+from .inscription import GLYPHS, glyph, icon_inkwell, pet_octopus
+from .foraging import berries, bush, cliff_nests, flax_plants, icon_forage, mushroom, mushroom_ring, pet_hedgehog, saplings, starbloom, sunfruit, tea, weeds, burnt_food
 from .quest_lantern import drowned_lighthouse, ferry_landing, icon_quest, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
 from .quest_star import chart_rift, mine_starstone, quest_hollow_star, star_anchor, star_binding
 from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, hood_icon, pet_icon, frame_icon
 from .quest_tear import quest_beyond_the_tear
 from .quest_hen import follow_feathers, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .training import TRAINING_ITEMS
-from .style_armour import FABRICS, HIDES, cloth, cotton, hide, thread
+from .style_armour import FABRICS, HIDES, hide
 from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, workplace
-from .cartography import TERRAINS, firmament_chip, flat_pebble, icon_map, pet_tortoise, raft, terrain
-from .map_table import parchment, scouting_report, sea_chart, treasure_map
+from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain
+from .map_table import scouting_report, sea_chart, treasure_map
 from . import hunter
-from . import hunter_gear
 from .butchery import MEAT_DISHES, RAW_MEAT
 from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, egg, golden_fleece, hay_rack, icon_husbandry, milk, pet_sheepdog, truffle, wool
-from .construction import FURNITURE, MATERIALS, REPAIRS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon
+from .construction import FURNITURE, REPAIRS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon
 from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, FRUITS, HERBS, SEEDS, fruit, herb_head, herb_item, planter_crop, sapling, tree_crop, tree_head, baked_potato, cabbage, cheese, compost, custard, icon_compost_bin, emberpepper, fish_pie, icon_watering_can, moonmelon, omelette, onion, pet_rabbit, plot_crop, potato, pumpkin, pumpkin_pie, truffle_pie, seed_pouch, soup, starbread, starwheat, wheat, wheelbarrow, wish_orb, smoke_ring
 
 
 SUBJECTS = {
     # Items (one per ItemDef id)
-    "log_normal": ("Items", log("#8a5a32", "#dcb47c")),
-    "log_oak": ("Items", log("#6e4a2a", "#c99a5c")),
-    "log_willow": ("Items", log("#7a7444", "#d6cc8a")),
-    "log_maple": ("Items", log("#7a4a2a", "#e0b070")),
-    "log_yew": ("Items", log("#5a3a28", "#c88a5a")),
-    "log_ironwood": ("Items", log("#4f5560", "#a8aeb8")),
-    "log_elderwood": ("Items", log("#4a3a5a", "#c8a8e0")),
-    "bird_nest": ("Items", nest()),
     "wish_orb_1": ("Items", wish_orb(1)),
     "wish_orb_2": ("Items", wish_orb(2)),
     "wish_orb_3": ("Items", wish_orb(3)),
@@ -61,41 +52,11 @@ SUBJECTS = {
     "wish_orb_5": ("Items", wish_orb(5)),
     "wish_orb_6": ("Items", wish_orb(6)),
     "wish_orb_7": ("Items", wish_orb(7)),
-    "ore_copper": ("Items", ore("#6d6762", "#d27a3c")),
-    "ore_tin": ("Items", ore("#6d6762", "#cfd6de")),
-    "ore_iron": ("Items", ore("#6d6762", "#a8563c")),
-    "coal": ("Items", coal()),
-    "clay": ("Items", clay()),
-    "sand": ("Items", sand()),
     "cooking_dish": ("Items", cooking_dish()),
-    "molten_glass": ("Items", molten_glass()),
     "rock_clay": ("Nodes", node_clay),
     "rock_sand": ("Nodes", node_sand),
-    "bar_copper": ("Items", bar("#d06a3c")),
-    "bar_bronze": ("Items", bar("#c98a3d")),
-    "bar_iron": ("Items", bar("#9aa0a8")),
-    "bar_steel": ("Items", bar("#7f97b4")),
-    "ore_silver": ("Items", ore("#6d6762", "#d4dae2")),
-    "ore_gold": ("Items", ore("#6d6762", "#f0c848")),
-    "bar_silver": ("Items", bar("#c4ccd6")),
-    "bar_gold": ("Items", bar("#d9a830")),
-    "ore_titanium": ("Items", ore("#5e5a58", "#e4e0d8")),
-    "ore_duskite": ("Items", ore("#4f4a55", "#8a68c0")),
-    "ore_starsteel": ("Items", ore("#3f4650", "#7fe3e0")),
-    "ore_skyshard": ("Items", ore("#353e52", "#3f9fd8")),
-    "ore_aurorite": ("Items", ore("#3d4a48", "#8ff0b0")),
-    "bar_titanium": ("Items", bar("#b8b2a6")),
-    "bar_duskite": ("Items", bar("#6e52a0")),
-    "bar_starsteel": ("Items", bar("#5cc8cc")),
-    "bar_starforged": ("Items", bar("#3f9fd8")),
-    "bar_aurorite": ("Items", bar("#6fd89a")),
-    "ore_astralite": ("Items", ore("#1e2032", "#c9c4ff")),
-    "bar_astralite": ("Items", bar("#3a3a78")),
     "raw_shrimp": ("Items", shrimp("#d9a39a")),
     "shrimp": ("Items", shrimp("#ee7a45")),
-    "feather": ("Items", feather()),
-    "bones": ("Items", bones()),
-    "coins": ("Items", coins()),
     # Gathering nodes (processing nodes use their output item's sprite)
     "tree_normal": ("Nodes", tree("#5f9a43")),
     "tree_oak": ("Nodes", tree("#4a7d34", shape="oak")),
@@ -142,7 +103,6 @@ SUBJECTS = {
     "magnifier": ("Skills", icon_magnifier()),
     "feedback": ("Skills", icon_feedback()),
     "bread": ("Items", bread()),
-    **{g: ("Items", gem(col)) for g, col in GEMS.items()},
     "gold_ring": ("Items", ring()),
     "npc_farmer": ("Nodes", person("farmer")),
     "npc_fisherman": ("Nodes", person("fisherman")),
@@ -213,8 +173,6 @@ SUBJECTS = {
     "pike": ("Items", fish("#5a7a3a", "#d8e0a8", "#8a6a2a", cooked=True, spots="#c8d890")),
     "spot_pike": ("Nodes", fish_spot("#3a6a4a", "#5a7a3a")),
     # Cartography's links (ContentDb.CartographyLinks): the Map table's parchment and maps, and the charted-land nodes
-    "parchment": ("Items", parchment()),
-    "inscribe_parchment": ("Nodes", parchment()),
     "treasure_map": ("Items", treasure_map()),
     "scouting_report": ("Items", scouting_report()),
     "sea_chart": ("Items", sea_chart()),
@@ -279,14 +237,11 @@ SUBJECTS = {
     # Inscription: bark trees and bark, glyphs, skill icon, pet, stylus tools
     "tree_birch": ("Nodes", tree("#8fc45a", trunk="#ece6da", marks="#2a2622")),
     "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),
-    **{"bark_" + b: ("Items", bark(*v)) for b, v in BARKS.items()},
-    "bark_inscription": ("Items", bark_sheet()),
     **{"glyph_" + g: ("Items", glyph(g)) for g in GLYPHS},
     "inscription": ("Skills", icon_inkwell()),
     "pet_inscription": ("Pets", pet_octopus()),
     # Devotion (ContentDb.DevotionSkill): pyres (node art), ash, the gods' portraits and relics, the altar, censers, icon, pet
     **{"pyre_" + w: ("Nodes", pyre(w)) for w in PYRE_WOODS},
-    "ash": ("Items", ash()),
     **{i: ("Items", incense(i)) for i in INCENSE},
     **{r: ("Items", relic(r)) for r in RELICS},
     **{"god_" + g: ("Gods", god(g)) for g in GODS},
@@ -323,8 +278,6 @@ SUBJECTS = {
     **{name: ("Talents", fn()) for name, fn in SURVIVAL_ICONS.items()},  # Hitpoints' Survival tree
     **{name: ("Abilities", fn()) for name, fn in ABILITY_ICONS.items()},
     # Foraging: plants, their produce, the bowstring, skill icon, pet and sickle tools
-    "flax": ("Items", flax()),
-    "bowstring": ("Items", bowstring()),
     "wild_berries": ("Items", berries()),
     "mushroom": ("Items", mushroom()),
     "weeds": ("Items", weeds()),
@@ -408,12 +361,9 @@ SUBJECTS = {
     "frame_grave": ("Hall", frame_icon()),
     "pet_lantern_shade": (("Pets", "Hall"), pet_icon()),
     "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
-    "cotton": ("Items", cotton()),
     # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)
-    "thread": ("Items", thread()),
-    "cloth": ("Items", cloth()),
     **{f: ("Items", draw()) for f, draw in FABRICS.items()},
-    **{h: ("Items", hide(*v)) for h, v in HIDES.items()},
+    **{h: ("Items", hide(*v)) for h, v in HIDES.items()},  # the hides not redrawn yet
     # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses
     "crew_ferry": ("Nodes", boat("ferry", hull="#6b4a2e", water="#2f6f9a")),
     "crew_fishing_boat": ("Nodes", boat("fishing", hull="#4a6a7a", cloth="#d9c8a0", water="#2f6f9a")),
@@ -429,7 +379,6 @@ SUBJECTS = {
     **{w: ("Items", workplace(w)) for w in ("logging_camp", "mine_cart", "rowboat", "foragers_basket",
                                                "bellows", "iron_stove", "tool_chest", "scribes_desk", "fletchers_bench", "hunting_blind")},
     **hunter.SUBJECTS,
-    **hunter_gear.SUBJECTS,
     "skiff": ("Items", boat("skiff", water=None)),
     "ship": ("Items", boat("ship", water=None)),
     "sailing": ("Skills", icon_wheel()),
@@ -486,15 +435,12 @@ SUBJECTS = {
     **{d: ("Items", fn) for d, fn in MEAT_DISHES.items()},
     # Cartography: a survey node per terrain, icon, pet, spyglasses and the raft (Surveyor's workplace)
     **{n: ("Nodes", terrain(n)) for n in TERRAINS},
-    "flat_pebble": ("Items", flat_pebble()),
-    "firmament_chip": ("Items", firmament_chip()),
     "cartography": ("Skills", icon_map()),
     "pet_cartography": ("Pets", pet_tortoise()),
     "raft": ("Items", raft()),
     "pet_sailing": ("Pets", pet_gull()),
     # Construction (ContentDb.Construction.cs): materials, side-on furniture (also the house's room art), ribbons,
     # the bench, icon, pet, saws; and the top-bar Home button
-    **{k: ("Items", fn) for k, fn in MATERIALS.items()},
     **{k: ("Items", fn()) for k, fn in FURNITURE.items()},
     **{k: ("Nodes", fn()) for k, fn in REPAIRS.items()},  # the Abandoned Shack's repairs (Shack.cs)
     **{"ribbon_" + m: ("Items", ribbon(m)) for m in RIBBONS},

@@ -125,32 +125,6 @@ def terrain(node_id):
     return draw
 
 
-def flat_pebble():
-    """The ice wall's first-try gift (WorldEdge.WallItem): a pebble with a dead-level top and a ruler-straight edge."""
-    def draw(c):
-        c.ellipse(0.08, 0.48, 0.92, 0.74, hexc("#5e5a52"))  # its edge, seen below the top
-        c.rect(0.08, 0.52, 0.92, 0.62, hexc("#5e5a52"))
-        c.ellipse(0.08, 0.36, 0.92, 0.62, hexc("#9a9488"))
-        c.ellipse(0.16, 0.40, 0.84, 0.58, hexc("#b4ad9e"))
-        c.line([(0.24, 0.44), (0.40, 0.42)], hexc("#d6d0c2"), 0.04)  # a glint on the flat
-    return draw
-
-
-def firmament_chip():
-    """The firmament's first-try gift (WorldEdge.SkyItem): a shard of night-blue sky glass, stars still in it."""
-    sky, deep, edge, star = hexc("#16244a"), hexc("#0c1630"), hexc("#9fe0ff"), hexc("#fff6d8")
-
-    def draw(c):
-        pts = [(0.50, 0.08), (0.84, 0.36), (0.64, 0.90), (0.24, 0.70), (0.18, 0.32)]
-        c.poly(pts, edge)
-        c.poly([(0.50, 0.14), (0.78, 0.37), (0.62, 0.83), (0.28, 0.66), (0.23, 0.35)], sky)
-        c.poly([(0.50, 0.14), (0.78, 0.37), (0.62, 0.83)], deep)
-        c.line([(0.32, 0.40), (0.46, 0.28)], hexc("#5a78b0"), 0.03)  # a glint
-        for x, y in ((0.40, 0.50), (0.58, 0.36), (0.52, 0.66), (0.66, 0.56)):
-            c.circle(x, y, 0.025, star)
-    return draw
-
-
 def icon_map():
     """Cartography: an unrolled map with a dotted route, an X, and a compass rose."""
     paper, edge, ink, red = hexc("#e6d4a6"), hexc("#b89a5a"), hexc("#5a4a3a"), hexc("#c8402e")

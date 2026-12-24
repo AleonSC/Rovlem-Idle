@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The material icons go in the game, the newest leather and robes are drawn next (mockups/item-icons)
+- Decision: "Yes, draw the 36 and put the 89 in". The wood, ore, bar, gem, hide, cloth and Hunter icons are in. The icons of Snakeskin, Pigskin, Shadowhide
+  and the nine new robes, with their hides and fabrics, are a mockup until the owner has seen the sheet.
+- Why: not given (the new sets stood out next to the redrawn ones).
+- Details (Claude's choice): 88 went in, as the Tanned Hide is gone (the Fox Pelt took its place and is in the new sheet). Bog Hide is crocodile skin,
+  because only the Mire Crocodile gives it.
+
 ## 2026-12-24: The weapon and armour icons go in the game (mockups/item-icons)
 - Decision: "Yes put them in and start the next group", to the 219 new weapon and armour icons. That includes: no glow round the top tiers, and
   one boot, glove or arrow where the old icons showed a pair or a bundle.

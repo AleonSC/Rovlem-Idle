@@ -10,36 +10,6 @@ from .ranged_magic import _star
 FLAX_STEM, FLAX_FLOWER = "#7aa04a", "#7f9fe8"
 
 
-def flax():
-    """A bundle of cut flax stalks tied with a twist, blue flowers at the top."""
-    stem, flower = hexc(FLAX_STEM), hexc(FLAX_FLOWER)
-
-    def draw(c):
-        for i, dx in enumerate((-0.12, -0.05, 0.02, 0.09, 0.15)):
-            top = (0.50 + dx * 1.6, 0.14 + (i % 2) * 0.05)
-            c.line([(0.46 + dx * 0.4, 0.90), (0.48 + dx * 0.5, 0.58), top], shade(stem, 0.8 + (i % 3) * 0.15), 0.04)
-            c.circle(top[0], top[1], 0.05, flower)
-            c.circle(top[0] - 0.015, top[1] - 0.015, 0.02, shade(flower, 1.35))
-        c.rect(0.36, 0.60, 0.60, 0.67, hexc("#c9a678"))  # tie
-        c.line([(0.36, 0.62), (0.60, 0.62)], shade(hexc("#c9a678"), 1.3), 0.02)
-    return draw
-
-
-def bowstring():
-    """A coiled flax cord with looped ends."""
-    cord = hexc("#e6dcc4")
-
-    def draw(c):
-        c.line([(0.20, 0.54), (0.30, 0.30), (0.50, 0.22), (0.72, 0.30), (0.82, 0.54), (0.72, 0.78), (0.50, 0.86), (0.28, 0.78), (0.22, 0.60)], cord, 0.05)
-        c.line([(0.28, 0.54), (0.36, 0.36), (0.50, 0.30), (0.66, 0.36), (0.74, 0.54), (0.66, 0.72), (0.50, 0.78), (0.34, 0.72)], shade(cord, 0.82), 0.04)
-        c.circle(0.22, 0.62, 0.07, shade(cord, 0.75))  # end loops
-        c.circle(0.22, 0.62, 0.035, (0, 0, 0, 0))
-        c.line([(0.22, 0.68), (0.14, 0.86)], cord, 0.04)
-        c.circle(0.14, 0.88, 0.05, shade(cord, 0.75))
-        c.line([(0.40, 0.26), (0.46, 0.24)], shade(cord, 1.25), 0.02)
-    return draw
-
-
 def berries():
     """A little heap of dark red and purple berries with a leaf."""
     leaf = hexc("#5f9a43")

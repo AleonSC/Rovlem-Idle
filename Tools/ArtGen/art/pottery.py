@@ -1,41 +1,8 @@
-"""Pottery & Glass: Mining's clay and sand (items and their nodes), and what Crafting makes of them: the cooking
-dish (fired clay) and molten glass (blown into the Empty Vial, drawn in herblore.py)."""
+"""Pottery & Glass: Mining's clay and sand nodes, and the cooking dish Crafting fires (clay, sand and glass themselves: item_icons/materials.py)."""
 from .core import hexc, shade
 from .rocks import Px, rough_base
 
 CLAY, SAND = "#9a8a82", "#e0c27a"
-
-
-def clay():
-    """A wet grey lump of clay with a thumbprint pressed in the top."""
-    col = hexc(CLAY)
-
-    def draw(c):
-        c.ellipse(0.12, 0.78, 0.88, 0.92, (0, 0, 0, 60))
-        c.poly([(0.14, 0.82), (0.18, 0.56), (0.30, 0.38), (0.52, 0.30), (0.72, 0.36), (0.84, 0.54), (0.86, 0.82)], col)
-        c.poly([(0.14, 0.82), (0.36, 0.86), (0.66, 0.86), (0.86, 0.82), (0.84, 0.66), (0.50, 0.74), (0.16, 0.68)], shade(col, 0.75))
-        c.poly([(0.22, 0.52), (0.32, 0.40), (0.50, 0.34), (0.44, 0.42), (0.30, 0.50)], shade(col, 1.25))
-        c.ellipse(0.46, 0.44, 0.64, 0.54, shade(col, 0.82))      # thumbprint
-        c.ellipse(0.48, 0.44, 0.62, 0.50, shade(col, 0.7))
-        c.circle(0.30, 0.62, 0.03, shade(col, 1.3))               # wet sheen
-        c.circle(0.70, 0.50, 0.025, shade(col, 1.3))
-    return draw
-
-
-def sand():
-    """A little heap of golden sand with darker grains."""
-    col = hexc(SAND)
-
-    def draw(c):
-        c.ellipse(0.08, 0.76, 0.92, 0.92, (0, 0, 0, 60))
-        c.poly([(0.08, 0.84), (0.24, 0.62), (0.42, 0.40), (0.52, 0.34), (0.62, 0.42), (0.78, 0.62), (0.92, 0.84)], col)
-        c.poly([(0.08, 0.84), (0.50, 0.88), (0.92, 0.84), (0.78, 0.66), (0.56, 0.74), (0.30, 0.70)], shade(col, 0.8))
-        c.poly([(0.24, 0.62), (0.42, 0.40), (0.52, 0.34), (0.46, 0.48), (0.32, 0.62)], shade(col, 1.15))
-        for x, y in ((0.36, 0.66), (0.50, 0.56), (0.62, 0.70), (0.70, 0.62), (0.44, 0.78), (0.28, 0.76), (0.58, 0.48)):
-            c.circle(x, y, 0.018, shade(col, 0.6))
-        for x, y in ((0.40, 0.54), (0.66, 0.78), (0.24, 0.80)):
-            c.circle(x, y, 0.016, shade(col, 1.3))
-    return draw
 
 
 def cooking_dish():
@@ -51,20 +18,6 @@ def cooking_dish():
         c.ellipse(0.22, 0.44, 0.78, 0.62, shade(clay_col, 0.85))   # the floor of the dish
         c.ellipse(0.34, 0.50, 0.60, 0.58, shade(clay_col, 0.55))   # scorch mark
         c.ellipse(0.10, 0.36, 0.40, 0.42, shade(rim, 1.2))         # rim highlight
-    return draw
-
-
-def molten_glass():
-    """A glowing orange glob of glass on the end of a blowpipe."""
-    pipe, glow, hot = hexc("#5a5650"), hexc("#ff9a3a"), hexc("#fff0b0")
-
-    def draw(c):
-        c.line([(0.06, 0.20), (0.44, 0.50)], shade(pipe, 0.7), 0.07)
-        c.line([(0.06, 0.18), (0.44, 0.48)], pipe, 0.05)
-        c.circle(0.62, 0.62, 0.26, shade(glow, 0.7))
-        c.circle(0.60, 0.60, 0.23, glow)
-        c.circle(0.56, 0.56, 0.13, shade(glow, 1.25))
-        c.circle(0.52, 0.52, 0.06, hot)
     return draw
 
 

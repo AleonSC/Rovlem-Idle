@@ -102,17 +102,6 @@ def _small_cap(x, y, cap="#3a5aa8", glow="#7fe3e0"):
     return draw
 
 
-def gem(color):
-    g = hexc(color)
-
-    def draw(c):
-        c.poly([(0.28, 0.30), (0.72, 0.30), (0.88, 0.46), (0.50, 0.88), (0.12, 0.46)], shade(g, 0.7))
-        c.poly([(0.28, 0.30), (0.72, 0.30), (0.88, 0.46), (0.12, 0.46)], g)
-        c.poly([(0.36, 0.30), (0.64, 0.30), (0.58, 0.46), (0.42, 0.46)], shade(g, 1.5))
-        c.poly([(0.12, 0.46), (0.42, 0.46), (0.50, 0.88)], shade(g, 0.85))
-    return draw
-
-
 def ring():
     gold = hexc("#e2b23f")
 
