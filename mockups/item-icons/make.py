@@ -5,16 +5,14 @@ import subprocess
 
 from PIL import Image, ImageDraw
 
-import materials
+import new_sets
 from art.core import font
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BEFORE = "063d0f6a8"  # the last commit with the old icons of every group from 2 on
+BEFORE = "3ed71346c"  # the last commit with these sets' first icons
 BACK, CARD, INK, GOLD = "#15110f", "#231d1a", "#cbbfae", "#ecc468"
-METALS = "copper bronze iron steel silver gold titanium duskite starsteel starforged aurorite astralite".split()
-WOODS = "normal oak willow maple yew ironwood elderwood".split()
 S = 3
-NEW = dict(materials.ICONS)
+NEW = dict(new_sets.ICONS)
 
 
 def old(k):
@@ -22,17 +20,11 @@ def old(k):
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
+ROBES = "linen cotton shroud wool spidersilk harpy mothsilk wispweave phoenix".split()
 SHEETS = {
-    "6-wood-ore-bars": ("Logs, planks, ores and bars", [
-        ["log_" + w for w in WOODS] + "bark_basic bark_birch bark_silver bark_inscription parchment".split(),
-        ["plank" if w == "normal" else "plank_" + w for w in WOODS] + ["nails_" + m for m in ("copper", "bronze", "iron", "steel")],
-        ["ore_" + m for m in "copper tin iron silver gold titanium duskite starsteel skyshard aurorite astralite".split()] + ["coal"],
-        ["bar_" + m for m in METALS]]),
-    "7-hides-gems-rest": ("Hides, gems, cloth and Hunter's finds", [
-        ["hide_" + h for h in "leather tanned hard bog troll scale wyvern frost drake rift".split()] + ["fur"],
-        "horn fang musk crowned_antler dire_pelt great_claw ghost_pelt sabre_tooth moonlit_antler feather bones".split(),
-        "amethyst sapphire emerald ruby diamond cotton thread cloth flax bowstring coins".split(),
-        "clay sand brick molten_glass window_pane ash bird_nest flat_pebble firmament_chip".split()]),
+    "9-new-leather-and-robes": ("The new leather and robes", [[t + "_" + p for t in ROBES] for p in ("hat", "robe_top", "robe_bottom")]
+                                + [["%s_%s" % (t, p) for t in ("snakeskin", "pigskin", "shadowhide") for p in ("coif", "body", "chaps")]]),
+    "10-new-hides-and-fabrics": ("Their fabrics and hides", [["cloth_" + f for f in "linen shroud wool spider harpy moth wisp phoenix astral".split()], ["hide_" + h for h in "snake pig shadow fox".split()]]),
 }
 
 
@@ -70,4 +62,4 @@ if __name__ == "__main__":
     assert sorted(shown) == sorted(NEW), set(shown) ^ set(NEW)
     for k, v in SHEETS.items():
         sheet(k, *v)
-    small("8-small", NEW)
+    small("11-small", NEW, n=13)
