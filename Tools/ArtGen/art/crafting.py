@@ -8,7 +8,7 @@ TOTEM_WOOD = {"normal": "#8a5a32", "oak": "#6e4a2a", "willow": "#7a7444", "maple
               "ironwood": "#4f5560", "elderwood": "#4a3a5a"}
 
 
-# The gem each wood's totem is carved with (ContentDb.CraftingRecipes): its eyes and the inlay on its front.
+# The gem each wood's totem is carved with (ContentDb.CraftingRecipes): its eyes and its belly.
 TOTEM_GEM = {"normal": None, "oak": "amethyst", "willow": "amethyst", "maple": "sapphire", "yew": "emerald",
              "ironwood": "ruby", "elderwood": "diamond"}
 
@@ -17,87 +17,12 @@ def totem_id(wood, bone):
     return ("bone_totem_" if bone else "totem_") + wood
 
 
-def totem(wood, bone=False, gem=None):
-    """Carved pole with a face; feather totems wear feathers, bone totems a skull. A gem totem gets gold bands, gem
-    eyes and a gem set in its front; the diamond (elderwood) one a crown band and sparkles."""
-    wood = hexc(wood)
-
-    def draw(c):
-        c.ellipse(0.26, 0.86, 0.74, 0.96, (0, 0, 0, 70))
-        c.rect(0.34, 0.14, 0.66, 0.92, wood)
-        c.rect(0.50, 0.14, 0.66, 0.92, shade(wood, 0.78))
-        band = hexc("#e8b830") if gem else shade(wood, 1.3)
-        c.rect(0.30, 0.48, 0.70, 0.54, band)  # carved bands (gold with a gem)
-        c.rect(0.30, 0.76, 0.70, 0.82, band)
-        eye = hexc(GEMS[gem]) if gem else (28, 22, 18, 255)
-        c.rect(0.39, 0.24, 0.45, 0.30, eye)  # face
-        c.rect(0.55, 0.24, 0.61, 0.30, eye)
-        c.rect(0.42, 0.36, 0.58, 0.40, (28, 22, 18, 255))
-        if gem:
-            g = hexc(GEMS[gem])
-            c.poly([(0.50, 0.58), (0.58, 0.65), (0.50, 0.72), (0.42, 0.65)], g)  # inlaid gem
-            c.rect(0.47, 0.61, 0.50, 0.64, shade(g, 1.5))
-        else:
-            c.poly([(0.46, 0.58), (0.54, 0.58), (0.50, 0.70)], shade(wood, 1.45))  # carved arrow
-        if gem == "diamond":
-            c.rect(0.30, 0.18, 0.70, 0.22, band)  # gold crown band
-            c.rect(0.30, 0.62, 0.70, 0.66, band)
-            sp = hexc("#ffe680")
-            c.circle(0.24, 0.40, 0.025, sp)  # sparkles
-            c.circle(0.78, 0.30, 0.02, sp)
-            c.circle(0.76, 0.86, 0.02, sp)
-        if bone:
-            ivory = hexc("#e6dcc4")
-            c.ellipse(0.38, 0.02, 0.62, 0.20, ivory)  # skull cap
-            c.circle(0.45, 0.11, 0.025, (28, 22, 18, 255))
-            c.circle(0.55, 0.11, 0.025, (28, 22, 18, 255))
-            c.line([(0.24, 0.60), (0.34, 0.66)], ivory, 0.04)
-            c.line([(0.66, 0.66), (0.76, 0.60)], ivory, 0.04)
-        else:
-            fe = hexc("#efe8da")
-            c.poly([(0.36, 0.16), (0.20, 0.00), (0.30, 0.18)], fe)  # feathers
-            c.poly([(0.64, 0.16), (0.80, 0.00), (0.70, 0.18)], shade(fe, 0.85))
-            c.poly([(0.46, 0.14), (0.50, -0.02), (0.54, 0.14)], hexc("#c2483f"))
-    return draw
-
-
-def amulet(metal, gem="#3f6fd0"):
-    m, g = hexc(metal), hexc(gem)
-
-    def draw(c):
-        c.ellipse(0.18, 0.08, 0.82, 0.70, shade(m, 0.7))  # chain loop
-        c.ellipse(0.24, 0.12, 0.76, 0.64, (0, 0, 0, 0))
-        c.ellipse(0.24, 0.12, 0.76, 0.64, (0, 0, 0, 0))
-        c.circle(0.50, 0.70, 0.20, m)  # pendant
-        c.circle(0.50, 0.70, 0.20, m)
-        c.circle(0.54, 0.74, 0.16, shade(m, 0.8))
-        c.poly([(0.50, 0.58), (0.60, 0.70), (0.50, 0.82), (0.40, 0.70)], g)
-        c.circle(0.47, 0.66, 0.025, shade(g, 1.6))
-    return draw
-
-
-# Gems (ContentDb.Gems): their colour, used for the gem, its rock, its ring and the amulets set with it.
+# Gems (ContentDb.Gems): their colour, for its rock (the gem and its jewellery: item_icons/).
 GEMS = {"amethyst": "#9a5fd0", "sapphire": "#3f6fd0", "emerald": "#3fae6a", "ruby": "#d0405a", "diamond": "#dff2ff"}
-# The gem each metal's amulet is set with (ContentDb.CraftingRecipes amulets).
-AMULET_GEM = {"bronze": "amethyst", "iron": "amethyst", "steel": "sapphire", "duskite": "emerald", "starsteel": "ruby", "aurorite": "diamond"}
-
-
 # Jewellery metals (ContentDb: bar_silver, bar_gold): the band or chain colour of skilling jewellery.
 JEWEL_METALS = {"silver": "#d4dae2", "gold": "#e2b23f"}
 # Skilling jewellery (ContentDb.JewelGems): <metal>_<gem>_band (ring) and _pendant (amulet).
 JEWEL_GEMS = ["amethyst", "sapphire", "emerald", "ruby", "diamond"]
-
-
-def gem_ring(color="#3f6fd0", metal="#e2b23f"):
-    gold, g = hexc(metal), hexc(color)
-
-    def draw(c):
-        c.ellipse(0.16, 0.36, 0.84, 0.92, shade(gold, 0.65))
-        c.ellipse(0.16, 0.34, 0.84, 0.88, gold)
-        c.ellipse(0.28, 0.46, 0.72, 0.78, (0, 0, 0, 0))
-        c.poly([(0.36, 0.30), (0.50, 0.10), (0.64, 0.30), (0.50, 0.42)], g)
-        c.circle(0.46, 0.22, 0.03, shade(g, 1.8))
-    return draw
 
 
 def icon_spool():

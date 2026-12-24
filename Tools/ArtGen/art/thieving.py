@@ -23,19 +23,6 @@ def npc(cloth, skin="#e0b48e", hat=None, prop=None):
     return draw
 
 
-def ring():
-    gold = hexc("#e2b23f")
-
-    def draw(c):
-        c.ellipse(0.16, 0.36, 0.84, 0.92, shade(gold, 0.65))
-        c.ellipse(0.16, 0.34, 0.84, 0.88, gold)
-        c.ellipse(0.28, 0.46, 0.72, 0.78, (0, 0, 0, 0))
-        c.ellipse(0.28, 0.46, 0.72, 0.78, (0, 0, 0, 0))
-        c.poly([(0.38, 0.30), (0.50, 0.12), (0.62, 0.30), (0.50, 0.40)], hexc("#d0405a"))
-        c.circle(0.46, 0.24, 0.03, hexc("#ffd6de"))
-    return draw
-
-
 def icon_mask():
     """Thieving: a domino mask over a heap of coins."""
     gold, gold_d, gold_l = hexc("#e2b23f"), hexc("#a8781e"), hexc("#fff0a8")
@@ -75,35 +62,6 @@ def pet_ferret():
 
 
 # ---- Thieving jobs beyond pickpockets: lockpicks, crowbar, chests, break-ins, heists ----
-
-def lockpick(metal):
-    """One lockpick and a tension wrench in the tier's metal, on a scrap of leather."""
-    m = hexc(metal)
-
-    def draw(c):
-        c.ellipse(0.10, 0.80, 0.90, 0.94, (0, 0, 0, 60))
-        c.poly([(0.14, 0.72), (0.80, 0.60), (0.88, 0.80), (0.22, 0.90)], hexc("#7a4a2a"))
-        c.line([(0.20, 0.78), (0.72, 0.22)], shade(m, 0.7), 0.06)  # the pick's handle and shaft
-        c.line([(0.20, 0.78), (0.72, 0.22)], m, 0.035)
-        c.line([(0.72, 0.22), (0.80, 0.20), (0.82, 0.12)], m, 0.03)  # the hook
-        c.circle(0.20, 0.78, 0.06, shade(m, 0.8))
-        c.circle(0.20, 0.78, 0.025, hexc("#7a4a2a"))
-        c.line([(0.40, 0.84), (0.84, 0.56), (0.90, 0.62)], shade(m, 1.25), 0.03)  # the wrench
-    return draw
-
-
-def crowbar():
-    iron = hexc("#7a8088")
-
-    def draw(c):
-        c.ellipse(0.10, 0.82, 0.90, 0.94, (0, 0, 0, 60))
-        c.line([(0.18, 0.84), (0.72, 0.20)], shade(iron, 0.6), 0.09)
-        c.line([(0.18, 0.84), (0.72, 0.20)], iron, 0.06)
-        c.line([(0.72, 0.20), (0.82, 0.12), (0.88, 0.18)], iron, 0.06)  # the bent claw
-        c.line([(0.18, 0.84), (0.10, 0.86)], iron, 0.06)  # the flat end
-        c.line([(0.30, 0.66), (0.62, 0.30)], shade(iron, 1.5), 0.02)  # shine
-    return draw
-
 
 def chest(wood, band, gold=None, lock="#e2b23f"):
     """A locked chest seen from the front: lid, metal bands and a lock plate. gold: coins peeking out."""
@@ -238,94 +196,3 @@ def treasury():
 
 
 # ---- Stealth gear: unique finds from Thieving jobs, at least one per gear slot (Stealth.cs), shadowy tones with a hint of the mark ----
-
-def decoy_purse():
-    """Merchant: a fat coin purse full of pebbles."""
-    leather = hexc("#7a4a2a")
-
-    def draw(c):
-        c.ellipse(0.14, 0.84, 0.86, 0.94, (0, 0, 0, 60))
-        c.ellipse(0.16, 0.36, 0.84, 0.90, leather)
-        c.ellipse(0.48, 0.40, 0.84, 0.88, shade(leather, 0.8))
-        c.poly([(0.36, 0.40), (0.30, 0.18), (0.50, 0.28), (0.70, 0.18), (0.64, 0.40)], shade(leather, 1.2))
-        c.line([(0.34, 0.38), (0.66, 0.38)], hexc("#e2b23f"), 0.03)  # drawstring
-        for x, y in ((0.36, 0.62), (0.52, 0.70), (0.44, 0.78)):
-            c.circle(x, y, 0.05, hexc("#8a8a8a"))  # pebbles bulging through
-            c.circle(x - 0.015, y - 0.015, 0.02, hexc("#b8b8b8"))
-    return draw
-
-
-def forged_seal():
-    """Banker: a brass signet ring whose seal is a forged crest, with a fleck of red wax."""
-    brass, wax = hexc("#c8a040"), hexc("#b02a2a")
-
-    def draw(c):
-        c.ellipse(0.14, 0.82, 0.86, 0.94, (0, 0, 0, 60))
-        c.ellipse(0.18, 0.40, 0.82, 0.90, brass)  # the band
-        c.ellipse(0.30, 0.52, 0.70, 0.80, (0, 0, 0, 0))
-        c.ellipse(0.30, 0.52, 0.70, 0.80, hexc("#1a1612"))
-        c.ellipse(0.56, 0.44, 0.82, 0.88, shade(brass, 0.75))
-        c.ellipse(0.30, 0.08, 0.70, 0.46, shade(brass, 0.8))  # the seal face
-        c.ellipse(0.34, 0.12, 0.66, 0.42, brass)
-        c.line([(0.42, 0.20), (0.50, 0.34), (0.58, 0.20)], shade(brass, 0.55), 0.035)  # the crest
-        c.circle(0.50, 0.18, 0.03, shade(brass, 0.55))
-        c.circle(0.74, 0.26, 0.05, wax)
-        c.circle(0.73, 0.25, 0.02, shade(wax, 1.4))
-    return draw
-
-
-def hushstone():
-    """Archmage: a smooth grey stone with a faint violet rune, hung on a cord."""
-    stone, rune, cord = hexc("#7a7884"), hexc("#a888e8"), hexc("#4a3a2a")
-
-    def draw(c):
-        c.ellipse(0.16, 0.84, 0.84, 0.96, (0, 0, 0, 60))
-        c.line([(0.20, 0.06), (0.36, 0.34), (0.50, 0.42)], cord, 0.03)
-        c.line([(0.80, 0.06), (0.64, 0.34), (0.50, 0.42)], cord, 0.03)
-        c.circle(0.50, 0.42, 0.05, hexc("#c9ced6"))  # silver bail
-        c.ellipse(0.24, 0.44, 0.76, 0.92, stone)
-        c.ellipse(0.46, 0.46, 0.76, 0.90, shade(stone, 0.8))
-        c.ellipse(0.32, 0.50, 0.48, 0.60, shade(stone, 1.3))
-        c.circle(0.50, 0.68, 0.13, (168, 136, 232, 70))
-        c.line([(0.41, 0.60), (0.50, 0.78), (0.59, 0.60)], rune, 0.045)
-        c.line([(0.50, 0.55), (0.50, 0.82)], shade(rune, 1.3), 0.035)
-    return draw
-
-
-def smoke_pellets():
-    """Guardhouse Chest: a little pouch of grey clay pellets, one already puffing."""
-    pouch, clay = hexc("#7a5a3a"), hexc("#9a9aa6")
-
-    def draw(c):
-        c.ellipse(0.10, 0.84, 0.90, 0.96, (0, 0, 0, 60))
-        c.circle(0.62, 0.30, 0.16, (200, 200, 210, 110))  # smoke
-        c.circle(0.76, 0.18, 0.10, (200, 200, 210, 80))
-        c.circle(0.50, 0.20, 0.08, (200, 200, 210, 70))
-        c.ellipse(0.12, 0.46, 0.58, 0.90, pouch)
-        c.ellipse(0.34, 0.48, 0.58, 0.88, shade(pouch, 0.8))
-        c.line([(0.20, 0.50), (0.50, 0.50)], hexc("#a8413a"), 0.03)  # tie
-        for x, y in ((0.68, 0.76), (0.84, 0.68), (0.80, 0.86)):
-            c.circle(x, y, 0.08, clay)
-            c.circle(x - 0.025, y - 0.025, 0.03, shade(clay, 1.3))
-        c.circle(0.62, 0.46, 0.07, clay)
-        c.circle(0.60, 0.44, 0.025, shade(clay, 1.3))
-    return draw
-
-
-def shadow_key():
-    """Royal Treasurer: a black key with a gold ring and a dark gem."""
-    black, gold = hexc("#2a2430"), hexc("#e2b23f")
-
-    def draw(c):
-        c.ellipse(0.10, 0.82, 0.90, 0.94, (0, 0, 0, 60))
-        c.circle(0.28, 0.32, 0.18, gold)
-        c.circle(0.28, 0.32, 0.12, black)
-        c.circle(0.28, 0.32, 0.06, hexc("#6a3aa8"))  # the gem
-        c.line([(0.40, 0.44), (0.82, 0.86)], black, 0.07)
-        c.line([(0.40, 0.44), (0.82, 0.86)], shade(black, 1.6), 0.015)
-        c.line([(0.70, 0.74), (0.62, 0.84)], black, 0.06)  # bit
-        c.line([(0.80, 0.84), (0.72, 0.94)], black, 0.06)
-    return draw
-
-
-STEALTH_ITEMS = {"decoy_purse": decoy_purse, "forged_seal": forged_seal, "hushstone": hushstone, "shadow_key": shadow_key, "smoke_pellets": smoke_pellets}

@@ -3,12 +3,12 @@ stone up, skilling bands are wide with a chip set in them; combat amulets are a 
 Id -> icon."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.food import CHAR
-from art.item_icons.kit import BONE, CYAN, METALS, MOSS, NIGHT, VIOLET
-from art.item_icons.materials import EMERALD, ICE, RUBY, SAPPHIRE, VIOLA
-from art.plain import EMBER, GOLD, GREY, HIDE, INK, RED, box, flat, oval, plain, shaped
+from ..beasts.clay import ramp
+from ..crafting import JEWEL_GEMS
+from ..plain import EMBER, GOLD, GREY, HIDE, INK, RED, box, flat, oval, plain, shaped
+from .food import CHAR
+from .kit import BONE, CYAN, METALS, MOSS, NIGHT, VIOLET
+from .materials import EMERALD, ICE, RUBY, SAPPHIRE, VIOLA
 
 SILVER = ramp("#3c4252", "#8890a4", "#ccd2de", "#f4f6fa", "#ffffff")
 CLAW = ramp("#12141c", "#2c3040", "#4c5268", "#848ca4", "#c4ccdc")
@@ -239,6 +239,6 @@ ICONS = dict(
      "duskite_amulet": amulet("duskite", crescent, "emerald", 4.4, 11.6, hang=(20, 2.4), x=3), "starsteel_amulet": amulet("starsteel", starry, "ruby", 4.6, 12.4),
      "aurorite_amulet": amulet("aurorite", winged, "diamond", 5, 12.4)},
     **{g + "_ring": ring(g) for g in GEMS},
-    **{"%s_%s_band" % (m, g): band(col, g) for m, col in (("silver", SILVER), ("gold", GOLD)) for g in GEMS},
-    **{"%s_%s_pendant" % (m, g): pendant(col, g) for m, col in (("silver", SILVER), ("gold", GOLD)) for g in GEMS},
+    **{"%s_%s_band" % (m, g): band(col, g) for m, col in (("silver", SILVER), ("gold", GOLD)) for g in JEWEL_GEMS},
+    **{"%s_%s_pendant" % (m, g): pendant(col, g) for m, col in (("silver", SILVER), ("gold", GOLD)) for g in JEWEL_GEMS},
     **{f.__name__: plain(f) for f in (gold_ring, rift_ring, smoke_ring, forged_seal, titan_heart, hushstone, grubbs_tooth, slayers_charm, mossback_tusk)})

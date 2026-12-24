@@ -1,16 +1,15 @@
 """Totems and Thieving's finds in the icon standard (CONTENT_RULES.md "Item and gear icons"). Every wood's totem is a beast of its own; the
 gem carved into it is its belly and its eyes. Feather totems wear three feathers, bone ones a skull. Id -> icon."""
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.kit import BONE, COPPER, METALS, NIGHT, VIOLET, star
-from art.item_icons.materials import CUT
-from art.plain import EMBER, GOLD, GREY, HIDE, INK, RED, SACK, STONE, WHITE, WOOD, box, flat, oval, plain, roll, shaped, slant
-from jewels import GEMS, cut
+from ..beasts.clay import ramp
+from ..crafting import TOTEM_GEM, totem_id
+from ..plain import EMBER, GOLD, GREY, HIDE, INK, RED, SACK, STONE, WHITE, WOOD, box, flat, oval, plain, roll, shaped, slant
+from .jewels import GEMS, cut
+from .kit import BONE, COPPER, METALS, NIGHT, VIOLET, star
+from .materials import CUT
 
 # ---------------- Totems ----------------
 
 WOODS = dict(CUT, normal=WOOD, oak=ramp("#3c200c", "#7c4c20", "#b07c3c", "#dcac68", "#fcdca4"), yew=ramp("#38140c", "#74301c", "#ac5434", "#d88860", "#fcc4a4"))
-STONES = {"oak": "amethyst", "willow": "amethyst", "maple": "sapphire", "yew": "emerald", "ironwood": "ruby", "elderwood": "diamond"}
 
 
 def pair(f):
@@ -64,7 +63,7 @@ def skull(c):
 
 
 def totem(wood, bone):
-    col, gem = WOODS[wood], STONES.get(wood)
+    col, gem = WOODS[wood], TOTEM_GEM[wood]
 
     def draw(c):
         trim = GOLD if gem else col
@@ -175,5 +174,5 @@ def smoke_pellets(c):
 
 PICKS = {"lockpick_copper": pick(COPPER, bent), "lockpicks": pick(METALS["bronze"], hook), "lockpick_iron": pick(METALS["iron"], teeth), "lockpick_steel": pick(METALS["steel"], hook, wrench),
          "lockpick_duskite": pick(METALS["duskite"], snake, wrench, 14), "lockpick_starsteel": pick(METALS["starsteel"], starred, wrench)}
-ICONS = dict({("bone_" if bone else "") + "totem_" + w: totem(w, bone) for bone in (False, True) for w in BEASTS}, **PICKS,
+ICONS = dict({totem_id(w, bone): totem(w, bone) for bone in (False, True) for w in BEASTS}, **PICKS,
              **{f.__name__: plain(f) for f in (crowbar, decoy_purse, shadow_key, smoke_pellets)})

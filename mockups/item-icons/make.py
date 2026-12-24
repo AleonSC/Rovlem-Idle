@@ -7,8 +7,7 @@ from PIL import Image, ImageDraw
 
 import gamekit  # noqa: F401
 from art.core import font
-import finds
-import jewels
+from art.item_icons import finds, jewels
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BEFORE = "6a795a7eb"  # the last commit with this group's first icons

@@ -88,7 +88,7 @@ pass. Finish the content instead.
       keeps it from Sell all.
 - [ ] A totem (`ItemDef.Totem`: kind, `XpBonus`, `Charges`, `Gem`) is a `Misc` item, not food or gear (its stack is worn in a gear pocket). Add it in
       `ContentDb.CraftingRecipes` (a new wood is a row in `logs` with its gem: one skilling and one bone totem, ids from `Totems.ItemId`), the wood in
-      `Totems.Woods`, `TOTEM_WOOD` and `TOTEM_GEM` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`). Better wood beats the one before. The `TotemWoodRules` test checks.
+      `Totems.Woods`, `TOTEM_WOOD` and `TOTEM_GEM` (`art/crafting.py`) and `TOTEM_LOGS` (`anim.py`), and its beast in `BEASTS` (`art/item_icons/finds.py`). Better wood beats the one before. The `TotemWoodRules` test checks.
 - [ ] A potion (`ItemDef.Potion`: kind, effect, `Value`, `Doses`) is a `Misc` item with an effect of its kind (combat
       effects for combat potions; `Potions.IsCombat`). Add it as a row in `PotionRows` (`ContentDb.Herblore.cs`: its
       recipe, value and group follow), a description in `Descriptions`, and its colour and flask shape in `POTIONS`
@@ -120,18 +120,18 @@ pass. Finish the content instead.
 - [ ] Skilling jewellery (`ItemDef.Jewel`: skills, `JewelKind`, `Value`) comes from `ContentDb.JewelGems`: each gem helps a
       group of skills and gets a silver and a gold band (ring slot, speed) and pendant (amulet slot, XP), crafted from that
       metal's bar and the gem. Gear with no combat bonus, worn in any gear set (`Validate` checks). A new gathering or
-      processing skill must join exactly one gem's group (`SkillingJewellery` test). Sprites come from `JEWEL_GEMS` and
-      `JEWEL_METALS` in `Tools/ArtGen/art/crafting.py`.
+      processing skill must join exactly one gem's group (`SkillingJewellery` test). Sprites come from `JEWEL_GEMS`
+      (`Tools/ArtGen/art/crafting.py`), with `band` and `pendant` in `art/item_icons/jewels.py`.
 - [ ] Stealth gear (`ItemDef.Stealth`) is a row in `ContentDb.StealthItems`: Unique `Equipment` with no combat bonus, a
       slot that fits its design (pocket items `Pocket`), `EquipStats.SkillId` = thieving and the level of the Thieving
       job that drops it. Keep at least one piece per gear slot and the rows in stealth order (`Validate` and the
       `StealthItems` test check). It only goes in the Thieving gear set, so it needs no fight look. Sprite: a draw
-      function in `REST` in `Tools/ArtGen/art/item_icons/cloth.py` (what you put on), else in `STEALTH_ITEMS` (`art/thieving.py`).
+      function in `REST` in `Tools/ArtGen/art/item_icons/cloth.py` (what you put on), else in `art/item_icons/jewels.py` (rings, amulets) or `finds.py`.
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
       checks the drops).
 - [ ] A gem is a row in `ContentDb.Gems` (item, its Mining rock and its ring all come from it) and in `GEMS` in
-      `Tools/ArtGen/art/crafting.py` (gem, rock and ring sprites; `anim.py` picks up the rock clips and ring recipe). Keep the
+      `Tools/ArtGen/art/crafting.py` (its rock; `anim.py` picks up the rock clips and ring recipe), its icon in `art/item_icons/materials.py` and its cut in `CUTS` and `GEMS` in `jewels.py`. Keep the
       rows in level and value order (`GemRules` test checks).
 - [ ] A wish orb (the seven collectables, any action, very rare) is a `Misc` item with `Unique = true`, in
       `GameContent.WishOrbList` (`Validate()` checks: exactly seven, and only they are `Unique`). `Game.GainItem` caps a

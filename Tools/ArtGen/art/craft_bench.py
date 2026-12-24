@@ -32,6 +32,7 @@ BONE = ("#8f8670", "#c2b99c", "#ebe4cc")
 PLANK, OWN_WOOD = ("#74502e", "#a37542", "#cfa268"), ("totem", "unstrung", "blank", "crude", "bark", "altar")
 DEERSKIN = ("#86532e", "#a8683a", "#d29662")  # the staghorn set's hide (its green trim would tint the colour taken from it)
 CLAY, MOLTEN = ("#6c6260", "#948884", "#b8aca6"), ("#d8641e", "#ff9c38", "#ffe08a")
+JEWEL = {"silver": ("#8890a4", "#ccd2de", "#f4f6fa"), "gold": ("#b0741c", "#e8b038", "#ffdc74")}  # a ring starts as its metal, not its stone
 SEWN = ("bowstring", "thread", "cloth", "cloth_linen", "cloth_wool")
 # Hunter's capes, boots and gloves (ContentDb.Hunter HunterGear, Crafting's "Hunting Gear" group).
 HUNTING_GEAR = ("harefoot_boots", "foxtail_cape", "boartusk_gloves", "crocskin_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak")
@@ -345,8 +346,15 @@ def node_clips(node_id, sprite):
     """A recipe's clips for the strip. sprite: the item's 32 px art."""
     k, item = kind(node_id), node_id[len("craft_"):]
     fin = finished(k, sprite, item.startswith("unstrung_"), "totem" in item or item in ("cooking_dish", "vial"))
-    raw = {"clay": CLAY, "glass": MOLTEN}.get(k, BONE if item.startswith("bone_") else DEERSKIN if item.startswith("staghorn_") else
-                                              PLANK if k == "wood" and not item.startswith(OWN_WOOD) else None)
+    raw = {"clay": CLAY, "glass": MOLTEN}.get(k)
+    if item.startswith("bone_"):
+        raw = BONE
+    elif item.startswith("staghorn_"):
+        raw = DEERSKIN
+    elif k == "wood" and not item.startswith(OWN_WOOD):
+        raw = PLANK
+    elif item.endswith(("_ring", "_band", "_pendant")):
+        raw = JEWEL["silver" if item.startswith("silver_") else "gold"]
     spins = SPIN if k == "clay" else 1
     return {"work": [_on_bench(k, s, i, piece(k, fin, raw, s)) for s in range(PARTS) for i in range(spins)],
             "find": [_hop(fin, i) for i in range(HOP_FRAMES)],

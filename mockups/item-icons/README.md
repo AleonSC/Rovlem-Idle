@@ -9,7 +9,7 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 | New sets that came in with the merge of 12-24: Snakeskin, Pigskin, Shadowhide, nine robes (36), their hides (4) and fabrics (9, and Cloth again) | `9-new-leather-and-robes`, `11-small`; the fabrics in `10-fabrics` (B, folded) | In the game (`cloth.py`, `robes.py`, `materials.py`) |
 | 3. Food, fish and farm goods (123) | `12-fish-and-meat`, `13-dishes-and-drinks`, `14-farm`, `15-small` | In the game (`food.py`, `farm.py`) |
 | 4. Potions, philters, incense, glyphs, relics, wish orbs (55) | `16-potions-and-incense`, `17-glyphs-and-relics`, `18-small` | In the game (`potions.py`, `magic.py`) |
-| 5. Jewellery, totems, lockpicks and Thieving's finds (64) | `19-jewellery`, `20-totems-and-finds`, `21-small` | Mockup (`jewels.py`, `finds.py`): waiting for the owner's word |
+| 5. Jewellery, totems, lockpicks and Thieving's finds (64) | `19-jewellery`, `20-totems-and-finds`, `21-small` | In the game (`jewels.py`, `finds.py`) |
 | 6. Furniture and the rest | | To draw |
 
 **Group 2, to know**
