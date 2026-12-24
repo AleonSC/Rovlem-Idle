@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
 {
     // The cabinet: a crown with a horned skull, shelves of goods between two bone posts (Boons and Protection, Relics, then what he
     // took from you behind bars, on as many shelves as it needs), and a base that says where souls come from and buys them
-    // back. The shelves share the height; those that don't fit scroll. The furniture is art (Tools/ArtGen hall_pieces.py, hall.uss).
+    // back. The shelves share the height; those that don't fit scroll. Upright it holds lines instead (.Lines.cs). The furniture is art (Tools/ArtGen hall_pieces.py, hall.uss).
     public sealed partial class ReaperHallPanel
     {
         /// <summary>One thing on a shelf: an offer of his, or (<see cref="Offer"/> null) something of yours in his Keep.</summary>
@@ -19,8 +19,10 @@ namespace Lemrov.Unity.UI
             public HallOffer Offer;
             public Texture2D Picture;
             public VisualElement Root;
-            /// <summary>The tag's small count: "64 left", "1 / 3".</summary>
+            /// <summary>The tag's small count ("64 left", "1 / 3"; null once it's yours), or a line's words for what you hold.</summary>
             public Label Count;
+            /// <summary>Nothing left to buy (<see cref="ReaperHallPanel.Yours"/>).</summary>
+            public bool Yours;
         }
 
         VisualElement cabinet, shelfRows;
@@ -114,23 +116,25 @@ namespace Lemrov.Unity.UI
 
         // ---------------- Shelves ----------------
 
-        /// <summary>A shelf's least height: with one-line tags, with two-line ones (narrow pages), and upright (always this).</summary>
-        const float ShelfLow = 156f, ShelfLowNarrow = 168f, ShelfTall = 146f;
+        /// <summary>A shelf's least height: with one-line tags, and with two-line ones (narrow pages).</summary>
+        const float ShelfLow = 156f, ShelfLowNarrow = 168f;
+        /// <summary>Upright: what a press of the chevron scrolls, two lines.</summary>
+        const float LineStep = 164f;
         /// <summary>Under this a shelf's art is 64 px, not 96.</summary>
         const float ShelfLargeArt = 196f;
-        /// <summary>A thing in his Keep: three bars apart, or two on a narrow or upright page, so it stands between bars (54 px a bar).</summary>
+        /// <summary>A thing in his Keep: three bars apart, or two on a narrow page, so it stands between bars (54 px a bar).</summary>
         const float KeepPitch = 162f, KeepPitchNarrow = 108f;
 
         float shelfHigh = 200f, shelfWide = -1f;
         int keepPerShelf = 5;
         bool slim;
 
-        /// <summary>As many whole shelves as fit share the height, up to all three; a phone's keep theirs and scroll.</summary>
+        /// <summary>As many whole shelves as fit share the height, up to all three.</summary>
         void FitShelves()
         {
             float w = shelves.layout.width, h = shelves.layout.height;
             if (!(w > 0) || !(h > 0)) return;
-            float high = ShelfTall;
+            float high = LineStep;
             if (!portrait) high = Mathf.Floor(h / Mathf.Clamp((int)(h / (slim ? ShelfLowNarrow : ShelfLow)), 1, 3));
             shelfWide = w;
             keepPerShelf = Mathf.Max(1, (int)(KeepRoom / Pitch));
@@ -139,10 +143,10 @@ namespace Lemrov.Unity.UI
             shelves.Step = high;
         }
 
-        float Pitch { get { return slim || portrait ? KeepPitchNarrow : KeepPitch; } }
+        float Pitch { get { return slim ? KeepPitchNarrow : KeepPitch; } }
 
         /// <summary>A shelf's width between the posts, less the Keep's first half bar.</summary>
-        float KeepRoom { get { return shelfWide - (portrait ? 36f : slim ? 54f : 81f); } }
+        float KeepRoom { get { return shelfWide - (slim ? 54f : 81f); } }
 
         /// <summary>What stands on the shelves, and how: never what only changes a text or a button.</summary>
         Stamp GoodsStamp()
@@ -167,28 +171,31 @@ namespace Lemrov.Unity.UI
         {
             goods.Clear();
             shelfRows.Clear();
-            bool small = !portrait && (slim || shelfHigh < ShelfLargeArt);
-            shelves.EnableInClassList("small-art", small);
-
-            var boons = Shelf();
-            boons.Add(Bay("BOONS", 3f, Offers(HallGroup.Boon)));
-            boons.Add(Deco("hall-post", "between"));
-            boons.Add(Bay("PROTECTION", slim || portrait ? 1.2f : 1.1f, Offers(HallGroup.Protection))); // room for its label
-            var relics = Shelf();
-            relics.Add(Deco("hall-claws"));
-            relics.Add(Bay("RELICS", 1f, Offers(HallGroup.Relic)));
-
             var kept = new List<Good>();
             foreach (var kv in game.State.Reaper.Keep) if (kv.Value > 0) kept.Add(Kept(kv.Key));
             kept.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
-            for (int i = 0; i == 0 || i < kept.Count; i += keepPerShelf)
-                Cage(kept.GetRange(i, Math.Min(keepPerShelf, kept.Count - i)), i == 0);
+            if (portrait) StockLines(kept); else StockShelves(kept);
             shelfRows.Add(Ledger());
 
             // The same pick as before; when he no longer has it, the first thing.
             var on = picked == null ? null : goods.Find(g => g.Id == picked.Id && (g.Offer == null) == (picked.Offer == null));
+            if (on == null) CloseDetail();
             picked = on ?? goods[0];
             cardStamp = -1;
+        }
+
+        void StockShelves(List<Good> kept)
+        {
+            shelves.EnableInClassList("small-art", slim || shelfHigh < ShelfLargeArt);
+            var boons = Shelf();
+            boons.Add(Bay("BOONS", 3f, Offers(HallGroup.Boon)));
+            boons.Add(Deco("hall-post", "between"));
+            boons.Add(Bay("PROTECTION", slim ? 1.2f : 1.1f, Offers(HallGroup.Protection))); // room for its label
+            var relics = Shelf();
+            relics.Add(Deco("hall-claws"));
+            relics.Add(Bay("RELICS", 1f, Offers(HallGroup.Relic)));
+            for (int i = 0; i == 0 || i < kept.Count; i += keepPerShelf)
+                Cage(kept.GetRange(i, Math.Min(keepPerShelf, kept.Count - i)), i == 0);
         }
 
         /// <summary>An empty shelf: its board and the shade under it.</summary>
@@ -259,25 +266,34 @@ namespace Lemrov.Unity.UI
         {
             goods.Add(g);
             var root = g.Root = Ui.Div("hall-good");
-            bool yours = Yours(g.Offer);
-            root.EnableInClassList("own", yours);
+            g.Yours = Yours(g.Offer);
+            root.EnableInClassList("own", g.Yours);
             root.Add(Deco("hall-glow"));
             var art = Ui.Div("hall-art");
             Picture(art, g);
             root.Add(art);
-            var tag = Ui.Div("hall-tag");
-            tag.Add(Deco("hall-nail"));
-            tag.Add(Ui.Text(g.Name, "hall-tag-name"));
-            var line = Ui.Div("hall-tag-line");
-            line.Add(yours ? Art.Sprite(Art.Load("Ui", "icon_success"), 0, "", "hall-tag-tick") : Art.Sprite(Art.Load("Hall", "soul"), 0, "Souls", "hall-tag-soul"));
-            line.Add(Ui.Text(!yours ? Format.Compact(g.Price) : g.Offer.Group == HallGroup.Relic ? "Owned" : "Held", "hall-tag-price"));
-            g.Count = yours ? null : Ui.Text("", "hall-tag-count");
-            if (g.Count != null) line.Add(g.Count);
-            tag.Add(line);
-            root.Add(tag);
+            g.Count = g.Yours ? null : Ui.Text("", "hall-tag-count");
+            root.Add(Tag(g.Name, g.Yours ? Held(g.Offer) : Format.Compact(g.Price), g.Yours, g.Count));
             Ui.OnClick(root, e => { picked = g; cardStamp = -1; });
             return root;
         }
+
+        /// <summary>A toe tag on its nail: a name over a soul and the price, or over a tick once it's yours.</summary>
+        static VisualElement Tag(string name, string price, bool yours, Label count = null)
+        {
+            var tag = Ui.Div("hall-tag");
+            tag.Add(Deco("hall-nail"));
+            tag.Add(Ui.Text(name, "hall-tag-name"));
+            var line = Ui.Div("hall-tag-line");
+            line.Add(yours ? Art.Sprite(Art.Load("Ui", "icon_success"), 0, "", "hall-tag-tick") : Art.Sprite(Art.Load("Hall", "soul"), 0, "Souls", "hall-tag-soul"));
+            line.Add(Ui.Text(price, "hall-tag-price"));
+            if (count != null) line.Add(count);
+            tag.Add(line);
+            return tag;
+        }
+
+        /// <summary>What a thing that's yours says: relics are owned for good, the rest is used up.</summary>
+        static string Held(HallOffer o) { return o.Group == HallGroup.Relic ? "Owned" : "Held"; }
 
         /// <summary>A thing's art with its shadow behind it, on a shelf or on the counter; hovering says what it is.</summary>
         static void Picture(VisualElement into, Good g)
@@ -305,14 +321,16 @@ namespace Lemrov.Unity.UI
             sellAll.SetEnabled(have > 0);
             foreach (var g in goods)
             {
-                bool yours = g.Count == null;
-                g.Root.EnableInClassList("can", !yours && have >= g.Price);
-                g.Root.EnableInClassList("off", !yours && have < g.Price);
-                if (!yours) Ui.SetText(g.Count, Count(g));
+                g.Root.EnableInClassList("can", !g.Yours && have >= g.Price);
+                g.Root.EnableInClassList("off", !g.Yours && have < g.Price);
+                if (g.Count == null) continue;
+                string has = portrait && g.Offer != null ? State(g.Offer) ?? "" : Count(g);
+                Ui.SetText(g.Count, has);
+                if (portrait) Ui.Show(g.Count, has != "");
             }
         }
 
-        /// <summary>What you hold of a boon or ward, or null: the card's line.</summary>
+        /// <summary>What you hold of a boon or ward, or null: the card's line, and upright the thing's.</summary>
         string State(HallOffer o)
         {
             var h = game.State.Hall;

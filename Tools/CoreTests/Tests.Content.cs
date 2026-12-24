@@ -158,11 +158,10 @@ static partial class Tests
     static void ReaperShopArt(string art)
     {
         string panel = File.ReadAllText("Assets/Scripts/Game/UI/Panels/ReaperHallPanel.Counter.cs"), room = File.ReadAllText("Tools/ArtGen/art/living_crypt.py");
-        var at = System.Text.RegularExpressions.Regex.Match(room, @"^CARD, LIP, TALL_LIP, STILL = \((\d+), (\d+)\), (\d+), (\d+),", System.Text.RegularExpressions.RegexOptions.Multiline);
+        var at = System.Text.RegularExpressions.Regex.Match(room, @"^CARD, LIP, STILL = \((\d+), (\d+)\), (\d+), ", System.Text.RegularExpressions.RegexOptions.Multiline);
         Check(at.Success, "living_crypt.py says where the card stands");
-        int left = int.Parse(at.Groups[1].Value), right = int.Parse(at.Groups[2].Value), lip = int.Parse(at.Groups[3].Value), tallLip = int.Parse(at.Groups[4].Value);
+        int left = int.Parse(at.Groups[1].Value), right = int.Parse(at.Groups[2].Value), lip = int.Parse(at.Groups[3].Value);
         Check(panel.Contains("CardL = " + left + "f, CardR = " + right + "f, Lip = " + lip + "f,"), "ReaperHallPanel knows the wide counter");
-        Check(panel.Contains("TallLip = " + tallLip + "f,"), "ReaperHallPanel knows the tall counter");
         foreach (var side in new[] { "", "_portrait" })
         {
             string spec = art + "BackdropFx/reaperhall_living" + side + ".txt";
@@ -172,7 +171,6 @@ static partial class Tests
             Check(panel.Contains((side == "" ? "SceneW = " : "TallW = ") + size.Groups[1].Value + "f, " + (side == "" ? "SceneH = " : "TallH = ") + size.Groups[2].Value + "f,"), "ReaperHallPanel knows the room's size" + side);
         }
         Check(PngWidth(art + "Ui/hall_counter.png") == right - left && PngHeight(art + "Ui/hall_counter.png") == lip, "the still counter is what's over the card");
-        Check(PngWidth(art + "Ui/hall_counter_tall.png") == 160 && PngHeight(art + "Ui/hall_counter_tall.png") == tallLip, "and the tall one");
         // The room covers the page's margins: .content's padding, the room's reach (skills.uss, portrait.uss) and the panel's numbers agree.
         string skills = File.ReadAllText("Assets/Resources/UI/Styles/skills.uss"), upright = File.ReadAllText("Assets/Resources/UI/Styles/portrait.uss");
         Check(skills.Contains(".content { flex-grow: 1; padding: 20px 24px 0 24px; }") && skills.Contains(".page-scene.room { left: -24px; right: -24px; bottom: 0; }")
@@ -675,7 +673,7 @@ static partial class Tests
         // The Trading Post's merchant at his counter (living_booth.py, TradingPostPanel.Booth.cs): each shape at every look, drawn at a third
         // of the size trading.uss shows it, so his counter meets the card; and the counter's front (stall.py).
         string stallUss = File.ReadAllText("Assets/Resources/UI/Styles/trading.uss");
-        foreach (var shape in new[] { new[] { "", "" }, new[] { "_slim", ".narrow" }, new[] { "_portrait", ".tall" } })
+        foreach (var shape in new[] { new[] { "", "" }, new[] { "_slim", ".narrow" } })
             foreach (var look in new[] { "night", "dawn", "day", "dusk" })
             {
                 string spec = art + "BackdropFx/trading_booth_living_" + look + shape[0] + ".txt";
@@ -704,12 +702,9 @@ static partial class Tests
         string store = File.ReadAllText("Tools/ArtGen/art/living_store.py"), shop = File.ReadAllText("Assets/Scripts/Game/UI/Panels/ShopPanel.Cabinet.cs");
         var lines = System.Text.RegularExpressions.Regex.Matches(store, @"self\.counter, self\.cx0, self\.cx1 = (\d+), (-?\d+),");
         Check(lines.Count == 2, "living_store.py: the tall counter's line, then the wide one's");
-        if (lines.Count == 2)
-        {
-            Check(shop.Contains("TallCounterY = " + lines[0].Groups[1].Value + "f,"), "ShopPanel knows the tall store's counter");
-            Check(shop.Contains("CounterX = " + lines[1].Groups[2].Value + "f, CounterY = " + lines[1].Groups[1].Value + "f,"), "ShopPanel knows the wide store's counter");
-        }
-        foreach (var need in new[] { "back", "base", "crown", "frame", "pin", "post", "shelf", "tag", "tag_can", "tag_off", "tag_on" })
+        if (lines.Count == 2) // nothing stands on the tall one: no shopkeeper upright
+            Check(shop.Contains("CounterX = " + lines[1].Groups[2].Value + "f, CounterY = " + lines[1].Groups[1].Value + "f"), "ShopPanel knows the wide store's counter");
+        foreach (var need in new[] { "back", "base", "crown", "drawer", "drawer_lit", "frame", "pin", "post", "shelf", "tag", "tag_can", "tag_off", "tag_on" })
             if (!File.Exists(art + "Ui/shop_" + need + ".png")) missing.Add("Ui/shop_" + need);
         // Sailing's backdrop (living_sailing.py, voyage.py): each voyage has a vessel and a scene of its own in
         // SailingBackdrop.Voyages, and those and the harbour are drawn at every look: still, looping, tall and blurred.

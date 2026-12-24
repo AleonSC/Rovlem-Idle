@@ -5,8 +5,8 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The counter: the picked thing lies on it by the Reaper, and its card is the counter's front (upright phones: under the
-    // cabinet). Where everything goes follows his room (living_crypt.py) at this page size, lit or not.
+    // The counter: the picked thing lies on it by the Reaper, and its card is the counter's front. Upright there
+    // is no counter: the card opens as a popup (.Lines.cs). Where everything goes follows his room (living_crypt.py) at this page size, lit or not.
     public sealed partial class ReaperHallPanel
     {
         VisualElement card, cardBody, stand, still, stillPic, pickWrap;
@@ -36,7 +36,7 @@ namespace Lemrov.Unity.UI
         {
             var h = game.State.Hall;
             var o = picked.Offer;
-            return new Stamp().Add(portrait).Add((long)picked.Id.GetHashCode()).Add(o == null).Add(Yours(o)).Add(o != null && State(o) != null)
+            return new Stamp().Add((long)picked.Id.GetHashCode()).Add(o == null).Add(Yours(o)).Add(o != null && State(o) != null)
                 .Add(o != null && o.Id == ReaperHall.Mark && h.MarkKills > 0 ? (h.MarkMonster ?? "").GetHashCode() : 0L);
         }
 
@@ -56,18 +56,18 @@ namespace Lemrov.Unity.UI
             pickBuy = null;
             bool yours = Yours(g.Offer);
             Label _;
-            if (!portrait) cardBody.Add(Banner.Kicker(g.Kicker, out _, "hall-card-kicker"));
+            cardBody.Add(Banner.Kicker(g.Kicker, out _, "hall-card-kicker"));
             cardBody.Add(Ui.Text(g.Name, "hall-card-name"));
             cardBody.Add(Ui.Text(g.Effect, "hall-card-text"));
             var has = Has(g, yours);
             if (has != null)
             {
-                if (!portrait) cardBody.Add(Banner.Rule("hall-card-rule"));
+                cardBody.Add(Banner.Rule("hall-card-rule"));
                 cardBody.Add(has);
             }
             if (!yours)
             {
-                if (!portrait) cardBody.Add(Banner.Rule("hall-card-rule"));
+                cardBody.Add(Banner.Rule("hall-card-rule"));
                 var pair = Ui.Div("hall-pair");
                 Label caps, num;
                 pair.Add(Cell("PRICE", out caps, out num, "first"));
@@ -77,18 +77,20 @@ namespace Lemrov.Unity.UI
                 cardBody.Add(pair);
             }
             cardBody.Add(Ui.Div("hall-card-spacer")); // pushes the ribbon to the card's foot
-            if (!portrait || has == null) cardBody.Add(Ui.Text(Says, "hall-quote", "hall-card-quote"));
+            cardBody.Add(Ui.Text(Says, "hall-quote", "hall-card-quote"));
             if (yours)
             {
-                cardBody.Add(Banner.Tag(g.Offer.Group == HallGroup.Relic ? "OWNED" : "HELD", "hall-card-done"));
+                cardBody.Add(Banner.Tag(Held(g.Offer).ToUpperInvariant(), "hall-card-done"));
                 return;
             }
-            var id = g.Id;
-            if (g.Offer == null) pickBuy = Ui.Btn("BUY BACK", () => BuyBack(id));
-            else pickBuy = Ui.Btn(id == ReaperHall.Mark ? "MARK" : "BUY", () => Buy(id));
+            pickBuy = Ui.Btn(Verb(g), () => Take(g));
             pickWrap = Banner.Ribbon(pickBuy, "hall-card-buy");
             cardBody.Add(pickWrap);
         }
+
+        static string Verb(Good g) { return g.Offer == null ? "BUY BACK" : g.Id == ReaperHall.Mark ? "MARK" : "BUY"; }
+
+        void Take(Good g) { if (g.Offer == null) BuyBack(g.Id); else Buy(g.Id); }
 
         /// <summary>The marked monster, the time or charges held, or a bar towards a relic; null when there is nothing to say.</summary>
         VisualElement Has(Good g, bool yours)
@@ -105,7 +107,7 @@ namespace Lemrov.Unity.UI
                 return far;
             }
             if (State(o) == null) { pickState = null; return null; }
-            if (portrait || o.Id != ReaperHall.Mark) return pickState;
+            if (o.Id != ReaperHall.Mark) return pickState;
             var m = game.Content.Monster(game.State.Hall.MarkMonster);
             if (m == null) return pickState;
             var row = Ui.Div("row", "hall-has");
@@ -141,7 +143,7 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(pickState, can ? "You have enough" : need + " souls to go");
             }
             else if (pickState != null)
-                Ui.SetText(pickState, o.Id == ReaperHall.Mark && !portrait ? "marked, " + h.MarkKills + " kills left" : State(o) ?? "");
+                Ui.SetText(pickState, o.Id == ReaperHall.Mark ? "marked, " + h.MarkKills + " kills left" : State(o) ?? "");
             if (pickBuy == null) return;
             Ui.SetText(pickAfterCaps, can ? "LEFT AFTER" : "YOU HAVE");
             Ui.SetText(pickAfter, Format.Whole(can ? h.Souls - picked.Price : h.Souls));
@@ -154,25 +156,25 @@ namespace Lemrov.Unity.UI
         }
 
         // ---------------- Where the counter is ----------------
-        // The page is laid out round his room: it covers the page (hung from the top right; upright, from the top), the card stands in
+        // The page is laid out round his room: it covers the page (hung from the top right; upright, from the top, behind the cabinet), the card stands in
         // front of the counter and the thing on it. Spots of the scenes, in scene px (living_crypt.py's Lay; a core test compares).
 
         /// <summary>Wide: the scene, the card's left and right, the counter's front edge (the card's top), and where a thing lies
         /// (from the card's left to its middle, and its foot over that edge).</summary>
         const float SceneW = 650f, SceneH = 290f, CardL = 504f, CardR = 641f, Lip = 126f, SpotX = 16.5f, SpotY = 8f;
-        /// <summary>Upright: the scene, the counter's edge, the thing's middle and foot, and where the cabinet ends (over his hood).</summary>
-        const float TallW = 160f, TallH = 287f, TallLip = 222f, TallSpotX = 27f, TallSpotY = 6f, TallHood = 147f;
+        /// <summary>Upright: the scene, and the cabinet's top (under the head) and what stays free under it.</summary>
+        const float TallW = 160f, TallH = 287f, TallHead = 54f, TallFoot = 8f;
         /// <summary>The page's margins inside the content area (.content, skills.uss and portrait.uss): the room covers them too.</summary>
         const float MarginX = 24f, MarginTop = 20f, TallMarginX = 10f, TallMarginTop = 12f;
         /// <summary>The card: its width, the least height it needs, and what stays free under it.</summary>
-        const float CardLeast = 340f, CardMost = 440f, CardLow = 372f, CardFoot = 30f, TallCardLow = 160f, TallCardFoot = 8f;
-        /// <summary>A thing on the counter: its size (.hall-stand), and the least height between cabinet and card for it.</summary>
-        const float Thing = 96f, TallThing = 80f, StandRoom = 88f;
+        const float CardLeast = 340f, CardMost = 440f, CardLow = 372f, CardFoot = 30f;
+        /// <summary>A thing on the counter (.hall-stand).</summary>
+        const float Thing = 96f;
         /// <summary>Under this page width the shelves' words are packed closer (.slim).</summary>
         const float SlimWidth = 1102f;
 
         Vector2 placedFor;
-        bool placedTall, placedLit, placed, standFits;
+        bool placedTall, placedLit, placed;
         Rect room;
 
         /// <summary>Per frame: everything is put again only when the page's size or the room changed.</summary>
@@ -190,8 +192,8 @@ namespace Lemrov.Unity.UI
                 slim = !portrait && w < SlimWidth;
                 Root.EnableInClassList("slim", slim);
                 if (portrait) PlaceTall(w, h); else PlaceWide(w, h);
-                Ui.Show(stand, standFits);
-                Ui.Show(still, !lit && standFits);
+                Ui.Show(stand, !portrait);
+                Ui.Show(still, !lit && !portrait);
             }
             scene.Hang(new Rect(room.x + (portrait ? TallMarginX : MarginX), room.y + (portrait ? TallMarginTop : MarginTop), room.width, room.height));
         }
@@ -209,23 +211,13 @@ namespace Lemrov.Unity.UI
             Put(stand, left + SpotX * q - Thing / 2f, top - SpotY * k - Thing, Thing, Thing);
             Put(still, left, 62f, wide, top - 61f);
             Put(stillPic, 0f, top - 61f - Lip * q, (CardR - CardL) * q, Lip * q);
-            standFits = true;
         }
 
         void PlaceTall(float w, float h)
         {
             float k = Mathf.Max((w + 2 * TallMarginX) / TallW, (h + TallMarginTop) / TallH);
             room = new Rect((w - TallW * k) / 2f, -TallMarginTop, TallW * k, TallH * k);
-            float top = Raise(TallLip * k, h, h - TallCardFoot - TallCardLow);
-            Put(card, 0f, top, w, h - TallCardFoot - top);
-            // The cabinet ends over his hood, but shows a whole shelf first; on a short screen it hides the counter.
-            const float head = 54f, least = 230f;
-            float foot = Mathf.Max(room.y + TallHood * k, Mathf.Min(head + least, top - 2f));
-            Put(cabinet, 0f, head, w, foot - head);
-            standFits = top - foot >= StandRoom;
-            Put(stand, room.x + TallSpotX * k - TallThing / 2f, top - TallSpotY * k - TallThing, TallThing, TallThing);
-            Put(still, 0f, foot + 6f, w, top - foot - 5f);
-            Put(stillPic, room.x, top - foot - 5f - TallLip * k, TallW * k, TallLip * k);
+            Put(cabinet, 0f, TallHead, w, h - TallHead - TallFoot);
         }
 
         /// <summary>The card's top: the counter's edge, <paramref name="lip"/> down the room. Too low for the card, and the whole room

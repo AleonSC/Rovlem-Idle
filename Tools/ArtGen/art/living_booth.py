@@ -2,8 +2,8 @@
 lit canvas (living_pantry_kit.py) as the Shop's keeper is: an arch open on the bazaar, shelves of far-off goods, a lantern, a parrot on
 his strongbox. The merchant is Nodes/npc_merchant's (turban, plume, beard, purple robe), big. Shown at 3 px a pixel, at full strength.
 
-A 4 s loop per look in three shapes: wide over the deal card ("trading_booth_living_<look>"), "_slim" the same on 4:3 screens, where the
-parrot stays home, and "_portrait" between the stall and the card on phones (its sides are cut off on all but the widest canvas).
+A 4 s loop per look in two shapes: wide over the deal card ("trading_booth_living_<look>"), "_slim" the same on 4:3 screens, where the
+parrot stays home. Upright phones have no merchant.
 trading.uss sizes them (.trade-booth-scene, a core test compares) and stands the picked item in front of the arch. fronts() is the
 counter's planked front, behind the deal card (Art/Ui/stall_front_<look>, by stall.py): it hangs from its foot and is cut at the top.
 
@@ -22,7 +22,7 @@ OAK, OAK_DK, OAK_LT, GOLD = "#8a5a34", "#3e2614", "#b8804c", "#e0b040"
 # ambient, the daylight's colour, its strength, the lantern's strength
 LOOKS = {"night": ((.34, .34, .48), (.50, .64, 1.0), .50, 1.40), "dawn": ((.48, .42, .46), (1.0, .76, .60), .80, .95),
          "day": ((.62, .59, .54), (1.0, .95, .82), .88, .35), "dusk": ((.42, .34, .38), (1.0, .56, .32), .85, 1.25)}
-KINDS = {"wide": "", "slim": "_slim", "phone": "_portrait"}  # shape -> what its specs' names end in
+KINDS = {"wide": "", "slim": "_slim"}  # shape -> what its specs' names end in
 
 
 def sin(x):
@@ -32,15 +32,9 @@ def sin(x):
 class Lay:
     """Where things stand, art px. lift: how far his shoulders are over the counter."""
     def __init__(self, kind):
-        self.phone = kind == "phone"
-        if self.phone:
-            self.w, self.h, self.counter, self.lift = 180, 76, 66, 23
-            self.arch, self.shelf, self.rows = (21, 17, 55, 58), (67, 184), (26, 48)
-            self.lamp, self.keeper, self.box = (61, 10), 103, 139
-        else:
-            self.w, self.h, self.counter, self.lift = 122, 118, 106, 28
-            self.arch, self.shelf, self.rows = (10, 56, 40, 98), (50, 126), (62, 86)
-            self.lamp, self.keeper, self.box = (45, 50), 73, 94
+        self.w, self.h, self.counter, self.lift = 122, 118, 106, 28
+        self.arch, self.shelf, self.rows = (10, 56, 40, 98), (50, 126), (62, 86)
+        self.lamp, self.keeper, self.box = (45, 50), 73, 94
         if kind == "slim":
             self.w, self.arch, self.shelf, self.lamp, self.keeper, self.box = 100, (9, 57, 33, 98), (42, 104), (38, 50), 66, None
 
@@ -184,8 +178,7 @@ def shelves(p, L):
         p.wood(x, top, min(x + 8, x1), foot, c("#301d12") * (.9 + .1 * ((i * 7) % 3)), seed=40 + i, across=False, amt=.4, gl=.04)
         p.rect(x, top, x, foot, "#180d07")
     yy = np.arange(p.h)[:, None]
-    goods = ([(1, vase, 13, 21, "#a8483a"), (3, g.spices), (18, lamp), (2, vase)], [(1, rolls), (52, J, 13, 18, "honey", "gold", True), (3, vase)]) if L.phone else \
-            ([(1, vase, 13, 22, "#3a8a8a"), (28, lamp), (2, B, 7, 24, "#4a1626")], [(0, vase, 11, 17, "#a8483a"), (36, rolls)])
+    goods = [(1, vase, 13, 22, "#3a8a8a"), (28, lamp), (2, B, 7, 24, "#4a1626")], [(0, vase, 11, 17, "#a8483a"), (36, rolls)]
     for i, y in enumerate(L.rows):
         t = top if i == 0 else L.rows[i - 1] + 4
         p.occ[:, max(0, x0):x1 + 1] *= np.where((yy >= t) & (yy < y), 1 - .5 * np.clip(1 - (yy - t) / 14.0, 0, 1), 1.0)
