@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The last item icons go in the game: furniture, animals, workplaces, boats, maps, ribbons (mockups/item-icons)
+- Decision: "Yes, put them in and merge", to the 93 icons of sheets 22 to 25. The rooms of the house keep the furniture drawings they had, as said with the sheets.
+- Why: not given. (Told with the sheets: an icon fills its frame, so in a room a stool would stand as big as a wardrobe.)
+
 ## 2026-12-24: Chickens and Goblins drop less loot
 - Decision: "Goblins and chickens give way too much loot", so both are cut.
 - Why: the owner's complaint. An hour of either was worth about 5,200 coins, against 3,100 for the Cow and 3,300 for the level 14 Wild Ox, and Chickens

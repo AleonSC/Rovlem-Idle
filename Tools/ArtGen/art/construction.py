@@ -1,21 +1,20 @@
-"""Construction (ContentDb.Construction.cs): the carpenter's bench, the skill
-icon, the pet, the monster ribbons, and the furniture for the house (Home.cs).
+"""Construction (ContentDb.Construction.cs): the skill icon, the pet, and the furniture as it stands in the house (Home.cs), saved as
+Art/Home/piece_<id>.png by rooms(). What you see in the bank is its icon, item_icons/furniture.py (the ribbons: item_icons/ribbons.py).
 
-Furniture sprites double as the in-room art in the side-on house view, so they are drawn side-on (front elevation):
-floor pieces stand on the bottom edge, wall pieces sit in the upper part, the rug is a strip along the bottom rows and
-doors fill the height. The house shows a piece at max(2, width) x 16 room pixels square, centred on its cells, so
-width-1 pieces keep to the middle 16 px. Drawing is in whole pixels of the 32 px sprite (R, P below).
+The pieces are drawn side-on (front elevation), each at its size next to the others: floor pieces stand on the bottom edge, wall
+pieces sit in the upper part and doors fill the height; the rug lies flat (rug_flat). The house shows a piece at max(2, width) x 16
+room pixels square, centred on its cells, so width-1 pieces keep to the middle 16 px. Drawing is in whole pixels of the 32 px sprite
+(R, P below).
 
 Also the house's rooms, wallpapers and floors (Art/Home, 272x208 a room: rooms()), hooked into sheets.build. The house
 around them (sky, hill, roofs, timber) is house.py."""
 
-import math
 import os
 import random
 
 from PIL import Image, ImageDraw
 
-from .core import ART, OUT, font, hexc, render, shade, STYLES
+from .core import ART, STYLES, hexc, render, shade
 
 GOLD, GOLD_LT, GOLD_DK = hexc("#e0b040"), hexc("#fff0a0"), hexc("#9a7224")
 IRON = hexc("#5a5e66")
@@ -57,32 +56,7 @@ def _wood(name):
     return face, shade(face, 0.78), shade(face, 0.55)
 
 
-# ---------------------------------------------------------------- materials
-
-def carpenters_bench():
-    """Construction's workplace: a heavy bench with a vice, a saw hung on the side and a mallet on top."""
-    face, mid, dark = _wood("oak")
-
-    def draw(c):
-        R(c, 2, 16, 29, 19, face)
-        R(c, 2, 16, 29, 16, shade(face, 1.2))
-        R(c, 2, 19, 29, 19, dark)
-        for x in (4, 25):  # legs and a stretcher
-            R(c, x, 20, x + 2, 30, mid)
-        R(c, 6, 26, 24, 27, dark)
-        R(c, 0, 14, 3, 21, hexc("#6a5a48"))  # the vice jaw
-        R(c, 1, 15, 2, 20, hexc("#8a7a66"))
-        R(c, 8, 20, 18, 24, hexc("#c9d6e4"))  # saw blade hung on the front
-        for x in range(8, 19, 2):
-            P(c, x, 24, shade(hexc("#c9d6e4"), 0.6))
-        R(c, 19, 20, 22, 23, hexc("#7a5130"))
-        R(c, 14, 10, 15, 15, hexc("#7a5130"))  # mallet
-        R(c, 11, 8, 19, 11, mid)
-        R(c, 22, 13, 27, 15, hexc("#e8d0a0"))  # an offcut
-    return draw
-
-
-# ---------------------------------------------------------------- icon, tools, pet, home button
+# ---------------------------------------------------------------- icon, pet, home button
 
 def icon_construction():
     """Construction's skill icon: a claw hammer crossed over a handsaw."""
@@ -148,45 +122,6 @@ def icon_home():
         R(c, 18, 20, 21, 28, hexc("#8a5a32"))
         P(c, 20, 24, GOLD)
         R(c, 4, 29, 27, 29, hexc("#6a8a3a"))  # a strip of grass
-    return draw
-
-
-# ---------------------------------------------------------------- ribbons
-
-# Every monster's ribbon (ContentDb.Ribbons: ribbon_<monster id>, in content.MonsterList order): rosette, ring, tails.
-RIBBONS = {
-    "cave_hound": ("#6f6257", "#ffb13d"), "troll_digger": ("#8b8a6a", "#b9bec6"), "old_mossback": ("#4a7a2e", "#c2483f"),
-    "straw_dummy": ("#d8b860", "#f4e2a0"), "wooden_dummy": ("#a8784a", "#e0c090"), "armoured_dummy": ("#8a96a8", "#dde4ec"),
-    "chicken": ("#e8e4dc", "#e06a4a"), "goblin": ("#5a9a3a", "#c8e07a"), "bandit": ("#3a3a48", "#c2384a"),
-    "skeleton": ("#d8d4c4", "#6a6a74"), "troll": ("#6a7a4a", "#b8a070"), "wyvern": ("#3a7a6a", "#e8a040"),
-    "stone_golem": ("#7a746c", "#c8c0b0"), "wraith": ("#4a3a6a", "#a8e0d0"), "frost_giant": ("#6aa8d8", "#eef6ff"),
-    "field_cow": ("#f0e6d8", "#8a4e3a"), "wild_ox": ("#5a3c34", "#d8c49a"), "barrow_viper": ("#8a7c34", "#3a2a2c"), "snow_wolf": ("#c4d6e8", "#3a6aa0"),
-    "giant_spider": ("#46345c", "#ff5a4a"), "harpy": ("#a05a30", "#f4e6c4"), "gem_moth": ("#a84e90", "#6cacf8"), "will_o_wisp": ("#1f8a72", "#b2ffd2"), "phoenix": ("#cc3a26", "#ffce58"),
-    "elder_drake": ("#a8302a", "#f0b03a"), "rift_stalker": ("#5a2a8a", "#e070e0"), "astral_titan": ("#2a2a6a", "#c9c4ff"),
-}
-
-
-def ribbon(monster_id):
-    """A prize rosette in the monster's colours: a pleated ring, an inner ring, a gold button, two notched tails."""
-    main, accent = (hexc(x) for x in RIBBONS[monster_id])
-
-    def draw(c):
-        for x0, dx in ((11, -3), (17, 3)):  # tails, notched at the end
-            POLY(c, [(x0, 14), (x0 + 5, 14), (x0 + 5 + dx, 30), (x0 + 2.5 + dx, 27), (x0 + dx, 30)], shade(main, 0.8))
-            POLY(c, [(x0 + 1, 16), (x0 + 3, 16), (x0 + 3 + dx, 27), (x0 + 1 + dx, 28)], accent)
-        pts = []
-        for k in range(24):  # pleated ring: the outline zig-zags
-            a = math.radians(k * 15)
-            r = 10.5 if k % 2 == 0 else 9
-            pts.append((16 + math.cos(a) * r, 12 + math.sin(a) * r))
-        POLY(c, pts, main)
-        for k in range(0, 24, 2):  # pleat shadows
-            a = math.radians(k * 15 + 7)
-            P(c, int(16 + math.cos(a) * 8), int(12 + math.sin(a) * 8), shade(main, 0.72))
-        DISC(c, 16, 12, 6.5, accent)
-        DISC(c, 16, 12, 4, GOLD_DK)
-        DISC(c, 16, 12, 3.5, GOLD)
-        R(c, 14, 10, 15, 10, GOLD_LT)
     return draw
 
 
@@ -339,17 +274,24 @@ def stone_hearth():
     return draw
 
 
-def red_rug():
-    red = hexc("#a8302a")
-
-    def draw(c):
-        R(c, 2, 28, 29, 30, red)
-        R(c, 2, 28, 29, 28, shade(red, 1.25))
-        for x in range(4, 28, 4):
-            P(c, x, 29, GOLD)
-        for x in (1, 30):  # fringe
-            R(c, x, 28, x, 30, hexc("#e8d8b4"))
-    return draw
+def rug_flat():
+    """The red rug lying on the deep floor, 3 cells wide and 2 deep (a picture, not a draw function)."""
+    r = Image.new("RGBA", (48, 32))
+    d = ImageDraw.Draw(r)
+    red, thread = hexc("#8a2822"), hexc("#e8d8b0")
+    d.rectangle([1, 3, 46, 28], fill=hexc("#1c140e"))
+    d.rectangle([2, 4, 45, 27], fill=red)
+    for y in range(4, 28, 2):  # the fringe
+        for x, col in ((0, hexc("#c8b890")), (1, thread), (46, thread), (47, hexc("#c8b890"))):
+            d.point((x, y), fill=col)
+    d.rectangle([4, 6, 43, 25], outline=GOLD_DK)
+    d.rectangle([6, 8, 41, 23], fill=hexc("#a8342c"))
+    for cx in (13, 24, 35):
+        d.polygon([(cx, 11), (cx + 5, 15.5), (cx, 20), (cx - 5, 15.5)], fill=GOLD_DK)
+        d.polygon([(cx, 13), (cx + 3, 15.5), (cx, 18), (cx - 3, 15.5)], fill=red)
+        d.point((cx, 15), fill=GOLD)
+        d.point((cx, 16), fill=GOLD)
+    return r
 
 
 # Ribbon boards: where the UI hangs a ribbon, in sprite pixels (the centre of each peg). RIBBON_PEGS is reported to the UI.
@@ -634,7 +576,7 @@ def golden_statue():
 FURNITURE = {
     "wooden_stool": wooden_stool, "crate": crate, "wall_shelf": wall_shelf, "plain_table": plain_table,
     "oak_chair": oak_chair, "oak_bookshelf": oak_bookshelf, "oak_door": oak_door, "stone_hearth": stone_hearth,
-    "red_rug": red_rug, "ribbon_board": ribbon_board, "window": window, "potted_fern": potted_fern,
+    "red_rug": rug_flat, "ribbon_board": ribbon_board, "window": window, "potted_fern": potted_fern,
     "trapdoor": trapdoor, "hill_painting": hill_painting, "willow_chest": willow_chest, "armchair": armchair,
     "four_poster_bed": four_poster_bed, "staircase": staircase, "grand_bookcase": grand_bookcase,
     "grand_ribbon_board": grand_ribbon_board, "chandelier": chandelier, "armour_stand": armour_stand,
@@ -1081,29 +1023,15 @@ DECOR = {
 }
 
 
-def rug_flat():
-    """The red rug lying on the deep floor, 3 cells wide and 2 deep (its item sprite shows it side-on)."""
-    r = Image.new("RGBA", (48, 32))
-    d = ImageDraw.Draw(r)
-    red, thread = hexc("#8a2822"), hexc("#e8d8b0")
-    d.rectangle([1, 3, 46, 28], fill=hexc("#1c140e"))
-    d.rectangle([2, 4, 45, 27], fill=red)
-    for y in range(4, 28, 2):  # the fringe
-        for x, col in ((0, hexc("#c8b890")), (1, thread), (46, thread), (47, hexc("#c8b890"))):
-            d.point((x, y), fill=col)
-    d.rectangle([4, 6, 43, 25], outline=GOLD_DK)
-    d.rectangle([6, 8, 41, 23], fill=hexc("#a8342c"))
-    for cx in (13, 24, 35):
-        d.polygon([(cx, 11), (cx + 5, 15.5), (cx, 20), (cx - 5, 15.5)], fill=GOLD_DK)
-        d.polygon([(cx, 13), (cx + 3, 15.5), (cx, 18), (cx - 3, 15.5)], fill=red)
-        d.point((cx, 15), fill=GOLD)
-        d.point((cx, 16), fill=GOLD)
-    return r
+def piece(item_id):
+    """A piece of furniture as it stands in a room."""
+    art = FURNITURE[item_id]()
+    return art if isinstance(art, Image.Image) else render(art, STYLES["pixel"])
 
 
 def rooms():
-    """Art/Home: room_<id>.png, the shack before each repair (room_shack_<n>, Shack.Stage), decor_<id>.png, rugs lying flat
-    (flat_<item id>), then the house and its preview sheet (house.py)."""
+    """Art/Home: room_<id>.png, the shack before each repair (room_shack_<n>, Shack.Stage), decor_<id>.png, the furniture
+    (piece_<item id>), then the house and its preview sheet (house.py)."""
     dest = os.path.join(ART, "Home")
     os.makedirs(dest, exist_ok=True)
     for k in range(4):
@@ -1112,6 +1040,7 @@ def rooms():
         floor_shade(fn(random.Random(rid)), DW_H).save(os.path.join(dest, rid + ".png"))
     for did, fn in DECOR.items():
         fn(random.Random(did)).save(os.path.join(dest, did + ".png"))
-    rug_flat().save(os.path.join(dest, "flat_red_rug.png"))
+    for i in FURNITURE:
+        piece(i).save(os.path.join(dest, "piece_%s.png" % i))
     from . import house
     house.build(dest)

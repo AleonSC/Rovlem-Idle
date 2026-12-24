@@ -274,6 +274,7 @@ static partial class Tests
         const string art = "Assets/Resources/Art/";
         var missing = new List<string>();
         foreach (var it in content.ItemList) if (!File.Exists(art + "Items/" + it.Id + ".png")) missing.Add("Items/" + it.Id);
+        foreach (var it in content.ItemList) if (it.Furniture != null && !File.Exists(art + "Home/piece_" + it.Id + ".png")) missing.Add("Home/piece_" + it.Id);
         foreach (var m in content.MonsterList) if (!File.Exists(art + "Monsters/" + m.Id + ".png")) missing.Add("Monsters/" + m.Id);
         foreach (var ab in content.AbilityList) if (!File.Exists(art + "Abilities/" + ab.Id + ".png")) missing.Add("Abilities/" + ab.Id);
         foreach (var sk in content.SkillList)

@@ -29,6 +29,7 @@ from PIL import Image, ImageChops, ImageDraw
 
 import artgen
 from art import arcana, arcana_poses, arms, barn_poses, beasts, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, hunt_poses, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, quest_work, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
+from art.item_icons.places import ASHORE
 from art.worn import at_work, looks
 from artgen import hexc, shade, render, STYLES, OUTLINE
 
@@ -729,8 +730,8 @@ FARM_CROPS.update({t: col for t, (_, _, col, _) in artgen.FRUIT_TREES.items()})
 def chore_clips(node_id):
     """A farmhand's, stablehand's or deckhand's chores and Husbandry's animals (WorkScene.cs, PenField.cs): the job
     sways a little (idle); each go (an animal's harvest) kicks up its bits (hit)."""
-    table = artgen.CHORES if node_id in artgen.CHORES else artgen.DOCK_CHORES if node_id in artgen.DOCK_CHORES else artgen.BARN_CHORES if node_id in artgen.BARN_CHORES else artgen.RARE_ANIMALS if node_id in artgen.RARE_ANIMALS else artgen.ANIMALS
-    cols = [hexc(c) for c in table[node_id][1]]
+    chore = next((t[node_id] for t in (artgen.CHORES, artgen.DOCK_CHORES, artgen.BARN_CHORES) if node_id in t), None)
+    cols = [hexc(c) for c in (chore[1] if chore else artgen.ANIMALS.get(node_id) or artgen.RARE_ANIMALS[node_id])]
     layer = node_layer(node_id)
     clips = {"idle": [place(sway(layer, dx)) for dx in (0, 1, 0, -1)]}
     hit = []
@@ -928,7 +929,8 @@ def target_clips(skill, node_id):
         return dict(pantry.range_clips(frame), **cook_station.node_clips(node_id, item_drawn))
     if skill == "crafting":
         item = CRAFT_SHOW.get(node_id, node_id[len("craft_"):])
-        return dict(bench_clips(item), **craft_bench.node_clips(node_id, item_small(item, 32)))  # small (the fallback), and the work scene's
+        made = render(ASHORE.get(item) or artgen.SUBJECTS[item][1], STYLES["pixel"])
+        return dict(bench_clips(item), **craft_bench.node_clips(node_id, made))  # small (the fallback), and the work scene's
     if skill == "fletching":
         return dict(bench_clips(node_id[len("fletch_"):]), **fletch_bench.node_clips(node_id))  # small (the fallback), and the work scene's
     if skill == "inscription":

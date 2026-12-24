@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- New icons for furniture, farm animals, workplaces, boats, maps and prize ribbons (93), so every item in the game now has the new look. Each ribbon shows its monster on the button, in the bank and on the boards at home: a mask for the bandit, a paw for the cave hound. Rare animals have a coat of their own, and most have one thing more: a moon, a bell, a rose, curled horns. The animals in the pens, Construction's yard and Crafting's bench follow the new icons. The furniture standing in your house looks as it did, so a stool is still smaller than a wardrobe
 - Chickens and Goblins drop much less loot. An hour of Chickens is worth less than half what it was, and an hour of Goblins about 40% less, so each monster from the Chicken to the Cow to the Goblin now pays a little better than the one before. Chickens no longer drop shrimp or logs, and Goblins no longer drop tin ore, iron ore or cabbage seeds
 - Work scenes no longer show "SESSION STREAK: n" beside what you're working on. Loot and xp pop up as before
 - New icons for rings, bands, amulets, pendants, totems, lockpicks and Thieving's finds (64). Combat rings hold one big stone up, and skilling bands are wide with a chip set in, so the two no longer look the same. Combat amulets each have a shape of their own, skilling pendants are the stone on a silver or gold chain, and every gem keeps its own cut. Each wood's totem is its own creature, and each lockpick has its own tip

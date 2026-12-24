@@ -7,10 +7,10 @@ from PIL import Image, ImageDraw
 
 import gamekit  # noqa: F401
 from art.core import font
-from art.item_icons import finds, jewels
+from art.item_icons import animals, furniture, places, ribbons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BEFORE = "6a795a7eb"  # the last commit with this group's first icons
+BEFORE = "9b72322db"  # the last commit with this group's first icons
 BACK, CARD, INK, GOLD = "#15110f", "#231d1a", "#cbbfae", "#ecc468"
 S = 3
 
@@ -21,20 +21,25 @@ def old(k):
 
 
 W = lambda s: s.split()
-CUTS = W("amethyst sapphire emerald ruby diamond")
-TOTEMS = W("totem_normal totem_oak totem_willow totem_maple totem_yew totem_ironwood totem_elderwood")
 SHEETS = {
-    "19-jewellery": ("Rings, bands, amulets and pendants", [
-        [k + "_ring" for k in CUTS] + W("gold_ring rift_ring smoke_ring forged_seal"), ["%s_%s_band" % (m, g) for m in ("silver", "gold") for g in CUTS],
-        [k + "_amulet" for k in W("bronze iron steel duskite starsteel aurorite")] + W("titan_heart hushstone slayers_charm grubbs_tooth"),
-        ["%s_%s_pendant" % (m, g) for m in ("silver", "gold") for g in CUTS]]),
-    "20-totems-and-finds": ("Totems, lockpicks and Thieving's finds", [
-        TOTEMS, ["bone_" + k for k in TOTEMS], W("lockpick_copper lockpicks lockpick_iron lockpick_steel lockpick_duskite lockpick_starsteel crowbar"),
-        W("decoy_purse shadow_key smoke_pellets mossback_tusk")]),
+    "22-farm-animals": ("Farm animals, common and rare", [
+        W("hen duck rabbit goat sheep pig cow yak bison"), W("golden_hen jade_duck moon_rabbit silver_goat golden_ram rose_pig starry_cow frost_yak white_bison")]),
+    "23-furniture": ("Furniture", [
+        W("wooden_stool crate wall_shelf plain_table oak_chair oak_bookshelf oak_door stone_hearth red_rug"),
+        W("ribbon_board window potted_fern trapdoor hill_painting willow_chest armchair four_poster_bed staircase"),
+        W("grand_bookcase grand_ribbon_board chandelier armour_stand great_hearth ironwood_throne elder_wardrobe golden_statue")]),
+    "24-workplaces-boats-maps": ("Workplaces, boats and maps", [
+        W("logging_camp mine_cart foragers_basket hunting_blind wheelbarrow hay_rack bellows iron_stove"),
+        W("tool_chest scribes_desk fletchers_bench carpenters_bench apothecary_table arcane_lectern altar"),
+        W("raft rowboat skiff ship treasure_map sea_chart scouting_report")]),
+    "25-ribbons": ("Prize ribbons", [["ribbon_" + k for k in W(q)] for q in (
+        "chicken goblin bandit skeleton troll wyvern stone_golem wraith frost_giant",
+        "field_cow wild_ox barrow_viper snow_wolf giant_spider harpy gem_moth will_o_wisp phoenix",
+        "elder_drake rift_stalker astral_titan cave_hound troll_digger old_mossback straw_dummy wooden_dummy armoured_dummy")]),
 }
 
 
-NEW = dict(jewels.ICONS, **finds.ICONS)
+NEW = dict(animals.ICONS, **furniture.ICONS, **places.ICONS, **ribbons.ICONS)
 
 
 def sheet(name, title, lines):
@@ -69,4 +74,4 @@ def small(name, icons, s=2, n=15):
 if __name__ == "__main__":
     for k, v in SHEETS.items():
         sheet(k, *v)
-    small("21-small", NEW, n=13)
+    small("26-small", NEW, n=16)

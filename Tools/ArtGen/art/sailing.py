@@ -41,7 +41,7 @@ def _water(c, water):
 
 
 def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
-    """Sailing node (on water) or boat item (water=None).
+    """Sailing node: a boat on the water.
     kind: ferry, fishing, merchant (other people's boats), skiff (yours), ship (a captain's).
     extra: island, reeds, rocks, storm, firmament: what's around it."""
     hull, cloth, trim = hexc(hull), hexc(cloth), hexc("#c9a13a")
@@ -63,8 +63,7 @@ def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
             c.line([(0.80, 0.62), (0.84, 0.36)], hexc("#7a5130"), 0.03)
             for dx, dy in ((-0.10, 0.02), (0.08, 0.00), (0.00, -0.04)):
                 c.poly([(0.84, 0.36), (0.84 + dx, 0.38 + dy), (0.84 + dx * 0.6, 0.42 + dy)], hexc("#4f8a3a"))
-        if water:
-            _water(c, water)
+        _water(c, water)
         if extra == "reeds":
             for x in (0.08, 0.12, 0.88, 0.92):
                 c.line([(x, 0.86), (x + 0.02, 0.62)], hexc("#7a9a4a"), 0.02)
@@ -77,7 +76,7 @@ def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
         if extra == "rocks":
             c.ellipse(0.74, 0.70, 0.96, 0.86, hexc("#6a6560"))
             c.ellipse(0.78, 0.70, 0.90, 0.78, hexc("#8a8580"))
-        y = 0.76 if water else 0.70
+        y = 0.76
         if kind == "ferry":  # a wide flat boat with a little cabin and a flag
             _hull(c, 0.16, 0.86, y, 0.12, hull, trim)
             c.rect(0.38, y - 0.18, 0.66, y - 0.01, hexc("#b8945a"))
@@ -113,125 +112,6 @@ def boat(kind, hull="#7a5130", cloth="#efe8da", water="#2f6f9a", extra=None):
                 _mast(c, mx, y, h)
                 _square(c, mx, y - 0.02, h - 0.06, w, cloth)
             c.poly([(0.51, y - 0.58), (0.64, y - 0.55), (0.51, y - 0.52)], hexc("#3f8fa8"))
-    return draw
-
-
-def workplace(kind):
-    """Rank workplaces (ContentDb.Workplaces): what a practitioner claims to work for themselves."""
-    wood, dark, light = hexc("#a8784a"), hexc("#6b4426"), hexc("#c9a06a")
-    iron, ironl, bronze = hexc("#5a5e66"), hexc("#8a9098"), hexc("#b0763a")
-    canvas, red = hexc("#e8dcc0"), hexc("#a83a2a")
-
-    def draw(c):
-        if kind == "logging_camp":  # a canvas tent, a log pile and an axe in a stump
-            c.poly([(0.08, 0.72), (0.34, 0.24), (0.60, 0.72)], canvas)
-            c.poly([(0.34, 0.24), (0.60, 0.72), (0.44, 0.72)], shade(canvas, 0.8))
-            c.poly([(0.28, 0.72), (0.34, 0.50), (0.40, 0.72)], dark)
-            for i, (x, y) in enumerate(((0.62, 0.80), (0.78, 0.80), (0.70, 0.68))):
-                c.circle(x, y, 0.08, wood)
-                c.circle(x, y, 0.045, light)
-            c.rect(0.10, 0.78, 0.26, 0.90, wood)
-            c.line([(0.18, 0.78), (0.24, 0.58)], dark, 0.04)
-            c.poly([(0.22, 0.58), (0.32, 0.56), (0.30, 0.66)], ironl)
-        elif kind == "mine_cart":  # an iron cart full of ore on rails
-            c.line([(0.04, 0.88), (0.96, 0.88)], dark, 0.04)
-            for x in (0.12, 0.32, 0.52, 0.72, 0.90):
-                c.rect(x - 0.03, 0.86, x + 0.03, 0.92, wood)
-            for x, y in ((0.30, 0.38), (0.46, 0.34), (0.62, 0.38), (0.40, 0.42), (0.56, 0.42)):
-                c.circle(x, y, 0.08, hexc("#7a6a5a"))
-                c.circle(x - 0.02, y - 0.02, 0.025, hexc("#c08a5a"))
-            c.poly([(0.14, 0.42), (0.86, 0.42), (0.78, 0.76), (0.22, 0.76)], iron)
-            c.rect(0.14, 0.42, 0.86, 0.48, ironl)
-            for x in (0.32, 0.68):
-                c.circle(x, 0.80, 0.08, hexc("#2e3036"))
-                c.circle(x, 0.80, 0.03, ironl)
-        elif kind == "rowboat":  # a small boat with two oars
-            c.line([(0.10, 0.40), (0.42, 0.62)], wood, 0.035)
-            c.line([(0.90, 0.40), (0.58, 0.62)], wood, 0.035)
-            c.poly([(0.08, 0.58), (0.92, 0.58), (0.80, 0.78), (0.20, 0.78)], wood)
-            c.rect(0.08, 0.56, 0.92, 0.61, hexc("#c9a13a"))
-            c.rect(0.40, 0.60, 0.60, 0.64, dark)
-            c.ellipse(0.04, 0.34, 0.16, 0.44, light)
-            c.ellipse(0.84, 0.34, 0.96, 0.44, light)
-        elif kind == "foragers_basket":  # a wicker basket with herbs and berries
-            for x, col in ((0.30, "#4f8a3a"), (0.46, "#6aa84a"), (0.62, "#4f8a3a")):
-                c.ellipse(x - 0.08, 0.24, x + 0.08, 0.50, hexc(col))
-            for x, y in ((0.38, 0.44), (0.56, 0.42), (0.68, 0.46)):
-                c.circle(x, y, 0.05, hexc("#b8324a"))
-            c.line([(0.20, 0.50), (0.30, 0.16), (0.70, 0.16), (0.80, 0.50)], dark, 0.04)
-            c.poly([(0.14, 0.48), (0.86, 0.48), (0.76, 0.88), (0.24, 0.88)], light)
-            for y in (0.58, 0.68, 0.78):
-                c.line([(0.18, y), (0.82, y)], wood, 0.02)
-            for x in (0.32, 0.50, 0.68):
-                c.line([(x, 0.50), (x, 0.86)], wood, 0.02)
-        elif kind == "hunting_blind":  # a screen of poles and branches with a slit to look out of
-            leaf = [hexc(x) for x in ("#35602f", "#4f8a3a", "#6aa84a")]
-            c.line([(0.16, 0.94), (0.24, 0.20)], dark, 0.05)
-            c.line([(0.84, 0.94), (0.76, 0.20)], dark, 0.05)
-            for k in range(8):
-                x = 0.18 + k * 0.091
-                c.line([(x, 0.90), (x + (0.5 - x) * 0.12, 0.26)], (wood, light)[k % 2], 0.075)
-            c.rect(0.30, 0.42, 0.70, 0.53, (24, 18, 16, 255))
-            c.rect(0.42, 0.45, 0.46, 0.49, (244, 232, 200, 255))
-            c.rect(0.55, 0.45, 0.59, 0.49, (244, 232, 200, 255))
-            for k in range(13):
-                x, y = 0.12 + k * 0.063, 0.22 - 0.05 * (k % 3) + abs(k - 6) * 0.012
-                c.ellipse(x - 0.08, y - 0.06, x + 0.08, y + 0.08, leaf[k % 3])
-            for k in range(9):
-                x, y = 0.14 + k * 0.09, 0.80 + 0.05 * (k % 2)
-                c.ellipse(x - 0.07, y - 0.06, x + 0.07, y + 0.07, leaf[(k + 1) % 3])
-        elif kind == "bellows":  # a pair of forge bellows
-            c.poly([(0.20, 0.30), (0.72, 0.40), (0.72, 0.62), (0.20, 0.72)], hexc("#7a4a2a"))
-            for k in range(3):
-                x = 0.32 + k * 0.12
-                c.line([(x, 0.30 + k * 0.03), (x, 0.70 - k * 0.03)], hexc("#5a3420"), 0.02)
-            c.poly([(0.16, 0.26), (0.70, 0.36), (0.70, 0.40), (0.16, 0.32)], wood)
-            c.poly([(0.16, 0.68), (0.70, 0.60), (0.70, 0.64), (0.16, 0.74)], wood)
-            c.poly([(0.70, 0.44), (0.94, 0.48), (0.94, 0.54), (0.70, 0.58)], bronze)
-            c.rect(0.04, 0.24, 0.20, 0.30, dark)
-            c.rect(0.04, 0.70, 0.20, 0.76, dark)
-        elif kind == "iron_stove":  # a squat iron stove with a fire and a chimney
-            c.rect(0.66, 0.08, 0.78, 0.34, iron)
-            c.rect(0.16, 0.30, 0.84, 0.82, iron)
-            c.rect(0.12, 0.28, 0.88, 0.36, ironl)
-            c.rect(0.26, 0.48, 0.74, 0.74, hexc("#2e3036"))
-            c.ellipse(0.32, 0.56, 0.68, 0.76, hexc("#e0702a"))
-            c.ellipse(0.40, 0.62, 0.60, 0.76, hexc("#f3c84a"))
-            for x in (0.20, 0.80):
-                c.rect(x - 0.03, 0.82, x + 0.03, 0.92, hexc("#2e3036"))
-        elif kind == "tool_chest":  # a bronze-bound chest with tools on top
-            c.line([(0.20, 0.30), (0.52, 0.18)], dark, 0.04)
-            c.rect(0.48, 0.12, 0.60, 0.22, ironl)
-            c.line([(0.60, 0.32), (0.84, 0.16)], wood, 0.04)
-            c.rect(0.10, 0.34, 0.90, 0.84, wood)
-            c.rect(0.10, 0.34, 0.90, 0.48, light)
-            for x in (0.18, 0.82):
-                c.rect(x - 0.03, 0.34, x + 0.03, 0.84, bronze)
-            c.rect(0.10, 0.46, 0.90, 0.50, bronze)
-            c.rect(0.44, 0.48, 0.56, 0.60, hexc("#c9a13a"))
-        elif kind == "fletchers_bench":  # a low bench, a bundle of shafts, a pot of feathers and a finished arrow
-            c.rect(0.08, 0.50, 0.92, 0.60, wood)
-            c.rect(0.08, 0.50, 0.92, 0.53, light)
-            for x in (0.14, 0.86):
-                c.rect(x - 0.03, 0.60, x + 0.03, 0.90, dark)
-            for k in range(5):
-                c.line([(0.16 + k * 0.03, 0.48), (0.24 + k * 0.03, 0.14)], light, 0.025)
-            c.rect(0.15, 0.36, 0.35, 0.40, red)
-            c.rect(0.58, 0.32, 0.80, 0.50, iron)
-            for x, col in ((0.62, canvas), (0.69, red), (0.76, canvas)):
-                c.poly([(x, 0.34), (x - 0.04, 0.12), (x + 0.04, 0.14)], col)
-            c.line([(0.30, 0.46), (0.86, 0.44)], dark, 0.025)
-            c.poly([(0.92, 0.44), (0.84, 0.40), (0.84, 0.48)], ironl)
-        elif kind == "scribes_desk":  # a slanted desk with a scroll, ink and a quill
-            c.poly([(0.10, 0.36), (0.90, 0.28), (0.90, 0.40), (0.10, 0.48)], wood)
-            c.poly([(0.22, 0.34), (0.62, 0.30), (0.62, 0.40), (0.22, 0.44)], canvas)
-            for k in range(3):
-                c.line([(0.26, 0.37 + k * 0.025), (0.58, 0.33 + k * 0.025)], hexc("#7a6a5a"), 0.01)
-            c.rect(0.14, 0.46, 0.86, 0.54, dark)
-            for x in (0.18, 0.82):
-                c.rect(x - 0.03, 0.54, x + 0.03, 0.90, dark)
-            c.ellipse(0.70, 0.18, 0.82, 0.30, hexc("#2a2a3a"))
-            c.line([(0.76, 0.22), (0.92, 0.04)], hexc("#efe8da"), 0.03)
     return draw
 
 

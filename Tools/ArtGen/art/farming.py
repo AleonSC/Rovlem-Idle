@@ -213,25 +213,6 @@ def pet_rabbit():
     return draw
 
 
-def wheelbarrow():
-    """Farming's rank workplace: a wooden barrow heaped with crops."""
-    wood, dark, iron = hexc("#a8784a"), hexc("#6b4426"), hexc("#5a5e66")
-
-    def draw(c):
-        c.ellipse(0.08, 0.84, 0.92, 0.96, (0, 0, 0, 70))
-        c.line([(0.60, 0.56), (0.96, 0.70)], dark, 0.05)  # handles
-        c.line([(0.70, 0.70), (0.72, 0.88)], dark, 0.04)  # leg
-        for x, y, col in ((0.26, 0.40, "#e07a26"), (0.42, 0.34, "#8cc05a"), (0.56, 0.40, "#c49a5a"), (0.36, 0.44, "#c8743a")):
-            c.circle(x, y, 0.09, hexc(col))
-        c.poly([(0.08, 0.44), (0.70, 0.44), (0.62, 0.70), (0.20, 0.70)], wood)
-        c.rect(0.08, 0.44, 0.70, 0.50, shade(wood, 1.25))
-        c.line([(0.30, 0.50), (0.28, 0.68)], dark, 0.02)
-        c.line([(0.48, 0.50), (0.48, 0.68)], dark, 0.02)
-        c.circle(0.24, 0.80, 0.11, iron)
-        c.circle(0.24, 0.80, 0.05, shade(iron, 1.5))
-    return draw
-
-
 # Skill gloves (ContentDb.SkillGloves): glove colour, emblem disc colour, emblem.
 SKILL_GLOVES = {
     "woodcutting": ("#a83a32", "#8ac05a", "leaf"), "mining": ("#8a6a4a", "#7ab0e8", "gem"),

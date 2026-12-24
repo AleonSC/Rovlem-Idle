@@ -1,285 +1,29 @@
 """Husbandry: animals kept in pens (ContentDb.Husbandry) and a stablehand's barn chores (what they give: item_icons/farm.py)."""
 
-from PIL import Image, ImageDraw, ImageOps
-
 from .core import hexc, shade
 from .pets import _eye
-
-INK = (20, 14, 10, 255)
 
 
 def _shadow(c, x0=0.18, x1=0.82, y=0.90):
     c.ellipse(x0, y - 0.04, x1, y + 0.05, (0, 0, 0, 70))
 
 
-def _legs(c, xs, top, bottom, col, w=0.05):
-    for x in xs:
-        c.line([(x, top), (x, bottom)], col, w)
-
-
-# ---------------- Animals (each faces left, like the chicken) ----------------
-
-def hen():
-    """A speckled brown hen."""
-    body, red, beak = hexc("#a8683a"), hexc("#d23b30"), hexc("#e8a533")
-
-    def draw(c):
-        _shadow(c, 0.24, 0.76)
-        c.line([(0.42, 0.70), (0.40, 0.88)], beak, 0.03)
-        c.line([(0.56, 0.70), (0.58, 0.88)], beak, 0.03)
-        c.poly([(0.66, 0.40), (0.88, 0.22), (0.84, 0.50)], shade(body, 0.7))  # tail
-        c.ellipse(0.20, 0.36, 0.78, 0.78, body)
-        c.ellipse(0.24, 0.58, 0.76, 0.78, shade(body, 0.82))
-        c.ellipse(0.40, 0.46, 0.68, 0.64, shade(body, 0.75))  # wing
-        for x, y in ((0.30, 0.56), (0.52, 0.68), (0.62, 0.54), (0.36, 0.70)):
-            c.circle(x, y, 0.02, hexc("#e8c89a"))
-        c.circle(0.32, 0.32, 0.14, body)
-        c.poly([(0.24, 0.18), (0.28, 0.12), (0.32, 0.18), (0.36, 0.13), (0.38, 0.22), (0.26, 0.22)], red)
-        c.poly([(0.16, 0.32), (0.06, 0.36), (0.17, 0.39)], beak)
-        c.ellipse(0.18, 0.38, 0.24, 0.48, red)
-        c.circle(0.28, 0.30, 0.025, INK)
-    return draw
-
-
-def duck():
-    """A white duck with a green head."""
-    white, green, beak = hexc("#eeeae0"), hexc("#3f8a4a"), hexc("#e8a533")
-
-    def draw(c):
-        _shadow(c, 0.20, 0.82)
-        c.line([(0.44, 0.76), (0.42, 0.88)], beak, 0.04)
-        c.line([(0.58, 0.76), (0.60, 0.88)], beak, 0.04)
-        c.poly([(0.74, 0.50), (0.92, 0.42), (0.86, 0.62)], shade(white, 0.85))
-        c.ellipse(0.18, 0.46, 0.84, 0.82, white)
-        c.ellipse(0.22, 0.64, 0.80, 0.82, shade(white, 0.85))
-        c.ellipse(0.42, 0.52, 0.74, 0.68, shade(white, 0.88))
-        c.rect(0.26, 0.38, 0.36, 0.52, white)
-        c.circle(0.30, 0.30, 0.12, green)
-        c.ellipse(0.06, 0.30, 0.22, 0.38, beak)
-        c.rect(0.24, 0.40, 0.38, 0.43, white)  # collar
-        _eye(c, 0.28, 0.27, 0.03)
-    return draw
-
-
-def rabbit():
-    """A fluffy cream angora rabbit."""
-    fur, pink = hexc("#e8dcc8"), hexc("#e8a0a8")
-
-    def draw(c):
-        _shadow(c, 0.18, 0.86)
-        c.ellipse(0.28, 0.46, 0.88, 0.88, shade(fur, 0.8))
-        c.ellipse(0.30, 0.44, 0.86, 0.84, fur)
-        for x, y in ((0.40, 0.48), (0.58, 0.46), (0.74, 0.52), (0.82, 0.66)):  # fluff
-            c.circle(x, y, 0.07, fur)
-        c.circle(0.88, 0.70, 0.07, hexc("#fffaf0"))
-        c.ellipse(0.10, 0.40, 0.46, 0.76, fur)
-        for x0 in (0.16, 0.28):
-            c.ellipse(x0, 0.06, x0 + 0.11, 0.46, shade(fur, 0.88))
-            c.ellipse(x0 + 0.03, 0.10, x0 + 0.08, 0.40, pink)
-        _eye(c, 0.22, 0.54, 0.035)
-        c.circle(0.10, 0.62, 0.025, hexc("#d07080"))
-    return draw
-
-
-def goat():
-    """A white nanny goat with curved horns and a beard."""
-    coat, horn, hoof = hexc("#e4ddd0"), hexc("#a8946e"), hexc("#4a3a2c")
-
-    def draw(c):
-        _shadow(c)
-        _legs(c, (0.32, 0.42, 0.64, 0.74), 0.62, 0.90, shade(coat, 0.85))
-        for x in (0.32, 0.42, 0.64, 0.74):
-            c.rect(x - 0.025, 0.86, x + 0.025, 0.90, hoof)
-        c.ellipse(0.24, 0.38, 0.84, 0.70, coat)
-        c.ellipse(0.28, 0.54, 0.80, 0.70, shade(coat, 0.88))
-        c.poly([(0.82, 0.44), (0.92, 0.36), (0.88, 0.50)], coat)  # tail
-        c.poly([(0.22, 0.46), (0.30, 0.22), (0.40, 0.44)], coat)  # neck
-        c.ellipse(0.08, 0.18, 0.34, 0.40, coat)
-        c.line([(0.24, 0.20), (0.34, 0.06), (0.44, 0.10)], horn, 0.04)
-        c.poly([(0.12, 0.36), (0.18, 0.52), (0.22, 0.36)], shade(coat, 0.75))  # beard
-        c.ellipse(0.28, 0.22, 0.40, 0.28, shade(coat, 0.8))  # ear
-        _eye(c, 0.20, 0.26, 0.03)
-    return draw
-
-
-def sheep():
-    """A woolly ewe: a fluffy white fleece, a dark face and legs."""
-    wool, face = hexc("#efeae0"), hexc("#3a3030")
-
-    def draw(c):
-        _shadow(c)
-        _legs(c, (0.34, 0.44, 0.62, 0.72), 0.66, 0.90, face)
-        for x, y, r in ((0.40, 0.44, 0.16), (0.58, 0.40, 0.17), (0.74, 0.48, 0.14), (0.48, 0.60, 0.16), (0.66, 0.62, 0.15), (0.32, 0.58, 0.12)):
-            c.circle(x, y + 0.02, r, shade(wool, 0.8))
-            c.circle(x, y, r, wool)
-        c.ellipse(0.08, 0.30, 0.30, 0.58, face)
-        c.ellipse(0.04, 0.34, 0.14, 0.42, face)  # ear
-        c.circle(0.22, 0.32, 0.07, wool)  # topknot
-        c.circle(0.14, 0.42, 0.025, (240, 232, 210, 255))
-    return draw
-
-
-def pig():
-    """A pink pig with a curly tail."""
-    pinkc, snout = hexc("#e8a2a8"), hexc("#d07a86")
-
-    def draw(c):
-        _shadow(c)
-        _legs(c, (0.32, 0.44, 0.62, 0.74), 0.66, 0.90, shade(pinkc, 0.8), 0.06)
-        c.ellipse(0.18, 0.36, 0.86, 0.78, pinkc)
-        c.ellipse(0.22, 0.58, 0.82, 0.78, shade(pinkc, 0.88))
-        c.line([(0.86, 0.48), (0.92, 0.42), (0.88, 0.38), (0.94, 0.34)], snout, 0.03)
-        c.ellipse(0.06, 0.48, 0.22, 0.66, snout)
-        c.circle(0.11, 0.57, 0.02, shade(snout, 0.6))
-        c.circle(0.17, 0.57, 0.02, shade(snout, 0.6))
-        c.poly([(0.22, 0.38), (0.30, 0.26), (0.34, 0.42)], shade(pinkc, 0.85))
-        _eye(c, 0.26, 0.48, 0.03)
-    return draw
-
-
-def cow():
-    """A black and white milking cow."""
-    white, black, muzzle = hexc("#f0ece4"), hexc("#2a2624"), hexc("#e8a8a0")
-
-    def draw(c):
-        _shadow(c, 0.10, 0.90)
-        _legs(c, (0.30, 0.40, 0.66, 0.78), 0.62, 0.90, white, 0.06)
-        for x in (0.30, 0.40, 0.66, 0.78):
-            c.rect(x - 0.03, 0.86, x + 0.03, 0.90, black)
-        c.rect(0.24, 0.34, 0.86, 0.66, white)
-        c.ellipse(0.36, 0.38, 0.54, 0.54, black)
-        c.ellipse(0.62, 0.48, 0.80, 0.64, black)
-        c.line([(0.86, 0.38), (0.92, 0.64)], white, 0.025)
-        c.circle(0.92, 0.66, 0.025, black)
-        c.ellipse(0.56, 0.62, 0.66, 0.72, muzzle)  # udder
-        c.ellipse(0.06, 0.24, 0.32, 0.54, white)
-        c.ellipse(0.04, 0.42, 0.24, 0.58, muzzle)
-        c.ellipse(0.16, 0.26, 0.30, 0.38, black)
-        c.line([(0.12, 0.24), (0.08, 0.16)], hexc("#d8ccb0"), 0.03)
-        c.line([(0.26, 0.24), (0.30, 0.16)], hexc("#d8ccb0"), 0.03)
-        _eye(c, 0.14, 0.36, 0.03)
-    return draw
-
-
-def yak():
-    """A shaggy brown yak with long horns."""
-    coat, horn = hexc("#5a3e2a"), hexc("#d8ccb0")
-
-    def draw(c):
-        _shadow(c, 0.10, 0.90)
-        _legs(c, (0.30, 0.42, 0.66, 0.78), 0.70, 0.90, shade(coat, 0.7), 0.06)
-        c.ellipse(0.20, 0.28, 0.88, 0.76, coat)
-        c.ellipse(0.30, 0.20, 0.56, 0.44, coat)  # hump
-        for x in range(6):  # shaggy fringe
-            xx = 0.26 + x * 0.11
-            c.poly([(xx - 0.05, 0.66), (xx + 0.05, 0.66), (xx, 0.80)], shade(coat, 0.85))
-        c.ellipse(0.04, 0.36, 0.30, 0.64, shade(coat, 0.8))
-        c.line([(0.10, 0.38), (0.02, 0.26), (0.06, 0.18)], horn, 0.04)
-        c.line([(0.24, 0.38), (0.32, 0.26), (0.28, 0.18)], horn, 0.04)
-        c.ellipse(0.06, 0.54, 0.20, 0.64, shade(coat, 0.55))
-        _eye(c, 0.12, 0.46, 0.03)
-    return draw
-
-
-def golden_ram():
-    """A ram with a shining golden fleece and curled horns."""
-    gold, face, horn = hexc("#e8b84a"), hexc("#f0e2c0"), hexc("#a87a3a")
-
-    def draw(c):
-        _shadow(c)
-        _legs(c, (0.34, 0.44, 0.62, 0.72), 0.66, 0.90, face)
-        for x, y, r in ((0.40, 0.44, 0.16), (0.58, 0.40, 0.17), (0.74, 0.48, 0.14), (0.48, 0.60, 0.16), (0.66, 0.62, 0.15), (0.32, 0.58, 0.12)):
-            c.circle(x, y + 0.02, r, shade(gold, 0.75))
-            c.circle(x, y, r, gold)
-        for x, y in ((0.50, 0.34), (0.66, 0.42), (0.42, 0.56)):  # glints
-            c.circle(x, y, 0.025, hexc("#fff4c0"))
-        c.ellipse(0.08, 0.30, 0.30, 0.58, face)
-        c.circle(0.22, 0.30, 0.09, shade(horn, 0.75))
-        c.circle(0.22, 0.30, 0.06, horn)
-        c.circle(0.22, 0.30, 0.025, shade(horn, 0.6))
-        _eye(c, 0.14, 0.40, 0.03)
-    return draw
-
-
-def bison():
-    """A bison: a dark woolly hump and mane over a brown body, short curved horns."""
-    body, mane, horn = hexc("#6a4a32"), hexc("#3e2a1c"), hexc("#d8ccb0")
-
-    def draw(c):
-        _shadow(c, 0.08, 0.92)
-        _legs(c, (0.30, 0.42, 0.68, 0.80), 0.66, 0.90, shade(body, 0.6), 0.06)
-        c.ellipse(0.40, 0.38, 0.92, 0.74, body)  # haunch
-        c.ellipse(0.16, 0.20, 0.60, 0.76, mane)  # hump and mane
-        for x in range(4):  # shaggy beard under the chest
-            xx = 0.20 + x * 0.10
-            c.poly([(xx - 0.05, 0.68), (xx + 0.05, 0.68), (xx, 0.82)], shade(mane, 0.85))
-        c.line([(0.90, 0.48), (0.95, 0.66)], body, 0.025)
-        c.circle(0.95, 0.68, 0.025, mane)
-        c.ellipse(0.04, 0.38, 0.28, 0.68, shade(mane, 0.9))  # head
-        c.ellipse(0.04, 0.56, 0.16, 0.68, shade(mane, 0.6))  # muzzle
-        c.line([(0.10, 0.40), (0.04, 0.34), (0.08, 0.26)], horn, 0.035)
-        c.line([(0.24, 0.40), (0.30, 0.34), (0.26, 0.26)], horn, 0.035)
-        _eye(c, 0.12, 0.48, 0.03)
-    return draw
-
-
-# Animals (ContentDb.Husbandry): id -> (draw fn, colours of its produce that fly off at a harvest).
+# Animals (ContentDb.Husbandry): id -> the colours of its produce that fly off at a harvest (their pictures: item_icons/animals.py).
 ANIMALS = {
-    "hen": (hen, ("#efe8da", "#f2e6c8", "#a8683a")),
-    "duck": (duck, ("#efe8da", "#f2e6c8", "#3f8a4a")),
-    "rabbit": (rabbit, ("#e8dcc8", "#fffaf0", "#d8ccb8")),
-    "goat": (goat, ("#f4f4ee", "#e4ddd0", "#a8c8e8")),
-    "sheep": (sheep, ("#efeae0", "#ffffff", "#d8d0c0")),
-    "pig": (pig, ("#3a2a20", "#6a5040", "#e8a2a8")),
-    "cow": (cow, ("#f4f4ee", "#a8c8e8", "#8a5a38")),
-    "yak": (yak, ("#5a3e2a", "#8a6a4a", "#efeae0")),
-    "bison": (bison, ("#6a4a32", "#3e2a1c", "#efeae0")),
+    "hen": ("#efe8da", "#f2e6c8", "#a8683a"),
+    "duck": ("#efe8da", "#f2e6c8", "#3f8a4a"),
+    "rabbit": ("#e8dcc8", "#fffaf0", "#d8ccb8"),
+    "goat": ("#f4f4ee", "#e4ddd0", "#a8c8e8"),
+    "sheep": ("#efeae0", "#ffffff", "#d8d0c0"),
+    "pig": ("#3a2a20", "#6a5040", "#e8a2a8"),
+    "cow": ("#f4f4ee", "#a8c8e8", "#8a5a38"),
+    "yak": ("#5a3e2a", "#8a6a4a", "#efeae0"),
+    "bison": ("#6a4a32", "#3e2a1c", "#efeae0"),
 }
+# Its rare, bred in the breeding pen; the Sheep's gives golden fleece.
+RARES = {"golden_hen": "hen", "jade_duck": "duck", "moon_rabbit": "rabbit", "silver_goat": "goat", "rose_pig": "pig", "starry_cow": "cow", "frost_yak": "yak", "white_bison": "bison"}
+RARE_ANIMALS = dict({r: ANIMALS[a] for r, a in RARES.items()}, golden_ram=("#e8b84a", "#fff4c0", "#c8902a"))
 
-
-
-# ---------------- Rare variants (bred in the breeding pen) ----------------
-# Each animal's rare: its own drawing recoloured (dark/light ends of a ramp blended over it) with a few sparkles.
-# id -> (base animal, dark, light, sparkle).
-RARES = {
-    "golden_hen": ("hen", "#7a4a00", "#ffe040", "#fffbe0"),
-    "jade_duck": ("duck", "#0f4a34", "#a8f0c8", "#e8fff0"),
-    "moon_rabbit": ("rabbit", "#2a2e5a", "#e0e4ff", "#ffffff"),
-    "silver_goat": ("goat", "#22304a", "#b8d4ff", "#ffffff"),
-    "rose_pig": ("pig", "#7a0040", "#ff70b8", "#fff0f8"),
-    "starry_cow": ("cow", "#1a1a4a", "#c8d0ff", "#fff4b0"),
-    "frost_yak": ("yak", "#1a3a5a", "#d8f0ff", "#ffffff"),
-    "white_bison": ("bison", "#9a9088", "#ffffff", "#fff4c0"),
-}
-
-
-def _variant(base, dark, light, sparkle):
-    def make():
-        inner = base()
-
-        def draw(c):
-            inner(c)
-            img = c.img
-            alpha = img.getchannel("A")
-            tinted = ImageOps.colorize(ImageOps.grayscale(img.convert("RGB")), black=dark, white=light).convert("RGBA")
-            out = Image.blend(img, tinted, 0.88)
-            out.putalpha(alpha)
-            c.img = out
-            c.d = ImageDraw.Draw(out)
-            col = hexc(sparkle)
-            for x, y, r in ((0.18, 0.20, 0.07), (0.84, 0.30, 0.06), (0.60, 0.10, 0.05)):
-                c.rect(x - r, y - r * 0.22, x + r, y + r * 0.22, col)
-                c.rect(x - r * 0.22, y - r, x + r * 0.22, y + r, col)
-        return draw
-    return make
-
-
-RARE_ANIMALS = {rid: (_variant(ANIMALS[b][0], d, l, sp), ANIMALS[b][1]) for rid, (b, d, l, sp) in RARES.items()}
-# The Sheep's rare is drawn on its own: a ram with a golden fleece.
-RARE_ANIMALS["golden_ram"] = (golden_ram, ("#e8b84a", "#fff4c0", "#c8902a"))
-
-
-# ---------------- Produce ----------------
 
 # ---------------- A stablehand's chores (Husbandry rank 0) ----------------
 
@@ -423,21 +167,4 @@ def pet_sheepdog():
         _eye(c, 0.20, 0.40, 0.03)
         _eye(c, 0.34, 0.40, 0.03)
         c.ellipse(0.18, 0.56, 0.26, 0.64, hexc("#e8707a"))  # tongue
-    return draw
-
-
-def hay_rack():
-    """The Herder's workplace: a wooden rack full of hay."""
-    wood, hay = hexc("#8a6237"), hexc("#d8b860")
-
-    def draw(c):
-        _shadow(c, 0.08, 0.92)
-        c.poly([(0.12, 0.30), (0.88, 0.30), (0.76, 0.76), (0.24, 0.76)], shade(hay, 0.8))
-        c.ellipse(0.14, 0.16, 0.86, 0.44, hay)
-        for x in (0.26, 0.40, 0.54, 0.68):
-            c.line([(x, 0.30), (x + 0.04, 0.76)], wood, 0.035)
-        c.rect(0.10, 0.28, 0.90, 0.34, wood)
-        c.rect(0.20, 0.72, 0.80, 0.78, wood)
-        c.line([(0.14, 0.30), (0.14, 0.92)], shade(wood, 0.8), 0.05)
-        c.line([(0.86, 0.30), (0.86, 0.92)], shade(wood, 0.8), 0.05)
     return draw
