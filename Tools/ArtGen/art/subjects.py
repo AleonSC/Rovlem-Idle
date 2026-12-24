@@ -2,7 +2,6 @@
 
 from .look_weapons import ICONS as WEAPON_ICONS
 from .item_icons import ITEM_ICONS
-from .worn.icons import WORN_ICONS
 from .beasts import beast
 from .basics import fishing_spot, player, shrimp, tree
 from .rocks import ROCK_DRAW
@@ -32,7 +31,6 @@ from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, 
 from .quest_tear import quest_beyond_the_tear
 from .quest_hen import follow_feathers, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .training import TRAINING_ITEMS
-from .style_armour import FABRICS, HIDES, hide
 from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain
 from .map_table import scouting_report, sea_chart, treasure_map
@@ -146,8 +144,7 @@ SUBJECTS = {
     "pet_cooking": ("Pets", pet_raccoon()),
     "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
-    **ITEM_ICONS,  # weapons, armour and other gear (item_icons/)
-    **WORN_ICONS,  # the sets not redrawn yet
+    **ITEM_ICONS,  # materials, weapons, armour and other gear (item_icons/)
     # Training supplies (the shop's rations and training glyph)
     **{k: ("Items", v) for k, v in TRAINING_ITEMS.items()},
     "bandit": ("Monsters", beast("bandit")),
@@ -361,9 +358,6 @@ SUBJECTS = {
     "frame_grave": ("Hall", frame_icon()),
     "pet_lantern_shade": (("Pets", "Hall"), pet_icon()),
     "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
-    # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)
-    **{f: ("Items", draw()) for f, draw in FABRICS.items()},
-    **{h: ("Items", hide(*v)) for h, v in HIDES.items()},  # the hides not redrawn yet
     # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses
     "crew_ferry": ("Nodes", boat("ferry", hull="#6b4a2e", water="#2f6f9a")),
     "crew_fishing_boat": ("Nodes", boat("fishing", hull="#4a6a7a", cloth="#d9c8a0", water="#2f6f9a")),

@@ -1,18 +1,12 @@
-"""The leather, robes and hides that came in on 2026-12-24 (one animal, one fabric a tier), in the icon standard. Each piece keeps the shape and the
-mark it has on you (art/worn/leather.py, robes.py); a hide keeps the colours of the set it makes. The fabrics: fabrics.py."""
+"""Sorcery's robes, one fabric a tier (ContentDb.RobeTiers), and the fabrics: a cloth is folded in a neat square, its hem and mark those of the robe made of
+it; the Harpy Feather and the Phoenix Plume are feathers. Each piece keeps the shape and the mark it has on you (art/worn/robes.py). Astral's robe is in cloth.py."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.cloth import brim, chaps, collar, eye, hood, jerkin, robe, skirt, teeth
-from art.item_icons.kit import BONE, NIGHT, mirror
-from art.plain import CREAM, EMBER, GOLD, HIDE, INK, RED, SEA, WHITE, WOOD, box, flat, oval, plain
+from ..beasts.clay import ramp
+from ..plain import CREAM, EMBER, GOLD, HIDE, INK, RED, SEA, WHITE, WOOD, box, flat, plain, slant
+from .cloth import ASTRAL, brim, collar, eye, hood, points, robe, skirt, slit
+from .kit import BONE, NIGHT, PINK
 
-SNAKE = ramp("#2c260e", "#625622", "#9c8c38", "#c8b85c", "#f0e4a0")
-PIG = ramp("#5c2a2c", "#a45c56", "#dc9084", "#f4b8ac", "#ffe0d6")
-SHADOW = ramp("#16122a", "#302a4e", "#4e4676", "#7a72a6", "#b4acd8")
-MIST = ramp("#1c5450", "#48a498", "#90e0d0", "#c8fcf0", "#ffffff")
-FOX = ramp("#48180c", "#94401a", "#d86c2c", "#f49c58", "#ffd0a0")
 LINEN = ramp("#5c4c2c", "#a08c5c", "#d8c694", "#f0e4bc", "#fffbe6")
 FLAX = ramp("#1c3074", "#3c60b4", "#6c98ec", "#a4c4fc", "#e0ecff")
 COTTON = ramp("#18305c", "#345c98", "#5c8cc8", "#90b8e8", "#d0e4fc")
@@ -30,18 +24,6 @@ FIRE = ramp("#4c0c0c", "#94201a", "#d43c28", "#f47448", "#ffb48c")
 
 
 # ---------------- Marks ----------------
-
-def diamonds(c, pts, r=2.6, col=INK):
-    for x, y in pts:
-        c.plate([(x - r * .8, y), (x, y + r), (x + r * .8, y), (x, y - r)], col, bevel=.3, edge=0, lift=1)
-
-
-def stitches(c, pts, col=RED, r=1.5):
-    """Crossed stitches."""
-    for x, y in pts:
-        for s in (-1, 1):
-            c.limb([(x - r * s, y - r, .8), (x + r * s, y + r, .8)], col, edge=0, lift=-1)
-
 
 def fluff(c, pts, r=3, col=FLEECE):
     for x, y in pts:
@@ -66,109 +48,11 @@ def light(c, x, y, r):
     c.ball(x, y, r, r, GLOW)
 
 
-def points(c, xs, y, h, col, w=2.6, up=False):
-    """A ragged hem (or tongues of flame, up)."""
-    for x in xs:
-        c.plate([(x - w, y), (x + w, y), (x + (.4 if up else 0), y + (h if up else -h))], col, bevel=.9)
-
-
 def feathers(c, rows, col, w=3, h=5.4, alt=None):
     """Rows of feathers, the lowest first: (y, [x, ...])."""
     for i, (y, xs) in enumerate(rows):
         for x in xs:
             c.plate([(x - w, y + h), (x + w, y + h), (x + w, y + 1.4), (x, y - 1.6), (x - w, y + 1.4)], (alt if alt and i % 2 else col), bevel=1.3)
-
-
-# ---------------- Leather ----------------
-
-def slit(c, x, y, col=GOLD, r=1.7):
-    """An eye that shines."""
-    oval(c, x, y, r + .7, r + .5, INK)
-    oval(c, x, y, r, r, col, 3)
-
-
-def snakeskin_coif(c):
-    """A snake's head, its fangs out."""
-    hood(c, SNAKE)
-    c.plate([(0, 26), (7, 25), (14, 20.6), (14, 17), (3, 15.6)], SNAKE, bevel=1.6)
-    c.limb([(4, 16, 1.1), (13.4, 17, 1.1)], CREAM, edge=0)
-    slit(c, 7.4, 21.4)
-    teeth(c, ((8, 15.4), (12.4, 16)), WHITE)
-    diamonds(c, ((-3, 22.4), (-7.4, 17), (-6, 10), (-3.4, 4.8)), 2.8)
-
-
-def snakeskin_body(c):
-    jerkin(c, SNAKE, None, HIDE, GOLD)
-    c.plate([(-3.2, 25), (3.2, 25), (3, 14.6), (-3, 14.6)], CREAM, bevel=1)
-    for y in (17.4, 20.6):
-        c.carve([(-3, y), (3, y)], 1)
-    for s in (-1, 1):
-        diamonds(c, ((s * 6.4, 20), (s * 11, 20.4), (s * 5.6, 6)), 2.8)
-
-
-def snakeskin_chaps(c):
-    def sign(c, s):
-        diamonds(c, ((s * 5.4, 20), (s * 6.4, 14), (s * 6.4, 8)), 2.8)
-        c.limb([(s * 3, 3.4, 1.4), (s * 10, 3.4, 1.4)], CREAM)
-    chaps(c, SNAKE, sign=sign)
-
-
-def pigskin_coif(c):
-    """A pig's head: ears up, snout out."""
-    c.plate([(-8, 22), (-8.6, 30), (-2.6, 25.6)], PIG, bevel=1.2)
-    hood(c, PIG)
-    c.plate([(-1.4, 24), (1.6, 30.4), (6, 23.6)], PIG, bevel=1.2)
-    c.plate([(4, 23.4), (10.6, 22), (10.6, 14.4), (4, 15)], PIG, bevel=1.6)
-    c.ball(11.4, 18.2, 2.8, 4.4, PIG, lift=1)
-    for y in (16.8, 19.8):
-        flat(c, box(11, y - .8, 12.6, y + .8), INK)
-    eye(c, 5, 21)
-
-
-def pigskin_body(c):
-    jerkin(c, PIG, None, HIDE, GOLD)
-    c.carve([(0, 24), (0, 14)], 2)
-    stitches(c, ((0, 21.4), (0, 16.8)), HIDE, 1.8)
-    for s in (-1, 1):
-        c.limb([(s * 13.4, 17, 1.6), (s * 9.4, 14.8, 1.6)], HIDE)
-
-
-def pigskin_chaps(c):
-    def sign(c, s):
-        stitches(c, ((s * 6, 15.6),), HIDE, 2.4)
-    chaps(c, PIG, sign=sign, shin=HIDE)
-
-
-def shadowhide_coif(c):
-    """A deep cowl coming apart at the hem, nobody in it."""
-    points(c, (-8.4, -4, .4), 6, 4.4, SHADOW)
-    flat(c, [(0, 21), (11, 22), (10.4, 9), (6, 4), (-2, 5)], INK)
-    c.plate([(-10, 5), (-11.6, 14), (-10, 23), (-4, 28.6), (5, 29), (13, 23.6), (12.4, 20), (5, 21.6), (.4, 17), (-.6, 9), (2.6, 4)], SHADOW, bevel=2.6)
-    c.curve([(12.4, 21, .9), (5, 22.4, .9), (.4, 17.4, .9), (-.4, 9.6, .9), (2.4, 4.6, .9)], MIST, edge=0)
-
-
-def shadowhide_body(c):
-    points(c, (-8, -2.8, 2.8, 8), 5, 3.4, SHADOW, 2.8)
-    jerkin(c, SHADOW, None, NIGHT, None)
-    c.plate([(-2, 26), (2, 26), (0, 15)], INK, bevel=.5)
-    for s in (-1, 1):
-        c.limb([(s * 3, 26, .9), (0, 14.6, .9)], MIST, edge=0)
-    c.limb([(-4, 9.4, .9), (-5.4, 4, .9)], MIST, edge=0)
-    c.limb([(4, 9.4, .9), (5.4, 4, .9)], MIST, edge=0)
-
-
-def shadowhide_chaps(c):
-    for s in (-1, 1):
-        points(c, (s * 4, s * 8.6), 5, 3.4, SHADOW, 2.5)
-
-    def sign(c, s):
-        c.limb([(s * 4, 21, .9), (s * 7.6, 16.4, .9)], MIST, edge=0)
-        c.limb([(s * 4.4, 13.6, .9), (s * 8.4, 9, .9)], MIST, edge=0)
-    for s in (-1, 1):
-        c.plate([(s * .6, 26), (s * 8.4, 27.4), (s * 10.6, 14), (s * 11, 5), (s * 2, 5), (s * 1.6, 15), (s * .6, 20)], SHADOW, bevel=2.2)
-        sign(c, s)
-    c.limb([(-8, 26.8, 1.9), (8, 26.8, 1.9)], NIGHT)
-    c.plate(box(-2, 25, 2, 29), MIST, bevel=.8)
 
 
 # ---------------- Hats ----------------
@@ -426,47 +310,99 @@ def phoenix_robe_bottom(c):
     points(c, (-7.6, -2.6, 2.6, 7.6), 2, 7, GOLD, 2.4, True)
 
 
-# ---------------- Hides ----------------
+# ---------------- Fabrics ----------------
 
-def hide_snake(c):
-    """A shed skin laid in a bend, diamonds down it."""
-    c.curve([(9, 27, 3.6), (-2, 27, 4), (-9, 21.6, 4), (-1, 16, 4), (9, 11, 4), (4, 5.4, 3.8), (-8, 5, 2.4), (-13, 5, .8)], SNAKE)
-    c.plate([(7, 30.4), (12, 29.4), (14, 27), (12, 24.4), (7, 23.6)], SNAKE, bevel=1.2, lift=1)
-    diamonds(c, ((2.6, 27), (-4.4, 25.6), (-8.4, 20.8), (-2.6, 17), (3.6, 14.4), (8.4, 10.2), (3.4, 5.6), (-3.4, 5)), 2.6)
-
-
-def hide_pig(c):
-    """Wide and pink, the ears and the curl of tail still on."""
-    for s in (-1, 1):
-        c.plate([(s * 1.6, 25), (s * 6.8, 30.4), (s * 8, 23)], PIG, bevel=1.1, lift=-1)
-    c.curve([(0, 5, 1.3), (3.4, 4.4, 1.3), (4, 1.8, 1.2), (1.2, 1.6, 1)], PIG)
-    c.plate(mirror([(-3.6, 27.4), (-7, 25), (-13.4, 25), (-13.8, 20), (-11, 16), (-11.4, 11), (-13.8, 8), (-12.4, 3.6), (-6, 5.6), (-2, 4.4)]), PIG, bevel=2.6)
-    c.ball(0, 23, 4.2, 3, PIG, lift=1)
-    for x in (-1.6, 1.6):
-        flat(c, box(x - .8, 22, x + .8, 24), INK)
-    c.carve([(0, 17), (0, 8)], 1)
-
-
-def hide_shadow(c):
-    """A dark sheet in tatters, cold light in its seams."""
-    c.plate([(-4, 28.4), (0, 26.4), (4, 28.8), (12, 27.6), (11, 19), (13.6, 12), (10.6, 9), (11, 2.4), (6.8, 7), (4, 2), (.4, 7), (-3.4, 1.8), (-6, 7), (-11, 2.6), (-10.4, 9.6),
-             (-13.6, 12.4), (-10.8, 19), (-12.4, 27.4)], SHADOW, bevel=2.4)
-    c.limb([(-6, 25, .9), (-3.6, 18, .9), (-6.4, 11, .9)], MIST, edge=0)
-    c.limb([(6, 25, .9), (3.4, 17, .9), (6, 10, .9)], MIST, edge=0)
+def square(col, trim=None, mark=None, edge=None):
+    """From above and in front: the top, the folds on the left in the light, the layers on the right in the shade."""
+    def draw(c):
+        flat(c, [(-13, 19), (0, 12.6), (0, 2), (-12, 7.8), (-13.6, 9.6)], col, 2, 1)
+        flat(c, [(0, 12.6), (13, 19), (13.6, 9.6), (12, 7.8), (0, 2)], col, 1, 1)
+        for y in (15.6, 12):
+            c.limb([(-13.4, y, .5), (0, y - 6.5, .5)], col, edge=0, lift=-2)
+            c.limb([(-12.4, y - 1.4, .5), (-1, y - 7.2, .5)], col, edge=0, lift=1)
+            c.limb([(0, y - 6.5, .5), (13.4, y, .5)], col, edge=0, lift=-3)
+        flat(c, [(-13.6, 19), (-12, 21), (-1.6, 26.4), (1.6, 26.4), (12, 21), (13.6, 19), (1.4, 12.6), (-1.4, 12.6)], col, 3, 1)
+        if trim:
+            c.limb([(-13, 18.8, 1.2), (-1, 12.9, 1.2), (1, 12.9, 1.2), (13, 18.8, 1.2)], trim, edge=0)
+        if edge:
+            edge(c)
+        if mark:
+            mark(c)
+    return plain(draw)
 
 
-def hide_fox(c):
-    """A red pelt, white underneath, dark paws and its brush."""
-    c.curve([(1, 8, 2.4), (5, 4.4, 3), (10, 5, 3.4), (12.4, 10, 2.8)], FOX)
-    c.curve([(12, 9, 2.9), (12, 14.6, .8)], FLEECE)
-    for x, y in ((-12, 26), (8, 26), (-12, 7), (6, 9)):
-        c.ball(x, y, 2.4, 2.4, HIDE, lift=-1)
-    c.plate([(x - 2, 1.6 + y * .95) for x, y in mirror([(-3.4, 29), (-5, 25.4), (-10.4, 27.6), (-11.8, 21.6), (-7.6, 17.6), (-7.6, 12.4), (-11, 8.4), (-9, 3.6), (-4, 6), (-1.6, 4)])],
-            FOX, bevel=2.2)
-    c.plate([(-2, 24.6), (.8, 21), (1, 13), (-2, 9), (-5, 13), (-4.8, 21)], FLEECE, bevel=1.4)
+def frayed(c):
+    """Grey wrappings under a pale one, its edge in tatters."""
+    flat(c, [(-13.6, 19), (-13.4, 14.6), (-11, 11), (-9.4, 15), (-7, 8.6), (-4.8, 13), (-2.4, 7.6), (0, 11.4), (0, 12.6)], WRAP, 2, 1)
+    flat(c, [(13.6, 19), (13.4, 13), (11.4, 15.4), (9, 9.6), (6.6, 13.4), (4, 8), (2, 11.6), (0, 11.4), (0, 12.6)], WRAP, 1, 1)
+    flat(c, [(-13.6, 19), (-12, 21), (-1.6, 26.4), (1.6, 26.4), (12, 21), (13.6, 19), (1.4, 12.6), (-1.4, 12.6)], WRAP, 3, 1)
+    for a, b in (((-8, 21.4), (2.6, 16.4)), ((-3, 23.8), (7.8, 18.8))):
+        c.limb([a + (.8,), b + (.8,)], SHROUD, edge=0)
 
 
-TIERS = {"_coif _body _chaps": "snakeskin pigskin shadowhide", "_hat _robe_top _robe_bottom": "linen cotton shroud wool spidersilk harpy mothsilk wispweave phoenix"}
-NAMES = [t + p for ps, ts in TIERS.items() for p in ps.split() for t in ts.split()]
-NAMES += ["hide_" + h for h in "snake pig shadow fox".split()]
-ICONS = {k: plain(globals()[k]) for k in NAMES}
+def topweb(c):
+    for a in ((-9, 20), (-1, 15.4), (9, 20.4), (1, 25)):
+        c.limb([(0, 20.2, .8), a + (.7,)], SPIDER, edge=0)
+    c.curve([(-5, 20, .7), (-.6, 17.6, .7), (5, 20.4, .7), (.6, 22.8, .7), (-5, 20, .7)], SPIDER, edge=0)
+
+
+def topeye(c):
+    for rx, ry, col in ((6.6, 4, GOLD), (4.6, 2.8, SEA)):
+        c.ball(0, 20.2, rx, ry, col)
+    flat(c, box(-2.4, 20.4, 0, 22), WHITE, 3)
+
+
+def topstar(c):
+    c.plate([(-7, 20), (-1.6, 21), (0, 25), (1.6, 21), (7, 20), (1.6, 19), (0, 15.4), (-1.6, 19)], CREAM, bevel=.8)
+    for x, y in ((-9, 10), (6, 8), (10, 13)):
+        flat(c, box(x - 1, y - 1, x + 1, y + 1), CREAM, 3)
+
+
+def lights(*at):
+    def draw(c):
+        for x, y, r in at:
+            c.ball(x, y, r, r, GLOW)
+    return draw
+
+
+CLOTHS = {
+    "cloth_linen": square(LINEN, FLAX, lambda c: flower(c, 0, 20.4, 2.5)),
+    "cloth": square(WHITE, SEA),
+    "cloth_shroud": square(SHROUD, None, None, frayed),
+    "cloth_wool": square(WOOL, None, None, lambda c: fluff(c, ((-12, 18.6), (-7.6, 16.4), (-3.2, 14.2), (1.4, 14.2), (6, 16.2), (11, 18.4)), 2.7)),
+    "cloth_spider": square(SILK, SPIDER, topweb),
+    "cloth_moth": square(MOTH, GOLD, topeye),
+    "cloth_wisp": square(WISP, None, lights((0, 20.4, 3), (-8, 11, 2), (7, 9, 2))),
+    "cloth_astral": square(ASTRAL, PINK, topstar),
+}
+
+
+def quill(c, col, tip=None, bars=()):
+    """The bank's feather, larger."""
+    P = slant(0, 16)
+    c.limb([P(0, -20) + (1.1,), P(0, -8) + (1.3,)], CREAM)
+    c.plate([P(0, -13), P(-5, -7), P(-6.4, 3), P(-5, 12), P(0, 19.6), P(4, 12), P(5.4, 7), P(3, 6), P(5.8, 1), P(3.4, 0), P(5, -7)], col, bevel=1.8)
+    for b in bars:
+        c.limb([P(-5.4, b + 2.6) + (1.1,), P(0, b) + (1.1,), P(4.4, b + 2.6) + (1.1,)], CREAM, edge=0)
+    if tip:
+        c.plate([P(-5.6, 9), P(-5, 12), P(0, 19.6), P(4, 12), P(4.6, 9), P(0, 6.4)], tip, bevel=1.4)
+    c.carve([P(0, -12), P(0, 14)], 2)
+
+
+def harpy(c):
+    """Long, stiff, barred with cream, gold at the tip."""
+    quill(c, RUSSET, GOLD, (-6, 0))
+
+
+def phoenix(c):
+    """A red plume, burning at one end."""
+    P = slant(-1, 15)
+    c.plate([P(-4, 0), P(-9, 3), P(-6.6, 7), P(-8.4, 12.4), P(-3.6, 11.4), P(-1, 18.4), P(2, 12.4), P(6.6, 14), P(6.4, 8.4), P(9.4, 4), P(4, 0)], GOLD, bevel=1.5)
+    c.limb([P(0, -19) + (1.1,), P(0, -8) + (1.3,)], CREAM)
+    c.plate([P(0, -13), P(-4.6, -7), P(-5.6, 0), P(-3.6, .6), P(-4.6, 6), P(0, 13.4), P(3.8, 7), P(4.8, 4), P(2.6, 3), P(5.2, -2), P(3, -3), P(4.6, -8)], FIRE, bevel=1.8)
+    c.plate([P(-4.4, 4), P(-4.4, 6), P(0, 13.4), P(3.8, 7), P(4.4, 5), P(0, 1.6)], EMBER, bevel=1.2, lift=1)
+    c.carve([P(0, -12), P(0, 8)], 2)
+
+
+SETS = ["%s_%s" % (t, p) for p in ("hat", "robe_top", "robe_bottom") for t in "linen cotton shroud wool spidersilk harpy mothsilk wispweave phoenix".split()]
+ICONS = dict({k: plain(globals()[k]) for k in SETS}, **CLOTHS, cloth_harpy=plain(harpy), cloth_phoenix=plain(phoenix))

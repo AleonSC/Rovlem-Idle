@@ -1,12 +1,13 @@
-"""What is chopped, mined, smelted, skinned and spun: logs, planks, ores, bars, gems, nails, barks, cloth, hides and a hunter's finds, in the icon
+"""What is chopped, mined, smelted, skinned and spun: logs, planks, ores, bars, gems, nails, barks, hides and a hunter's finds, in the icon
 standard. Woods, metals and hides keep the colours of the gear made of them (weapons.WOODS, kit.METALS, cloth.LEATHER)."""
 import math
 
 from ..beasts.clay import ramp
 from ..plain import CREAM, EMBER, GLASS, GOLD, HIDE, INK, LEAF, RED, SACK, SEA, SLATE, STONE, WHITE, WOOD, box, flat, oval, plain, roll, shaped, slant
-from .cloth import BEAR, BROWNFUR, CROC, FUR, LEATHER, SCALE, WOLF, cracks
+from .cloth import BEAR, BROWNFUR, CROC, FUR, LEATHER, MIST, PIG, SCALE, SHADOW, SNAKE, WOLF, cracks, diamonds
 from .kit import BONE, COPPER, CYAN, METALS, MOSS, NIGHT, PINK, TEAL, mirror, star
 from .plate import cross, diamond, leaf, sun
+from .robes import FLEECE
 from .weapons import WOODS
 
 TIN = ramp("#40444c", "#8a919c", "#c0c8d0", "#e8eef2", "#ffffff")
@@ -17,6 +18,7 @@ CLAY = ramp("#4c3638", "#80605e", "#b08e86", "#d4b6ac", "#f4dfd6")
 SAND = ramp("#6c4c20", "#b48c48", "#e4c078", "#f8e0a4", "#fff4d0")
 BRICK = ramp("#40140e", "#7c2c20", "#b44c38", "#dc7c60", "#f8b49c")
 ASH = ramp("#2c2a2c", "#5c585c", "#8c888c", "#bcb8ba", "#e8e4e4")
+FOX = ramp("#48180c", "#94401a", "#d86c2c", "#f49c58", "#ffd0a0")
 ROCK = ramp("#2a2624", "#524c48", "#7c746e", "#a8a098", "#d8d0c8")
 # The cut wood inside each log, as its planks.
 CUT = {"normal": ramp("#5c3c1c", "#a87840", "#dcb070", "#f4d4a0", "#fff0d0"), "oak": ramp("#4c2c12", "#8c5c2c", "#bc8848", "#dcb074", "#f8d8a8"),
@@ -372,16 +374,6 @@ def thread(c):
     c.curve([(7, 10, 1), (11, 10, 1), (12, 5, 1), (12.6, 2, .8)], WHITE)
 
 
-def cloth(c):
-    """Folded, one corner over the edge."""
-    for y in (4.6, 10, 15.4):
-        c.limb([(-10, y, 2.9), (11, y, 2.9)], WHITE)
-        c.carve([(-7, y - 2.4), (13, y - 2.4)], 2)
-    c.plate([(-12.6, 16), (-7, 24.6), (13.4, 24.6), (12.6, 16)], WHITE, bevel=1.4)
-    c.plate([(-1, 18), (9, 18), (4, 7)], WHITE, bevel=1.4)
-    c.limb([(-.4, 16, 1), (4, 8, 1), (8.6, 16, 1)], SEA, edge=0)
-
-
 def bowstring(c):
     for r, lift in ((11.4, 0), (8.4, -1)):
         pts = [(math.cos(math.radians(a)) * r, 16 + math.sin(math.radians(a)) * r, 1.5) for a in range(0, 361, 30)]
@@ -461,10 +453,48 @@ def torn_sky(c):
     cracks(c, [(-9, 23), (-4, 20), (-1, 14), (2, 9)], [(8, 24), (4, 18), (-1, 14)], [(2, 9), (8, 6)], [(2, 9), (-3, 5)])
 
 
+def hide_snake(c):
+    """A shed skin laid in a bend, diamonds down it."""
+    c.curve([(9, 27, 3.6), (-2, 27, 4), (-9, 21.6, 4), (-1, 16, 4), (9, 11, 4), (4, 5.4, 3.8), (-8, 5, 2.4), (-13, 5, .8)], SNAKE)
+    c.plate([(7, 30.4), (12, 29.4), (14, 27), (12, 24.4), (7, 23.6)], SNAKE, bevel=1.2, lift=1)
+    diamonds(c, ((2.6, 27), (-4.4, 25.6), (-8.4, 20.8), (-2.6, 17), (3.6, 14.4), (8.4, 10.2), (3.4, 5.6), (-3.4, 5)), 2.6)
+
+
+def hide_pig(c):
+    """Wide and pink, the ears and the curl of tail still on."""
+    for s in (-1, 1):
+        c.plate([(s * 1.6, 25), (s * 6.8, 30.4), (s * 8, 23)], PIG, bevel=1.1, lift=-1)
+    c.curve([(0, 5, 1.3), (3.4, 4.4, 1.3), (4, 1.8, 1.2), (1.2, 1.6, 1)], PIG)
+    c.plate(mirror([(-3.6, 27.4), (-7, 25), (-13.4, 25), (-13.8, 20), (-11, 16), (-11.4, 11), (-13.8, 8), (-12.4, 3.6), (-6, 5.6), (-2, 4.4)]), PIG, bevel=2.6)
+    c.ball(0, 23, 4.2, 3, PIG, lift=1)
+    for x in (-1.6, 1.6):
+        flat(c, box(x - .8, 22, x + .8, 24), INK)
+    c.carve([(0, 17), (0, 8)], 1)
+
+
+def hide_shadow(c):
+    """A dark sheet in tatters, cold light in its seams."""
+    c.plate([(-4, 28.4), (0, 26.4), (4, 28.8), (12, 27.6), (11, 19), (13.6, 12), (10.6, 9), (11, 2.4), (6.8, 7), (4, 2), (.4, 7), (-3.4, 1.8), (-6, 7), (-11, 2.6), (-10.4, 9.6),
+             (-13.6, 12.4), (-10.8, 19), (-12.4, 27.4)], SHADOW, bevel=2.4)
+    c.limb([(-6, 25, .9), (-3.6, 18, .9), (-6.4, 11, .9)], MIST, edge=0)
+    c.limb([(6, 25, .9), (3.4, 17, .9), (6, 10, .9)], MIST, edge=0)
+
+
+def hide_fox(c):
+    """A red pelt, white underneath, dark paws and its brush."""
+    c.curve([(1, 8, 2.4), (5, 4.4, 3), (10, 5, 3.4), (12.4, 10, 2.8)], FOX)
+    c.curve([(12, 9, 2.9), (12, 14.6, .8)], FLEECE)
+    for x, y in ((-12, 26), (8, 26), (-12, 7), (6, 9)):
+        c.ball(x, y, 2.4, 2.4, HIDE, lift=-1)
+    c.plate([(x - 2, 1.6 + y * .95) for x, y in mirror([(-3.4, 29), (-5, 25.4), (-10.4, 27.6), (-11.8, 21.6), (-7.6, 17.6), (-7.6, 12.4), (-11, 8.4), (-9, 3.6), (-4, 6), (-1.6, 4)])],
+            FOX, bevel=2.2)
+    c.plate([(-2, 24.6), (.8, 21), (1, 13), (-2, 9), (-5, 13), (-4.8, 21)], FLEECE, bevel=1.4)
+
+
 HIDES = {"leather": hide(LEATHER["leather"], spine), "hard": hide(LEATHER["hardleather"], ribs),
          "bog": hide(CROC, scutes), "troll": hide(LEATHER["trollhide"], mane), "scale": plain(scales),
          "wyvern": hide(LEATHER["wyvernhide"], spined(GOLD)), "frost": hide(LEATHER["frostfur"], spine, furry(FUR)), "drake": hide(LEATHER["drakehide"], plated),
-         "rift": hide(LEATHER["rifthide"], torn_sky)}
+         "rift": hide(LEATHER["rifthide"], torn_sky), "snake": plain(hide_snake), "pig": plain(hide_pig), "shadow": plain(hide_shadow), "fox": plain(hide_fox)}
 
 
 # ---------------- Feathers, bones and a hunter's finds ----------------
@@ -587,7 +617,7 @@ ICONS = {
     "flat_pebble": plain(flat_pebble), "firmament_chip": plain(firmament_chip),
     "bark_basic": bark(WOODS["oak"], CUT["oak"], grooves), "bark_birch": bark(WHITE, CUT["normal"], dashes), "bark_silver": bark(METALS["steel"], SEA, grooves),
     "bark_inscription": plain(bark_inscription), "parchment": plain(parchment), "ash": plain(ash), "bird_nest": plain(bird_nest),
-    "cotton": plain(cotton), "flax": plain(flax), "thread": plain(thread), "cloth": plain(cloth), "bowstring": plain(bowstring),
+    "cotton": plain(cotton), "flax": plain(flax), "thread": plain(thread), "bowstring": plain(bowstring),
     **{"hide_" + h: i for h, i in HIDES.items()},
     "feather": plain(feather), "bones": plain(bones), "horn": plain(horn), "fur": plain(fur), "fang": plain(fang), "musk": plain(musk),
     "crowned_antler": plain(antler(ramp("#3a2418", "#75492c", "#ac7a4c", "#d8ac78", "#f8dcb0"), GOLD)), "moonlit_antler": plain(antler(CREAM, None)),

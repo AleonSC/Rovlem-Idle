@@ -1,5 +1,4 @@
-"""What you wear, drawn on you from a table of pixel rows per piece. Its item icon is drawn apart (art/item_icons/), with the same shape and colours;
-the newest leather and robes still have theirs made from these rows (icons, fronts).
+"""What you wear, drawn on you from a table of pixel rows per piece. Its item icon is drawn apart (art/item_icons/), with the same shape and colours.
 
   plate, leather, robes   the thirty style sets: HEAD, BODY, LEGS rows per tier (side view, facing right)
   held                    swords, shields, bows and staves

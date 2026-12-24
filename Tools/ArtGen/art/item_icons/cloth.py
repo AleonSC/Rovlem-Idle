@@ -1,4 +1,4 @@
-"""Leather, robes, capes, boots, gloves and Thieving's stealth gear. Every tier keeps the shape and the mark it has on you (art/worn/leather.py,
+"""Leather, the odd robe (the rest: robes.py), capes, boots, gloves and Thieving's stealth gear. Every tier keeps the shape and the mark it has on you (art/worn/leather.py,
 robes.py, hunting.py, extras.py). Heads look right, as worn."""
 from ..beasts.clay import ramp
 from ..plain import CREAM, EMBER, GOLD, HIDE, INK, LEAF, PLUM, RED, SACK, SLATE, WHITE, WOOD, box, flat, oval, plain
@@ -20,6 +20,10 @@ DEER = ramp("#3c1c0e", "#743c20", "#a86038", "#d08c5c", "#f4c498")
 MAUVE = ramp("#2c2440", "#54467a", "#8070a8", "#a89ccc", "#d8d0f0")
 DUSK = ramp("#16141e", "#322e42", "#524c68", "#7a7494", "#aca6c4")
 CROC = ramp("#16281a", "#2e5230", "#508040", "#80ac5c", "#c0dc94")
+SNAKE = ramp("#2c260e", "#625622", "#9c8c38", "#c8b85c", "#f0e4a0")
+PIG = ramp("#5c2a2c", "#a45c56", "#dc9084", "#f4b8ac", "#ffe0d6")
+SHADOW = ramp("#16122a", "#302a4e", "#4e4676", "#7a72a6", "#b4acd8")
+MIST = ramp("#1c5450", "#48a498", "#90e0d0", "#c8fcf0", "#ffffff")
 SCALE = ramp("#142a38", "#2c5068", "#4c7c98", "#7cacc4", "#bce0ec")  # wyvern scales
 
 
@@ -38,6 +42,30 @@ def teeth(c, pts, col=BONE, up=False):
 
 def eye(c, x, y, col=INK):
     flat(c, box(x - 1, y - 1, x + 1, y + 1), col, 3)
+
+
+def slit(c, x, y, col=GOLD, r=1.7):
+    """An eye that shines."""
+    oval(c, x, y, r + .7, r + .5, INK)
+    oval(c, x, y, r, r, col, 3)
+
+
+def diamonds(c, pts, r=2.6, col=INK):
+    for x, y in pts:
+        c.plate([(x - r * .8, y), (x, y + r), (x + r * .8, y), (x, y - r)], col, bevel=.3, edge=0, lift=1)
+
+
+def stitches(c, pts, col=RED, r=1.5):
+    """Crossed stitches."""
+    for x, y in pts:
+        for s in (-1, 1):
+            c.limb([(x - r * s, y - r, .8), (x + r * s, y + r, .8)], col, edge=0, lift=-1)
+
+
+def points(c, xs, y, h, col, w=2.6, up=False):
+    """A ragged hem (or tongues of flame, up)."""
+    for x in xs:
+        c.plate([(x - w, y), (x + w, y), (x + (.4 if up else 0), y + (h if up else -h))], col, bevel=.9)
 
 
 def leather_coif(c):
@@ -90,6 +118,36 @@ def drakehide_coif(c):
     c.plate([(3, 24), (9, 22.6), (14, 18), (13.4, 14.6), (4, 15)], LEATHER["drakehide"], bevel=1.6)
     eye(c, 6, 20, GOLD)
     teeth(c, ((6.4, 15), (9.6, 15), (12.4, 15.4)))
+
+
+def snakeskin_coif(c):
+    """A snake's head, its fangs out."""
+    hood(c, SNAKE)
+    c.plate([(0, 26), (7, 25), (14, 20.6), (14, 17), (3, 15.6)], SNAKE, bevel=1.6)
+    c.limb([(4, 16, 1.1), (13.4, 17, 1.1)], CREAM, edge=0)
+    slit(c, 7.4, 21.4)
+    teeth(c, ((8, 15.4), (12.4, 16)), WHITE)
+    diamonds(c, ((-3, 22.4), (-7.4, 17), (-6, 10), (-3.4, 4.8)), 2.8)
+
+
+def pigskin_coif(c):
+    """A pig's head: ears up, snout out."""
+    c.plate([(-8, 22), (-8.6, 30), (-2.6, 25.6)], PIG, bevel=1.2)
+    hood(c, PIG)
+    c.plate([(-1.4, 24), (1.6, 30.4), (6, 23.6)], PIG, bevel=1.2)
+    c.plate([(4, 23.4), (10.6, 22), (10.6, 14.4), (4, 15)], PIG, bevel=1.6)
+    c.ball(11.4, 18.2, 2.8, 4.4, PIG, lift=1)
+    for y in (16.8, 19.8):
+        flat(c, box(11, y - .8, 12.6, y + .8), INK)
+    eye(c, 5, 21)
+
+
+def shadowhide_coif(c):
+    """A deep cowl coming apart at the hem, nobody in it."""
+    points(c, (-8.4, -4, .4), 6, 4.4, SHADOW)
+    flat(c, [(0, 21), (11, 22), (10.4, 9), (6, 4), (-2, 5)], INK)
+    c.plate([(-10, 5), (-11.6, 14), (-10, 23), (-4, 28.6), (5, 29), (13, 23.6), (12.4, 20), (5, 21.6), (.4, 17), (-.6, 9), (2.6, 4)], SHADOW, bevel=2.6)
+    c.curve([(12.4, 21, .9), (5, 22.4, .9), (.4, 17.4, .9), (-.4, 9.6, .9), (2.4, 4.6, .9)], MIST, edge=0)
 
 
 def rifthide_coif(c):
@@ -203,6 +261,33 @@ def drakehide_body(c):
     teeth(c, ((-6, 5), (-2, 5), (2, 5), (6, 5)))
 
 
+def snakeskin_body(c):
+    jerkin(c, SNAKE, None, HIDE, GOLD)
+    c.plate([(-3.2, 25), (3.2, 25), (3, 14.6), (-3, 14.6)], CREAM, bevel=1)
+    for y in (17.4, 20.6):
+        c.carve([(-3, y), (3, y)], 1)
+    for s in (-1, 1):
+        diamonds(c, ((s * 6.4, 20), (s * 11, 20.4), (s * 5.6, 6)), 2.8)
+
+
+def pigskin_body(c):
+    jerkin(c, PIG, None, HIDE, GOLD)
+    c.carve([(0, 24), (0, 14)], 2)
+    stitches(c, ((0, 21.4), (0, 16.8)), HIDE, 1.8)
+    for s in (-1, 1):
+        c.limb([(s * 13.4, 17, 1.6), (s * 9.4, 14.8, 1.6)], HIDE)
+
+
+def shadowhide_body(c):
+    points(c, (-8, -2.8, 2.8, 8), 5, 3.4, SHADOW, 2.8)
+    jerkin(c, SHADOW, None, NIGHT, None)
+    c.plate([(-2, 26), (2, 26), (0, 15)], INK, bevel=.5)
+    for s in (-1, 1):
+        c.limb([(s * 3, 26, .9), (0, 14.6, .9)], MIST, edge=0)
+    c.limb([(-4, 9.4, .9), (-5.4, 4, .9)], MIST, edge=0)
+    c.limb([(4, 9.4, .9), (5.4, 4, .9)], MIST, edge=0)
+
+
 def cracks(c, *lines):
     for pts in lines:
         c.limb([p + (.9,) for p in pts], CYAN, edge=0)
@@ -291,6 +376,33 @@ def drakehide_chaps(c):
             c.carve([(s * 3.4, y), (s * 8.2, y)], 1)
         teeth(c, ((s * 4, 5), (s * 8.6, 5)))
     chaps(c, LEATHER["drakehide"], GOLD, None, sign)
+
+
+def snakeskin_chaps(c):
+    def sign(c, s):
+        diamonds(c, ((s * 5.4, 20), (s * 6.4, 14), (s * 6.4, 8)), 2.8)
+        c.limb([(s * 3, 3.4, 1.4), (s * 10, 3.4, 1.4)], CREAM)
+    chaps(c, SNAKE, sign=sign)
+
+
+def pigskin_chaps(c):
+    def sign(c, s):
+        stitches(c, ((s * 6, 15.6),), HIDE, 2.4)
+    chaps(c, PIG, sign=sign, shin=HIDE)
+
+
+def shadowhide_chaps(c):
+    for s in (-1, 1):
+        points(c, (s * 4, s * 8.6), 5, 3.4, SHADOW, 2.5)
+
+    def sign(c, s):
+        c.limb([(s * 4, 21, .9), (s * 7.6, 16.4, .9)], MIST, edge=0)
+        c.limb([(s * 4.4, 13.6, .9), (s * 8.4, 9, .9)], MIST, edge=0)
+    for s in (-1, 1):
+        c.plate([(s * .6, 26), (s * 8.4, 27.4), (s * 10.6, 14), (s * 11, 5), (s * 2, 5), (s * 1.6, 15), (s * .6, 20)], SHADOW, bevel=2.2)
+        sign(c, s)
+    c.limb([(-8, 26.8, 1.9), (8, 26.8, 1.9)], NIGHT)
+    c.plate(box(-2, 25, 2, 29), MIST, bevel=.8)
 
 
 def rifthide_chaps(c):
@@ -525,8 +637,7 @@ def masquerade_mask(c):
         oval(c, s * 6.2, 15.4, 3, 2, INK)
 
 
-# Snakeskin, pigskin and shadowhide and nine of the robes aren't drawn here yet: art/worn/icons.py has theirs.
-SETS = ["%s_%s" % (t, p) for p in ("coif", "body", "chaps") for t in LEATHER] + ["astral_hat", "astral_robe_top", "astral_robe_bottom"]
+SETS = ["%s_%s" % (t, p) for p in ("coif", "body", "chaps") for t in ("snakeskin", "pigskin", "shadowhide", *LEATHER)] + ["astral_hat", "astral_robe_top", "astral_robe_bottom"]
 REST = {k: globals()[k] for k in ("bearhide_helmet wolfpelt_coif wolfpelt_body wolfpelt_chaps staghorn_hat staghorn_robe_top staghorn_robe_bottom training_coif training_body training_chaps "
                                   "training_hat training_robe_top training_robe_bottom burlap_hood shadowweave_vest padded_breeches felt_slippers midnight_cloak masquerade_mask harefoot_boots "
                                   "crocskin_boots frostpaw_boots foxtail_cape golden_mantle whitestag_cloak").split()}
