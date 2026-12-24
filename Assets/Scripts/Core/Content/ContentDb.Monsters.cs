@@ -28,14 +28,13 @@ namespace Lemrov
             armoured.Drops.Add(new Drop("simple_wand", 1, 1, 0.02));
 
             var chicken = c.AddMonster(new MonsterDef { Id = "chicken", TaskKills = 150, Weakness = SkillIds.Ranged, Name = "Chicken", Hitpoints = 20, MaxHit = 5, AttackLevel = 1, DefenceLevel = 1 });
-            chicken.Drops.Add(Drop.AsCargo("feather", 5, 15, 0.72));
+            // Its loot is kept small: it dies about twice as fast as a cow, so every drop counts double (EarlyLootStaysSmall test).
+            chicken.Drops.Add(Drop.AsCargo("feather", 3, 7, 0.6));
             chicken.Drops.Add(new Drop("bones"));
-            chicken.Drops.Add(new Drop("coins", 3, 16, 0.5));
-            chicken.Drops.Add(Drop.AsCargo("raw_shrimp", 1, 3, 0.25));
+            chicken.Drops.Add(new Drop("coins", 2, 8, 0.4));
             chicken.Drops.Add(Drop.AsCargo("egg", 1, 1, 0.04));
-            chicken.Drops.Add(Drop.AsCargo("raw_chicken", 1, 1, 0.3));
-            chicken.Drops.Add(Drop.AsCargo("log_normal", 1, 3, 0.25));
-            chicken.Drops.Add(new Drop("potato_seed", 1, 2, 0.15));
+            chicken.Drops.Add(Drop.AsCargo("raw_chicken", 1, 1, 0.25));
+            chicken.Drops.Add(new Drop("potato_seed", 1, 1, 0.10));
 
             // Tier 1's leather, from its own animal (the goblins only steal some). It suggests no armour: its hide makes your first.
             var cow = c.AddMonster(new MonsterDef { Id = "field_cow", TaskKills = 150, Weakness = SkillIds.Magic, Name = "Cow", Hitpoints = 45, MaxHit = 11, AttackLevel = 3, DefenceLevel = 3, AttackSeconds = 3.2 });
@@ -48,17 +47,14 @@ namespace Lemrov
 
             var goblin = c.AddMonster(new MonsterDef { Id = "goblin", TaskKills = 140, ArmourTier = 1, Weakness = SkillIds.Melee, Name = "Goblin", Hitpoints = 70, MaxHit = 22, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
             goblin.Drops.Add(new Drop("bones"));
-            goblin.Drops.Add(new Drop("coins", 4, 15, 0.8));
+            goblin.Drops.Add(new Drop("coins", 4, 15, 0.5));
             goblin.Drops.Add(Drop.AsCargo("ore_copper", 4, 10, 0.665));
-            goblin.Drops.Add(Drop.AsCargo("ore_tin", 2, 5, 0.284));
-            goblin.Drops.Add(Drop.AsCargo("raw_perch", 1, 2, 0.2)); // the hens weren't all they took
-            goblin.Drops.Add(Drop.AsCargo("raw_chicken", 1, 2, 0.15)); // the stolen hens
-            goblin.Drops.Add(new Drop("bar_bronze", 1, 2, 0.12));
-            goblin.Drops.Add(new Drop("ore_iron", 1, 3, 0.055));
-            goblin.Drops.Add(new Drop("bow_normal", 1, 1, 0.04));
-            goblin.Drops.Add(new Drop("hide_leather", 1, 2, 0.3));
-            goblin.Drops.Add(new Drop("onion_seed", 1, 2, 0.10));
-            goblin.Drops.Add(new Drop("cabbage_seed", 1, 1, 0.05));
+            goblin.Drops.Add(Drop.AsCargo("raw_perch", 1, 1, 0.1)); // the hens weren't all they took
+            goblin.Drops.Add(Drop.AsCargo("raw_chicken", 1, 1, 0.15)); // the stolen hens
+            goblin.Drops.Add(new Drop("bar_bronze", 1, 1, 0.05));
+            goblin.Drops.Add(new Drop("bow_normal", 1, 1, 0.02));
+            goblin.Drops.Add(new Drop("hide_leather", 1, 1, 0.2));
+            goblin.Drops.Add(new Drop("onion_seed", 1, 1, 0.08));
         }
 
         /// <summary>Combat 10-50: bandits to wyverns.</summary>

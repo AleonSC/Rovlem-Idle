@@ -42,10 +42,10 @@ namespace Lemrov
         static void CombatSupplies(GameContent c)
         {
             var table = new[] {
-                new { M = "chicken", R = new[] { new Drop("arrow_wooden", 3, 8, 0.20) }, G = new[] { new Drop("glyph_air", 2, 6, 0.25) } },
+                new { M = "chicken", R = new[] { new Drop("arrow_wooden", 2, 6, 0.12) }, G = new[] { new Drop("glyph_air", 1, 4, 0.15) } },
                 new { M = "field_cow", R = new[] { new Drop("arrow_wooden", 3, 8, 0.12) }, G = new[] { new Drop("glyph_air", 2, 6, 0.15) } },
-                new { M = "goblin", R = new[] { new Drop("arrow_bronze", 3, 8, 0.15) },
-                      G = new[] { new Drop("glyph_air", 3, 8, 0.25), new Drop("glyph_water", 2, 5, 0.15) } },
+                new { M = "goblin", R = new[] { new Drop("arrow_bronze", 3, 6, 0.12) },
+                      G = new[] { new Drop("glyph_air", 2, 5, 0.15), new Drop("glyph_water", 2, 4, 0.10) } },
                 new { M = "bandit", R = new[] { new Drop("arrow_iron", 4, 10, 0.15), new Drop("log_oak", 2, 4, 0.20) },
                       G = new[] { new Drop("glyph_earth", 2, 6, 0.20), new Drop("cotton", 2, 5, 0.15) } },
                 new { M = "wild_ox", R = new[] { new Drop("arrow_iron", 4, 10, 0.12) }, G = new[] { new Drop("glyph_earth", 2, 6, 0.15) } },

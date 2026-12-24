@@ -26,8 +26,8 @@ static partial class Tests
                         + partial * (CombatFormulas.StyleXpPerDamage + CombatFormulas.HitpointsXpPerDamage);
         Check(Math.Abs(gained - expect) < 1e-6, "XpPerKill matches xp gained: " + gained + " vs " + expect);
         Check(kills > 10, "kills in 10 min: " + kills);
-        // Feathers: 72% for 5-15 (7.2 a kill on average); allow for an unlucky seed.
-        Check(g.State.Bank.Count("feather") >= kills * 3 && g.State.Bank.Count("bones") == kills, "loot per kill");
+        // Feathers: 60% for 3-7 (3 a kill on average); allow for an unlucky seed.
+        Check(g.State.Bank.Count("feather") >= kills * 1.25 && g.State.Bank.Count("bones") == kills, "loot per kill");
         Check(g.State.Skill(SkillIds.Melee).Xp > 0, "melee xp");
         Check(g.State.Skill(SkillIds.Hitpoints).Xp > 0, "hitpoints xp");
         Check(!g.IsIdle, "still fighting chickens");
