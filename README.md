@@ -343,8 +343,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Areas** (`Combat/Areas.cs`, `ContentDb.CombatAreas` in `ContentDb.Monsters.cs`, after the monsters): you start in town and travel outward. Each area
     opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
-    Outskirts (Chicken, Goblin) → Forest Road (Bandit) → Old Barrow (Skeleton) → Troll Hills (Troll) → Wyvern Crags
-    (Wyvern) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
+    Outskirts (Chicken, Cow, Goblin) → Forest Road (Bandit, Wild Ox) → Old Barrow (Skeleton, Barrow Viper) → Troll Hills (Troll) → Wyvern Crags
+    (Wyvern, Snow Wolf) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
     Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-7; your tier is the average of helmet, body and legs): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
     The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
@@ -390,10 +390,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     duskite, starsteel, starforged, aurorite and astralite (armour tiers 1-10, worn at 1, 10, 20 ... 90; Smithing from
     wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
-  - Crafting makes **leather** (Archery: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Studded Leather,
-    Hard Leather, Bogleather, Troll Hide, Scaleleather, Wyvern Hide, Frostfur, Drakehide and Rifthide (wear 1, 10 ... 90;
-    Crafting 6-96). Hides drop from Goblins (and cows), Bandits (tanned), Bandits and Skeletons, Trolls (bog and troll
-    hide), Wyverns (scales and hide), Frost Giants, Elder Drakes, Rift Stalkers. And **robes** (Sorcery: hat 1 cloth, bottom 2, top 3, + 3
+  - Crafting makes **leather** (Archery: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
+    Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern (as many scales again as hides: `LeatherTier.Hide2`), Shadowhide, Drakehide and Rifthide (wear 1, 10 ... 90;
+    Crafting 6-96). One animal a tier (the owner's list; the `LeatherTiersAndHides` test): Cows and Goblins, Wild Oxen and Bandits, Barrow Vipers,
+    Trolls (pigskin and troll hide), Snow Wolves and Frost Giants, Wyverns (scales and hide), Wraiths, Elder Drakes, Rift Stalkers. And **robes** (Sorcery: hat 1 cloth, bottom 2, top 3, + 3
     glyphs per cloth) in Apprentice (Air), Initiate (Earth), Adept (Fire), Scholar (Dust), Mystic (Storm), Sage (Steam), Arcane (Magma), Archmage
     and Void (Void glyphs) and Astral (Soul glyphs), worn at 1, 10 ... 90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
@@ -464,7 +464,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Cooked food fuels combat (auto-eat); brewed teas fuel thieving (auto-drink). Combat drops coins and materials: Chickens drop raw shrimp,
     eggs and logs, Goblins drop copper/tin/iron ore and bronze bars, higher monsters drop iron ore, coal, bars and gear.
     Raw fish comes as a small extra from Goblins (perch), Bandits (trout), Trolls (pike) and Wyverns (sea bass).
-    Raw meat too: Chickens and Goblins (chicken), Bandits (rabbit), Trolls (goat), Wyverns (mutton), Frost Giants (yak).
+    Raw meat too: Chickens and Goblins (chicken), Cows and Wild Oxen (a little beef), Bandits (rabbit), Trolls (goat), Wyverns (mutton), Frost Giants (yak).
     Every monster outside the Training Yard also tops up Archery and Sorcery (`ContentDb.CombatSupplies`): arrows of its
     level plus logs or feathers, and glyphs for its level's spells plus bark, silverbark, cotton or cloth.
   - Thieving is the coin skill (and drops bars, food, gems); coins buy workers and encyclopedia.

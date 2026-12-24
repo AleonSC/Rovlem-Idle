@@ -267,6 +267,7 @@ static partial class Tests
         Run("Aurorite: the gear-only metal of tier 9 (plate at 80, Smithing to 90)", AuroriteTier);
         Run("Astral Rift: the endgame area and gear worn at 90 in every style", AstralRift);
         Run("Gear ladder: plate, leather and robes every 10 levels, bows and staves at 1/10/20/40/60/80/90, the same bonus steps", GearLadder);
+        Run("Gear: the leather tiers, their hides and who drops them", LeatherTiersAndHides);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
@@ -285,6 +286,7 @@ static partial class Tests
         Run("Saves: v5 drops the old nest-searching node", MigrateV5NestNode);
         Run("Saves: v17 renames mastery to proficiency", MigrateV17Proficiency);
         Run("Saves: v18 drops the retired Sapphire Geode", MigrateV18Geode);
+        Run("Saves: v29 moves each leather piece to its tier's new set; hides stay", MigrateV29Leather);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
         Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
         Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);

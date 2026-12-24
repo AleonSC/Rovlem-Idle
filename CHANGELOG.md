@@ -2,6 +2,15 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-24
+
+- Archery's leather armour has a new order, one animal a tier: Leather, Hard Leather, Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern, Shadowhide, Drakehide, Rifthide. Studded Leather, Bogleather and Scaleleather are gone
+- Four new enemies to get the hides from, each in an area you already know: the Cow (Lemrov Outskirts), the Wild Ox (Forest Road), the Barrow Viper (Old Barrow) and the Snow Wolf (Wyvern Crags)
+- Armour you own became the set worn at the same level now, so nothing got weaker: Studded is Hard Leather, Hard Leather is Snakeskin, Bogleather is Pigskin, Scaleleather is Frostfur, Frostfur is Shadowhide. The hides in your bank stay what they are, except the Tanned Hide, now a Fox Pelt
+- Wyvern armour takes as many Wyvern Scales as Wyvern Hides, and shows both. Wraiths drop Shadowhide, and a few coins less
+- Trolls drop Pigskin in place of Bog Hide, Bandits only Thick Hide, and Skeletons no hide but more coins. The Troll Cave and its chests give Troll Hide. Butchered pigs give Pigskin, and yaks and bison Thick Hide
+- Hunter: Wild Boars give Pigskin (a catch takes 20s, was 15s, with the XP to match), Red Foxes a Fox Pelt. Boar-Tusk Gloves take 150 Pigskin and 50 Fox Pelt, Ramhorn Gloves 100 Pigskin in place of Thick Hide. Bog Hide comes only from the Mire Crocodile, for its boots
+
 ## 2026-12-23
 
 - Welcome back report: a new layout. Your name is plain text, with a tag for the time away and one that says your action is still running, or in red why it stopped. Level-ups and proficiency share one row of cards, the skills that only got xp sit under them, and loot takes the whole width. The "Your action" section is gone, as it repeated the rest

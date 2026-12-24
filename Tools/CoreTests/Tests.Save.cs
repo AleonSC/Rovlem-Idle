@@ -632,6 +632,43 @@ static partial class Tests
         Check(s.Stats.Get(Stat.ItemGained("bison")) == 3 && s.Stats.Get(Stat.NodeActions("butcher_bison")) == 4, "stats follow");
     }
 
+    static void MigrateV29Leather()
+    {
+        // The leather tiers were reordered: each piece becomes the one worn at the same level now, in one pass, wherever it is
+        // named. Hides stay what they are but the Tanned Hide, now the Fox Pelt. Work follows its hide where the set still exists.
+        var st = GameState.CreateNew("old", "Old", T0);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 29L;
+        Func<string, long, object> stack = (id, n) => new Dictionary<string, object> { { "id", id }, { "n", n } };
+        d["bank"] = new List<object> { stack("studded_body", 1), stack("hardleather_body", 2), stack("bogleather_coif", 3), stack("scaleleather_chaps", 4), stack("frostfur_body", 5),
+            stack("trollhide_body", 6), stack("hide_tanned", 7), stack("hide_hard", 8), stack("hide_bog", 9), stack("hide_scale", 10), stack("hide_frost", 11) };
+        d["bankOrder"] = new List<object> { "studded_body", "hardleather_body", "frostfur_body" };
+        d["equipment"] = new Dictionary<string, object> { { "Head", "hardleather_coif" }, { "Legs", "frostfur_chaps" } };
+        Func<string, object> step = node => new Dictionary<string, object> {
+            { "kind", "skill" }, { "skill", "crafting" }, { "node", node }, { "limit", "UntilStops" }, { "amount", 0L }, { "done", 0.0 }, { "minutes", 60L }, { "elapsed", 0.0 } };
+        d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_hardleather_body" }, { "timer", 0.5 } };
+        d["lastAction"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_frostfur_body" } };
+        d["queue"] = new List<object> { step("craft_studded_coif"), step("craft_frostfur_coif"), step("craft_bogleather_body"), step("craft_thread") };
+        Json.GetObject(d, "skills")["crafting"] = new Dictionary<string, object> { { "xp", 500000.0 },
+            { "proficiency", new Dictionary<string, object> { { "craft_studded_body", 10.0 }, { "craft_hardleather_body", 20.0 }, { "craft_frostfur_body", 30.0 } } } };
+        Json.GetObject(d, "stats")["item.gained.hardleather_body"] = 3.0;
+        Json.GetObject(d, "stats")["node.actions.craft_studded_body"] = 4.0;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.Bank.Count("hardleather_body") == 1 && s.Bank.Count("snakeskin_body") == 2 && s.Bank.Count("pigskin_coif") == 3 && s.Bank.Count("frostfur_chaps") == 4
+            && s.Bank.Count("shadowhide_body") == 5 && s.Bank.Count("trollhide_body") == 6 && s.Bank.Count("frostfur_body") == 0, "bank: each piece is its tier's now");
+        Check(s.Bank.Count("hide_fox") == 7 && s.Bank.Count("hide_hard") == 8 && s.Bank.Count("hide_bog") == 9 && s.Bank.Count("hide_scale") == 10 && s.Bank.Count("hide_frost") == 11, "hides stay, the tanned one a Fox Pelt");
+        Check(Gear.Worn(s, EquipSlot.Head) == "snakeskin_coif" && Gear.Worn(s, EquipSlot.Legs) == "shadowhide_chaps", "worn pieces follow");
+        Check(s.CurrentAction != null && s.CurrentAction.NodeId == "craft_hardleather_body", "crafting Hard Leather goes on with its Thick Hides");
+        Check(s.LastAction != null && s.LastAction.NodeId == "craft_frostfur_body", "and what you did last");
+        Check(s.Queue.Count == 4 && s.Queue[0].NodeId == "craft_hardleather_coif" && s.Queue[1].NodeId == "craft_frostfur_coif" && s.Queue[2].NodeId == "craft_pigskin_body" && s.Queue[3].NodeId == "craft_thread", "so does the queue");
+        var prof = s.Skill("crafting").ProficiencyXp;
+        Check(prof["craft_hardleather_body"] == 10 && prof["craft_snakeskin_body"] == 20 && prof["craft_shadowhide_body"] == 30 && !prof.ContainsKey("craft_frostfur_body"), "proficiency follows the tier");
+        Check(s.Stats.Get(Stat.ItemGained("snakeskin_body")) == 3 && s.Stats.Get(Stat.NodeActions("craft_hardleather_body")) == 4, "stats follow");
+        // Nobody's gear gets weaker: the same level and tier as before, for every set.
+        foreach (var t in new[] { new { To = "hardleather", Tier = 2 }, new { To = "snakeskin", Tier = 3 }, new { To = "pigskin", Tier = 4 }, new { To = "frostfur", Tier = 6 }, new { To = "shadowhide", Tier = 8 } })
+            Check(content.Item(t.To + "_body").Equip.ArmourTier == t.Tier, t.To + " is tier " + t.Tier);
+    }
+
     static void MigrateV20Nails()
     {
         // Nails are smithed now: an action, queue step or daily task on a Construction nail recipe follows it to Smithing,

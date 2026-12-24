@@ -12,6 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: Archery's leather, one animal a tier
+- Decision: "Build and merge", on a proposal made from the owner's own list: 1 basic leather ("Add cows as a killable enemy in the second combat
+  area"), 2 hard leather ("Add an animal with a thicker hide"), 3 snakeskin, 4 pigskin, 5 troll hide, 6 frost fur, 7 wyvern (scales and hide),
+  8 undecided, 9 drakehide, 10 rift hide.
+- Why: the sources should follow the progression of the sets; "I don't want studded leather".
+- Also approved, from the proposal: tier 8 is Shadowhide from the Wraith; the Snow Wolf gives frost fur (Frost Giants come 25 levels too late);
+  the ox and the viper for tiers 2 and 3; trolls drop the pigskin; armour a player owns becomes the set of the same tier; the Tanned Hide is the
+  Fox Pelt; Bog Hide is only the Mire Crocodile's.
+- Details (Claude's choice, not yet approved): Boar-Tusk Gloves take 150 Pigskin, not the 200 proposed, because a boar takes 20s to catch now (its
+  hide sells for more), so the hunting is as long as before. Ramhorn Gloves take Pigskin too: no beast gives Thick Hide any more. The new
+  animals' other drops (flax, clay, silver ore, fur, a little beef), and the looks of the animals and the three new sets.
+
 ## 2026-12-23: Welcome back report, new layout (mockups/welcome-back)
 - Decision: "Build it in the game", after commenting on a mockup of the report:
   - The name is plain text, not on a wooden plank, and the line under it ("Your adventure continues") is gone.

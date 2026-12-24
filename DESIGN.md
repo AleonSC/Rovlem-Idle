@@ -113,8 +113,8 @@ the rest) stay landscape-only.
 - **Foraging**: flax, cotton, feathers, raw food; a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its close-up scene each plant has a living place of its own (a weaver's cottage by the flax, Odda's coop, fairy rings in deep woods, a sea cliff, a white stag among silverbarks...) that follows the time of day like Woodcutting's (Mining doesn't: it's underground; Starbloom Glade is always starry). You kneel at the plant with a basket on your back and a sickle. Every pick strips a fifth of the plant and flies over your shoulder into the basket, full after five (then a fresh one); weeds are thrown away past it. After five picks the plant is bare and grows back. Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, as detailed and as bright as Woodcutting's trees have (45%), which fades in while you forage it: a flax meadow by a thatched cottage, country lanes of berry bushes (a village spire behind), cotton (a barn and a loaded cart) and sunfruit at sunset, a blossoming hedge of nests, the henhouse yard with its cock on the roof, a mushroom ring in old woods with a hare in it, a sea of flax under a windmill, a sea cliff of nests across from a lighthouse, a marsh of pools and herbs at golden evening with a heron, a glowing hollow at night, a misty silver thicket with a stag and a starlit glade. Both follow the time of day. Settings → Graphics → Living light makes Woodcutting's forest come alive (light and fog, wind in the pines and grass, drifting dust and fireflies) and swaps this tent for one as detailed as Woodcutting's forest, brighter than other skills' scenes (the cards stay as dark) and with a lighter tint of the hour: stitched canvas lashed to log beams, the flap open on a low sun over pines and a path, sunbeams across the boards and a patterned round rug, a few baskets of finds with room between them, a shelf of jars and books and glowing glowcaps on a stump, while a lantern swings and flickers, herbs sway, spores rise, a robin sits on the berries, a butterfly drifts by and birds cross the sky; off by default. It brings each plant's place alive too: flax and grass ripple in the wind, bushes stir, clouds and mist drift, butterflies flutter, birds cross the sky and sunbeams breathe; the windmill turns, hens peck about the yard, lights dance round the mushroom ring as motes sink through its shaft of light, gulls wheel over the surf, glowcaps pulse as their spores rise, the heron dips to the water and dragonflies dart, silver leaves fall through the thicket's fog and a shooting star crosses the starbloom glade.
 - **Hunter**: 13 beasts caught in traps, filed under the land they live in. A catch takes 5.5s (Wood Pigeon) to 31s (Snow Leopard):
   slower than other gathering, but each one gives something good.
-  - Meadow: Wood Pigeon 1 (feathers), Wild Hare 6 (leather hide), Red Fox 12 (tanned hide).
-  - Woods: Wild Boar 22 (thick hide), Musk Deer 55 (horn, musk), Great Bear 66 (fur, fangs).
+  - Meadow: Wood Pigeon 1 (feathers), Wild Hare 6 (leather hide), Red Fox 12 (fox pelt).
+  - Woods: Wild Boar 22 (pigskin), Musk Deer 55 (horn, musk), Great Bear 66 (fur, fangs).
   - Highlands: Mountain Ram 30 (horn), Dire Wolf 60 (fangs, fur), White Stag 99 (horn, musk, fur).
   - Marsh: Mire Crocodile 36 (bog hide, fangs), River Beaver 45 (fur).
   - Frostwild: Snow Leopard 76 (frost pelt, fur), Sabrecat 88 (fangs, fur).
@@ -246,7 +246,7 @@ the rest) stay landscape-only.
   Ring (grown in a Charcoal Patch) worn in the Cooking gear set's ring slot makes dishes burn 25% less often; it
   takes the slot a Sapphire band (speed) would.
   Butchery: one animal from the bank (never one in a pen) → raw meat and bones at the animal's Husbandry level (Hen 2 Raw
-  Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Bison also give a hide). The meat comes double 10% of the
+  Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Pig, Cow, Yak and Bison also give a hide). The meat comes double 10% of the
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
   The scene above the recipes is one living inn kitchen for them all, following the time of day; only the station changes:
@@ -414,10 +414,10 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | Wear | Piece | Crafting | Made from | Effect |
   |---:|---|---:|---|---|
   | 10 | Harefoot Boots | 18 | 120 Leather Hide | the next monster comes 1s sooner |
-  | 20 | Foxtail Cape | 28 | 150 Tanned Hide, 60 Leather Hide | 3% double loot |
-  | 20 | Boar-Tusk Gloves | 29 | 200 Thick Hide, 50 Tanned Hide | your first hit on each monster does +50% |
+  | 20 | Foxtail Cape | 28 | 150 Fox Pelt, 60 Leather Hide | 3% double loot |
+  | 20 | Boar-Tusk Gloves | 29 | 150 Pigskin, 50 Fox Pelt | your first hit on each monster does +50% |
   | 40 | Crocskin Boots | 48 | 200 Bog Hide, 15 Fang | 4% less damage taken |
-  | 40 | Ramhorn Gloves | 49 | 250 Horn, 100 Thick Hide, 10 Titanium Bars | +2% critical chance |
+  | 40 | Ramhorn Gloves | 49 | 250 Horn, 100 Pigskin, 10 Titanium Bars | +2% critical chance |
   | 60 | Golden Fleece Mantle | 68 | 1,000 Fur, 1 Golden Fleece | 8% double loot |
   | 70 | Frostpaw Boots | 78 | 200 Frost Pelt, 300 Fur, 10 Starforged Bars, 1 Ghost Pelt | monsters attack 6% slower (not in Cautious) |
   | 80 | Sabreclaw Gloves | 88 | 800 Fang, 300 Fur, 10 Starforged Bars, 1 Sabre Tooth | hits bleed for 5% more |
@@ -455,7 +455,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Archery and Sorcery abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
-- **Armour sets** (Crafting's Hunting Sets, from a Hunter's catch): three sets worn at 60, one a style, with the same stats as Starsteel, Wyvern Hide and
+- **Armour sets** (Crafting's Hunting Sets, from a Hunter's catch): three sets worn at 60, one a style, with the same stats as Starsteel, Wyvern and
   Arcane. Wear all three pieces and fight with that style, and the set does something more. Two to three hours of hunting a set; only the body needs a rare find.
 
   | Set | Style | Head (66) | Legs (67) | Body (68) | All three |
@@ -467,12 +467,28 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   The number by each piece is its Crafting level. The bonus adds to gear that does the same: 12% less damage with Crocskin Boots, 35% free casts with the best
   horn staff.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
-  item: copper, leather and apprentice robes are tier 1 (worn at 1), then bronze/studded/initiate 2 (10), iron/hard
-  leather/adept 3 (20), steel/bogleather/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/scaleleather/sage 6
-  (50), starsteel/wyvern hide/arcane and Hunter's three sets 7 (60), starforged/frostfur/archmage 8 (70), aurorite/drakehide/void 9 (80),
+  item: copper, leather and apprentice robes are tier 1 (worn at 1), then bronze/hard leather/initiate 2 (10), iron/snakeskin/adept
+  3 (20), steel/pigskin/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/frostfur/sage 6
+  (50), starsteel/wyvern/arcane and Hunter's three sets 7 (60), starforged/shadowhide/archmage 8 (70), aurorite/drakehide/void 9 (80),
   astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
-  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Troll Cave's, none suggests 6 or 8 yet. Your tier is the
+  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Troll Cave's, 6 the Snow Wolf's, none suggests 8 yet. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
+- **Leather, tier by tier** (Archery; coif 1 hide, chaps 2, body 3, and 1 thread each): one animal a tier.
+
+  | Tier (worn at) | Set | Made from | Where the hide comes from |
+  |---|---|---|---|
+  | 1 (1) | Leather | Leather Hide | Cow (combat 3, Lemrov Outskirts), Goblin; Hunter's Wild Hare; butchered cows |
+  | 2 (10) | Hard Leather | Thick Hide | Wild Ox (14, Forest Road), Bandit; butchered yaks and bison |
+  | 3 (20) | Snakeskin | Snakeskin | Barrow Viper (24, Old Barrow) |
+  | 4 (30) | Pigskin | Pigskin | Troll (34); Hunter's Wild Boar; butchered pigs |
+  | 5 (40) | Troll Hide | Troll Hide | Troll, all of the Troll Cave and its chests |
+  | 6 (50) | Frostfur | Frost Pelt | Snow Wolf (52, Wyvern Crags), Frost Giant; Hunter's Snow Leopard |
+  | 7 (60) | Wyvern | Wyvern Hide and as many Wyvern Scales | Wyvern (49) |
+  | 8 (70) | Shadowhide | Shadowhide | Wraith (66) |
+  | 9 (80) | Drakehide | Drake Hide | Elder Drake (89) |
+  | 10 (90) | Rifthide | Rift Hide | Rift Stalker (93) |
+
+  Fox Pelt (Red Fox) and Bog Hide (Mire Crocodile) are Hunter's alone, for its own gear.
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
   level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
   (10% of its max at level 1, rising to 40% at 99) and its max. In a fight you eat at most one bite every 4 seconds
@@ -508,8 +524,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   boss's Slayer level a run ends after the 10 fights with a smaller chest. Over the fight, a gem per fight, the boss and the
   chest show how far you are. Their monsters live nowhere else; no Slayer level is needed to go in. One so far, more to come:
   - **Troll Cave** (Cartography 36, armour tier 4): Cave Hounds (combat 38, weak to Archery), Troll Diggers (42, Sorcery) and
-    Old Mossback (46, Melee, Slayer 35). About 9 minutes a run at its level. Chest: 600-1,200 coins, 3-6 duskite ore, 2-4 bog
-    hide, and 1 in 60 Mossback's Tusk, the hardest-hitting amulet worn at 40. The small one: 250-500 coins, 1-3 ore, 1-2 hide.
+    Old Mossback (46, Melee, Slayer 35). About 9 minutes a run at its level. Chest: 600-1,200 coins, 3-6 duskite ore, 2-3 troll
+    hide, and 1 in 60 Mossback's Tusk, the hardest-hitting amulet worn at 40. The small one: 250-500 coins, 1-3 ore, 1 hide.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 - **The Reaper's Hall** (after the quest Beyond the Tear): every kill gives souls, one per armour tier of the monster

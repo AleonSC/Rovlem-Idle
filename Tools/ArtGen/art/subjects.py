@@ -110,6 +110,7 @@ SUBJECTS = {
     "wooden_dummy": ("Monsters", beast("wooden_dummy")),
     "armoured_dummy": ("Monsters", beast("armoured_dummy")),
     "chicken": ("Monsters", beast("chicken")),
+    "field_cow": ("Monsters", beast("field_cow")),
     "goblin": ("Monsters", beast("goblin")),
     "player": ("Characters", player()),
     "reaper": ("Characters", reaper()),
@@ -222,9 +223,12 @@ SUBJECTS = {
     # Training supplies (the shop's rations, training ammo and training gear)
     **{k: ("Items", v) for k, v in TRAINING_ITEMS.items()},
     "bandit": ("Monsters", beast("bandit")),
+    "wild_ox": ("Monsters", beast("wild_ox")),
     "skeleton": ("Monsters", beast("skeleton")),
+    "barrow_viper": ("Monsters", beast("barrow_viper")),
     "troll": ("Monsters", beast("troll")),
     "wyvern": ("Monsters", beast("wyvern")),
+    "snow_wolf": ("Monsters", beast("snow_wolf")),
     # Fish (raw and cooked), their fishing spots, late monsters and their rare gear
     "raw_trout": ("Items", fish("#8a9a6a", "#e8d8b8", "#6a7a4a", spots="#3a3a2a")),
     "trout": ("Items", fish("#8a9a6a", "#e8d8b8", "#6a7a4a", cooked=True, spots="#3a3a2a")),
@@ -443,7 +447,7 @@ SUBJECTS = {
     # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)
     "thread": ("Items", thread()),
     "cloth": ("Items", cloth()),
-    **{h: ("Items", hide(*LEATHER[t])) for h, t in HIDES.items()},
+    **{h: ("Items", hide(*v)) for h, v in HIDES.items()},
     **{"outfit_" + k: ("Items", outfit(*v)) for k, v in OUTFITS.items()},
     **{"gloves_" + k: ("Items", skill_gloves(*v)) for k, v in SKILL_GLOVES.items()},
     # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses

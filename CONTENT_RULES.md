@@ -71,8 +71,9 @@ pass. Finish the content instead.
       level (one every 10 levels: tier 1 at 1, 2 at 10, 3 at 20 ... 10 at 90), so a tier never skips progression.
       The one exception is training armour (`ContentDb.Training.cs`): shop-only (`ShopPrice` > 0), level 1, no tier,
       bonuses under tier 1's (the `TrainingSupplies` test checks).
-- [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give a monster the drop), a robe
-      tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES` (and `HIDES`) in
+- [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it, and a second material if it takes one, `Hide2`; give a
+      monster around the level it is worn at the drop, and add both to the `LeatherTiersAndHides` test), a robe
+      tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES`, and every new hide to `HIDES`, in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` (its sprite:

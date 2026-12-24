@@ -26,6 +26,13 @@ namespace Lemrov
                 "Knows which came first and won't tell.",
                 "Carries a sickness that is emptying the coops.",
             } },
+            { "field_cow", new[] {
+                "Stood in the road. Looked at the mayor until he left.",
+                "Ate the wedding flowers. Then the hat.",
+                "Learned to open gates. Is teaching the others.",
+                "Moos during speeches. Always at the good part.",
+                "Gone wild and trampled a farmhand. Next time could be worse.",
+            } },
             { "goblin", new[] {
                 "Sold the mayor his own hat. Twice.",
                 "Opened a toll booth on a road that never needed one.",
@@ -40,12 +47,26 @@ namespace Lemrov
                 "Took one sock from every house on the road.",
                 "Ambushed a healer's cart. The medicine never arrived.",
             } },
+            { "wild_ox", new[] {
+                "Has its own opinion about who the road belongs to.",
+                "Won the ploughing contest. Nobody entered it.",
+                "Charged a red door. The door's family wants justice.",
+                "Scratched its back on the bridge. We need a new bridge.",
+                "Keeps turning carts over. A driver is still in bed.",
+            } },
             { "skeleton", new[] {
                 "Rattling after midnight. Eleven complaints so far.",
                 "Keeps joining the choir. Can't sing. No lungs.",
                 "Owes two hundred years of rent.",
                 "Was dug up by a dog. Kept the dog.",
                 "Someone woke them. Their families want them laid to rest.",
+            } },
+            { "barrow_viper", new[] {
+                "Was sold as a rope. Three times.",
+                "Hissed at the vicar. He hissed back. It's gone too far.",
+                "Shed its skin on the bishop's chair.",
+                "Keeps being mistaken for a draught excluder.",
+                "Its bite is slow, and the healer is two days away.",
             } },
             { "troll", new[] {
                 "Ate a bridge. Still charges the toll.",
@@ -60,6 +81,13 @@ namespace Lemrov
                 "Carried off two sheep, a goat and a very confused priest.",
                 "Landed in the duke's soup.",
                 "Hunts too near the village. The shepherds won't go out.",
+            } },
+            { "snow_wolf", new[] {
+                "Ate the homework of an entire school.",
+                "Howls the right tune in the wrong key.",
+                "Blew a house down. The pigs are pressing charges.",
+                "Has been sleeping in the innkeeper's bed. Left hairs.",
+                "The pack comes lower each winter. They've reached the farms.",
             } },
             { "stone_golem", new[] {
                 "Stood in the mine's doorway for a week. Never said excuse me.",
