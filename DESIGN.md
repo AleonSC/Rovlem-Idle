@@ -391,12 +391,13 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
   the enemy is drawn to its size, from a chicken or a goblin about as tall as you to giants and titans twice your height, with its own wind-up, blow,
   flinch and death; the drake's fire and the Hollow Star's beam reach you from where they stand; your
-  nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
+  nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: one bar of four (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
-  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the
+  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). It comes out from under the
+  scene, and the pack button at the scene's bottom left puts it away or takes it out; it starts out, and is out again when the game reloads. Then the
   Areas and Dungeons tabs, centred, with your Slayer task at the right; the route from town in one sideways row (a locked area
-  shows its kills, "14 / 20 kills", and a small bar once you've started) and the picked area's name with its flavour under it,
-  each on a solid bar whose centred header folds it away, then the area's monsters. Behind them
+  shows its kills, "14 / 20 kills", and a small bar once you've started), which is how you pick an area: click one and its monsters slide out from under the route in a box of
+  their own, headed by the area's name and flavour (and why it's locked); click it again and they go back in; click another and they swap. Behind them
   stands the picked area itself, as bright as Woodcutting's places (45%) and moving with Settings → Graphics → Living light on: recruits spar in
   the Training Yard, an egg hatches at Wyvern Crags, a frost giant walks behind Frostreach's peaks (phones held upright see
   each place in a tall scene of its own). Monster

@@ -6,7 +6,7 @@ from .beasts import beast
 from .basics import bar, bones, coal, coins, feather, fishing_spot, log, nest, ore, player, shrimp, tree
 from .rocks import ROCK_DRAW
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
-from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
+from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pack, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_medal, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_foreman, icon_gear, icon_graphs, icon_knowhow, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_surplus, icon_thrift, icon_treatise, icon_drill, icon_abundance, icon_signal_flags, icon_drafting_table, icon_fixative_ink, icon_trophy, icon_wiki, tool_axe, tool_hammer, tool_harpoon, tool_pan, tool_pickaxe, worker_head
 from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, gem, icon_mask, pet_ferret, plated, ring, stew, tool_gloves
@@ -365,6 +365,7 @@ SUBJECTS = {
     "icon_compost_bin": ("Ui", icon_compost_bin()),
     "hint_arrow": ("Ui", hint_arrow()),  # points at a button to teach it (SlotButton.SetHint: the tea button)
     "icon_tea": ("Ui", tea("#a8642a", garnish="#4f8a3a")),  # the Tea window's button on theft skills' scenes
+    "icon_pack": ("Ui", icon_pack()),  # Combat: the button that shows and hides the loadout bar
     **{name: ("Ui", fn) for name, fn in WEAPON_ICONS.items()},  # Appearance -> Weapon picker  # the compost strip on Farming's field
     "sunfruit": ("Items", sunfruit()),
     "glowcap": ("Items", mushroom(cap="#3a5aa8", stalk="#c8d8f0", glow="#7fe3e0")),

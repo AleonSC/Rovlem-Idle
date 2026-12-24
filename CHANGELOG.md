@@ -2,6 +2,11 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-24
+
+- Combat: a pack button at the bottom left of the fight shows or hides the Rotation, Style, Food and Gear strip. The strip starts out, slides from under the fight, and is back after a reload if you hid it. It stays put now while the list scrolls, and on upright phones it is one row, not two
+- Combat: Route from town is how you pick where to fight. Click an area and its monsters slide out from under the route in their own box; click it again to put them away, or another to swap. The area's own bar is gone, so monsters start higher on the page
+
 ## 2026-12-23
 
 - Welcome back report: a new layout. Your name is plain text, with a tag for the time away and one that says your action is still running, or in red why it stopped. Level-ups and proficiency share one row of cards, the skills that only got xp sit under them, and loot takes the whole width. The "Your action" section is gone, as it repeated the rest

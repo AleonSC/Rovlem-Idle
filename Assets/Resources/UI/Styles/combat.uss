@@ -26,7 +26,7 @@
     background-color: var(--steel-light); border-width: 3px; border-color: var(--steel);
 }
 /* Banner frame round the scene (CombatPanel): gold edge, inner line, the scene 5 px in. */
-.combat-scene-frame { flex-shrink: 0; }
+.scene-card.combat-scene-frame { flex-shrink: 0; margin-bottom: 0; } /* the loadout bar comes out from under it */
 .combat-scene-frame > .combat-scene { margin: 0; border-width: 0; border-radius: 0; }
 /* Nameplates: small banner cards (Banner.Card) in the top corners, name and HP numbers, a square red HP bar and a
    thin gold swing bar. */
@@ -217,30 +217,35 @@
 
 /* Equipment: the gear window's body layout (GearDoll) with square slots; gold edge when the bank has something better. */
 
-/* Fold headers (CombatPanel.FoldHeader): "── ◆ TITLE ◆ ──" centred across a solid card, as a skill page's group headers (a
-   dim line under the title for the area), a chevron box at the far right; click to fold what's under it. */
-.route-card, .area-card { flex-shrink: 0; padding: 7px 10px; }
-.route-card { margin-bottom: 10px; }
-.area-card { margin-bottom: 14px; }
-.fold-head { flex-direction: row; align-items: center; flex-shrink: 0; }
-.fold-head-spacer { width: 34px; flex-shrink: 0; } /* the chevron and its margin */
-.fold-head-line { flex-grow: 1; height: 1px; background-color: var(--border-light); }
-.fold-head-diamond { width: 7px; height: 7px; margin: 0 10px; background-color: var(--gold); rotate: 45deg; flex-shrink: 0; }
-.fold-head-col { align-items: center; flex-shrink: 1; min-width: 0; }
-.fold-head-title { font-size: 13px; -unity-font-style: bold; letter-spacing: 2px; color: var(--gold-bright); }
-.fold-head-sub { font-size: 12px; color: var(--text-dim); -unity-font-style: italic; -unity-text-align: middle-center; white-space: normal; margin-top: 1px; }
-.fold-head-chevron {
-    width: 24px; height: 24px; margin-left: 10px; flex-shrink: 0; align-items: center; justify-content: center;
-    border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel);
-    transition-property: border-color; transition-duration: 0.12s;
+/* A drawer (CombatPanel.Drawer): slides out from under the box above it, a little narrower, that box's shadow on its top
+   edge. FoldMotion runs the body's height; the content follows its bottom edge and is clipped only while it moves. */
+.combat-drawer { flex-shrink: 0; margin: 0 14px 14px 14px; }
+.combat-drawer-body { display: none; flex-shrink: 0; justify-content: flex-end; }
+.combat-drawer.open > .combat-drawer-body, .combat-drawer.folding > .combat-drawer-body { display: flex; }
+.combat-drawer-in { flex-shrink: 0; border-width: 0 1px 1px 1px; border-color: var(--gold-dark); }
+.combat-drawer-shade {
+    position: absolute; left: 0; right: 0; top: 0; height: 10px;
+    background-image: resource("Art/Ui/fade_top"); background-size: 100% 100%; -unity-background-image-tint-color: rgba(0, 0, 0, 0.6);
 }
-.fold-head:hover .fold-head-chevron { border-color: var(--gold); }
-.fold-head-chevron-icon { width: 10px; height: 7px; }
-.fold-head.folded .fold-head-chevron-icon { rotate: 180deg; }
+/* The pack button on the scene, bottom left (as the Overtime button, wider for its chevron): shows and hides the loadout
+   bar's drawer; gold, its chevron up, while the bar is out. */
+.app .btn.combat-pack-btn {
+    position: absolute; left: 8px; bottom: 8px; width: 54px; height: 36px; min-width: 0; margin: 0; padding: 0 7px 0 4px;
+    flex-direction: row; align-items: center; justify-content: space-between;
+    border-width: 1px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--scrim); background-image: none;
+}
+.app .btn.combat-pack-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.app .btn.combat-pack-btn.open { border-color: var(--gold-bright); }
+.combat-pack-icon { width: 28px; height: 28px; }
+.combat-pack-chevron { width: 10px; height: 7px; }
+.combat-pack-btn.open > .combat-pack-chevron { rotate: 180deg; }
 
 /* Route from town: one sideways row (a horizontal Carousel) of square wells as stops (the picked one gold with a
    glow), gold-dark links, a lock on shut ones, a bar of kills under the one being opened. */
-.route-scroll { height: 101px; flex-shrink: 0; }
+.route-card { flex-shrink: 0; padding: 7px 10px; }
+.route-title { margin-bottom: 0; }
+.route-title > .fancy-title { font-size: 13px; letter-spacing: 2px; }
+.route-scroll { height: 106px; flex-shrink: 0; }
 .route-scroll > .carousel-fade { -unity-background-image-tint-color: var(--panel); }
 .route { flex-direction: row; flex-wrap: nowrap; align-items: flex-start; padding: 12px 8px 0 8px; }
 .route-link { width: 40px; height: 2px; margin-top: 24px; flex-shrink: 0; background-color: var(--gold-dark); }
@@ -256,23 +261,38 @@
 }
 .route-stop.selected .route-glow { display: flex; }
 .route-sprite { width: 40px; height: 40px; }
+/* The tab on a stop's icon: its monsters are out (up) or in (down). On the picked stop, and any other you point at. */
+.route-tab {
+    display: none; position: absolute; left: 12px; bottom: -8px; width: 22px; height: 14px; align-items: center; justify-content: center;
+    border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel);
+}
+.route-stop:hover .route-tab, .route-stop.selected .route-tab { display: flex; }
+.route-stop.selected .route-tab { border-color: var(--gold-bright); }
+.route-tab-icon { width: 10px; height: 7px; }
+.route-stop.open .route-tab-icon { rotate: 180deg; }
 .route-lock { width: 18px; height: 22px; display: none; }
 .route-stop.locked .route-sprite { display: none; }
 .route-stop.locked .route-lock { display: flex; }
 .route-stop.here .route-well { border-bottom-width: 2px; border-bottom-color: var(--danger); } /* where you fight */
-.route-name { font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; margin-top: 5px; color: var(--text); }
+.route-name { font-size: 12px; -unity-font-style: bold; -unity-text-align: middle-center; white-space: nowrap; margin-top: 10px; color: var(--text); }
 .route-stop.selected .route-name { color: var(--gold-bright); }
 .route-stop.locked .route-name { color: var(--text-dim); }
 .route-sub { font-size: 10px; color: var(--text); -unity-text-align: middle-center; }
 .route-kills { width: 64px; height: 4px; margin-top: 3px; border-color: var(--border-light); }
 .route-kills > .bar-fill { background-color: var(--gold-bright); }
-/* The picked area's fold header: its name, its flavour, the lock reason. The monster cards follow. */
-.area-head .fold-head-title { font-size: 18px; letter-spacing: 0.5px; color: var(--text); }
-.area-lock { color: var(--danger-light); -unity-font-style: normal; }
-.monster-grid { justify-content: center; }
+/* The picked area's monsters, in a drawer under the route: the area's name and flavour, why it's locked, then the cards. As
+   wide as its cards and centred, so the area's scene shows at its sides. */
+.foes-drawer { align-items: center; }
+.foes-drawer > .combat-drawer-body { max-width: 100%; }
+.combat-foes { min-width: 640px; padding: 12px 14px 0 14px; background-color: var(--bg); }
+.foes-head { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; margin-bottom: 12px; }
+.foes-name { font-size: 15px; -unity-font-style: bold; color: var(--text); margin: 0 10px; }
+.foes-flavour { font-size: 12px; -unity-font-style: italic; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; flex-shrink: 1; margin: 0 10px; }
+.foes-lock { font-size: 12px; color: var(--danger-light); -unity-text-align: middle-center; white-space: normal; margin: -10px 10px 12px 10px; }
+.monster-grid { justify-content: center; padding-bottom: 0; }
 
 /* Monster cards: banner cards, dim until you fight one (then gold, with a glow ring behind). */
-.monster-card { width: 316px; margin: 0 14px 14px 0; padding: 10px 12px; }
+.monster-card { width: 316px; margin: 0 7px 14px 7px; padding: 10px 12px; }
 /* The equipment slots' gradient (cosmetics.uss .loadout-slot), brighter on the one you fight. */
 .monster-card {
     background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;

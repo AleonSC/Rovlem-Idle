@@ -261,23 +261,20 @@
 .slot-picker-why { color: var(--danger-light); }
 .slot-picker-empty, .slot-picker-note { margin-top: 6px; -unity-text-align: middle-center; white-space: normal; }
 
-/* ---- The Combat panel's loadout bar (CombatPanel.Bar.cs): one banner card holding four buttons (Rotation, Style,
-   Food, Gear): icon, gold kicker over what's set, value chips on the right, a chevron. Each opens its popup. ---- */
-.combat-loadout-bar {
-    align-items: center; flex-shrink: 0; margin-bottom: 12px; padding: 6px 8px;
-    background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
-    -unity-background-image-tint-color: var(--panel-2);
-}
+/* ---- The Combat panel's loadout bar (CombatPanel.Bar.cs), a drawer under the scene: one solid bar of four cells (Rotation,
+   Style, Food, Gear) with a thin line between: icon, gold kicker over what's set, value chips on the right, a chevron. Each
+   opens its popup. ---- */
+.combat-loadout-bar { align-items: stretch; background-color: var(--panel); }
 .combat-bar-btn {
-    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; height: 54px; margin-right: 8px; padding: 0 10px;
-    align-items: center; border-width: 1px; border-color: var(--gold-dark); background-color: var(--panel-2);
-    transition-property: border-color, background-color, scale; transition-duration: 0.12s;
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; height: 54px; padding: 0 8px 0 10px;
+    align-items: center; border-right-width: 1px; border-color: var(--border);
+    transition-property: background-color; transition-duration: 0.12s;
 }
-.combat-bar-btn.last { margin-right: 0; }
+.combat-bar-btn.last { border-right-width: 0; }
 .combat-bar-btn.gear { flex-basis: 30px; } /* a little wider: room for its three chips on one line */
-.combat-bar-btn:hover { border-color: var(--gold); background-color: var(--panel-hover); }
-.combat-bar-btn:active { scale: 0.98 0.98; }
-.combat-bar-icon { width: 34px; height: 34px; flex-shrink: 0; margin-right: 10px; }
+.combat-bar-btn:hover { background-color: var(--panel-hover); }
+.combat-bar-btn:active { background-color: var(--panel-3); }
+.combat-bar-icon { width: 32px; height: 32px; flex-shrink: 0; margin-right: 8px; }
 .combat-bar-col { flex-grow: 1; flex-shrink: 1; min-width: 0; justify-content: center; }
 .combat-bar-kicker { font-size: 10px; letter-spacing: 1px; -unity-font-style: bold; color: var(--gold-bright); margin-bottom: 2px; }
 .combat-bar-title { font-size: 14px; -unity-font-style: bold; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -293,6 +290,7 @@
 .combat-bar-chip.warn { -unity-font-style: bold; }
 .combat-bar-chip.gold { color: var(--gold-bright); }
 .combat-bar-chevron { width: 8px; height: 12px; margin-left: 8px; flex-shrink: 0; opacity: 0.7; }
+.combat-loadout-bar.narrow .combat-bar-chevron { display: none; } /* 4:3 and small windows: room for the names */
 .combat-bar-label { font-size: 10px; letter-spacing: 2px; -unity-font-style: bold; color: var(--gold); margin-right: 8px; flex-shrink: 0; }
 /* Your nameplate (CombatPanel.BuildYouPlate): top left of the scene frame (5 px in, like the enemy's at the right):
    YOU, HP with the gold eat line, swing. */

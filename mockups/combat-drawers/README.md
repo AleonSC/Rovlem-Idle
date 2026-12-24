@@ -1,4 +1,4 @@
-# Combat: the strip and the monsters as drawers (waiting for the owner's pick)
+# Combat: the strip and the monsters as drawers (picked 2026-12-24: "1 full, 2 fitted"; built)
 
 Asked 2026-12-24: "redesign the strip under the animation bar ... a button on the bottom left of the animation bar to toggle that strip. I want it
 to start toggled in view so the player never misses it and toggling it off is their choice"; and "I want the "route from town" box to be how the
@@ -10,8 +10,12 @@ header section. Clicking the area icon will extend the combat nodes and then cli
   icon says which. The area's bar is gone: its name, flavour and lock reason are the first lines of the monsters' box.
 - The strip is one bar of four cells and no longer scrolls away with the list. Upright it is one row (it was two).
 
-To pick: the strip full width with its numbers (Claude's pick) or small with names only; the monsters' box fitted to its cards (Claude's pick: more of
-the area's scene shows) or full width.
+The choices were: the strip full width with its numbers (picked) or small with names only; the monsters' box fitted to its cards (picked: more of the
+area's scene shows) or full width.
+
+Built: `built-*.png`, drawn by `node built.js` from the elements the game builds and only its own styles (it also lists any text that gets cut off, at
+every screen size). The code is `CombatPanel.Bar.cs` and `CombatPanel.Route.cs`. `page.js` reads the game's styles too, so the mockup's own pictures are from
+the day it was picked.
 
 Claude's choices, not asked: the route's own fold arrow goes; the monsters start out, so a new player sees them; a hidden strip comes back when the
 game is reloaded, as the eye button's list does (DECISIONS.md, 2026-12-23).
@@ -22,4 +26,4 @@ game is reloaded, as the eye button's list does (DECISIONS.md, 2026-12-23).
 With both out the first monster starts 63 px higher than today. Levels and hit chances are samples; areas and monsters are read from the game's content.
 
 Run: `node shot.js` (also lists any text that gets cut off, at every screen size), `node bake.js out.html` (the clickable page as one file),
-`python3 kit.py` (the pack icon). Based on `../combat-headers`.
+`python3 kit.py` (the pack icon, now `icon_pack` in `Tools/ArtGen/art/icons.py`). Based on `../combat-headers`.

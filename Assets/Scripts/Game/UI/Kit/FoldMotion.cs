@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The fold animation (the owner's pick, "gold sweep"), used by the skill panel's node groups and node cards
-    /// Needs boxes and loot tables, the foreman bar (<see cref="Morph"/>), the farm field and pens, the Devotion shrine and altar, the Statistics and Settings folds, the bank card's sections, and the shop's groups and sections: toggling "open" slides the body's height between 0 and its content, eased out over
+    /// Needs boxes and loot tables, the foreman bar (<see cref="Morph"/>), the farm field and pens, the Devotion shrine and altar, the Statistics and Settings folds, the bank card's sections, the shop's groups and sections, and Combat's drawers: toggling "open" slides the body's height between 0 and its content, eased out over
     /// <see cref="Seconds"/>, while USS sweeps the header's gold line out (.node-group-rule, the shop group's
     /// .banner-section-line). UI Toolkit can't transition to an auto height, so the body runs on a px height measured
     /// from layout and goes back to auto when done. USS must keep the body shown while its box has "folding" (closing).
@@ -51,7 +51,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Opens or closes <paramref name="box"/>, animated when it is on screen.</summary>
-        public static void Set(VisualElement box, VisualElement body, bool open)
+        public static void Set(VisualElement box, VisualElement body, bool open, float seconds = Seconds)
         {
             if (box.ClassListContains("open") == open) return;
             int run = ++nextRun;
@@ -71,14 +71,14 @@ namespace Lemrov.Unity.UI
                 {
                     body.UnregisterCallback(measure);
                     if (!Current(body, run)) return;
-                    Tween(box, body, run, start, body.layout.height, false);
+                    Tween(box, body, run, start, body.layout.height, false, seconds);
                 };
                 body.RegisterCallback(measure);
             }
             else
             {
                 box.AddToClassList("folding");
-                Tween(box, body, run, from, 0f, false);
+                Tween(box, body, run, from, 0f, false, seconds);
             }
         }
 
@@ -99,14 +99,14 @@ namespace Lemrov.Unity.UI
             {
                 el.UnregisterCallback(measure);
                 if (!Current(el, run)) return;
-                Tween(el, el, run, from, el.layout.height, true);
+                Tween(el, el, run, from, el.layout.height, true, Seconds);
             };
             el.RegisterCallback(measure);
         }
 
         static bool Current(VisualElement body, int run) { int r; return runs.TryGetValue(body, out r) && r == run; }
 
-        static void Tween(VisualElement box, VisualElement body, int run, float from, float to, bool fade)
+        static void Tween(VisualElement box, VisualElement body, int run, float from, float to, bool fade, float seconds)
         {
             body.style.height = from;
             if (fade) body.style.opacity = 0.35f;
@@ -117,7 +117,7 @@ namespace Lemrov.Unity.UI
             {
                 if (done) return;
                 if (!Current(body, run)) { done = true; return; }
-                float k = Mathf.Clamp01((Time.unscaledTime - t0) / Seconds);
+                float k = Mathf.Clamp01((Time.unscaledTime - t0) / seconds);
                 float eased = Motion.EaseOut(k);
                 body.style.height = from + (to - from) * eased;
                 if (fade) body.style.opacity = 0.35f + 0.65f * eased;
