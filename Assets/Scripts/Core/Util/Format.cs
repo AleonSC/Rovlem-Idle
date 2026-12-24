@@ -111,7 +111,10 @@ namespace Lemrov.Util
         public static string Plural(string name, long n)
         {
             if (n == 1 || string.IsNullOrEmpty(name) || name.EndsWith("s", StringComparison.Ordinal)) return name;
-            return name + (name.EndsWith("o", StringComparison.Ordinal) ? "es" : "s");
+            if (name.EndsWith("y", StringComparison.Ordinal) && name.Length > 1 && "aeiou".IndexOf(name[name.Length - 2]) < 0) return name.Substring(0, name.Length - 1) + "ies"; // harpies
+            if (name.EndsWith("Wolf", StringComparison.OrdinalIgnoreCase)) return name.Substring(0, name.Length - 1) + "ves";
+            foreach (var end in new[] { "o", "x", "sh", "ch" }) if (name.EndsWith(end, StringComparison.Ordinal)) return name + "es"; // phoenixes
+            return name + "s";
         }
 
         /// <summary>A 0..1 chance as a percent: "30%", "2.5%", "0.25%".</summary>

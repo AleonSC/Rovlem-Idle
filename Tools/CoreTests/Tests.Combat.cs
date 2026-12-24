@@ -195,7 +195,7 @@ static partial class Tests
     /// has no set of that tier).</summary>
     static readonly string[][] StyleArmourTiers = {
         new[] { "leather", "hardleather", "snakeskin", "pigskin", "trollhide", "frostfur", "wyvernhide", "shadowhide", "drakehide", "rifthide" },
-        new[] { "apprentice", "initiate", "adept", "scholar", "mystic", "sage", "arcane", "archmage", "void", "astral" } };
+        new[] { "linen", "cotton", "shroud", "wool", "spidersilk", "harpy", "mothsilk", "wispweave", "phoenix", "astral" } };
 
     /// <summary>Leather and robes block less than plate, but with a shield neither makes a monster Deadly at its
     /// suggested tier; plate still blocks the most.</summary>
@@ -223,7 +223,7 @@ static partial class Tests
         }
     }
 
-    /// <summary>Armour tiers are set on the items (copper, leather and apprentice tier 1 ... astralite, rifthide and astral
+    /// <summary>Armour tiers are set on the items (copper, leather and linen tier 1 ... astralite, rifthide and astral
     /// tier 10; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (a gap counts
     /// as none), rounded down. A monster's tier is a suggestion only: it never changes its hits.</summary>
     static void ArmourTierLabel()
@@ -1467,7 +1467,7 @@ static partial class Tests
         var pairs = new[,] {
             { "training_sword", "copper_sword" }, { "training_helmet", "copper_helmet" }, { "training_platebody", "copper_platebody" }, { "training_platelegs", "copper_platelegs" },
             { "training_coif", "leather_coif" }, { "training_body", "leather_body" }, { "training_chaps", "leather_chaps" },
-            { "training_hat", "apprentice_hat" }, { "training_robe_top", "apprentice_robe_top" }, { "training_robe_bottom", "apprentice_robe_bottom" } };
+            { "training_hat", "linen_hat" }, { "training_robe_top", "linen_robe_top" }, { "training_robe_bottom", "linen_robe_bottom" } };
         for (int i = 0; i < pairs.GetLength(0); i++)
         {
             var t = content.Item(pairs[i, 0]); var one = content.Item(pairs[i, 1]);

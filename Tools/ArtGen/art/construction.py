@@ -242,6 +242,7 @@ RIBBONS = {
     "skeleton": ("#d8d4c4", "#6a6a74"), "troll": ("#6a7a4a", "#b8a070"), "wyvern": ("#3a7a6a", "#e8a040"),
     "stone_golem": ("#7a746c", "#c8c0b0"), "wraith": ("#4a3a6a", "#a8e0d0"), "frost_giant": ("#6aa8d8", "#eef6ff"),
     "field_cow": ("#f0e6d8", "#8a4e3a"), "wild_ox": ("#5a3c34", "#d8c49a"), "barrow_viper": ("#8a7c34", "#3a2a2c"), "snow_wolf": ("#c4d6e8", "#3a6aa0"),
+    "giant_spider": ("#46345c", "#ff5a4a"), "harpy": ("#a05a30", "#f4e6c4"), "gem_moth": ("#a84e90", "#6cacf8"), "will_o_wisp": ("#1f8a72", "#b2ffd2"), "phoenix": ("#cc3a26", "#ffce58"),
     "elder_drake": ("#a8302a", "#f0b03a"), "rift_stalker": ("#5a2a8a", "#e070e0"), "astral_titan": ("#2a2a6a", "#c9c4ff"),
 }
 

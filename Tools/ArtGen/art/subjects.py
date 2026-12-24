@@ -30,7 +30,7 @@ from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, 
 from .quest_tear import quest_beyond_the_tear
 from .quest_hen import follow_feathers, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .training import TRAINING_ITEMS
-from .style_armour import HIDES, LEATHER, cloth, cotton, hide, thread
+from .style_armour import FABRICS, HIDES, LEATHER, cloth, cotton, hide, thread
 from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, tool_compass, workplace
 from .cartography import TERRAINS, firmament_chip, flat_pebble, icon_map, pet_tortoise, raft, terrain, tool_spyglass
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
@@ -227,8 +227,13 @@ SUBJECTS = {
     "skeleton": ("Monsters", beast("skeleton")),
     "barrow_viper": ("Monsters", beast("barrow_viper")),
     "troll": ("Monsters", beast("troll")),
+    "giant_spider": ("Monsters", beast("giant_spider")),
     "wyvern": ("Monsters", beast("wyvern")),
     "snow_wolf": ("Monsters", beast("snow_wolf")),
+    "harpy": ("Monsters", beast("harpy")),
+    "gem_moth": ("Monsters", beast("gem_moth")),
+    "will_o_wisp": ("Monsters", beast("will_o_wisp")),
+    "phoenix": ("Monsters", beast("phoenix")),
     # Fish (raw and cooked), their fishing spots, late monsters and their rare gear
     "raw_trout": ("Items", fish("#8a9a6a", "#e8d8b8", "#6a7a4a", spots="#3a3a2a")),
     "trout": ("Items", fish("#8a9a6a", "#e8d8b8", "#6a7a4a", cooked=True, spots="#3a3a2a")),
@@ -448,6 +453,7 @@ SUBJECTS = {
     # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)
     "thread": ("Items", thread()),
     "cloth": ("Items", cloth()),
+    **{f: ("Items", draw()) for f, draw in FABRICS.items()},
     **{h: ("Items", hide(*v)) for h, v in HIDES.items()},
     **{"outfit_" + k: ("Items", outfit(*v)) for k, v in OUTFITS.items()},
     **{"gloves_" + k: ("Items", skill_gloves(*v)) for k, v in SKILL_GLOVES.items()},

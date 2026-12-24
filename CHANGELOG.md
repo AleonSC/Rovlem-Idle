@@ -4,6 +4,14 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- Sorcery's robes have a new order, one fabric a tier: Linen, Cotton, Shroud, Wool, Spider Silk, Harpy Feather, Mothsilk, Wispweave, Phoenix, Astral. The first nine have a new look
+- Robes no longer take glyphs. Like leather, they are all Crafting: a hat takes 1 of its fabric, a bottom 2, a top 3, and 1 thread each
+- Three fabrics are woven: Linen from flax, Cloth from cotton as before, Wool Cloth from Husbandry's wool. Monsters drop the rest: Skeletons Shrouds, the Astral Titan Astral Silk, and five new enemies the others
+- Five new enemies, each in an area you already know: the Giant Spider (Troll Hills), the Harpy (Wyvern Crags), the Gem Moth (Deep Quarry), the Will-o'-Wisp (Hollow Marsh) and the Phoenix (Drake's Spire)
+- Robes you own became the set worn at the same level now, with the same stats: Apprentice is Linen, Initiate Cotton, Adept Shroud, Scholar Wool, Mystic Spider Silk, Sage Harpy Feather, Arcane Mothsilk, Archmage Wispweave, Void Phoenix
+- Linen and Cotton robes sell for less than Apprentice and Initiate ones did, as flax and cotton are cheap. The other robes sell for about the same
+- Skeletons drop as many coins as they did before the leather change, the Astral Titan a few less
+- Fixed: more than one of a monster is spelled right when its name ends in y, x or f ("Harpies", "Phoenixes", "Snow Wolves")
 - Archery's leather armour has a new order, one animal a tier: Leather, Hard Leather, Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern, Shadowhide, Drakehide, Rifthide. Studded Leather, Bogleather and Scaleleather are gone
 - Four new enemies to get the hides from, each in an area you already know: the Cow (Lemrov Outskirts), the Wild Ox (Forest Road), the Barrow Viper (Old Barrow) and the Snow Wolf (Wyvern Crags)
 - Armour you own became the set worn at the same level now, so nothing got weaker: Studded is Hard Leather, Hard Leather is Snakeskin, Bogleather is Pigskin, Scaleleather is Frostfur, Frostfur is Shadowhide. The hides in your bank stay what they are, except the Tanned Hide, now a Fox Pelt

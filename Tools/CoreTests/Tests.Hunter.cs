@@ -576,7 +576,7 @@ static partial class Tests
     static readonly string[][] HunterSetsLike = {
         new[] { "bearhide", SkillIds.Melee, "iron_sword", "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs" },
         new[] { "wolfpelt", SkillIds.Ranged, "bow_maple", "wyvernhide_coif", "wyvernhide_body", "wyvernhide_chaps" },
-        new[] { "staghorn", SkillIds.Magic, "staff_maple", "arcane_hat", "arcane_robe_top", "arcane_robe_bottom" } };
+        new[] { "staghorn", SkillIds.Magic, "staff_maple", "mothsilk_hat", "mothsilk_robe_top", "mothsilk_robe_bottom" } };
 
     static ArmourSet SetOf(string id) { return content.ArmourSetList.Find(x => x.Id == id); }
 

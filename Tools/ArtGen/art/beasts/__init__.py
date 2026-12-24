@@ -8,6 +8,7 @@
   realms   elder drake, rift stalker, astral titan, and the quests' bosses
   cave     the Troll Cave's: cave hound, troll digger, Old Mossback
   hides    the animals leather comes from: cow, wild ox, barrow viper, snow wolf
+  silks    the creatures fabrics come from: giant spider, harpy, gem moth, will-o'-wisp, phoenix
 
 A new monster: a draw function and its Creature(...) in one of these, and `"<id>": ("Monsters", beast("<id>"))` in subjects.py.
 Its Monsters/<id>.png is a head-and-shoulders portrait. In the fight (Beast.cs) it is drawn at 2x from its clips,
@@ -20,7 +21,7 @@ from PIL import Image, ImageDraw
 
 from .. import jobs
 from ..core import font, hexc
-from . import brutes, cave, hides, realms, roads, wilds  # noqa: F401 (the creatures register themselves)
+from . import brutes, cave, hides, realms, roads, silks, wilds  # noqa: F401 (the creatures register themselves)
 from .clay import CX, GROUND, Creature, clips
 
 CLIPS = ("idle", "attack", "hit", "death")

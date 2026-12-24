@@ -379,7 +379,7 @@ namespace Lemrov
 
             // ---- Crafting: turns logs, hides, cloth, bones, bars and gems into totems, gear, jewellery and workplaces ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "#2f7f70", "carve", "craft ", "carve");
-            crafting.HowTo = "Turn logs, flax, cotton, hides, feathers, bones, bars, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, leather and robes, jewellery, cooking dishes, vials and rank items (what other skills claim a rank with) like boats and the altar. Totems boost XP in other skills.";
+            crafting.HowTo = "Turn logs, flax, cotton, wool, hides, fabrics, feathers, bones, bars, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, leather and robes, jewellery, cooking dishes, vials and rank items (what other skills claim a rank with) like boats and the altar. Totems boost XP in other skills.";
 
             // ---- Fletching: bows and arrows for the Archery style, from logs, flax, feathers and bars ----
             var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "#806524", "fletch", "fletch ", "fletch");
@@ -393,7 +393,7 @@ namespace Lemrov
             InscriptionRecipes(c, inscription);
             StaffInscriptions(c, inscription);
             MagicSpells(c);
-            RobeRecipes(c, crafting); // robes take glyphs, so they come after Inscription
+            RobeRecipes(c, crafting);
             HunterGear(c, crafting);
             HunterSets(c, crafting);
             PotteryRecipes(c, crafting);
@@ -777,7 +777,6 @@ namespace Lemrov
             }
         }
 
-        /// <summary>Crafting's last group, Robes: Sorcery armour from cloth and glyphs.</summary>
         /// <summary>How each recipe is worked in Crafting's scene (NodeDef.SceneVerb; its motions: Tools/ArtGen art/craft_bench.py).</summary>
         static void CraftScenes(SkillDef crafting)
         {
@@ -833,16 +832,19 @@ namespace Lemrov
             Recipe(crafting, "craft_vial", "Empty Vial", 12, 2.5, 12, VialId, new ItemStack("molten_glass", 1)).Group = "Pottery & Glass";
         }
 
+        /// <summary>Crafting's Robes: the fabrics it weaves, then the Sorcery armour sewn from every tier's fabric.</summary>
         static void RobeRecipes(GameContent c, SkillDef crafting)
         {
-            // Sorcery robes: cloth woven from Foraging's cotton (1 hat, 2 bottom, 3 top) + 3 glyphs per cloth, a
-            // stronger glyph each tier. The least defence of the three armour kinds.
+            // Sorcery robes: one fabric per tier (1 hat, 2 bottom, 3 top) + one thread, as leather takes hides. The least
+            // defence of the three armour kinds. Three fabrics are woven here first; monsters drop the others.
+            Recipe(crafting, "craft_cloth_linen", "Linen", 5, 2.5, 7, "cloth_linen", new ItemStack("flax", 2)).Group = "Robes";
             Recipe(crafting, "craft_cloth", "Cloth", 10, 2.5, 8, "cloth", new ItemStack("cotton", 2)).Group = "Robes";
             // Hunter's fur felts into cloth too, three from every two (Game.SetMaterial picks it).
             var weave = crafting.Node("craft_cloth");
             weave.Materials.Add(new MaterialOption("cotton", 1));
             weave.Materials.Add(new MaterialOption("fur", 3));
-            int cloth = c.Item("cloth").SellValue;
+            Recipe(crafting, "craft_cloth_wool", "Wool Cloth", 35, 2.5, 18, "cloth_wool", new ItemStack("wool", 8)).Group = "Robes";
+            int thread = c.Item("thread").SellValue;
             var robePieces = new[] {
                 new { Id = "hat", N = "Hat", Slot = EquipSlot.Head, Cloth = 1, Def = 2, P = 0 },
                 new { Id = "robe_bottom", N = "Robe Bottom", Slot = EquipSlot.Legs, Cloth = 2, Def = 3, P = 2 },
@@ -851,10 +853,9 @@ namespace Lemrov
                 for (int i = 0; i < robePieces.Length; i++)
                 {
                     var p = robePieces[i];
-                    string glyph = "glyph_" + t.Glyph;
-                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Cloth * (cloth + 3 * c.Item(glyph).SellValue) * 1.2)), p.Slot,
+                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Cloth * t.ClothValue + thread) * 1.2)), p.Slot,
                         (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Magic, t.Wear, t.Tier);
-                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Cloth, t.Xp * p.Cloth, it.Id, new ItemStack("cloth", p.Cloth), new ItemStack(glyph, 3 * p.Cloth)).Group = "Robes";
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Cloth, t.Xp * p.Cloth, it.Id, new ItemStack(t.Cloth, p.Cloth), new ItemStack("thread", 1)).Group = "Robes";
                 }
         }
 

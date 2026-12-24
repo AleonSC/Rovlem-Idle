@@ -124,10 +124,11 @@ namespace Lemrov
             // Also bought in Farming's section of the shop's Supplies tab.
             compost.ShopPrice = Composting.ShopPrice;
             compost.ShopSkill = "farming";
-            // Cotton (Foraging): Crafting weaves it into cloth for Sorcery robes. Thread (from flax) stitches leather.
+            // Cotton (Foraging): Crafting weaves it into cloth, for the Cotton robes and furniture. Thread (from flax) stitches leather and robes.
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
-            Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
             Item(c, "thread", "Thread", ItemCategory.Resource, 3);
+            // Fabrics: one per robe tier, woven (Linen, Cloth, Wool Cloth) or dropped by monsters ready to use.
+            foreach (var t in RobeTiers) Item(c, t.Cloth, t.ClothName, ItemCategory.Resource, t.ClothValue);
             // Hides: dropped by monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
             foreach (var h in LeatherTiers)
             {
@@ -233,24 +234,27 @@ namespace Lemrov
             new LeatherTier { Id = "drakehide", Tier = 9, N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.2 },
             new LeatherTier { Id = "rifthide", Tier = 10, N = "Rifthide", Hide = "hide_rift", HideName = "Rift Hide", HideValue = 230, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88, DefMult = 1.2 } };
 
-        /// <summary>Leather and robes take this long per hide or cloth (coif 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.
+        /// <summary>Leather and robes take this long per hide or fabric (coif 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.
         /// A tier with a second material takes no longer for it.</summary>
         const double LeatherSecondsPer = 4.0;
 
-        sealed class RobeTier { public string Id, N, Glyph; public int Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
+        /// <summary>Cloth: the fabric it's made from, and what that sells for.</summary>
+        sealed class RobeTier { public string Id, N, Cloth, ClothName; public int ClothValue, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
 
-        /// <summary>Sorcery robes: a glyph per tier (Inscription; Archmage and Void share Void glyphs, as none sits at 70), one tier every 10 levels like leather.</summary>
+        /// <summary>Sorcery robes, one fabric per tier and made like leather, by Crafting alone: linen, cotton and wool are woven, the rest
+        /// dropped by monsters around the level they are worn at: skeletons, giant spiders, harpies, gem moths, will-o'-wisps, phoenixes
+        /// and the astral titan. One tier every 10 levels of wear.</summary>
         static readonly RobeTier[] RobeTiers = {
-            new RobeTier { Id = "apprentice", Tier = 1, N = "Apprentice", Glyph = "air", Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
-            new RobeTier { Id = "initiate", Tier = 2, N = "Initiate", Glyph = "earth", Wear = 10, Craft = 20, Mult = 1.75, Xp = 20 },
-            new RobeTier { Id = "adept", Tier = 3, N = "Adept", Glyph = "fire", Wear = 20, Craft = 29, Mult = 2.75, Xp = 26 },
-            new RobeTier { Id = "scholar", Tier = 4, N = "Scholar", Glyph = "dust", Wear = 30, Craft = 39, Mult = 3.4, Xp = 33, DefMult = 1.3 },
-            new RobeTier { Id = "mystic", Tier = 5, N = "Mystic", Glyph = "storm", Wear = 40, Craft = 49, Mult = 4.0, Xp = 40, DefMult = 1.6 },
-            new RobeTier { Id = "sage", Tier = 6, N = "Sage", Glyph = "steam", Wear = 50, Craft = 59, Mult = 4.75, Xp = 48, DefMult = 1.6 },
-            new RobeTier { Id = "arcane", Tier = 7, N = "Arcane", Glyph = "magma", Wear = 60, Craft = 69, Mult = 5.5, Xp = 56, DefMult = 1.6 },
-            new RobeTier { Id = "archmage", Tier = 8, N = "Archmage", Glyph = "void", Wear = 70, Craft = 79, Mult = 6.25, Xp = 65, DefMult = 1.6 },
-            new RobeTier { Id = "void", Tier = 9, N = "Void", Glyph = "void", Wear = 80, Craft = 89, Mult = 7.0, Xp = 75, DefMult = 1.6 },
-            new RobeTier { Id = "astral", Tier = 10, N = "Astral", Glyph = "soul", Wear = 90, Craft = 95, Mult = 9.5, Xp = 94, DefMult = 1.6 } };
+            new RobeTier { Id = "linen", Tier = 1, N = "Linen", Cloth = "cloth_linen", ClothName = "Linen", ClothValue = 6, Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
+            new RobeTier { Id = "cotton", Tier = 2, N = "Cotton", Cloth = "cloth", ClothName = "Cloth", ClothValue = 8, Wear = 10, Craft = 20, Mult = 1.75, Xp = 20 },
+            new RobeTier { Id = "shroud", Tier = 3, N = "Shroud", Cloth = "cloth_shroud", ClothName = "Shroud", ClothValue = 27, Wear = 20, Craft = 29, Mult = 2.75, Xp = 26 },
+            new RobeTier { Id = "wool", Tier = 4, N = "Wool", Cloth = "cloth_wool", ClothName = "Wool Cloth", ClothValue = 80, Wear = 30, Craft = 39, Mult = 3.4, Xp = 33, DefMult = 1.3 },
+            new RobeTier { Id = "spidersilk", Tier = 5, N = "Spider Silk", Cloth = "cloth_spider", ClothName = "Spider Silk", ClothValue = 90, Wear = 40, Craft = 49, Mult = 4.0, Xp = 40, DefMult = 1.6 },
+            new RobeTier { Id = "harpy", Tier = 6, N = "Harpy Feather", Cloth = "cloth_harpy", ClothName = "Harpy Feather", ClothValue = 105, Wear = 50, Craft = 59, Mult = 4.75, Xp = 48, DefMult = 1.6 },
+            new RobeTier { Id = "mothsilk", Tier = 7, N = "Mothsilk", Cloth = "cloth_moth", ClothName = "Mothsilk", ClothValue = 115, Wear = 60, Craft = 69, Mult = 5.5, Xp = 56, DefMult = 1.6 },
+            new RobeTier { Id = "wispweave", Tier = 8, N = "Wispweave", Cloth = "cloth_wisp", ClothName = "Wispweave", ClothValue = 230, Wear = 70, Craft = 79, Mult = 6.25, Xp = 65, DefMult = 1.6 },
+            new RobeTier { Id = "phoenix", Tier = 9, N = "Phoenix", Cloth = "cloth_phoenix", ClothName = "Phoenix Plume", ClothValue = 240, Wear = 80, Craft = 89, Mult = 7.0, Xp = 75, DefMult = 1.6 },
+            new RobeTier { Id = "astral", Tier = 10, N = "Astral", Cloth = "cloth_astral", ClothName = "Astral Silk", ClothValue = 275, Wear = 90, Craft = 95, Mult = 9.5, Xp = 94, DefMult = 1.6 } };
 
         sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; }
 

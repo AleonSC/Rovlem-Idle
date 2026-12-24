@@ -73,7 +73,8 @@ pass. Finish the content instead.
       bonuses under tier 1's (the `TrainingSupplies` test checks).
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it, and a second material if it takes one, `Hide2`; give a
       monster around the level it is worn at the drop, and add both to the `LeatherTiersAndHides` test), a robe
-      tier in `ContentDb.RobeTiers` (its glyph). Add the tier to `LEATHER`/`ROBES`, and every new hide to `HIDES`, in
+      tier in `ContentDb.RobeTiers` (its fabric is added with it: weave it in `RobeRecipes` or give a monster around that level the drop, and add it to the
+      `RobeTiersAndFabrics` test; robes take no glyphs). Add the tier to `LEATHER`/`ROBES`, every new hide to `HIDES` and every new fabric to `FABRICS`, in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` (its sprite:

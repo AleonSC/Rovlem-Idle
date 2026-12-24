@@ -75,6 +75,13 @@ namespace Lemrov
                 "Borrowed a cow. Returned soup.",
                 "Holds the north pass. Two caravans never came home.",
             } },
+            { "giant_spider", new[] {
+                "Offered to knit scarves. Nobody has seen the choir since.",
+                "Eight legs, one shoe stolen from each of eight people.",
+                "Moved into the town hall. Attends every meeting.",
+                "Caught the mayor. Let him go. Said he was stringy.",
+                "The goat path is all web now, and two goatherds are missing.",
+            } },
             { "wyvern", new[] {
                 "Took the chapel roof for a nest. The choir is cold.",
                 "Keeps stealing laundry. Prefers silk.",
@@ -89,6 +96,13 @@ namespace Lemrov
                 "Has been sleeping in the innkeeper's bed. Left hairs.",
                 "The pack comes lower each winter. They've reached the farms.",
             } },
+            { "harpy", new[] {
+                "Joined the choir uninvited. Hits notes that aren't there.",
+                "Stole every wig in the courthouse. Is wearing them.",
+                "Critiques travellers from above. Loudly. Accurately.",
+                "Dropped a tortoise on the poet. Again.",
+                "They wait over the high pass. The last party had no survivors.",
+            } },
             { "stone_golem", new[] {
                 "Stood in the mine's doorway for a week. Never said excuse me.",
                 "Posed as a statue. Won an award.",
@@ -96,12 +110,26 @@ namespace Lemrov
                 "Stepped on the foreman's lunch. It was a good lunch.",
                 "Their maker is long dead. Nobody else can tell them to stop.",
             } },
+            { "gem_moth", new[] {
+                "Ate a hole in the duchess's best coat. She was in it.",
+                "Drawn to the lighthouse. Ships drawn to the moth.",
+                "Laid eggs in the jeweller's window. He sold three.",
+                "Ate the crown. Left the hat part.",
+                "The miners breathed the dust off its wings. They can't get up.",
+            } },
             { "wraith", new[] {
                 "Haunting without a permit.",
                 "Walked through a wall at bath time. Didn't apologise.",
                 "Whispers the endings of books to people still reading them.",
                 "Moaned through a whole wedding. Some blame the groom.",
                 "Those who hear their name called from the marsh don't return.",
+            } },
+            { "will_o_wisp", new[] {
+                "Gave directions. Every one of them was a pond.",
+                "Posed as a lantern. Got promoted to street light.",
+                "Leads the night watch in circles. They've made friends.",
+                "Keeps reading over people's shoulders. Helpful, but damp.",
+                "Nine followed its light this month. None came back.",
             } },
             { "frost_giant", new[] {
                 "Sneezed. The harbour froze.",
@@ -116,6 +144,13 @@ namespace Lemrov
                 "Sleeps on four tons of unpaid taxes.",
                 "Ate a hero. Complained about the armour.",
                 "Burned three villages in a night. There can't be a fourth.",
+            } },
+            { "phoenix", new[] {
+                "Died on Tuesday. Back on Wednesday. Wants its things.",
+                "Set fire to the fire brigade.",
+                "Keeps claiming on its life insurance.",
+                "Sat on the bakery roof. The bread has never been better.",
+                "Where it rises next, a whole valley burns with it.",
             } },
             { "rift_stalker", new[] {
                 "Stole next Tuesday.",

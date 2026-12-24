@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: Sorcery's robes, one fabric a tier, by Crafting alone
+- Decision: "Build and merge with the new names and looks", on a proposal of one fabric a tier: 1 Linen (flax), 2 Cotton, 3 Shroud (Skeleton), 4 Wool (Husbandry),
+  5 Spider Silk (Giant Spider), 6 Harpy Feather (Harpy), 7 Mothsilk (Gem Moth), 8 Wispweave (Will-o'-Wisp), 9 Phoenix (Phoenix), 10 Astral (Astral Titan; its look stays).
+  Glyphs come out of robes: a hat takes 1 fabric, a bottom 2, a top 3, and 1 thread each.
+- Why: magic armor should be "of similar design" to the leather rework; "I think it should just use crafting for the gear since ranged only uses crafting too".
+- Rejected: keeping the old names and looks and changing only the materials; glyphs staying in the recipes.
+- Also approved, from the proposal: robes a player owns become the set of the same tier; Cloth stays for furniture, workplaces and the Cotton set; Skeletons lose the
+  extra coins the leather change gave them.
+- Details (Claude's choice, not yet approved): Wool Cloth takes 8 Wool, so it takes about as long to get as the fabrics round it. Linen and Cotton robes sell for less
+  than Apprentice and Initiate did (Cloth's price is used elsewhere, so it stays). The Astral Titan's coins went down a little for the silk. The new enemies' levels, numbers
+  and other drops (mushrooms, feathers and bird nests, gold ore and gems, silverbark, ironwood and coal), all within the side-income rules. The looks of the nine sets, the
+  fabrics and the five enemies.
+
 ## 2026-12-24: Archery's leather, one animal a tier
 - Decision: "Build and merge", on a proposal made from the owner's own list: 1 basic leather ("Add cows as a killable enemy in the second combat
   area"), 2 hard leather ("Add an animal with a thicker hide"), 3 snakeskin, 4 pigskin, 5 troll hide, 6 frost fur, 7 wyvern (scales and hide),

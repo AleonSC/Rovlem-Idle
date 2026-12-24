@@ -162,7 +162,7 @@ namespace Lemrov
                     Like = new[] { "wyvernhide_coif", "wyvernhide_chaps", "wyvernhide_body" }, E = GearEffect.Crit, V = 0.03,
                     Share = new[] { new ItemStack("fang", 75), new ItemStack("fur", 100) }, Rare = "dire_pelt" },
                 new { Id = "staghorn", N = "Staghorn", Names = new[] { "Hat", "Robe Bottom", "Robe Top" },
-                    Like = new[] { "arcane_hat", "arcane_robe_bottom", "arcane_robe_top" }, E = GearEffect.Thrift, V = 0.15,
+                    Like = new[] { "mothsilk_hat", "mothsilk_robe_bottom", "mothsilk_robe_top" }, E = GearEffect.Thrift, V = 0.15,
                     Share = new[] { new ItemStack("horn", 100), new ItemStack("musk", 20), new ItemStack("fur", 50) }, Rare = "crowned_antler" } })
             {
                 var ids = new string[slots.Length];

@@ -669,6 +669,38 @@ static partial class Tests
             Check(content.Item(t.To + "_body").Equip.ArmourTier == t.Tier, t.To + " is tier " + t.Tier);
     }
 
+    static void MigrateV30Robes()
+    {
+        // Sorcery's robes took their fabric's name: each piece becomes the one worn at the same level, wherever it is named.
+        var names = new[] { new[] { "apprentice", "linen" }, new[] { "initiate", "cotton" }, new[] { "adept", "shroud" }, new[] { "scholar", "wool" }, new[] { "mystic", "spidersilk" },
+            new[] { "sage", "harpy" }, new[] { "arcane", "mothsilk" }, new[] { "archmage", "wispweave" }, new[] { "void", "phoenix" }, new[] { "astral", "astral" } };
+        var pieces = new[] { "_hat", "_robe_bottom", "_robe_top" };
+        var st = GameState.CreateNew("old", "Old", T0);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 30L;
+        Func<string, long, object> stack = (id, n) => new Dictionary<string, object> { { "id", id }, { "n", n } };
+        var bank = new List<object> { stack("cloth", 70), stack("wool", 71), stack("glyph_void", 72) };
+        for (int i = 0; i < names.Length; i++) for (int k = 0; k < 3; k++) bank.Add(stack(names[i][0] + pieces[k], 1 + i * 3 + k));
+        d["bank"] = bank;
+        d["equipment"] = new Dictionary<string, object> { { "Head", "adept_hat" }, { "Body", "void_robe_top" } };
+        d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_sage_hat" }, { "timer", 0.5 } };
+        Json.GetObject(d, "skills")["crafting"] = new Dictionary<string, object> { { "xp", 500000.0 }, { "proficiency", new Dictionary<string, object> { { "craft_mystic_hat", 10.0 }, { "craft_cloth", 20.0 } } } };
+        Json.GetObject(d, "stats")["item.gained.archmage_robe_top"] = 3.0;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        for (int i = 0; i < names.Length; i++)
+            for (int k = 0; k < 3; k++)
+            {
+                string to = names[i][1] + pieces[k];
+                Check(s.Bank.Count(to) == 1 + i * 3 + k, names[i][0] + pieces[k] + " is " + to + " now: " + s.Bank.Count(to));
+                Check(content.Item(to).Equip.ArmourTier == i + 1, to + " is still tier " + (i + 1));
+            }
+        Check(s.Bank.Count("cloth") == 70 && s.Bank.Count("wool") == 71 && s.Bank.Count("glyph_void") == 72, "cloth, wool and glyphs stay");
+        Check(Gear.Worn(s, EquipSlot.Head) == "shroud_hat" && Gear.Worn(s, EquipSlot.Body) == "phoenix_robe_top", "worn pieces follow");
+        Check(s.CurrentAction != null && s.CurrentAction.NodeId == "craft_harpy_hat", "so does what you were making");
+        var prof = s.Skill("crafting").ProficiencyXp;
+        Check(prof["craft_spidersilk_hat"] == 10 && prof["craft_cloth"] == 20 && s.Stats.Get(Stat.ItemGained("wispweave_robe_top")) == 3, "and proficiency and statistics");
+    }
+
     static void MigrateV20Nails()
     {
         // Nails are smithed now: an action, queue step or daily task on a Construction nail recipe follows it to Smithing,
