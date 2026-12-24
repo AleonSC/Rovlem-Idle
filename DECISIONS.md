@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: Combat's strip and monsters slide out as drawers (mockups/combat-drawers)
+- Decision: "1 full, 2 fitted".
+  - The strip (Rotation, Style, Food, Gear) comes out from under the scene, as wide as the page and with its numbers. A button at the bottom left of the
+    animation bar toggles it, and it starts in view.
+  - The Route from town box is how you choose the area. Clicking an area's icon slides its monsters out from under the box, clicking it again retracts them.
+    Their box is fitted to their cards.
+- Why: the strip starts in view "so the player never misses it and toggling it off is their choice"; the headers were to be "simplified in terms of ease of
+  access", the monsters "in their own box rather than appearing as a header section".
+- Rejected: a small strip with names only; a monsters' box as wide as the page.
+- Details (Claude's choice, told to the owner with the mockup): the monsters start out; a hidden strip comes back on reload, as the eye button's list does; the
+  route loses its own fold arrow; the strip no longer scrolls away with the list. Told after building: the First Day step that asks for a kill takes the monsters out
+  once if they were put away.
+
 ## 2026-12-24: The Shop's new Skills tab is built; Trading Post and Reaper's Hall follow it in portrait only
 - Decision: "Build the shop but keep the trading post how it is except in portrait mode, make it work like the shop and remove the clerk from
   view in the portrait mode only. Same with the reaper"

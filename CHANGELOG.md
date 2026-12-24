@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- Combat: a pack button at the bottom left of the fight shows or hides the Rotation, Style, Food and Gear strip. The strip starts out, slides from under the fight, and is back after a reload if you hid it. It stays put now while the list scrolls, and on upright phones it is one row, not two
+- Combat: Route from town is how you pick where to fight. Click an area and its monsters slide out from under the route in their own box; click it again to put them away, or another to swap. The area's own bar is gone, so monsters start higher on the page
 - Shop: the Skills tab no longer has a row of small icons. It opens on Ready to buy: every new upgrade you can buy now, from every skill, the skill you're training first, then the cheapest. All skills shows a named drawer per skill, with how many new things it holds
 - Shop, on phones held upright: the Skills tab is a list. Each line says what the thing does, and its price tag buys it with one tap; tap the line itself for the whole card. Locked things are folded into one line at the end of each skill
 - Shop, on phones held upright: no shopkeeper. The shelves have the room
