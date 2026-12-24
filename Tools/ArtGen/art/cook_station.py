@@ -15,9 +15,10 @@ from PIL import Image, ImageDraw
 
 from . import arms, craft_bench
 from .cook_strip import BRASS, COPPER
-from .core import OUTLINE, hexc, shade
-from .craft_bench import BX, PARTS, ST, STEPS, TOP
+from .core import hexc, shade
+from .craft_bench import BX, PARTS, STEPS, TOP
 from .craft_strip import INK, TAU, box, mul
+from .item_icons.food import SOUP
 
 FOOD, SERVED = 20, 14  # px the items are drawn at on a station and on the table: a dish is a head and a half wide, not a whole cook
 SMALL = {"raw_shrimp": .75, "shrimp": .75}  # and what's smaller than the rest
@@ -55,32 +56,9 @@ def recipe(node_id):
     return "pan", RAW.get(i, "raw_" + i), i
 
 
-def bare(item, art):
-    """An item's square art without its painted shadow, steam and sparkles, cropped: the biggest piece inside an outline
-    (those float free of it; the shadow is as dark as the outline), and its own outline."""
-    a = np.asarray(art).copy()
-    a[a[..., 3] < 200] = 0
-    dark = a[..., :3].astype(int).sum(axis=2) <= sum(OUTLINE[:3])
-    on, best = {(x, y) for y, x in zip(*np.nonzero((a[..., 3] > 0) & ~dark))}, set()
-    while on:
-        todo, got = [on.pop()], set()
-        while todo:
-            x, y = q = todo.pop()
-            got.add(q)
-            for e in [(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)]:
-                if e in on:
-                    on.remove(e)
-                    todo.append(e)
-        best = max(best, got, key=len)
-    if item.endswith(("_tea", "_brew", "_stew", "_curry", "_soup", "burnt_food", "potato")):  # the wisps over a cup or bowl touch it
-        wide = [y for y in range(art.height) if sum(q[1] == y for q in best) > art.width * .4]
-        best = {q for q in best if q[1] >= wide[0]}
-    keep = np.zeros((art.height, art.width), bool)
-    for x, y in best:
-        keep[max(0, y - 1):y + 2, max(0, x - 1):x + 2] = True
-    a[~keep] = 0
-    a = Image.fromarray(a, "RGBA")
-    return a.crop(a.getbbox())
+def bare(art):
+    """An item's square art, cropped to what's drawn."""
+    return art.crop(art.getbbox())
 
 
 def colour(im):
@@ -89,14 +67,6 @@ def colour(im):
     p = a[a[..., 3] > 0][:, :3]
     lively = p[(p.sum(axis=1) > 150) & (p.max(axis=1) - p.min(axis=1) > 45)]
     return np.median(lively if len(lively) else p, axis=0)
-
-
-def broth(item, art):
-    """The row of soup across the top of a bowl (32 px art); anything else's own colour."""
-    if not item.endswith(("_soup", "_stew", "_curry")):
-        return tuple(int(v) for v in colour(art))
-    a = np.asarray(art).astype(int)[15, 6:26, :3]
-    return tuple(int(v) for v in np.median(a, axis=0))
 
 
 def food(kind, src, out, s):
@@ -108,7 +78,7 @@ def food(kind, src, out, s):
         if a.shape == b.shape:
             rgb = rgb + (b[..., :3] - rgb) * k
         else:
-            lum = rgb.sum(axis=2, keepdims=True) / 330
+            lum = np.minimum(rgb.sum(axis=2, keepdims=True) / colour(src).sum(), 1.25)  # as light or dark against the rest as it was raw
             rgb = rgb + (np.clip(colour(out) * lum, 0, 255) - rgb) * k * .85
         return Image.fromarray(np.dstack([rgb, a[..., 3]]).astype(np.uint8), "RGBA")
     if kind in ("oven", "pan"):  # pale dough turns golden
@@ -368,10 +338,10 @@ def _standing(a):
 def node_clips(node_id, item):
     """A recipe's clips for the strip. item(id, px): its art drawn that big."""
     kind, src, out = recipe(node_id)
-    small = lambda i, px: bare(i, item(i, round(px * SMALL.get(i, 1))))
+    small = lambda i, px: bare(item(i, round(px * SMALL.get(i, 1))))
     made, served = small(out, FOOD), small(out, SERVED)
     raw = small(src, FOOD) if src else None
-    br = broth(out, item(out, 32)) if kind == "pot" else None
+    br = SOUP[out][2][:3] if kind == "pot" else None
     work = []
     for s in list(range(PARTS)) + [None]:
         fd = None if kind == "pot" else food(kind, raw, made, s or 0)
@@ -384,7 +354,7 @@ def node_clips(node_id, item):
 
 def burnt(art):
     """Any burnt dish (art: burnt_food at FOOD px): the black lump pops off the station and goes up in smoke."""
-    a, n, out = _standing(bare("burnt_food", art)), craft_bench.HOP, []
+    a, n, out = _standing(bare(art)), craft_bench.HOP, []
     for i in range(BURNT_FRAMES):
         im, q, r = Image.new("RGBA", (n, n)), i / (BURNT_FRAMES - 1), random.Random(2)
         if q < .5:

@@ -5,10 +5,15 @@ import math
 from PIL import Image, ImageDraw
 
 from .core import hexc, shade
-from .philters import RECIPES
 from .pets import _eye
 
 VIOLET, VIOLET_LT = "#a98be8", "#d6c4ff"
+# A philter's recipe -> the potion it starts from, its glyph, how many (ContentDb.PhilterRows); how each is cast: arcana_poses.distil.
+RECIPES = {
+    "distill_storm_philter": ("lavender_focus", "storm", 4), "distill_mist_philter": ("barkskin_tonic", "steam", 4),
+    "distill_mirror_philter": ("thyme_haste", "smoke", 5), "distill_midas_philter": ("moonleaf_fortune", "magma", 5),
+    "distill_void_philter": ("glowcap_fury", "void", 4), "distill_star_philter": ("starfruit_swiftness", "soul", 4),
+}
 RUNE = "#cdb6ff"
 
 

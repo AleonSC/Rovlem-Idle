@@ -34,7 +34,7 @@ pass. Finish the content instead.
 - [ ] `ContentDb.Item(...)`: id, name, category, `SellValue > 0` (only `Currency` may be 0).
 - [ ] `Food` ⇔ `Heal > 0` (food, auto-eaten in combat) or `Stature > 0` (tea, auto-drunk while thieving), never
       both (`Validate()` checks). A new tea goes in `ContentDb.Teas` (Cooking brews it as `brew_<id>`) and in `TEAS`
-      in `Tools/ArtGen/art/foraging.py` with a `tea(...)` sprite.
+      in `Tools/ArtGen/art/foraging.py`; its icon goes in `DRINKS` in `art/item_icons/food.py` (a cup, mug or round flask).
 - [ ] A Cooking meal (the "Meals" group) sells for about 3x its ingredients' sell values, at least 2.5x
       (`CookingMealsProfit` test; `LEMROV_MEAL_PRICES=1 Tools/CoreTests/run.sh` prints each).
 - [ ] **Something gives it:** a node output or a monster drop. Otherwise the completion log can't be finished.
@@ -92,11 +92,12 @@ pass. Finish the content instead.
 - [ ] A potion (`ItemDef.Potion`: kind, effect, `Value`, `Doses`) is a `Misc` item with an effect of its kind (combat
       effects for combat potions; `Potions.IsCombat`). Add it as a row in `PotionRows` (`ContentDb.Herblore.cs`: its
       recipe, value and group follow), a description in `Descriptions`, and its colour and flask shape in `POTIONS`
-      (`art/herblore.py`). For its scene, add it to a place in `BREWED` (`art/brew_strip.py`) and its herbs and what rises
+      (`art/herblore.py`: "round" for combat, "tall" for skilling); its icon in `POTIONS` in `art/item_icons/potions.py`, a `flask` or `bottle` to match with
+      what it is brewed from as the stopper. For its scene, add it to a place in `BREWED` (`art/brew_strip.py`) and its herbs and what rises
       off it to `BREWS` (`art/brew_poses.py`). `Validate()` and the `HerbloreBrewing` test check (it must sell above its vial and inputs).
 - [ ] A philter (a `PotionEffect` from `Carry` on; `PotionDef.Philter`) bends a rule, never adds a plain boost. Add it as a row in `PhilterRows`
       (`ContentDb.Arcana.cs`: a finished potion of its kind, then glyphs; doses, time, XP and price follow), its words in `Potions.Effect`, a
-      description, its colours and sign in `PHILTERS` and its recipe in `RECIPES` (`art/philters.py`), and rows in `SPELLS` and `COUNT`
+      description, its icon in `PHILTERS` (`art/item_icons/potions.py`) and its recipe in `RECIPES` (`art/arcana.py`), and rows in `SPELLS` and `COUNT`
       (`art/arcana_poses.py`; the rest of its scene follows). It must work the same offline, and hired workers use no doses. `Validate()` and
       the `PhilterContent` test check.
 - [ ] A well (an Arcana spell, `NodeDef.Well`) is a row in `WellRows` (`ContentDb.Arcana.cs`): glyph inputs, no
@@ -134,7 +135,7 @@ pass. Finish the content instead.
       rows in level and value order (`GemRules` test checks).
 - [ ] A wish orb (the seven collectables, any action, very rare) is a `Misc` item with `Unique = true`, in
       `GameContent.WishOrbList` (`Validate()` checks: exactly seven, and only they are `Unique`). `Game.GainItem` caps a
-      `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `art/outfits.py`.
+      `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `orb(stars)` in `art/item_icons/magic.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
 - [ ] A hidden node (`NodeDef.HiddenTile`, set in `ContentDb.CartographyLinks` with `Hide`, or `HideAt` past Homeland) is in another skill than
@@ -166,7 +167,7 @@ pass. Finish the content instead.
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
       raw meat and the dish cooked from it, healing between the dishes around its level; `Validate()` checks every plain
-      animal has one). Sprites: its meat in `RAW_MEAT` and dish in `MEAT_DISHES` (`Tools/ArtGen/art/butchery.py`); the
+      animal has one). Sprites: its meat and dish in `MEATS` or `BOWLS`, the dish listed in `MEAT_DISHES` (`Tools/ArtGen/art/item_icons/food.py`); the
       butcher card shows the animal (`subjects.py`).
 - [ ] A Husbandry animal gets an Altar dedication in `ContentDb.AltarDedications` (favor and Rite hours, growing with its
       price; `Validate()` checks every animal has one and only animals do).
@@ -179,6 +180,7 @@ redraw one this way, never touch it up in the old style.
 - [ ] Big shapes, three flat tones a colour (`plain` does this), a dark outline. No texture, no small detail that has to be seen (under 2 px).
 - [ ] One accent colour at most besides the object's own: a red band, a gold collar, a badge.
 - [ ] A thing you could pick up. No plus signs, arrows, stars or sparks floating over it.
+- [ ] Cooked food: the raw one browned, with the grill's bars on it. No plate behind it; a stew or pie has its bowl or dish.
 - [ ] Tool tiers share the object and change its material (`METAL`), so a line of upgrades reads as one thing. Weapons and armour are the other
       way round: every tier has a shape of its own, the one you see worn (see Item).
 - [ ] Long tools lean to the right, head at the top (a pen, nib down); everything else stands on the bottom of the frame.
@@ -315,7 +317,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Smithing recipe: its id starts with `smelt_` or `smith_`, and its work scene is made from the item's sprite. If the id doesn't name its metal,
       add it to `raw()` (`Tools/ArtGen/art/forge_bench.py`), the bar it starts as; if its sprite has a painted shadow, add it to `SHADOWED` there.
 - [ ] Cooking recipe: its work scene is made from the items' sprites. If it isn't fried in a pan, name its station in both
-      `ContentDb.CookVerb` and `recipe()` (`Tools/ArtGen/art/cook_station.py`); a pan dish that isn't made from `raw_<dish>` goes in `RAW` there.
+      `ContentDb.CookVerb` and `recipe()` (`Tools/ArtGen/art/cook_station.py`); a pan dish that isn't made from `raw_<dish>` goes in `RAW` there, a pot dish's colour in `SOUP` (`art/item_icons/food.py`).
 - [ ] Construction recipe: its work scene is made from the item's sprite. If it isn't joined from boards with a hammer, name its kind of work in both
       `ContentDb.BuildVerb` and `kind()` (`Tools/ArtGen/art/build_bench.py`); if its frame isn't plain planks, its wood goes in `WOOD` there, or its metal in `BARE` (a core test checks the art is there).
 - [ ] Inscription recipe: its work scene is made from the item's sprite; add the light it is made in to `LIGHT` and the glyphs it uses to `USES`
@@ -521,7 +523,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A new `BlessingKind` needs its rule where that stat is worked out (through `Devotion.Bonus`), its text in
       `Devotion.Describe` and a test in `Tests.Devotion.cs`.
 - [ ] Art: the portrait `Gods/god_<id>` (`god()` in `Tools/ArtGen/art/devotion.py`, `GODS`) and the relic
-      (`relic()`, `RELICS`). A relic needs a description.
+      (`RELICS` in `art/item_icons/magic.py`). A relic needs a description.
 - [ ] Backdrop: the temple dressed for the god, a theme in `THEMES` (`Tools/ArtGen/art/backdrop_devotion.py`: walls,
       light, flames, window sky, statue, hangings, floor props) that makes `Backdrops/devotion_<id>`. It shows behind
       the node list while the god is your patron. The same theme makes the statue's pulsing glow

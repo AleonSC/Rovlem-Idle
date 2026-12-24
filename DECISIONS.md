@@ -12,6 +12,20 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The potion, glyph and relic icons go in the game (mockups/item-icons)
+- Decision: "Yes, put them in, merge both, and start the jewellery", to the 55 icons of sheets 16 and 17. They and the food icons go to `main`; jewellery,
+  totems and Thieving's finds are drawn next.
+- Why: not given.
+
+## 2026-12-24: The food, fish and farm icons go in the game (mockups/item-icons)
+- Decision: "Yes, put them in and start on the potions", to the 123 icons of sheets 12 to 14. Potions, incense, glyphs and relics are drawn next.
+- Why: not given.
+
+## 2026-12-24: Food icons: no plate behind cooked food (mockups/item-icons)
+- Decision: "No plate behind cooked food". A cooked fish or cut is the raw one browned, with the grill's bars on it. Applies to every cooked food icon.
+- Why: not given (said on seeing the cooked fish drawn on a round white plate).
+- Rejected: the plate behind every cooked fish and roast.
+
 ## 2026-12-24: The robes' fabrics are drawn again (mockups/item-icons)
 - Decision: "Use the folded fabrics and put them all in": set B of `10-fabrics` (each cloth a folded square; Harpy Feather and Phoenix Plume are feathers),
   and the 36 leather and robe icons and 4 hides go in the game with them.

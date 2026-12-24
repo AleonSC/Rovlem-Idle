@@ -2,7 +2,7 @@
 in light over a stone altar and a quill writes by itself. The room behind is scribe_strip.py; the small desk (anim.py desk_clips),
 "player_inscribe" and "bg_inscription" are the fallback, and Cartography's map table.
 
-Three kinds of work (kind(); NodeDef.SceneVerb from ContentDb.ScribeVerb says the same): "scribe_glyph" (the sign burns into bark),
+Three kinds of work (kind(); NodeDef.SceneVerb from ContentDb.ScribeVerb says the same): "scribe_glyph" (the sign burns into its slab),
 "scribe_staff" (runes climb it, its stone lights last), "scribe_sheet" (bark bleached into parchment). The hands loop over STEPS
 frames by the clock, as Crafting's (craft_bench.py), no tool in them so no tiers. Per recipe, "inscribe_<made>_...", all from the
 item's own sprite:
@@ -25,6 +25,7 @@ from .core import hexc
 from .craft_bench import lerp
 from .craft_strip import INK, box, mul
 from .inscription import GLYPHS
+from .item_icons.magic import BLANKS
 from .scribe_strip import mixc, rune
 
 STEPS, PARTS, FIND, FIND_PX, TAU = 12, 5, 7, 80, math.tau  # WorkScene.cs CraftSteps, CraftParts
@@ -152,17 +153,20 @@ def finished(rid):
 
 
 @functools.lru_cache(None)
+def bare_slab(rid):
+    """The glyph's slab before its sign is cut."""
+    a = BLANKS[rid].picture()
+    a = a.crop(a.getbbox())
+    im = Image.new("RGBA", (48, 48))
+    im.alpha_composite(a, (BX - a.width // 2, max(0, TOP - a.height)))
+    return im
+
+
+@functools.lru_cache(None)
 def sign(rid):
-    """The glyph's own pixels: whatever on the tablet isn't bark or edge. In writing order, slantwise from the top left."""
-    a = np.asarray(finished(rid)).astype(int)
-    b = np.asarray(sprite("glyph_air")).astype(int)
-    b = b[b[..., 3] > 200]
-    air = np.array(hexc(GLYPHS["air"])[:3])
-    bark = {tuple(p[:3]) for p in b if np.abs(p[:3] - air).sum() > 30}
-    ys, xs = np.nonzero(a[..., 3] > 0)
-    y0, x0, y1, x1 = ys.min(), xs.min(), ys.max(), xs.max()
-    pts = [(x, y) for y in range(y0 + 4, y1 - 3) for x in range(x0 + 3, x1 - 3) if tuple(a[y, x, :3]) not in bark]
-    return sorted(pts, key=sum)
+    """The glyph's own pixels: where the finished slab isn't the blank one. In writing order, slantwise from the top left."""
+    ys, xs = np.nonzero((np.asarray(finished(rid)) != np.asarray(bare_slab(rid))).any(axis=2))
+    return sorted(zip(xs.tolist(), ys.tolist()), key=sum)
 
 
 @functools.lru_cache(None)
@@ -175,18 +179,17 @@ def piece(rid, s):
     out, c = fin.copy(), light(rid)
     px = out.load()
     if k3 == "glyph":
-        pts = sign(rid)
-        face = max(((n, v) for n, v in out.getcolors(4096) if v[3]), key=lambda q: q[0])[1]
+        pts, plain = sign(rid), bare_slab(rid).load()
         cut = sum(pts[min(len(pts) - 1, int(len(pts) * s / 5))]) if s else -1
         for x, y in pts:
             if x + y >= cut:
-                px[x, y] = mul(face, .86 if (x + y) % 2 else 1) + (255,)  # pencilled in
+                px[x, y] = mul(plain[x, y][:3], .86 if (x + y) % 2 else 1) + (255,)  # pencilled in
             elif cut - x - y <= 4:
                 px[x, y] = mixc(c, (255, 255, 255), .75) + (255,)  # still wet with light
         done = {q for q in pts if sum(q) < cut}
-        for y in range(48):  # the bark glows round what is written
+        for y in range(48):  # the slab glows round what is written
             for x in range(48):
-                if (x, y) not in done and px[x, y][3] and sum(px[x, y][:3]) > 300:
+                if (x, y) not in done and px[x, y][3] and sum(px[x, y][:3]) > 100:
                     e = min((abs(x - u) + abs(y - v) for u, v in done), default=9)
                     if e < 4:
                         px[x, y] = mixc(px[x, y][:3], mixc(c, (255, 255, 255), .3), (.75, .75, .5, .25)[e]) + (255,)

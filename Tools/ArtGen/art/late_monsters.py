@@ -3,33 +3,6 @@
 from .core import hexc, shade
 
 
-def fish(body, belly, fin, cooked=False, spots=None, stripes=None):
-    """A fish lying left-to-right; cooked ones are browned with grill marks."""
-    body, belly, fin = hexc(body), hexc(belly), hexc(fin)
-    if cooked:
-        body, belly, fin = shade(body, 0.72), shade(belly, 0.8), shade(fin, 0.7)
-
-    def draw(c):
-        c.poly([(0.74, 0.50), (0.94, 0.30), (0.90, 0.50), (0.94, 0.70)], fin)  # tail
-        c.ellipse(0.10, 0.32, 0.80, 0.70, body)
-        c.ellipse(0.16, 0.50, 0.76, 0.70, belly)
-        c.poly([(0.36, 0.34), (0.48, 0.20), (0.60, 0.34)], fin)  # dorsal fin
-        c.poly([(0.40, 0.58), (0.50, 0.74), (0.54, 0.60)], shade(fin, 0.85))
-        if stripes:  # dark bars across the back (perch, mackerel)
-            for x in (0.30, 0.42, 0.54, 0.66):
-                c.line([(x, 0.36), (x + 0.03, 0.52)], hexc(stripes), 0.03)
-        if spots:
-            for x, y in ((0.40, 0.42), (0.52, 0.46), (0.62, 0.40), (0.30, 0.46)):
-                c.circle(x, y, 0.025, hexc(spots))
-        c.circle(0.22, 0.44, 0.04, hexc("#f4efe6"))
-        c.circle(0.215, 0.44, 0.02, (20, 14, 10, 255))
-        c.line([(0.14, 0.54), (0.20, 0.55)], shade(body, 0.55), 0.015)  # mouth
-        if cooked:
-            for x in (0.36, 0.48, 0.60):
-                c.line([(x, 0.34), (x - 0.06, 0.66)], (60, 34, 18, 255), 0.025)
-    return draw
-
-
 def fish_spot(water, fishc, foam="#bfe2f0"):
     """Fishing spot with a fish leaping out (colour per catch)."""
     water, foam, fishc = hexc(water), hexc(foam), hexc(fishc)

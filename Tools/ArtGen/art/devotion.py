@@ -19,9 +19,6 @@ GODS = ["solenne", "aurel", "meridane", "varkhul", "pellwick", "korrath", "morva
 INCENSE = {"incense_ash": ("#8a8682", "#6a6662"), "incense_sage": ("#8caa78", "#6e8c5a"), "incense_thyme": ("#6e9650", "#c8a03c"),
            "incense_lavender": ("#a082c8", "#8264aa"), "incense_moonleaf": ("#96bedc", "#5a78b4"), "incense_glowcap": ("#e68c3c", "#c85a28"),
            "incense_starbloom": ("#fae68c", "#dcb450")}
-RELICS = ["relic_sun_disc", "relic_gilded_coin", "relic_drowned_crown", "relic_anvil_heart", "relic_loaded_die", "relic_red_standard", "relic_widow_veil"]
-
-
 def _flame(c, cx, base, h, w, cols):
     for i, col in enumerate(cols):
         s = 1 - i * 0.22
@@ -115,67 +112,6 @@ def god(god_id):
     return draw
 
 
-def relic(relic_id):
-    """The relics, one per god."""
-    def draw(c):
-        if relic_id == "relic_gilded_coin":  # a gold coin stamped with scales
-            gold, deep = hexc("#f0c040"), hexc("#a8741e")
-            c.circle(0.5, 0.52, 0.36, deep)
-            c.circle(0.5, 0.50, 0.33, gold)
-            c.rect(0.47, 0.30, 0.53, 0.68, deep)
-            c.rect(0.30, 0.34, 0.70, 0.39, deep)
-            c.rect(0.38, 0.66, 0.62, 0.71, deep)
-            c.poly([(0.26, 0.40), (0.38, 0.40), (0.32, 0.54)], deep)
-            c.poly([(0.62, 0.40), (0.74, 0.40), (0.68, 0.54)], deep)
-            c.circle(0.36, 0.34, 0.05, hexc("#fff2b0"))
-        elif relic_id == "relic_sun_disc":
-            gold, deep = hexc("#f0c040"), hexc("#a8741e")
-            c.circle(0.5, 0.5, 0.36, deep)
-            c.circle(0.5, 0.48, 0.33, gold)
-            c.circle(0.5, 0.48, 0.18, deep)
-            c.circle(0.5, 0.48, 0.15, shade(gold, 1.15))
-            c.circle(0.38, 0.34, 0.05, hexc("#fff2b0"))
-        elif relic_id == "relic_drowned_crown":
-            coral, pearl = hexc("#e0607a"), hexc("#f4f0f8")
-            c.poly([(0.14, 0.70), (0.14, 0.30), (0.30, 0.46), (0.50, 0.20), (0.70, 0.46), (0.86, 0.30), (0.86, 0.70)], coral)
-            c.rect(0.14, 0.62, 0.86, 0.76, shade(coral, 0.7))
-            for x in (0.30, 0.50, 0.70):
-                c.circle(x, 0.69, 0.04, pearl)
-            c.circle(0.50, 0.84, 0.03, hexc("#5ac0d0"))  # a drip
-        elif relic_id == "relic_anvil_heart":
-            iron, glow = hexc("#5a5e66"), hexc("#ee6a2a")
-            c.circle(0.38, 0.42, 0.18, iron)
-            c.circle(0.62, 0.42, 0.18, iron)
-            c.poly([(0.20, 0.48), (0.80, 0.48), (0.50, 0.86)], iron)
-            c.line([(0.36, 0.40), (0.48, 0.54), (0.44, 0.66)], glow, 0.05)
-            c.line([(0.48, 0.54), (0.62, 0.46)], glow, 0.05)
-            c.circle(0.30, 0.34, 0.04, shade(iron, 1.6))
-        elif relic_id == "relic_loaded_die":
-            face, side, pip = hexc("#efe6d0"), hexc("#c8bca0"), hexc("#2a7a3a")
-            c.poly([(0.20, 0.36), (0.52, 0.22), (0.82, 0.34), (0.50, 0.48)], face)
-            c.poly([(0.20, 0.36), (0.50, 0.48), (0.50, 0.86), (0.20, 0.72)], side)
-            c.poly([(0.50, 0.48), (0.82, 0.34), (0.82, 0.70), (0.50, 0.86)], shade(side, 0.85))
-            c.circle(0.51, 0.35, 0.04, pip)
-            for x, y in ((0.30, 0.50), (0.40, 0.66)):
-                c.circle(x, y, 0.035, pip)
-            for x, y in ((0.60, 0.52), (0.72, 0.48), (0.60, 0.70), (0.72, 0.64)):
-                c.circle(x, y, 0.03, pip)
-        elif relic_id == "relic_red_standard":
-            pole, red = hexc("#8a6a42"), hexc("#c23a32")
-            c.line([(0.24, 0.08), (0.24, 0.92)], pole, 0.06)
-            c.circle(0.24, 0.08, 0.04, hexc("#e0b040"))
-            c.poly([(0.27, 0.12), (0.82, 0.16), (0.74, 0.34), (0.82, 0.56), (0.27, 0.52)], red)
-            c.poly([(0.60, 0.40), (0.70, 0.48), (0.66, 0.54)], shade(red, 0.6))  # a tear
-        else:  # widow's veil
-            lace, dark = hexc("#3a2e44"), hexc("#6a5a7a")
-            c.poly([(0.18, 0.86), (0.30, 0.22), (0.50, 0.12), (0.70, 0.22), (0.82, 0.86)], lace)
-            c.poly([(0.30, 0.86), (0.38, 0.40), (0.50, 0.32), (0.62, 0.40), (0.70, 0.86)], dark)  # the fold
-            c.line([(0.18, 0.86), (0.82, 0.86)], hexc("#9a8aaa"), 0.03)  # lace hem
-            c.circle(0.50, 0.24, 0.06, hexc("#a83a4a"))  # a dried rose pinned at the crown
-            c.circle(0.50, 0.24, 0.03, hexc("#d05a6a"))
-    return draw
-
-
 def altar():
     """The Priest rank's workplace: a stone altar with a small fire and a cloth runner."""
     stone, cloth = hexc("#8a8682"), hexc("#b8475e")
@@ -242,34 +178,4 @@ def pet_ember():
         c.line([(0.68, 0.70), (0.78, 0.62)], hexc("#ee6a2a"), 0.05)
         for x, y in ((0.20, 0.30), (0.82, 0.22), (0.70, 0.08)):
             c.rect(x - 0.02, y - 0.02, x + 0.02, y + 0.02, hexc("#ffe27a"))  # sparks
-    return draw
-
-
-def incense(item_id):
-    """Incense: a clay dish holding a smouldering ash cone or three coloured sticks, smoke curling up."""
-    head, band = (hexc(v) for v in INCENSE[item_id])
-    clay = hexc("#9a6040")
-    smoke = (210, 206, 200, 190)
-
-    def draw(c):
-        c.ellipse(0.20, 0.88, 0.80, 0.98, (0, 0, 0, 60))
-        c.poly([(0.24, 0.74), (0.76, 0.74), (0.68, 0.94), (0.32, 0.94)], clay)  # the dish
-        c.rect(0.24, 0.72, 0.76, 0.76, shade(clay, 1.3))
-        c.rect(0.30, 0.82, 0.70, 0.86, band)
-        if item_id == "incense_ash":
-            c.poly([(0.34, 0.74), (0.50, 0.40), (0.66, 0.74)], head)  # a pressed cone
-            c.poly([(0.42, 0.62), (0.50, 0.44), (0.54, 0.56)], shade(head, 1.3))
-            c.circle(0.50, 0.42, 0.03, hexc("#ee6a2a"))
-            tips = [(0.50, 0.40)]
-        else:
-            tips = []
-            for x, top in ((0.38, 0.40), (0.50, 0.30), (0.62, 0.42)):
-                c.line([(x, top + 0.14), (x, 0.74)], hexc("#6e4a2a"), 0.025)  # reed
-                c.rect(x - 0.035, top, x + 0.035, top + 0.18, head)  # the coated stick
-                c.rect(x - 0.035, top, x - 0.01, top + 0.18, shade(head, 1.25))
-                c.circle(x, top, 0.025, hexc("#f6a33a"))  # lit tip
-                tips.append((x, top))
-        for k, (x, y) in enumerate(tips):  # smoke
-            for j in range(3):
-                c.circle(x + (0.04 if (j + k) % 2 else -0.04), y - 0.08 - j * 0.09, 0.03, (smoke[0], smoke[1], smoke[2], smoke[3] - j * 50))
     return draw

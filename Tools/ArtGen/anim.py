@@ -173,7 +173,7 @@ def item_small(item_id, px):
 
 def item_drawn(item_id, px):
     """An item drawn afresh at px, its lines still 1 px (item_small squeezes the 32 px art)."""
-    return render(artgen.SUBJECTS[item_id][1], artgen.Style("item", px, 1, 1, False))
+    return artgen.SUBJECTS[item_id][1].sized(px)
 
 
 def burst(f, cx, cy, t, colors, n=6, speed=3.0, grav=0.5, size=2, seed=0):
@@ -428,7 +428,7 @@ def spot_clips(spot_id, catch_item):
     hit = []
     splash = [RIPPLE + (200,), (255, 255, 255, 230)]
     if detail == "cage":  # hauled up dripping with the catch inside, then lowered back
-        catch = item_small(catch_item, 8)
+        catch = item_drawn(catch_item, 8)
         for i, lift in enumerate((3, 9, 14, 15, 14, 9, 4)):
             f = frame()
             d = ImageDraw.Draw(f)
@@ -444,7 +444,7 @@ def spot_clips(spot_id, catch_item):
                 burst(f, bx, by, 2, splash, n=8, speed=2.0, seed=5)
             hit.append(f)
         return {"idle": idle, "rest": rest, "hit": hit}
-    fish = item_small(catch_item, 12)
+    fish = item_drawn(catch_item, 10)
     arc = ((0, 0), (2, -7), (5, -13), (8, -16), (11, -14), (13, -8), (14, -2))
     for i, (ax, ay) in enumerate(arc):
         f = frame()
@@ -456,7 +456,8 @@ def spot_clips(spot_id, catch_item):
                 d.line([(bx + dx, by), (bx + dx + dx // 2, by - hgt + abs(dx) // 2)], fill=(235, 248, 255, 230))
         burst(f, bx, by, i + 1, splash, n=10, speed=2.4, seed=5)
         if i < 6:
-            f.alpha_composite(fish.rotate(-20 - i * 30, resample=Image.NEAREST), (bx - 6 + ax, by - 8 + ay))
+            b = fish_poses.turned(fish, -20 - i * 30)
+            f.alpha_composite(b, (bx + ax - b.width // 2, by - 2 + ay - b.height // 2))
         else:  # dives back in
             _ring(d, bx + 14, by + 1, 3, 200, (230, 245, 250))
         hit.append(f)
@@ -916,7 +917,7 @@ def target_clips(skill, node_id):
         return rock_clips(node_id)
     if skill == "fishing":
         # small (the fallback), and the work scene's
-        return dict(spot_clips(node_id, SPOT_CATCH[node_id]), **fish_poses.spot_clips(node_id, lambda px: item_small(SPOT_CATCH[node_id], px)))
+        return dict(spot_clips(node_id, SPOT_CATCH[node_id]), **fish_poses.spot_clips(node_id, lambda px: item_drawn(SPOT_CATCH[node_id], px)))
     if skill == "smithing":
         if node_id in SMELT_ORE:  # the furnace and mould (art/forge.py)
             small = forge.smelt_clips(frame, item_small(RECIPE_OUTPUT[node_id], 14), SMELT_ORE[node_id], burst)

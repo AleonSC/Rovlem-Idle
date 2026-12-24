@@ -1,4 +1,4 @@
-"""Herblore: potions (round flasks, by colour), the empty vial, the apothecary table, the skill icon and the pet."""
+"""Herblore: the potions' colours (their icons: item_icons/potions.py), the apothecary table, the skill icon and the pet."""
 
 from .core import hexc, shade
 from .pets import _eye
@@ -13,62 +13,6 @@ POTIONS = {
 }
 
 GLASS = "#d4e8f0"
-CORK = "#9a6a3c"
-
-
-def _flask(c, liquid, shape, fill=0.62):
-    glass = hexc(GLASS)
-    edge = shade(glass, 0.55)
-    if shape == "tall":
-        c.rect(0.34, 0.24, 0.66, 0.92, edge)
-        c.rect(0.37, 0.26, 0.63, 0.89, glass)
-        if liquid is not None:
-            top = 0.89 - 0.6 * fill
-            c.rect(0.37, top, 0.63, 0.89, liquid)
-            c.rect(0.37, top, 0.63, top + 0.04, shade(liquid, 1.35))
-        c.rect(0.40, 0.30, 0.44, 0.62, (255, 255, 255, 200))
-        c.rect(0.36, 0.10, 0.64, 0.24, hexc(CORK))
-        c.rect(0.36, 0.10, 0.64, 0.13, shade(hexc(CORK), 1.3))
-        return
-    c.circle(0.50, 0.66, 0.30, edge)
-    c.circle(0.50, 0.66, 0.27, glass)
-    if liquid is not None:
-        # The liquid fills the bottom of the bowl: a disc clipped by a band, drawn as stacked rects.
-        top = 0.93 - 0.54 * fill
-        y = top
-        while y < 0.92:
-            dy = abs(0.66 - y - 0.015)
-            half = max(0.0, (0.27 ** 2 - dy ** 2)) ** 0.5
-            c.rect(0.50 - half, y, 0.50 + half, y + 0.03, liquid)
-            y += 0.03
-        half = max(0.0, (0.27 ** 2 - (0.66 - top) ** 2)) ** 0.5
-        c.rect(0.50 - half, top, 0.50 + half, top + 0.03, shade(liquid, 1.35))
-    c.rect(0.42, 0.22, 0.58, 0.42, edge)
-    c.rect(0.44, 0.24, 0.56, 0.42, glass)
-    c.circle(0.38, 0.58, 0.04, (255, 255, 255, 210))
-    if shape == "elixir":  # a gold star stopper
-        c.poly([(0.50, 0.02), (0.56, 0.14), (0.68, 0.15), (0.58, 0.22), (0.62, 0.32), (0.50, 0.25), (0.38, 0.32), (0.42, 0.22), (0.32, 0.15), (0.44, 0.14)], hexc("#f3cd75"))
-    else:
-        c.rect(0.40, 0.10, 0.60, 0.24, hexc(CORK))
-        c.rect(0.40, 0.10, 0.60, 0.13, shade(hexc(CORK), 1.3))
-
-
-def potion(potion_id):
-    """A potion: its flask with the brew inside."""
-    col, shape = POTIONS[potion_id]
-
-    def draw(c):
-        c.ellipse(0.22, 0.88, 0.78, 0.98, (0, 0, 0, 60))
-        _flask(c, hexc(col), shape)
-    return draw
-
-
-def vial():
-    """The Empty Vial (bought in the Herblore shop)."""
-    def draw(c):
-        c.ellipse(0.28, 0.88, 0.72, 0.98, (0, 0, 0, 60))
-        _flask(c, None, "tall")
-    return draw
 
 
 def apothecary_table():

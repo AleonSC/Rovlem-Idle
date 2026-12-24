@@ -2,6 +2,8 @@
 (art/beasts/clay.py) as the beasts are; the node cards' beasts are wild_beasts.py's pictures."""
 import math
 
+from PIL import Image
+
 from . import wild_beasts
 from .beasts.clay import CX, GROUND, Clay, ramp
 
@@ -13,8 +15,9 @@ ROPE = ramp("#3c2a1a", "#6c4e30", "#a07c4c", "#ccaa74", "#ecd4a4")
 class Icon(object):
     """A subject whose picture is finished as it comes (core.render)."""
 
-    def __init__(self, make):
-        self.make, self.done = make, None
+    def __init__(self, make, sized=None):
+        """sized(px): the picture drawn afresh that big, where it can be (plain.plain)."""
+        self.make, self.done, self.sized = make, None, sized or (lambda px: self.picture().resize((px, px), Image.NEAREST))
 
     def picture(self):
         if self.done is None:

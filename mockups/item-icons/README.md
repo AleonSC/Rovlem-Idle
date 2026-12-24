@@ -7,8 +7,8 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 | 1. Weapons and armour (219) | `1-plate`, `2-leather-and-robes`, `3-bows-staves-arrows`, `4-rare-and-stealth`, `5-small` | In the game (`Tools/ArtGen/art/item_icons/`) |
 | 2. Wood, ore, bars, gems, hides, cloth, Hunter's finds (88) | `6-wood-ore-bars`, `7-hides-gems-rest`, `8-small` | In the game (`Tools/ArtGen/art/item_icons/materials.py`) |
 | New sets that came in with the merge of 12-24: Snakeskin, Pigskin, Shadowhide, nine robes (36), their hides (4) and fabrics (9, and Cloth again) | `9-new-leather-and-robes`, `11-small`; the fabrics in `10-fabrics` (B, folded) | In the game (`cloth.py`, `robes.py`, `materials.py`) |
-| 3. Food, fish and farm goods | | To draw |
-| 4. Potions, incense, glyphs and relics | | To draw |
+| 3. Food, fish and farm goods (123) | `12-fish-and-meat`, `13-dishes-and-drinks`, `14-farm`, `15-small` | In the game (`food.py`, `farm.py`) |
+| 4. Potions, philters, incense, glyphs, relics, wish orbs (55) | `16-potions-and-incense`, `17-glyphs-and-relics`, `18-small` | In the game (`potions.py`, `magic.py`) |
 | 5. Jewellery, totems, Hunter's and Thieving's finds | | To draw |
 | 6. Furniture and the rest | | To draw |
 
@@ -26,4 +26,19 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 - The Fox Pelt is the old Tanned Hide.
 - The first fabrics were turned down ("The fabrics look bad"): every one was a different thing and the folded ones looked like slabs. Then the cloths shared one object, drawn two ways: A, a bolt; B, folded, which the owner picked. The Harpy Feather and Phoenix Plume are feathers in both. Cloth changed with them.
 
-**Redo**: `python3 make.py` (the new sets' sheets, from the game's own icons; for the next group, give it that group's module, lines and `BEFORE`).
+**Group 3, to know**
+- Every fish has an outline of its own, and every raw cut is a different cut of meat, not one shape in other colours.
+- Cooked is the raw one browned, with the grill's bars; a fish keeps the colour of its fins. No plate behind it (the owner). Stews are in bowls, each its own.
+- The Starfeast Platter still stands on its gold platter, as it is named for it.
+- No steam and no stars floating over anything (the icon rules).
+- Teas share one cup: its colour and what is on the rim tell them apart. Seeds share one pouch with the crop on it, saplings one root ball with the fruit on the tree.
+- Milk is a bottle now, not a pail. Compost is a tub.
+
+**Group 4, to know**
+- A potion's stopper is what it is brewed from, so each has an outline of its own. Combat potions are round flasks, skilling ones square bottles, as before.
+- Philters are cut glass on a gold foot, each bottle in the shape of what it does.
+- Incense burns in one brass bowl; what stands in it differs. No smoke over it (the icon rules).
+- A glyph's whole slab has its element's colour, with one big sign on it.
+- The Sun Disc has rays, so it isn't a second coin. The veil hangs from a widow's hat.
+
+**Redo**: `python3 make.py` (group 4; for the next group, give it that group's module, lines and `BEFORE`).

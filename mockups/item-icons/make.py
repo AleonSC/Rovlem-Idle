@@ -6,11 +6,11 @@ import subprocess
 from PIL import Image, ImageDraw
 
 import gamekit  # noqa: F401
-from art.item_icons import ITEM_ICONS
 from art.core import font
+from art.item_icons import magic, potions
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BEFORE = "3ed71346c"  # the last commit with these sets' first icons
+BEFORE = "6a795a7eb"  # the last commit with this group's first icons
 BACK, CARD, INK, GOLD = "#15110f", "#231d1a", "#cbbfae", "#ecc468"
 S = 3
 
@@ -20,14 +20,19 @@ def old(k):
     return Image.open(io.BytesIO(png)).convert("RGBA")
 
 
-ROBES = "linen cotton shroud wool spidersilk harpy mothsilk wispweave phoenix".split()
+W = lambda s: s.split()
 SHEETS = {
-    "9-new-leather-and-robes": ("The new leather, robes and hides", [[t + "_" + p for t in ROBES] for p in ("hat", "robe_top", "robe_bottom")]
-                                + [["%s_%s" % (t, p) for t in ("snakeskin", "pigskin", "shadowhide") for p in ("coif", "body", "chaps")], ["hide_" + h for h in "snake pig shadow fox".split()]]),
+    "16-potions-and-incense": ("Potions, philters and incense", [
+        W("nettle_draught berry_brawn barkskin_tonic mint_mending mushroom_might lavender_focus glowcap_fury starbloom_elixir"),
+        W("ashen_draught sage_focus thyme_haste moonleaf_fortune sunfruit_vigor starfruit_swiftness vial"),
+        [k + "_philter" for k in W("storm mist mirror midas void star")], ["incense_" + k for k in W("ash sage thyme lavender moonleaf glowcap starbloom")]]),
+    "17-glyphs-and-relics": ("Glyphs, relics and wish orbs", [
+        ["glyph_" + k for k in W("air water earth fire dust mud storm")], ["glyph_" + k for k in W("smoke steam magma void soul training")],
+        ["relic_" + k for k in W("sun_disc gilded_coin drowned_crown anvil_heart loaded_die red_standard widow_veil")], ["wish_orb_%d" % n for n in range(1, 8)]]),
 }
 
 
-NEW = {k: ITEM_ICONS[k][1] for _, lines in SHEETS.values() for ks in lines for k in ks}
+NEW = dict(potions.ICONS, **magic.ICONS)
 
 
 def sheet(name, title, lines):
@@ -62,4 +67,4 @@ def small(name, icons, s=2, n=15):
 if __name__ == "__main__":
     for k, v in SHEETS.items():
         sheet(k, *v)
-    small("11-small", NEW, n=13)
+    small("18-small", NEW, n=11)

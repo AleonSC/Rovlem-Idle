@@ -201,6 +201,11 @@ def _splash(node, k):
     return im
 
 
+def turned(fish, deg):
+    """A fish's icon (it stands on a slant, head up to the right), laid flat with its head to the left, then turned deg."""
+    return fish.transpose(Image.FLIP_LEFT_RIGHT).rotate(45 + deg, Image.NEAREST, expand=True)
+
+
 def _landing(node, k, fish):
     """The catch k frames after it left the water, on its way into the creel."""
     im, u = _splash(node, k), k / 8
@@ -219,7 +224,8 @@ def _landing(node, k, fish):
     if k < 7:  # on the line, off the rod as it stands by then (frames of 14 fps)
         tip = points(IMPACT if k < 2 else RECOVER if k < 3 else RECOVER + 1)[3]
         d.line((*tip, x, y), fill=LINE)
-    b = fish.rotate(-80 + k * 9 + (10 if k % 2 else -10), Image.NEAREST, expand=True)
+    b = turned(fish, -80 + k * 9 + (10 if k % 2 else -10))
+    b = b.crop(b.getbbox())
     im.alpha_composite(b, (max(0, int(x - b.width / 2)), max(0, int(y - 2))))
     for i in range(4):  # dripping
         q = y + 8 + i * 4 + k % 3
@@ -233,8 +239,8 @@ def creel(n, fish):
     im, x, y = Image.new("RGBA", (CW, 48)), CREEL, 46
     ImageDraw.Draw(im).ellipse((x - 2, y - 1, x + 15, y + 1), fill=(20, 24, 14, 90))
     for i in range(n):
-        b = fish.rotate((70, 105, 80, 95, 88)[i], Image.NEAREST, expand=True)
-        im.alpha_composite(b, (x - 3 + (0, 5, 2, 7, 4)[i], y - 15 - (0, 1, 2, 1, 4)[i]))
+        b = turned(fish, (70, 105, 80, 95, 88)[i])
+        im.alpha_composite(b, (x + 3 + (0, 5, 2, 7, 4)[i] - b.width // 2, y - 9 - (0, 1, 2, 1, 4)[i] - b.height // 2))
 
     def box(d):
         d.polygon([(x - 1, y - 7), (x + 13, y - 7), (x + 11, y), (x + 1, y)], fill=(176, 130, 78))
@@ -247,8 +253,8 @@ def creel(n, fish):
 
 
 def spot_clips(node, small):
-    """The spot's clips in strip mode. small(px): its catch as a sprite that size."""
+    """The spot's clips in strip mode. small(px): its catch drawn that size."""
     cut = lambda im: im.crop((AT, 0, CW, 48))
-    on = small(9 if node == POT else 20 if node in BIG else 16)
+    on = small(9 if node == POT else 16 if node in BIG else 13)
     return {"work": [work(node, f, on) for f in range(FRAMES)], "burst": [cut(_splash(node, k)) for k in range(9)],
-            "find": [cut(_landing(node, k, on)) for k in range(9)], "creel": [creel(n, small(12)) for n in range(6)]}
+            "find": [cut(_landing(node, k, on)) for k in range(9)], "creel": [creel(n, small(9 if node == POT else 10)) for n in range(6)]}
