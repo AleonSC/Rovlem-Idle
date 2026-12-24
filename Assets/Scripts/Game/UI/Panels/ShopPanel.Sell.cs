@@ -55,7 +55,7 @@ namespace Lemrov.Unity.UI
             foreach (SellSort ss in Enum.GetValues(typeof(SellSort)))
             {
                 var mode = ss;
-                sellSortRow.Add(Chip(null, ss.ToString(), false, mode, () => { sellSort = mode; Ui.MarkSelected(sellSortRow, mode); sellDirty = true; }));
+                sellSortRow.Add(Chip(null, ss.ToString(), mode, () => { sellSort = mode; Ui.MarkSelected(sellSortRow, mode); sellDirty = true; }));
             }
             Ui.MarkSelected(sellSortRow, sellSort);
             HoverCard.Hint(sellSortRow, "Found: the order you first got them. Worth: what the whole stack sells for.");

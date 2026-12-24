@@ -221,10 +221,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   your items on the shelf under them, on name tags with what they pay for all of it; the shelves scroll as one list, sliding under the awning; your rank is on the counter. How many fit a
   row follows the width; big crates only when six or fewer fit one row. `TradingPostPanel.Deal.cs`: the picked good's card in the Shop's Skills card
   look, five amounts as piles (selling: 10, 100, Half, Keep 1, All) or Custom, kept from good to good. When the pick sells out the next one is picked.
-  `TradingPostPanel.Booth.cs`: the merchant at his counter over that card (the counter's front), the pick beside him: a loop per look in three shapes (wide, `_slim` on 4:3
-  screens, `_portrait` on phones whose page is at least `MannedHeight`: `.manned`), `Tools/ArtGen/art/living_booth.py`, `trading_booth_living_<look>`, played by `LivingLooks` at any
+  `TradingPostPanel.Booth.cs`: the merchant at his counter over that card (the counter's front), the pick beside him: a loop per look in two shapes (wide, `_slim` on 4:3
+  screens; none upright), `Tools/ArtGen/art/living_booth.py`, `trading_booth_living_<look>`, played by `LivingLooks` at any
   graphics setting (Reduce motion holds it still). `trading.uss` shows it at 3 px a pixel (a core test compares the sizes). With living light backdrops on,
   the market shows behind the page (`PageScene`, see Art); nothing on it is frosted.
+  Upright (`TradingPostPanel.Market.cs`, mockups/trading-post-skills) there are no signs or merchant: `LayPage` shows For sale (a small stall per skill,
+  `MakeKiosk`; a tap opens the stall), Your items (`FillWall`: every stall's goods of yours, best rate first, the shop's price behind a fold, over the
+  deal card) or a stall with a back button.
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
@@ -323,7 +326,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     The page (mockups/reaper-shop) is the Shop's layout in black wood, bone and iron, art `Tools/ArtGen/art/hall_pieces.py` (`Art/Ui/hall_*`, only
     these: `artgen.py hall`). `ReaperHallPanel.Cabinet.cs`: the shelves (Boons and Protection, Relics, his Keep behind bars, on more shelves as it
     fills) and the base; `ReaperHallPanel.Counter.cs`: the picked thing on his counter, its card, and where everything goes. It follows
-    his room (`living_crypt.py`) at every page size, lit or not: with living light off, a still of the counter (`hall_counter*`) hangs over the card.
+    his room (`living_crypt.py`) at every page size, lit or not: with living light off, a still of the counter (`hall_counter`) hangs over the card.
+    Upright (`ReaperHallPanel.Lines.cs`) there is no counter: the cabinet takes the page and holds lines, and the card opens as a popup.
   - **Slayer** (`Combat/Slayer.cs` rules, `Game.Slayer.cs`, `SaveSerializer.Slayer.cs`, `Panels/SlayerPanel.cs`, `slayer.uss`;
     mockups/slayer): a combat skill with no nodes. `SlayerState` holds the poster you work on (`Current`), the `Board`, the
     `Picked` one, points and torn targets. `SlayerCheck` posts what's missing from `Slayer.Targets` (monsters with
@@ -849,7 +853,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (2× that) for all three; there is no login streak. What is finished but unclaimed at midnight is paid then (`Dailies.PayFinished`, from `Roll`; the coins
   come with `Game.DailyRolled` and `OfflineReport.DailyCoins`). The time until new tasks is under the page's title. The page is a cork notice board (character-facing): the tasks are parchments pinned to it, the bonus a plank under them (`cosmetics.uss` "Daily tasks", art `Tools/ArtGen/art/notices.py`).
   The board is drawn in pieces round whatever hangs on it (`DailyPanel.PlaceBoard`: tiled cork, a sliced frame), the papers side by side when they fit, else stacked; `mockups/daily-board/shot.js` draws the page as built. With living light backdrops (and skill backdrops) on, `DailyPanel` instead plays the guild hall behind the page through `LivingLooks` (`Tools/ArtGen/art/living_daily.py`, `daily_living_<look>` and `..._portrait`): placed and faded at the edges like a skill's backdrop (a cropped top fades too: the spec's `fadetop`, `AnimSprite.FadeTop`) but at full strength, with no still version, and the papers hang on its board (`.daily-living`; `DailyPanel.PlaceNotes` keeps them inside the cork). The icon shows a badge with how many are ready.
-  The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`, the store in `living_store.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page; the Bank pads the page's foot so the scene's gold stays in view, the Shop asks where the counter is (`RoomBackdrop.At`). The shop's cabinet and price tags are UI art (`store_pieces.py`: `Ui/shop_*`), so they show without the room too. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
+  The Bank and the Shop have a room each the same way (`Scenes/RoomBackdrop.cs`, looks in `rooms.uss` under `.bank-living` / `.shop-living`, art `Tools/ArtGen/art/living_rooms.py`, the store in `living_store.py`: `bank_living_<look>`, `shop_living_<look>` and `..._portrait`): it plays the room behind the page; the Bank pads the page's foot so the scene's gold stays in view, the Shop asks where the counter is (`RoomBackdrop.At`, wide screens only). The shop's cabinet and price tags are UI art (`store_pieces.py`: `Ui/shop_*`), so they show without the room too. A new page's room: a scene in `living_rooms.py` `SCENES`, a `RoomBackdrop` ticked from the panel's `Refresh`, its `.<id>-living` rules, and its loops in `DimmedLoop`.
   Days only move forward: setting the clock back keeps today's tasks, so clock changes can't be
   repeated for fresh tasks (but a clock that was wrongly far ahead doesn't freeze them: see Offline).
 - **Quests** (`Core/Quests/`, `Game.Quests.cs`, sidebar → Quests → `QuestsPanel`: the list (its title folds it) as pinned slips beside the picked quest on a parchment sheet (`Banner.Parchment`), none until you click one; in portrait a click opens the sheet as a popup): story quests with requirements
@@ -1010,7 +1014,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
     `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
     list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
-    `.seg` toggle (Settings). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
+    `.seg` toggle (Settings). A page of two halves: `.page-toggle` with `.page-half`s (the Shop's Skills tab, the Trading Post upright), `.back-btn` out of what one opened. `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
     gems ("◆ WHILE YOU'RE AWAY ◆" on the notifications question).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
@@ -1223,14 +1227,16 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Sell. Tags: a price, a gold edge on an upgrade or gear you can buy now, grey with a lock and the level it needs, a green tick when it's yours.
   With living light on, the page stands in the store (`RoomBackdrop`): the picked thing lies on the counter by the shopkeeper and
   its card is the counter's front (`PlaceByCounter`; the counter's place is `living_store.py`'s, a core test compares them). In
-  portrait the counter is between the cabinet and a short card (no tier strip or story); a short phone drops the counter first.
+  portrait there is no shopkeeper or counter: a short card (no tier strip or story) stands under the cabinet.
   `FitShelves` picks how many shelves and goods fit; more scroll. The search (`ShopPanel.Search.cs`) filters every tab by name, dims
   tabs with no match and says where matches are; it clears when the shop opens.
   Supplies (`ShopPanel.Supplies.cs`, consumables only): everything on two shelves (Food, Craft and training, Animals), chips narrow
   it to one skill (the pens' Buy in shop opens Husbandry's); the card says what it is for (`Supplies.Describe`, Core) and has
-  `BuyCard`'s amounts (×1 to ×500 or Custom; ×10 picked at first, animals ×1). Skills (`ShopPanel.Skills.cs`): icon-only skill chips,
-  the picked one named (red ◆ = something new); Upgrades (tools, encyclopedia, thrift, surplus), Crew (workers, foreman, drills) and
-  Gear (spyglass, outfit, gloves, training gear), one thing per line of tiers; the card has the next tier with a strip checking off
+  `BuyCard`'s amounts (×1 to ×500 or Custom; ×10 picked at first, animals ×1). Skills (`ShopPanel.Pages.cs`, mockups/shop-phone): Ready to buy (every upgrade `ShopNews` counts, the trained skill's
+  first, then the cheapest) and All skills (a drawer per skill), a drawer opening on `DrawerBays`: unlocked, then locked. In portrait they are lines
+  (`MakeLine`: a price tag that buys), locked ones behind a fold, and a line's card is a `Popup` (`OpenDetail`). The goods (`ShopPanel.Skills.cs`):
+  tools, encyclopedia, thrift, surplus, workers, foreman, drills and
+  gear (spyglass, outfit, gloves, training gear), one thing per line of tiers; the card has the next tier with a strip checking off
   the owned ones, or the level bar, the bars it needs, and what you have now beside what you'd have (`SkillBoosts.With`); the base sums up the
   skill (speed, crew, materials kept, double output). It opens on the first thing you can buy. Cosmetics (`ShopPanel.Cosmetics.cs`): every cosmetic with a
   coin price, a chip per slot, frames and backgrounds as paintings; the card has Appearance's live preview and Buy (buys and

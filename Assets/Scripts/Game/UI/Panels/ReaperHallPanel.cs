@@ -10,7 +10,7 @@ namespace Lemrov.Unity.UI
     /// black wood, bone and iron: his goods stand on a cabinet's shelves (ReaperHallPanel.Cabinet.cs: Boons and Protection, Relics,
     /// and his Keep behind bars), and the picked one lies on his counter over its card (ReaperHallPanel.Counter.cs). With living
     /// light backdrops on the page is his room (<see cref="PageScene"/>); off, a still picture of the counter hangs over the card.
-    /// Mark for Death opens a picker (<see cref="OpenMarkPicker"/>).
+    /// Upright phones have a list and no Reaper (ReaperHallPanel.Lines.cs). Mark for Death opens a picker (<see cref="OpenMarkPicker"/>).
     /// </summary>
     public sealed partial class ReaperHallPanel : Panel
     {
@@ -47,14 +47,20 @@ namespace Lemrov.Unity.UI
             Root.Add(closed);
         }
 
-        public override void SetPortrait(bool p) { portrait = p; }
+        public override void SetPortrait(bool p)
+        {
+            portrait = p;
+            if (p) return;
+            CloseDetail();
+            if (cardBody.parent != card) card.Add(cardBody);
+        }
 
         public override void Refresh()
         {
             bool open = ReaperHall.Open(game.State);
             Ui.Show(closed, !open);
             Ui.Show(cabinet, open);
-            Ui.Show(card, open);
+            Ui.Show(card, open && !portrait);
             scene.Tick(open, portrait);
             if (!open) { Ui.Show(still, false); Ui.Show(stand, false); placed = false; return; }
             Place();

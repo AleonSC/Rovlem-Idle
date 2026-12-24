@@ -27,14 +27,14 @@ namespace Lemrov.Unity.UI
         void BuildSupplies()
         {
             supplyChips = Ui.Div();
-            supplyAll = Chip(null, "All", false, "", () => FilterSupplies(null));
+            supplyAll = Chip(null, "All", "", () => FilterSupplies(null));
             supplyChips.Add(supplyAll);
             foreach (var skill in game.Content.SkillList)
             {
                 bool any = false;
                 foreach (var it in game.Content.ItemList) if (Supplies.Is(it) && it.ShopSkill == skill.Id) { supplyItems.Add(it); any = true; }
                 var sid = skill.Id;
-                if (any) supplyChips.Add(Chip(Art.Skill(sid), sid == SkillIds.Hitpoints ? "Food" : skill.Name, false, sid, () => FilterSupplies(sid)));
+                if (any) supplyChips.Add(Chip(Art.Skill(sid), sid == SkillIds.Hitpoints ? "Food" : skill.Name, sid, () => FilterSupplies(sid)));
             }
             Strip(ShopView.Supplies, supplyChips);
             FilterSupplies(null);
