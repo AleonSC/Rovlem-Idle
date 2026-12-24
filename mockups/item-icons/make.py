@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw
 
 import gamekit  # noqa: F401
 from art.core import font
-from art.item_icons import magic, potions
+from art.item_icons import finds, jewels
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BEFORE = "6a795a7eb"  # the last commit with this group's first icons
@@ -21,18 +21,20 @@ def old(k):
 
 
 W = lambda s: s.split()
+CUTS = W("amethyst sapphire emerald ruby diamond")
+TOTEMS = W("totem_normal totem_oak totem_willow totem_maple totem_yew totem_ironwood totem_elderwood")
 SHEETS = {
-    "16-potions-and-incense": ("Potions, philters and incense", [
-        W("nettle_draught berry_brawn barkskin_tonic mint_mending mushroom_might lavender_focus glowcap_fury starbloom_elixir"),
-        W("ashen_draught sage_focus thyme_haste moonleaf_fortune sunfruit_vigor starfruit_swiftness vial"),
-        [k + "_philter" for k in W("storm mist mirror midas void star")], ["incense_" + k for k in W("ash sage thyme lavender moonleaf glowcap starbloom")]]),
-    "17-glyphs-and-relics": ("Glyphs, relics and wish orbs", [
-        ["glyph_" + k for k in W("air water earth fire dust mud storm")], ["glyph_" + k for k in W("smoke steam magma void soul training")],
-        ["relic_" + k for k in W("sun_disc gilded_coin drowned_crown anvil_heart loaded_die red_standard widow_veil")], ["wish_orb_%d" % n for n in range(1, 8)]]),
+    "19-jewellery": ("Rings, bands, amulets and pendants", [
+        [k + "_ring" for k in CUTS] + W("gold_ring rift_ring smoke_ring forged_seal"), ["%s_%s_band" % (m, g) for m in ("silver", "gold") for g in CUTS],
+        [k + "_amulet" for k in W("bronze iron steel duskite starsteel aurorite")] + W("titan_heart hushstone slayers_charm grubbs_tooth"),
+        ["%s_%s_pendant" % (m, g) for m in ("silver", "gold") for g in CUTS]]),
+    "20-totems-and-finds": ("Totems, lockpicks and Thieving's finds", [
+        TOTEMS, ["bone_" + k for k in TOTEMS], W("lockpick_copper lockpicks lockpick_iron lockpick_steel lockpick_duskite lockpick_starsteel crowbar"),
+        W("decoy_purse shadow_key smoke_pellets mossback_tusk")]),
 }
 
 
-NEW = dict(potions.ICONS, **magic.ICONS)
+NEW = dict(jewels.ICONS, **finds.ICONS)
 
 
 def sheet(name, title, lines):
@@ -67,4 +69,4 @@ def small(name, icons, s=2, n=15):
 if __name__ == "__main__":
     for k, v in SHEETS.items():
         sheet(k, *v)
-    small("18-small", NEW, n=11)
+    small("21-small", NEW, n=13)

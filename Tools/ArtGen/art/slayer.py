@@ -61,28 +61,6 @@ def pet_bloodhound():
     return draw
 
 
-def slayers_charm():
-    def draw(c):
-        c.line([(.30, .06), (.50, .34), (.70, .06)], hexc("#7a5130"), .05)
-        c.poly([(.34, .34), (.66, .34), (.60, .66), (.44, .94), (.40, .66)], hexc(BONE))
-        c.poly([(.52, .34), (.66, .34), (.60, .66), (.44, .94)], hexc("#c2b48e"))
-        c.rect(.32, .30, .68, .40, hexc(GOLD))
-        c.circle(.50, .35, .05, hexc(RED))
-    return draw
-
-
-def mossback_tusk():
-    def draw(c):
-        c.line([(.10, .10), (.24, .60)], hexc("#7a5130"), .04)  # the cord
-        c.line([(.66, .06), (.44, .78)], hexc("#7a5130"), .04)
-        c.poly([(.20, .84), (.14, .62), (.26, .36), (.52, .14), (.84, .06), (.60, .28), (.50, .52), (.46, .84)], hexc(BONE))
-        c.poly([(.46, .84), (.50, .52), (.60, .28), (.84, .06), (.50, .24), (.36, .50), (.34, .84)], hexc("#b9a97f"))
-        c.rect(.14, .78, .52, .92, hexc("#5c8a34"))
-        c.rect(.14, .76, .34, .82, hexc("#8dbb4a"))
-        c.circle(.42, .74, .05, hexc(RED))
-    return draw
-
-
 def torn_poster():
     p = hexc("#e8d5aa")
 
@@ -162,8 +140,6 @@ SUBJECTS = {
     "slayer": ("Skills", icon_slayer()),
     "dungeon": ("Skills", dungeon_mouth()),
     "pet_slayer": ("Pets", pet_bloodhound()),
-    "slayers_charm": ("Items", slayers_charm()),
-    "mossback_tusk": ("Items", mossback_tusk()),
     "slayer_torn": ("Ui", torn_poster()),
     "slayer_fresh": ("Ui", fresh_posters()),
     "slayer_outfit": ("Ui", hunter_hat()),

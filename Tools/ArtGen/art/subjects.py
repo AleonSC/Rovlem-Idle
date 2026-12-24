@@ -9,14 +9,13 @@ from .shop_goods import GOODS
 from .pottery import node_clay, node_sand
 from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pack, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_medal, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
-from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_gear, icon_graphs, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_trophy, icon_wiki
-from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, icon_mask, pet_ferret, ring
+from .shop import icon_armour, icon_calendar, icon_food, icon_gear, icon_graphs, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_trophy, icon_wiki
+from .thieving import _banners, _crates, _gem_sign, _ivy, building, chest, tower, treasury, vault, icon_mask, pet_ferret
 from .townsfolk import person
 from .slayer import SUBJECTS as SLAYER
 from .hidden import SUBJECTS as HIDDEN
-from .gear import GEAR_METALS
 from .late_monsters import fish_spot, reaper
-from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, totem, totem_id
+from .crafting import icon_spool, pet_magpie
 from .survival import SURVIVAL_ICONS
 from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
 from .devotion import GODS, PYRE_WOODS, altar, god, icon_censer, icon_pyre, pet_ember, pyre
@@ -28,14 +27,14 @@ from .quest_lantern import drowned_lighthouse, ferry_landing, icon_quest, lanter
 from .quest_star import chart_rift, mine_starstone, quest_hollow_star, star_anchor, star_binding
 from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, hood_icon, pet_icon, frame_icon
 from .quest_tear import quest_beyond_the_tear
-from .quest_hen import follow_feathers, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
+from .quest_hen import follow_feathers, hen_coop, henhouse, portrait, quest_hen_thief
 from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain
 from .map_table import scouting_report, sea_chart, treasure_map
 from . import hunter
 from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, hay_rack, icon_husbandry, pet_sheepdog
 from .construction import FURNITURE, REPAIRS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon
-from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, planter_crop, tree_crop, tree_head, icon_compost_bin, icon_watering_can, pet_rabbit, plot_crop, wheelbarrow, smoke_ring
+from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, planter_crop, tree_crop, tree_head, icon_compost_bin, icon_watering_can, pet_rabbit, plot_crop, wheelbarrow
 
 
 SUBJECTS = {
@@ -87,7 +86,6 @@ SUBJECTS = {
     "gear": ("Skills", icon_armour()),
     "magnifier": ("Skills", icon_magnifier()),
     "feedback": ("Skills", icon_feedback()),
-    "gold_ring": ("Items", ring()),
     "npc_farmer": ("Nodes", person("farmer")),
     "npc_fisherman": ("Nodes", person("fisherman")),
     "npc_guard": ("Nodes", person("guard")),
@@ -113,10 +111,6 @@ SUBJECTS = {
     "heist_bank_vault": ("Nodes", vault()),
     "heist_wizard_tower": ("Nodes", tower()),
     "heist_royal_treasury": ("Nodes", treasury()),
-    **{("lockpicks" if m == "bronze" else "lockpick_" + m): ("Items", lockpick(METALS[m])) for m in ("bronze", "iron", "steel", "duskite", "starsteel")},
-    "lockpick_copper": ("Items", lockpick("#d06a3c")),
-    "crowbar": ("Items", crowbar()),
-    **{k: ("Items", f()) for k, f in STEALTH_ITEMS.items()},
     "thieving": ("Skills", icon_mask()),
     "pet_thieving": ("Pets", pet_ferret()),
     "wiki": ("Skills", icon_wiki()),
@@ -177,17 +171,9 @@ SUBJECTS = {
     "cave_hound": ("Monsters", beast("cave_hound")),
     "troll_digger": ("Monsters", beast("troll_digger")),
     "old_mossback": ("Monsters", beast("old_mossback")),
-    # The Astral Rift's rare jewellery (worn at 90)
-    "rift_ring": ("Items", gem_ring("#7ff0e0", "#7a4ad8")),
-    "titan_heart": ("Items", amulet("#4a5490", "#f0a040")),
-    # Crafting: skill icon, pet, knife tools, totems, amulets and the ring
+    # Crafting: skill icon, pet
     "crafting": ("Skills", icon_spool()),
     "pet_crafting": ("Pets", pet_magpie()),
-    **{totem_id(w, bone): ("Items", totem(col, bone, TOTEM_GEM[w])) for w, col in TOTEM_WOOD.items() for bone in (False, True)},
-    **{"%s_amulet" % m: ("Items", amulet(GEAR_METALS[m], GEMS[AMULET_GEM[m]])) for m in AMULET_GEM},
-    **{g + "_ring": ("Items", gem_ring(col)) for g, col in GEMS.items()},
-    **{"%s_%s_band" % (m, g): ("Items", gem_ring(GEMS[g], col)) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
-    **{"%s_%s_pendant" % (m, g): ("Items", amulet(col, GEMS[g])) for m, col in JEWEL_METALS.items() for g in JEWEL_GEMS},
     # Inscription: bark trees and bark, glyphs, skill icon, pet, stylus tools
     "tree_birch": ("Nodes", tree("#8fc45a", trunk="#ece6da", marks="#2a2622")),
     "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),
@@ -226,7 +212,6 @@ SUBJECTS = {
     **{name: ("Talents", fn()) for name, fn in SURVIVAL_ICONS.items()},  # Hitpoints' Survival tree
     **{name: ("Abilities", fn()) for name, fn in ABILITY_ICONS.items()},
     # Foraging: plants, their produce, the bowstring, skill icon, pet and sickle tools
-    "smoke_ring": ("Items", smoke_ring()),
     "icon_compost_bin": ("Ui", icon_compost_bin()),
     "hint_arrow": ("Ui", hint_arrow()),  # points at a button to teach it (SlotButton.SetHint: the tea button)
     "icon_tea": ("Ui", tea("#a8642a", garnish="#4f8a3a")),  # the Tea window's button on theft skills' scenes
@@ -266,7 +251,6 @@ SUBJECTS = {
     "quest_follow_feathers": ("Nodes", follow_feathers()),
     "quest_stake_out": ("Nodes", hen_coop()),
     "grubb": ("Monsters", beast("grubb")),
-    "grubbs_tooth": ("Items", grubbs_tooth()),
     "henhouse": ("Nodes", henhouse()),
     "the_hollow_star": ("Quests", quest_hollow_star()),
     "npc_seren": ("Quests", portrait("#c48e64", "#d8d4e0", "#2a2a5a", hat="#1e2240", glow="#7ff0e0")),

@@ -13,7 +13,7 @@ from .core import ART
 FROM_ITEMS = {
     "head": "iron_helmet", "cape": "midnight_cloak", "amulet": "iron_amulet", "ammo": "arrow_iron",
     "weapon": "iron_sword", "body": "iron_platebody", "shield": "iron_shield", "legs": "iron_platelegs",
-    "gloves": "eelskin_gloves", "ring": "gold_ring",
+    "gloves": "eelskin_gloves", "ring": "ruby_ring",
 }
 
 # Drawn slots: W light, G mid, D dark (all greys: USS tints them).

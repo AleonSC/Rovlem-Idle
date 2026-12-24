@@ -9,7 +9,7 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 | New sets that came in with the merge of 12-24: Snakeskin, Pigskin, Shadowhide, nine robes (36), their hides (4) and fabrics (9, and Cloth again) | `9-new-leather-and-robes`, `11-small`; the fabrics in `10-fabrics` (B, folded) | In the game (`cloth.py`, `robes.py`, `materials.py`) |
 | 3. Food, fish and farm goods (123) | `12-fish-and-meat`, `13-dishes-and-drinks`, `14-farm`, `15-small` | In the game (`food.py`, `farm.py`) |
 | 4. Potions, philters, incense, glyphs, relics, wish orbs (55) | `16-potions-and-incense`, `17-glyphs-and-relics`, `18-small` | In the game (`potions.py`, `magic.py`) |
-| 5. Jewellery, totems, Hunter's and Thieving's finds | | To draw |
+| 5. Jewellery, totems, lockpicks and Thieving's finds (64) | `19-jewellery`, `20-totems-and-finds`, `21-small` | In the game (`jewels.py`, `finds.py`) |
 | 6. Furniture and the rest | | To draw |
 
 **Group 2, to know**
@@ -41,4 +41,12 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 - A glyph's whole slab has its element's colour, with one big sign on it.
 - The Sun Disc has rays, so it isn't a second coin. The veil hangs from a widow's hat.
 
-**Redo**: `python3 make.py` (group 4; for the next group, give it that group's module, lines and `BEFORE`).
+**Group 5, to know**
+- A gem keeps the cut it has as an item, so its colour isn't the only thing that tells two apart.
+- Combat rings hold one big stone up. Skilling bands are wide, with a chip set in them. They used to look the same.
+- Combat amulets are a medal of their metal, each its own shape. Skilling pendants are the stone alone on a silver or gold chain.
+- Each wood's totem is a beast: a plain face, bear, a willow's drooping ears, fox, owl, ram and a gold-antlered stag. Feather totems wear feathers, bone ones a skull.
+- Each lockpick has a tip of its own; from Steel up it comes with its tension wrench.
+- Hunter's finds went in with group 2. Slayer's quest trophies (its charm and Mossback's tusk) are here instead.
+
+**Redo**: `python3 make.py` (group 5; for the next group, give it that group's module, lines and `BEFORE`).

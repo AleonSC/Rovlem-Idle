@@ -75,18 +75,6 @@ def henhouse():
     return draw
 
 
-def grubbs_tooth():
-    """Grubb's Lucky Tooth: one tooth on a leather cord."""
-    cord, tooth = hexc("#7a5130"), hexc("#f0ead8")
-
-    def draw(c):
-        c.line([(0.20, 0.12), (0.30, 0.42), (0.50, 0.56), (0.70, 0.42), (0.80, 0.12)], cord, 0.04)
-        c.poly([(0.40, 0.54), (0.60, 0.54), (0.56, 0.78), (0.50, 0.92), (0.44, 0.78)], tooth)
-        c.poly([(0.50, 0.54), (0.60, 0.54), (0.56, 0.78), (0.50, 0.92)], shade(tooth, 0.82))
-        c.circle(0.50, 0.54, 0.04, shade(cord, 0.8))
-    return draw
-
-
 def portrait(skin, hair, cloth, scarf=None, cap=None, hat=None, glow=None, beard=False):
     """Quest NPC portrait: head and shoulders facing the viewer."""
     skin, hair, cloth = hexc(skin), hexc(hair), hexc(cloth)
