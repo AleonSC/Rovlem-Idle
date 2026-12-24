@@ -2,12 +2,13 @@
 
 from .look_weapons import ICONS as WEAPON_ICONS
 from .item_icons import ITEM_ICONS
+from .worn.icons import WORN_ICONS
 from .beasts import beast
 from .basics import bar, bones, coal, coins, feather, fishing_spot, log, nest, ore, player, shrimp, tree
 from .rocks import ROCK_DRAW
 from .shop_goods import GOODS
 from .pottery import clay, cooking_dish, molten_glass, node_clay, node_sand, sand
-from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pickaxe, icon_pot, icon_sword
+from .icons import hint_arrow, icon_anvil, icon_axe, icon_bell, icon_chest, icon_crossed_swords, icon_fish, icon_heart, icon_pack, icon_pickaxe, icon_pot, icon_sword
 from .pets import icon_book_check, icon_chart, icon_exchange, icon_medal, icon_paw, pet_beaver, pet_mole, pet_otter, pet_phoenix, pet_raccoon, pet_salamander, pet_wolf
 from .shop import METALS, icon_armour, icon_calendar, icon_food, icon_gear, icon_graphs, icon_magnifier, icon_feedback, icon_palette, icon_queue, icon_shop, icon_trading_post, icon_trophy, icon_wiki
 from .thieving import STEALTH_ITEMS, _banners, _crates, _gem_sign, _ivy, building, chest, crowbar, lockpick, tower, treasury, vault, _fruit_slice, _plate_fish, _small_cap, bread, gem, icon_mask, pet_ferret, plated, ring, stew
@@ -31,7 +32,7 @@ from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, 
 from .quest_tear import quest_beyond_the_tear
 from .quest_hen import follow_feathers, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
 from .training import TRAINING_ITEMS
-from .style_armour import HIDES, LEATHER, cloth, cotton, hide, thread
+from .style_armour import FABRICS, HIDES, cloth, cotton, hide, thread
 from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, workplace
 from .cartography import TERRAINS, firmament_chip, flat_pebble, icon_map, pet_tortoise, raft, terrain
 from .map_table import parchment, scouting_report, sea_chart, treasure_map
@@ -110,6 +111,7 @@ SUBJECTS = {
     "wooden_dummy": ("Monsters", beast("wooden_dummy")),
     "armoured_dummy": ("Monsters", beast("armoured_dummy")),
     "chicken": ("Monsters", beast("chicken")),
+    "field_cow": ("Monsters", beast("field_cow")),
     "goblin": ("Monsters", beast("goblin")),
     "player": ("Characters", player()),
     "reaper": ("Characters", reaper()),
@@ -185,12 +187,21 @@ SUBJECTS = {
     "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
     **ITEM_ICONS,  # weapons, armour and other gear (item_icons/)
+    **WORN_ICONS,  # the sets not redrawn yet
     # Training supplies (the shop's rations and training glyph)
     **{k: ("Items", v) for k, v in TRAINING_ITEMS.items()},
     "bandit": ("Monsters", beast("bandit")),
+    "wild_ox": ("Monsters", beast("wild_ox")),
     "skeleton": ("Monsters", beast("skeleton")),
+    "barrow_viper": ("Monsters", beast("barrow_viper")),
     "troll": ("Monsters", beast("troll")),
+    "giant_spider": ("Monsters", beast("giant_spider")),
     "wyvern": ("Monsters", beast("wyvern")),
+    "snow_wolf": ("Monsters", beast("snow_wolf")),
+    "harpy": ("Monsters", beast("harpy")),
+    "gem_moth": ("Monsters", beast("gem_moth")),
+    "will_o_wisp": ("Monsters", beast("will_o_wisp")),
+    "phoenix": ("Monsters", beast("phoenix")),
     # Fish (raw and cooked), their fishing spots, late monsters and their rare gear
     "raw_trout": ("Items", fish("#8a9a6a", "#e8d8b8", "#6a7a4a", spots="#3a3a2a")),
     "trout": ("Items", fish("#8a9a6a", "#e8d8b8", "#6a7a4a", cooked=True, spots="#3a3a2a")),
@@ -323,6 +334,7 @@ SUBJECTS = {
     "icon_compost_bin": ("Ui", icon_compost_bin()),
     "hint_arrow": ("Ui", hint_arrow()),  # points at a button to teach it (SlotButton.SetHint: the tea button)
     "icon_tea": ("Ui", tea("#a8642a", garnish="#4f8a3a")),  # the Tea window's button on theft skills' scenes
+    "icon_pack": ("Ui", icon_pack()),  # Combat: the button that shows and hides the loadout bar
     **{name: ("Ui", fn) for name, fn in WEAPON_ICONS.items()},  # Appearance -> Weapon picker  # the compost strip on Farming's field
     "sunfruit": ("Items", sunfruit()),
     "glowcap": ("Items", mushroom(cap="#3a5aa8", stalk="#c8d8f0", glow="#7fe3e0")),
@@ -400,7 +412,8 @@ SUBJECTS = {
     # Style armour: hides, thread and leather (Ranged), cloth and robes (Magic)
     "thread": ("Items", thread()),
     "cloth": ("Items", cloth()),
-    **{h: ("Items", hide(*LEATHER[t])) for h, t in HIDES.items()},
+    **{f: ("Items", draw()) for f, draw in FABRICS.items()},
+    **{h: ("Items", hide(*v)) for h, v in HIDES.items()},
     # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses
     "crew_ferry": ("Nodes", boat("ferry", hull="#6b4a2e", water="#2f6f9a")),
     "crew_fishing_boat": ("Nodes", boat("fishing", hull="#4a6a7a", cloth="#d9c8a0", water="#2f6f9a")),

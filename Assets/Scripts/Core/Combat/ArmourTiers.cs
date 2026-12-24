@@ -4,7 +4,7 @@ namespace Lemrov
 {
     /// <summary>
     /// Armour tiers: every helmet, body and legs piece with defence has a tier (<see cref="EquipStats.ArmourTier"/>,
-    /// 1 to <see cref="Max"/>, one every 10 levels of wear: copper, leather and apprentice robes are tier 1 ... astralite,
+    /// 1 to <see cref="Max"/>, one every 10 levels of wear: copper, leather and linen robes are tier 1 ... astralite,
     /// rifthide and astral tier 10; plate, leather and robes have a set at every tier).
     /// The tier is set on the item, not worked out from its level, so any source (a drop, a quest reward, a new armour
     /// line) can give one. A monster suggests a tier (<see cref="MonsterDef.ArmourTier"/>): a label only. What decides a

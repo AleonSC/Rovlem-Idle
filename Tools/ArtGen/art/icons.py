@@ -220,3 +220,39 @@ def icon_bell():
             c.line([(x, 0.30), (x + s * 0.06, 0.22)], (255, 240, 200, 230), 0.035)
             c.line([(x + s * 0.02, 0.44), (x + s * 0.09, 0.42)], (255, 240, 200, 230), 0.035)
     return draw
+
+
+def icon_pack():
+    """The button on Combat's scene that shows and hides the loadout bar: a leather pack, a bedroll strapped on top, a brass
+    buckle on its flap. Drawn on the 32 px grid."""
+    leather, flap, lit, strap = hexc("#86522e"), hexc("#a86e3e"), hexc("#c68e56"), hexc("#5c3620")
+    cloth, cloth_dark, cloth_lit = hexc("#963a30"), hexc("#682422"), hexc("#be5842")
+    brass, brass_dark, line = hexc("#e2b24a"), hexc("#966824"), hexc("#261610")
+
+    def draw(c):
+        def box(x0, y0, x1, y1, col):  # whole pixels, both ends included
+            c.rect(x0 / 32, y0 / 32, (x1 + 1) / 32, (y1 + 1) / 32, col)
+
+        def rounded(x0, y0, x1, y1, col):  # one pixel off each corner
+            box(x0 + 1, y0, x1 - 1, y1, col)
+            box(x0, y0 + 1, x1, y1 - 1, col)
+        rounded(3, 18, 28, 26, strap)  # side pockets, either side of the body
+        box(5, 17, 5, 27, line)
+        box(26, 17, 26, 27, line)
+        rounded(6, 4, 25, 9, cloth)  # the bedroll
+        box(8, 5, 23, 5, cloth_lit)
+        box(7, 9, 24, 9, cloth_dark)
+        for x in (10, 20):
+            box(x, 4, x + 1, 9, strap)
+        rounded(6, 10, 25, 28, leather)
+        box(7, 27, 24, 28, strap)
+        rounded(6, 10, 25, 19, flap)  # lit from the top left
+        box(8, 10, 22, 10, lit)
+        box(7, 11, 7, 16, lit)
+        box(8, 19, 23, 19, strap)
+        box(7, 20, 24, 20, line)
+        box(14, 14, 17, 25, strap)
+        box(13, 18, 18, 23, brass_dark)  # the buckle
+        box(13, 18, 17, 22, brass)
+        box(15, 20, 16, 21, strap)
+    return draw

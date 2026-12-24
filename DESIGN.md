@@ -74,7 +74,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (4.9s at
   level 1, like shrimp, up to 15.2s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
   (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. XP per hour is kept.
-  Leather and robes take 4s per hide or cloth (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
+  Leather and robes take 4s per hide or fabric (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
   nodes don't count when pacing a recipe (they're a bonus for exploring), unless nothing else gathers the item (mint).
 - **Gathering times**: a node's time follows what its item is worth for its level, not just the level. Cheap bulk
   (clay, shrimp, normal logs, sand) is quick; valuable finds (gold, mint, mushrooms, astralite) are slow. XP per action
@@ -93,8 +93,8 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
 - **Archery**: logs + feathers (+ bars from bronze up, or a Hunter's fang) → arrows (Fletching); Crafting carves bows from logs or horn, Fletching strings them.
 - **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves from logs or horn, Inscription finishes them.
-- **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from cloth and glyphs
-  (Crafting, Sorcery). One set a style at 60 comes from a Hunter's fur, fangs and horn instead.
+- **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from fabrics
+  (woven from flax, cotton and wool, or dropped by monsters; Crafting, Sorcery). One set a style at 60 comes from a Hunter's fur, fangs and horn instead.
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt. **Philters** (Arcana): a finished potion and glyphs → one that bends a rule instead.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
@@ -113,8 +113,8 @@ the rest) stay landscape-only.
 - **Foraging**: flax, cotton, feathers, raw food; a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its close-up scene each plant has a living place of its own (a weaver's cottage by the flax, Odda's coop, fairy rings in deep woods, a sea cliff, a white stag among silverbarks...) that follows the time of day like Woodcutting's (Mining doesn't: it's underground; Starbloom Glade is always starry). You kneel at the plant with a basket on your back and a sickle. Every pick strips a fifth of the plant and flies over your shoulder into the basket, full after five (then a fresh one); weeds are thrown away past it. After five picks the plant is bare and grows back. Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, as detailed and as bright as Woodcutting's trees have (45%), which fades in while you forage it: a flax meadow by a thatched cottage, country lanes of berry bushes (a village spire behind), cotton (a barn and a loaded cart) and sunfruit at sunset, a blossoming hedge of nests, the henhouse yard with its cock on the roof, a mushroom ring in old woods with a hare in it, a sea of flax under a windmill, a sea cliff of nests across from a lighthouse, a marsh of pools and herbs at golden evening with a heron, a glowing hollow at night, a misty silver thicket with a stag and a starlit glade. Both follow the time of day. Settings → Graphics → Living light makes Woodcutting's forest come alive (light and fog, wind in the pines and grass, drifting dust and fireflies) and swaps this tent for one as detailed as Woodcutting's forest, brighter than other skills' scenes (the cards stay as dark) and with a lighter tint of the hour: stitched canvas lashed to log beams, the flap open on a low sun over pines and a path, sunbeams across the boards and a patterned round rug, a few baskets of finds with room between them, a shelf of jars and books and glowing glowcaps on a stump, while a lantern swings and flickers, herbs sway, spores rise, a robin sits on the berries, a butterfly drifts by and birds cross the sky; off by default. It brings each plant's place alive too: flax and grass ripple in the wind, bushes stir, clouds and mist drift, butterflies flutter, birds cross the sky and sunbeams breathe; the windmill turns, hens peck about the yard, lights dance round the mushroom ring as motes sink through its shaft of light, gulls wheel over the surf, glowcaps pulse as their spores rise, the heron dips to the water and dragonflies dart, silver leaves fall through the thicket's fog and a shooting star crosses the starbloom glade.
 - **Hunter**: 13 beasts caught in traps, filed under the land they live in. A catch takes 5.5s (Wood Pigeon) to 31s (Snow Leopard):
   slower than other gathering, but each one gives something good.
-  - Meadow: Wood Pigeon 1 (feathers), Wild Hare 6 (leather hide), Red Fox 12 (tanned hide).
-  - Woods: Wild Boar 22 (thick hide), Musk Deer 55 (horn, musk), Great Bear 66 (fur, fangs).
+  - Meadow: Wood Pigeon 1 (feathers), Wild Hare 6 (leather hide), Red Fox 12 (fox pelt).
+  - Woods: Wild Boar 22 (pigskin), Musk Deer 55 (horn, musk), Great Bear 66 (fur, fangs).
   - Highlands: Mountain Ram 30 (horn), Dire Wolf 60 (fangs, fur), White Stag 99 (horn, musk, fur).
   - Marsh: Mire Crocodile 36 (bog hide, fangs), River Beaver 45 (fur).
   - Frostwild: Snow Leopard 76 (frost pelt, fur), Sabrecat 88 (fangs, fur).
@@ -246,7 +246,7 @@ the rest) stay landscape-only.
   Ring (grown in a Charcoal Patch) worn in the Cooking gear set's ring slot makes dishes burn 25% less often; it
   takes the slot a Sapphire band (speed) would.
   Butchery: one animal from the bank (never one in a pen) → raw meat and bones at the animal's Husbandry level (Hen 2 Raw
-  Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Cow, Yak and Bison also give a hide). The meat comes double 10% of the
+  Chicken + 1 Bones ... Yak 10 Raw Yak + 3 Bones; Pig, Cow, Yak and Bison also give a hide). The meat comes double 10% of the
   time at the recipe's level, +0.5% a Cooking level, up to 30%; a rare variant gives double everything. Butchering
   never burns; the meat dishes can.
   The scene above the recipes is one living inn kitchen for them all, following the time of day; only the station changes:
@@ -391,12 +391,13 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
   the enemy is drawn to its size, from a chicken or a goblin about as tall as you to giants and titans twice your height, with its own wind-up, blow,
   flinch and death; the drake's fire and the Hollow Star's beam reach you from where they stand; your
-  nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: four buttons (Rotation, Style, Food,
+  nameplate at its top left: HP with the eat line and swing, then your food and an Eat button that eats one now), then the loadout bar: one bar of four (Rotation, Style, Food,
   Gear), each showing what's set (e.g. "Melee · Cautious", "+25% def") and opening its popup (the rotation; Melee/Archery/
-  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). Then the
+  Sorcery, stance or spell and skill tree; food; the style's loadouts, pick from the bank per slot). It comes out from under the
+  scene, and the pack button at the scene's bottom left puts it away or takes it out; it starts out, and is out again when the game reloads. Then the
   Areas and Dungeons tabs, centred, with your Slayer task at the right; the route from town in one sideways row (a locked area
-  shows its kills, "14 / 20 kills", and a small bar once you've started) and the picked area's name with its flavour under it,
-  each on a solid bar whose centred header folds it away, then the area's monsters. Behind them
+  shows its kills, "14 / 20 kills", and a small bar once you've started), which is how you pick an area: click one and its monsters slide out from under the route in a box of
+  their own, headed by the area's name and flavour (and why it's locked); click it again and they go back in; click another and they swap. Behind them
   stands the picked area itself, as bright as Woodcutting's places (45%) and moving with Settings → Graphics → Living light on: recruits spar in
   the Training Yard, an egg hatches at Wyvern Crags, a frost giant walks behind Frostreach's peaks (phones held upright see
   each place in a tall scene of its own). Monster
@@ -414,10 +415,10 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | Wear | Piece | Crafting | Made from | Effect |
   |---:|---|---:|---|---|
   | 10 | Harefoot Boots | 18 | 120 Leather Hide | the next monster comes 1s sooner |
-  | 20 | Foxtail Cape | 28 | 150 Tanned Hide, 60 Leather Hide | 3% double loot |
-  | 20 | Boar-Tusk Gloves | 29 | 200 Thick Hide, 50 Tanned Hide | your first hit on each monster does +50% |
+  | 20 | Foxtail Cape | 28 | 150 Fox Pelt, 60 Leather Hide | 3% double loot |
+  | 20 | Boar-Tusk Gloves | 29 | 150 Pigskin, 50 Fox Pelt | your first hit on each monster does +50% |
   | 40 | Crocskin Boots | 48 | 200 Bog Hide, 15 Fang | 4% less damage taken |
-  | 40 | Ramhorn Gloves | 49 | 250 Horn, 100 Thick Hide, 10 Titanium Bars | +2% critical chance |
+  | 40 | Ramhorn Gloves | 49 | 250 Horn, 100 Pigskin, 10 Titanium Bars | +2% critical chance |
   | 60 | Golden Fleece Mantle | 68 | 1,000 Fur, 1 Golden Fleece | 8% double loot |
   | 70 | Frostpaw Boots | 78 | 200 Frost Pelt, 300 Fur, 10 Starforged Bars, 1 Ghost Pelt | monsters attack 6% slower (not in Cautious) |
   | 80 | Sabreclaw Gloves | 88 | 800 Fang, 300 Fur, 10 Starforged Bars, 1 Sabre Tooth | hits bleed for 5% more |
@@ -455,8 +456,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Archery and Sorcery abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
-- **Armour sets** (Crafting's Hunting Sets, from a Hunter's catch): three sets worn at 60, one a style, with the same stats as Starsteel, Wyvern Hide and
-  Arcane. Wear all three pieces and fight with that style, and the set does something more. Two to three hours of hunting a set; only the body needs a rare find.
+- **Armour sets** (Crafting's Hunting Sets, from a Hunter's catch): three sets worn at 60, one a style, with the same stats as Starsteel, Wyvern and
+  Mothsilk. Wear all three pieces and fight with that style, and the set does something more. Two to three hours of hunting a set; only the body needs a rare find.
 
   | Set | Style | Head (66) | Legs (67) | Body (68) | All three |
   |---|---|---|---|---|---|
@@ -467,12 +468,44 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   The number by each piece is its Crafting level. The bonus adds to gear that does the same: 12% less damage with Crocskin Boots, 35% free casts with the best
   horn staff.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
-  item: copper, leather and apprentice robes are tier 1 (worn at 1), then bronze/studded/initiate 2 (10), iron/hard
-  leather/adept 3 (20), steel/bogleather/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/scaleleather/sage 6
-  (50), starsteel/wyvern hide/arcane and Hunter's three sets 7 (60), starforged/frostfur/archmage 8 (70), aurorite/drakehide/void 9 (80),
+  item: copper, leather and linen robes are tier 1 (worn at 1), then bronze/hard leather/cotton 2 (10), iron/snakeskin/shroud
+  3 (20), steel/pigskin/wool 4 (30), titanium/troll hide/spider silk 5 (40), duskite/frostfur/harpy feather 6
+  (50), starsteel/wyvern/mothsilk and Hunter's three sets 7 (60), starforged/shadowhide/wispweave 8 (70), aurorite/drakehide/phoenix 9 (80),
   astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
-  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Troll Cave's, none suggests 6 or 8 yet. Your tier is the
+  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Giant Spider's and the Troll Cave's, 6 the Snow Wolf's and the Harpy's, 7 the Gem Moth's too, 8 the Will-o'-Wisp's, 9 the Phoenix's too. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
+- **Leather, tier by tier** (Archery; coif 1 hide, chaps 2, body 3, and 1 thread each): one animal a tier.
+
+  | Tier (worn at) | Set | Made from | Where the hide comes from |
+  |---|---|---|---|
+  | 1 (1) | Leather | Leather Hide | Cow (combat 3, Lemrov Outskirts), Goblin; Hunter's Wild Hare; butchered cows |
+  | 2 (10) | Hard Leather | Thick Hide | Wild Ox (14, Forest Road), Bandit; butchered yaks and bison |
+  | 3 (20) | Snakeskin | Snakeskin | Barrow Viper (24, Old Barrow) |
+  | 4 (30) | Pigskin | Pigskin | Troll (34); Hunter's Wild Boar; butchered pigs |
+  | 5 (40) | Troll Hide | Troll Hide | Troll, all of the Troll Cave and its chests |
+  | 6 (50) | Frostfur | Frost Pelt | Snow Wolf (52, Wyvern Crags), Frost Giant; Hunter's Snow Leopard |
+  | 7 (60) | Wyvern | Wyvern Hide and as many Wyvern Scales | Wyvern (49) |
+  | 8 (70) | Shadowhide | Shadowhide | Wraith (66) |
+  | 9 (80) | Drakehide | Drake Hide | Elder Drake (89) |
+  | 10 (90) | Rifthide | Rift Hide | Rift Stalker (93) |
+
+  Fox Pelt (Red Fox) and Bog Hide (Mire Crocodile) are Hunter's alone, for its own gear.
+- **Robes, tier by tier** (Sorcery; hat 1 fabric, bottom 2, top 3, and 1 thread each, all by Crafting): one fabric a tier, no glyphs.
+
+  | Tier (worn at) | Set | Made from | Where the fabric comes from |
+  |---|---|---|---|
+  | 1 (1) | Linen | Linen | Woven from 2 Flax (Crafting 5) |
+  | 2 (10) | Cotton | Cloth | Woven from 2 Cotton (Crafting 10), or a Hunter's fur |
+  | 3 (20) | Shroud | Shroud | Skeleton (24, Old Barrow) |
+  | 4 (30) | Wool | Wool Cloth | Woven from 8 of Husbandry's Wool (Crafting 35) |
+  | 5 (40) | Spider Silk | Spider Silk | Giant Spider (39, Troll Hills) |
+  | 6 (50) | Harpy Feather | Harpy Feather | Harpy (54, Wyvern Crags) |
+  | 7 (60) | Mothsilk | Mothsilk | Gem Moth (63, Deep Quarry) |
+  | 8 (70) | Wispweave | Wispweave | Will-o'-Wisp (71, Hollow Marsh) |
+  | 9 (80) | Phoenix | Phoenix Plume | Phoenix (88, Drake's Spire) |
+  | 10 (90) | Astral | Astral Silk | Astral Titan |
+
+  Plain Cloth is also what furniture and workplaces take.
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
   level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
   (10% of its max at level 1, rising to 40% at 99) and its max. In a fight you eat at most one bite every 4 seconds
@@ -508,8 +541,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   boss's Slayer level a run ends after the 10 fights with a smaller chest. Over the fight, a gem per fight, the boss and the
   chest show how far you are. Their monsters live nowhere else; no Slayer level is needed to go in. One so far, more to come:
   - **Troll Cave** (Cartography 36, armour tier 4): Cave Hounds (combat 38, weak to Archery), Troll Diggers (42, Sorcery) and
-    Old Mossback (46, Melee, Slayer 35). About 9 minutes a run at its level. Chest: 600-1,200 coins, 3-6 duskite ore, 2-4 bog
-    hide, and 1 in 60 Mossback's Tusk, the hardest-hitting amulet worn at 40. The small one: 250-500 coins, 1-3 ore, 1-2 hide.
+    Old Mossback (46, Melee, Slayer 35). About 9 minutes a run at its level. Chest: 600-1,200 coins, 3-6 duskite ore, 2-3 troll
+    hide, and 1 in 60 Mossback's Tusk, the hardest-hitting amulet worn at 40. The small one: 250-500 coins, 1-3 ore, 1 hide.
 - **Death**: the Reaper takes one piece of what you wore (buy it back for 25% of its value). Wearing nothing: −50%
   combat XP for 10 minutes of fighting.
 - **The Reaper's Hall** (after the quest Beyond the Tear): every kill gives souls, one per armour tier of the monster
@@ -522,7 +555,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   protection, relics, and the gear he took behind bars. Prices hang on toe tags (teal edge = you can pay, grey = not yet, tick = yours). The
   thing you pick lies on his counter, over a card with its price and what you'd have left. With Settings → Graphics → Living light on, the
   whole page is his room: a torn awning, a window on the tear, souls drifting into jars, and the Reaper with his raven; off, a still
-  picture of the counter hangs over the card.
+  picture of the counter hangs over the card. On upright phones there is no counter and no Reaper: the cabinet is the whole page, a list with a line
+  per thing (picture, what it does, what you hold of it, a tag that buys it), what he took from you behind bars at the end; a tap on a line opens its card.
 
 ## Goals and collection
 - **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet
@@ -531,7 +565,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
 - **Wish orbs**: 7 unique collectables, about one per 40 hours of any play.
 - **Achievements**: levels, actions, kills, pets, completion, coins; each pays coins once. The page is a hall of banners: one per skill, unrolled down to the step being worked on (the rolled-up rest is right behind that step) and gold-fringed when all are done; monsters are trophies on shields (dark until the first kill, gold-edged at 100); one-off ones are small feats below. Picking one shows its steps, rewards and dates, beside the closest unfinished ones ("Next up").
 - **Daily tasks** (a page in the sidebar's Activity section): 3 a day (15-30 minutes each; no "train" task for Farming or Husbandry, whose field and pens count time on their own), plus a bonus for all three. Finished ones you didn't claim pay by themselves at midnight. Rewards don't depend on playing every day (no login streak). The page is the guild's framed cork notice board: the tasks are parchments pinned to it (the pay until one is ready, then a ribbon to claim, a DONE stamp after), the bonus is on a plank with a wax seal per task claimed, and old notices fill the corners (only decoration). With Settings → Graphics → Living light on, the page shows the adventurers' guild hall, short of the sides and faded at the top and bottom like a skill's backdrop: the same papers hang on its notice board, between a tall window at the time of day and a coat rack whose cloak, scarf and satchel sway, over the clerk's desk with a sleeping cat, candles, an hourglass and a quill writing in the ledger.
-- **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, a window on the street, a lantern, and a shopkeeper with his sleeping cat behind the counter; what you pick lies on the counter in front of him). Off: plain pages; the Shop keeps its wooden cabinet.
+- **Bank and Shop rooms**: with Settings → Graphics → Living light on, both pages stand in a room that follows the time of day. The Bank is a stone vault (deposit boxes, a round steel door, the items in an iron rack, gold and chests along the floor); the Shop is a general store (a striped awning, tabs on chains, a window on the street, a lantern, and a shopkeeper with his sleeping cat behind the counter; what you pick lies on the counter in front of him; upright phones show the store without him). Off: plain pages; the Shop keeps its wooden cabinet.
 - **Quests**: story quests with talk, train, hand-in, boss and choice steps; rewards include coins, items, speed
   bonuses and new nodes. Five steps worked on a skill page show a place of their own behind the list instead of the skill's room, as
   bright as the plants' (45%): the Hollow Reeds at night with green lanterns bobbing towards a drowned lighthouse, the lighthouse's
@@ -655,7 +689,9 @@ Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, 
 encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
 The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
-Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. All four look alike: a wooden cabinet whose goods stand on shelves with a price tag each, and a card with the picked one in full and its Buy or Sell button. Tags have a gold edge when you can buy that upgrade or gear now, are grey with a lock and the level needed when you can't yet, and have a green tick when it's yours. The buttons over the shelves pick a skill (Skills, Supplies), a kind of cosmetic, or how to sort what you sell. An upgrade's card shows your speed now and with it. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
+Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. All four look alike: a wooden cabinet whose goods stand on shelves with a price tag each, and a card with the picked one in full and its Buy or Sell button. Tags have a gold edge when you can buy that upgrade or gear now, are grey with a lock and the level needed when you can't yet, and have a green tick when it's yours. The buttons over the shelves pick a skill (Supplies), a kind of cosmetic, or how to sort what you sell. An upgrade's card shows your speed now and with it.
+The Skills tab has two pages. **Ready to buy** (it opens here when there is something new): every upgrade you can buy now, from every skill, the one you're training first, then the cheapest. **All skills**: a named wooden drawer per skill, lit and with a number while it holds new things; inside, what's unlocked, then what's still locked.
+On upright phones the Skills tab is a list: a line per thing (picture, what it does, a price tag that buys it), a tap on the line opens the whole card, and locked things are folded into one line. The other tabs keep the shelves with a short card under them. There is no shopkeeper on upright phones. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
 Shop supplies are bought by the amount: the price (coin) and how many you have (chest), ×1 / ×10 / ×50 / ×100 / ×500 to pick from, a
@@ -679,8 +715,13 @@ shelf under them, each with how many you have and a hanging tag with its name an
 skill and what it earns you are on the counter. Beside the stall, top right, the merchant stands behind a counter of his own (a parrot on his
 strongbox, an arch looking out on the bazaar at the hour it is). Pick anything and it lies on the counter beside him, with its card as the
 counter's front: five amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
-**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first. On upright phones
-the merchant and the card are under the stall; a phone too short for that (or Large text on many) leaves him out.
+**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first.
+
+On upright phones there is no merchant and no row of signs; the page has two halves. **For sale** shows every stall at once, gathering beside
+making: a small stall each with its name, +25% or +50%, and its dearest goods (three and how many more, or all when there are four or fewer).
+A tap opens the stall, with its card under it and a way back. **Your items** is one wall with everything of yours the stalls buy, stall by stall: the
+best rate first, then the most worth, each with its own Sell all. While some stalls pay you more, those at the shop's price are folded into one line at
+the foot. The tag beside Your items is what the stalls that pay more would give for all of it.
 
 With Settings → Graphics → Living light on, the market shows behind the page and follows the time of day: two
 striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.

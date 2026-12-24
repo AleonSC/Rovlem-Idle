@@ -71,6 +71,7 @@ namespace Lemrov.Unity.UI
             if (q == query) return;
             query = q;
             FilterChips();
+            LayPage();
             shelfScroll.ScrollToStart();
             Restock();
             newCheck.Reset(); // the tabs and the note this frame
@@ -90,11 +91,9 @@ namespace Lemrov.Unity.UI
         bool SupplyHit(ItemDef it) { return HitFor(it.ShopSkill, it.Name); }
 
         /// <summary>Hides the chips with no match, and picks the first with one when the picked one has none. A search starts from
-        /// all supplies, whichever chip was picked.</summary>
+        /// all supplies, whichever chip was picked; on the Skills tab it looks through every skill (<see cref="PageBays"/>).</summary>
         void FilterChips()
         {
-            string skill = FirstHit<string>(skillChips, skillId, SkillHit);
-            if (skill != skillId) SelectSkill(skill);
             var s = FirstHit<CosmeticSlot>(slotChips, slot, x => OnSale(x).Exists(CosmeticHit));
             if (s != slot) SelectSlot(s);
             FirstHit<string>(supplyChips, "", x => x.Length == 0 || supplyItems.Exists(it => it.ShopSkill == x && SupplyHit(it)));
@@ -167,7 +166,9 @@ namespace Lemrov.Unity.UI
                 if (t.Key == view) here = hit;
                 else if (on && hit) found.Add(TabName(t.Key));
             }
-            Ui.Show(searchNote, !here);
+            bool none = !on && view == ShopView.Upgrades && skillPage == SkillPage.Ready && news.Total == 0;
+            Ui.Show(searchNote, !here || none);
+            if (none) Ui.SetText(searchNote, "Nothing new to buy right now. All skills has everything the shop sells.");
             if (here) return;
             Ui.SetText(searchNote, "Nothing in " + TabName(view) + " matches \"" + query + "\"."
                 + (found.Count > 0 ? " Found in " + string.Join(", ", found.ToArray()) + "." : ""));

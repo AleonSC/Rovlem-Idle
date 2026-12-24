@@ -6,10 +6,10 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The Combat panel's loadout bar under the scene: four buttons (Rotation, Style, Food, Gear), each an icon, a gold
-    /// kicker over what's set, value chips on the right and a chevron. Each opens its popup: the ability rotation, the
-    /// style / stance / spell picker with the skill tree, the food picker, the style's loadouts. Also the centred fold
-    /// headers ("◆ ROUTE FROM TOWN ◆", the area's name), each on a solid card, that hide the route or the monster cards.
+    /// The Combat panel's loadout bar, a drawer under the scene: four cells (Rotation, Style, Food, Gear), each an icon, a
+    /// gold kicker over what's set, value chips on the right and a chevron. Each opens its popup: the ability rotation, the
+    /// style / stance / spell picker with the skill tree, the food picker, the style's loadouts. The pack button at the
+    /// scene's bottom left slides the bar in and out.
     /// </summary>
     public sealed partial class CombatPanel
     {
@@ -26,10 +26,55 @@ namespace Lemrov.Unity.UI
         VisualElement barPopup; // the Rotation or Style popup while open (Edit closes it)
         long barStamp;
 
+        // The bar's drawer: out until the pack button puts it away. Nothing remembers it, so it is out again after a reload
+        // or on entering a profile, like a skill's node list hidden by the eye.
+        VisualElement barDrawer, barBody;
+        Button packBtn;
+
+        /// <summary>The pack on the scene, bottom left: shows or hides the loadout bar. Gold while the bar is out.</summary>
+        Button BuildPackButton()
+        {
+            packBtn = Ui.Btn("", () => ShowBar(!barDrawer.ClassListContains("open")), "btn-ghost", "combat-pack-btn");
+            packBtn.Add(Art.Sprite(Art.Load("Ui", "icon_pack"), 0, "Loadout", "combat-pack-icon"));
+            packBtn.Add(Art.Sprite(Art.Load("Ui", "chevron_down"), 0, "v", "combat-pack-chevron"));
+            // The scene behind takes clicks (attack sooner): this one is only the button's.
+            packBtn.RegisterCallback<ClickEvent>(e => e.StopPropagation());
+            MarkPack(true);
+            return packBtn;
+        }
+
+        void ShowBar(bool show)
+        {
+            FoldMotion.Set(barDrawer, barBody, show);
+            MarkPack(show);
+            UiSound.Fold(show);
+        }
+
+        void MarkPack(bool shown)
+        {
+            packBtn.EnableInClassList("open", shown);
+            HoverCard.Hint(packBtn, shown ? "Hide your rotation, style, food and gear" : "Show your rotation, style, food and gear");
+        }
+
+        /// <summary>A drawer: <paramref name="content"/> slides out from under the box above it (FoldMotion: it follows the
+        /// drawer's bottom edge). It has a gold edge but none at the top, where that box's shadow falls. Starts out.</summary>
+        static VisualElement Drawer(VisualElement content, string kind, out VisualElement body)
+        {
+            var drawer = Ui.Div("combat-drawer", kind, "open");
+            body = Ui.Div("combat-drawer-body");
+            content.AddToClassList("combat-drawer-in");
+            body.Add(content);
+            var shade = Ui.Div("combat-drawer-shade");
+            shade.pickingMode = PickingMode.Ignore;
+            body.Add(shade);
+            drawer.Add(body);
+            return drawer;
+        }
+
         /// <summary>The bar: Rotation, Style, Food, Gear.</summary>
         VisualElement BuildLoadoutBar()
         {
-            var bar = Banner.Card("row", "combat-loadout-bar");
+            var bar = Ui.Div("row", "combat-loadout-bar");
             rotationBody = Ui.Div("combat-rotation-body");
             BuildRotation(rotationBody);
             styleBody = BuildStyleBar();
@@ -41,9 +86,10 @@ namespace Lemrov.Unity.UI
             barGear = BarBtn(bar, "GEAR", "Your combat gear: the style's " + GearSets.PresetCount + " loadouts", () => OpenGear(barGear.Root));
             barGear.Chips.AddToClassList("wrap");
             barGear.Root.AddToClassList("gear"); // a little wider: three chips
-            barStyle.Root.AddToClassList("second"); // portrait: two buttons per row
             Ui.MarkEnds(bar);
-            return bar;
+            bar.RegisterCallback<GeometryChangedEvent>(e => bar.EnableInClassList("narrow", e.newRect.width < 1000)); // no chevrons: room for the names
+            barDrawer = Drawer(bar, "loadout-drawer", out barBody);
+            return barDrawer;
         }
 
         string StyleShown { get { return setStyle ?? CombatStyle.Of(game.Content, game.State); } }
@@ -160,44 +206,5 @@ namespace Lemrov.Unity.UI
         // The bar's gear chips, set by RefreshGear for the loadout you fight in.
         int gearBarMaxHit, gearBarDefence;
         string gearBarSpeed = "";
-
-        /// <summary>"── ◆ TITLE ◆ ──" across the panel with a chevron box at the far right; clicking it hides or shows
-        /// <paramref name="body"/> (saved under <paramref name="key"/>). Put it on a card: its words don't read
-        /// straight on the area's scene. <paramref name="sub"/>, if not null, is a dim line
-        /// under the title (set it with Ui.SetText). <paramref name="title"/> is the label to set.</summary>
-        VisualElement FoldHeader(string text, string key, VisualElement body, out Label title, out Label sub, bool withSub, params string[] classes)
-        {
-            var head = Ui.Div(classes);
-            head.AddToClassList("fold-head");
-            head.Add(Ui.Div("fold-head-spacer"));
-            head.Add(Ui.Div("fold-head-line"));
-            head.Add(Ui.Div("fold-head-diamond"));
-            var col = Ui.Div("fold-head-col");
-            title = Ui.Text(text, "fold-head-title");
-            col.Add(title);
-            sub = null;
-            if (withSub) { sub = Ui.Text("", "fold-head-sub"); col.Add(sub); }
-            head.Add(col);
-            head.Add(Ui.Div("fold-head-diamond"));
-            head.Add(Ui.Div("fold-head-line"));
-            var chev = Ui.Div("fold-head-chevron");
-            chev.Add(Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "^", "fold-head-chevron-icon"));
-            head.Add(chev);
-            Action<bool> apply = open =>
-            {
-                head.EnableInClassList("folded", !open);
-                Ui.Show(body, open);
-            };
-            Ui.OnClick(head, e =>
-            {
-                bool open = head.ClassListContains("folded");
-                apply(open);
-                Settings.SetOpen(key, open);
-                UiSound.Fold(open);
-            });
-            HoverCard.Hint(head, "Fold or unfold");
-            apply(Settings.IsOpen(key, true));
-            return head;
-        }
     }
 }

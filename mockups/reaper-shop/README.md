@@ -11,11 +11,14 @@ Shop's layout (`mockups/shop-rework` on `claude/practical-gauss-xcchxe`): goods 
 | `5-counter.gif` | The counter moving |
 | `built-1` `built-2-relic` | The page as built, with living light on |
 | `built-3-plain` | With living light off |
-| `built-4-phone` | An upright phone, on and off |
+| `built-4-phone` | An upright phone since 2026-12-24: the list, its end, a thing's card |
 
 **As built** (`ReaperHallPanel*.cs`, `hall.uss`): as shown here, plus a still picture of the counter with living light off, and more barred shelves when his
 Keep fills one. The `built-*` pictures are the game's own styles and art laid out in a browser by `built.js`, not a game capture. `node built-shot.js`
 draws them; `node built-shot.js check` lists what doesn't fit on 12 screen sizes, lit and plain, for every purse and pick.
+
+**Upright phones** changed on 2026-12-24 ("make it work like the shop and remove the clerk from view in the portrait mode only. Same with the reaper"):
+lines as in the Shop's Skills tab (`../shop-phone`), no counter and no Reaper (`ReaperHallPanel.Lines.cs`). `4-phone` is the page before that.
 
 **The mockup**
 
@@ -30,7 +33,7 @@ draws them; `node built-shot.js check` lists what doesn't fit on 12 screen sizes
 **To know**
 - HTML with the game's own styles and art plus new pieces, not a game capture. Offers, prices, tolls and souls per kill are the game's; what you
   hold is made up.
-- On phones the shelves scroll: his Keep and the "souls per kill" note are below the first two.
+- On phones the list scrolls: his Keep and the "souls per kill" note are at its end.
 - 4:3 screens drop "Earned so far" from the cabinet's base.
 
 **Redo**: `python3 make.py` (room and pieces), `node shot.js`, `python3 make.py gif`. `CHECK=1 node shot.js` lists anything cut off on eight screen

@@ -17,7 +17,6 @@ from ..core import OUTLINE, ground as shadow_under, hexc, shade
 from ..crafting import TOTEM_WOOD
 from ..farming import SKILL_GLOVES
 from ..gear import GEAR_METALS
-from ..inscription import GLYPHS
 from ..outfits import OUTFITS
 from ..ranged_magic import HORNS, STAFF_GEMS
 from ..shop import METALS
@@ -264,7 +263,7 @@ def pal_leather(t):
 
 
 def pal_robe(t):
-    return _trimmed(robes, t, ROBES[t][0], GLYPHS[ROBES[t][1]])
+    return _trimmed(robes, t, *ROBES[t])
 
 
 def _gauntlets(m):
@@ -312,7 +311,7 @@ def _looks():
     for t in ROBES:
         p = pal_robe(t)
         L[t + "_hat"], L[t + "_robe_bottom"] = Look("head", robes.HEAD[t], p), Look("legs", robes.LEGS[t], p)
-        L[t + "_robe_top"] = Look("body", robes.BODY[t], p, glove=(hexc("#201830") if t == "void" else SKIN, p["D"]), robe=True)
+        L[t + "_robe_top"] = Look("body", robes.BODY[t], p, glove=(SKIN, p["D"]), robe=True)
     for w, col in dict(TOTEM_WOOD, crude="#9a7a4a", astral="#3a4070", **HORNS).items():
         rows, at, own = held.BOW[w]
         L["crude_bow" if w == "crude" else "bow_" + w] = Look("ranged", rows, palette(col, own), at, string=held.STRING.get(w, "#e8e0c8"))

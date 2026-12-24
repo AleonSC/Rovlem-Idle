@@ -493,7 +493,7 @@ static partial class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = c.IsRankWorkplace(it.Id) ? "Rank Items" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id.StartsWith("blank_staff_") ? "Staves" : it.Id == "thread" ? "Leather" : it.Id == "cloth" ? "Robes"
+            string want = c.IsRankWorkplace(it.Id) ? "Rank Items" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id.StartsWith("blank_staff_") ? "Staves" : it.Id == "thread" ? "Leather" : it.Id == "cloth" || it.Id.StartsWith("cloth_") ? "Robes"
                 : it.Id == "cooking_dish" || it.Id == "molten_glass" || it.Id == ContentDb.VialId ? "Pottery & Glass"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Id == "gold_ring" ? "Jewellery" : it.Jewel != null ? "Skilling Jewellery"

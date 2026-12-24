@@ -2,9 +2,10 @@
 sky, drawn with the pantry's lit canvas (living_pantry_kit.py) as the Shop's store is: a torn black and blood-red awning, crypt
 stone, a pointed window on the tear, shelves of souls in jars, and the Reaper behind his counter with a raven. The left is bare
 wall: the page's cabinet (hall_pieces.py) stands there. One 4 s loop, wide 650x290 ("reaperhall_living"), its right end the
-counter, and upright 160x287 ("..._portrait"); shown at full strength by PageScene, its edges not feathered. It has no time of day.
+counter, and upright 160x287 ("..._portrait", nobody at the counter: the cabinet covers it). Shown at full strength by PageScene, its
+edges not feathered. It has no time of day.
 
-ReaperHallPanel places the picked thing and its card by the counter: Lay's counter lines are ReaperHallPanel.Counter.cs's (a core
+ReaperHallPanel places the picked thing and its card by the wide counter: CARD and LIP are ReaperHallPanel.Counter.cs's (a core
 test compares them). With living light off the page shows the counter alone, still and framed: counters().
 
 What moves: the tear and its cloud, souls drifting from it to the jars, the souls in them, the caged one in the lantern, candles,
@@ -23,8 +24,8 @@ EBON, EBON_DK, EBON_LT = "#493842", "#20161c", "#78606c"
 BONE, BONE_DK, STONE, IRON = "#ddd0b0", "#8f7f66", "#5b5570", "#6a6680"
 BLACK, BLOOD, SOUL, SOULHI = "#3a3246", "#8e2430", "#5fe6d4", "#e4fffa"
 CY, VI = (.40, 1.0, .90), (.62, .42, 1.0)
-# Where the page's card stands in the wide scene (its left and right), and its top in each; the still's frame.
-CARD, LIP, TALL_LIP, STILL = (504, 641), 126, 222, 6
+# Where the page's card stands in the wide scene (its left and right), and its top; the still's frame.
+CARD, LIP, STILL = (504, 641), 126, 6
 
 
 def sin(x):
@@ -38,7 +39,7 @@ class Lay:
             self.w, self.h, self.awn, self.stripe = 160, 287, 14, 9
             self.counter, self.cx0, self.cx1, self.floor = 212, -4, 164, 280
             self.win, self.shelf = (9, 160, 33, 202), (48, 170, (174, 197))
-            self.lamp, self.keeper, self.raven, self.candles = (42, 156), 88, 132, ((52, 0),)
+            self.lamp, self.keeper, self.raven, self.candles = (42, 156), None, 132, ((52, 0),)  # nobody in upright
             self.scythe = (118, 158, 1)
         else:
             o = 110
@@ -47,6 +48,7 @@ class Lay:
             self.win, self.shelf = (396 + o, 46, 424 + o, 98), (443 + o, 556 + o, (66, 92))
             self.lamp, self.keeper, self.raven, self.candles = (436 + o, 40), 476 + o, 517 + o, ((440 + o, 0),)
             self.scythe = (506 + o, 39, -1)
+        self.stand = self.keeper or self.w // 2  # where the light falls on the counter
 
 
 # ------------------------------------------------------------------ bones
@@ -536,9 +538,10 @@ class Crypt:
         awning(p, L)
         lamp(p, L, t)
         counter(p, L)
-        o = p.new()
-        reaper(o, L.keeper, L.counter + 1, t, L)
-        p.comp(o, 1, (6, 2, .5))
+        if L.keeper:
+            o = p.new()
+            reaper(o, L.keeper, L.counter + 1, t, L)
+            p.comp(o, 1, (6, 2, .5))
         o = p.new()
         raven(o, L.raven, L.counter + 4, t)
         p.comp(o, .9, (3, 1, .4))
@@ -558,8 +561,8 @@ class Crypt:
         lx, ly = L.lamp
         lights += [Light(wx, wy, 30, 170 * big, 110 * big, (.52, .74, 1.0), .62 + .05 * sin(t), .06, .3),
                    Light(lx, ly + 12, 24, 130 * big, 96 * big, CY, .95 + .06 * sin(t * 2), .14, .3),
-                   Light(L.keeper + 2, L.counter - 2, 30, 58, 46, (1.0, .72, .50), .80 + .06 * sin(t * 3), .02, .4),
-                   Light(L.keeper + 56, L.counter - 36, 34, 90, 90, VI, .85, .02, .3)]
+                   Light(L.stand + 2, L.counter - 2, 30, 58, 46, (1.0, .72, .50), .80 + .06 * sin(t * 3), .02, .4),
+                   Light(L.stand + 56, L.counter - 36, 34, 90, 90, VI, .85, .02, .3)]
         for x in range(60, L.lamp[0] - 60, 170):  # out of sight, over the cabinet
             lights.append(Light(x, 30, 60, 170, 130, VI if x % 340 < 170 else CY, .55, 0, .3))
         rgb, glow, src = light(p, (.23, .21, .31), lights)
@@ -584,7 +587,7 @@ class Crypt:
                 x = wx + (L.shelf[0] + 20 + v * (30 if L.tall else 70) - wx) * s
                 y = wy - 8 + v * 24 - math.sin(math.pi * s) * (16 + 14 * v) + (L.shelf[2][0] - wy) * s * .6 + 1.4 * sin(s * 2 + ph)
                 e = min(1, s * 6, (1 - s) * 6) * (1 - j / 7)
-                if e > .25 and abs(x - L.keeper) > 16:
+                if e > .25 and (not L.keeper or abs(x - L.keeper) > 16):
                     base = np.array(out.getpixel((int(x), int(y))), float)
                     dr.point((int(x), int(y)), fill=tuple(int(q) for q in base * (1 - e) + c(SOULHI if j == 0 else SOUL) * e))
         return out
@@ -607,7 +610,6 @@ def specs(draw):
 
 
 def counters():
-    """The counter alone, still, for the page with living light off: name -> the part of the scene over the card (CARD's width; the
-    whole width upright), down to the counter's bone edge."""
-    wide, tall = Crypt().frame(STILL), Crypt(True).frame(STILL)
-    return {"counter": wide.crop((CARD[0], 0, CARD[1], LIP)), "counter_tall": tall.crop((0, 0, tall.width, TALL_LIP))}
+    """The counter alone, still, for the page with living light off: name -> the part of the scene over the card (CARD's width), down to
+    the counter's bone edge. Upright pages have no counter."""
+    return {"counter": Crypt().frame(STILL).crop((CARD[0], 0, CARD[1], LIP))}

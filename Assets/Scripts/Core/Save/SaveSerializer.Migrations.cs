@@ -254,7 +254,65 @@ namespace Lemrov.Save
                 // v27 -> v28: the graphs' samples list only the skills whose XP moved, not every skill every time.
                 [27] = PackHistory,
                 [28] = KeepOpenedNodes,
+                // v29 -> v30: Archery's leather tiers are the owner's list: some sets moved tier, three are gone, three are new.
+                [29] = LeatherTiersMoved,
+                // v30 -> v31: Sorcery's robes are named for the fabric they're made of, one a tier.
+                [30] = RobesRenamed,
             };
+
+        /// <summary>v29 -> v30: every piece of leather becomes the piece worn at the same level now (Studded is Hard Leather, Hard
+        /// Leather is Snakeskin, ...), so nobody's gear gets weaker, wherever the save names it: bank, worn, loadouts, proficiency,
+        /// statistics. One pass, so the moves don't chain. Hides stay what they are; the Tanned Hide is the Fox Pelt. What you
+        /// were crafting, or had queued, stays with the hide it takes if that set still exists (Hard Leather, Frostfur).</summary>
+        static void LeatherTiersMoved(Dictionary<string, object> d)
+        {
+            var moves = new Dictionary<string, string> { { "hide_tanned", "hide_fox" } };
+            foreach (var t in new[] {
+                new { From = "studded", To = "hardleather" }, new { From = "hardleather", To = "snakeskin" }, new { From = "bogleather", To = "pigskin" },
+                new { From = "scaleleather", To = "frostfur" }, new { From = "frostfur", To = "shadowhide" } })
+                foreach (var piece in new[] { "_coif", "_chaps", "_body" })
+                {
+                    moves[t.From + piece] = t.To + piece;
+                    moves["craft_" + t.From + piece] = "craft_" + t.To + piece;
+                }
+            Func<List<Dictionary<string, object>>> work = () =>
+            {
+                var list = new List<Dictionary<string, object>> { Json.GetObject(d, "action"), Json.GetObject(d, "lastAction"), Json.GetObject(d, "queueActive") };
+                var queue = Json.GetArray(d, "queue");
+                if (queue != null) foreach (var o in queue) list.Add(o as Dictionary<string, object>);
+                return list;
+            };
+            var kept = new List<string>();
+            foreach (var w in work())
+            {
+                string node = Json.GetString(w, "node");
+                kept.Add(node != null && (node.StartsWith("craft_hardleather_", StringComparison.Ordinal) || node.StartsWith("craft_frostfur_", StringComparison.Ordinal)) ? node : null);
+            }
+            var moved = (Dictionary<string, object>)Remap(d, moves);
+            d.Clear();
+            foreach (var kv in moved) d[kv.Key] = kv.Value;
+            var after = work(); // Remap copies: the same work, in the same order
+            for (int i = 0; i < after.Count; i++) if (kept[i] != null) after[i]["node"] = kept[i];
+        }
+
+        /// <summary>v30 -> v31: every robe becomes the one worn at the same level now (Apprentice is Linen ... Void is Phoenix; Astral kept its
+        /// name), wherever the save names it, and so does its recipe. Glyphs, cloth and wool stay what they are.</summary>
+        static void RobesRenamed(Dictionary<string, object> d)
+        {
+            var moves = new Dictionary<string, string>();
+            foreach (var t in new[] {
+                new { From = "apprentice", To = "linen" }, new { From = "initiate", To = "cotton" }, new { From = "adept", To = "shroud" },
+                new { From = "scholar", To = "wool" }, new { From = "mystic", To = "spidersilk" }, new { From = "sage", To = "harpy" },
+                new { From = "arcane", To = "mothsilk" }, new { From = "archmage", To = "wispweave" }, new { From = "void", To = "phoenix" } })
+                foreach (var piece in new[] { "_hat", "_robe_bottom", "_robe_top" })
+                {
+                    moves[t.From + piece] = t.To + piece;
+                    moves["craft_" + t.From + piece] = "craft_" + t.To + piece;
+                }
+            var moved = (Dictionary<string, object>)Remap(d, moves);
+            d.Clear();
+            foreach (var kv in moved) d[kv.Key] = kv.Value;
+        }
 
         /// <summary>v28 -> v29: six nodes became hidden finds on one map tile each (NodeDef.HiddenTile). Charting enough of
         /// their land used to open them: a save that had done so keeps them ("map.kept").</summary>

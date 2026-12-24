@@ -4,8 +4,32 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
-- New icons for all weapons and armour: swords, bows, staves, arrows, shields, plate, leather, robes, capes, boots, gloves, stealth and training gear. They match the Shop's new icons: bigger, simpler and easier to tell apart. Every tier keeps its own shape and colours, and the top tiers no longer glow. The faint shapes in empty gear slots and the work scenes that make gear follow them. The gear drawn on your character is the same
+- New icons for all weapons and armour: swords, bows, staves, arrows, shields, plate, leather, robes, capes, boots, gloves, stealth and training gear. They match the Shop's new icons: bigger, simpler and easier to tell apart. Every tier keeps its own shape and colours, and the top tiers no longer glow. The newest leather and robes (Snakeskin, Pigskin, Shadowhide, and every robe but Astral) aren't redrawn yet. The faint shapes in empty gear slots and the work scenes that make gear follow them. The gear drawn on your character is the same
 - New icons for what the Shop's Skills shelves sell: every skill's tools, outfit and gloves, the shared upgrades and the crew. They are shaded, with bigger, simpler shapes, so you can tell them apart at a glance. Each tool has a shape of its own, each outfit shows its trade, and the gloves are a mitt with a gold cuff and the trade's badge
+- Sorcery's robes have a new order, one fabric a tier: Linen, Cotton, Shroud, Wool, Spider Silk, Harpy Feather, Mothsilk, Wispweave, Phoenix, Astral. The first nine have a new look
+- Robes no longer take glyphs. Like leather, they are all Crafting: a hat takes 1 of its fabric, a bottom 2, a top 3, and 1 thread each
+- Three fabrics are woven: Linen from flax, Cloth from cotton as before, Wool Cloth from Husbandry's wool. Monsters drop the rest: Skeletons Shrouds, the Astral Titan Astral Silk, and five new enemies the others
+- Five new enemies, each in an area you already know: the Giant Spider (Troll Hills), the Harpy (Wyvern Crags), the Gem Moth (Deep Quarry), the Will-o'-Wisp (Hollow Marsh) and the Phoenix (Drake's Spire)
+- Robes you own became the set worn at the same level now, with the same stats: Apprentice is Linen, Initiate Cotton, Adept Shroud, Scholar Wool, Mystic Spider Silk, Sage Harpy Feather, Arcane Mothsilk, Archmage Wispweave, Void Phoenix
+- Linen and Cotton robes sell for less than Apprentice and Initiate ones did, as flax and cotton are cheap. The other robes sell for about the same
+- Skeletons drop as many coins as they did before the leather change, the Astral Titan a few less
+- Fixed: more than one of a monster is spelled right when its name ends in y, x or f ("Harpies", "Phoenixes", "Snow Wolves")
+- Archery's leather armour has a new order, one animal a tier: Leather, Hard Leather, Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern, Shadowhide, Drakehide, Rifthide. Studded Leather, Bogleather and Scaleleather are gone
+- Four new enemies to get the hides from, each in an area you already know: the Cow (Lemrov Outskirts), the Wild Ox (Forest Road), the Barrow Viper (Old Barrow) and the Snow Wolf (Wyvern Crags)
+- Armour you own became the set worn at the same level now, so nothing got weaker: Studded is Hard Leather, Hard Leather is Snakeskin, Bogleather is Pigskin, Scaleleather is Frostfur, Frostfur is Shadowhide. The hides in your bank stay what they are, except the Tanned Hide, now a Fox Pelt
+- Wyvern armour takes as many Wyvern Scales as Wyvern Hides, and shows both. Wraiths drop Shadowhide, and a few coins less
+- Trolls drop Pigskin in place of Bog Hide, Bandits only Thick Hide, and Skeletons no hide but more coins. The Troll Cave and its chests give Troll Hide. Butchered pigs give Pigskin, and yaks and bison Thick Hide
+- Hunter: Wild Boars give Pigskin (a catch takes 20s, was 15s, with the XP to match), Red Foxes a Fox Pelt. Boar-Tusk Gloves take 150 Pigskin and 50 Fox Pelt, Ramhorn Gloves 100 Pigskin in place of Thick Hide. Bog Hide comes only from the Mire Crocodile, for its boots
+- Combat: a pack button at the bottom left of the fight shows or hides the Rotation, Style, Food and Gear strip. The strip starts out, slides from under the fight, and is back after a reload if you hid it. It stays put now while the list scrolls, and on upright phones it is one row, not two
+- Combat: Route from town is how you pick where to fight. Click an area and its monsters slide out from under the route in their own box; click it again to put them away, or another to swap. The area's own bar is gone, so monsters start higher on the page
+- Shop: the Skills tab no longer has a row of small icons. It opens on Ready to buy: every new upgrade you can buy now, from every skill, the skill you're training first, then the cheapest. All skills shows a named drawer per skill, with how many new things it holds
+- Shop, on phones held upright: the Skills tab is a list. Each line says what the thing does, and its price tag buys it with one tap; tap the line itself for the whole card. Locked things are folded into one line at the end of each skill
+- Shop, on phones held upright: no shopkeeper. The shelves have the room
+- Shop: a skill's things are sorted into Unlocked and Locked shelves, with what you own already at the end
+- Reaper's Hall, on phones held upright: a list like the Shop's, a line per thing with what it does, what you hold of it and a tag that buys it. Tap a line for its full card. The Reaper and his counter are gone there, so the whole page is goods
+- Trading Post, on phones held upright: all 14 stalls at once, by name, each with its three or four dearest goods. Tap one to go in, and All stalls to come back. The strip of small signs and the merchant are gone, and the shelves have the room
+- Trading Post, on phones held upright: Your items, everything the stalls buy from you on one wall, the best price first, each stall with its own Sell all. What only gets the shop's price is folded into one line. The tag on the button is what you'd get from the stalls that pay more
+- Shop, on wide screens with Living light: the cabinet no longer covers the left end of the shopkeeper's counter. The thing you picked stands on the counter again, and the box with Buy is as wide as the counter
 
 ## 2026-12-23
 

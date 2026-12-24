@@ -1660,11 +1660,11 @@ static partial class Tests
         Check(content.Node("cooking", "cook_beef_steak").ActionSeconds == content.Node("cooking", "cook_glimmerfin").ActionSeconds, "beef cooks as long as fish of its level");
         foreach (var n in content.Skill("herblore").Nodes)
             if (n.Inputs.Count > 0) Check(n.ActionSeconds >= 10 && n.ActionSeconds <= 30, n.Id + " brews in " + n.ActionSeconds + "s");
-        // Leather and robes: 4s per hide or cloth, so a body gives the same XP per hour as a coif.
+        // Leather and robes: 4s per hide or fabric, so a body gives the same XP per hour as a coif.
         foreach (var n in content.Skill("crafting").Nodes)
             if ((n.Group == "Leather" || n.Group == "Robes") && content.Item(n.Outputs[0].ItemId).Equip != null)
             {
-                long per = n.Inputs[0].Count; // hides, or cloth
+                long per = n.Inputs[0].Count; // hides, or fabric
                 Check(Math.Abs(n.ActionSeconds - 4.0 * per) < 0.01, n.Id + ": " + n.ActionSeconds + "s for " + per);
             }
         // Charted-land nodes don't speed up recipes: yew recipes take longer than maple ones (Old-Growth Yew is a bonus).

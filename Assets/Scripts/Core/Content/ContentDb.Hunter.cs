@@ -9,6 +9,9 @@ namespace Lemrov
         /// <summary>Hunter's own materials. Items first: Crafting, Fletching, Devotion and Herblore take them.</summary>
         static void HunterMaterials(GameContent c)
         {
+            // Two hides only Hunter gives and only Hunter's gear takes; the others are Archery's tiers (LeatherTiers).
+            Item(c, "hide_fox", "Fox Pelt", ItemCategory.Resource, 10);
+            Item(c, "hide_bog", "Bog Hide", ItemCategory.Resource, 25);
             Item(c, "horn", "Horn", ItemCategory.Resource, 20);
             Item(c, "fur", "Fur", ItemCategory.Resource, 14);
             Item(c, "fang", "Fang", ItemCategory.Resource, 40);
@@ -37,8 +40,8 @@ namespace Lemrov
 
             Beast(hunter, "Meadow", "beast_pigeon", "Wood Pigeon", 1, 5.5, 15.3, "weeds", new Drop("feather", 2, 3));
             Beast(hunter, "Meadow", "beast_hare", "Wild Hare", 6, 14.5, 51.6, "cabbage", new Drop("hide_leather"), new Drop("raw_rabbit", 1, 1, 0.5));
-            Beast(hunter, "Meadow", "beast_fox", "Red Fox", 12, 17, 70.8, "egg", new Drop("hide_tanned"), new Drop("raw_chicken", 1, 2, 0.25));
-            Beast(hunter, "Woods", "beast_boar", "Wild Boar", 22, 15, 75.8, "potato", new Drop("hide_hard"), new Drop("raw_pork", 1, 1, 0.10));
+            Beast(hunter, "Meadow", "beast_fox", "Red Fox", 12, 17, 70.8, "egg", new Drop("hide_fox"), new Drop("raw_chicken", 1, 2, 0.25));
+            Beast(hunter, "Woods", "beast_boar", "Wild Boar", 22, 20, 101, "potato", new Drop("hide_pig"), new Drop("raw_pork", 1, 1, 0.10));
             Beast(hunter, "Highlands", "beast_ram", "Mountain Ram", 30, 16.5, 91.7, "wheat", new Drop("horn"), new Drop("raw_mutton", 1, 1, 0.15));
             Beast(hunter, "Marsh", "beast_crocodile", "Mire Crocodile", 36, 22, 132, "raw_duck", new Drop("hide_bog"), new Drop("fang", 1, 1, 0.10));
             Beast(hunter, "Marsh", "beast_beaver", "River Beaver", 45, 19, 129.3, "log_willow", new Drop("fur", 2, 2));
@@ -116,13 +119,13 @@ namespace Lemrov
                 new { Id = "harefoot_boots", N = "Harefoot Boots", Slot = EquipSlot.Boots, Wear = 10, Craft = 18, Sec = 60.0, Xp = 4.0, E = GearEffect.Haste, V = 1.0,
                     From = new[] { new ItemStack("hide_leather", 120) } },
                 new { Id = "foxtail_cape", N = "Foxtail Cape", Slot = EquipSlot.Cape, Wear = 20, Craft = 28, Sec = 75.0, Xp = 5.5, E = GearEffect.Loot, V = 0.03,
-                    From = new[] { new ItemStack("hide_tanned", 150), new ItemStack("hide_leather", 60) } },
+                    From = new[] { new ItemStack("hide_fox", 150), new ItemStack("hide_leather", 60) } },
                 new { Id = "boartusk_gloves", N = "Boar-Tusk Gloves", Slot = EquipSlot.Gloves, Wear = 20, Craft = 29, Sec = 75.0, Xp = 5.5, E = GearEffect.Ambush, V = 0.5,
-                    From = new[] { new ItemStack("hide_hard", 200), new ItemStack("hide_tanned", 50) } },
+                    From = new[] { new ItemStack("hide_pig", 150), new ItemStack("hide_fox", 50) } },
                 new { Id = "crocskin_boots", N = "Crocskin Boots", Slot = EquipSlot.Boots, Wear = 40, Craft = 48, Sec = 90.0, Xp = 9.0, E = GearEffect.Shelter, V = 0.04,
                     From = new[] { new ItemStack("hide_bog", 200), new ItemStack("fang", 15) } },
                 new { Id = "ramhorn_gloves", N = "Ramhorn Gloves", Slot = EquipSlot.Gloves, Wear = 40, Craft = 49, Sec = 90.0, Xp = 9.0, E = GearEffect.Crit, V = 0.02,
-                    From = new[] { new ItemStack("horn", 250), new ItemStack("hide_hard", 100), new ItemStack("bar_titanium", 10) } },
+                    From = new[] { new ItemStack("horn", 250), new ItemStack("hide_pig", 100), new ItemStack("bar_titanium", 10) } },
                 new { Id = "golden_mantle", N = "Golden Fleece Mantle", Slot = EquipSlot.Cape, Wear = 60, Craft = 68, Sec = 120.0, Xp = 13.0, E = GearEffect.Loot, V = 0.08,
                     From = new[] { new ItemStack("fur", 1000), new ItemStack("golden_fleece", 1) } },
                 new { Id = "frostpaw_boots", N = "Frostpaw Boots", Slot = EquipSlot.Boots, Wear = 70, Craft = 78, Sec = 120.0, Xp = 15.0, E = GearEffect.Chill, V = 0.06,
@@ -159,7 +162,7 @@ namespace Lemrov
                     Like = new[] { "wyvernhide_coif", "wyvernhide_chaps", "wyvernhide_body" }, E = GearEffect.Crit, V = 0.03,
                     Share = new[] { new ItemStack("fang", 75), new ItemStack("fur", 100) }, Rare = "dire_pelt" },
                 new { Id = "staghorn", N = "Staghorn", Names = new[] { "Hat", "Robe Bottom", "Robe Top" },
-                    Like = new[] { "arcane_hat", "arcane_robe_bottom", "arcane_robe_top" }, E = GearEffect.Thrift, V = 0.15,
+                    Like = new[] { "mothsilk_hat", "mothsilk_robe_bottom", "mothsilk_robe_top" }, E = GearEffect.Thrift, V = 0.15,
                     Share = new[] { new ItemStack("horn", 100), new ItemStack("musk", 20), new ItemStack("fur", 50) }, Rare = "crowned_antler" } })
             {
                 var ids = new string[slots.Length];

@@ -1,10 +1,10 @@
 """The Shop's general store in "living light" (living_rooms.py SCENES; mockups/shop-rework), drawn with the pantry's lit canvas
 (living_pantry_kit.py): a striped awning, teal boards, a shop window on the street, a lantern, and a counter with the shopkeeper,
-his shelves and the cat. The left is bare boards: the page's cabinet (store_pieces.py) stands there. Wide 540x290 and upright
+his shelves and the cat (upright nobody is in: the owner wants no shopkeeper there, and the page covers his counter). The left is bare boards: the page's cabinet (store_pieces.py) stands there. Wide 540x290 and upright
 160x287, a 4 s loop per look; its edges are not feathered (the awning hangs from the page's top).
 
-ShopPanel places the picked thing and its card by the counter: WIDE and TALL's counter line is ShopPanel.Cabinet.cs's
-(a core test compares them).
+ShopPanel places the picked thing and its card by the counter: WIDE's counter line is ShopPanel.Cabinet.cs's (a core test
+compares them).
 
 What moves: the shopkeeper breathes and blinks, the cat too, an ear and her tail's tip twitch, the lantern sways and flickers,
 clouds pass the window, dust drifts in its light."""
@@ -45,7 +45,7 @@ class Lay:
             self.win = (12, 160, 40, 198)
             self.shelf = (52, 164, (170, 195))
             self.lamps = ((47, 159),)
-            self.keeper, self.cat, self.floor = 92, 126, 276
+            self.keeper, self.cat, self.floor = None, None, 276  # nobody in
         else:
             self.awn, self.stripe = 25, 14
             self.counter, self.cx0, self.cx1 = 107, 364, 530
@@ -425,14 +425,15 @@ class Store:
         p = self.p.copy()
         p.glass = self.p.glass
         glaze(p, L, look, t)
-        o = p.new()
-        keeper(o, L.keeper, L.counter + 1, t, .41 < t < .45)
-        p.comp(o, 1, (5, 2, .45))
-        o = p.new()
-        cat(o, L.cat, L.counter + 4, t)
-        p.comp(o, 1, (3, 1, .35))
-        y = L.counter
-        p.occ[y + 1:y + 6, L.keeper - 22:L.keeper + 22] *= .86
+        if L.keeper is not None:
+            o = p.new()
+            keeper(o, L.keeper, L.counter + 1, t, .41 < t < .45)
+            p.comp(o, 1, (5, 2, .45))
+            o = p.new()
+            cat(o, L.cat, L.counter + 4, t)
+            p.comp(o, 1, (3, 1, .35))
+            y = L.counter
+            p.occ[y + 1:y + 6, L.keeper - 22:L.keeper + 22] *= .86
         x0, y0, x1, y1 = L.win
         wx, wy = (x0 + x1) / 2, (y0 + y1) / 2
         big = 1 if not L.tall else .62
@@ -465,6 +466,6 @@ class Store:
             xa, ya = r.uniform(x0 - 6, x1 + 62 * big), r.uniform(0, L.counter - y0 - 6)
             yy = y0 + 4 + (ya + (L.counter - y0 - 8) * t * (1 + k % 2)) % (L.counter - y0 - 8)
             xx = xa + 4 * sin(TAU * t + ya)
-            if sin(TAU * (t * 2 + ya)) > .1 and 0 <= xx < L.w and not gm[int(yy), int(xx)] and not (abs(xx - L.keeper) < 28 and yy > L.counter - 56):
+            if sin(TAU * (t * 2 + ya)) > .1 and 0 <= xx < L.w and not gm[int(yy), int(xx)] and not (L.keeper is not None and abs(xx - L.keeper) < 28 and yy > L.counter - 56):
                 dr.point((xx, yy), fill=tuple(int(255 * v * (.45 if look == "night" else .72)) for v in col))
         return out.convert("RGBA")

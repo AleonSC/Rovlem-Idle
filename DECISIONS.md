@@ -34,6 +34,59 @@ Entry format:
 - Why: "I like the shaded style but for icons and such I want them to be a little easier to read. Try some simpler mockups".
 - Rejected: the first round's detailed icons, as drawn.
 
+## 2026-12-24: Sorcery's robes, one fabric a tier, by Crafting alone
+- Decision: "Build and merge with the new names and looks", on a proposal of one fabric a tier: 1 Linen (flax), 2 Cotton, 3 Shroud (Skeleton), 4 Wool (Husbandry),
+  5 Spider Silk (Giant Spider), 6 Harpy Feather (Harpy), 7 Mothsilk (Gem Moth), 8 Wispweave (Will-o'-Wisp), 9 Phoenix (Phoenix), 10 Astral (Astral Titan; its look stays).
+  Glyphs come out of robes: a hat takes 1 fabric, a bottom 2, a top 3, and 1 thread each.
+- Why: magic armor should be "of similar design" to the leather rework; "I think it should just use crafting for the gear since ranged only uses crafting too".
+- Rejected: keeping the old names and looks and changing only the materials; glyphs staying in the recipes.
+- Also approved, from the proposal: robes a player owns become the set of the same tier; Cloth stays for furniture, workplaces and the Cotton set; Skeletons lose the
+  extra coins the leather change gave them.
+- Details (Claude's choice, not yet approved): Wool Cloth takes 8 Wool, so it takes about as long to get as the fabrics round it. Linen and Cotton robes sell for less
+  than Apprentice and Initiate did (Cloth's price is used elsewhere, so it stays). The Astral Titan's coins went down a little for the silk. The new enemies' levels, numbers
+  and other drops (mushrooms, feathers and bird nests, gold ore and gems, silverbark, ironwood and coal), all within the side-income rules. The looks of the nine sets, the
+  fabrics and the five enemies.
+
+## 2026-12-24: Archery's leather, one animal a tier
+- Decision: "Build and merge", on a proposal made from the owner's own list: 1 basic leather ("Add cows as a killable enemy in the second combat
+  area"), 2 hard leather ("Add an animal with a thicker hide"), 3 snakeskin, 4 pigskin, 5 troll hide, 6 frost fur, 7 wyvern (scales and hide),
+  8 undecided, 9 drakehide, 10 rift hide.
+- Why: the sources should follow the progression of the sets; "I don't want studded leather".
+- Also approved, from the proposal: tier 8 is Shadowhide from the Wraith; the Snow Wolf gives frost fur (Frost Giants come 25 levels too late);
+  the ox and the viper for tiers 2 and 3; trolls drop the pigskin; armour a player owns becomes the set of the same tier; the Tanned Hide is the
+  Fox Pelt; Bog Hide is only the Mire Crocodile's.
+- Details (Claude's choice, not yet approved): Boar-Tusk Gloves take 150 Pigskin, not the 200 proposed, because a boar takes 20s to catch now (its
+  hide sells for more), so the hunting is as long as before. Ramhorn Gloves take Pigskin too: no beast gives Thick Hide any more. The new
+  animals' other drops (flax, clay, silver ore, fur, a little beef), and the looks of the animals and the three new sets.
+
+## 2026-12-24: Combat's strip and monsters slide out as drawers (mockups/combat-drawers)
+- Decision: "1 full, 2 fitted".
+  - The strip (Rotation, Style, Food, Gear) comes out from under the scene, as wide as the page and with its numbers. A button at the bottom left of the
+    animation bar toggles it, and it starts in view.
+  - The Route from town box is how you choose the area. Clicking an area's icon slides its monsters out from under the box, clicking it again retracts them.
+    Their box is fitted to their cards.
+- Why: the strip starts in view "so the player never misses it and toggling it off is their choice"; the headers were to be "simplified in terms of ease of
+  access", the monsters "in their own box rather than appearing as a header section".
+- Rejected: a small strip with names only; a monsters' box as wide as the page.
+- Details (Claude's choice, told to the owner with the mockup): the monsters start out; a hidden strip comes back on reload, as the eye button's list does; the
+  route loses its own fold arrow; the strip no longer scrolls away with the list. Told after building: the First Day step that asks for a kill takes the monsters out
+  once if they were put away.
+
+## 2026-12-24: The Shop's new Skills tab is built; Trading Post and Reaper's Hall follow it in portrait only
+- Decision: "Build the shop but keep the trading post how it is except in portrait mode, make it work like the shop and remove the clerk from
+  view in the portrait mode only. Same with the reaper"
+  - Shop: the Skills tab of `mockups/shop-phone`, upright and on wide screens.
+  - Trading Post: wide screens stay as they are. Upright: the portrait half of `mockups/trading-post-skills`, no merchant.
+  - Reaper's Hall: wide screens stay as they are. Upright: works like the Shop, no Reaper.
+- Why: portrait had "too many small icons and such to click through", and a keeper there is "too much wasted space. But only on portrait."
+- Rejected: the Trading Post's new landscape (`mockups/trading-post-skills`, `wide-*`).
+
+## 2026-12-24: No shopkeeper on upright phones (mockups/shop-phone)
+- Decision: the Shop has no shopkeeper in portrait, with any setting; the shelves get the room. Landscape keeps him, with the picked thing and
+  the buy box lined up with his counter. Built the same day with the new Skills tab.
+- Why: "it's too much wasted space. But only on portrait."
+- Replaces: the counter between the shelves and the card on upright phones (2026-12-23, Claude's choice then).
+
 ## 2026-12-23: Welcome back report, new layout (mockups/welcome-back)
 - Decision: "Build it in the game", after commenting on a mockup of the report:
   - The name is plain text, not on a wooden plank, and the line under it ("Your adventure continues") is gone.
