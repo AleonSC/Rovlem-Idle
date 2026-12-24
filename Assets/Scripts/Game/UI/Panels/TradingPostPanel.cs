@@ -11,7 +11,8 @@ namespace Lemrov.Unity.UI
     /// (mockups/trading-post-rework, option A). This file: the head, the hanging signs that pick a stall, and which good is
     /// picked. TradingPostPanel.Stall.cs: the stall, with what's for sale in crates and your items on the shelf under them.
     /// TradingPostPanel.Booth.cs: the merchant at his counter beside it. TradingPostPanel.Deal.cs: the picked good's card, to
-    /// buy or sell it.
+    /// buy or sell it. TradingPostPanel.Market.cs: upright phones, which have all the stalls at once in place of the signs, and no
+    /// merchant.
     /// </summary>
     public sealed partial class TradingPostPanel : Panel
     {
@@ -24,12 +25,12 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly Toasts toasts;
         readonly Label coins, restock, restockLine;
-        readonly VisualElement closed, body;
+        readonly VisualElement closed, body, side, signBox;
         readonly PageScene scene;
         readonly List<Sign> signs = new List<Sign>();
         Carousel signScroll;
-        /// <summary>fitted: the page has been laid out. manned: upright, and high enough for the merchant.</summary>
-        bool portrait, slim, fitted, manned;
+        /// <summary>fitted: the page has been laid out.</summary>
+        bool portrait, slim, fitted;
 
         /// <summary>The stall on show; the picked good, and whether it's one of yours (to sell) or one for sale.</summary>
         string stallId, pick;
@@ -71,30 +72,38 @@ namespace Lemrov.Unity.UI
             body = Ui.Div("trade-body");
             var main = Ui.Div("trade-main");
             main.Add(BuildStall());
-            main.Add(BuildSigns()); // after the stall, so their tags hang over its awning (USS puts them on top)
+            signBox = BuildSigns();
+            main.Add(signBox); // after the stall, so their tags hang over its awning (USS puts them on top)
+            BuildUpright(main);
             body.Add(main);
-            body.Add(BuildBooth(BuildDeal()));
-            body.RegisterCallback<GeometryChangedEvent>(e => Fit(e.newRect.width, e.newRect.height));
+            side = BuildBooth(BuildDeal());
+            body.Add(side);
+            body.RegisterCallback<GeometryChangedEvent>(e => Fit(e.newRect.width));
             Root.Add(body);
         }
 
-        void Fit(float width, float height)
+        void Fit(float width)
         {
             if (!(width > 0)) return;
             fitted = true;
             slim = !portrait && width < SlimWidth;
-            manned = portrait && height >= MannedHeight;
             body.EnableInClassList("slim", slim);
-            body.EnableInClassList("manned", manned);
             body.EnableInClassList("bare-signs", !portrait && width < NamesWidth);
         }
 
-        public override void OnShow() { stamp = -1; clock.Reset(); confirmUntil = -1; }
+        public override void OnShow()
+        {
+            stamp = -1;
+            clock.Reset();
+            OpenPage(Page.ForSale); // upright, it opens on the market
+        }
 
         public override void SetPortrait(bool p)
         {
+            if (p && !portrait && stallId != null) page = Page.Stall; // turned upright while in a stall: stay there
             portrait = p;
             PlaceDeal();
+            LayPage();
         }
 
         public override void Refresh()
@@ -107,12 +116,6 @@ namespace Lemrov.Unity.UI
             if (!open) return;
             if (stallId == null || game.Stall(stallId) == null) PickStall(game.Stalls.Count > 0 ? game.Stalls[0].SkillId : null);
             if (stallId == null) return;
-            KeepPick();
-            // Structure: the stall, its stock, every rank (the signs' tags), which of its goods you have or keep locked, the room.
-            var s = new Stamp().Add(stallId).Add(game.TradeWindow()).Add(portrait).Add(slim).Add((long)goodsWidth);
-            foreach (var sl in game.Stalls) s = s.Add(TradingPost.RankOf(game.Content, st, sl.SkillId));
-            foreach (var g in game.Stall(stallId).Goods) s = s.Add(st.Bank.Count(g.ItemId) > 0).Add(st.LockedItems.Contains(g.ItemId));
-            if (s.Changed(ref stamp)) { MarkSigns(); FillStall(); }
             Ui.SetText(coins, Format.Whole(st.Coins));
             if (clock.Due(1f))
             {
@@ -121,6 +124,13 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(restockLine, "New stock in " + left);
                 LightLanterns();
             }
+            if (InMarket) { RefreshMarket(); return; }
+            KeepPick();
+            // Structure: the stall, its stock, every rank (the signs' tags), which of its goods you have or keep locked, the room.
+            var s = new Stamp().Add(stallId).Add(game.TradeWindow()).Add(portrait).Add(slim).Add((long)goodsWidth);
+            foreach (var sl in game.Stalls) s = s.Add(TradingPost.RankOf(game.Content, st, sl.SkillId));
+            foreach (var g in game.Stall(stallId).Goods) s = s.Add(st.Bank.Count(g.ItemId) > 0).Add(st.LockedItems.Contains(g.ItemId));
+            if (s.Changed(ref stamp)) { MarkSigns(); FillStall(); }
             RefreshStall();
             RefreshBooth();
             RefreshDeal();
@@ -128,8 +138,8 @@ namespace Lemrov.Unity.UI
 
         // ---------------- The signs ----------------
 
-        /// <summary>A sign per stall, hung from a beam: the skill, and in a gold tag what the stall pays you over the shop. In portrait
-        /// they scroll sideways and only the picked one is named, as on narrower screens (<see cref="NamesWidth"/>).</summary>
+        /// <summary>A sign per stall, hung from a beam: the skill, and in a gold tag what the stall pays you over the shop. On
+        /// narrower screens only the picked one is named (<see cref="NamesWidth"/>); upright there are none.</summary>
         VisualElement BuildSigns()
         {
             var box = Ui.Div("trade-signs");
@@ -173,10 +183,16 @@ namespace Lemrov.Unity.UI
             foreach (var s in signs)
             {
                 s.Root.EnableInClassList("selected", s.SkillId == stallId);
-                double b = TradingPost.SellBonus(game.Content, game.State, s.SkillId);
-                Ui.SetText(s.Tag, "+" + Format.Percent(b));
-                Ui.Show(s.Tag, b > 0);
+                ShowRate(s.Tag, s.SkillId);
             }
+        }
+
+        /// <summary>"+25%": what a stall pays you over the shop, if it does.</summary>
+        void ShowRate(Label tag, string skillId)
+        {
+            double b = TradingPost.SellBonus(game.Content, game.State, skillId);
+            Ui.SetText(tag, "+" + Format.Percent(b));
+            Ui.Show(tag, b > 0);
         }
 
         // ---------------- The pick ----------------
@@ -197,7 +213,7 @@ namespace Lemrov.Unity.UI
         {
             if (pick != null && (selling ? game.State.Bank.Count(pick) > 0 : game.TradeOnOffer(pick))) return;
             string next = null;
-            if (selling)
+            if (selling && pick != null)
             {
                 // The one after it on the shelf, or the last one before it.
                 bool past = false;

@@ -117,26 +117,9 @@
 
 /* The Skills tab's: which page, or the way back from a drawer and whose it is. */
 .shop-skill-strip { justify-content: center; }
-.shop-pages {
-    flex-direction: row; flex-shrink: 0; width: 430px; max-width: 100%; height: 36px;
-    background-color: var(--panel); border-width: 1px; border-color: var(--gold-dark);
-}
-.app .btn.shop-page {
-    flex-direction: row; align-items: center; justify-content: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 0;
-    margin: 0; padding: 0; border-width: 1px; border-color: rgba(0, 0, 0, 0); border-radius: 0; background-color: rgba(0, 0, 0, 0);
-}
-.app .btn.shop-page:hover { background-color: var(--panel-2); }
-.app .btn.shop-page.selected { border-color: var(--gold); background-color: var(--panel-3); }
-.shop-page-label { margin: 0; padding: 0; font-size: 13px; -unity-font-style: bold; color: var(--text-dim); white-space: nowrap; }
-.shop-page.selected > .shop-page-label { color: var(--gold-bright); }
-.shop-page-count { margin-left: 8px; }
 .shop-skill-head { flex-grow: 1; flex-direction: row; align-items: center; justify-content: center; height: 40px; }
-.app .btn.shop-back {
-    position: absolute; left: 12px; height: 32px; min-height: 0; margin: 0; padding: 0 12px 0 10px; border-radius: 0;
-    background-color: var(--panel); border-width: 1px; border-color: var(--gold-dark);
-}
-.app.portrait .btn.shop-back { position: relative; left: 0; height: 36px; margin-right: 12px; }
-.shop-back .btn-icon-label { font-size: 13px; color: var(--text); }
+.app .shop-skill-head > .btn.back-btn { position: absolute; left: 12px; height: 32px; }
+.app.portrait .shop-skill-head > .btn.back-btn { position: relative; left: 0; margin-right: 12px; }
 .shop-skill-icon { width: 30px; height: 30px; margin-right: 8px; flex-shrink: 0; }
 .shop-skill-name { margin: 0; padding: 0; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); white-space: nowrap; }
 .shop-skill-speed { display: none; margin: 0; padding: 0; font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: nowrap; }
@@ -495,8 +478,6 @@
 .portrait .shop-chip { height: 32px; }
 .portrait .shop-strip-note { display: none; }
 .portrait .shop-skill-strip { height: auto; margin: 8px 26px 2px 26px; }
-.portrait .shop-pages { width: 100%; height: 38px; }
-.portrait .shop-page-label { font-size: 14px; }
 .portrait .shop-skill-head { height: 38px; }
 .portrait .shop-skill-name { flex-grow: 1; }
 .portrait .shop-skill-speed { display: flex; }

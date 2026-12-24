@@ -675,7 +675,7 @@ static partial class Tests
         // The Trading Post's merchant at his counter (living_booth.py, TradingPostPanel.Booth.cs): each shape at every look, drawn at a third
         // of the size trading.uss shows it, so his counter meets the card; and the counter's front (stall.py).
         string stallUss = File.ReadAllText("Assets/Resources/UI/Styles/trading.uss");
-        foreach (var shape in new[] { new[] { "", "" }, new[] { "_slim", ".narrow" }, new[] { "_portrait", ".tall" } })
+        foreach (var shape in new[] { new[] { "", "" }, new[] { "_slim", ".narrow" } })
             foreach (var look in new[] { "night", "dawn", "day", "dusk" })
             {
                 string spec = art + "BackdropFx/trading_booth_living_" + look + shape[0] + ".txt";

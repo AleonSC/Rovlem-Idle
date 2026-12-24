@@ -221,10 +221,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   your items on the shelf under them, on name tags with what they pay for all of it; the shelves scroll as one list, sliding under the awning; your rank is on the counter. How many fit a
   row follows the width; big crates only when six or fewer fit one row. `TradingPostPanel.Deal.cs`: the picked good's card in the Shop's Skills card
   look, five amounts as piles (selling: 10, 100, Half, Keep 1, All) or Custom, kept from good to good. When the pick sells out the next one is picked.
-  `TradingPostPanel.Booth.cs`: the merchant at his counter over that card (the counter's front), the pick beside him: a loop per look in three shapes (wide, `_slim` on 4:3
-  screens, `_portrait` on phones whose page is at least `MannedHeight`: `.manned`), `Tools/ArtGen/art/living_booth.py`, `trading_booth_living_<look>`, played by `LivingLooks` at any
+  `TradingPostPanel.Booth.cs`: the merchant at his counter over that card (the counter's front), the pick beside him: a loop per look in two shapes (wide, `_slim` on 4:3
+  screens; none upright), `Tools/ArtGen/art/living_booth.py`, `trading_booth_living_<look>`, played by `LivingLooks` at any
   graphics setting (Reduce motion holds it still). `trading.uss` shows it at 3 px a pixel (a core test compares the sizes). With living light backdrops on,
   the market shows behind the page (`PageScene`, see Art); nothing on it is frosted.
+  Upright (`TradingPostPanel.Market.cs`, mockups/trading-post-skills) there are no signs or merchant: `LayPage` shows For sale (a small stall per skill,
+  `MakeKiosk`; a tap opens the stall), Your items (`FillWall`: every stall's goods of yours, best rate first, the shop's price behind a fold, over the
+  deal card) or a stall with a back button.
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,

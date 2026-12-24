@@ -37,14 +37,14 @@ namespace Lemrov.Unity.UI
         void BuildSkills()
         {
             var strip = strips[(int)ShopView.Upgrades] = Ui.Div("shop-strip", "shop-skill-strip");
-            skillPages = Ui.Div("shop-pages");
-            readyCount = Ui.Pip(PageTab("Ready to buy", SkillPage.Ready), "shop-page-count");
+            skillPages = Ui.Div("page-toggle");
+            readyCount = Ui.Pip(PageTab("Ready to buy", SkillPage.Ready), "page-half-tag");
             readyCount.AddToClassList("gold-tag");
             readyCount.AddToClassList("small");
             PageTab("All skills", SkillPage.All);
             strip.Add(skillPages);
             skillHead = Ui.Div("shop-skill-head");
-            skillHead.Add(Ui.IconTextBtn("chevron_left", "All skills", () => OpenPage(SkillPage.All), "btn-ghost", "btn-small", "shop-back"));
+            skillHead.Add(Ui.IconTextBtn("chevron_left", "All skills", () => OpenPage(SkillPage.All), "btn-ghost", "btn-small", "back-btn"));
             skillIcon = Ui.Div("shop-skill-icon");
             skillHead.Add(skillIcon);
             skillName = Ui.Text("", "shop-skill-name");
@@ -68,9 +68,9 @@ namespace Lemrov.Unity.UI
 
         Button PageTab(string label, SkillPage page)
         {
-            var b = Ui.Btn("", () => OpenPage(page), "shop-page");
+            var b = Ui.Btn("", () => OpenPage(page), "page-half");
             b.userData = page;
-            b.Add(Ui.Text(label, "shop-page-label"));
+            b.Add(Ui.Text(label, "page-half-label"));
             skillPages.Add(b);
             return b;
         }

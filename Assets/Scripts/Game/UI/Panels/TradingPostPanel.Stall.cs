@@ -23,19 +23,21 @@ namespace Lemrov.Unity.UI
         readonly List<Item> items = new List<Item>();
         readonly List<VisualElement> glows = new List<VisualElement>();
         Carousel goods;
-        VisualElement saleRows, itemRows, awningDye, pennantDye, rankIcon;
+        VisualElement stall, back, saleRows, itemRows, awningDye, pennantDye, rankIcon;
         Label stallName, itemsNote, rankName, rankLevel, rankPays, rankNext;
         Bar rankBar;
         Button sellAll;
         float goodsWidth;
+        /// <summary>Until when a second click sells it all, and to which stall.</summary>
         float confirmUntil = -1;
+        string asking;
         int shownLevel = -1;
         long shownRate = -1, shownAll = -1;
         string shownSure;
 
         VisualElement BuildStall()
         {
-            var stall = Ui.Div("trade-stall");
+            stall = Ui.Div("trade-stall");
             Scenery(stall, "trade-shadow");
             Scenery(stall, "trade-wall");
 
@@ -52,7 +54,7 @@ namespace Lemrov.Unity.UI
             itemHead.Add(Ui.Text("YOUR ITEMS", "trade-shelf-title"));
             itemsNote = Ui.Text("", "trade-shelf-note");
             itemHead.Add(itemsNote);
-            sellAll = Ui.Btn("", SellAllClicked, "btn-danger", "btn-small", "trade-sell-all");
+            sellAll = Ui.Btn("", () => SellAll(stallId), "btn-danger", "btn-small", "trade-sell-all");
             HoverCard.Hint(sellAll, "Sells everything this stall buys. Locked items and your combat food are kept.");
             itemHead.Add(sellAll);
             goods.Add(itemHead);
@@ -77,6 +79,8 @@ namespace Lemrov.Unity.UI
             var plate = Scenery(stall, "trade-nameplate");
             plate.Add(Banner.Plank("", false, out stallName, "trade-name"));
             Ui.NoPicking(plate);
+            back = Ui.IconTextBtn("chevron_left", "All stalls", () => OpenPage(Page.ForSale), "btn-ghost", "btn-small", "back-btn", "trade-back"); // upright
+            stall.Add(back);
             return stall;
         }
 
@@ -164,7 +168,7 @@ namespace Lemrov.Unity.UI
             var held = game.Stall(stallId).Goods.FindAll(g => game.State.Bank.Count(g.ItemId) > 0);
             int fit = Math.Max(1, (int)((width - RowEnds) / (portrait ? ItemTall : ItemWide)));
             if (held.Count == 0) itemRows.Add(Ui.Text("Nothing here yet: this stall buys what " + sk.Name + " makes.", "trade-none"));
-            Shelves(itemRows, held.Count, fit, i => MakeItem(held[i].ItemId), "tagged");
+            Shelves(itemRows, held.Count, fit, i => MakeItem(held[i].ItemId, items, id => PickGood(id, true)), "tagged");
             shownRate = shownAll = -1;
             MarkPick();
         }
@@ -222,7 +226,7 @@ namespace Lemrov.Unity.UI
             return c.Root;
         }
 
-        VisualElement MakeItem(string id)
+        VisualElement MakeItem(string id, List<Item> into, Action<string> picks)
         {
             var name = game.Content.ItemName(id);
             var it = new Item { Id = id, Root = Ui.Div("trade-item") };
@@ -247,8 +251,8 @@ namespace Lemrov.Unity.UI
             Ui.NoPicking(it.Root);
             it.Root.pickingMode = tag.pickingMode = PickingMode.Position; // the tag hangs out of the item's box
             HoverCard.Attach(it.Root, WikiKind.Item, id);
-            Ui.OnClick(it.Root, e => PickGood(id, true));
-            items.Add(it);
+            Ui.OnClick(it.Root, e => picks(id));
+            into.Add(it);
             return it.Root;
         }
 
@@ -256,6 +260,7 @@ namespace Lemrov.Unity.UI
         {
             foreach (var c in crates) c.Root.EnableInClassList("selected", !selling && c.Good.ItemId == pick);
             foreach (var i in items) i.Root.EnableInClassList("selected", selling && i.Id == pick);
+            foreach (var i in wallItems) i.Root.EnableInClassList("selected", selling && i.Id == pick);
         }
 
         // ---------------- Per frame ----------------
@@ -274,18 +279,7 @@ namespace Lemrov.Unity.UI
                 c.Root.EnableInClassList("sold-out", left <= 0);
                 if (c.Left != null) Ui.SetText(c.Left, left > 0 ? Format.Whole(left) + " left" : "back at the next restock");
             }
-            // What the stall pays can change with nothing sold (a blessing): then every tag is written again.
-            long rate = items.Count > 0 ? game.TradeSellPrice(items[0].Id, 1000000) : 0;
-            bool again = rate != shownRate;
-            shownRate = rate;
-            foreach (var i in items)
-            {
-                long have = game.State.Bank.Count(i.Id);
-                if (have == i.Shown && !again) continue;
-                i.Shown = have;
-                Ui.SetText(i.Count, Format.Compact(have));
-                Ui.SetText(i.Worth, Format.Compact(game.TradeSellPrice(i.Id, have)));
-            }
+            ShowWorths(items, ref shownRate);
             int level = game.State.Level(stallId);
             if (level != shownLevel)
             {
@@ -296,6 +290,23 @@ namespace Lemrov.Unity.UI
                 rankBar.Set(rank >= Ranks.Master ? 1 : Math.Max(0, Math.Min(1, (level - from) / (double)(to - from))));
             }
             RefreshSellAll();
+        }
+
+        /// <summary>How many you have of each and what they pay for all of it. What they pay can change with nothing sold (a blessing):
+        /// then every tag is written again.</summary>
+        void ShowWorths(List<Item> list, ref long shown)
+        {
+            long rate = list.Count > 0 ? game.TradeSellPrice(list[0].Id, 1000000) : 0;
+            bool again = rate != shown;
+            shown = rate;
+            foreach (var i in list)
+            {
+                long have = game.State.Bank.Count(i.Id);
+                if (have == i.Shown && !again) continue;
+                i.Shown = have;
+                Ui.SetText(i.Count, Format.Compact(have));
+                Ui.SetText(i.Worth, Format.Compact(game.TradeSellPrice(i.Id, have)));
+            }
         }
 
         /// <summary>The lanterns and the merchant's counter follow the hour.</summary>
@@ -324,14 +335,15 @@ namespace Lemrov.Unity.UI
             Ui.SetText(sellAll, portrait ? sure : sure + (confirmUntil > 0 ? " " : "  ·  ") + Format.Compact(v) + "g");
         }
 
-        void SellAllClicked()
+        void SellAll(string skillId)
         {
             // A double-click mustn't answer its own "Sure?": the confirming click has to come a moment later.
-            if (Settings.ConfirmSellAll && confirmUntil > 0 && Ui.TooSoon(confirmUntil - 4f)) return;
-            if (Settings.ConfirmSellAll && confirmUntil < 0) { confirmUntil = Time.unscaledTime + 4f; return; }
+            bool asked = confirmUntil > 0 && asking == skillId;
+            if (Settings.ConfirmSellAll && asked && Ui.TooSoon(confirmUntil - 4f)) return;
+            if (Settings.ConfirmSellAll && !asked) { asking = skillId; confirmUntil = Time.unscaledTime + 4f; return; }
             confirmUntil = -1;
-            long got = game.TradeSellAll(stallId);
-            if (got > 0) toasts.Show("Sold your " + game.Content.Skill(stallId).Name + " goods for " + Format.Compact(got) + " coins", "toast-info", null, Art.Item(ItemIds.Coins));
+            long got = game.TradeSellAll(skillId);
+            if (got > 0) toasts.Show("Sold your " + game.Content.Skill(skillId).Name + " goods for " + Format.Compact(got) + " coins", "toast-info", null, Art.Item(ItemIds.Coins));
         }
     }
 }

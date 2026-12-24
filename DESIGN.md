@@ -681,8 +681,13 @@ shelf under them, each with how many you have and a hanging tag with its name an
 skill and what it earns you are on the counter. Beside the stall, top right, the merchant stands behind a counter of his own (a parrot on his
 strongbox, an arch looking out on the bazaar at the hour it is). Pick anything and it lies on the counter beside him, with its card as the
 counter's front: five amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.
-**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first. On upright phones
-the merchant and the card are under the stall; a phone too short for that (or Large text on many) leaves him out.
+**Sell all** sells the stall everything it buys, except locked items and your combat food and tea; it asks once first.
+
+On upright phones there is no merchant and no row of signs; the page has two halves. **For sale** shows every stall at once, gathering beside
+making: a small stall each with its name, +25% or +50%, and its dearest goods (three and how many more, or all when there are four or fewer).
+A tap opens the stall, with its card under it and a way back. **Your items** is one wall with everything of yours the stalls buy, stall by stall: the
+best rate first, then the most worth, each with its own Sell all. While some stalls pay you more, those at the shop's price are folded into one line at
+the foot. The tag beside Your items is what the stalls that pay more would give for all of it.
 
 With Settings → Graphics → Living light on, the market shows behind the page and follows the time of day: two
 striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.
