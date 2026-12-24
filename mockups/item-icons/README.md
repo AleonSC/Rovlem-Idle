@@ -7,8 +7,8 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 | 1. Weapons and armour (219) | `1-plate`, `2-leather-and-robes`, `3-bows-staves-arrows`, `4-rare-and-stealth`, `5-small` | In the game (`Tools/ArtGen/art/item_icons/`) |
 | 2. Wood, ore, bars, gems, hides, cloth, Hunter's finds (88) | `6-wood-ore-bars`, `7-hides-gems-rest`, `8-small` | In the game (`Tools/ArtGen/art/item_icons/materials.py`) |
 | New sets that came in with the merge of 12-24: Snakeskin, Pigskin, Shadowhide, nine robes (36), their hides (4) and fabrics (9, and Cloth again) | `9-new-leather-and-robes`, `11-small`; the fabrics in `10-fabrics` (B, folded) | In the game (`cloth.py`, `robes.py`, `materials.py`) |
-| 3. Food, fish and farm goods (123) | `12-fish-and-meat`, `13-dishes-and-drinks`, `14-farm`, `15-small` | Mockup (`food.py`, `farm.py`): waiting for the owner's word |
-| 4. Potions, incense, glyphs and relics | | To draw |
+| 3. Food, fish and farm goods (123) | `12-fish-and-meat`, `13-dishes-and-drinks`, `14-farm`, `15-small` | In the game (`food.py`, `farm.py`) |
+| 4. Potions, philters, incense, glyphs, relics, wish orbs (55) | `16-potions-and-incense`, `17-glyphs-and-relics`, `18-small` | Mockup (`potions.py`, `magic.py`): waiting for the owner's word |
 | 5. Jewellery, totems, Hunter's and Thieving's finds | | To draw |
 | 6. Furniture and the rest | | To draw |
 
@@ -34,4 +34,11 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 - Teas share one cup: its colour and what is on the rim tell them apart. Seeds share one pouch with the crop on it, saplings one root ball with the fruit on the tree.
 - Milk is a bottle now, not a pail. Compost is a tub.
 
-**Redo**: `python3 make.py` (group 3; for the next group, give it that group's module, lines and `BEFORE`).
+**Group 4, to know**
+- A potion's stopper is what it is brewed from, so each has an outline of its own. Combat potions are round flasks, skilling ones square bottles, as before.
+- Philters are cut glass on a gold foot, each bottle in the shape of what it does.
+- Incense burns in one brass bowl; what stands in it differs. No smoke over it (the icon rules).
+- A glyph's whole slab has its element's colour, with one big sign on it.
+- The Sun Disc has rays, so it isn't a second coin. The veil hangs from a widow's hat.
+
+**Redo**: `python3 make.py` (group 4; for the next group, give it that group's module, lines and `BEFORE`).
