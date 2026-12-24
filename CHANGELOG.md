@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- Chickens and Goblins drop much less loot. An hour of Chickens is worth less than half what it was, and an hour of Goblins about 40% less, so each monster from the Chicken to the Cow to the Goblin now pays a little better than the one before. Chickens no longer drop shrimp or logs, and Goblins no longer drop tin ore, iron ore or cabbage seeds
 - Work scenes no longer show "SESSION STREAK: n" beside what you're working on. Loot and xp pop up as before
 - New icons for rings, bands, amulets, pendants, totems, lockpicks and Thieving's finds (64). Combat rings hold one big stone up, and skilling bands are wide with a chip set in, so the two no longer look the same. Combat amulets each have a shape of their own, skilling pendants are the stone on a silver or gold chain, and every gem keeps its own cut. Each wood's totem is its own creature, and each lockpick has its own tip
 - New icons for potions, the vial, philters, incense, glyphs, relics and the wish orbs (55). A potion's stopper is what it is brewed from, and combat potions are round flasks, skilling ones square bottles. Each philter's bottle has the shape of what it does. A glyph is a slab in its element's colour with one big sign. Inscription writes the sign onto the blank slab, stroke by stroke

@@ -1767,6 +1767,26 @@ static partial class Tests
         }
     }
 
+    /// <summary>The first monsters' loot grows with their toughness: what an hour of each drops is worth more than the one
+    /// before, and a chicken or a goblin doesn't bury you in stacks (kills an hour: as CombatSideRates).</summary>
+    static void EarlyLootStaysSmall()
+    {
+        double last = 0;
+        foreach (var id in new[] { "chicken", "field_cow", "goblin", "wild_ox" })
+        {
+            var m = content.Monster(id);
+            double kills = KillsPerHour(m), value = 0, stacks = 0;
+            foreach (var d in m.Drops)
+            {
+                stacks += d.Chance;
+                value += kills * d.Chance * (d.Min + d.Max) / 2.0 * content.Item(d.ItemId).SellValue;
+            }
+            Check(value > last, id + ": " + Math.Round(value) + " coins of loot an hour, more than the easier one before (" + Math.Round(last) + ")");
+            Check(stacks <= 3.25, id + ": " + stacks.ToString("0.00") + " stacks a kill (max 3.25)");
+            last = value;
+        }
+    }
+
     /// <summary>Dungeon chests: another skill's material in one stays under 75% of that skill's rate at the dungeon's level,
     /// at the pace a well-geared player of that level clears runs.</summary>
     static void ChestSideRates()
