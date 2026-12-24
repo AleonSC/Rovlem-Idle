@@ -1561,7 +1561,7 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **New skill**: `ContentDb.Skill(...)` with its colour, scene verb, caption phrase and sound, plus nodes, a pet and
   shop upgrades. Gathering and processing skills need no new code.
 - **Shop upgrade**: add an `UpgradeDef` in `ContentDb.Upgrades` (a 6th worker is one more row in the worker list).
-  Tool icons are `Upgrades/<upgradeId>` in `Tools/ArtGen/art/shop.py`; worker icons are `Upgrades/worker<N>`; the rest share
+  Their icons are all in `Tools/ArtGen/art/shop_goods.py`: a tool's are `Upgrades/<upgradeId>`; worker icons are `Upgrades/worker<N>`; the rest share
   one icon per line (`UpgradeDef.SharedArt`: thrift, surplus, treatise, drill, abundance, foreman, knowhow). Scene workers are `LOOKS` in `anim.py` and `SceneKit.HelperLooks`.
 - **New pet**: `ContentDb.Pet(...)` (one per skill) plus a sprite in `Tools/ArtGen/art/pets.py` (`Pets/pet_<skill>`).
 - **Cosmetic**: `ContentDb.Cosmetic(...)` (cost 0 + not default = unlock-only), then its rules in
@@ -1573,7 +1573,7 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel.Pages.cs`: one `Row` on the page it belongs to.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.
-- **Art for new content**: add a subject to `SUBJECTS` in `Tools/ArtGen/art/subjects.py` (id → folder + draw function) and run `build`.
+- **Art for new content**: add a subject to `SUBJECTS` in `Tools/ArtGen/art/subjects.py` (id → folder + draw function) and run `build`. Item and gear icons have one look (`CONTENT_RULES.md` "Item and gear icons"), drawn with `art/plain.py`.
 
 ## Check changes
 ```bash

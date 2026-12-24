@@ -493,21 +493,6 @@ def pet_sheepdog():
     return draw
 
 
-def tool_pitchfork(metal):
-    """Three tines on a long wooden handle (the Husbandry shop tools)."""
-    m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.14, 0.94), (0.60, 0.40)], hexc("#7a5130"), 0.07)
-        c.line([(0.16, 0.90), (0.58, 0.42)], shade(hexc("#7a5130"), 1.3), 0.02)
-        c.line([(0.52, 0.36), (0.70, 0.52)], shade(m, 0.7), 0.06)  # the crossbar
-        for k in (0.0, 0.09, 0.18):
-            x0, y0 = 0.52 + k, 0.36 + k * 0.9
-            c.line([(x0, y0), (x0 + 0.20, y0 - 0.26)], shade(m, 0.7), 0.045)
-            c.line([(x0, y0), (x0 + 0.20, y0 - 0.26)], m, 0.025)
-    return draw
-
-
 def hay_rack():
     """The Herder's workplace: a wooden rack full of hay."""
     wood, hay = hexc("#8a6237"), hexc("#d8b860")

@@ -164,19 +164,6 @@ def pet_ferret():
     return draw
 
 
-def tool_gloves(metal):
-    m = hexc(metal)
-    leather = hexc("#6b4426")
-
-    def draw(c):
-        c.poly([(0.24, 0.90), (0.20, 0.44), (0.30, 0.18), (0.40, 0.40), (0.44, 0.12), (0.54, 0.40), (0.60, 0.16), (0.68, 0.44), (0.80, 0.36), (0.74, 0.66), (0.68, 0.90)], leather)
-        c.rect(0.22, 0.78, 0.70, 0.90, m)  # metal cuff shows the tier
-        c.rect(0.22, 0.78, 0.70, 0.81, shade(m, 1.4))
-        for x in (0.34, 0.48, 0.60):
-            c.circle(x, 0.58, 0.035, m)  # studs
-    return draw
-
-
 # ---- Thieving jobs beyond pickpockets: lockpicks, crowbar, chests, break-ins, heists ----
 
 def lockpick(metal):

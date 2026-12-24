@@ -105,20 +105,6 @@ def icon_fletching():
     return draw
 
 
-def tool_whittler(metal):
-    """Fletching's shop tool: a short whittling knife with a hooked blade, a feather tied to the grip."""
-    m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.14, 0.88), (0.46, 0.56)], hexc("#6b4426"), 0.10)
-        c.line([(0.16, 0.84), (0.44, 0.56)], hexc("#8a5a32"), 0.05)
-        c.poly([(0.42, 0.52), (0.52, 0.62), (0.80, 0.30), (0.84, 0.16), (0.70, 0.26)], m)
-        c.poly([(0.52, 0.62), (0.80, 0.30), (0.84, 0.16), (0.62, 0.48)], shade(m, 0.75))
-        c.line([(0.46, 0.54), (0.74, 0.26)], shade(m, 1.5), 0.02)
-        c.poly([(0.20, 0.80), (0.06, 0.62), (0.12, 0.58), (0.26, 0.74)], hexc("#e8e4da"))
-    return draw
-
-
 def pet_porcupine():
     body, quill, tip = hexc("#7a5a3a"), hexc("#c8b48a"), hexc("#3a2a1e")
 

@@ -178,7 +178,7 @@ def drawing(item, finished=True):
     return draw
 
 
-# Drawn elsewhere: the spyglasses (cartography.py), skilling outfits (outfits.py), the stealth cloak, slippers and mask
+# Drawn elsewhere: the spyglasses and skilling outfits (shop_goods.py), the stealth cloak, slippers and mask
 # (thieving.py), and what only reads on its own: the training headband (training.py) and the slingshot (ranged_magic.py).
 _OWN = ("masquerade_mask", "training_coif", "slingshot")
 WORN_ICONS = {i: ("Items", drawing(i)) for i, look in LOOKS.items()

@@ -12,8 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: One look for all item and gear icons (mockups/shop-icons)
+- Decision: "A for everything except the gloves and outfit, do B for those." And: "make sure to note that this is the standard for all item and gear icons".
+  The rules are in `CONTENT_RULES.md`, "Item and gear icons".
+- Why: "I like the shaded style but for icons and such I want them to be a little easier to read".
+- Rejected: set B for the tools, upgrades and crew (piggy bank, open book, hats, whistle); set A's outfit and gloves; the first round's detailed icons.
+- Details (Claude's choice): the other skills' tools, outfits and gloves, the spyglasses and Cartography's upgrades were redrawn to match in the same go.
+
 ## 2026-12-24: Shop icons keep the shading but read at a glance (mockups/shop-icons)
-- Decision: icons get the shaded style in a simpler form: few tones, big shapes, one clear object. Which set (A or B) is still open.
+- Decision: icons get the shaded style in a simpler form: few tones, big shapes, one clear object. (The pick: the entry above.)
 - Why: "I like the shaded style but for icons and such I want them to be a little easier to read. Try some simpler mockups".
 - Rejected: the first round's detailed icons, as drawn.
 

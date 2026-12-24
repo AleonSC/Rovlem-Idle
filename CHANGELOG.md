@@ -2,6 +2,10 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-24
+
+- New icons for what the Shop's Skills shelves sell: every skill's tools, outfit and gloves, the shared upgrades and the crew. They are shaded, with bigger, simpler shapes, so you can tell them apart at a glance. Each tool has a shape of its own, each outfit shows its trade, and the gloves are a mitt with a gold cuff and the trade's badge
+
 ## 2026-12-23
 
 - Welcome back report: a new layout. Your name is plain text, with a tag for the time away and one that says your action is still running, or in red why it stopped. Level-ups and proficiency share one row of cards, the skills that only got xp sit under them, and loot takes the whole width. The "Your action" section is gone, as it repeated the rest

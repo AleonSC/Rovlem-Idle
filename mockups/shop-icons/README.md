@@ -1,4 +1,8 @@
-# Shop icons (mockup, 2026-12-24, waiting for the owner's pick)
+# Shop icons (2026-12-24, picked and built)
+
+**Picked**: set A, with set B's outfit and gloves, as the standard for all item and gear icons (`DECISIONS.md`; rules in `CONTENT_RULES.md`
+"Item and gear icons"). In the game: `Tools/ArtGen/art/shop_goods.py`, for every skill.
+`8-all` shows every new icon, `7-built` three skills' shelves with the game's own files.
 
 ## Second round: simpler
 The owner liked the shading but wants icons easier to read. Three tones, no texture, big shapes, one accent each (`simple.py`).

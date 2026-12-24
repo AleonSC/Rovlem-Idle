@@ -1,4 +1,4 @@
-"""Cartography: the terrain survey nodes, skill icon, pet, spyglass tools and the raft (Surveyor's workplace)."""
+"""Cartography: the terrain survey nodes, skill icon, pet and the raft (Surveyor's workplace)."""
 
 import math
 
@@ -189,21 +189,6 @@ def pet_tortoise():
         c.poly([(0.45, 0.36), (0.49, 0.52), (0.45, 0.68), (0.41, 0.52)], hexc("#efe3cc"))
         c.poly([(0.45, 0.36), (0.49, 0.52), (0.41, 0.52)], hexc("#c8402e"))
         c.poly([(0.29, 0.52), (0.45, 0.48), (0.61, 0.52), (0.45, 0.56)], shade(hexc("#efe3cc"), 0.85))
-    return draw
-
-
-def tool_spyglass(metal):
-    """A spyglass with tier-metal rings (the Cartography shop tools)."""
-    m = hexc(metal)
-    leather = hexc("#6b4426")
-
-    def draw(c):
-        c.line([(0.14, 0.82), (0.50, 0.46)], leather, 0.20)
-        c.line([(0.50, 0.46), (0.82, 0.14)], shade(leather, 1.2), 0.14)
-        for (x, y), r in (((0.14, 0.82), 0.12), ((0.50, 0.46), 0.10), ((0.82, 0.14), 0.08)):
-            c.line([(x - 0.04, y + 0.04), (x + 0.04, y - 0.04)], m, r * 2.2)
-        c.circle(0.85, 0.11, 0.05, hexc("#bfe6f2"))  # the lens
-        c.line([(0.24, 0.62), (0.44, 0.42)], shade(m, 1.5), 0.02)
     return draw
 
 

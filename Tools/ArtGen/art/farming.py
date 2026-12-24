@@ -378,20 +378,6 @@ FARM_PLOTS = {
 }
 
 
-def tool_hoe(metal):
-    """A flat blade on a long wooden handle (the Farming shop tools)."""
-    m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.16, 0.92), (0.70, 0.22)], hexc("#7a5130"), 0.08)
-        c.line([(0.18, 0.88), (0.68, 0.24)], shade(hexc("#7a5130"), 1.3), 0.02)
-        c.poly([(0.62, 0.20), (0.90, 0.28), (0.86, 0.46), (0.66, 0.30)], shade(m, 0.7))
-        c.poly([(0.64, 0.20), (0.88, 0.27), (0.85, 0.42), (0.67, 0.28)], m)
-        c.line([(0.86, 0.29), (0.84, 0.42)], shade(m, 1.5), 0.02)
-        c.circle(0.66, 0.24, 0.04, shade(m, 0.6))
-    return draw
-
-
 def pet_rabbit():
     fur, belly = hexc("#c8a888"), hexc("#f0e4d4")
 

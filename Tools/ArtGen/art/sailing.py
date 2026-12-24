@@ -273,26 +273,6 @@ def pet_gull():
     return draw
 
 
-def tool_compass(metal):
-    """A brass-cased compass in the tier's metal (the Sailing shop tools)."""
-    m = hexc(metal)
-
-    def draw(c):
-        c.circle(0.50, 0.14, 0.08, shade(m, 0.7))  # loop
-        c.circle(0.50, 0.14, 0.04, (0, 0, 0, 0))
-        c.circle(0.50, 0.56, 0.40, shade(m, 0.7))
-        c.circle(0.50, 0.55, 0.37, m)
-        c.circle(0.50, 0.56, 0.29, hexc("#efe3cc"))
-        for k in range(4):
-            a = math.radians(k * 90)
-            c.line([(0.50 + math.cos(a) * 0.22, 0.56 + math.sin(a) * 0.22), (0.50 + math.cos(a) * 0.27, 0.56 + math.sin(a) * 0.27)], hexc("#6b5a44"), 0.02)
-        c.poly([(0.50, 0.32), (0.55, 0.56), (0.45, 0.56)], hexc("#d0443a"))  # needle
-        c.poly([(0.50, 0.80), (0.55, 0.56), (0.45, 0.56)], hexc("#3a3a44"))
-        c.circle(0.50, 0.56, 0.03, shade(m, 1.4))
-        c.line([(0.24, 0.40), (0.32, 0.30)], shade(m, 1.5), 0.025)  # glint
-    return draw
-
-
 # ---------------- A deckhand's dock chores (Sailing, before the crew jobs) ----------------
 
 DOCK_WOOD, DOCK_DARK = hexc("#a8784a"), hexc("#6b4a2e")

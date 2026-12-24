@@ -25,6 +25,7 @@ pass. Finish the content instead.
       output's line. Pets use the `flavour` argument of `ContentDb.Pet`. `Validate()` checks.
 - [ ] Has a sprite, drawn in `Tools/ArtGen/art/` (listed in `SUBJECTS` in `art/subjects.py`, file name = id). Run
       `python3 Tools/ArtGen/artgen.py build` and send the contact sheet to the owner.
+- [ ] Item and gear icons follow "Item and gear icons" below.
 - [ ] Never rename or remove an id that has shipped. Saves store ids. If you must, add a save migration
       (`SaveSerializer`) and remove its line from `Tools/CoreTests/shipped_ids.txt`.
 - [ ] Record new ids: run `Tools/CoreTests/run.sh --update-shipped` and commit `shipped_ids.txt`.
@@ -61,7 +62,7 @@ pass. Finish the content instead.
       `Tools/ArtGen/art/worn/` (`plate`, `leather`, `robes`, `held`, `extras`, `practice`; a body or legs also a front view in
       `fronts.py` for the icon), found by `looks.LOOKS`. **Every tier has its own shape**, not only its own colour. Gloves and
       bodies also give your hands (`looks.GLOVES`: hand and rim colour). Only the skin may use the skin's exact shades
-      (`looks.check()`). The icon comes from the same pixels (`icons.WORN_ICONS`). The `WornGearArt` test checks `Anim/gear_<id>`
+      (`looks.check()`). The icon comes from the same pixels (`icons.WORN_ICONS`) for what was drawn before the icon standard; a new piece's icon is drawn to it, with the shape it has on you (list the id in `icons._OWN`). The `WornGearArt` test checks `Anim/gear_<id>`
       and `Anim/glove_<id>`.
 - [ ] Gear that only goes in one skill's set (an outfit, gloves, stealth gear) also shows while you work: `at_work.items(skill)` lists
       it, and `python3 anim.py workgear` draws it into `Art/WorkGear/<id>/`. Same test.
@@ -109,12 +110,12 @@ pass. Finish the content instead.
       gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
-      body and legs (`Validate` checks); the shop is its source. Icon: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`; worn: its hat and tunic in `art/worn/extras.py`.
+      body and legs (`Validate` checks); the shop is its source. Colours: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`; icon: a tunic or robe with what marks the trade, in `CLOTHES` in `art/shop_goods.py`; worn: its hat and tunic in `art/worn/extras.py`.
 - [ ] Skill gloves (`ItemDef.Glove`: skill, `GlovePerk`, `Value`, `Cost`) go in `ContentDb.SkillGloves` (one pair per
       gathering/processing skill, id `gloves_<skill>`), sold in the skill's shop page at level 99 (`Gloves.Level`). Gear in
       the gloves slot with no combat bonus; **every pair has its own perk** (`Validate` checks). A new perk is a new
       `GlovePerk`, its rule where the skill's actions run (`SkillAction`, `Game.ActionSeconds`/`KeepChance`/`DoubleChance`),
-      its text in `Gloves.Describe`, and a check in the `SkillGlovesRules` test. Sprite: a row in `SKILL_GLOVES` in `art/outfits.py`.
+      its text in `Gloves.Describe`, and a check in the `SkillGlovesRules` test. Sprite: a row in `SKILL_GLOVES` in `art/farming.py` (the mitt is `mitt` in `art/shop_goods.py`).
 - [ ] Skilling jewellery (`ItemDef.Jewel`: skills, `JewelKind`, `Value`) comes from `ContentDb.JewelGems`: each gem helps a
       group of skills and gets a silver and a gold band (ring slot, speed) and pendant (amulet slot, XP), crafted from that
       metal's bar and the gem. Gear with no combat bonus, worn in any gear set (`Validate` checks). A new gathering or
@@ -170,6 +171,19 @@ pass. Finish the content instead.
 - [ ] A Husbandry animal gets an Altar dedication in `ContentDb.AltarDedications` (favor and Rite hours, growing with its
       price; `Validate()` checks every animal has one and only animals do).
 
+## Item and gear icons
+The owner's standard for every item and gear icon (items, gear, tools, the shop's goods and crew): shaded, but read at a glance.
+Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`. Icons drawn before 2026-12-24 keep their look until they are redrawn;
+redraw one this way, never touch it up in the old style.
+- [ ] One clear object that fills the 32 x 32 frame. Tell it by its outline alone, at 32 px on a dark card.
+- [ ] Big shapes, three flat tones a colour (`plain` does this), a dark outline. No texture, no small detail that has to be seen (under 2 px).
+- [ ] One accent colour at most besides the object's own: a red band, a gold collar, a badge.
+- [ ] A thing you could pick up. No plus signs, arrows, stars or sparks floating over it.
+- [ ] Tiers share the object and change its material (`METAL`), so a line of upgrades reads as one thing.
+- [ ] Long tools lean to the right, head at the top (a pen, nib down); everything else stands on the bottom of the frame.
+- [ ] Skilling outfits: a tunic or robe with sleeves out, no hat or legs, and one or two things that mark the trade (apron, hood, satchel).
+- [ ] Gloves: one mitt in the trade's colour, a gold cuff, a round badge. (Thieving's fingerguards are a tool, so they have fingers.)
+
 ## Skill (gathering or processing)
 - [ ] `ContentDb.Skill(c, id, name, kind, color, ink, verb, phrase, sound)`:
   - `color`: `"#rrggbb"`. Used for badges, bars and card edges.
@@ -192,8 +206,8 @@ pass. Finish the content instead.
       its neck and hem rows in `CUTS` in `art/mix_parts.py` (its parts are worn alone too).
       `Validate()` checks every skill has one, a core test its sprites. Combat skills and Questing need one too.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
-      know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
-      `Upgrades/<upgradeId>`. A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
+      know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add the tool to `TOOLS` in
+      `Tools/ArtGen/art/shop_goods.py` (its icons are `Upgrades/<upgradeId>`). A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
       and gets held tools (`ItemDef.HeldTool`, one per metal, `EquipStats` weapon slot with SkillId = the skill;
       `Validate` checks each tier is faster), sprites at `Items/<id>`. A gathering skill with recipes may have Thrift
       and Surplus too (both or neither; they only help recipes).
@@ -550,7 +564,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       swing (`CombatFormulas.AttackSeconds`). `Validate()` checks.
 - [ ] Build descriptions from `Value` (`Format.Percent`), never a typed-in number, so they can't drift.
 - [ ] Icons:
-  - Tools: `Upgrades/<id>`.
+  - Tools: `Upgrades/<id>`, one draw function per skill in `TOOLS` in `Tools/ArtGen/art/shop_goods.py`, the metal its colour.
   - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.
   - Thrift / Surplus: shared `Upgrades/thrift` and `Upgrades/surplus`.
   - Treatise / Crew drills / Abundance: shared `Upgrades/treatise`, `Upgrades/drill`, `Upgrades/abundance`
