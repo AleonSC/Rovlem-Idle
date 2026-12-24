@@ -121,9 +121,6 @@ namespace Lemrov.Unity.UI
             public float StateTime;
             public float SinceImpact = 99f;
             public int Logs;
-            /// <summary>"Session streak: n" beside the target (ShowStreak); seconds before it fades if no harvest renews it.</summary>
-            public Label Streak;
-            public float StreakLeft;
             public Clip Chop, Idle;
             /// <summary>Thieving: the dazed thief with stars circling the head, while a failed theft's stun runs (null elsewhere).</summary>
             public Clip Stunned;
@@ -266,9 +263,8 @@ namespace Lemrov.Unity.UI
             return goes % FellEvery * perGo + k;
         }
 
-        /// <summary>A plant's toss: where its frame starts in the worker's, and its size (forage_plants.py TOSS, TALL); and
-        /// the plant's right edge, in units.</summary>
-        internal const int TossAt = -24, TossPx = 96, PlantRight = 74;
+        /// <summary>A plant's toss: where its frame starts in the worker's, and its size (forage_plants.py TOSS, TALL), in units.</summary>
+        internal const int TossAt = -24, TossPx = 96;
         /// <summary>Plants, and molten glass, that give their own light: the hour's tint only half reaches them (forage_plants.py GLOW).</summary>
         static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade", "build_window_pane" };
         /// <summary>Quest steps where it's always night: what's worked is drawn in that light already (quest_work.py).</summary>
@@ -311,7 +307,7 @@ namespace Lemrov.Unity.UI
         internal const int SkiffAt = 12;
         const int SkiffRoom = 98, SkiffSpill = 24, SailorMiddle = 18, SkiffPet = 88, ShipPet = 256, SmallShipPet = 160;
         const float ShipWide = 620f, ShipStep = 76f, SmallShipStep = 44f, SkiffClock = 1.3f;
-        int hits, sessionLogs;
+        int hits;
         readonly Dictionary<NodeDef, bool> hasArt = new Dictionary<NodeDef, bool>();
         // Foreman: their own lane (no target) shown instead of yours while they run the crew.
         readonly Clip foremanIdle, foremanPoint;
@@ -942,7 +938,7 @@ namespace Lemrov.Unity.UI
             foremanMode = on;
             if (on) ForemanLane();
             ApplyVisibility();
-            hits = sessionLogs = 0;
+            hits = 0;
             PlaceLanes();
         }
 
@@ -966,9 +962,6 @@ namespace Lemrov.Unity.UI
             l.Popups = Ui.Div("scene-popups");
             l.Popups.pickingMode = PickingMode.Ignore;
             l.Pops = new PopLayer(l.Popups, game);
-            l.Streak = Ui.Text("", "scene-streak");
-            l.Streak.pickingMode = PickingMode.Ignore;
-            l.Popups.Add(l.Streak);
             l.Root.Add(l.Worker);
             l.Root.Add(l.Tree);
             // In a strip or the mine only the workers have a plate: yours was removed (the page header shows your progress).
@@ -1059,11 +1052,10 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
             // Each lane is one crew member (SkillAction's crew: you first).
             var lane = lanes[Math.Min(info.Member, lanes.Count - 1)];
-            if (info.Mirrored) { sessionLogs++; Mirrored(lane, info); return; }
+            if (info.Mirrored) { Mirrored(lane, info); return; }
             if (lane == lanes[0]) petHop = 0; // the pet cheers the player's own hits
             hits++;
             if (info.Failed) { Caught(lane, info.Member == 0 ? info.Damage : 0); return; } // a worker's Stature is hidden
-            sessionLogs++;
             Land(lane, info);
         }
 
@@ -1093,7 +1085,6 @@ namespace Lemrov.Unity.UI
             int m = lanes.Count - 1;
             var lane = lanes[1 + hits % m];
             hits++;
-            sessionLogs++;
             Land(lane, info);
             if (foremanSail != null) foremanLane.SinceImpact = 0;
             else if (foremanPoint != null)
@@ -1211,7 +1202,6 @@ namespace Lemrov.Unity.UI
             lane.Logs++;
             if (info.Gained.Count > 0) Popup(lane, info.Gained[0], info.Doubled);
             if (info.Xp > 0) XpPopup(lane, info.Xp);
-            ShowStreak(lane);
             // What flies off the target where the tool lands (the target's frame: TargetAt units in, 48 units square).
             float s = lane.Scale, frameLeft = lane.TargetAt * s;
             // A pick lands on the rock's crown (anim.py ROCK_STRIKE), a hammer on the bar (anvil_clips), others lower down.
@@ -1361,32 +1351,6 @@ namespace Lemrov.Unity.UI
             return part * CookSpin + hand * CookSpin / CraftSteps;
         }
 
-        /// <summary>Seconds the streak hangs beside the target after a harvest before fading (the next harvest renews it).</summary>
-        const float StreakHold = 1.0f;
-
-        /// <summary>"Session streak: n" slides out of the target's right side and hovers there, half way up.</summary>
-        void ShowStreak(Lane lane)
-        {
-            var e = lane.Streak;
-            Ui.SetText(e, "SESSION STREAK: " + sessionLogs);
-            e.style.left = (Craft || Fletch ? CraftCrateAt : Plant || jobClip != null || Brew || Skiff ? PlantRight : tallClip != null ? TrunkAt + 10 : lane.TargetAt + 36) * lane.Scale; // the target's right edge (its frame is 48 units, drawn centred)
-            e.style.top = (Craft || Fletch ? 14 : 24) * lane.Scale; // half way up the frame (USS shifts it up by half its height); clear of the crate
-            if (lane.StreakLeft > 0) Ui.Pulse(e, "scene-streak-pop", 0.1f); // renewed while still out
-            lane.StreakLeft = StreakHold;
-            e.AddToClassList("scene-streak-out");
-        }
-
-        /// <summary>Fades each lane's streak once its hold runs out, or at once when the session streak ends.</summary>
-        void TickStreaks(float dt)
-        {
-            foreach (var l in lanes)
-            {
-                if (l.StreakLeft <= 0) continue;
-                l.StreakLeft = sessionLogs == 0 ? 0 : l.StreakLeft - dt;
-                if (l.StreakLeft <= 0) l.Streak.RemoveFromClassList("scene-streak-out");
-            }
-        }
-
         void Click()
         {
             var active = ActiveNode();
@@ -1498,7 +1462,7 @@ namespace Lemrov.Unity.UI
                 var nodeBg = node != null ? Art.Load("Anim", "bg_" + node.Id) : null;
                 if (nodeBg != null) SetBackground(nodeBg, node.Id); else SetBackground(skillBg, skill.Id); // not ??: Unity's null check
                 SetGlow(nodeBg != null ? Art.Load("Anim", "bgglow_" + node.Id) : null);
-                hits = sessionLogs = 0;
+                hits = 0;
                 if (mine != null && node != null) { mine.Show(node.Id); tallClip = Clip.Load(node.Id + "_tall"); }
                 if (strip != null && node != null)
                 {
@@ -1518,7 +1482,6 @@ namespace Lemrov.Unity.UI
                 foreach (var l in lanes) { l.Logs = l.Kept = 0; SetTree(l, TreeState.Idle); SetPlateIcon(l); FillCreel(l); if (l.Rite != null) l.Rite.Show(node, shrine); }
             }
             else if (strip != null) { SyncShrine(); SyncHouse(); }
-            if (active == null && !fm) sessionLogs = 0; // the session streak ends when the player switches off
             if (working != (active != null || fm))
             {
                 working = !working; // the target switches between its rest and idle clips (a fishing spot's float)
@@ -1527,7 +1490,6 @@ namespace Lemrov.Unity.UI
             SyncLanes(boosts); // workers, tool tier, the node (its scene verb, a ship) or the foreman pick the clips
             SyncPet();
             TickPet(dt);
-            TickStreaks(dt);
 
             int n = lanes.Count;
             bool stunned = Stunned();

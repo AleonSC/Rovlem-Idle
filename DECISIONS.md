@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The session streak is removed
+- Decision: Remove the "session streak" mechanic. The "SESSION STREAK: n" count beside the target in the work scenes is gone. Combat's kill streak ("×12") stays, as it wasn't named.
+- Why: not given.
+
 ## 2026-12-24: The jewellery, totem and lockpick icons go in the game (mockups/item-icons)
 - Decision: "Build and merge", to the 64 icons of sheets 19 and 20.
 - Why: not given.
