@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: Every other item icon is redrawn in the new look (mockups/item-icons)
+- Decision: "Yes draw them", to redrawing all the item icons the shop's round left out (634), weapons and armour first, with a sheet of each group
+  shown before it goes in the game.
+- Why: not given (they are to match the standard below).
+
 ## 2026-12-24: One look for all item and gear icons (mockups/shop-icons)
 - Decision: "A for everything except the gloves and outfit, do B for those." And: "make sure to note that this is the standard for all item and gear icons".
   The rules are in `CONTENT_RULES.md`, "Item and gear icons".
