@@ -392,12 +392,16 @@ namespace Lemrov
         // Storm Philter: between two monsters, the killing blow's leftover damage, which strikes the next; with one up, what it did
         // to that one (so your own first hit on it still counts as the first).
         int spill;
-        double eatTimer; // seconds until you can take another bite (GameRules.EatSeconds); not saved
+        double eatTimer; // seconds until auto-eat can take another bite (GameRules.EatSeconds); not saved
 
-        /// <summary>Seconds until you can eat again in this fight (0 = now).</summary>
+        /// <summary>Seconds until auto-eat can take another bite in this fight (0 = now).</summary>
         public double EatCooldownLeft { get { return Math.Max(0, eatTimer); } }
 
-        /// <summary>A bite was taken: the next waits <see cref="GameRules.EatSeconds"/>.</summary>
+        /// <summary>Seconds until the Eat button works again in this fight (0 = now): <see cref="GameRules.ManualEatSeconds"/>
+        /// after the last bite, yours or auto-eat's.</summary>
+        public double ManualEatCooldownLeft { get { return Math.Max(0, eatTimer - (GameRules.EatSeconds - GameRules.ManualEatSeconds)); } }
+
+        /// <summary>A bite was taken, by hand or not: both waits start over.</summary>
         internal void Ate() { eatTimer = GameRules.EatSeconds; }
 
         /// <summary>Auto-eat (and Steady Breath's after-kill bite when <paramref name="afterKill"/>), if a bite is ready.</summary>

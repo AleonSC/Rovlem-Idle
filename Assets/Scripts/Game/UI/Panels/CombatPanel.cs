@@ -516,7 +516,7 @@ namespace Lemrov.Unity.UI
                 double youSec = CombatFormulas.AttackSecondsVs(c, st, m, lo), itSec = CombatFormulas.MonsterAttackSeconds(m, lo);
                 o.Speed.Set("every " + Format.Seconds(youSec), "every " + Format.Seconds(itSec), Math.Sign(Math.Round(itSec - youSec, 2)),
                     "You swing every " + Format.Seconds(youSec) + ", it swings every " + Format.Seconds(itSec)
-                    + ". You can eat once every " + Format.Seconds(GameRules.EatSeconds) + ".");
+                    + ". You auto-eat once every " + Format.Seconds(GameRules.EatSeconds) + " at most, or every " + Format.Seconds(GameRules.ManualEatSeconds) + " with the Eat button.");
                 if (o.Armour != null)
                 {
                     int behind = ArmourTiers.Behind(m, lo.ArmourTier);

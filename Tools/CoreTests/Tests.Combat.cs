@@ -320,8 +320,8 @@ static partial class Tests
         Check(lo >= CombatFormulas.MonsterMinHit(c, g.State, brute) && hi <= 50 && lo < hi, "hits rolled " + lo + "-" + hi + ", min " + CombatFormulas.MonsterMinHit(c, g.State, brute));
     }
 
-    /// <summary>In a fight you eat one bite at most every GameRules.EatSeconds: auto-eat, Steady Breath and the Eat
-    /// button share the wait.</summary>
+    /// <summary>In a fight auto-eat and Steady Breath wait GameRules.EatSeconds after a bite, the Eat button only
+    /// GameRules.ManualEatSeconds; a bite by hand makes auto-eat wait again.</summary>
     static void EatCap()
     {
         var c = ContentDb.CreateDefault();
@@ -340,6 +340,23 @@ static partial class Tests
         for (int i = 0; i < GameRules.EatSeconds * 10; i++) { g.State.PlayerHp = 10; g.Tick(1); } // kept below the line
         double eaten = g.State.Stats.Get(Stat.FoodEaten) - 1;
         Check(eaten >= 9 && eaten <= 11, "about one bite every " + GameRules.EatSeconds + "s: " + eaten);
+
+        // The Eat button: ready ManualEatSeconds after any bite, long before auto-eat is.
+        g.State.PlayerHp = 10;
+        while (fight.EatCooldownLeft > 0) g.Tick(0.1);
+        while (fight.EatCooldownLeft <= 0) { g.State.PlayerHp = 10; g.Tick(0.1); } // auto-eat just took a bite
+        Check(g.EatFood() != null, "just after auto-eat's bite the button waits");
+        g.Tick(GameRules.ManualEatSeconds + 0.1);
+        g.State.PlayerHp = 10;
+        double before = g.State.Stats.Get(Stat.FoodEaten);
+        Check(fight.EatCooldownLeft > 0 && g.EatFood() == null && g.State.Stats.Get(Stat.FoodEaten) == before + 1, "soon after it eats, though auto-eat still waits");
+        Check(fight.EatCooldownLeft == GameRules.EatSeconds && fight.ManualEatCooldownLeft == GameRules.ManualEatSeconds, "a bite by hand starts both waits over");
+        g.State.PlayerHp = 10;
+        g.Tick(GameRules.ManualEatSeconds - 0.1);
+        Check(g.EatFood() != null && g.State.Stats.Get(Stat.FoodEaten) == before + 1, "not before its wait is over");
+        g.Tick(0.2);
+        g.State.PlayerHp = 10;
+        Check(g.EatFood() == null && g.State.Stats.Get(Stat.FoodEaten) == before + 2, "again once it is");
     }
 
     static void CombatDeath()

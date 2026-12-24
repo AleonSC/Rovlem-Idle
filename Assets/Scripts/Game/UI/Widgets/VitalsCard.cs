@@ -83,7 +83,7 @@ namespace Lemrov.Unity.UI
             HoverCard.Hint(hp, "Your HP: " + GameRules.StartingHp + ", +" + GameRules.HpPerHitpointsLevel + " a Hitpoints level, more with Thick Hide. Food is eaten below the line.");
             row.Add(hp);
 
-            restEat = Add(row, Art.Talent(TalentEffect.RestEat), "After a kill", "Steady Breath: after each kill you take a bite while under this share of max HP, never wasting one (in a fight you eat once every " + Format.Seconds(GameRules.EatSeconds) + "). HP doesn't regenerate on its own");
+            restEat = Add(row, Art.Talent(TalentEffect.RestEat), "After a kill", "Steady Breath: after each kill you take a bite while under this share of max HP, never wasting one (in a fight it waits " + Format.Seconds(GameRules.EatSeconds) + " after your last bite). HP doesn't regenerate on its own");
             damage = Add(row, Art.Talent(TalentEffect.Toughness), "Damage taken", "Hardy, Crocskin Boots and a full Bearhide set cut every hit you take; Last Stand cuts more while you're low");
             food = Add(row, Art.Talent(TalentEffect.FoodHeal), "Food heals", "HP one bite of your chosen food heals (Hearty Appetite and your style's food talent). Light Eater sometimes saves the bite");
             eat = Add(row, Art.Talent(TalentEffect.AutoEat), "Auto-eat", "You eat when HP falls below this share of max HP (Watchful raises it)");

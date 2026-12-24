@@ -63,7 +63,8 @@ namespace Lemrov
             // Higher monsters: tougher, with drops that feed Smithing (ores, bars) and rare gear only they drop.
             // From the Goblin on each suggests an armour tier (ArmourTier, ArmourTiers.cs: a label). Max hits are set so
             // that at the monster's level a full plate set of its tier takes about 9% of your HP a hit on average; food
-            // eaten one bite every GameRules.EatSeconds makes up the rest, and with no armour it can't.
+            // eaten one bite every GameRules.EatSeconds makes up the rest, and with no armour it can't. Auto-eat bites on a
+            // monster's swing, so none swings as slowly as EatSeconds: that would be a bite for every hit, armour or not.
             var bandit = c.AddMonster(new MonsterDef { Id = "bandit", TaskKills = 120, ArmourTier = 2, Weakness = SkillIds.Magic, Name = "Bandit", Hitpoints = 120, MaxHit = 97, AttackLevel = 12, DefenceLevel = 10, AttackSeconds = 2.4 });
             bandit.Drops.Add(new Drop("bones"));
             bandit.Drops.Add(new Drop("coins", 4, 12, 0.8));
@@ -108,7 +109,7 @@ namespace Lemrov
             viper.Drops.Add(Drop.AsCargo("ore_silver", 3, 6, 0.84)); // turned up by its burrow
             viper.Drops.Add(new Drop("pumpkin_seed", 1, 1, 0.05));
 
-            var troll = c.AddMonster(new MonsterDef { Id = "troll", TaskKills = 90, ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Troll", Hitpoints = 400, MaxHit = 137, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
+            var troll = c.AddMonster(new MonsterDef { Id = "troll", TaskKills = 90, ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Troll", Hitpoints = 400, MaxHit = 132, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 2.9 });
             troll.Drops.Add(new Drop("bones", 2, 3));
             troll.Drops.Add(new Drop("coins", 26, 77, 0.8));
             troll.Drops.Add(Drop.AsCargo("log_willow", 3, 8, 0.595));
@@ -181,7 +182,7 @@ namespace Lemrov
             hound.Drops.Add(new Drop("hide_troll", 1, 1, 0.18)); // its masters' leavings
             hound.Drops.Add(new Drop("mint_seed", 1, 2, 0.05));
 
-            var digger = c.AddMonster(new MonsterDef { Id = "troll_digger", ArmourTier = 4, Weakness = SkillIds.Magic, Name = "Troll Digger", Hitpoints = 520, MaxHit = 150, AttackLevel = 43, DefenceLevel = 41, AttackSeconds = 3.0 });
+            var digger = c.AddMonster(new MonsterDef { Id = "troll_digger", ArmourTier = 4, Weakness = SkillIds.Magic, Name = "Troll Digger", Hitpoints = 520, MaxHit = 145, AttackLevel = 43, DefenceLevel = 41, AttackSeconds = 2.9 });
             digger.Drops.Add(new Drop("bones", 2, 3));
             digger.Drops.Add(new Drop("coins", 40, 110, 0.8));
             digger.Drops.Add(Drop.AsCargo("coal", 6, 12, 0.87)); // what the digging is for
@@ -190,7 +191,7 @@ namespace Lemrov
             digger.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
             digger.Drops.Add(new Drop("troll_club", 1, 1, 0.006));
 
-            var mossback = c.AddMonster(new MonsterDef { Id = "old_mossback", ArmourTier = 4, Weakness = SkillIds.Melee, Name = "Old Mossback", Hitpoints = 2000, MaxHit = 170, AttackLevel = 47, DefenceLevel = 45, AttackSeconds = 3.4 });
+            var mossback = c.AddMonster(new MonsterDef { Id = "old_mossback", ArmourTier = 4, Weakness = SkillIds.Melee, Name = "Old Mossback", Hitpoints = 2000, MaxHit = 162, AttackLevel = 47, DefenceLevel = 45, AttackSeconds = 2.9 });
             mossback.Drops.Add(new Drop("bones", 4, 8));
             mossback.Drops.Add(new Drop("coins", 250, 500));
             mossback.Drops.Add(new Drop("hide_troll", 3, 5));
@@ -223,7 +224,7 @@ namespace Lemrov
         static void LateMonsters(GameContent c)
         {
             // Late monsters (combat 60-90): need starsteel/aurorite gear and good food. Each has one rare piece of gear.
-            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", TaskKills = 90, ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 223, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 3.2 });
+            var golem = c.AddMonster(new MonsterDef { Id = "stone_golem", TaskKills = 90, ArmourTier = 7, Weakness = SkillIds.Melee, Name = "Stone Golem", Hitpoints = 900, MaxHit = 202, AttackLevel = 60, DefenceLevel = 66, AttackSeconds = 2.9 });
             golem.Drops.Add(new Drop("coins", 308, 748, 0.8));
             golem.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.422));
             golem.Drops.Add(Drop.AsCargo("ore_duskite", 4, 10, 0.495));
@@ -266,7 +267,7 @@ namespace Lemrov
             wisp.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
             wisp.Drops.Add(new Drop("moonleaf_seed", 1, 1, 0.03));
 
-            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", TaskKills = 70, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 237, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 3.0 });
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", TaskKills = 70, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 229, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 2.9 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 574, 1361, 0.85));
             giant.Drops.Add(Drop.AsCargo("ore_starsteel", 8, 16, 0.408));
@@ -280,7 +281,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
             giant.Drops.Add(new Drop("hide_frost", 1, 2, 0.3));
 
-            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", TaskKills = 60, ArmourTier = 9, Weakness = SkillIds.Ranged, Name = "Elder Drake", Hitpoints = 2200, MaxHit = 274, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 3.0 });
+            var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", TaskKills = 60, ArmourTier = 9, Weakness = SkillIds.Ranged, Name = "Elder Drake", Hitpoints = 2200, MaxHit = 265, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 2.9 });
             drake.Drops.Add(new Drop("bones", 4, 8));
             drake.Drops.Add(Drop.AsCargo("feather", 15, 30, 0.5));
             drake.Drops.Add(new Drop("coins", 1141, 2729, 0.9));
@@ -320,7 +321,7 @@ namespace Lemrov
             stalker.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
             stalker.Drops.Add(new Drop("rift_ring", 1, 1, 0.005));
 
-            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", TaskKills = 40, ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 350, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 3.2 });
+            var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", TaskKills = 40, ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 345, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 2.9 });
             titan.Drops.Add(new Drop("bones", 5, 10));
             titan.Drops.Add(new Drop("coins", 1700, 4040, 0.9));
             titan.Drops.Add(new Drop("cloth_astral", 1, 2, 0.3)); // tier 10's astral silk

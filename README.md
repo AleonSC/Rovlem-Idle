@@ -384,8 +384,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`CombatFormulas.DamageReduction`, `GameRules.ArmourSoakPerLevel`), so a set blocks less against stronger monsters.
     A hit rolls from `MonsterMinHit` (a share of the max: `GameRules.MinHitShareLow` 10% at level 1 to
     `MinHitShareHigh` 40% at 99) to `MonsterMaxHit`, shown as a range on cards and the wiki.
-  - **Eat cap**: in a fight one bite at most every `GameRules.EatSeconds` (4 s): auto-eat, Steady Breath and the Eat
-    button share the wait (`CombatAction.EatCooldownLeft`). So a monster that hurts you faster than food heals wins:
+  - **Eat cap**: in a fight auto-eat and Steady Breath wait `GameRules.EatSeconds` (3 s) after the last bite
+    (`CombatAction.EatCooldownLeft`), the Eat button only `GameRules.ManualEatSeconds` (1.5 s, `ManualEatCooldownLeft`). Any bite
+    starts both waits over. The forecasts below count auto-eat only. So a monster that hurts you faster than food heals wins:
     no armour dies to every tiered monster within minutes, and each tier behind costs more food.
     `CombatFormulas.OutpacesFood` (Deadly tag) is true when food can't keep up on average, or when its hits between two
     bites take you from the eat line to 0 too often (`BurstMargin` standard deviations); `IsDangerous` still warns when

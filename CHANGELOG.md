@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- Combat: the Eat button is ready again 1.5 seconds after your last bite (was 4), so eating by hand can save you in a hard fight. Auto-eat and Steady Breath now wait 3 seconds (was 4)
+- Trolls, Troll Diggers, Old Mossback, Stone Golems, Frost Giants, the Elder Drake and the Astral Titan swing a little faster (every 2.9 seconds, was 3 to 3.4) and hit a little softer. Without this, quicker auto-eat let you beat them with no armour. In armour of their tier they cost about as much food as before
 - Chickens and Goblins drop much less loot. An hour of Chickens is worth less than half what it was, and an hour of Goblins about 40% less, so each monster from the Chicken to the Cow to the Goblin now pays a little better than the one before. Chickens no longer drop shrimp or logs, and Goblins no longer drop tin ore, iron ore or cabbage seeds
 - Work scenes no longer show "SESSION STREAK: n" beside what you're working on. Loot and xp pop up as before
 - New icons for rings, bands, amulets, pendants, totems, lockpicks and Thieving's finds (64). Combat rings hold one big stone up, and skilling bands are wide with a chip set in, so the two no longer look the same. Combat amulets each have a shape of their own, skilling pendants are the stone on a silver or gold chain, and every gem keeps its own cut. Each wood's totem is its own creature, and each lockpick has its own tip

@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The Eat button waits 1.5 seconds, auto-eat 3
+- Decision: "Make it so the manual eat cool down is only 1.5 seconds" and "Put auto eat at 3s" (both were 4, one shared wait).
+- Why: not given.
+- Details (Claude's choice): Steady Breath waits as long as auto-eat. The Deadly tag counts auto-eat only. Any bite, by hand or not, starts both
+  waits over. At 3 seconds, monsters that swing every 3 to 3.4 seconds gave you a bite for every hit, so no armour survived them, against the
+  2026-12-17 rule that no armour dies. The 7 of them now swing every 2.9 seconds with a lower max hit (food used in their tier's armour is about the same).
+
 ## 2026-12-24: Chickens and Goblins drop less loot
 - Decision: "Goblins and chickens give way too much loot", so both are cut.
 - Why: the owner's complaint. An hour of either was worth about 5,200 coins, against 3,100 for the Cow and 3,300 for the level 14 Wild Ox, and Chickens
