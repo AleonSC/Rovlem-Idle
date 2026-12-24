@@ -1,4 +1,4 @@
-"""Arcana (ContentDb.ArcanaSkill): the skill icon, wand tools, the pet (a moon moth), the Arcane Lectern, the wells' spell sprites
+"""Arcana (ContentDb.ArcanaSkill): the skill icon, the pet (a moon moth), the Arcane Lectern, the wells' spell sprites
 (Nodes/cast_*), the backdrops (node list, portrait, work-scene bar) and the alchemy circle the worker casts over."""
 import math
 
@@ -29,20 +29,6 @@ def icon_orb():
         _spark(c, 0.12, 0.14)
         _spark(c, 0.88, 0.26)
         _spark(c, 0.82, 0.06, 0.025)
-    return draw
-
-
-def tool_wand(metal):
-    """Arcana's tool tiers: a wooden wand with a tip of the tier's metal and a spark at its end."""
-    m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.20, 0.86), (0.72, 0.26)], shade(hexc("#5a3b1f"), 0.8), 0.10)
-        c.line([(0.20, 0.86), (0.72, 0.26)], hexc("#8a5a32"), 0.06)
-        c.line([(0.66, 0.33), (0.80, 0.17)], shade(m, 0.7), 0.11)
-        c.line([(0.66, 0.33), (0.80, 0.17)], m, 0.07)
-        c.circle(0.84, 0.13, 0.06, hexc(VIOLET_LT))
-        _spark(c, 0.90, 0.06, 0.03)
     return draw
 
 

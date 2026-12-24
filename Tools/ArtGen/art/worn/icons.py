@@ -1,23 +1,14 @@
-"""The 32 px item icons of the worn gear, made from the same rows as the piece on you, so the two match. Heads and shields
-are doubled with Scale2x (it rounds the steps); weapons lie on the diagonal; bodies and legs have a front view (fronts.py)."""
-import math
-
-from . import held, hunting
-from ..core import hexc
-from .fronts import FRONT as FRONTS
-from .looks import LOOKS, STYLES
+"""The 32 px item icons of the newest leather and robes, made from the same rows as the piece on you, until they are redrawn in the icon
+standard. Heads are doubled with Scale2x (it rounds the steps); bodies and legs have a front view (fronts.py)."""
+from .fronts import FRONT
+from .looks import LOOKS
 from .pixels import GLOW, halo, mix, stamp
 
 N = 32
-FRONT = dict(FRONTS, **hunting.FRONT)
 # Heads: the letters of the face and hair under it, and what the icon shows there: an open hood's dark inside ("I"), or
 # nothing (a hat). Default: as worn (a closed helm).
 HOOD, HAT = ("sSE", "I"), ("sSEhKx", "")
-FACE = {"copper_helmet": ("sSEk", "I"), "burlap_hood": HOOD, "bearhide_helmet": HOOD, "training_helmet": HOOD, "training_hat": HAT,
-        "iron_helmet": HOOD, "bronze_helmet": HOOD,
-        "shroud_hat": HOOD, "spidersilk_hat": HOOD, "harpy_hat": HOOD, "mothsilk_hat": HOOD, "phoenix_hat": HOOD}
-GEM = "oqQYzZ"  # a staff head's gem: a blank staff has none
-SCALE = {"reapers_scythe": 1.45, "simple_wand": 1.8, "cutpurse_knife": 2.0}
+FACE = {t + "_hat": HOOD for t in ("shroud", "spidersilk", "harpy", "mothsilk", "phoenix")}
 
 
 def scale2x(cells):
@@ -100,72 +91,19 @@ def _front(item, look):
     return cells
 
 
-def _shield(look):
-    return scale2x({(x, y): (ch, look.pal[ch]) for y, row in enumerate(look.art) for x, ch in enumerate(row) if ch != "."})
-
-
-def _weapon(item, look, finished=True):
-    """On the diagonal, half as big again as in the hand; a bow strung. finished=False: no string, or no gem."""
-    rows = look.art
-    if look.kind == "magic" and not finished:
-        rows = ["".join("." if ch in GEM else ch for ch in r) for r in rows]
-    if look.kind == "magic" and item != "simple_wand":
-        rows = rows[:look.extra["head"]] + held.pole(10)
-        scale = 1.5
-    elif look.kind == "ranged":
-        scale = 1.45
-    else:
-        scale = min(2.0, 38 / len(rows))
-    scale = SCALE.get(item, scale)
-    w, h = max(map(len, rows)), len(rows)
-    rows = [r.ljust(w, ".") for r in rows]
-    big = scale2x({(x, y): (ch, look.pal[ch]) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch != "."})
-    k, c = scale / 2, math.cos(math.radians(45))
-    cells = {}
-    for py in range(-8, N + 8):
-        for px in range(-8, N + 8):
-            votes = {}
-            for i in range(5):
-                for j in range(5):
-                    dx, dy = (px + (i + 0.5) / 5 - 16) / k, (py + (j + 0.5) / 5 - 16) / k
-                    q = big.get((math.floor(w + (dx + dy) * c), math.floor(h - (dx - dy) * c)))
-                    if q:
-                        votes[q] = votes.get(q, 0) + 1
-            top = _most(votes)
-            if top:
-                cells[px, py] = top
-    if look.kind == "ranged" and finished:
-        string = ("w", hexc(look.extra["string"]))
-        solid = [q for q in cells if cells[q][0] not in GLOW]
-        a, b = min(solid, key=lambda q: q[0] - q[1]), max(solid, key=lambda q: q[0] - q[1])
-        n = max(abs(a[0] - b[0]), abs(a[1] - b[1]), 1)
-        for t in range(n + 1):
-            cells.setdefault((round(a[0] + (b[0] - a[0]) * t / n), round(a[1] + (b[1] - a[1]) * t / n)), string)
-    return fitted(cells)
-
-
-def cells(item, finished=True):
+def cells(item):
     """{(x, y): (letter, colour)} of the item's icon, without its outline."""
-    look = LOOKS[item]
-    if item in FRONT:
-        c = _front(item, look)
-    elif look.kind == "shield":
-        c = _shield(look)
-    elif look.kind in STYLES:
-        c = _weapon(item, look, finished)
-    else:
-        c = _head(item, look)
+    c = (_front if item in FRONT else _head)(item, LOOKS[item])
     return {q: v for q, v in centred(c).items() if 1 <= q[0] < N - 1 and 1 <= q[1] < N - 1}
 
 
-def drawing(item, finished=True):
-    """The icon as a draw function for artgen's SUBJECTS (core.render outlines it, then calls glow for the halo).
-    finished=False: the bow before its string, the staff before its gem."""
+def drawing(item):
+    """The icon as a draw function for artgen's SUBJECTS (core.render outlines it, then calls glow for the halo)."""
     memo = []
 
     def draw(c):
         if not memo:
-            memo.append(cells(item, finished))
+            memo.append(cells(item))
         k = c.n // N
         for (x, y), (_, col) in memo[0].items():
             c.d.rectangle([x * k, y * k, x * k + k - 1, y * k + k - 1], fill=col)
@@ -174,11 +112,6 @@ def drawing(item, finished=True):
     return draw
 
 
-# Drawn elsewhere: the spyglasses (cartography.py), skilling outfits (outfits.py), the stealth cloak, slippers and mask
-# (thieving.py), and what only reads on its own: the training headband (training.py) and the slingshot (ranged_magic.py).
-_OWN = ("masquerade_mask", "training_coif", "slingshot")
-WORN_ICONS = {i: ("Items", drawing(i)) for i, look in LOOKS.items()
-              if look.kind not in ("outfit", "cape", "boots") and not i.startswith("spyglass_") and i not in _OWN}
-WORN_ICONS.update({"unstrung_" + i: ("Items", drawing(i, False)) for i in WORN_ICONS if LOOKS[i].kind == "ranged"})
-WORN_ICONS.update({"blank_" + i: ("Items", drawing(i, False)) for i in LOOKS if i.startswith("staff_")})
-WORN_ICONS["reapers_scythe"] = (("Items", "Hall"), WORN_ICONS["reapers_scythe"][1])  # the Hall sells it
+# The sets still to be redrawn in the icon standard: draw one in art/item_icons/cloth.py, then take it out here and in fronts.py.
+LEATHER, ROBES = ("snakeskin", "pigskin", "shadowhide"), ("linen", "cotton", "shroud", "wool", "spidersilk", "harpy", "mothsilk", "wispweave", "phoenix")
+WORN_ICONS = {t + p: ("Items", drawing(t + p)) for ts, ps in ((LEATHER, ("_coif", "_body", "_chaps")), (ROBES, ("_hat", "_robe_top", "_robe_bottom"))) for t in ts for p in ps}

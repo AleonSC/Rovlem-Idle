@@ -338,26 +338,6 @@ def icon_forage():
     return draw
 
 
-def tool_sickle(metal):
-    """A crescent blade on a short wooden grip (the Foraging shop tools)."""
-    m = hexc(metal)
-
-    def arc(cx, cy, r, a0, a1, n=10):
-        return [(cx + math.cos(math.radians(a0 + (a1 - a0) * k / n)) * r, cy + math.sin(math.radians(a0 + (a1 - a0) * k / n)) * r)
-                for k in range(n + 1)]
-
-    def draw(c):
-        c.line([(0.14, 0.90), (0.36, 0.64)], hexc("#7a5130"), 0.10)  # grip
-        c.line([(0.16, 0.86), (0.34, 0.66)], shade(hexc("#7a5130"), 1.3), 0.02)
-        c.circle(0.36, 0.64, 0.05, shade(m, 0.7))  # ferrule
-        outer = arc(0.56, 0.44, 0.34, 140, 380)
-        inner = arc(0.62, 0.40, 0.22, 380, 160)
-        c.poly(outer + inner, shade(m, 0.7))
-        c.poly(arc(0.56, 0.44, 0.31, 145, 375) + arc(0.62, 0.40, 0.24, 375, 160), m)
-        c.line(arc(0.60, 0.41, 0.25, 200, 330, 6), shade(m, 1.5), 0.02)  # edge glint
-    return draw
-
-
 def pet_hedgehog():
     spines, face = hexc("#6a5038"), hexc("#e0c49a")
 

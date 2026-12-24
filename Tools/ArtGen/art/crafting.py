@@ -134,18 +134,6 @@ def icon_spool():
     return draw
 
 
-def tool_knife(metal):
-    m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.16, 0.86), (0.42, 0.58)], hexc("#7a5130"), 0.09)
-        c.circle(0.16, 0.86, 0.045, hexc("#5a3b1f"))
-        c.poly([(0.38, 0.56), (0.48, 0.66), (0.88, 0.14), (0.74, 0.18)], m)
-        c.poly([(0.48, 0.66), (0.88, 0.14), (0.62, 0.48)], shade(m, 0.75))
-        c.line([(0.42, 0.58), (0.80, 0.18)], shade(m, 1.5), 0.02)
-    return draw
-
-
 def pet_magpie():
     black, white, blue = hexc("#24262e"), hexc("#eef1f4"), hexc("#3a5aa8")
 

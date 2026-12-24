@@ -1,4 +1,4 @@
-"""Herblore: potions (round flasks, by colour), the empty vial, the apothecary table, pestle tools, the skill icon and the pet."""
+"""Herblore: potions (round flasks, by colour), the empty vial, the apothecary table, the skill icon and the pet."""
 
 from .core import hexc, shade
 from .pets import _eye
@@ -107,20 +107,6 @@ def icon_mortar():
         c.rect(0.34, 0.82, 0.66, 0.92, shade(stone, 0.65))
         c.poly([(0.18, 0.46), (0.06, 0.20), (0.34, 0.38)], hexc("#6ab04a"))
         c.poly([(0.82, 0.46), (0.96, 0.24), (0.70, 0.38)], hexc("#4e9a3e"))
-    return draw
-
-
-def tool_pestle(metal):
-    """Herblore's tool tiers: a pestle in the tier's metal over a stone mortar."""
-    m = hexc(metal)
-    stone = hexc("#8a8278")
-
-    def draw(c):
-        c.poly([(0.18, 0.56), (0.82, 0.56), (0.72, 0.86), (0.28, 0.86)], shade(stone, 0.8))
-        c.rect(0.14, 0.52, 0.86, 0.60, stone)
-        c.line([(0.74, 0.08), (0.46, 0.56)], shade(m, 0.7), 0.12)
-        c.line([(0.74, 0.08), (0.46, 0.56)], m, 0.08)
-        c.circle(0.74, 0.08, 0.06, shade(m, 1.25))
     return draw
 
 

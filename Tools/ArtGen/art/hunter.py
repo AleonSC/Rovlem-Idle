@@ -1,10 +1,9 @@
-"""Hunter's items, tools, pet and skill icon (ContentDb.Hunter; mockups/hunter), 32 x 32, drawn with the enemies' kit
+"""Hunter's items, pet and skill icon (ContentDb.Hunter; mockups/hunter), 32 x 32, drawn with the enemies' kit
 (art/beasts/clay.py) as the beasts are; the node cards' beasts are wild_beasts.py's pictures."""
 import math
 
 from . import wild_beasts
 from .beasts.clay import CX, GROUND, Clay, ramp
-from .shop import METALS
 
 BONE = ramp("#4a3a3c", "#857061", "#bfa988", "#e4d5b2", "#fbf4dc")
 GOLD = ramp("#4f2f16", "#8a5a20", "#c98f30", "#ecc256", "#fff0a8")
@@ -83,22 +82,6 @@ def skill(c):
     paw(c, ramp("#402418", "#7c4a2a", "#b87c40", "#e0ac60", "#ffdc9c"), 6.4, .78)
 
 
-def trap(metal):
-    """The shop's tool: a jaw trap, set, on its chain."""
-    m = ramp(metal)
-
-    def draw(c):
-        c.limb([(9, 5, 1), (13, 3, 1), (15, 1.4, 1)], ROPE)
-        c.limb([(-13, 6.4, 1.9), (13, 6.4, 1.9)], m, lift=-1)
-        for s in (-1, 1):
-            c.curve([(s * 2, 7, 1.8), (s * 9, 9, 1.8), (s * 13.6, 20, 1.7)], m)
-            for x, y in ((6.6, 9), (9.6, 12), (11.8, 16), (13.4, 20)):
-                c.limb([(s * x, y - .4, 1.3), (s * (x - 3.2), y + 3.6, .4)], m, lift=1, edge=0)
-        c.ball(0, 9, 4.4, 1.9, GOLD)
-        c.spark(-12, 22, "#ffffff", .7)
-    return icon(draw)
-
-
 def lynx(c):
     """Tuft: a lynx kit, sitting."""
     f = ramp("#4a2e1c", "#8a5c36", "#c48e58", "#e8bc88", "#fce4bc")
@@ -136,6 +119,5 @@ def card(beast):
 SUBJECTS = {
     "horn": ("Items", icon(horn)), "fur": ("Items", icon(fur)), "fang": ("Items", icon(fang)), "musk": ("Items", icon(musk)),
     "hunter": ("Skills", icon(skill)), "pet_hunter": ("Pets", icon(lynx)),
-    **{"hunter_tool_" + m: ("Upgrades", trap(col)) for m, col in METALS.items()},
     **{"beast_" + b: ("Nodes", card(b)) for b in wild_beasts.BEASTS},
 }

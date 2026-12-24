@@ -169,23 +169,6 @@ def icon_construction():
     return draw
 
 
-def tool_saw(metal):
-    """Construction's tool tiers: a handsaw, the blade in the tier's metal."""
-    m = hexc(metal)
-
-    def draw(c):
-        POLY(c, [(4, 24), (22, 6), (27, 11), (10, 29)], m)
-        POLY(c, [(4, 24), (22, 6), (23, 7), (5, 25)], shade(m, 1.4))
-        for k in range(9):
-            x, y = 5 + k * 2, 26 - k * 2
-            POLY(c, [(x + 4, y + 3), (x + 6, y + 4), (x + 4, y + 5)], shade(m, 0.6))
-        POLY(c, [(22, 6), (26, 1), (31, 6), (27, 11)], hexc("#8a5a32"))
-        R(c, 25, 4, 27, 6, hexc("#3a2414"))
-        P(c, 23, 9, shade(m, 0.6))
-        P(c, 25, 11, shade(m, 0.6))
-    return draw
-
-
 def pet_badger():
     """Mortar the Badger: grey with the black-and-white striped face, a mason's trowel in its paws."""
     grey, black, white = hexc("#8a8a86"), hexc("#2a2826"), hexc("#efeae0")

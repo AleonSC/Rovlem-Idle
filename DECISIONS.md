@@ -12,6 +12,28 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The weapon and armour icons go in the game (mockups/item-icons)
+- Decision: "Yes put them in and start the next group", to the 219 new weapon and armour icons. That includes: no glow round the top tiers, and
+  one boot, glove or arrow where the old icons showed a pair or a bundle.
+- Why: not given.
+
+## 2026-12-24: Every other item icon is redrawn in the new look (mockups/item-icons)
+- Decision: "Yes draw them", to redrawing all the item icons the shop's round left out (634), weapons and armour first, with a sheet of each group
+  shown before it goes in the game.
+- Why: not given (they are to match the standard below).
+
+## 2026-12-24: One look for all item and gear icons (mockups/shop-icons)
+- Decision: "A for everything except the gloves and outfit, do B for those." And: "make sure to note that this is the standard for all item and gear icons".
+  The rules are in `CONTENT_RULES.md`, "Item and gear icons".
+- Why: "I like the shaded style but for icons and such I want them to be a little easier to read".
+- Rejected: set B for the tools, upgrades and crew (piggy bank, open book, hats, whistle); set A's outfit and gloves; the first round's detailed icons.
+- Details (Claude's choice): the other skills' tools, outfits and gloves, the spyglasses and Cartography's upgrades were redrawn to match in the same go.
+
+## 2026-12-24: Shop icons keep the shading but read at a glance (mockups/shop-icons)
+- Decision: icons get the shaded style in a simpler form: few tones, big shapes, one clear object. (The pick: the entry above.)
+- Why: "I like the shaded style but for icons and such I want them to be a little easier to read. Try some simpler mockups".
+- Rejected: the first round's detailed icons, as drawn.
+
 ## 2026-12-24: Sorcery's robes, one fabric a tier, by Crafting alone
 - Decision: "Build and merge with the new names and looks", on a proposal of one fabric a tier: 1 Linen (flax), 2 Cotton, 3 Shroud (Skeleton), 4 Wool (Husbandry),
   5 Spider Silk (Giant Spider), 6 Harpy Feather (Harpy), 7 Mothsilk (Gem Moth), 8 Wispweave (Will-o'-Wisp), 9 Phoenix (Phoenix), 10 Astral (Astral Titan; its look stays).

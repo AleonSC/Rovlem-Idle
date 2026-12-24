@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- New icons for all weapons and armour: swords, bows, staves, arrows, shields, plate, leather, robes, capes, boots, gloves, stealth and training gear. They match the Shop's new icons: bigger, simpler and easier to tell apart. Every tier keeps its own shape and colours, and the top tiers no longer glow. The newest leather and robes (Snakeskin, Pigskin, Shadowhide, and every robe but Astral) aren't redrawn yet. The faint shapes in empty gear slots and the work scenes that make gear follow them. The gear drawn on your character is the same
+- New icons for what the Shop's Skills shelves sell: every skill's tools, outfit and gloves, the shared upgrades and the crew. They are shaded, with bigger, simpler shapes, so you can tell them apart at a glance. Each tool has a shape of its own, each outfit shows its trade, and the gloves are a mitt with a gold cuff and the trade's badge
 - Sorcery's robes have a new order, one fabric a tier: Linen, Cotton, Shroud, Wool, Spider Silk, Harpy Feather, Mothsilk, Wispweave, Phoenix, Astral. The first nine have a new look
 - Robes no longer take glyphs. Like leather, they are all Crafting: a hat takes 1 of its fabric, a bottom 2, a top 3, and 1 thread each
 - Three fabrics are woven: Linen from flax, Cloth from cotton as before, Wool Cloth from Husbandry's wool. Monsters drop the rest: Skeletons Shrouds, the Astral Titan Astral Silk, and five new enemies the others

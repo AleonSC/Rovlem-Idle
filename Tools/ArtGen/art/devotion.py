@@ -207,23 +207,6 @@ def altar():
     return draw
 
 
-def tool_censer(metal):
-    """Devotion's tool tiers: a censer on a chain, smoking."""
-    m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.30, 0.06), (0.46, 0.44)], shade(m, 0.8), 0.03)  # chain
-        c.circle(0.30, 0.06, 0.04, m)
-        c.ellipse(0.32, 0.42, 0.72, 0.80, shade(m, 0.7))
-        c.ellipse(0.32, 0.40, 0.72, 0.74, m)
-        c.poly([(0.40, 0.44), (0.52, 0.30), (0.64, 0.44)], shade(m, 1.2))  # lid
-        for x in (0.44, 0.52, 0.60):
-            c.rect(x - 0.015, 0.52, x + 0.015, 0.60, (30, 22, 18, 255))  # vents
-        for k, (x, y, r) in enumerate(((0.70, 0.30, 0.06), (0.78, 0.18, 0.07), (0.70, 0.08, 0.05))):
-            c.circle(x, y, r, (200, 196, 190, 200 - k * 40))
-    return draw
-
-
 def icon_censer():
     """The Censer window's icon (Devotion scene, top right): a brass censer on three feet, embers glowing through its
     pierced dome, a curl of smoke rising from the finial."""

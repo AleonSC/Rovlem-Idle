@@ -46,7 +46,7 @@ def _pickaxe_head(steel, dark, light):
 
 
 def icon_axe():
-    """Woodcutting: a slanted bearded axe. The shop's tool_axe tiers reuse this shape in their metal."""
+    """Woodcutting: a slanted bearded axe."""
     return _axe_head(hexc("#a9b0ba"), hexc("#6e757f"), hexc("#e6ebf0"))
 
 

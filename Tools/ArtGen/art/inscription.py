@@ -134,18 +134,6 @@ def icon_inkwell():
     return draw
 
 
-def tool_stylus(metal):
-    m = hexc(metal)
-
-    def draw(c):
-        c.line([(0.20, 0.84), (0.66, 0.30)], hexc("#7a5130"), 0.08)  # wooden shaft
-        c.line([(0.22, 0.78), (0.60, 0.33)], shade(hexc("#7a5130"), 1.3), 0.02)
-        c.rect(0.60, 0.22, 0.72, 0.36, m)  # metal ferrule
-        c.poly([(0.66, 0.24), (0.86, 0.08), (0.72, 0.32)], m)  # nib
-        c.line([(0.70, 0.24), (0.84, 0.10)], shade(m, 1.5), 0.02)
-    return draw
-
-
 def pet_octopus():
     body, dark = hexc("#7a5ad0"), hexc("#4f3a8a")
 

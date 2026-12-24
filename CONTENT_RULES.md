@@ -25,6 +25,7 @@ pass. Finish the content instead.
       output's line. Pets use the `flavour` argument of `ContentDb.Pet`. `Validate()` checks.
 - [ ] Has a sprite, drawn in `Tools/ArtGen/art/` (listed in `SUBJECTS` in `art/subjects.py`, file name = id). Run
       `python3 Tools/ArtGen/artgen.py build` and send the contact sheet to the owner.
+- [ ] Item and gear icons follow "Item and gear icons" below.
 - [ ] Never rename or remove an id that has shipped. Saves store ids. If you must, add a save migration
       (`SaveSerializer`) and remove its line from `Tools/CoreTests/shipped_ids.txt`.
 - [ ] Record new ids: run `Tools/CoreTests/run.sh --update-shipped` and commit `shipped_ids.txt`.
@@ -42,13 +43,13 @@ pass. Finish the content instead.
 - [ ] Sprite: `Items/<id>`.
 - [ ] Gear with an effect (`EquipStats.Effect`): a cape, boots or gloves with no stats, for any style, one `GearEffect` each, its value within
       `GearEffects.Cap` (`Validate()` checks). Made in bulk from a catch: a row in `HunterGear` (`ContentDb.Hunter.cs`), its id in `HUNTING_GEAR`
-      (`Tools/ArtGen/art/craft_bench.py`), its icon in `art/hunter_gear.py`, and how it looks on you in `CAPE`/`BOOTS` (`art/worn/extras.py`) or
+      (`Tools/ArtGen/art/craft_bench.py`), its icon in `art/item_icons/cloth.py`, and how it looks on you in `CAPE`/`BOOTS` (`art/worn/extras.py`) or
       `GLOVES` (`art/worn/looks.py`). A new effect needs its words in `GearEffects.Describe`, its place in `CombatFormulas` (so the forecasts count it) and a
       line in the `GearEffectsInFights` test.
 - [ ] A set of armour (`ArmourSet`, `GameContent.ArmourSetList`): a helmet, body and legs of one style, level and tier, `EquipStats.Set` on each, and one
       `GearEffect` for wearing all three, within `GearEffects.Cap` (`Validate()` checks). Its stats are those of the armour worn at that level: the bonus is the extra.
-      A Hunter's set is a row in `HunterSets` (`ContentDb.Hunter.cs`), its ids in `HUNTING_SETS` (`art/craft_bench.py`), and its worn rows, front views and cuffs in
-      `art/worn/hunting.py` (the icons come from them). A line in the `ArmourSetsInFights` test.
+      A Hunter's set is a row in `HunterSets` (`ContentDb.Hunter.cs`), its ids in `HUNTING_SETS` (`art/craft_bench.py`), and its worn rows and cuffs in
+      `art/worn/hunting.py`; icons in `art/item_icons/` (`cloth.py`, `plate.py`). A line in the `ArmourSetsInFights` test.
 - [ ] `Equipment` ⇔ wearable: give it stats with `ContentDb.Wear(item, slot, accuracy, strength, defence, skill, level, tier)`
       (at least one bonus). Pocket items use `EquipSlot.Pocket` (never `Pocket2`; they fit either pocket). A weapon's `skill` is its combat style (`SkillIds.Melee`, `Ranged` or `Magic`) and it
       needs accuracy or strength. Jewellery passes `null`. Armour needs defence and passes the style it is made
@@ -58,10 +59,9 @@ pass. Finish the content instead.
       > robes). Any style's level wears armour. A new smithed piece or metal goes in
       `ContentDb.SmithedGear`, and the same list in `GEAR` in `Tools/ArtGen/anim.py` (its anvil clips).
 - [ ] Anything worn on the weapon, head, body, legs, shield, cape or boots slot is drawn on you: its pixels in the matching module of
-      `Tools/ArtGen/art/worn/` (`plate`, `leather`, `robes`, `held`, `extras`, `practice`; a body or legs also a front view in
-      `fronts.py` for the icon), found by `looks.LOOKS`. **Every tier has its own shape**, not only its own colour. Gloves and
+      `Tools/ArtGen/art/worn/` (`plate`, `leather`, `robes`, `held`, `extras`, `practice`), found by `looks.LOOKS`. **Every tier has its own shape**, not only its own colour. Gloves and
       bodies also give your hands (`looks.GLOVES`: hand and rim colour). Only the skin may use the skin's exact shades
-      (`looks.check()`). The icon comes from the same pixels (`icons.WORN_ICONS`). The `WornGearArt` test checks `Anim/gear_<id>`
+      (`looks.check()`). Its icon is drawn apart, in `art/item_icons/` (`weapons`, `plate`, `cloth`), with the shape and colours it has on you. The `WornGearArt` test checks `Anim/gear_<id>`
       and `Anim/glove_<id>`.
 - [ ] Gear that only goes in one skill's set (an outfit, gloves, stealth gear) also shows while you work: `at_work.items(skill)` lists
       it, and `python3 anim.py workgear` draws it into `Art/WorkGear/<id>/`. Same test.
@@ -77,9 +77,8 @@ pass. Finish the content instead.
       `RobeTiersAndFabrics` test; robes take no glyphs). Add the tier to `LEATHER`/`ROBES`, every new hide to `HIDES` and every new fabric to `FABRICS`, in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
-      `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` (its sprite:
-      `bow(col, strung=False)` in `art/ranged_magic.py`) and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
-      A staff is two recipes too: Crafting carves `blank_<staff>` (sprite: `blank_staff(col)`), and Inscription writes
+      `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
+      A staff is two recipes too: Crafting carves `blank_<staff>`, and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
 - [ ] A bow or staff that sometimes uses no ammo has `EquipStats.FreeAmmo` (at most 50%; `Validate()` checks): keep its stats level with the
@@ -111,12 +110,12 @@ pass. Finish the content instead.
       gloves with `GlovePerk.Spare` can give it back.
 - [ ] A skilling outfit (`ItemDef.Outfit`: skill, `XpBonus`, `Cost`) goes in `ContentDb.SkillingOutfits` (one per
       gathering/processing skill, id `outfit_<skill>`). It's gear with no combat bonus whose `EquipStats.Covers` are head,
-      body and legs (`Validate` checks); the shop is its source. Icon: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`; worn: its hat and tunic in `art/worn/extras.py`.
+      body and legs (`Validate` checks); the shop is its source. Colours: a row in `OUTFITS` in `Tools/ArtGen/art/outfits.py`; icon: a tunic or robe with what marks the trade, in `CLOTHES` in `art/shop_goods.py`; worn: its hat and tunic in `art/worn/extras.py`.
 - [ ] Skill gloves (`ItemDef.Glove`: skill, `GlovePerk`, `Value`, `Cost`) go in `ContentDb.SkillGloves` (one pair per
       gathering/processing skill, id `gloves_<skill>`), sold in the skill's shop page at level 99 (`Gloves.Level`). Gear in
       the gloves slot with no combat bonus; **every pair has its own perk** (`Validate` checks). A new perk is a new
       `GlovePerk`, its rule where the skill's actions run (`SkillAction`, `Game.ActionSeconds`/`KeepChance`/`DoubleChance`),
-      its text in `Gloves.Describe`, and a check in the `SkillGlovesRules` test. Sprite: a row in `SKILL_GLOVES` in `art/outfits.py`.
+      its text in `Gloves.Describe`, and a check in the `SkillGlovesRules` test. Sprite: a row in `SKILL_GLOVES` in `art/farming.py` (the mitt is `mitt` in `art/shop_goods.py`).
 - [ ] Skilling jewellery (`ItemDef.Jewel`: skills, `JewelKind`, `Value`) comes from `ContentDb.JewelGems`: each gem helps a
       group of skills and gets a silver and a gold band (ring slot, speed) and pendant (amulet slot, XP), crafted from that
       metal's bar and the gem. Gear with no combat bonus, worn in any gear set (`Validate` checks). A new gathering or
@@ -126,7 +125,7 @@ pass. Finish the content instead.
       slot that fits its design (pocket items `Pocket`), `EquipStats.SkillId` = thieving and the level of the Thieving
       job that drops it. Keep at least one piece per gear slot and the rows in stealth order (`Validate` and the
       `StealthItems` test check). It only goes in the Thieving gear set, so it needs no fight look. Sprite: a draw
-      function in `STEALTH_ITEMS` (`Tools/ArtGen/art/thieving.py`).
+      function in `REST` in `Tools/ArtGen/art/item_icons/cloth.py` (what you put on), else in `STEALTH_ITEMS` (`art/thieving.py`).
 - [ ] Something opened from the bank (bird nest): give it `Contents` (a loot table) instead of a skill node. It's a
       `Misc` item; the bank shows Search buttons and the wiki, completion log and `IsMaterial` pick it up (`Validate`
       checks the drops).
@@ -172,6 +171,20 @@ pass. Finish the content instead.
 - [ ] A Husbandry animal gets an Altar dedication in `ContentDb.AltarDedications` (favor and Rite hours, growing with its
       price; `Validate()` checks every animal has one and only animals do).
 
+## Item and gear icons
+The owner's standard for every item and gear icon (items, gear, tools, the shop's goods and crew): shaded, but read at a glance.
+Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/item_icons/`. Icons drawn before 2026-12-24, and the leather and robe sets in `art/worn/icons.py`, keep their look until they are redrawn;
+redraw one this way, never touch it up in the old style.
+- [ ] One clear object that fills the 32 x 32 frame. Tell it by its outline alone, at 32 px on a dark card.
+- [ ] Big shapes, three flat tones a colour (`plain` does this), a dark outline. No texture, no small detail that has to be seen (under 2 px).
+- [ ] One accent colour at most besides the object's own: a red band, a gold collar, a badge.
+- [ ] A thing you could pick up. No plus signs, arrows, stars or sparks floating over it.
+- [ ] Tool tiers share the object and change its material (`METAL`), so a line of upgrades reads as one thing. Weapons and armour are the other
+      way round: every tier has a shape of its own, the one you see worn (see Item).
+- [ ] Long tools lean to the right, head at the top (a pen, nib down); everything else stands on the bottom of the frame.
+- [ ] Skilling outfits: a tunic or robe with sleeves out, no hat or legs, and one or two things that mark the trade (apron, hood, satchel).
+- [ ] Gloves: one mitt in the trade's colour, a gold cuff, a round badge. (Thieving's fingerguards are a tool, so they have fingers.)
+
 ## Skill (gathering or processing)
 - [ ] `ContentDb.Skill(c, id, name, kind, color, ink, verb, phrase, sound)`:
   - `color`: `"#rrggbb"`. Used for badges, bars and card edges.
@@ -194,8 +207,8 @@ pass. Finish the content instead.
       its neck and hem rows in `CUTS` in `art/mix_parts.py` (its parts are worn alone too).
       `Validate()` checks every skill has one, a core test its sprites. Combat skills and Questing need one too.
 - [ ] Shop: `ContentDb.Upgrades(c, skill, toolName, workerName)`. That adds tool tiers (each with a `Material`),
-      know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add tool icons at
-      `Upgrades/<upgradeId>`. A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
+      know-how and workers, and for processing skills Thrift and Surplus (`Validate` checks). Add the tool to `TOOLS` in
+      `Tools/ArtGen/art/shop_goods.py` (its icons are `Upgrades/<upgradeId>`). A skill whose tool is worn instead (Cartography's spyglass) passes a null toolName
       and gets held tools (`ItemDef.HeldTool`, one per metal, `EquipStats` weapon slot with SkillId = the skill;
       `Validate` checks each tier is faster), sprites at `Items/<id>`. A gathering skill with recipes may have Thrift
       and Surplus too (both or neither; they only help recipes).
@@ -382,7 +395,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Thieving marks get a `TheftDef.Perception` (`ContentDb.Job` sets `Stealth.PerceptionFor(level)`; a quest node
       sets its own). `Validate()` checks level 99 + proficiency 99 + every stealth item reaches it, so every mark can hit 100%.
 - [ ] A new pickpocket mark gets its own stealth item: a row in `ContentDb.StealthItems` (Unique Misc, `Stealth` > 0,
-      rising up the chain), a description, and a draw function in `STEALTH_ITEMS` (`Tools/ArtGen/art/thieving.py`).
+      rising up the chain), a description, and a sprite (as for stealth gear, above).
       `Validate()` checks it's dropped by a mark.
 - [ ] A new pickpocket mark's look: a row in `FOLK` (`Tools/ArtGen/art/townsfolk.py`, the player's style, a purse at the left
       hip) and `person("<name>")` in `subjects.py`.
@@ -466,7 +479,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## Arrow
 - [ ] `ContentDb.ArrowRecipes`: a row with the tier's id (item `arrow_<id>`), name, `Level` (Archery, in order),
       `MaxHit > 0`, `Accuracy`, a barbed one's `Bleed` (at most 25%), and its Fletching recipe (`fletch_arrow_<id>`, several arrows per action). Training
-      Arrows are the exception: shop-only, added first by `ContentDb.TrainingArrow`, sprite in `art/training.py`. Keep bonuses near
+      Arrows are the exception: shop-only, added first by `ContentDb.TrainingArrow`, sprite in `art/item_icons/weapons.py`. Keep bonuses near
       the spell of the same level so Archery and Sorcery stay level (`Tools/Balance` Styles table). Archery can't attack
       without arrows, so keep one at level 1 (`Validate()` checks). A barbed arrow comes before the metal one of its level in the list, so a bow
       fires the metal one until the player picks another.
@@ -552,7 +565,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       swing (`CombatFormulas.AttackSeconds`). `Validate()` checks.
 - [ ] Build descriptions from `Value` (`Format.Percent`), never a typed-in number, so they can't drift.
 - [ ] Icons:
-  - Tools: `Upgrades/<id>`.
+  - Tools: `Upgrades/<id>`, one draw function per skill in `TOOLS` in `Tools/ArtGen/art/shop_goods.py`, the metal its colour.
   - Workers: `Upgrades/worker<N>`, plus a `LOOKS` entry in `anim.py` and `WorkScene.HelperLooks` for the scene.
   - Thrift / Surplus: shared `Upgrades/thrift` and `Upgrades/surplus`.
   - Treatise / Crew drills / Abundance: shared `Upgrades/treatise`, `Upgrades/drill`, `Upgrades/abundance`
