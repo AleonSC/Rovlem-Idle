@@ -18,9 +18,9 @@ from .late_monsters import fish_spot, reaper
 from .crafting import icon_spool, pet_magpie
 from .survival import SURVIVAL_ICONS
 from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
-from .devotion import GODS, PYRE_WOODS, altar, god, icon_censer, icon_pyre, pet_ember, pyre
-from .herblore import apothecary_table, icon_mortar, pet_toad
-from .arcana import SPELLS, arcane_lectern, icon_orb, pet_moth
+from .devotion import GODS, PYRE_WOODS, god, icon_censer, icon_pyre, pet_ember, pyre
+from .herblore import icon_mortar, pet_toad
+from .arcana import SPELLS, icon_orb, pet_moth
 from .inscription import icon_inkwell, pet_octopus
 from .foraging import bush, cliff_nests, flax_plants, icon_forage, mushroom_ring, pet_hedgehog, saplings, tea
 from .quest_lantern import drowned_lighthouse, ferry_landing, icon_quest, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
@@ -28,13 +28,12 @@ from .quest_star import chart_rift, mine_starstone, quest_hollow_star, star_anch
 from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, hood_icon, pet_icon, frame_icon
 from .quest_tear import quest_beyond_the_tear
 from .quest_hen import follow_feathers, hen_coop, henhouse, portrait, quest_hen_thief
-from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, workplace
-from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain
-from .map_table import scouting_report, sea_chart, treasure_map
+from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull
+from .cartography import TERRAINS, icon_map, pet_tortoise, terrain
 from . import hunter
-from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, hay_rack, icon_husbandry, pet_sheepdog
-from .construction import FURNITURE, REPAIRS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon
-from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, planter_crop, tree_crop, tree_head, icon_compost_bin, icon_watering_can, pet_rabbit, plot_crop, wheelbarrow
+from .husbandry import BARN_CHORES, icon_husbandry, pet_sheepdog
+from .construction import REPAIRS, icon_construction, icon_home, pet_badger
+from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, planter_crop, tree_crop, tree_head, icon_compost_bin, icon_watering_can, pet_rabbit, plot_crop
 
 
 SUBJECTS = {
@@ -124,7 +123,7 @@ SUBJECTS = {
     "pet_cooking": ("Pets", pet_raccoon()),
     "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
-    **ITEM_ICONS,  # materials, weapons, armour and other gear (item_icons/)
+    **ITEM_ICONS,  # every other item, and the nodes that show one (item_icons/)
     "bandit": ("Monsters", beast("bandit")),
     "wild_ox": ("Monsters", beast("wild_ox")),
     "skeleton": ("Monsters", beast("skeleton")),
@@ -141,13 +140,7 @@ SUBJECTS = {
     "spot_trout": ("Nodes", fish_spot("#4a8a9a", "#8a9a6a")),
     "spot_salmon": ("Nodes", fish_spot("#3f7fa6", "#b8c0c8")),
     "spot_pike": ("Nodes", fish_spot("#3a6a4a", "#5a7a3a")),
-    # Cartography's links (ContentDb.CartographyLinks): the Map table's parchment and maps, and the charted-land nodes
-    "treasure_map": ("Items", treasure_map()),
-    "scouting_report": ("Items", scouting_report()),
-    "sea_chart": ("Items", sea_chart()),
-    "draw_treasure_map": ("Nodes", treasure_map()),
-    "draw_scouting_report": ("Nodes", scouting_report()),
-    "draw_sea_chart": ("Nodes", sea_chart()),
+    # Cartography's links (ContentDb.CartographyLinks): the charted-land nodes
     "spot_mirror_deeps": ("Nodes", fish_spot("#24506a", "#5a7a3a")),
     "tree_royal_oak": ("Nodes", tree("#3f7a2a", trunk="#5a3a20", shape="oak", sparkle="#f0d060")),
     "tree_old_growth_yew": ("Nodes", tree("#1f4a2e", trunk="#4a2e20", shape="pine", marks="#2e1c12")),
@@ -179,21 +172,18 @@ SUBJECTS = {
     "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),
     "inscription": ("Skills", icon_inkwell()),
     "pet_inscription": ("Pets", pet_octopus()),
-    # Devotion (ContentDb.DevotionSkill): pyres (node art), ash, the gods' portraits and relics, the altar, censers, icon, pet
+    # Devotion (ContentDb.DevotionSkill): pyres (node art), the gods' portraits, the Censer button, icon, pet
     **{"pyre_" + w: ("Nodes", pyre(w)) for w in PYRE_WOODS},
     **{"god_" + g: ("Gods", god(g)) for g in GODS},
-    "altar": ("Items", altar()),
     "devotion": ("Skills", icon_pyre()),
     "icon_censer": ("Ui", icon_censer()),  # the Censer window's button on Devotion's scene
     "icon_bell": ("Ui", icon_bell()),  # Notifications: the Settings tab and the first-launch question
     "pet_devotion": ("Pets", pet_ember()),
-    # Herblore (ContentDb.HerbloreSkill): potions, the vial, the apothecary table, pestles, icon, pet
-    "apothecary_table": ("Items", apothecary_table()),
+    # Herblore (ContentDb.HerbloreSkill): icon, pet
     "herblore": ("Skills", icon_mortar()),
     "pet_herblore": ("Pets", pet_toad()),
-    # Arcana (ContentDb.ArcanaSkill): the wells' spells (node art), the Arcane Lectern, wands, icon, pet
+    # Arcana (ContentDb.ArcanaSkill): the wells' spells (node art), icon, pet
     **{n: ("Nodes", fn()) for n, fn in SPELLS.items()},
-    "arcane_lectern": ("Items", arcane_lectern()),
     "arcana": ("Skills", icon_orb()),
     "pet_arcana": ("Pets", pet_moth()),
     # Fletching: skill icon, pet, whittling knife tools (its arrows are with the bows below)
@@ -274,7 +264,7 @@ SUBJECTS = {
     "frame_grave": ("Hall", frame_icon()),
     "pet_lantern_shade": (("Pets", "Hall"), pet_icon()),
     "cotton_bush": ("Nodes", bush("#f4f0e8", leaf="#5f7a3a")),
-    # Sailing: voyages (other people's boats, your skiff, your ship), the boats Crafting builds, icon, pet, compasses
+    # Sailing: voyages (other people's boats, your skiff, your ship), icon, pet
     "crew_ferry": ("Nodes", boat("ferry", hull="#6b4a2e", water="#2f6f9a")),
     "crew_fishing_boat": ("Nodes", boat("fishing", hull="#4a6a7a", cloth="#d9c8a0", water="#2f6f9a")),
     "crew_merchant_ship": ("Nodes", boat("merchant", hull="#7a3a2a", cloth="#efe8da", water="#2a6390")),
@@ -286,14 +276,9 @@ SUBJECTS = {
     "sail_far_isles": ("Nodes", boat("ship", hull="#6b4426", cloth="#f4ead2", water="#2f9aa8", extra="island")),
     "sail_edge_of_map": ("Nodes", boat("ship", hull="#3e3a44", cloth="#c8c0b0", water="#1f3a52", extra="storm")),
     "sail_firmament": ("Nodes", boat("ship", hull="#2e3a54", cloth="#dfe8f2", water="#16324c", extra="firmament")),
-    **{w: ("Items", workplace(w)) for w in ("logging_camp", "mine_cart", "rowboat", "foragers_basket",
-                                               "bellows", "iron_stove", "tool_chest", "scribes_desk", "fletchers_bench", "hunting_blind")},
     **hunter.SUBJECTS,
-    "skiff": ("Items", boat("skiff", water=None)),
-    "ship": ("Items", boat("ship", water=None)),
     "sailing": ("Skills", icon_wheel()),
-    # Farming (ContentDb.Farming): crops, the plots in their ripe stage (their growth stages are in anim.py), dishes
-    "wheelbarrow": ("Items", wheelbarrow()),
+    # Farming (ContentDb.Farming): crops, the plots in their ripe stage (their growth stages are in anim.py)
     **{n: ("Nodes", plot_crop(h, 3)) for n, h in FARM_PLOTS.items()},
     # a farmhand's chores
     **{n: ("Nodes", fn()) for n, (fn, _) in CHORES.items()},
@@ -304,27 +289,17 @@ SUBJECTS = {
     **{t: ("Nodes", tree_crop(tree_head(leaf, col, shape), 3)) for t, (_, leaf, col, shape) in FRUIT_TREES.items()},
     "farming": ("Skills", icon_watering_can()),
     "pet_farming": ("Pets", pet_rabbit()),
-    # Husbandry: each animal (the item bought and the node kept in a pen), its produce, the barn chores, icon, pet, pitchforks
-    **{a: (("Items", "Nodes"), fn()) for a, (fn, _) in ANIMALS.items()},
-    **{a: (("Items", "Nodes"), fn()) for a, (fn, _) in RARE_ANIMALS.items()},
+    # Husbandry: the barn chores, icon, pet
     **{n: ("Nodes", fn()) for n, (fn, _) in BARN_CHORES.items()},
-    "hay_rack": ("Items", hay_rack()),
     "husbandry": ("Skills", icon_husbandry()),
     "pet_husbandry": ("Pets", pet_sheepdog()),
-    # Butchery (Cooking): butcher_<animal> shows the animal; the raw meat and the dishes cooked from it
-    **{"butcher_" + a: ("Nodes", fn()) for a, (fn, _) in ANIMALS.items()},
-    # Cartography: a survey node per terrain, icon, pet, spyglasses and the raft (Surveyor's workplace)
+    # Cartography: a survey node per terrain, icon, pet
     **{n: ("Nodes", terrain(n)) for n in TERRAINS},
     "cartography": ("Skills", icon_map()),
     "pet_cartography": ("Pets", pet_tortoise()),
-    "raft": ("Items", raft()),
     "pet_sailing": ("Pets", pet_gull()),
-    # Construction (ContentDb.Construction.cs): materials, side-on furniture (also the house's room art), ribbons,
-    # the bench, icon, pet, saws; and the top-bar Home button
-    **{k: ("Items", fn()) for k, fn in FURNITURE.items()},
+    # Construction (ContentDb.Construction.cs): icon, pet; and the top-bar Home button
     **{k: ("Nodes", fn()) for k, fn in REPAIRS.items()},  # the Abandoned Shack's repairs (Shack.cs)
-    **{"ribbon_" + m: ("Items", ribbon(m)) for m in RIBBONS},
-    "carpenters_bench": ("Items", carpenters_bench()),
     "construction": ("Skills", icon_construction()),
     "pet_construction": ("Pets", pet_badger()),
     "home": ("Skills", icon_home()),

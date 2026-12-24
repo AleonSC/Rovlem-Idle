@@ -1558,9 +1558,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   of the memory. Loops shown brighter (`living_combat_bar_*`, `living_daily_*`, `living_bank_*`, `living_shop_*` and `living_reaperhall_*` at full strength, `living_trading_*` at 60%) stay exact: add any new one to `DimmedLoop`.
 - The core tests fail if any content is missing a sprite, scene clip or sound (`CONTENT_RULES.md`).
 
-- Construction's art is `Tools/ArtGen/art/construction.py`: furniture (side-on, sized by width), ribbons (`RIBBONS`: a
-  new monster needs a row), the Home rooms `Art/Home/room_<id>.png` (272x208, made by `rooms()`; the shack's stages
-  `room_shack_0..3` by `room_shack`), a rug seen from above (`flat_<item>`), the house and its hill (`house.py`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
+- Construction's art is `Tools/ArtGen/art/construction.py`: furniture as it stands in the house (`Art/Home/piece_<item>.png`: side-on, sized by
+  width; a rug from above), apart from its icons (`item_icons/furniture.py`; ribbons: `item_icons/ribbons.py`), the Home rooms `Art/Home/room_<id>.png` (272x208, made by `rooms()`; the shack's stages
+  `room_shack_0..3` by `room_shack`), the house and its hill (`house.py`), the repair sprites (`REPAIRS`, `Art/Nodes`) and `Skills/home`.
 
 ## Adding things
 **New content must follow [`CONTENT_RULES.md`](CONTENT_RULES.md)**: the checklist for each kind (item, skill,

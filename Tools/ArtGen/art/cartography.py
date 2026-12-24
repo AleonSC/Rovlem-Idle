@@ -1,4 +1,4 @@
-"""Cartography: the terrain survey nodes, skill icon, pet and the raft (Surveyor's workplace)."""
+"""Cartography: the terrain survey nodes, skill icon and pet."""
 
 import math
 
@@ -163,19 +163,4 @@ def pet_tortoise():
         c.poly([(0.45, 0.36), (0.49, 0.52), (0.45, 0.68), (0.41, 0.52)], hexc("#efe3cc"))
         c.poly([(0.45, 0.36), (0.49, 0.52), (0.41, 0.52)], hexc("#c8402e"))
         c.poly([(0.29, 0.52), (0.45, 0.48), (0.61, 0.52), (0.45, 0.56)], shade(hexc("#efe3cc"), 0.85))
-    return draw
-
-
-def raft():
-    """The Surveyor's raft (Crafting): logs lashed with thread, and a pole."""
-    wood, dark, rope = hexc("#a8784a"), hexc("#6b4426"), hexc("#e0d0a0")
-
-    def draw(c):
-        c.line([(0.20, 0.14), (0.78, 0.86)], dark, 0.04)  # the pole
-        for i in range(5):
-            y = 0.40 + i * 0.09
-            c.rect(0.10, y, 0.90, y + 0.08, wood if i % 2 else shade(wood, 0.88))
-            c.circle(0.10, y + 0.04, 0.04, shade(wood, 1.3))
-        for x in (0.26, 0.74):
-            c.line([(x, 0.38), (x, 0.86)], rope, 0.035)
     return draw

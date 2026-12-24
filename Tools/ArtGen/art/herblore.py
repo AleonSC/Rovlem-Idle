@@ -1,4 +1,4 @@
-"""Herblore: the potions' colours (their icons: item_icons/potions.py), the apothecary table, the skill icon and the pet."""
+"""Herblore: the potions' colours (their icons: item_icons/potions.py), the skill icon and the pet."""
 
 from .core import hexc, shade
 from .pets import _eye
@@ -11,31 +11,6 @@ POTIONS = {
     "moonleaf_fortune": ("#b8d2fa", "tall"), "sunfruit_vigor": ("#f0b03a", "tall"), "glowcap_fury": ("#ee8a2a", "round"),
     "starfruit_swiftness": ("#f6e27a", "tall"), "starbloom_elixir": ("#f8e88a", "elixir"),
 }
-
-GLASS = "#d4e8f0"
-
-
-def apothecary_table():
-    """Herblore's workplace: a table with a mortar, a rack of vials and a herb bundle."""
-    wood, dark = hexc("#8a5a32"), hexc("#5a3b1f")
-    stone = hexc("#9a9288")
-
-    def draw(c):
-        c.rect(0.06, 0.52, 0.94, 0.62, dark)
-        c.rect(0.06, 0.52, 0.94, 0.58, wood)
-        for x in (0.12, 0.84):
-            c.rect(x, 0.62, x + 0.06, 0.94, dark)
-        c.ellipse(0.12, 0.38, 0.40, 0.56, shade(stone, 0.75))  # mortar
-        c.ellipse(0.12, 0.36, 0.40, 0.46, stone)
-        c.line([(0.30, 0.40), (0.40, 0.18)], shade(stone, 1.2), 0.05)  # pestle
-        c.rect(0.52, 0.46, 0.90, 0.52, dark)  # vial rack
-        for k, col in enumerate(("#c23a5a", "#4ec0e0", "#6ea43c", "#f0b03a")):
-            x = 0.56 + k * 0.085
-            c.rect(x, 0.28, x + 0.05, 0.48, hexc(GLASS))
-            c.rect(x, 0.38, x + 0.05, 0.48, hexc(col))
-        c.line([(0.20, 0.06), (0.20, 0.20)], dark, 0.02)  # hanging herbs
-        c.poly([(0.13, 0.20), (0.27, 0.20), (0.22, 0.34), (0.18, 0.34)], hexc("#5a9a4a"))
-    return draw
 
 
 def icon_mortar():

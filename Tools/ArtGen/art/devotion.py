@@ -1,4 +1,4 @@
-"""Devotion: pyres, the seven gods and their relics, the altar, censers, the skill icon and the pet."""
+"""Devotion: pyres, the seven gods and their relics, censers, the skill icon and the pet."""
 
 import math
 
@@ -109,22 +109,6 @@ def god(god_id):
             c.circle(0.58, 0.44, 0.06, out)
             for x in (0.43, 0.50, 0.57):
                 c.line([(x, 0.64), (x, 0.74)], out, 0.02)
-    return draw
-
-
-def altar():
-    """The Priest rank's workplace: a stone altar with a small fire and a cloth runner."""
-    stone, cloth = hexc("#8a8682"), hexc("#b8475e")
-
-    def draw(c):
-        c.rect(0.16, 0.50, 0.84, 0.88, shade(stone, 0.75))
-        c.rect(0.10, 0.42, 0.90, 0.52, stone)
-        c.rect(0.10, 0.42, 0.90, 0.45, shade(stone, 1.25))
-        c.rect(0.44, 0.45, 0.56, 0.80, cloth)
-        c.poly([(0.44, 0.80), (0.56, 0.80), (0.50, 0.86)], cloth)
-        for x in (0.24, 0.76):
-            c.rect(x - 0.04, 0.56, x + 0.04, 0.84, shade(stone, 0.6))
-        _flame(c, 0.50, 0.42, 0.30, 0.12, FLAME)
     return draw
 
 

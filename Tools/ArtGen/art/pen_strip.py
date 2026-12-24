@@ -380,25 +380,20 @@ def _glow():
 
 # ---------------------------------------------------------------- the animals
 
-def ink_shadow(a):
-    """Rows the ground shadow fills (it stays put while the animal hops)."""
-    m = np.zeros(a.shape[:2], bool)
-    m[41:] = (a[41:, :, 3] > 0) & (a[41:, :, :3].astype(int).sum(axis=2) < 70)
-    return m
+def _shadow(a):
+    """The shadow under a standing animal: it stays on the ground while the animal hops, and spreads under one asleep."""
+    xs = np.nonzero(a[36:, :, 3].any(axis=0))[0]
+    im = Image.new("RGBA", (48, 48))
+    ImageDraw.Draw(im).ellipse((xs[0] - 1, 42, xs[-1] + 1, 46), fill=INK[:3] + (96,))
+    return im
 
 
 def _pose(a, base, act, i):
     """One frame (48x48 array, facing left) of the animal's own standing sprite, moved."""
     out = np.zeros_like(a)
     if act == "walk":
-        if base == "rabbit":  # a hop, its shadow left on the ground
-            sh = ink_shadow(a)
-            out[sh] = a[sh]
-            b = a.copy()
-            b[sh] = 0
-            b = np.roll(b, -(0, 2, 4, 4, 2, 0)[i], axis=0)
-            out[b[..., 3] > 0] = b[b[..., 3] > 0]
-            return out
+        if base == "rabbit":  # a hop
+            return np.roll(a, -(0, 2, 4, 4, 2, 0)[i], axis=0)
         s = 1 if i < 3 else -1  # front and back legs swing against each other
         out[37:, :18] = np.roll(a[37:], s, axis=1)[:, :18]
         out[37:, 18:] = np.roll(a[37:], -s, axis=1)[:, 18:]
@@ -422,11 +417,8 @@ def _pose(a, base, act, i):
         return out
     if act == "sleep":  # legs tucked under
         cut = 38 if base in ("rabbit", "duck", "hen") else 36
-        sh = ink_shadow(a)
-        out[sh] = a[sh]
-        body, n = a[:cut + 1], 43 - cut
-        m = body[..., 3] > 0
-        out[n:n + cut + 1][m] = body[m]
+        out[43 - cut:44] = a[:cut + 1]
+        out[44, a[cut, :, 3] > 0] = INK
         return out
     return a
 
@@ -456,7 +448,9 @@ def animal_strips(kind):
             a = np.asarray(src.crop((k * 48, 0, k * 48 + 48, 48)))
             p, q = _pose(a, base, act, i), _pose(_muddy(a), base, act, i)
             mud = np.where((p != q).any(axis=2)[..., None], q, 0).astype(np.uint8)
-            clean.append(np.array(p))
+            frame = _shadow(a)
+            frame.alpha_composite(Image.fromarray(np.array(p), "RGBA"))
+            clean.append(np.asarray(frame))
             dirt.append(mud)
     return Image.fromarray(np.hstack(clean), "RGBA"), Image.fromarray(np.hstack(dirt), "RGBA")
 

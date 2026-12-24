@@ -219,12 +219,12 @@ def furnish(img, rid, pieces):
         i, col, row = p[:3]
         w = _WIDTH.get(i, 1)
         if i == "red_rug":
-            img.alpha_composite(Image.open(os.path.join(ART, "Home", "flat_red_rug.png")), (ox + col * 16, oy + row * 16))
+            img.alpha_composite(Image.open(os.path.join(ART, "Home", "piece_red_rug.png")), (ox + col * 16, oy + row * 16))
             continue
         size = max(2, w) * 16
         x = col * 16 + w * 8 - size // 2
         y = row * 16 if i in _WALL else WALL + 3 - size if i in ("oak_door", "staircase") else (row + 1) * 16 + (6 if i == "trapdoor" else -3) - size
-        spr = Image.open(os.path.join(ART, "Items", i + ".png")).convert("RGBA").resize((size, size), Image.NEAREST)
+        spr = Image.open(os.path.join(ART, "Home", "piece_%s.png" % i)).convert("RGBA").resize((size, size), Image.NEAREST)
         if len(p) > 3:
             spr = spr.transpose(Image.FLIP_LEFT_RIGHT)
         if row > 5 and i != "trapdoor":

@@ -174,8 +174,7 @@ pass. Finish the content instead.
 
 ## Item and gear icons
 The owner's standard for every item and gear icon (items, gear, tools, the shop's goods and crew): shaded, but read at a glance.
-Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/item_icons/`. Icons drawn before 2026-12-24 keep their look until they are redrawn;
-redraw one this way, never touch it up in the old style.
+Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/item_icons/`. Every item has it since 2026-12-24.
 - [ ] One clear object that fills the 32 x 32 frame. Tell it by its outline alone, at 32 px on a dark card.
 - [ ] Big shapes, three flat tones a colour (`plain` does this), a dark outline. No texture, no small detail that has to be seen (under 2 px).
 - [ ] One accent colour at most besides the object's own: a red band, a gold collar, a badge.
@@ -253,7 +252,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       must set it. Give a node a higher rank (`Rank = 2`, Group = rank name) only for a master's work (Sailing).
 - [ ] Workers and the foreman need the Master rank (`Ranks.HireLock`); check a node with `Game.NodeLockReason` /
       `Ranks.NodeLock`, never `LevelRequired` alone.
-- [ ] Add the workplace's sprite (`workplace()` in `art/sailing.py`) and its recipe to `CRAFT_NODES` or
+- [ ] Add the workplace's icon (`art/item_icons/places.py`) and its recipe to `CRAFT_NODES` or
       `SMITH_WORKPLACES` in `anim.py`.
 - Automatic: rank card with Claim on the skill page (`RankBar`), node locks, shop locks, wiki (skill, node, upgrade
   and workplace pages), toast, saves (`"ranks"`; saves before v9 are seeded: level 20+ → Practitioner, any worker
@@ -370,14 +369,15 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Husbandry animals: use `Animal(...)` in `ContentDb.Husbandry` (sets `NodeDef.Animal`, `PenTier`, `Rank` = tier, the
       pen's Group, `Stock` = a Misc item with the node's id sold in the Husbandry shop, and `Feed` = a crop). Its outputs
       are sure amounts (Min == Max): a harvest gives floor(Min × the pen's happiness). `Validate()` checks the stock is
-      sold in the skill's shop, the feed has a source, and the tier. Art: `ANIMALS` in `art/husbandry.py` (saved to both
-      `Items/<id>` and `Nodes/<id>`; its moves in the pen strip are made from it). A new feed crop needs its mash colour in
+      sold in the skill's shop, the feed has a source, and the tier. Art: its icon in `art/item_icons/animals.py` (saved to both
+      `Items/<id>` and `Nodes/<id>`), its produce's colours in `ANIMALS` in `art/husbandry.py`, and itself in the pen strip (`art/pen_strip.py`). A new feed crop needs its mash colour in
       `MASH` (`art/pen_strip.py`). Barn chores are plain nodes with art from `BARN_CHORES`; their work
       scene needs a place in `PLACES` (`art/barn_strip.py`), and in `art/barn_poses.py` an entry in `NODES`, what the worker holds (`hold`),
       the job's five stages (`TARGET`) and a `PUFF`. A full pen stays under 75%
       of an item's home rate (the `GatheringSideRates` test checks).
       Every plain animal has a rare variant from `Rare(...)` (`RareOf`/`Rare` link both ways, same pen and feed, twice
-      the produce, not sold: `Validate()` checks); its art is an entry in `RARES` in `art/husbandry.py` (a recolour).
+      the produce, not sold: `Validate()` checks); its art is an icon in `art/item_icons/animals.py` (its
+      plain one in another coat, with one thing of its own) and a row in `RARES` in `art/husbandry.py`.
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
       `WorldMap`, in the `cartography` skill only (the sea, `W`/`I`, is Sailing's `sail_chart_waters`: the one exception). A new terrain is a new letter in the grid plus its survey node; land
       you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks
@@ -426,7 +426,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       leather or robe tier sets `DefMult` for it.
 - [ ] Defined **before** `Achievements.AddDefaults(c)` (kill achievement).
 - [ ] Ribbon: automatic (`Ribbons(c)` in `ContentDb.Construction.cs` gives every monster `ribbon_<id>`), but it needs a
-      sprite (`Items/ribbon_<id>`, drawn in its colours by artgen) and a description is made for it. `ValidateHome` checks.
+      sprite (`art/item_icons/ribbons.py`: its two colours in `RIBBONS`, its button in `DISC`, and a function with its id that draws its sign) and a description is made for it. `ValidateHome` checks.
 - [ ] Sprite and fight clips: a draw function and its `Creature(...)` in `Tools/ArtGen/art/beasts/` (poses at rest, winding up, striking
       and hurt; no taller than 69 px standing, `scale` shrinks it), and `"<id>": ("Monsters", beast("<id>"))` in `subjects.py`. The build makes the
       portrait `Monsters/<id>`, the clips `Anim/<id>_idle/attack/hit/death` and its line in `Anim/monsters.txt` (the art test checks).
@@ -580,8 +580,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A plain Misc item with `Furniture = new FurnitureDef { Kind, Width, Pegs, Opens }`, made by a Construction recipe
       (`BuildRows` in `ContentDb.Construction.cs`, in level order). `Width` 1-17 cells; `Pegs` only on Wall pieces
       (Displays that hold ribbons); a Door has `Opens` = a room whose `Door` is this item (`Home.Rooms`).
-- [ ] Sprite `Items/<id>`, drawn side-on and sized for its width (artgen); a description. A rug also needs
-      `Home/flat_<id>`, seen from above, 16 px a cell and 32 deep (`rug_flat` in `construction.py`).
+- [ ] Two pictures: its icon (`art/item_icons/furniture.py`), which fills its frame, and the piece in a room (`Home/piece_<id>`, a row in
+      `FURNITURE` in `art/construction.py`), side-on and at its size next to the others; a rug's is seen from above, 16 px a cell and 32 deep
+      (`rug_flat`). A test checks both. And a description.
 - [ ] A new room: add it to `Home.Rooms` (after the room its door stands in), a door piece, and its backdrop
       `Home/room_<id>` (272x208), its place in the house (`house.py`'s `ROOM_AT`, `HomePanel.BuildRoomView`). `ValidateHome` checks all of this.
 

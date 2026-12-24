@@ -267,7 +267,7 @@ namespace Lemrov
             wisp.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
             wisp.Drops.Add(new Drop("moonleaf_seed", 1, 1, 0.03));
 
-            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", TaskKills = 70, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 229, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 2.9 });
+            var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", TaskKills = 70, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 237, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 2.9 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 574, 1361, 0.85));
             giant.Drops.Add(Drop.AsCargo("ore_starsteel", 8, 16, 0.408));
