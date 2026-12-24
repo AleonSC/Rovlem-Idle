@@ -198,44 +198,36 @@
 .hall-card-done { margin-bottom: 10px; }
 .hall-card-buy { width: 280px; max-width: 100%; }
 
-/* ---------------- Upright: the cabinet over his counter, its shelves scroll ---------------- */
+/* ---------------- Upright: a line per thing, the whole page a cabinet (ReaperHallPanel.Lines.cs) ---------------- */
 .portrait .hall-panel .hall-souls { display: none; } /* in the cabinet's base */
 .portrait .hall-crown { height: 27px; margin: 0 -4px; background-image: resource("Art/Ui/hall_shelf"); -unity-slice-left: 8; -unity-slice-right: 8; }
 .portrait .hall-crest, .portrait .hall-candles, .portrait .hall-web { display: none; }
 .portrait .hall-post { width: 18px; }
-.portrait .hall-shelf { padding: 0 18px; }
-.portrait .hall-board { left: 12px; right: 12px; bottom: 57px; }
-.portrait .hall-board-shade { left: 18px; right: 18px; bottom: 45px; }
-.portrait .hall-goods, .portrait .keep .hall-goods { padding: 0; }
-.portrait .hall-art { width: 64px; height: 64px; margin-bottom: 10px; }
-.portrait .hall-glow { width: 120px; height: 120px; margin-left: -60px; bottom: 43px; }
-.portrait .hall-tag, .portrait .keep .hall-tag { height: 51px; margin: 6px 2px 2px 2px; padding: 3px 2px 2px 2px; }
-.portrait .hall-tag-name { white-space: normal; font-size: 11px; padding: 0 6px; }
-.portrait .keep .hall-good { flex-basis: 108px; }
-.portrait .keep .hall-tag-name { font-size: 10px; padding: 0 2px; }
-.portrait .hall-tag-line { margin-top: -3px; }
-.portrait .hall-tag-price { font-size: 11px; }
-.portrait .hall-tag-count { display: none; }
-.portrait .hall-tag-soul { width: 14px; height: 14px; }
-.portrait .hall-bay-label { left: 8px; top: 1px; }
-.portrait .hall-bay-label > .hall-gem { margin-right: 6px; }
-.portrait .hall-bay-title { font-size: 11px; letter-spacing: 0.5px; }
-.portrait .hall-claws { top: 6px; width: 60px; height: 52px; }
-.portrait .hall-cage { left: 18px; right: 18px; bottom: 84px; }
-.portrait .hall-bars { top: 20px; }
-.portrait .hall-rail { left: 18px; right: 18px; top: 20px; }
-.portrait .hall-lock { top: 30px; width: 38px; height: 46px; }
-.portrait .hall-lock.middle { margin-left: -19px; }
-.portrait .hall-bones { right: 24px; bottom: 69px; width: 116px; height: 74px; }
-.portrait .hall-empty { left: 32px; bottom: 20px; }
-/* The chevrons sit in the shelves' corner, clear of the prices. */
-.portrait .hall-shelves > .carousel-chevron {
-    left: auto; right: 18px; width: 24px; height: 24px; margin: 0; opacity: 1; border-radius: 0;
-    background-color: var(--panel); border-width: 1px; border-color: var(--gold);
+.hall-line-label { flex-direction: row; align-items: center; flex-shrink: 0; height: 24px; margin: 6px 0 0 28px; }
+.hall-line-note { margin-left: 8px; font-size: 12px; color: var(--hall-caps); text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+/* The words set a line's height; its picture stands on the board at the foot, its tag hangs at the top. */
+.hall-line { flex-direction: row; align-items: flex-start; flex-shrink: 0; min-height: 82px; padding: 4px 24px 24px 24px; }
+.hall-line > .hall-board { left: 12px; right: 12px; bottom: 4px; height: 18px; -unity-slice-scale: 2px; }
+.hall-line > .hall-board-shade { left: 18px; right: 18px; bottom: -6px; height: 10px; }
+.hall-line-art { position: absolute; left: 28px; bottom: 14px; width: 56px; height: 56px; }
+.hall-line-art > .hall-glow { width: 104px; height: 104px; margin-left: -52px; bottom: -24px; }
+.hall-line.off .hall-icon { -unity-background-image-tint-color: var(--hall-off); }
+.hall-line .hall-icon.shade, .hall-line.off .hall-icon.shade { left: 3px; top: 1px; -unity-background-image-tint-color: rgba(0, 0, 0, 1); }
+.hall-line-bars {
+    position: absolute; left: 20px; top: 0; bottom: 12px; width: 72px;
+    background-image: resource("Art/Ui/hall_bars"); background-size: 36px 120px; background-repeat: repeat-x; background-position: left bottom;
 }
-.portrait .hall-shelves > .chevron-start { top: 0; }
-.portrait .hall-shelves > .chevron-end { bottom: 0; }
-.portrait .hall-shelves > .carousel-chevron > .chevron-icon { width: 15px; height: 10px; }
+.hall-line-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 54px; margin-left: 72px; padding-right: 8px; justify-content: center; }
+.hall-line-name { font-size: 15px; -unity-font-style: bold; color: var(--text); white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.hall-line-does { margin-top: 2px; font-size: 12px; color: var(--hall-caps); white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.hall-line-has { margin-top: 2px; font-size: 12px; color: var(--gold-bright); white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.hall-line > .hall-tag { align-self: flex-start; width: 92px; margin: 8px 0 0 0; }
+.hall-line > .hall-tag > .hall-tag-name { font-size: 13px; letter-spacing: 0.5px; }
+.hall-line.can > .hall-tag { background-image: resource("Art/Ui/hall_tag_can"); }
+.hall-line.off > .hall-tag { background-image: resource("Art/Ui/hall_tag_off"); }
+.hall-line.off .hall-tag-price { color: var(--hall-ink); }
+.hall-line.own .hall-tag-name { color: var(--hall-ink-own); }
+.hall-line.own .hall-tag-tick { width: 16px; height: 16px; margin: 0; }
 .portrait .hall-base { height: 57px; margin: 0 -4px; padding: 0 14px 10px 14px; }
 .portrait .hall-hold { display: flex; flex-grow: 1; }
 .hall-hold-icon { width: 20px; height: 20px; margin-right: 5px; }
@@ -244,19 +236,11 @@
 .portrait .hall-fact-label { font-size: 9px; letter-spacing: 1px; }
 .portrait .hall-fact-value { font-size: 12px; }
 .app.portrait .hall-sells > .btn { margin: 0 0 0 6px; min-height: 0; height: 36px; padding: 0 9px; font-size: 12px; }
-.portrait .hall-ledger { display: flex; flex-shrink: 0; align-items: center; margin: 6px 26px 12px 26px; }
+.portrait .hall-ledger { display: flex; flex-shrink: 0; align-items: center; margin: 8px 26px 16px 26px; }
 .hall-ledger-text { margin-bottom: 6px; font-size: 12px; color: var(--text); -unity-text-align: middle-center; white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
-.portrait .hall-still-pic { background-image: resource("Art/Ui/hall_counter_tall"); }
-.portrait .hall-card { padding: 11px 14px 6px 14px; }
-.portrait .hall-card-name { margin-top: 0; font-size: 18px; }
-.portrait .hall-card-text { margin-top: 2px; font-size: 12px; }
-.portrait .hall-has-state, .portrait .hall-card-body > .hall-has-state { margin-top: 2px; font-size: 12px; }
-.portrait .hall-far { flex-direction: row; align-items: center; margin-top: 5px; }
-.portrait .hall-far-bar { flex-grow: 1; flex-basis: 0; margin: 0 10px 0 0; }
-.portrait .hall-pair { margin-top: 5px; }
-.portrait .hall-pair-cell { flex-direction: row; justify-content: center; padding: 3px 0; }
-.portrait .hall-pair-label { margin-right: 8px; }
-.portrait .hall-pair-num { font-size: 14px; }
-.portrait .hall-card-quote { margin-bottom: 8px; font-size: 12px; }
-.portrait .hall-card-done { margin-bottom: 6px; }
-.portrait .hall-card-buy { width: 100%; height: 38px; }
+/* A thing's card, as a popup: its head says the kicker. */
+.portrait .popup.hall-detail { width: 96%; }
+.hall-detail .hall-card-kicker { display: none; }
+.hall-detail .hall-card-name { font-size: 20px; }
+.hall-detail .hall-card-text { font-size: 14px; }
+.hall-detail .hall-card-spacer { min-height: 14px; }

@@ -8,6 +8,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Shop, on phones held upright: the Skills tab is a list. Each line says what the thing does, and its price tag buys it with one tap; tap the line itself for the whole card. Locked things are folded into one line at the end of each skill
 - Shop, on phones held upright: no shopkeeper. The shelves have the room
 - Shop: a skill's things are sorted into Unlocked and Locked shelves, with what you own already at the end
+- Reaper's Hall, on phones held upright: a list like the Shop's, a line per thing with what it does, what you hold of it and a tag that buys it. Tap a line for its full card. The Reaper and his counter are gone there, so the whole page is goods
 - Trading Post, on phones held upright: all 14 stalls at once, by name, each with its three or four dearest goods. Tap one to go in, and All stalls to come back. The strip of small signs and the merchant are gone, and the shelves have the room
 - Trading Post, on phones held upright: Your items, everything the stalls buy from you on one wall, the best price first, each stall with its own Sell all. What only gets the shop's price is folded into one line. The tag on the button is what you'd get from the stalls that pay more
 - Shop, on wide screens with Living light: the cabinet no longer covers the left end of the shopkeeper's counter. The thing you picked stands on the counter again, and the box with Buy is as wide as the counter

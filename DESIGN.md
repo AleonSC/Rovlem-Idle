@@ -522,7 +522,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   protection, relics, and the gear he took behind bars. Prices hang on toe tags (teal edge = you can pay, grey = not yet, tick = yours). The
   thing you pick lies on his counter, over a card with its price and what you'd have left. With Settings → Graphics → Living light on, the
   whole page is his room: a torn awning, a window on the tear, souls drifting into jars, and the Reaper with his raven; off, a still
-  picture of the counter hangs over the card.
+  picture of the counter hangs over the card. On upright phones there is no counter and no Reaper: the cabinet is the whole page, a list with a line
+  per thing (picture, what it does, what you hold of it, a tag that buys it), what he took from you behind bars at the end; a tap on a line opens its card.
 
 ## Goals and collection
 - **Pets**: one per skill, about one per 30 hours of training it (Farming: while the field grows; Husbandry: while animals are in the pens, counted once however many plots or animals); +3% XP in that skill. On the Pets panel, a found pet

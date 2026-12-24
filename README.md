@@ -326,7 +326,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     The page (mockups/reaper-shop) is the Shop's layout in black wood, bone and iron, art `Tools/ArtGen/art/hall_pieces.py` (`Art/Ui/hall_*`, only
     these: `artgen.py hall`). `ReaperHallPanel.Cabinet.cs`: the shelves (Boons and Protection, Relics, his Keep behind bars, on more shelves as it
     fills) and the base; `ReaperHallPanel.Counter.cs`: the picked thing on his counter, its card, and where everything goes. It follows
-    his room (`living_crypt.py`) at every page size, lit or not: with living light off, a still of the counter (`hall_counter*`) hangs over the card.
+    his room (`living_crypt.py`) at every page size, lit or not: with living light off, a still of the counter (`hall_counter`) hangs over the card.
+    Upright (`ReaperHallPanel.Lines.cs`) there is no counter: the cabinet takes the page and holds lines, and the card opens as a popup.
   - **Slayer** (`Combat/Slayer.cs` rules, `Game.Slayer.cs`, `SaveSerializer.Slayer.cs`, `Panels/SlayerPanel.cs`, `slayer.uss`;
     mockups/slayer): a combat skill with no nodes. `SlayerState` holds the poster you work on (`Current`), the `Board`, the
     `Picked` one, points and torn targets. `SlayerCheck` posts what's missing from `Slayer.Targets` (monsters with
@@ -1013,7 +1014,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
     `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
     list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
-    `.seg` toggle (Settings). `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
+    `.seg` toggle (Settings). A page of two halves: `.page-toggle` with `.page-half`s (the Shop's Skills tab, the Trading Post upright), `.back-btn` out of what one opened. `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
     gems ("◆ WHILE YOU'RE AWAY ◆" on the notifications question).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,
     gold text) for quieter facts. `Banner.Ribbon(btn, "small")`: a tile's or row's own main action (Buy, Claim); `off`
