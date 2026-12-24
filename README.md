@@ -347,9 +347,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Areas** (`Combat/Areas.cs`, `ContentDb.CombatAreas` in `ContentDb.Monsters.cs`, after the monsters): you start in town and travel outward. Each area
     opens after N kills of any monsters in the area before (`AreaDef.UnlockKills`); leagues from town are flavour.
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
-    Outskirts (Chicken, Cow, Goblin) → Forest Road (Bandit, Wild Ox) → Old Barrow (Skeleton, Barrow Viper) → Troll Hills (Troll) → Wyvern Crags
-    (Wyvern, Snow Wolf) → Deep Quarry (Stone Golem) → Hollow Marsh (Wraith) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-7; your tier is the average of helmet, body and legs): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
+    Outskirts (Chicken, Cow, Goblin) → Forest Road (Bandit, Wild Ox) → Old Barrow (Skeleton, Barrow Viper) → Troll Hills (Troll, Giant Spider) → Wyvern Crags
+    (Wyvern, Snow Wolf, Harpy) → Deep Quarry (Stone Golem, Gem Moth) → Hollow Marsh (Wraith, Will-o'-Wisp) → Frostreach (Frost Giant) → Drake's Spire (Elder
+    Drake, Phoenix) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-10; your tier is the average of helmet, body and legs): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
     The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
@@ -397,9 +397,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Crafting makes **leather** (Archery: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
     Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern (as many scales again as hides: `LeatherTier.Hide2`), Shadowhide, Drakehide and Rifthide (wear 1, 10 ... 90;
     Crafting 6-96). One animal a tier (the owner's list; the `LeatherTiersAndHides` test): Cows and Goblins, Wild Oxen and Bandits, Barrow Vipers,
-    Trolls (pigskin and troll hide), Snow Wolves and Frost Giants, Wyverns (scales and hide), Wraiths, Elder Drakes, Rift Stalkers. And **robes** (Sorcery: hat 1 cloth, bottom 2, top 3, + 3
-    glyphs per cloth) in Apprentice (Air), Initiate (Earth), Adept (Fire), Scholar (Dust), Mystic (Storm), Sage (Steam), Arcane (Magma), Archmage
-    and Void (Void glyphs) and Astral (Soul glyphs), worn at 1, 10 ... 90, Crafting 12-97. Cloth is woven from 2 Cotton (Crafting 10), foraged at the Cotton Bush.
+    Trolls (pigskin and troll hide), Snow Wolves and Frost Giants, Wyverns (scales and hide), Wraiths, Elder Drakes, Rift Stalkers. And **robes** (Sorcery: hat 1 fabric, bottom 2, top 3,
+    + 1 Thread, no glyphs) in Linen, Cotton, Shroud, Wool, Spider Silk, Harpy Feather, Mothsilk, Wispweave, Phoenix and Astral, worn at 1, 10 ... 90, Crafting 12-97.
+    One fabric a tier (`ContentDb.RobeTiers`; the `RobeTiersAndFabrics` test): Linen (2 Flax), Cloth (2 Cotton) and Wool Cloth (8 Wool) are woven by Crafting; Skeletons,
+    Giant Spiders, Harpies, Gem Moths, Will-o'-Wisps, Phoenixes and the Astral Titan drop the others.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
     Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Archery / Sorcery 1/10/20/40/60/80/90. The
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
@@ -664,7 +665,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
   queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into cloth for Sorcery robes), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into Cloth for the Cotton robes, furniture and workplaces), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 98), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 150), Cliffside Nests (70, a bird
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 230), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 310, the best raw food, + 3% sapphire). Flax → Bowstring

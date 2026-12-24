@@ -624,7 +624,7 @@ static partial class Tests
             new { N = "swords", Ids = swords, Levels = metalLadder },
             new { N = "plate", Ids = GearMetals.Select(m => m + "_platebody").ToArray(), Levels = metalLadder },
             new { N = "leather", Ids = new[] { "leather", "hardleather", "snakeskin", "pigskin", "trollhide", "frostfur", "wyvernhide", "shadowhide", "drakehide", "rifthide" }.Select(t => t + "_body").ToArray(), Levels = metalLadder },
-            new { N = "robes", Ids = new[] { "apprentice", "initiate", "adept", "scholar", "mystic", "sage", "arcane", "archmage", "void", "astral" }.Select(t => t + "_robe_top").ToArray(), Levels = metalLadder },
+            new { N = "robes", Ids = new[] { "linen", "cotton", "shroud", "wool", "spidersilk", "harpy", "mothsilk", "wispweave", "phoenix", "astral" }.Select(t => t + "_robe_top").ToArray(), Levels = metalLadder },
             new { N = "bows", Ids = woods.Select(w => "bow_" + w).ToArray(), Levels = ladder },
             new { N = "staves", Ids = woods.Select(w => "staff_" + w).ToArray(), Levels = ladder } };
         var sword0 = c.Item(swords[0]).Equip;
@@ -689,6 +689,49 @@ static partial class Tests
         Check(content.Node("cooking", "butcher_pig").Outputs.Exists(d => d.ItemId == "hide_pig") && content.Node("hunter", "beast_boar").Outputs.Exists(d => d.ItemId == "hide_pig"), "pigs and boars give pigskin");
     }
 
+    /// <summary>The robe tiers: one fabric each, made like leather by Crafting alone (no glyphs), and where the fabric comes from by the
+    /// level it is sewn at: woven from another skill's fibre, or a monster's drop.</summary>
+    static void RobeTiersAndFabrics()
+    {
+        var tiers = new[] {
+            new { Set = "linen", Cloth = "cloth_linen", Fibre = "flax", N = 2, From = (string)null },
+            new { Set = "cotton", Cloth = "cloth", Fibre = "cotton", N = 2, From = (string)null },
+            new { Set = "shroud", Cloth = "cloth_shroud", Fibre = (string)null, N = 0, From = "skeleton" },
+            new { Set = "wool", Cloth = "cloth_wool", Fibre = "wool", N = 8, From = (string)null },
+            new { Set = "spidersilk", Cloth = "cloth_spider", Fibre = (string)null, N = 0, From = "giant_spider" },
+            new { Set = "harpy", Cloth = "cloth_harpy", Fibre = (string)null, N = 0, From = "harpy" },
+            new { Set = "mothsilk", Cloth = "cloth_moth", Fibre = (string)null, N = 0, From = "gem_moth" },
+            new { Set = "wispweave", Cloth = "cloth_wisp", Fibre = (string)null, N = 0, From = "will_o_wisp" },
+            new { Set = "phoenix", Cloth = "cloth_phoenix", Fibre = (string)null, N = 0, From = "phoenix" },
+            new { Set = "astral", Cloth = "cloth_astral", Fibre = (string)null, N = 0, From = "astral_titan" } };
+        int last = 0;
+        for (int i = 0; i < tiers.Length; i++)
+        {
+            var t = tiers[i];
+            for (int k = 0; k < 3; k++)
+            {
+                var id = t.Set + new[] { "_hat", "_robe_bottom", "_robe_top" }[k];
+                var e = content.Item(id).Equip;
+                Check(e.ArmourTier == i + 1 && e.Level == Math.Max(1, i * 10), id + " is tier " + (i + 1) + ", worn at " + e.Level);
+                var n = content.Node("crafting", "craft_" + id);
+                Check(n.Inputs.Count == 2 && n.Inputs[0].ItemId == t.Cloth && n.Inputs[0].Count == k + 1 && n.Inputs[1].ItemId == "thread" && n.Inputs[1].Count == 1,
+                    id + " takes " + (k + 1) + " " + t.Cloth + " and one thread, nothing else");
+                if (k == 0) Check(content.Item(id).SellValue > last, id + " sells for more than the tier before's");
+                if (k == 0) last = content.Item(id).SellValue;
+            }
+            int craft = content.Node("crafting", "craft_" + t.Set + "_hat").LevelRequired;
+            var weave = content.Node("crafting", "craft_" + t.Cloth);
+            Check((weave != null) == (t.Fibre != null), t.Cloth + (t.Fibre != null ? " is woven" : " isn't woven"));
+            if (weave != null)
+                Check(weave.LevelRequired < craft && weave.Inputs.Count == 1 && weave.Inputs[0].ItemId == t.Fibre && weave.Inputs[0].Count == t.N, t.Cloth + ": " + t.N + " " + t.Fibre + ", before its robes");
+            if (t.Cloth == "cloth") continue; // plain cloth turns up in a lot of pockets
+            foreach (var m in content.MonsterList)
+                Check(m.Drops.Exists(d => d.ItemId == t.Cloth) == (m.Id == t.From), m.Id + (m.Id == t.From ? " drops " : " doesn't drop ") + t.Cloth);
+            if (t.From != null) Check(content.Monster(t.From).CombatLevel <= craft + 5, t.Cloth + " can be had around Crafting " + craft);
+        }
+        foreach (var gone in new[] { "apprentice_hat", "archmage_robe_top", "void_robe_bottom" }) Check(content.Item(gone) == null, gone + " is gone");
+    }
+
     /// <summary>The Astral Rift: the endgame area past Drake's Spire, and the gear worn at 90 in every style.</summary>
     static void AstralRift()
     {
@@ -749,7 +792,7 @@ static partial class Tests
     static void AuroriteTier()
     {
         var c = content;
-        // Plate reaches the top armour tier of the other styles (Drakehide, Void robes: worn at 80, same bonuses).
+        // Plate reaches the top armour tier of the other styles (Drakehide, Phoenix robes: worn at 80, same bonuses).
         var body = c.Item("aurorite_platebody");
         Check(body.Equip.Level == 80 && body.Equip.SkillId == SkillIds.Melee, "aurorite plate is worn at 80, for Melee");
         var hide = c.Item("drakehide_body");
@@ -1054,7 +1097,7 @@ static partial class Tests
         // Every piece of head/body/legs gear made by a skill is tied to one style; the three kinds match in bonuses.
         foreach (var set in new[] { new { S = SkillIds.Melee, Ids = new[] { "iron_helmet", "iron_platebody", "iron_platelegs" } },
             new { S = SkillIds.Ranged, Ids = new[] { "snakeskin_coif", "snakeskin_body", "snakeskin_chaps" } },
-            new { S = SkillIds.Magic, Ids = new[] { "adept_hat", "adept_robe_top", "adept_robe_bottom" } } })
+            new { S = SkillIds.Magic, Ids = new[] { "shroud_hat", "shroud_robe_top", "shroud_robe_bottom" } } })
             for (int i = 0; i < 3; i++)
             {
                 var e = content.Item(set.Ids[i]).Equip;
@@ -1063,7 +1106,7 @@ static partial class Tests
                 Check(e.Accuracy == plate.Accuracy && e.Strength == plate.Strength, set.Ids[i] + " has the same bonuses as plate");
                 Check(set.S == SkillIds.Melee || e.Defence < plate.Defence, set.Ids[i] + " has less defence than plate");
             }
-        Check(content.Item("snakeskin_body").Equip.Defence > content.Item("adept_robe_top").Equip.Defence, "robes the least defence");
+        Check(content.Item("snakeskin_body").Equip.Defence > content.Item("shroud_robe_top").Equip.Defence, "robes the least defence");
         Check(Gear.ArmourStyle(content.Item("iron_shield").Equip) == null, "shields are any style");
 
         // Bonuses only count with the armour's style; defence always.
@@ -1090,7 +1133,7 @@ static partial class Tests
         // Equip best picks armour for the style you fight with.
         var b = NewGame();
         foreach (var sk in CombatStyle.Skills) b.State.Skill(sk).Xp = XpTable.XpForLevel(20);
-        foreach (var id in new[] { "iron_platebody", "snakeskin_body", "adept_robe_top" }) b.State.Bank.Add(id, 1);
+        foreach (var id in new[] { "iron_platebody", "snakeskin_body", "shroud_robe_top" }) b.State.Bank.Add(id, 1);
         b.State.Bank.Add("bow_oak", 1);
         b.Equip("bow_oak");
         b.EquipBest();
@@ -1099,20 +1142,20 @@ static partial class Tests
         b.State.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(30);
         b.Equip("staff_oak");
         b.EquipBest();
-        Check(Gear.Worn(b.State, EquipSlot.Body) == "adept_robe_top", "mages get robes: " + Gear.Worn(b.State, EquipSlot.Body));
+        Check(Gear.Worn(b.State, EquipSlot.Body) == "shroud_robe_top", "mages get robes: " + Gear.Worn(b.State, EquipSlot.Body));
         b.Unequip(EquipSlot.Weapon); // (Equip best would now pick a weapon first; ask for the body alone)
         Check(b.BestFor(EquipSlot.Body).Id == "iron_platebody", "fighters get plate: " + b.BestFor(EquipSlot.Body).Id);
 
         // Style armour needs its own style's level.
         var w = NewGame();
         w.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(20);
-        Check(Gear.CanWear(content, w.State, "snakeskin_body") != null && Gear.CanWear(content, w.State, "adept_robe_top") != null, "Melee doesn't wear leather or robes");
+        Check(Gear.CanWear(content, w.State, "snakeskin_body") != null && Gear.CanWear(content, w.State, "shroud_robe_top") != null, "Melee doesn't wear leather or robes");
         w.State.Skill(SkillIds.Ranged).Xp = XpTable.XpForLevel(20);
         w.State.Skill(SkillIds.Magic).Xp = XpTable.XpForLevel(20);
-        Check(Gear.CanWear(content, w.State, "snakeskin_body") == null && Gear.CanWear(content, w.State, "adept_robe_top") == null, "their own style wears them");
+        Check(Gear.CanWear(content, w.State, "snakeskin_body") == null && Gear.CanWear(content, w.State, "shroud_robe_top") == null, "their own style wears them");
         Check(Gear.CanWear(content, w.State, "trollhide_body") != null, "but the tier's level is needed");
 
-        // Where it comes from: hides from monsters (LeatherTiersAndHides) + thread from flax; cloth from Foraging's cotton + glyphs.
+        // Where it comes from: hides (LeatherTiersAndHides) and fabrics (RobeTiersAndFabrics) + thread from flax.
         var thread = content.Node("crafting", "craft_thread");
         Check(thread.Inputs[0].ItemId == "flax" && thread.LevelRequired == 1, "thread from flax at Crafting 1");
         var coif = content.Node("crafting", "craft_leather_coif");
@@ -1121,8 +1164,6 @@ static partial class Tests
         Check(cotton != null && cotton.Outputs[0].ItemId == "cotton" && cotton.Forage != null, "cotton is foraged");
         var cloth = content.Node("crafting", "craft_cloth");
         Check(cloth.Inputs[0].ItemId == "cotton" && cloth.Outputs[0].ItemId == "cloth", "cloth woven from cotton");
-        var hat = content.Node("crafting", "craft_void_hat");
-        Check(hat.Inputs.Exists(i => i.ItemId == "cloth") && hat.Inputs.Exists(i => i.ItemId == "glyph_void"), "void robes need void glyphs");
         foreach (var n in content.Skill("crafting").Nodes)
         {
             var e = content.Item(n.Outputs[0].ItemId).Equip;

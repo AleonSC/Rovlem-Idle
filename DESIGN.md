@@ -74,7 +74,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (4.9s at
   level 1, like shrimp, up to 15.2s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
   (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. XP per hour is kept.
-  Leather and robes take 4s per hide or cloth (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
+  Leather and robes take 4s per hide or fabric (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
   nodes don't count when pacing a recipe (they're a bonus for exploring), unless nothing else gathers the item (mint).
 - **Gathering times**: a node's time follows what its item is worth for its level, not just the level. Cheap bulk
   (clay, shrimp, normal logs, sand) is quick; valuable finds (gold, mint, mushrooms, astralite) are slow. XP per action
@@ -93,8 +93,8 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
 - **Archery**: logs + feathers (+ bars from bronze up, or a Hunter's fang) → arrows (Fletching); Crafting carves bows from logs or horn, Fletching strings them.
 - **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves from logs or horn, Inscription finishes them.
-- **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from cloth and glyphs
-  (Crafting, Sorcery). One set a style at 60 comes from a Hunter's fur, fangs and horn instead.
+- **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from fabrics
+  (woven from flax, cotton and wool, or dropped by monsters; Crafting, Sorcery). One set a style at 60 comes from a Hunter's fur, fangs and horn instead.
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt. **Philters** (Arcana): a finished potion and glyphs → one that bends a rule instead.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
@@ -457,7 +457,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   - Archery and Sorcery abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
 - **Armour sets** (Crafting's Hunting Sets, from a Hunter's catch): three sets worn at 60, one a style, with the same stats as Starsteel, Wyvern and
-  Arcane. Wear all three pieces and fight with that style, and the set does something more. Two to three hours of hunting a set; only the body needs a rare find.
+  Mothsilk. Wear all three pieces and fight with that style, and the set does something more. Two to three hours of hunting a set; only the body needs a rare find.
 
   | Set | Style | Head (66) | Legs (67) | Body (68) | All three |
   |---|---|---|---|---|---|
@@ -468,11 +468,11 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   The number by each piece is its Crafting level. The bonus adds to gear that does the same: 12% less damage with Crocskin Boots, 35% free casts with the best
   horn staff.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
-  item: copper, leather and apprentice robes are tier 1 (worn at 1), then bronze/hard leather/initiate 2 (10), iron/snakeskin/adept
-  3 (20), steel/pigskin/scholar 4 (30), titanium/troll hide/mystic 5 (40), duskite/frostfur/sage 6
-  (50), starsteel/wyvern/arcane and Hunter's three sets 7 (60), starforged/shadowhide/archmage 8 (70), aurorite/drakehide/void 9 (80),
+  item: copper, leather and linen robes are tier 1 (worn at 1), then bronze/hard leather/cotton 2 (10), iron/snakeskin/shroud
+  3 (20), steel/pigskin/wool 4 (30), titanium/troll hide/spider silk 5 (40), duskite/frostfur/harpy feather 6
+  (50), starsteel/wyvern/mothsilk and Hunter's three sets 7 (60), starforged/shadowhide/wispweave 8 (70), aurorite/drakehide/phoenix 9 (80),
   astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
-  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Troll Cave's, 6 the Snow Wolf's, none suggests 8 yet. Your tier is the
+  (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Giant Spider's and the Troll Cave's, 6 the Snow Wolf's and the Harpy's, 7 the Gem Moth's too, 8 the Will-o'-Wisp's, 9 the Phoenix's too. Your tier is the
   average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
 - **Leather, tier by tier** (Archery; coif 1 hide, chaps 2, body 3, and 1 thread each): one animal a tier.
 
@@ -490,6 +490,22 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | 10 (90) | Rifthide | Rift Hide | Rift Stalker (93) |
 
   Fox Pelt (Red Fox) and Bog Hide (Mire Crocodile) are Hunter's alone, for its own gear.
+- **Robes, tier by tier** (Sorcery; hat 1 fabric, bottom 2, top 3, and 1 thread each, all by Crafting): one fabric a tier, no glyphs.
+
+  | Tier (worn at) | Set | Made from | Where the fabric comes from |
+  |---|---|---|---|
+  | 1 (1) | Linen | Linen | Woven from 2 Flax (Crafting 5) |
+  | 2 (10) | Cotton | Cloth | Woven from 2 Cotton (Crafting 10), or a Hunter's fur |
+  | 3 (20) | Shroud | Shroud | Skeleton (24, Old Barrow) |
+  | 4 (30) | Wool | Wool Cloth | Woven from 8 of Husbandry's Wool (Crafting 35) |
+  | 5 (40) | Spider Silk | Spider Silk | Giant Spider (39, Troll Hills) |
+  | 6 (50) | Harpy Feather | Harpy Feather | Harpy (54, Wyvern Crags) |
+  | 7 (60) | Mothsilk | Mothsilk | Gem Moth (63, Deep Quarry) |
+  | 8 (70) | Wispweave | Wispweave | Will-o'-Wisp (71, Hollow Marsh) |
+  | 9 (80) | Phoenix | Phoenix Plume | Phoenix (88, Drake's Spire) |
+  | 10 (90) | Astral | Astral Silk | Astral Titan |
+
+  Plain Cloth is also what furniture and workplaces take.
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
   level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
   (10% of its max at level 1, rising to 40% at 99) and its max. In a fight you eat at most one bite every 4 seconds

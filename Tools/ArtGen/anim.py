@@ -991,7 +991,7 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_%s_%s_%s" % (m, g, k) for g in artgen.JEWEL_GEMS for m in artgen.JEWEL_METALS for k in ("band", "pendant")]
                + ["craft_%s%s" % (k, w) for w in BOW_WOODS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
-               + ["craft_cloth"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
+               + ["craft_cloth", "craft_cloth_linen", "craft_cloth_wool"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
                   "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench", "craft_hunting_blind"]
                + ["craft_" + g for g in craft_bench.HUNTING_GEAR + craft_bench.HUNTING_SETS]
@@ -1701,8 +1701,8 @@ PREVIEW_KITS = [
     ("crude_bow", "leather_coif", "leather_body", "leather_chaps"),
     ("bow_yew", "wyvernhide_coif", "wyvernhide_body", "wyvernhide_chaps"),
     ("bow_astral", "rifthide_coif", "rifthide_body", "rifthide_chaps"),
-    ("crude_staff", "apprentice_hat", "apprentice_robe_top", "apprentice_robe_bottom"),
-    ("staff_maple", "adept_hat", "adept_robe_top", "adept_robe_bottom"),
+    ("crude_staff", "linen_hat", "linen_robe_top", "linen_robe_bottom"),
+    ("staff_maple", "shroud_hat", "shroud_robe_top", "shroud_robe_bottom"),
     ("staff_astral", "astral_hat", "astral_robe_top", "astral_robe_bottom"),
 ]
 

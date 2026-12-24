@@ -35,7 +35,7 @@ namespace Lemrov
         /// <summary>
         /// Archery and Sorcery supplies from every fight, so the two ammo styles aren't fed only by Fletching and
         /// Inscription. Each monster drops arrows a Ranger of its level can fire plus a log or feathers to fletch more,
-        /// and glyphs for the spells of its level plus bark, silverbark or cloth to make more glyphs and robes.
+        /// and glyphs for the spells of its level plus bark, silverbark or cloth to make more glyphs and furnishings.
         /// Small stacks: a top-up, not a replacement for the skills, except a monster's signature material (CONTENT_RULES:
         /// one or two per monster at 50-75% of the skill that makes it; the CombatSideRates test checks).
         /// </summary>
@@ -54,20 +54,25 @@ namespace Lemrov
                 new { M = "barrow_viper", R = new[] { new Drop("arrow_steel", 4, 10, 0.12) }, G = new[] { new Drop("glyph_fire", 3, 8, 0.15) } },
                 new { M = "troll", R = new[] { new Drop("arrow_steel", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_dust", 2, 5, 0.15), new Drop("glyph_mud", 2, 5, 0.10) } },
+                new { M = "giant_spider", R = new[] { new Drop("arrow_steel", 6, 14, 0.12) }, G = new[] { new Drop("glyph_dust", 2, 5, 0.12) } },
                 new { M = "cave_hound", R = new[] { new Drop("arrow_steel", 4, 10, 0.12) }, G = new[] { new Drop("glyph_mud", 2, 5, 0.10) } },
                 new { M = "troll_digger", R = new[] { new Drop("arrow_steel", 6, 14, 0.12) }, G = new[] { new Drop("glyph_dust", 2, 5, 0.15) } },
                 new { M = "old_mossback", R = new[] { new Drop("arrow_duskite", 8, 16, 0.4) }, G = new[] { new Drop("glyph_mud", 6, 12, 0.4) } },
                 new { M = "wyvern", R = new[] { new Drop("arrow_duskite", 5, 12, 0.15), Drop.AsCargo("log_maple", 6, 12, 0.355) },
                       G = new[] { new Drop("glyph_storm", 2, 6, 0.15), new Drop("cloth", 1, 3, 0.10) } },
                 new { M = "snow_wolf", R = new[] { new Drop("arrow_duskite", 5, 12, 0.12) }, G = new[] { new Drop("glyph_storm", 2, 6, 0.12) } },
+                new { M = "harpy", R = new[] { new Drop("arrow_duskite", 5, 12, 0.12) }, G = new[] { new Drop("glyph_storm", 2, 6, 0.15) } },
                 new { M = "stone_golem", R = new[] { new Drop("arrow_duskite", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_magma", 2, 5, 0.12), Drop.AsCargo("bark_silver", 1, 3, 0.15) } },
+                new { M = "gem_moth", R = new[] { new Drop("arrow_starsteel", 5, 12, 0.12) }, G = new[] { new Drop("glyph_magma", 2, 5, 0.15) } },
                 new { M = "wraith", R = new[] { new Drop("arrow_starsteel", 5, 12, 0.15), Drop.AsCargo("log_yew", 2, 5, 0.2) },
                       G = new[] { new Drop("glyph_steam", 3, 6, 0.15), new Drop("cloth", 2, 4, 0.12) } },
+                new { M = "will_o_wisp", R = new[] { new Drop("arrow_starsteel", 5, 12, 0.12) }, G = new[] { new Drop("glyph_smoke", 3, 6, 0.15) } },
                 new { M = "frost_giant", R = new[] { new Drop("arrow_ironwood", 5, 12, 0.15), Drop.AsCargo("log_ironwood", 2, 5, 0.15), Drop.AsCargo("feather", 10, 25, 0.4) },
                       G = new[] { new Drop("glyph_void", 2, 5, 0.12), Drop.AsCargo("bark_silver", 2, 4, 0.15) } },
                 new { M = "elder_drake", R = new[] { new Drop("arrow_elderwood", 5, 12, 0.15), new Drop("log_elderwood", 2, 4, 0.15) },
                       G = new[] { new Drop("glyph_soul", 2, 4, 0.10), new Drop("glyph_void", 3, 6, 0.12) } },
+                new { M = "phoenix", R = new[] { new Drop("arrow_ironwood", 5, 12, 0.12) }, G = new[] { new Drop("glyph_soul", 2, 4, 0.10), new Drop("glyph_magma", 3, 6, 0.12) } },
                 new { M = "rift_stalker", R = new[] { new Drop("arrow_elderwood", 8, 16, 0.20), Drop.AsCargo("log_elderwood", 6, 12, 0.535) },
                       G = new[] { new Drop("glyph_soul", 3, 6, 0.15), new Drop("cloth", 2, 5, 0.12) } },
                 new { M = "astral_titan", R = new[] { new Drop("arrow_elderwood", 10, 20, 0.20) },

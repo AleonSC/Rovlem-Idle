@@ -32,7 +32,7 @@ BONE = ("#8f8670", "#c2b99c", "#ebe4cc")
 PLANK, OWN_WOOD = ("#74502e", "#a37542", "#cfa268"), ("totem", "unstrung", "blank", "crude", "bark", "altar")
 DEERSKIN = ("#86532e", "#a8683a", "#d29662")  # the staghorn set's hide (its green trim would tint the colour taken from it)
 CLAY, MOLTEN = ("#6c6260", "#948884", "#b8aca6"), ("#d8641e", "#ff9c38", "#ffe08a")
-SEWN = ("bowstring", "thread", "cloth")
+SEWN = ("bowstring", "thread", "cloth", "cloth_linen", "cloth_wool")
 # Hunter's capes, boots and gloves (ContentDb.Hunter HunterGear, Crafting's "Hunting Gear" group).
 HUNTING_GEAR = ("harefoot_boots", "foxtail_cape", "boartusk_gloves", "crocskin_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak")
 # Hunter's armour sets (HunterSets, the "Hunting Sets" group): all three are hide, the staghorn robe too.

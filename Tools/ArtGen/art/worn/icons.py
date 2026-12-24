@@ -6,7 +6,7 @@ from . import held, hunting
 from ..core import hexc
 from .fronts import FRONT as FRONTS
 from .looks import LOOKS, STYLES
-from .pixels import GLOW, halo, mix, rows_of, stamp
+from .pixels import GLOW, halo, mix, stamp
 
 N = 32
 FRONT = dict(FRONTS, **hunting.FRONT)
@@ -15,9 +15,7 @@ FRONT = dict(FRONTS, **hunting.FRONT)
 HOOD, HAT = ("sSE", "I"), ("sSEhKx", "")
 FACE = {"copper_helmet": ("sSEk", "I"), "burlap_hood": HOOD, "bearhide_helmet": HOOD, "training_helmet": HOOD, "training_hat": HAT,
         "iron_helmet": HOOD, "bronze_helmet": HOOD,
-        "sage_hat": ("sSEhKxWw", ""), "archmage_hat": ("sSEhKxWw", "")}
-CROP = {"scholar_hat": 9}  # rows kept (its spectacles stay off the icon) ...
-TASSEL = ["GgG", "gGg", "g.g"]  # ... but not its tassel
+        "shroud_hat": HOOD, "spidersilk_hat": HOOD, "harpy_hat": HOOD, "mothsilk_hat": HOOD, "phoenix_hat": HOOD}
 GEM = "oqQYzZ"  # a staff head's gem: a blank staff has none
 SCALE = {"reapers_scythe": 1.45, "simple_wand": 1.8, "cutpurse_knife": 2.0}
 
@@ -77,8 +75,6 @@ def fitted(cells, room=30):
 
 def _head(item, look):
     art = look.art
-    if item in CROP:
-        art = (art[0], "\n".join(rows_of(art)[1][:CROP[item]] + TASSEL))
     cells = stamp(art, look.pal, x0=0)
     if item in FACE or item.endswith(("_coif", "_hat")):
         under, inside = FACE.get(item, HAT if item.endswith("_hat") else HOOD)
