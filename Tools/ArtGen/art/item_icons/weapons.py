@@ -1,6 +1,7 @@
 """Swords, bows, staves, arrows and the rare weapons, in the icon standard. Every tier keeps the shape it has in your hand (art/worn/held.py)."""
-from gear_kit import *  # noqa: F401,F403
-from gear_kit import METALS as M
+from ..beasts.clay import ramp
+from ..plain import CREAM, EMBER, GLASS, GOLD, GREY, HIDE, INK, LEAF, METAL, PALE, PLUM, RED, SACK, SEA, STONE, WHITE, WOOD, flat, plain, slant
+from .kit import BONE, CYAN, MAIL, NIGHT, ORDER, PINK, TEAL, VIOLET, gem, star, METALS as M
 
 
 # ---------------- Swords: P(a, b), a across the blade (down right), b along it (up right) ----------------

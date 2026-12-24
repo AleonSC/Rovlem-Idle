@@ -1,7 +1,8 @@
 """Plate armour and shields: ten metals, each with the shape it has on you (art/worn/plate.py, held.py) and one sign its whole set shares.
 Heads look right, as worn; bodies, legs and shields are seen from the front."""
-from gear_kit import *  # noqa: F401,F403
-from gear_kit import METALS as M
+from ..beasts.clay import ramp
+from ..plain import CREAM, GOLD, HIDE, INK, RED, SACK, SEA, SLATE, STONE, WHITE, box, flat, plain
+from .kit import BONE, MAIL, MOSS, NIGHT, ORDER, PINK, TEAL, VIOLET, mirror, star, METALS as M
 
 SKULL = [(-11, 5), (-11.4, 16), (-8.4, 23.6), (-1.6, 27), (5.4, 25.6), (9.8, 20.6), (10.6, 13), (9, 3), (0, 2), (-8, 2.6)]
 

@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The weapon and armour icons go in the game (mockups/item-icons)
+- Decision: "Yes put them in and start the next group", to the 219 new weapon and armour icons. That includes: no glow round the top tiers, and
+  one boot, glove or arrow where the old icons showed a pair or a bundle.
+- Why: not given.
+
 ## 2026-12-24: Every other item icon is redrawn in the new look (mockups/item-icons)
 - Decision: "Yes draw them", to redrawing all the item icons the shop's round left out (634), weapons and armour first, with a sheet of each group
   shown before it goes in the game.

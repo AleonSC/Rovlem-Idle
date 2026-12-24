@@ -1432,7 +1432,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     and arm (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11; a `glove_` strip has it once per style). Body and
     arm are player art (recoloured and dressed in your outfit's parts by `PlayerLook`); gear keeps its own colours but for the skin showing in
     it. Jewellery, ammo and pocket items aren't drawn. The art is a module per kind in `art/worn/` (pixel rows on a 48 px frame),
-    and the item icons are made from the same rows (`worn/icons.py`, with front views of bodies and legs in `worn/fronts.py`).
+    and its item icons are drawn apart (`art/item_icons/`), each with the shape the piece has on you.
     `python3 Tools/ArtGen/anim.py fights` builds only these strips (4 s; then `anim.py parts`, 25 s, if your own body or hands changed); `anim.py gear` writes a sheet of sample kits.
   - Monsters (`Beast`, Scenes/; `Tools/ArtGen/art/beasts/`): each is a drawing posed by its joints (solid parts lit per pixel, `clay.py`), so
     its clips are real moves: `<id>_idle` (8 frames), `_attack` (7), `_hit` (3), `_death` (7). Each clip is cut to its own size;
@@ -1573,7 +1573,7 @@ node, monster, pet, upgrade, achievement) so it works in every system. The core 
 - **New stat**: add a key builder to `Stat` and call `State.Stats.Add` where it happens. Show it in `StatisticsPanel.Pages.cs`: one `Row` on the page it belongs to.
 - **Save field**: add it to `GameState` and `SaveSerializer`. If old saves need converting, bump `CurrentVersion`
   and add a migration.
-- **Art for new content**: add a subject to `SUBJECTS` in `Tools/ArtGen/art/subjects.py` (id → folder + draw function) and run `build`. Item and gear icons have one look (`CONTENT_RULES.md` "Item and gear icons"), drawn with `art/plain.py`.
+- **Art for new content**: add a subject to `SUBJECTS` in `Tools/ArtGen/art/subjects.py` (id → folder + draw function) and run `build`. Item and gear icons have one look (`CONTENT_RULES.md` "Item and gear icons"), drawn with `art/plain.py`: a module per kind of item in `art/item_icons/`.
 
 ## Check changes
 ```bash

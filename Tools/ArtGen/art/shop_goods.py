@@ -166,11 +166,11 @@ def wand(c, m):
 
 def saw(c, m):
     P = slant(0, 16)
-    c.plate([P(-4, 4), P(5.4, 4), P(3.4, -18), P(-1.4, -18)], m, bevel=1.3)
+    c.plate([P(-4, 4), P(5.4, 4), P(3.4, -17), P(-1.4, -17)], m, bevel=1.3)
     for i in range(5):
         b = 1 - i * 4
         c.plate([P(5 - i * .4, b + 2), P(8.4 - i * .4, b - 1), P(5 - i * .4, b - 2)], m, bevel=.4, lift=-1, edge=0)
-    c.plate([P(-7, 3), P(-7, 15), P(-3, 17.4), P(5, 16), P(8, 11), P(7, 3)], WOOD, bevel=1.7)
+    c.plate([P(-7, 3), P(-6.6, 13.4), P(-3, 16), P(5, 15.4), P(8, 11), P(7, 3)], WOOD, bevel=1.7)
     c.plate([P(-3, 7), P(-2.4, 12.6), P(2.6, 12), P(3.6, 7)], INK, bevel=0)
 
 
@@ -316,10 +316,10 @@ def foreman(c):
     c.plate([(-9, 20), (-8, 26), (-3, 30), (3, 30), (8, 26), (9, 20)], GOLD, bevel=2.4)
     c.limb([(-11, 19.6, 1.6), (11, 19.6, 1.6)], GOLD, lift=-1)
     c.xf = None
-    c.plate(box(4, 1, 15, 14), WOOD, bevel=.9)
-    flat(c, box(6, 3, 13, 12), CREAM)
+    c.plate(box(4, 1, 14, 14), WOOD, bevel=.9)
+    flat(c, box(6, 3, 12, 12), CREAM)
     for y in (9, 6):
-        c.line([(7.5, y + .5), (11.5, y + .5)], WOOD[1])
+        c.line([(7.5, y + .5), (10.5, y + .5)], WOOD[1])
 
 
 def drill(c):

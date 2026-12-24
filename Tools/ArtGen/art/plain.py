@@ -55,7 +55,11 @@ def plain(draw):
     def make():
         c = Plain(seed=3)
         draw(c)
-        return c.finish(under=False).crop((CX - 16, GROUND - 32, CX + 16, GROUND))
+        im = c.finish(under=False)
+        x0, y0, x1, y1 = im.getbbox()
+        assert x1 - x0 <= 32 and y1 - y0 <= 32, "%s is %d x %d px: it doesn't fit its frame" % (getattr(draw, "__name__", draw), x1 - x0, y1 - y0)
+        x, y = max(x1 - 32, min(x0, CX - 16)), max(y1 - 32, min(y0, GROUND - 32))  # moved just enough that no edge cuts it
+        return im.crop((x, y, x + 32, y + 32))
     return Icon(make)
 
 

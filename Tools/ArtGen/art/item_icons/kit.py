@@ -1,12 +1,8 @@
-"""What the gear icons share: the ten metals and the style's extra colours (Tools/ArtGen/art/plain.py is the kit)."""
-import os
-import sys
+"""What the item icons share besides art/plain.py: more colours, the ten metals, a star and a round gem."""
+import math
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../Tools/ArtGen"))
-from art.beasts.clay import CX, GROUND, ramp  # noqa: E402
-from art.hunter import Icon  # noqa: E402
-from art.plain import (CREAM, EMBER, GLASS, GOLD, GREY, HIDE, INK, LEAF, METAL, PALE, PLUM, Plain, RED, SACK, SEA, SLATE, STONE, WHITE, WOOD,  # noqa: E402,F401
-                       box, flat, oval, roll, shaped, slant, tones)
+from ..beasts.clay import ramp
+from ..plain import METAL, box, flat
 
 BONE = ramp("#5a4636", "#a48c68", "#dcc89c", "#f8ecc8", "#ffffff")
 PINK = ramp("#5c0c44", "#b01c80", "#f04cb8", "#ff9cdc", "#ffe0f4")
@@ -22,24 +18,8 @@ METALS = dict(METAL, copper=COPPER, titanium=ramp("#3a3630", "#7c7468", "#b4ab9c
 ORDER = ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite")
 
 
-def plain(draw):
-    """art.plain's, but moved just enough that nothing is cut at the frame's edge."""
-    def make():
-        c = Plain(seed=3)
-        draw(c)
-        im = c.finish(under=False)
-        x0, y0, x1, y1 = im.getbbox()
-        if x1 - x0 > 32 or y1 - y0 > 32:
-            print("too big: %s %d x %d" % (getattr(draw, "__name__", draw), x1 - x0, y1 - y0))
-        x, y = CX - 16, GROUND - 32
-        x, y = max(x1 - 32, min(x0, x)), max(y1 - 32, min(y0, y))
-        return im.crop((x, y, x + 32, y + 32))
-    return Icon(make)
-
-
 def star(c, x, y, r, col, lift=0, inner=.42, points=4):
     """A star of points tips, the first one up."""
-    import math
     pts = []
     for i in range(points * 2):
         q = r if i % 2 == 0 else r * inner

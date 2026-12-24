@@ -1,25 +1,8 @@
-"""Training supplies (ContentDb.Training.cs): the shop's rations, training ammo and training gear"""
+"""Training supplies (ContentDb.Training.cs): the shop's rations and training glyph (the gear: item_icons/, worn/practice.py)"""
 
 from .core import hexc, shade
 
 TRAINING_GLYPH = "#f2eee2"     # chalk
-TRAINING_BLADE, TRAINING_GUARD, TRAINING_GRIP = "#9aa0a4", "#7a5130", "#a08a62"
-
-
-def training_arrows():
-    """Three practice arrows: plain shafts with padded cloth knobs for heads."""
-    w, knob, f = hexc("#d8c49a"), hexc("#e8e0cc"), hexc("#b8b0a0")
-
-    def draw(c):
-        for dx, dy in ((-0.10, 0.06), (0.0, 0.0), (0.08, 0.10)):
-            x0, y0, x1, y1 = 0.18 + dx, 0.80 + dy, 0.74 + dx, 0.24 + dy
-            c.line([(x0, y0), (x1, y1)], shade(w, 0.7), 0.065)
-            c.line([(x0, y0), (x1, y1)], w, 0.035)
-            c.circle(x1 + 0.02, y1 - 0.02, 0.065, shade(knob, 0.7))  # the padded knob
-            c.circle(x1 + 0.01, y1 - 0.03, 0.05, knob)
-            c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.02, y0 - 0.14), (x0 - 0.06, y0 - 0.04)], f)
-            c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.14, y0 - 0.02), (x0 + 0.04, y0 + 0.06)], shade(f, 0.8))
-    return draw
 
 
 def training_glyph():
@@ -121,31 +104,6 @@ def soldiers_ration():
     return draw
 
 
-# ---------------------------------------------------------------- training armour
-# Its own shapes, not tier 1 recoloured: a quilted padded set (Melee), an archer's drill kit (Ranged) and a novice's
-# patched smock (Magic). On you, and most of their icons: art/worn/practice.py.
-QUILT, STRAP, IRON = "#d8ccb0", "#7a5130", "#9aa0a4"   # Melee: off-white quilting, leather straps, practice iron
-OLIVE, TARGET = "#7a8a4a", "#c2483f"                   # Ranged: olive canvas, a red practice target
-SMOCK, ROPE, PATCH = "#8a7a9a", "#c9a46a", "#b8a27a"   # Magic: faded purple smock, rope belt, patches
-
-
-def headband():
-    """An archer's drill headband: an olive cloth loop tied in a knot, two tails, a feather tucked in."""
-    o, f = hexc(OLIVE), hexc("#e8e4da")
-
-    def draw(c):
-        c.ellipse(0.14, 0.30, 0.86, 0.70, shade(o, 0.7))
-        c.ellipse(0.20, 0.38, 0.80, 0.62, (0, 0, 0, 0))
-        c.ellipse(0.14, 0.28, 0.86, 0.66, o)
-        c.ellipse(0.22, 0.38, 0.78, 0.58, (0, 0, 0, 0))
-        c.circle(0.80, 0.50, 0.07, shade(o, 0.85))  # knot
-        c.poly([(0.80, 0.52), (0.92, 0.84), (0.84, 0.86), (0.76, 0.56)], o)  # tails
-        c.poly([(0.82, 0.50), (0.98, 0.70), (0.92, 0.74), (0.80, 0.54)], shade(o, 0.8))
-        c.poly([(0.30, 0.34), (0.16, 0.06), (0.24, 0.04), (0.36, 0.32)], f)  # feather
-        c.line([(0.33, 0.33), (0.20, 0.05)], shade(f, 0.7), 0.012)
-    return draw
-
-
 # Item id -> draw, for subjects.py.
 TRAINING_ITEMS = {
     "hardtack": hardtack(),
@@ -153,7 +111,5 @@ TRAINING_ITEMS = {
     "trail_ration": trail_ration(),
     "field_ration": field_ration(),
     "soldiers_ration": soldiers_ration(),
-    "arrow_training": training_arrows(),
     "glyph_training": training_glyph(),
-    "training_coif": headband(),
 }

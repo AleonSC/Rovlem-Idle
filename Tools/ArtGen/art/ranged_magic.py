@@ -5,7 +5,6 @@ import math
 from .core import hexc, shade
 from .pets import _eye
 from .shop import METALS
-from .crafting import TOTEM_WOOD
 
 
 STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple": "#e8842e", "yew": "#d0524a",
@@ -46,29 +45,6 @@ ARROWS = {
     "barbed_ironwood": ("ironwood", FANG, "#6aa0c8"),
     "barbed_elderwood": ("elderwood", FANG, "#b06ad0"),
 }
-
-
-def arrows(tier):
-    """A bundle of three arrows, points up and to the right."""
-    wood, head, fletch = ARROWS[tier]
-    w, f = hexc(TOTEM_WOOD[wood]), hexc(fletch)
-    h = hexc(head) if head else shade(w, 1.35)
-
-    def draw(c):
-        for dx, dy in ((-0.10, 0.06), (0.0, 0.0), (0.08, 0.10)):
-            x0, y0, x1, y1 = 0.18 + dx, 0.86 + dy - 0.06, 0.74 + dx, 0.30 + dy - 0.06
-            c.line([(x0, y0), (x1, y1)], shade(w, 0.7), 0.065)
-            c.line([(x0, y0), (x1, y1)], w, 0.035)
-            # Head: a little kite at the tip.
-            c.poly([(x1 + 0.10, y1 - 0.10), (x1 - 0.06, y1 - 0.02), (x1 - 0.02, y1 + 0.02), (x1 + 0.02, y1 + 0.06)], shade(h, 0.75))
-            c.poly([(x1 + 0.10, y1 - 0.10), (x1 - 0.03, y1 - 0.01), (x1 + 0.01, y1 + 0.03)], h)
-            if head == FANG:  # barbs, pointing back
-                c.poly([(x1 + 0.02, y1 - 0.08), (x1 - 0.13, y1 - 0.01), (x1 - 0.02, y1 + 0.01)], h)
-                c.poly([(x1 + 0.08, y1 - 0.02), (x1 + 0.01, y1 + 0.13), (x1 - 0.01, y1 + 0.02)], shade(h, 0.8))
-            # Fletching: two vanes at the tail.
-            c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.02, y0 - 0.14), (x0 - 0.06, y0 - 0.04)], f)
-            c.poly([(x0, y0), (x0 + 0.10, y0 - 0.10), (x0 + 0.14, y0 - 0.02), (x0 + 0.04, y0 + 0.06)], shade(f, 0.8))
-    return draw
 
 
 def icon_fletching():
@@ -148,22 +124,6 @@ def _staff_item(c, wood, gem, sparks=False):
 def icon_staff():
     def draw(c):
         _staff_item(c, "#6b4426", "#8a8af0", sparks=True)
-    return draw
-
-
-def slingshot():
-    """Tier 0 Ranged: a forked stick with a rubber band and a pebble in its pouch."""
-    def draw(c):
-        w, band = hexc("#8a6a3e"), hexc("#b0503a")
-        c.line([(0.30, 0.90), (0.46, 0.58)], shade(w, 0.65), 0.11)  # handle
-        c.line([(0.30, 0.90), (0.46, 0.58)], w, 0.07)
-        for arm in ([(0.46, 0.58), (0.36, 0.34), (0.30, 0.16)], [(0.46, 0.58), (0.62, 0.38), (0.74, 0.22)]):
-            c.line(arm, shade(w, 0.65), 0.10)
-            c.line(arm, w, 0.06)
-        c.line([(0.30, 0.18), (0.60, 0.40), (0.74, 0.24)], band, 0.035)  # band
-        c.circle(0.60, 0.40, 0.07, shade(band, 0.7))  # pouch
-        c.circle(0.60, 0.40, 0.045, hexc("#9aa0a6"))  # pebble
-        c.line([(0.38, 0.74), (0.42, 0.66)], hexc("#b8a27a"), 0.08)  # twine grip
     return draw
 
 

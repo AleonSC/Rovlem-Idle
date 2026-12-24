@@ -1,8 +1,9 @@
 """Leather, robes, capes, boots, gloves and Thieving's stealth gear. Every tier keeps the shape and the mark it has on you (art/worn/leather.py,
 robes.py, hunting.py, extras.py). Heads look right, as worn."""
-from gear_kit import *  # noqa: F401,F403
-from gear_kit import METALS as M
-from plate import cuirass, diamond, greaves, leaf
+from ..beasts.clay import ramp
+from ..plain import CREAM, EMBER, GOLD, HIDE, INK, LEAF, PLUM, RED, SACK, SLATE, WHITE, WOOD, box, flat, oval, plain
+from .kit import BONE, CYAN, MOSS, NIGHT, PINK, TEAL, star, METALS as M
+from .plate import cuirass, leaf
 
 LEATHER = {"leather": ramp("#40240f", "#7c5028", "#b07c44", "#d8a86c", "#f6d8a4"), "studded": ramp("#48180a", "#86381a", "#bc5a2c", "#e08450", "#ffbc8c"),
            "hardleather": ramp("#28140e", "#4e2c1c", "#7a4a30", "#a47050", "#d0a080"), "bogleather": ramp("#141f12", "#2e4224", "#4c683a", "#74905a", "#a8c088"),

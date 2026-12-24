@@ -329,21 +329,6 @@ def treasury():
 
 # ---- Stealth gear: unique finds from Thieving jobs, at least one per gear slot (Stealth.cs), shadowy tones with a hint of the mark ----
 
-def eelskin_gloves():
-    """Fisherman: slick blue-green gloves with a sheen."""
-    skin = hexc("#3a6a6a")
-
-    def draw(c):
-        c.ellipse(0.10, 0.84, 0.90, 0.94, (0, 0, 0, 60))
-        c.poly([(0.14, 0.86), (0.12, 0.46), (0.20, 0.24), (0.26, 0.44), (0.30, 0.20), (0.36, 0.44), (0.42, 0.26), (0.46, 0.52), (0.44, 0.86)], skin)
-        c.poly([(0.52, 0.88), (0.54, 0.50), (0.60, 0.28), (0.66, 0.46), (0.70, 0.22), (0.76, 0.46), (0.82, 0.30), (0.88, 0.50), (0.84, 0.88)], shade(skin, 0.8))
-        c.line([(0.20, 0.56), (0.30, 0.74)], hexc("#a8e0d8"), 0.025)  # sheen
-        c.line([(0.62, 0.58), (0.70, 0.74)], hexc("#8ac8c0"), 0.02)
-        c.rect(0.14, 0.78, 0.44, 0.86, shade(skin, 0.6))
-        c.rect(0.52, 0.80, 0.84, 0.88, shade(skin, 0.5))
-    return draw
-
-
 def decoy_purse():
     """Merchant: a fat coin purse full of pebbles."""
     leather = hexc("#7a4a2a")
@@ -357,40 +342,6 @@ def decoy_purse():
         for x, y in ((0.36, 0.62), (0.52, 0.70), (0.44, 0.78)):
             c.circle(x, y, 0.05, hexc("#8a8a8a"))  # pebbles bulging through
             c.circle(x - 0.015, y - 0.015, 0.02, hexc("#b8b8b8"))
-    return draw
-
-
-def felt_slippers():
-    """Courier: a pair of soft grey slippers, side on."""
-    felt = hexc("#6a6a78")
-
-    def shoe(c, dx, dy, col):
-        c.poly([(0.06 + dx, 0.62 + dy), (0.12 + dx, 0.46 + dy), (0.30 + dx, 0.44 + dy), (0.44 + dx, 0.54 + dy),
-                (0.58 + dx, 0.58 + dy), (0.62 + dx, 0.66 + dy), (0.56 + dx, 0.72 + dy), (0.08 + dx, 0.72 + dy)], col)
-        c.rect(0.06 + dx, 0.68 + dy, 0.60 + dx, 0.74 + dy, hexc("#3a3030"))  # thin felt sole
-        c.ellipse(0.12 + dx, 0.44 + dy, 0.30 + dx, 0.52 + dy, shade(col, 0.5))  # opening
-        c.circle(0.52 + dx, 0.56 + dy, 0.045, hexc("#a8413a"))  # pompom
-
-    def draw(c):
-        c.ellipse(0.06, 0.84, 0.94, 0.96, (0, 0, 0, 60))
-        shoe(c, 0.30, -0.16, shade(felt, 0.8))
-        shoe(c, 0.02, 0.12, felt)
-    return draw
-
-
-def masquerade_mask():
-    """Noble: a purple masquerade mask with a gold trim and a feather."""
-    purple, gold = hexc("#5a2a6a"), hexc("#e2b23f")
-
-    def draw(c):
-        c.line([(0.78, 0.36), (0.92, 0.06)], hexc("#d04060"), 0.06)  # feather
-        c.line([(0.78, 0.36), (0.92, 0.06)], hexc("#f0a0b0"), 0.015)
-        c.poly([(0.06, 0.40), (0.50, 0.48), (0.94, 0.40), (0.86, 0.66), (0.62, 0.72), (0.50, 0.62), (0.38, 0.72), (0.14, 0.66)], gold)
-        c.poly([(0.10, 0.42), (0.50, 0.50), (0.90, 0.42), (0.83, 0.63), (0.62, 0.68), (0.50, 0.59), (0.38, 0.68), (0.17, 0.63)], purple)
-        c.ellipse(0.20, 0.50, 0.40, 0.62, (0, 0, 0, 0))
-        c.ellipse(0.20, 0.50, 0.40, 0.62, hexc("#1a1020"))
-        c.ellipse(0.60, 0.50, 0.80, 0.62, hexc("#1a1020"))
-        c.line([(0.50, 0.66), (0.50, 0.92)], hexc("#3a2a1a"), 0.03)  # handle stick
     return draw
 
 
@@ -410,21 +361,6 @@ def forged_seal():
         c.circle(0.50, 0.18, 0.03, shade(brass, 0.55))
         c.circle(0.74, 0.26, 0.05, wax)
         c.circle(0.73, 0.25, 0.02, shade(wax, 1.4))
-    return draw
-
-
-def midnight_cloak():
-    """Knight: a deep blue-black hooded cloak with a silver clasp."""
-    cloth = hexc("#1e2440")
-
-    def draw(c):
-        c.ellipse(0.12, 0.86, 0.88, 0.96, (0, 0, 0, 70))
-        c.poly([(0.50, 0.06), (0.70, 0.14), (0.76, 0.34), (0.88, 0.90), (0.12, 0.90), (0.24, 0.34), (0.30, 0.14)], cloth)
-        c.poly([(0.50, 0.06), (0.70, 0.14), (0.76, 0.34), (0.88, 0.90), (0.56, 0.90), (0.52, 0.36)], shade(cloth, 0.7))
-        c.ellipse(0.36, 0.18, 0.64, 0.40, hexc("#080a14"))  # inside the hood
-        for x in (0.34, 0.50, 0.66):
-            c.line([(x, 0.50), (x - 0.04, 0.88)], shade(cloth, 1.35), 0.015)  # folds
-        c.circle(0.50, 0.44, 0.045, hexc("#c9ced6"))
     return draw
 
 
@@ -482,7 +418,4 @@ def shadow_key():
     return draw
 
 
-STEALTH_ITEMS = { "eelskin_gloves": eelskin_gloves,
-    "decoy_purse": decoy_purse, "felt_slippers": felt_slippers, "masquerade_mask": masquerade_mask,
-    "forged_seal": forged_seal, "midnight_cloak": midnight_cloak, "hushstone": hushstone, "shadow_key": shadow_key, "smoke_pellets": smoke_pellets,
-}
+STEALTH_ITEMS = {"decoy_purse": decoy_purse, "forged_seal": forged_seal, "hushstone": hushstone, "shadow_key": shadow_key, "smoke_pellets": smoke_pellets}

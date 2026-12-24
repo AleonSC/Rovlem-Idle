@@ -1,7 +1,7 @@
 """Subjects"""
 
 from .look_weapons import ICONS as WEAPON_ICONS
-from .worn.icons import WORN_ICONS
+from .item_icons import ITEM_ICONS
 from .beasts import beast
 from .basics import bar, bones, coal, coins, feather, fishing_spot, log, nest, ore, player, shrimp, tree
 from .rocks import ROCK_DRAW
@@ -18,7 +18,7 @@ from .gear import GEAR_METALS
 from .late_monsters import fish, fish_spot, reaper
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, totem, totem_id
 from .survival import SURVIVAL_ICONS
-from .ranged_magic import ARROWS, arrows, slingshot, icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
+from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
 from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, ash, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic
 from .herblore import POTIONS, apothecary_table, icon_mortar, pet_toad, potion, vial
 from .arcana import SPELLS, arcane_lectern, icon_orb, pet_moth
@@ -184,9 +184,8 @@ SUBJECTS = {
     "pet_cooking": ("Pets", pet_raccoon()),
     "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
-    # Gear (smithed in three metals, plus monster-only pieces) and the higher monsters
-    **WORN_ICONS,
-    # Training supplies (the shop's rations, training ammo and training gear)
+    **ITEM_ICONS,  # weapons, armour and other gear (item_icons/)
+    # Training supplies (the shop's rations and training glyph)
     **{k: ("Items", v) for k, v in TRAINING_ITEMS.items()},
     "bandit": ("Monsters", beast("bandit")),
     "skeleton": ("Monsters", beast("skeleton")),
@@ -306,8 +305,6 @@ SUBJECTS = {
     "pet_ranged": ("Pets", pet_falcon()),
     "pet_magic": ("Pets", pet_owl()),
     # Tier 0 weapons (Training Yard drops, no ammo)
-    "slingshot": ("Items", slingshot()),
-    **{"arrow_" + t: ("Items", arrows(t)) for t in ARROWS},
     # The Astral Bow and Staff: elderwood set with astralite (worn at 95)
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
