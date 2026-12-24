@@ -1,24 +1,21 @@
-# Item icons in the new look (mockup, 2026-12-24)
+# Item icons in the new look (2026-12-24)
 
-The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "Item and gear icons"), a group at a time.
+The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "Item and gear icons"), a group at a time, a sheet of each first.
 
-**Group 1, weapons and armour (219 icons): waiting for the owner's word.**
+| Group | Pictures (now above, new below) | State |
+|---|---|---|
+| 1. Weapons and armour (219) | `1-plate`, `2-leather-and-robes`, `3-bows-staves-arrows`, `4-rare-and-stealth`, `5-small` | In the game (`Tools/ArtGen/art/item_icons/`) |
+| 2. Wood, ore, bars, gems, hides, cloth, Hunter's finds (89) | `6-wood-ore-bars`, `7-hides-gems-rest`, `8-small` | Mockup: waiting for the owner's word |
+| 3. Food, fish and farm goods | | To draw |
+| 4. Potions, incense, glyphs and relics | | To draw |
+| 5. Jewellery, totems, Hunter's and Thieving's finds | | To draw |
+| 6. Furniture and the rest | | To draw |
 
-| Picture | Shows (now above, new below) |
-|---|---|
-| `1-plate` | The ten metals: sword, shield, helmet, body, legs |
-| `2-leather-and-robes` | The ten hides and the ten cloths |
-| `3-bows-staves-arrows` | Every wood and horn; every arrow |
-| `4-rare-and-stealth` | Rare drops, Hunter's gear, stealth gear, training gear |
-| `5-small` | All of them at 64 px, as in a bank slot |
+**Group 2, to know**
+- Logs show their tree: an oak leaf, willow leaves, a maple leaf, yew berries, iron bands, a glowing vein.
+- Each ore has its own shape in the rock (nuggets, bands, a vein, crystals), not one rock in eleven colours.
+- Bars carry the sign of the plate set they make: Steel's cross, Duskite's gem, Starforged's sun. Copper, iron, silver and gold are plain.
+- Each gem has a cut of its own; the rings and amulets of group 5 will use the same cuts.
+- Hides match the leather armour made of them.
 
-- Every tier keeps its own shape and colour, close to what you see worn. A plate set from Steel up shares one sign (Titanium: teal bands).
-- Bodies and legs fill the frame now; boots and gloves show one, not a pair; an arrow is one arrow, not a bundle.
-- The halo round the top tiers is gone: at a glance it read as noise.
-- Also drawn, not on the sheets: the unstrung bows and the staves without their stones.
-- The gear on your character isn't touched.
-
-**Next groups**: bars, ores, logs and building materials; food, fish and farm goods; potions, incense, glyphs and relics; jewellery, totems and
-Hunter's and Thieving's finds; furniture.
-
-**Redo**: `python3 make.py`. Drawn in `weapons.py`, `plate.py` and `cloth.py`, colours in `gear_kit.py`; they move to `Tools/ArtGen/art/` when approved.
+**Redo**: `python3 make.py` (group 2; the icons are in `materials.py`).
