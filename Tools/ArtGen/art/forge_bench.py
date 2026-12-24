@@ -34,7 +34,6 @@ FIXED = dict({"wood": WOOD, "tongs": TONGS, "tongs2": TONGS2, "flash": FLASH, "m
              **{"flame%d" % i: c for i, c in enumerate(FLAME)}, **{"spark%d" % p: heat_col(1 - p * .13) for p in range(8)})
 ORES = {"bronze": "copper", "steel": "iron", "starforged": "skyshard"}  # else the metal's own
 METALS = ("copper", "bronze", "iron", "steel", "duskite", "starsteel", "starforged", "aurorite", "astralite", "titanium", "silver", "gold")
-SHADOWED = ("crowbar", "wheelbarrow", "mine_cart", "tool_chest", "iron_stove")  # may have a shadow painted under them
 
 
 def raw(node_id):
@@ -44,18 +43,12 @@ def raw(node_id):
     return "ore_" + ORES.get(metal, metal) if parts[0] == "smelt" else "bar_" + metal
 
 
-def trim(a, shadow=False):
+def trim(a):
     """A 32 px item sprite cut to what's solid of it."""
     a = np.asarray(a).copy()
     a[a[..., 3] < 200] = 0
     a = Image.fromarray(a, "RGBA")
-    a = a.crop(a.getbbox())
-    b = np.asarray(a).astype(int)
-    n = len(b)
-    dark = [b[y][b[y][:, 3] > 0][:, :3].sum(axis=1).mean() < 135 for y in range(n)]
-    while shadow and n > 2 and dark[n - 1] and dark[n - 2]:
-        n -= 1
-    return a.crop((0, 0, a.width, n))
+    return a.crop(a.getbbox())
 
 
 def cooling(a, k):
@@ -375,7 +368,7 @@ def _hop(kind, fin, i):
 def node_clips(node_id, item, start):
     """A recipe's clips for the strip. item, start: the 32 px sprites of what it makes and of raw()."""
     kind = node_id[:5]
-    item, start = trim(item, node_id[len("smith_"):] in SHADOWED), trim(start)
+    item, start = trim(item), trim(start)
     fin = finished(kind, item)
 
     def at(s, f):

@@ -1,4 +1,4 @@
-"""Arcana (ContentDb.ArcanaSkill): the skill icon, the pet (a moon moth), the Arcane Lectern, the wells' spell sprites
+"""Arcana (ContentDb.ArcanaSkill): the skill icon, the pet (a moon moth), the wells' spell sprites
 (Nodes/cast_*), the backdrops (node list, portrait, work-scene bar) and the alchemy circle the worker casts over."""
 import math
 
@@ -56,26 +56,6 @@ def pet_moth():
         _eye(c, 0.54, 0.36, 0.025)
         _spark(c, 0.12, 0.76, 0.025)
         _spark(c, 0.88, 0.72, 0.025)
-    return draw
-
-
-def arcane_lectern():
-    """Arcana's workplace: an oak lectern carved with a rune, an open book on it and a candle."""
-    wood, dark = hexc("#8a5a32"), hexc("#5a3b1f")
-
-    def draw(c):
-        c.rect(0.42, 0.50, 0.58, 0.88, dark)
-        c.rect(0.44, 0.50, 0.56, 0.86, wood)
-        c.rect(0.30, 0.86, 0.70, 0.94, dark)
-        c.poly([(0.14, 0.36), (0.86, 0.26), (0.86, 0.34), (0.14, 0.50)], dark)
-        c.poly([(0.16, 0.36), (0.84, 0.27), (0.84, 0.32), (0.16, 0.46)], wood)
-        c.poly([(0.20, 0.28), (0.48, 0.24), (0.50, 0.34), (0.22, 0.40)], hexc("#efe3c8"))  # the open book
-        c.poly([(0.50, 0.24), (0.80, 0.20), (0.80, 0.30), (0.50, 0.34)], hexc("#e2d4b4"))
-        for y in (0.29, 0.32):
-            c.line([(0.25, y + 0.02), (0.44, y - 0.01)], hexc("#7a6aa0"), 0.015)
-        c.circle(0.50, 0.68, 0.05, hexc(VIOLET))  # carved rune
-        c.rect(0.80, 0.08, 0.86, 0.22, hexc("#efe8da"))  # candle
-        c.circle(0.83, 0.05, 0.03, hexc("#ffd060"))
     return draw
 
 

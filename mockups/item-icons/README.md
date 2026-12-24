@@ -10,7 +10,7 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 | 3. Food, fish and farm goods (123) | `12-fish-and-meat`, `13-dishes-and-drinks`, `14-farm`, `15-small` | In the game (`food.py`, `farm.py`) |
 | 4. Potions, philters, incense, glyphs, relics, wish orbs (55) | `16-potions-and-incense`, `17-glyphs-and-relics`, `18-small` | In the game (`potions.py`, `magic.py`) |
 | 5. Jewellery, totems, lockpicks and Thieving's finds (64) | `19-jewellery`, `20-totems-and-finds`, `21-small` | In the game (`jewels.py`, `finds.py`) |
-| 6. Furniture, farm animals, workplaces, boats, maps and prize ribbons (93) | `22-farm-animals`, `23-furniture`, `24-workplaces-boats-maps`, `25-ribbons`, `26-small` | Mockup: waiting for the owner's word |
+| 6. Furniture, farm animals, workplaces, boats, maps and prize ribbons (93) | `22-farm-animals`, `23-furniture`, `24-workplaces-boats-maps`, `25-ribbons`, `26-small` | In the game (`animals.py`, `furniture.py`, `places.py`, `ribbons.py`) |
 
 **Group 2, to know**
 - Logs show their tree: an oak leaf, willow leaves, a maple leaf, yew berries, iron bands, a glowing vein.
@@ -54,6 +54,6 @@ The owner asked for every item icon in the icon standard (`CONTENT_RULES.md` "It
 - Rare animals have no sparkles (nothing floats, the icon rules). Each has a coat of its own and mostly one more thing: a moon, a bell, a rose, curled horns.
 - A ribbon keeps its two colours and shows its monster on the button: a mask for the bandit, a paw for the cave hound, a bell for the field cow. It used to be the same gold button on all 27.
 - The boards show ribbons in the icon only; in the house they hold the ones you pin.
-- Every workplace shows the tools of its trade, and boats sit in the water.
+- Every workplace shows the tools of its trade, and boats sit in the water (dry on Crafting's bench).
 
-**Redo**: `python3 make.py` (group 6; the drawings are in `animals.py`, `furniture.py`, `places.py`, `ribbons.py`).
+**Redo**: `python3 make.py` (group 6; for another group, give it that group's module, lines and `BEFORE`).

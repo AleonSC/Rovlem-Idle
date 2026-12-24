@@ -1,15 +1,15 @@
 """Workplaces, boats and maps in the icon standard (CONTENT_RULES.md "Item and gear icons"). A workplace is its bench or its tool with the one
 thing that tells the trade. Id -> icon."""
+import functools
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.farm import PUMPKIN, STRAW, leaf
-from art.item_icons.finds import WOODS
-from art.item_icons.food import CHAR, YOLK
-from art.item_icons.kit import METALS, VIOLET, star
-from art.plain import CREAM, EMBER, GLASS, GOLD, HIDE, INK, LEAF, PALE, RED, SACK, SEA, STONE, WHITE, box, flat, oval, plain, roll, shaped
-from furniture import IRON, board, flame, pair
+from ..beasts.clay import ramp
+from .farm import PUMPKIN, STRAW, leaf
+from .finds import WOODS
+from .food import CHAR, YOLK
+from .kit import METALS, VIOLET, star
+from ..plain import CREAM, EMBER, GLASS, GOLD, HIDE, INK, LEAF, PALE, RED, SACK, SEA, STONE, WHITE, box, flat, oval, plain, roll, shaped
+from .furniture import IRON, board, flame, pair
 
 DEAL, OAK = WOODS["normal"], WOODS["oak"]
 WAVE = ramp("#1c4c84", "#3478b8", "#64a8e0", "#a4d4f8", "#e4f6ff")
@@ -224,17 +224,18 @@ def waves(c, y=3):
         c.plate([(x - 3.6, 1.8), (x + 3.6, 1.8), (x + 3.4, y), (x, y + 2.4), (x - 3.4, y)], WAVE, bevel=.8, edge=0)
 
 
-def rowboat(c):
+def rowboat(c, afloat=True):
     for s in (1, -1):  # the oars, crossed
         c.limb([(s * 9, 13, 1.4), (s * -8.6, 25, 1.4)], PALE)
         c.plate([(s * -6, 24.6), (s * -8, 21.4), (s * -13.4, 24.6), (s * -14, 28.4), (s * -11, 29.6)], PALE, bevel=1, lift=1)
     c.plate([(-13, 16), (0, 18), (13, 16), (8, 12), (-8, 12)], INK, bevel=0)
     board(c, -7, 13, 7, 15.6, DEAL, lift=0)
     hull(c, DEAL, 14, 4, 12, PALE, 4)
-    waves(c, 2.6)
+    if afloat:
+        waves(c, 2.6)
 
 
-def raft(c):
+def raft(c, afloat=True):
     """Logs side by side, lashed, and a pole."""
     for i in range(5):
         x = -10.8 + i * 5.4
@@ -244,18 +245,20 @@ def raft(c):
         c.limb([(-w, y, 1.3), (w, y, 1.3)], SACK, lift=1)
     c.limb([(-2, 16, 1.3), (-2, 29, 1.2)], PALE)
     c.plate([(-1.4, 29.4), (9, 26), (-1.4, 21.6)], RED, bevel=1)
-    waves(c, 3)
+    if afloat:
+        waves(c, 3)
 
 
-def skiff(c):
+def skiff(c, afloat=True):
     c.limb([(0, 9, 1.3), (0, 29.4, 1.2)], DEAL)
     c.plate([(1.4, 29), (1.4, 13), (13, 13)], WHITE, bevel=1.4)
     c.plate([(-1.4, 26), (-1.4, 13), (-9.6, 13)], RED, bevel=1.2)
     hull(c, DEAL, 13, 4, 10, GOLD, 2)
-    waves(c, 2.4)
+    if afloat:
+        waves(c, 2.4)
 
 
-def ship(c):
+def ship(c, afloat=True):
     for x, top in ((-8.4, 24), (0, 30), (8.4, 24)):
         c.limb([(x, 10, 1.1), (x, top, 1.1)], DEAL)
     c.plate([(.6, 30.4), (6, 29), (.6, 27.4)], RED, bevel=.5)
@@ -265,7 +268,8 @@ def ship(c):
     hull(c, DEAL, 14, 4, 11.4, GOLD, 4.4)
     for x in (-6, 0, 6):
         flat(c, box(x - 1, 6.4, x + 1, 8.4), INK)
-    waves(c, 2)
+    if afloat:
+        waves(c, 2)
 
 
 # ---------------- Maps ----------------
@@ -310,3 +314,4 @@ def sea_chart(c):
 ICONS = {f.__name__: plain(f) for f in (
     logging_camp, mine_cart, wheelbarrow, foragers_basket, bellows, iron_stove, tool_chest, scribes_desk, fletchers_bench, carpenters_bench, hunting_blind, hay_rack, altar,
     apothecary_table, arcane_lectern, rowboat, raft, skiff, ship, treasure_map, scouting_report, sea_chart)}
+ASHORE = {f.__name__: plain(functools.partial(f, afloat=False)) for f in (rowboat, raft, skiff, ship)}  # on the bench they are built on (anim.py)

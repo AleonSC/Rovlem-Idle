@@ -2,13 +2,22 @@
 what it stands for on the button. Id -> icon."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.construction import RIBBONS
-from art.item_icons.farm import STRAW, leaf
-from art.item_icons.kit import BONE, CYAN, METALS, NIGHT, PINK, star
-from art.plain import EMBER, GOLD, HIDE, INK, RED, STONE, WHITE, WOOD, box, flat, plain, tones
+from ..beasts.clay import ramp
+from .farm import STRAW, leaf
+from .kit import BONE, CYAN, METALS, NIGHT, PINK, star
+from ..plain import EMBER, GOLD, HIDE, INK, RED, STONE, WHITE, WOOD, box, flat, plain, tones
 
+# Every monster's ribbon (ContentDb.Ribbons: ribbon_<monster id>, in content.MonsterList order): rosette, ring, tails.
+RIBBONS = {
+    "cave_hound": ("#6f6257", "#ffb13d"), "troll_digger": ("#8b8a6a", "#b9bec6"), "old_mossback": ("#4a7a2e", "#c2483f"),
+    "straw_dummy": ("#d8b860", "#f4e2a0"), "wooden_dummy": ("#a8784a", "#e0c090"), "armoured_dummy": ("#8a96a8", "#dde4ec"),
+    "chicken": ("#e8e4dc", "#e06a4a"), "goblin": ("#5a9a3a", "#c8e07a"), "bandit": ("#3a3a48", "#c2384a"),
+    "skeleton": ("#d8d4c4", "#6a6a74"), "troll": ("#6a7a4a", "#b8a070"), "wyvern": ("#3a7a6a", "#e8a040"),
+    "stone_golem": ("#7a746c", "#c8c0b0"), "wraith": ("#4a3a6a", "#a8e0d0"), "frost_giant": ("#6aa8d8", "#eef6ff"),
+    "field_cow": ("#f0e6d8", "#8a4e3a"), "wild_ox": ("#5a3c34", "#d8c49a"), "barrow_viper": ("#8a7c34", "#3a2a2c"), "snow_wolf": ("#c4d6e8", "#3a6aa0"),
+    "giant_spider": ("#46345c", "#ff5a4a"), "harpy": ("#a05a30", "#f4e6c4"), "gem_moth": ("#a84e90", "#6cacf8"), "will_o_wisp": ("#1f8a72", "#b2ffd2"), "phoenix": ("#cc3a26", "#ffce58"),
+    "elder_drake": ("#a8302a", "#f0b03a"), "rift_stalker": ("#5a2a8a", "#e070e0"), "astral_titan": ("#2a2a6a", "#c9c4ff"),
+}
 BLACK = ramp("#08060a", "#18141c", "#2c2632", "#484050", "#746c7c")
 PELT = ramp("#1c2c44", "#3c5c84", "#6c94bc", "#a8c8e4", "#e4f4ff")
 GOB = ramp("#1c3c0c", "#38701c", "#5ca830", "#94d85c", "#d4f8a4")

@@ -31,6 +31,7 @@ from .craft_bench import HOP, HOP_FRAMES, PARTS, ST, STEPS
 from .craft_strip import DITHER, TAU
 from .forge import heat_col
 from .forge_bench import trim
+from .plain import EMBER, GOLD
 
 KINDS = ("saw", "join", "lay", "mould", "glass", "paint")
 VERBS = ["build_" + k for k in KINDS]
@@ -49,6 +50,7 @@ WOOD = {"oak_chair": "oak", "oak_bookshelf": "oak", "oak_door": "oak", "ribbon_b
         "ironwood_throne": "ironwood", "elder_wardrobe": "elderwood"}
 BARE = {"chandelier": (206, 160, 66), "armour_stand": (150, 158, 176)}  # framed in metal
 PRIMER = {"golden_statue": (190, 186, 184)}  # else canvas
+FIRE = set(EMBER + GOLD)
 PLANK, PALE, HAFT, IRON = (158, 108, 66), (222, 180, 120), (146, 98, 60), (150, 156, 172)
 STONE, CLAY, CLAY2, RED, GLASS = (150, 144, 138), (150, 106, 86), (178, 132, 108), (188, 84, 62), (150, 206, 224)
 NAIL, MORTAR, FLASH = (206, 212, 222), (236, 230, 218), (255, 250, 220)
@@ -328,7 +330,7 @@ def built(node_id, item, s, top):
         done = on & (h - yy <= (.55 * h if s == 4 else 0))
         out[done] = a[done]
     elif k == "lay":
-        fire = (a[..., 0] > 200) & (a[..., 2] < 130) & (yy > h * .4)  # not lit yet
+        fire = np.array([[tuple(int(v) for v in p[:3]) in FIRE for p in row] for row in a]) & (yy > h * .4)  # not lit yet
         a[fire, :3] = (52, 40, 40)
         cut, out = COURSE[s] - top, a.copy()
         out[yy < cut] = 0
@@ -365,7 +367,7 @@ def stood(node_id, item):
     k = kind(node_id)
     if item_of(node_id) == "red_rug":
         item = rug(item)
-    foot = 32 if k == "paint" and item.height < 26 else BENCH if k == "join" and item.height <= LOW else 33 if k == "mould" else BASE
+    foot = 32 if k == "paint" and "statue" not in node_id else BENCH if k == "join" and item.height <= LOW else 33 if k == "mould" else BASE
     x = LEFT if k == "join" else 51 - item.width // 2 if k == "mould" else MID - item.width // 2
     return item, x, max(0, foot - item.height), foot
 

@@ -5,12 +5,9 @@ import subprocess
 
 from PIL import Image, ImageDraw
 
-import animals
-import furniture
 import gamekit  # noqa: F401
-import places
-import ribbons
 from art.core import font
+from art.item_icons import animals, furniture, places, ribbons
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BEFORE = "9b72322db"  # the last commit with this group's first icons

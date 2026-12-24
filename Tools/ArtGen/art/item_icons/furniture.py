@@ -2,13 +2,12 @@
 keep their own drawings: there a stool must be smaller than a wardrobe. Id -> icon."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.finds import WOODS
-from art.item_icons.food import CHAR, CHINA, YOLK
-from art.item_icons.kit import METALS, star
-from art.item_icons.materials import BRICK
-from art.plain import CREAM, EMBER, GLASS, GOLD, GREY, INK, LEAF, PALE, PLUM, RED, SEA, SLATE, STONE, WHITE, box, flat, oval, plain, roll, shaped
+from ..beasts.clay import ramp
+from .finds import WOODS
+from .food import CHAR, CHINA, YOLK
+from .kit import METALS, star
+from .materials import BRICK
+from ..plain import CREAM, EMBER, GLASS, GOLD, GREY, INK, LEAF, PALE, PLUM, RED, SEA, SLATE, STONE, WHITE, box, flat, oval, plain, roll, shaped
 
 OAK, MAPLE, WILLOW, YEW, DARKWOOD, ELDER, DEAL = (WOODS[k] for k in ("oak", "maple", "willow", "yew", "ironwood", "elderwood", "normal"))
 IRON = ramp("#14161c", "#2c303a", "#484e5a", "#707886", "#a4acb8")

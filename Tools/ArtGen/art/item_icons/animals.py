@@ -1,11 +1,10 @@
 """Husbandry's animals in the icon standard (CONTENT_RULES.md "Item and gear icons"), all facing left. A rare one is its plain one in
 another coat, with one thing of its own; nothing sparkles round it. Id -> icon."""
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.farm import GRAPE, MINT, WOOLLY, leaf
-from art.item_icons.kit import NIGHT, PINK, star
-from art.item_icons.materials import ICE
-from art.plain import CREAM, EMBER, GOLD, INK, LEAF, RED, SLATE, WHITE, box, flat, plain
+from ..beasts.clay import ramp
+from .farm import GRAPE, MINT, WOOLLY, leaf
+from .kit import NIGHT, PINK, star
+from .materials import ICE
+from ..plain import CREAM, EMBER, GOLD, INK, LEAF, RED, SLATE, WHITE, box, flat, plain
 
 HENNY = ramp("#4c1c0c", "#8c4420", "#c47038", "#ec9c60", "#ffd0a4")
 HENDARK = ramp("#34140c", "#602c18", "#8c4824", "#b86c40", "#e4a478")

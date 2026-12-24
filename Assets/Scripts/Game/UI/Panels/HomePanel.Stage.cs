@@ -351,9 +351,10 @@ namespace Lemrov.Unity.UI
             return new Rect(x, y, size, size);
         }
 
-        static Texture2D PieceArt(string itemId, FurnitureDef f)
+        /// <summary>A piece as it stands in a room, at its size next to the others (its item icon fills its frame).</summary>
+        static Texture2D PieceArt(string itemId)
         {
-            return f.Kind == FurnitureKind.Rug ? Art.Load("Home", "flat_" + itemId) ?? Art.Item(itemId) : Art.Item(itemId);
+            return Art.Load("Home", "piece_" + itemId) ?? Art.Item(itemId);
         }
 
         /// <summary>A piece as it stands in a room: its shadow, its sprite and the ribbons on its pegs.</summary>
@@ -367,16 +368,16 @@ namespace Lemrov.Unity.UI
                 var d = Drawn(itemId);
                 e.Add(Put(Ui.Div("home-shadow", "wall"), d.x * b.width + 2, d.y * b.height + 3, d.width * b.width - 1, d.height * b.height));
             }
-            var sprite = Put(Art.Sprite(PieceArt(itemId, f), 0, game.Content.ItemName(itemId), "home-piece-sprite"), 0, 0, b.width, b.height);
+            var sprite = Put(Art.Sprite(PieceArt(itemId), 0, game.Content.ItemName(itemId), "home-piece-sprite"), 0, 0, b.width, b.height);
             if (flip) sprite.style.scale = new Scale(new Vector2(-1f, 1f));
             e.Add(sprite);
             if (ribbons != null)
                 for (int i = 0; i < ribbons.Length; i++)
                     if (ribbons[i] != null)
                     {
-                        // The pegs in the board's 32 px sprite (artgen: one row at y 6; the grand board two, y 5 and 14).
+                        // The pegs in the board's 32 px art (construction.py RIBBON_PEGS: one row at y 6; the grand board two, y 5 and 14).
                         float k = b.width / 32f, px = 9 + 7 * (i % 3), py = ribbons.Length <= 3 ? 6 : i < 3 ? 5 : 14;
-                        e.Add(Put(Art.Sprite(Art.Item(ribbons[i]), 0, ribbons[i], "home-piece-sprite"), (px - 4.5f) * k, (py - 2) * k, 10 * k, 10 * k));
+                        e.Add(Put(Art.Sprite(Art.Item(ribbons[i]), 0, ribbons[i], "home-piece-sprite"), (px - 3.75f) * k, (py - 1.7f) * k, 8.5f * k, 8.5f * k));
                     }
             Ui.NoPicking(e);
             return e;
@@ -407,14 +408,14 @@ namespace Lemrov.Unity.UI
 
         static readonly Dictionary<string, Rect> drawn = new Dictionary<string, Rect>();
 
-        /// <summary>The part of an item's sprite that is drawn, 0..1 (what a click on it hits, and its outline).</summary>
+        /// <summary>The part of a piece's art that is drawn, 0..1 (what a click on it hits, and its outline).</summary>
         static Rect Drawn(string itemId)
         {
             Rect r;
             if (drawn.TryGetValue(itemId, out r)) return r;
             r = new Rect(0, 0, 1, 1);
-            var tex = Art.Item(itemId);
-            if (tex != null && tex.isReadable) // item art is (PixelArtImporter)
+            var tex = PieceArt(itemId);
+            if (tex != null && tex.isReadable) // it is (PixelArtImporter)
             {
                 var px = tex.GetPixels32();
                 int w = tex.width, h = tex.height, x0 = w, x1 = 0, y0 = h, y1 = 0;
