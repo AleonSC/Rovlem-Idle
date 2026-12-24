@@ -12,6 +12,19 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The robes' fabrics are drawn again (mockups/item-icons)
+- Decision: "Use the folded fabrics and put them all in": set B of `10-fabrics` (each cloth a folded square; Harpy Feather and Phoenix Plume are feathers),
+  and the 36 leather and robe icons and 4 hides go in the game with them.
+- Why: "The fabrics look bad", of the first ones, where every fabric was a different thing.
+- Rejected: the first fabric icons; set A, a bolt with a length hanging off it.
+
+## 2026-12-24: The material icons go in the game, the newest leather and robes are drawn next (mockups/item-icons)
+- Decision: "Yes, draw the 36 and put the 89 in". The wood, ore, bar, gem, hide, cloth and Hunter icons are in. Snakeskin, Pigskin, Shadowhide
+  and the nine new robes, with their hides and fabrics, are drawn next (the entry above).
+- Why: not given (the new sets stood out next to the redrawn ones).
+- Details (Claude's choice): 88 went in, as the Tanned Hide is gone (the Fox Pelt took its place and is in the new sheet). Bog Hide is crocodile skin,
+  because only the Mire Crocodile gives it.
+
 ## 2026-12-24: The weapon and armour icons go in the game (mockups/item-icons)
 - Decision: "Yes put them in and start the next group", to the 219 new weapon and armour icons. That includes: no glow round the top tiers, and
   one boot, glove or arrow where the old icons showed a pair or a bundle.

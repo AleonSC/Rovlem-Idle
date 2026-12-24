@@ -6,60 +6,6 @@ from .core import hexc, shade
 from . import arms, look_weapons, outfit_art, wardrobe
 
 
-def log(bark, end):
-    bark, end = hexc(bark), hexc(end)
-
-    def draw(c):
-        # Body lying diagonally: a thick line with a rounded far end.
-        c.line([(0.20, 0.72), (0.70, 0.34)], bark, 0.30)
-        c.circle(0.20, 0.72, 0.15, shade(bark, 0.85))
-        c.line([(0.26, 0.80), (0.74, 0.44)], shade(bark, 0.70), 0.06)  # underside shadow
-        c.line([(0.20, 0.62), (0.58, 0.33)], shade(bark, 1.25), 0.035)  # top highlight
-        for t in (0.35, 0.55):
-            x, y = 0.20 + (0.70 - 0.20) * t, 0.72 + (0.34 - 0.72) * t
-            c.line([(x - 0.06, y - 0.06), (x + 0.03, y + 0.09)], shade(bark, 0.65), 0.025)  # bark cracks
-        # Cut end with growth rings.
-        c.circle(0.72, 0.36, 0.16, shade(end, 0.80))
-        c.circle(0.72, 0.36, 0.13, end)
-        c.circle(0.72, 0.36, 0.085, shade(end, 0.85))
-        c.circle(0.72, 0.36, 0.06, end)
-        c.circle(0.72, 0.36, 0.022, shade(end, 0.75))
-    return draw
-
-
-def ore(rock, metal, specks=5):
-    rock, metal = hexc(rock), hexc(metal)
-
-    def draw(c):
-        pts = [(0.14, 0.70), (0.22, 0.38), (0.42, 0.22), (0.66, 0.26), (0.84, 0.44), (0.86, 0.70), (0.66, 0.84), (0.32, 0.84)]
-        c.poly(pts, rock)
-        c.poly([(0.14, 0.70), (0.32, 0.84), (0.66, 0.84), (0.86, 0.70), (0.70, 0.66), (0.40, 0.70)], shade(rock, 0.72))
-        c.poly([(0.22, 0.38), (0.42, 0.22), (0.56, 0.26), (0.40, 0.36)], shade(rock, 1.25))
-        spots = [(0.36, 0.48, 0.07), (0.58, 0.40, 0.06), (0.66, 0.60, 0.075), (0.44, 0.66, 0.05), (0.26, 0.60, 0.045), (0.74, 0.48, 0.04)]
-        for x, y, r in spots[:specks]:
-            c.circle(x, y, r, shade(metal, 0.75))
-            c.circle(x - r * 0.2, y - r * 0.2, r * 0.7, metal)
-            c.circle(x - r * 0.35, y - r * 0.35, r * 0.28, shade(metal, 1.5))
-    return draw
-
-
-def bar(metal):
-    metal = hexc(metal)
-
-    def draw(c):
-        top = [(0.26, 0.40), (0.66, 0.30), (0.86, 0.42), (0.46, 0.53)]
-        front = [(0.12, 0.58), (0.46, 0.53), (0.46, 0.74), (0.14, 0.78)]
-        side = [(0.46, 0.53), (0.86, 0.42), (0.88, 0.60), (0.46, 0.74)]
-        # Sloped ingot: wide base, narrower top.
-        c.poly([(0.12, 0.58), (0.26, 0.40), (0.46, 0.53)], shade(metal, 0.90))
-        c.poly(front, shade(metal, 0.85))
-        c.poly(side, shade(metal, 0.62))
-        c.poly(top, shade(metal, 1.15))
-        c.line([(0.32, 0.41), (0.62, 0.34)], shade(metal, 1.6), 0.025)
-        c.line([(0.18, 0.62), (0.40, 0.59)], shade(metal, 1.3), 0.02)
-    return draw
-
-
 def shrimp(body):
     body = hexc(body)
 
@@ -175,78 +121,6 @@ def _sword(c, hilt, tip, blade="#c9ced6", guard="#c9a13a", grip="#6b4426"):
     c.line([hilt, (gx, gy)], grip, 0.06)
     c.line([(gx - px, gy - py), (gx + px, gy + py)], guard, 0.06)
     c.circle(hilt[0], hilt[1], 0.045, guard)
-
-
-def feather():
-    body = hexc("#efe8da")
-
-    def draw(c):
-        c.poly([(0.22, 0.84), (0.30, 0.56), (0.48, 0.32), (0.74, 0.14), (0.80, 0.20), (0.66, 0.46), (0.44, 0.68)], body)
-        c.poly([(0.22, 0.84), (0.44, 0.68), (0.66, 0.46), (0.80, 0.20), (0.70, 0.52), (0.46, 0.74)], shade(body, 0.80))
-        c.line([(0.16, 0.92), (0.30, 0.72), (0.52, 0.46), (0.78, 0.17)], hexc("#9c8f78"), 0.03)
-        c.line([(0.38, 0.48), (0.30, 0.56)], shade(body, 0.7), 0.02)
-    return draw
-
-
-def bones():
-    ivory = hexc("#e6dcc4")
-
-    def bone(c, a, b):
-        c.line([a, b], shade(ivory, 0.75), 0.12)
-        c.line([a, b], ivory, 0.08)
-        for (x, y) in (a, b):
-            px, py = _perp(a, b, 0.055)
-            c.circle(x + px, y + py, 0.065, ivory)
-            c.circle(x - px, y - py, 0.065, shade(ivory, 0.85))
-
-    def draw(c):
-        bone(c, (0.22, 0.24), (0.78, 0.78))
-        bone(c, (0.78, 0.24), (0.22, 0.78))
-    return draw
-
-
-def coins():
-    gold = hexc("#e2b23f")
-
-    def draw(c):
-        for i, (x, y) in enumerate([(0.30, 0.74), (0.30, 0.66), (0.30, 0.58), (0.30, 0.50)]):
-            c.ellipse(x - 0.20, y - 0.07, x + 0.20, y + 0.09, shade(gold, 0.62))
-            c.ellipse(x - 0.20, y - 0.09, x + 0.20, y + 0.06, gold if i % 2 == 0 else shade(gold, 0.92))
-        c.circle(0.64, 0.58, 0.24, shade(gold, 0.62))
-        c.circle(0.62, 0.56, 0.22, gold)
-        c.circle(0.62, 0.56, 0.15, shade(gold, 0.82))
-        c.circle(0.60, 0.54, 0.11, gold)
-        c.circle(0.55, 0.47, 0.05, shade(gold, 1.5))
-    return draw
-
-
-def nest():
-    twig, egg = hexc("#8a6237"), hexc("#bfe0e8")
-
-    def draw(c):
-        c.ellipse(0.10, 0.42, 0.90, 0.86, shade(twig, 0.7))
-        c.ellipse(0.12, 0.40, 0.88, 0.78, twig)
-        c.ellipse(0.22, 0.44, 0.78, 0.64, shade(twig, 0.5))
-        for x in (0.36, 0.50, 0.62):
-            c.ellipse(x - 0.08, 0.38, x + 0.08, 0.58, shade(egg, 0.8))
-            c.ellipse(x - 0.07, 0.38, x + 0.06, 0.55, egg)
-            c.circle(x - 0.03, 0.43, 0.02, shade(egg, 1.4))
-        for k in range(4):
-            y = 0.66 + k * 0.04
-            c.line([(0.16 + k * 0.03, y), (0.84 - k * 0.04, y - 0.03)], shade(twig, 1.25 if k % 2 else 0.8), 0.02)
-    return draw
-
-
-def coal():
-    lump = hexc("#2a2725")
-
-    def draw(c):
-        for x, y, r in [(0.34, 0.62, 0.20), (0.64, 0.64, 0.19), (0.50, 0.40, 0.20)]:
-            c.circle(x, y + 0.02, r, shade(lump, 0.6))
-            c.circle(x, y, r * 0.92, lump)
-            c.poly([(x - r * 0.5, y - r * 0.2), (x - r * 0.1, y - r * 0.6), (x + r * 0.1, y - r * 0.3)], hexc("#5d5a58"))
-            c.circle(x - r * 0.35, y - r * 0.4, r * 0.12, hexc("#8f8c88"))
-    return draw
 
 
 def fishing_spot():

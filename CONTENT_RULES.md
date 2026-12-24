@@ -74,8 +74,8 @@ pass. Finish the content instead.
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it, and a second material if it takes one, `Hide2`; give a
       monster around the level it is worn at the drop, and add both to the `LeatherTiersAndHides` test), a robe
       tier in `ContentDb.RobeTiers` (its fabric is added with it: weave it in `RobeRecipes` or give a monster around that level the drop, and add it to the
-      `RobeTiersAndFabrics` test; robes take no glyphs). Add the tier to `LEATHER`/`ROBES`, every new hide to `HIDES` and every new fabric to `FABRICS`, in
-      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up.
+      `RobeTiersAndFabrics` test; robes take no glyphs). Add the tier to `LEATHER`/`ROBES` in
+      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up. Their icons: leather in `art/item_icons/cloth.py`, its hide in `materials.py`, a robe and its fabric (folded cloth: `square`) in `robes.py`.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
       A staff is two recipes too: Crafting carves `blank_<staff>`, and Inscription writes
@@ -173,7 +173,7 @@ pass. Finish the content instead.
 
 ## Item and gear icons
 The owner's standard for every item and gear icon (items, gear, tools, the shop's goods and crew): shaded, but read at a glance.
-Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/item_icons/`. Icons drawn before 2026-12-24, and the leather and robe sets in `art/worn/icons.py`, keep their look until they are redrawn;
+Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/item_icons/`. Icons drawn before 2026-12-24 keep their look until they are redrawn;
 redraw one this way, never touch it up in the old style.
 - [ ] One clear object that fills the 32 x 32 frame. Tell it by its outline alone, at 32 px on a dark card.
 - [ ] Big shapes, three flat tones a colour (`plain` does this), a dark outline. No texture, no small detail that has to be seen (under 2 px).

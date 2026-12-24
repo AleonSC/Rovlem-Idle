@@ -1,4 +1,4 @@
-"""Devotion: pyres, ash, the seven gods and their relics, the altar, censers, the skill icon and the pet."""
+"""Devotion: pyres, the seven gods and their relics, the altar, censers, the skill icon and the pet."""
 
 import math
 
@@ -41,21 +41,6 @@ def pyre(wood):
             c.circle(x0 + 0.03, y + 0.045, 0.04, end)  # cut ends
             c.circle(x1 - 0.03, y + 0.045, 0.04, end)
         _flame(c, 0.50, 0.60, 0.50, 0.24, cols)
-    return draw
-
-
-def ash():
-    """A small grey heap of ash with a last ember in it."""
-    grey = hexc("#8a8682")
-
-    def draw(c):
-        c.ellipse(0.14, 0.56, 0.86, 0.86, shade(grey, 0.7))
-        c.poly([(0.18, 0.74), (0.36, 0.48), (0.52, 0.40), (0.68, 0.50), (0.84, 0.74)], grey)
-        c.poly([(0.36, 0.52), (0.52, 0.42), (0.60, 0.48), (0.44, 0.58)], shade(grey, 1.3))
-        for x, y in ((0.30, 0.66), (0.62, 0.62), (0.48, 0.72)):
-            c.circle(x, y, 0.025, shade(grey, 0.55))
-        c.circle(0.56, 0.56, 0.035, hexc("#ee6a2a"))
-        c.circle(0.56, 0.56, 0.015, hexc("#ffe27a"))
     return draw
 
 

@@ -121,8 +121,6 @@ def render(draw_fn, style):
     if not style.painted:  # glowing pixels get their halo (art/wardrobe.py bloom: circuit armour, the energy blade)
         from . import wardrobe
         wardrobe.bloom(out, OUTLINE)
-        if getattr(draw_fn, "glow", None):  # a glowing fabric (style_armour.lit), a worn set's icon (worn/icons.py)
-            draw_fn.glow(out)
     return ground(out, *cv.feet) if cv.feet else out
 
 
