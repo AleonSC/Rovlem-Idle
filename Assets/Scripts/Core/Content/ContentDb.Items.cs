@@ -129,7 +129,11 @@ namespace Lemrov
             Item(c, "cloth", "Cloth", ItemCategory.Resource, 8);
             Item(c, "thread", "Thread", ItemCategory.Resource, 3);
             // Hides: dropped by monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
-            foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
+            foreach (var h in LeatherTiers)
+            {
+                Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
+                if (h.Hide2 != null) Item(c, h.Hide2, h.Hide2Name, ItemCategory.Resource, h.Hide2Value);
+            }
 
             HunterMaterials(c);
 
@@ -211,24 +215,27 @@ namespace Lemrov
         /// leather (Archery) and robes (Sorcery), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
         static readonly int[] ArmourAcc = { 2, 3, 2 }, ArmourStr = { 1, 2, 1 };
 
-        sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
+        /// <summary>Hide: what it's made from; Hide2: a second material, as many of it again (null: none).</summary>
+        sealed class LeatherTier { public string Id, N, Hide, HideName, Hide2, Hide2Name; public int HideValue, Hide2Value, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
 
-        /// <summary>Archery leather: one hide per tier, dropped by monsters (goblins, bandits, then skeletons, trolls,
-        /// trolls, wyverns, frost giants, elder drakes and rift stalkers). One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
-        /// <summary>Leather and robes take this long per hide or cloth (coif 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.</summary>
-        const double LeatherSecondsPer = 4.0;
-
+        /// <summary>Archery leather, one animal per tier (the owner's list), each hide dropped by monsters around the level it is worn at:
+        /// cows and goblins, oxen and bandits, vipers, trolls (their stolen pigs, then their own hide), snow wolves, wyverns (their hide and
+        /// their scales together), wraiths, elder drakes and rift stalkers. One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
         static readonly LeatherTier[] LeatherTiers = {
             new LeatherTier { Id = "leather", Tier = 1, N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
-            new LeatherTier { Id = "studded", Tier = 2, N = "Studded Leather", Hide = "hide_tanned", HideName = "Tanned Hide", HideValue = 10, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16 },
-            new LeatherTier { Id = "hardleather", Tier = 3, N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
-            new LeatherTier { Id = "bogleather", Tier = 4, N = "Bogleather", Hide = "hide_bog", HideName = "Bog Hide", HideValue = 25, Wear = 30, Craft = 36, Mult = 3.4, Xp = 29, DefMult = 1.1 },
+            new LeatherTier { Id = "hardleather", Tier = 2, N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16 },
+            new LeatherTier { Id = "snakeskin", Tier = 3, N = "Snakeskin", Hide = "hide_snake", HideName = "Snakeskin", HideValue = 20, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
+            new LeatherTier { Id = "pigskin", Tier = 4, N = "Pigskin", Hide = "hide_pig", HideName = "Pigskin", HideValue = 25, Wear = 30, Craft = 36, Mult = 3.4, Xp = 29, DefMult = 1.1 },
             new LeatherTier { Id = "trollhide", Tier = 5, N = "Troll Hide", Hide = "hide_troll", HideName = "Troll Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.2 },
-            new LeatherTier { Id = "scaleleather", Tier = 6, N = "Scaleleather", Hide = "hide_scale", HideName = "Wyvern Scales", HideValue = 50, Wear = 50, Craft = 56, Mult = 4.75, Xp = 44, DefMult = 1.2 },
-            new LeatherTier { Id = "wyvernhide", Tier = 7, N = "Wyvern Hide", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.2 },
-            new LeatherTier { Id = "frostfur", Tier = 8, N = "Frostfur", Hide = "hide_frost", HideName = "Frost Pelt", HideValue = 100, Wear = 70, Craft = 76, Mult = 6.25, Xp = 61, DefMult = 1.2 },
+            new LeatherTier { Id = "frostfur", Tier = 6, N = "Frostfur", Hide = "hide_frost", HideName = "Frost Pelt", HideValue = 100, Wear = 50, Craft = 56, Mult = 4.75, Xp = 44, DefMult = 1.2 },
+            new LeatherTier { Id = "wyvernhide", Tier = 7, N = "Wyvern", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Hide2 = "hide_scale", Hide2Name = "Wyvern Scales", Hide2Value = 50, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.2 },
+            new LeatherTier { Id = "shadowhide", Tier = 8, N = "Shadowhide", Hide = "hide_shadow", HideName = "Shadowhide", HideValue = 130, Wear = 70, Craft = 76, Mult = 6.25, Xp = 61, DefMult = 1.2 },
             new LeatherTier { Id = "drakehide", Tier = 9, N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.2 },
             new LeatherTier { Id = "rifthide", Tier = 10, N = "Rifthide", Hide = "hide_rift", HideName = "Rift Hide", HideValue = 230, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88, DefMult = 1.2 } };
+
+        /// <summary>Leather and robes take this long per hide or cloth (coif 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.
+        /// A tier with a second material takes no longer for it.</summary>
+        const double LeatherSecondsPer = 4.0;
 
         sealed class RobeTier { public string Id, N, Glyph; public int Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
 

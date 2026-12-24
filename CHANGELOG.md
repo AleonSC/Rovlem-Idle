@@ -4,6 +4,12 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- Archery's leather armour has a new order, one animal a tier: Leather, Hard Leather, Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern, Shadowhide, Drakehide, Rifthide. Studded Leather, Bogleather and Scaleleather are gone
+- Four new enemies to get the hides from, each in an area you already know: the Cow (Lemrov Outskirts), the Wild Ox (Forest Road), the Barrow Viper (Old Barrow) and the Snow Wolf (Wyvern Crags)
+- Armour you own became the set worn at the same level now, so nothing got weaker: Studded is Hard Leather, Hard Leather is Snakeskin, Bogleather is Pigskin, Scaleleather is Frostfur, Frostfur is Shadowhide. The hides in your bank stay what they are, except the Tanned Hide, now a Fox Pelt
+- Wyvern armour takes as many Wyvern Scales as Wyvern Hides, and shows both. Wraiths drop Shadowhide, and a few coins less
+- Trolls drop Pigskin in place of Bog Hide, Bandits only Thick Hide, and Skeletons no hide but more coins. The Troll Cave and its chests give Troll Hide. Butchered pigs give Pigskin, and yaks and bison Thick Hide
+- Hunter: Wild Boars give Pigskin (a catch takes 20s, was 15s, with the XP to match), Red Foxes a Fox Pelt. Boar-Tusk Gloves take 150 Pigskin and 50 Fox Pelt, Ramhorn Gloves 100 Pigskin in place of Thick Hide. Bog Hide comes only from the Mire Crocodile, for its boots
 - Combat: a pack button at the bottom left of the fight shows or hides the Rotation, Style, Food and Gear strip. The strip starts out, slides from under the fight, and is back after a reload if you hid it. It stays put now while the list scrolls, and on upright phones it is one row, not two
 - Combat: Route from town is how you pick where to fight. Click an area and its monsters slide out from under the route in their own box; click it again to put them away, or another to swap. The area's own bar is gone, so monsters start higher on the page
 - Shop: the Skills tab no longer has a row of small icons. It opens on Ready to buy: every new upgrade you can buy now, from every skill, the skill you're training first, then the cheapest. All skills shows a named drawer per skill, with how many new things it holds

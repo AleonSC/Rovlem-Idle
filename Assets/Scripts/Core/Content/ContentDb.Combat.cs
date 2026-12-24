@@ -43,12 +43,15 @@ namespace Lemrov
         {
             var table = new[] {
                 new { M = "chicken", R = new[] { new Drop("arrow_wooden", 3, 8, 0.20) }, G = new[] { new Drop("glyph_air", 2, 6, 0.25) } },
+                new { M = "field_cow", R = new[] { new Drop("arrow_wooden", 3, 8, 0.12) }, G = new[] { new Drop("glyph_air", 2, 6, 0.15) } },
                 new { M = "goblin", R = new[] { new Drop("arrow_bronze", 3, 8, 0.15) },
                       G = new[] { new Drop("glyph_air", 3, 8, 0.25), new Drop("glyph_water", 2, 5, 0.15) } },
                 new { M = "bandit", R = new[] { new Drop("arrow_iron", 4, 10, 0.15), new Drop("log_oak", 2, 4, 0.20) },
                       G = new[] { new Drop("glyph_earth", 2, 6, 0.20), new Drop("cotton", 2, 5, 0.15) } },
+                new { M = "wild_ox", R = new[] { new Drop("arrow_iron", 4, 10, 0.12) }, G = new[] { new Drop("glyph_earth", 2, 6, 0.15) } },
                 new { M = "skeleton", R = new[] { new Drop("arrow_steel", 4, 10, 0.15), Drop.AsCargo("feather", 10, 30, 0.5746) },
                       G = new[] { new Drop("glyph_fire", 3, 8, 0.20), Drop.AsCargo("bark_birch", 1, 3, 0.2) } },
+                new { M = "barrow_viper", R = new[] { new Drop("arrow_steel", 4, 10, 0.12) }, G = new[] { new Drop("glyph_fire", 3, 8, 0.15) } },
                 new { M = "troll", R = new[] { new Drop("arrow_steel", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_dust", 2, 5, 0.15), new Drop("glyph_mud", 2, 5, 0.10) } },
                 new { M = "cave_hound", R = new[] { new Drop("arrow_steel", 4, 10, 0.12) }, G = new[] { new Drop("glyph_mud", 2, 5, 0.10) } },
@@ -56,6 +59,7 @@ namespace Lemrov
                 new { M = "old_mossback", R = new[] { new Drop("arrow_duskite", 8, 16, 0.4) }, G = new[] { new Drop("glyph_mud", 6, 12, 0.4) } },
                 new { M = "wyvern", R = new[] { new Drop("arrow_duskite", 5, 12, 0.15), Drop.AsCargo("log_maple", 6, 12, 0.355) },
                       G = new[] { new Drop("glyph_storm", 2, 6, 0.15), new Drop("cloth", 1, 3, 0.10) } },
+                new { M = "snow_wolf", R = new[] { new Drop("arrow_duskite", 5, 12, 0.12) }, G = new[] { new Drop("glyph_storm", 2, 6, 0.12) } },
                 new { M = "stone_golem", R = new[] { new Drop("arrow_duskite", 6, 14, 0.15) },
                       G = new[] { new Drop("glyph_magma", 2, 5, 0.12), Drop.AsCargo("bark_silver", 1, 3, 0.15) } },
                 new { M = "wraith", R = new[] { new Drop("arrow_starsteel", 5, 12, 0.15), Drop.AsCargo("log_yew", 2, 5, 0.2) },

@@ -42,7 +42,7 @@ namespace Lemrov
             // Large pen (Rancher).
             Animal(c, hus, "cow", "Cow", 2, 60, 50000, "wheat", 650, new Drop("milk", 20, 20), new Drop("hide_leather", 2, 2));
             Animal(c, hus, "yak", "Yak", 2, 72, 90000, "pumpkin", 850, new Drop("wool", 30, 30));
-            Animal(c, hus, "bison", "Bison", 2, 85, 200000, "starwheat", 1150, new Drop("wool", 24, 24), new Drop("hide_tanned", 3, 3));
+            Animal(c, hus, "bison", "Bison", 2, 85, 200000, "starwheat", 1150, new Drop("wool", 24, 24), new Drop("hide_hard", 3, 3));
 
             // Rare variants: only born in the breeding pen (a small chance from a plain pair, more with rare parents).
             // Twice the produce, half again the XP; they live in their plain kind's pen and eat the same.

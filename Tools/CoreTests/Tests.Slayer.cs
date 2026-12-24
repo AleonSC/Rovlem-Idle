@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Lemrov;
 using Lemrov.Save;
 using Lemrov.Util;
@@ -178,7 +179,7 @@ static partial class Tests
             for (int k = 0; k < 20; k++) { if (g.FreshPosters() == null) points -= GameRules.SlayerRerollPoints; Check(!st.Board.Exists(t => t.TargetId == id), id + " never comes back"); }
         }
         Check(st.Torn.Count > 0 && Slayer.Targets(content, g.State).Count >= GameRules.SlayerPosters, "the board never runs dry");
-        string back = st.Torn[0];
+        string back = st.Torn.OrderByDescending(id => Slayer.LevelOf(content, id)).First(); // the toughest: a weak one from an old board may be under the pool
         g.PutBackUp(back);
         Check(!st.Torn.Contains(back) && Slayer.Targets(content, g.State).Contains(back), "put back up");
 

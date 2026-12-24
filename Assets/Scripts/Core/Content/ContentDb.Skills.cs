@@ -717,7 +717,7 @@ namespace Lemrov
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
 
-            // Archery leather: hides (1 coif, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
+            // Archery leather: hides (1 coif, 2 chaps, 3 body; wyvern as many scales again) + one thread spun from flax. Less defence than plate.
             var spin = Recipe(crafting, "craft_thread", "Thread", 1, 2.0, 5, "thread", new ItemStack("flax", 1));
             spin.Group = "Leather";
             // Husbandry's wool spins into thread too, two from each (Game.SetMaterial picks it).
@@ -732,9 +732,12 @@ namespace Lemrov
                 for (int i = 0; i < leatherPieces.Length; i++)
                 {
                     var p = leatherPieces[i];
-                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * t.HideValue + thread) * 1.2)), p.Slot,
+                    var from = new List<ItemStack> { new ItemStack(t.Hide, p.Hides) };
+                    if (t.Hide2 != null) from.Add(new ItemStack(t.Hide2, p.Hides));
+                    from.Add(new ItemStack("thread", 1));
+                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * (t.HideValue + t.Hide2Value) + thread) * 1.2)), p.Slot,
                         (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Ranged, t.Wear, t.Tier);
-                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Hides, t.Xp * p.Hides, it.Id, new ItemStack(t.Hide, p.Hides), new ItemStack("thread", 1)).Group = "Leather";
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Hides, t.Xp * p.Hides, it.Id, from.ToArray()).Group = "Leather";
                 }
         }
 

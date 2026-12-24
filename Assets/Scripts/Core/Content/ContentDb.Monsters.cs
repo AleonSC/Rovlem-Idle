@@ -37,6 +37,15 @@ namespace Lemrov
             chicken.Drops.Add(Drop.AsCargo("log_normal", 1, 3, 0.25));
             chicken.Drops.Add(new Drop("potato_seed", 1, 2, 0.15));
 
+            // Tier 1's leather, from its own animal (the goblins only steal some). It suggests no armour: its hide makes your first.
+            var cow = c.AddMonster(new MonsterDef { Id = "field_cow", TaskKills = 150, Weakness = SkillIds.Magic, Name = "Cow", Hitpoints = 45, MaxHit = 11, AttackLevel = 3, DefenceLevel = 3, AttackSeconds = 3.2 });
+            cow.Drops.Add(new Drop("bones", 1, 2));
+            cow.Drops.Add(new Drop("coins", 3, 12, 0.4));
+            cow.Drops.Add(new Drop("hide_leather", 1, 2, 0.4));
+            cow.Drops.Add(Drop.AsCargo("flax", 2, 6, 0.75)); // pulled up with the grass, and the thread for its leather
+            cow.Drops.Add(Drop.AsCargo("raw_beef", 1, 1, 0.1));
+            cow.Drops.Add(new Drop("wheat_seed", 1, 1, 0.05));
+
             var goblin = c.AddMonster(new MonsterDef { Id = "goblin", TaskKills = 140, ArmourTier = 1, Weakness = SkillIds.Melee, Name = "Goblin", Hitpoints = 70, MaxHit = 22, AttackLevel = 5, DefenceLevel = 4, AttackSeconds = 2.6 });
             goblin.Drops.Add(new Drop("bones"));
             goblin.Drops.Add(new Drop("coins", 4, 15, 0.8));
@@ -70,21 +79,37 @@ namespace Lemrov
             bandit.Drops.Add(new Drop("bronze_sword", 1, 1, 0.03));
             bandit.Drops.Add(new Drop("iron_sword", 1, 1, 0.01));
             bandit.Drops.Add(new Drop("staff_normal", 1, 1, 0.03));
-            bandit.Drops.Add(new Drop("hide_tanned", 1, 2, 0.3));
-            bandit.Drops.Add(new Drop("hide_hard", 1, 1, 0.1));
+            bandit.Drops.Add(new Drop("hide_hard", 1, 2, 0.3));
             bandit.Drops.Add(new Drop("cabbage_seed", 1, 2, 0.10));
             bandit.Drops.Add(new Drop("wheat_seed", 1, 2, 0.06));
 
+            // Tier 2's hard leather: an animal with a thicker hide.
+            var ox = c.AddMonster(new MonsterDef { Id = "wild_ox", TaskKills = 110, ArmourTier = 2, Weakness = SkillIds.Ranged, Name = "Wild Ox", Hitpoints = 170, MaxHit = 104, AttackLevel = 14, DefenceLevel = 14, AttackSeconds = 2.8 });
+            ox.Drops.Add(new Drop("bones", 1, 3));
+            ox.Drops.Add(new Drop("coins", 5, 16, 0.4));
+            ox.Drops.Add(new Drop("hide_hard", 1, 2, 0.4));
+            ox.Drops.Add(Drop.AsCargo("clay", 6, 14, 0.78)); // caked on from the wallow
+            ox.Drops.Add(Drop.AsCargo("raw_beef", 1, 2, 0.1));
+            ox.Drops.Add(new Drop("wheat_seed", 1, 2, 0.06));
+            ox.Drops.Add(new Drop("cabbage_seed", 1, 2, 0.08));
+
             var skeleton = c.AddMonster(new MonsterDef { Id = "skeleton", TaskKills = 130, ArmourTier = 3, Weakness = SkillIds.Melee, Name = "Skeleton", Hitpoints = 220, MaxHit = 135, AttackLevel = 22, DefenceLevel = 22, AttackSeconds = 2.6 });
             skeleton.Drops.Add(new Drop("bones", 2, 4));
-            skeleton.Drops.Add(new Drop("coins", 24, 71, 0.6));
+            skeleton.Drops.Add(new Drop("coins", 30, 88, 0.6));
             skeleton.Drops.Add(new Drop("coal", 2, 5, 0.208));
             skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
             skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
-            skeleton.Drops.Add(new Drop("hide_hard", 1, 2, 0.3));
             skeleton.Drops.Add(new Drop("wheat_seed", 1, 2, 0.08));
             skeleton.Drops.Add(new Drop("pumpkin_seed", 1, 1, 0.04));
+
+            // Tier 3's snakeskin, and its only source.
+            var viper = c.AddMonster(new MonsterDef { Id = "barrow_viper", TaskKills = 120, ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Barrow Viper", Hitpoints = 260, MaxHit = 128, AttackLevel = 26, DefenceLevel = 22, AttackSeconds = 2.4 });
+            viper.Drops.Add(new Drop("bones", 1, 2));
+            viper.Drops.Add(new Drop("coins", 20, 60, 0.6));
+            viper.Drops.Add(new Drop("hide_snake", 1, 2, 0.4));
+            viper.Drops.Add(Drop.AsCargo("ore_silver", 3, 6, 0.84)); // turned up by its burrow
+            viper.Drops.Add(new Drop("pumpkin_seed", 1, 1, 0.05));
 
             var troll = c.AddMonster(new MonsterDef { Id = "troll", TaskKills = 90, ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Troll", Hitpoints = 400, MaxHit = 137, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 3.0 });
             troll.Drops.Add(new Drop("bones", 2, 3));
@@ -96,7 +121,7 @@ namespace Lemrov
             troll.Drops.Add(new Drop("sapphire", 1, 1, 0.03));
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
             troll.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
-            troll.Drops.Add(new Drop("hide_bog", 1, 2, 0.3)); // the mossy underside, for Bogleather
+            troll.Drops.Add(new Drop("hide_pig", 1, 2, 0.3)); // the farms' missing pigs
             troll.Drops.Add(new Drop("pumpkin_seed", 1, 2, 0.08));
             troll.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.03));
             troll.Drops.Add(new Drop("mint_seed", 1, 2, 0.06));
@@ -120,6 +145,15 @@ namespace Lemrov
             wyvern.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.03));
             wyvern.Drops.Add(new Drop("sage_seed", 1, 2, 0.06));
             wyvern.Drops.Add(new Drop("apple_sapling", 1, 1, 0.015));
+
+            // Tier 6's frostfur: the frost giants' pelts come 25 levels too late for armour worn at 50.
+            var wolf = c.AddMonster(new MonsterDef { Id = "snow_wolf", TaskKills = 90, ArmourTier = 6, Weakness = SkillIds.Magic, Name = "Snow Wolf", Hitpoints = 720, MaxHit = 188, AttackLevel = 54, DefenceLevel = 50, AttackSeconds = 2.6 });
+            wolf.Drops.Add(new Drop("bones", 2, 4));
+            wolf.Drops.Add(new Drop("coins", 80, 200, 0.8));
+            wolf.Drops.Add(new Drop("hide_frost", 1, 2, 0.4));
+            wolf.Drops.Add(Drop.AsCargo("fur", 2, 5, 0.78));
+            wolf.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.04));
+            wolf.Drops.Add(new Drop("sage_seed", 1, 2, 0.05));
         }
 
         /// <summary>The Troll Cave's own (combat 38-46): met only on its runs (<see cref="DungeonsContent"/>).</summary>
@@ -128,7 +162,7 @@ namespace Lemrov
             var hound = c.AddMonster(new MonsterDef { Id = "cave_hound", ArmourTier = 4, Weakness = SkillIds.Ranged, Name = "Cave Hound", Hitpoints = 430, MaxHit = 126, AttackLevel = 40, DefenceLevel = 36, AttackSeconds = 2.4 });
             hound.Drops.Add(new Drop("bones", 2, 3));
             hound.Drops.Add(new Drop("coins", 26, 77, 0.7));
-            hound.Drops.Add(new Drop("hide_bog", 1, 1, 0.25));
+            hound.Drops.Add(new Drop("hide_troll", 1, 1, 0.18)); // its masters' leavings
             hound.Drops.Add(new Drop("mint_seed", 1, 2, 0.05));
 
             var digger = c.AddMonster(new MonsterDef { Id = "troll_digger", ArmourTier = 4, Weakness = SkillIds.Magic, Name = "Troll Digger", Hitpoints = 520, MaxHit = 150, AttackLevel = 43, DefenceLevel = 41, AttackSeconds = 3.0 });
@@ -143,8 +177,7 @@ namespace Lemrov
             var mossback = c.AddMonster(new MonsterDef { Id = "old_mossback", ArmourTier = 4, Weakness = SkillIds.Melee, Name = "Old Mossback", Hitpoints = 2000, MaxHit = 170, AttackLevel = 47, DefenceLevel = 45, AttackSeconds = 3.4 });
             mossback.Drops.Add(new Drop("bones", 4, 8));
             mossback.Drops.Add(new Drop("coins", 250, 500));
-            mossback.Drops.Add(new Drop("hide_bog", 2, 4));
-            mossback.Drops.Add(new Drop("hide_troll", 2, 3, 0.6));
+            mossback.Drops.Add(new Drop("hide_troll", 3, 5));
             mossback.Drops.Add(new Drop("moonmelon_seed", 1, 2, 0.15));
         }
 
@@ -162,11 +195,11 @@ namespace Lemrov
             foreach (var h in "HHDHDHDHDD") cave.Fights.Add(h == 'H' ? "cave_hound" : "troll_digger");
             cave.Chest.Add(new Drop("coins", 600, 1200));
             cave.Chest.Add(Drop.AsCargo("ore_duskite", 3, 6));
-            cave.Chest.Add(new Drop("hide_bog", 2, 4));
+            cave.Chest.Add(new Drop("hide_troll", 2, 3));
             cave.Chest.Add(new Drop("mossback_tusk", 1, 1, 1 / 60.0));
             cave.SmallChest.Add(new Drop("coins", 250, 500));
             cave.SmallChest.Add(Drop.AsCargo("ore_duskite", 1, 3));
-            cave.SmallChest.Add(new Drop("hide_bog", 1, 2));
+            cave.SmallChest.Add(new Drop("hide_troll", 1, 1));
             c.AddDungeon(cave);
         }
 
@@ -187,11 +220,12 @@ namespace Lemrov
             golem.Drops.Add(new Drop("pear_sapling", 1, 1, 0.012));
 
             var wraith = c.AddMonster(new MonsterDef { Id = "wraith", TaskKills = 80, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Wraith", Hitpoints = 1100, MaxHit = 224, AttackLevel = 70, DefenceLevel = 62, AttackSeconds = 2.6 });
-            wraith.Drops.Add(new Drop("coins", 412, 964, 0.85));
+            wraith.Drops.Add(new Drop("coins", 343, 895, 0.85));
             wraith.Drops.Add(new Drop("bar_duskite", 1, 3, 0.15));
             wraith.Drops.Add(Drop.AsCargo("raw_glimmerfin", 4, 10, 0.582));
             wraith.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
             wraith.Drops.Add(new Drop("wraith_blade", 1, 1, 0.007));
+            wraith.Drops.Add(new Drop("hide_shadow", 1, 2, 0.3)); // what it wore, tier 8's leather
             wraith.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));
             wraith.Drops.Add(new Drop("starwheat_seed", 1, 1, 0.02));
             wraith.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
@@ -259,11 +293,11 @@ namespace Lemrov
             // ---- Areas: further from town as you go. Each opens after kills of any foe in the one before.
             // The two numbers after the leagues: its tile on the world map (its landmark: ArtGen art/worldareas.py). ----
             Area(c, "training_yard", "Training Yard", 0, 31, 27, 0, "Every hero starts here.", "straw_dummy", "wooden_dummy", "armoured_dummy");
-            Area(c, "town_outskirts", "Lemrov Outskirts", 1, 26, 25, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "goblin");
-            Area(c, "forest_road", "Forest Road", 3, 33, 24, 25, "The trade road into the trees. Travellers go in pairs.", "bandit");
-            Area(c, "old_barrow", "Old Barrow", 6, 38, 23, 25, "A burial mound the dead don't stay in.", "skeleton");
+            Area(c, "town_outskirts", "Lemrov Outskirts", 1, 26, 25, 20, "Farms and fences, and something keeps stealing the hens.", "chicken", "field_cow", "goblin");
+            Area(c, "forest_road", "Forest Road", 3, 33, 24, 25, "The trade road into the trees. Travellers go in pairs.", "bandit", "wild_ox");
+            Area(c, "old_barrow", "Old Barrow", 6, 38, 23, 25, "A burial mound the dead don't stay in.", "skeleton", "barrow_viper");
             Area(c, "troll_hills", "Troll Hills", 10, 29, 19, 25, "Boulders that sometimes stand up.", "troll");
-            Area(c, "wyvern_crags", "Wyvern Crags", 15, 34, 17, 25, "Cliffs, nests and a lot of screeching.", "wyvern");
+            Area(c, "wyvern_crags", "Wyvern Crags", 15, 34, 17, 25, "Cliffs, nests and a lot of screeching.", "wyvern", "snow_wolf");
             Area(c, "deep_quarry", "Deep Quarry", 22, 8, 26, 25, "Abandoned when the rock started moving.", "stone_golem");
             Area(c, "hollow_marsh", "Hollow Marsh", 30, 4, 20, 25, "Mist, reeds and lights you shouldn't follow.", "wraith");
             Area(c, "frostreach", "Frostreach", 40, 23, 8, 25, "Snowfields where the footprints are too big.", "frost_giant");

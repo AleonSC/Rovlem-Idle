@@ -16,20 +16,6 @@ HEAD["leather"] = (13, """
 ....322223sss
 .....33333SS
 ......4333""")
-HEAD["studded"] = (12, """
-......1222
-....112D2233
-...1122222D33
-...12D2222233
-...1222D222D33
-...KKKKKKGKKKK
-....22D23sssss
-....122233ssEs
-....2D2233ssEs
-....222233sssss
-...22D223.sss
-...1222233.SS
-..DDDDDDD""")
 HEAD["hardleather"] = (11, """
 .......DD
 .....11DD23
@@ -45,24 +31,42 @@ HEAD["hardleather"] = (11, """
 ....32222223ss
 ....d3222223SS
 .....dddddd""")
-HEAD["bogleather"] = (10, """
-...m
-...Mm..m
-....M.mM
-....m2222M
-...mM122222
-..mMm12222333
-..M122222m2333
-...1222222mm333
-..m222223333
-..M12223ssssss
-...12223sssEs
-..m22222sssEss
-..M22223ssssss
-...m222233ssss
-...M3m2333SSS
-....mMm33m
-.....M.M.M""")
+HEAD["snakeskin"] = (9, """
+......112222
+....112D22222
+...122DDD222e22
+..1222D2222222222
+..1D22222D222222D3
+.12DD222DDD2bbbbbb
+.122D2222D23W..W
+.1222222223sW..W
+.12D22223ssssss
+.1DDD222sssss
+..2D2223ssssss
+..222223sssEs
+..2D222ssssEs
+..DDD223ssssss
+...D22223ssss
+....22233SSS
+.....bb33""")
+HEAD["pigskin"] = (9, """
+...22......22
+...1322...1322
+...13322.11332
+....1322222223
+...12222222222pp
+..1222222E22pppDp
+..1222222222ppppp
+..12222222222pDp
+.1222222233333
+.12222223ssss
+.1222223ssssss
+..222223sssEs
+..222223sssEs
+..2222233sssss
+...222223ssss
+....33233SSS
+.....DdD""")
 HEAD["trollhide"] = (9, """
 ......h..h
 ...h.hhhhh.h
@@ -80,23 +84,6 @@ HEAD["trollhide"] = (9, """
 ..hH22233sss
 ...hHH233SSS
 ....h.hHh""")
-HEAD["scaleleather"] = (9, """
-......DD
-....DDdDD
-...DdDddDDd
-..DdDd1222Dd
-..Dd112322233
-.Dd12322223233
-.D.22232223223
-.Dd1222322232D
-.d.223222322DDD
-...12223sssss
-...2322ssssEs
-..D2223ssssEs
-.DdD322sssssss
-.d.d2223ssss
-....23232SSS
-.....3233""")
 HEAD["wyvernhide"] = (9, """
 D
 .D
@@ -133,6 +120,25 @@ HEAD["frostfur"] = (9, """
 ..W3W22WWWWWW
 ...WWWWWWWWW
 ....w.ww.ww""")
+HEAD["shadowhide"] = (9, """
+........1222
+......11222233
+.....1222222223
+....122222222233
+...12222222222233
+..122222233333333
+..122223VVVVVVVV
+.122223VVVVVVVV
+.122223VVVVVVV
+.12223VVVsssss
+.12223VVssssss
+.12223VVsssEs
+..2223VVsssEs
+..22223VVsssss
+3.222233VVsss
+.3.2222333SSS
+z.33.22233
+..z...3.z""")
 HEAD["drakehide"] = (8, """
 .D
 .DD
@@ -185,20 +191,6 @@ BODY["leather"] = (25, """
 ...122222D23333
 ...2222222.3333
 ...DDDDDDD.DDDd""")
-BODY["studded"] = (25, """
-....2222222333
-...112D2222D333
-..112222322222 33
-..12D22D322D22 3D
-..122222322222 33
-..KKKKKK3D22D2 33
-....222232222333
-....KKKKKKKGGKK
-....2D22D22D33D
-....1222222333
-...12D22D22D33D
-...122222222333
-...22.22.22.33.3""")
 BODY["hardleather"] = (25, """
 ...DDDDDD22333
 ..1222222D2223 3
@@ -212,21 +204,36 @@ BODY["hardleather"] = (25, """
 ...1223.1223.333
 ..12223.12223.333
 ..DDDDD.DDDDD.DDD""")
-BODY["bogleather"] = (25, """
-...mMmM222233
-..mM2mMmM22233
-..M222mM2m2233
-..1222232m2223 3
-..m222232mM223 3
-..Mm3223222m23 3
-....33322222233
-....kKkKkKkKkKk
-....2222m222333
-...m2222M22m333
-...M222m222M333
-...2m22M2m22.33
-...mM.m.mM.m.3m
-....M...M..M""")
+BODY["snakeskin"] = (25, """
+....1222D22233
+...122D222D2333
+..122DDD2DDD23 33
+..1222D222D223 D3
+..12D222D22223 33
+..2DDD2DDD2D23 33
+....2D222D22333
+....KKKKKKKbbKK
+....122D222D333
+...122DDD2DDD33
+...1222D222D2333
+...2D222222.2D33
+..2DDD2D22..DDD3
+...bbbbbb..bbbbb""")
+BODY["pigskin"] = (25, """
+...1222222233
+..112222D22233
+..1222222D2223 3
+.11222D22D2223 33
+.122222222D223 33
+.1222222D2D223 33
+..222222232223 33
+....KKKKKKKGGKK
+....1222D222333
+...12222D2222333
+...12D22D22D2333
+...12222D222.333
+..122222D222.3333
+..ddDdDdD.DdDdD""")
 BODY["trollhide"] = (24, """
 ...hhHhh.hh
 ..hhHhHhhHhh33
@@ -242,34 +249,20 @@ BODY["trollhide"] = (24, """
 ...2222322223333
 ...h2h2h.h2h.3h
 ...h.h...h.h..h""")
-BODY["scaleleather"] = (25, """
-....2323232333
-...1223232323 33
-..11232232323 233
-..12322323232 333
-..D3D3D3D3D32 233
-..dDdDdDdDd32 333
-....33.3232323 3
-....KKKKKKKDDKK
-....2323232333
-...12323232333 3
-...23232323.333
-..D3D3D3D3D.D3D
-..dDdDdDdDd.dDd""")
 BODY["wyvernhide"] = (24, """
 ..D
-..DDd1222222
-.DdD12222D223 33
-.D.112222D222 233
-.DdD12222D222 233
-.D.D22223DD22 333
+..DDd1aAaAa2
+.DdDaAaAaD223 33
+.D.1AaAaAaD222 233
+.DdDaAaAaAD222 233
+.D.DAaAa3DD22 333
 .d.dD3333.D22 333
 ....d.332222D333
 ....KKKKKKDDKKK
-...1222222D2333
-..12222223D2333
-.D1222223.D23333
-.D222223..DD3333
+...1aAaAaAD2333
+..1aAaAaA3D2333
+.D1AaAaAa.D23333
+.DaAaAaA..DD3333
 .dD.33d...dD.33D
 ..d...d....d...d""")
 BODY["frostfur"] = (24, """
@@ -287,6 +280,23 @@ BODY["frostfur"] = (24, """
 ...1222222222D333
 ..WWWWWWWWWWWWWWW
 ..wWwWwWwWwWwWwWw""")
+BODY["shadowhide"] = (24, """
+....1222222233
+..112222z22233
+..12222z22222333
+.122222z2222223 3
+.12222233222223 3
+.2222233z322223 33
+.32223.2z222233 33
+..333..22z2222333
+....VVVVVVVzVVV
+...12222z222333
+..122222z2222333
+..122222222223333
+.1222322223.23.333
+.22.32.223..2.33.3
+.2...3..2...3..3
+..z.....3.z....z""")
 BODY["drakehide"] = (24, """
 ...D
 ..DdD222222
@@ -325,20 +335,19 @@ def _legs(a, b, c, d, e, f, g, h):
 
 
 LEGS["leather"] = _legs("....122D.223d", "....122D.223d", "....122D.223d", "....222D.233d", "....kkkK.kkKK", "....kkkK.kkKK", "....kkkK.kkKK", "....kkkkKkkkkK")
-LEGS["studded"] = _legs("....1D23.2D33", "....1223.2233", "....1D23.2D33", "....2223.2333", "....KKKK.KKKK", "....kGkK.kGKK", "....kkkK.kkKK", "....kkkkKkkkkK")
 LEGS["hardleather"] = _legs("....1223.2233", "....1223.2233", "...DDDDD.DDDDD", "...12223.12233", "....1223.2233", "....1223.2233", "....DDDD.DDDD", "....44444444444")
-LEGS["bogleather"] = _legs("....1m23.2233", "....1M23.2m33", "....2223.2M33", "....kKkK.kKkK", "....m223.2233", "....KkKk.KkKk", "....2m23.m233", "....KKKKKKKKKKK")
+LEGS["snakeskin"] = _legs("....1D23.2D33", "....DDD3.DDD3", "....1D23.2D33", "....2223.2333", "....1D23.2D33", "....DDD3.DDD3", "....bbbb.bbbb", "....2223322233b")
+LEGS["pigskin"] = _legs("....1223.2233", "....12D3.22D3", "....1223.2233", "....DdDd.DdDd", "....1223.2233", "....12D3.22D3", "....kkkK.kkKK", "....kkkkKkkkkK")
 LEGS["trollhide"] = _legs("....1223.2233", "....1223.2233", "....2223.2333", "...hhHhH.hhHhH", "...hHhHh.hHhHh", "...hhHhH.hhHhH", "....hHhH.hHhH", "....4444W4444WW")
-LEGS["scaleleather"] = _legs("....2323.2333", "....3232.3233", "....2323.2333", "...DDdDd.DDdDd", "....2323.2333", "....3232.3233", "....2323.2333", "...D22233D22233")
-LEGS["wyvernhide"] = _legs("....1223.2233", "....1223.2233", "..D.12D3.22D3", "..DD1D23.2D33", "...D1223.2233", "....1223.2233", "....1223.2233", "...2222W32222W3")
+LEGS["wyvernhide"] = _legs("....aAa3.aAa3", "....AaA3.AaA3", "..D.12D3.22D3", "..DD1D23.2D33", "...D1223.2233", "....1223.2233", "....1223.2233", "...2222W32222W3")
 LEGS["frostfur"] = _legs("....DDdd.DDdd", "....DDdd.DDdd", "....DDdd.DDdd", "...WWWWW.WWWWW", "...wWwWw.wWwWw", "....1223.2233", "....1223.2233", "...12223312223 3")
+LEGS["shadowhide"] = _legs("....1223.2233", "....12z3.22z3", "....1223.2233", "....2223.2333", "....VVVV.VVVV", "....VzVV.VzVV", "....2233.2333", "....VVVVzVVVVVz")
 LEGS["drakehide"] = _legs("....1D23.2D33", "....1223.2233", "....2D23.2D33", "...DDDDD.DDDDD", "....1223.2233", "....1D23.2D33", "....1223.2233", "...2222D32222D3")
 LEGS["rifthide"] = _legs("....1z23.2z33", "....12z3.22z3", "....1z23.2z33", "....z223.z233", "....VVVV.VVVV", "....VzVV.VzVV", "....VVzV.VVzV", "....VVVVVVVVVVV")
 
 OWN = {
-    "leather": {}, "studded": {"G": "#f4cf6a"}, "hardleather": {},
-    "bogleather": {"m": "#8fa84a", "M": "#5f7a34"},
-    "trollhide": {"h": "#5a4632", "H": "#3c2e22"},
-    "scaleleather": {}, "wyvernhide": {"W": "#c9b26a", "w": "#a08a4a", "v": "#7a6836"},
-    "frostfur": {}, "drakehide": {"z": "#ffe45a"}, "rifthide": {"z": "#7ff0e0", "Z": "#eafffb", "V": "#0d0818"},
+    "leather": {}, "hardleather": {}, "snakeskin": {"b": "#e0cf9a", "e": "#ffc23a"}, "pigskin": {"p": "#f2b8ac"},
+    "trollhide": {"h": "#5a4632", "H": "#3c2e22"}, "frostfur": {},
+    "wyvernhide": {"W": "#c9b26a", "w": "#a08a4a", "v": "#7a6836", "a": "#7ba2b2", "A": "#4a6e80"}, "shadowhide": {"z": "#8fd8c8"},
+    "drakehide": {"z": "#ffe45a"}, "rifthide": {"z": "#7ff0e0", "Z": "#eafffb", "V": "#0d0818"},
 }

@@ -23,13 +23,13 @@ namespace Lemrov
                 Dish = "goat_curry", DishName = "Goat Curry", DishValue = 27, Heal = 130, CookSecs = 3.0, CookXp = 40 },
             new MeatRow { Animal = "sheep", Bones = 2, Level = 46, Secs = 3.6, Xp = 85, Meat = "raw_mutton", MeatName = "Raw Mutton", MeatN = 5, MeatValue = 15,
                 Dish = "mutton_chop", DishName = "Mutton Chop", DishValue = 33, Heal = 145, CookSecs = 3.1, CookXp = 46 },
-            new MeatRow { Animal = "pig", Bones = 2, Level = 54, Secs = 3.8, Xp = 100, Meat = "raw_pork", MeatName = "Raw Pork", MeatN = 6, MeatValue = 20,
+            new MeatRow { Animal = "pig", Bones = 2, Level = 54, Secs = 3.8, Xp = 100, Meat = "raw_pork", MeatName = "Raw Pork", MeatN = 6, Extra = "hide_pig", MeatValue = 20,
                 Dish = "pork_roast", DishName = "Pork Roast", DishValue = 46, Heal = 160, CookSecs = 3.3, CookXp = 54 },
             new MeatRow { Animal = "cow", Bones = 3, Level = 60, Secs = 4.2, Xp = 140, Meat = "raw_beef", MeatName = "Raw Beef", MeatN = 8, Extra = "hide_leather", MeatValue = 25,
                 Dish = "beef_steak", DishName = "Beef Steak", DishValue = 54, Heal = 196, CookSecs = 3.5, CookXp = 60 },
-            new MeatRow { Animal = "yak", Bones = 3, Level = 72, Secs = 4.6, Xp = 180, Meat = "raw_yak", MeatName = "Raw Yak", MeatN = 10, Extra = "hide_tanned", MeatValue = 36,
+            new MeatRow { Animal = "yak", Bones = 3, Level = 72, Secs = 4.6, Xp = 180, Meat = "raw_yak", MeatName = "Raw Yak", MeatN = 10, Extra = "hide_hard", MeatValue = 36,
                 Dish = "yak_stew", DishName = "Yak Stew", DishValue = 76, Heal = 236, CookSecs = 3.9, CookXp = 74 },
-            new MeatRow { Animal = "bison", Bones = 3, Level = 85, Secs = 5.0, Xp = 260, Meat = "raw_bison", MeatName = "Raw Bison", MeatN = 6, Extra = "hide_tanned", MeatValue = 60,
+            new MeatRow { Animal = "bison", Bones = 3, Level = 85, Secs = 5.0, Xp = 260, Meat = "raw_bison", MeatName = "Raw Bison", MeatN = 6, Extra = "hide_hard", MeatValue = 60,
                 Dish = "bison_roast", DishName = "Bison Roast", DishValue = 130, Heal = 335, CookSecs = 4.2, CookXp = 90 } };
 
         /// <summary>
