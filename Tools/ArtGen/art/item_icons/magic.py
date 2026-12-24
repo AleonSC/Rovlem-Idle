@@ -2,11 +2,10 @@
 in its element's colour with one big sign cut in it. Id -> icon."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.food import BARK
-from art.item_icons.kit import TEAL, star
-from art.plain import CREAM, EMBER, GOLD, INK, RED, WHITE, WOOD, flat, oval, plain
+from ..beasts.clay import ramp
+from ..plain import CREAM, EMBER, GOLD, INK, RED, WHITE, WOOD, flat, oval, plain
+from .food import BARK
+from .kit import TEAL, star
 
 # ---------------- Glyphs ----------------
 
@@ -114,8 +113,10 @@ def training(c):
     c.limb([(-8, 16, 1), (8, 16, 1)], WHITE, edge=0)
 
 
-GLYPHS = {"glyph_" + f.__name__: slab(col, f) for f, col in ((air, AIRY), (water, WATERY), (earth, EARTHY), (fire, FIERY), (dust, DUSTY), (mud, CREAM), (storm, STORMY),
-                                                             (smoke, SMOKY), (steam, STEAMY), (magma, MAGMA), (void, VOIDY), (soul, SOULY), (training, BARK))}
+SLABS = {air: AIRY, water: WATERY, earth: EARTHY, fire: FIERY, dust: DUSTY, mud: CREAM, storm: STORMY, smoke: SMOKY, steam: STEAMY, magma: MAGMA, void: VOIDY, soul: SOULY,
+         training: BARK}
+GLYPHS = {"glyph_" + f.__name__: slab(col, f) for f, col in SLABS.items()}
+BLANKS = {f.__name__: slab(col, lambda c: None) for f, col in SLABS.items()}  # before the sign is cut: Inscription's altar writes it (scribe_altar.py)
 
 # ---------------- Relics ----------------
 

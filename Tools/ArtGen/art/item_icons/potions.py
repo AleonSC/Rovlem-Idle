@@ -2,12 +2,11 @@
 stopper is what it is brewed from; combat ones are round flasks, skilling ones square bottles. Id -> icon."""
 import math
 
-import gamekit  # noqa: F401
-from art.beasts.clay import ramp
-from art.item_icons.farm import BLOOM, MINT, YOLK, leaf
-from art.item_icons.food import BARK, BUTTER, CAPGLOW, GRAPE, HERBGREY, HOTRED, LILAC, MOONY, NETTLE, ORANGE, ROASTED, ROSY
-from art.item_icons.kit import star
-from art.plain import CREAM, GLASS, GOLD, SACK, WHITE, box, flat, oval, plain
+from ..beasts.clay import ramp
+from ..plain import CREAM, GLASS, GOLD, SACK, WHITE, box, flat, oval, plain
+from .farm import BLOOM, MINT, YOLK, leaf
+from .food import BARK, BUTTER, CAPGLOW, GRAPE, HERBGREY, HOTRED, LILAC, MOONY, NETTLE, ORANGE, ROASTED, ROSY
+from .kit import star
 
 ASHEN = ramp("#1c1c24", "#4c4c58", "#84848f", "#b4b4c0", "#e4e4ec")
 COAL = ramp("#0c0a10", "#221e28", "#3c3644", "#605868", "#948c9c")

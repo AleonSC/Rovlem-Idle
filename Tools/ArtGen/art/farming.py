@@ -264,41 +264,6 @@ SKILL_GLOVES = {
     "hunter": ("#9a6a42", "#7ab894", "paw"),
 }
 
-# Wish orbs (ContentDb, GameContent.WishOrbList): red glass with 1-7 bright star pips; the 7th's centre pip is a lemon.
-_WISH_PIPS = {
-    1: [(0, 0)],
-    2: [(-3, -2), (3, 2)],
-    3: [(0, -4), (-4, 3), (4, 3)],
-    4: [(-3, -3), (3, -3), (-3, 3), (3, 3)],
-    5: [(0, 0), (-4, -4), (4, -4), (-4, 4), (4, 4)],
-    6: [(-3, -5), (3, -5), (-5, 0), (5, 0), (-3, 5), (3, 5)],
-    7: [(0, 0), (-3, -6), (3, -6), (-6, 0), (6, 0), (-3, 6), (3, 6)],
-}
-
-
-def wish_orb(stars, glass="#d22a1a", pip="#ffc21a", glint="#fff4b0"):
-    g, pip, glint = hexc(glass), hexc(pip), hexc(glint)
-    u = 1 / 32
-
-    def draw(c):
-        c.circle(0.5, 0.53, 0.40, shade(g, 0.72))
-        c.circle(0.48, 0.50, 0.37, g)
-        c.circle(0.44, 0.45, 0.27, shade(g, 1.25))
-        for i, (dx, dy) in enumerate(_WISH_PIPS[stars]):
-            px, py = (15 + dx) * u, (16 + dy) * u
-            if stars == 7 and i == 0:
-                lemon = hexc("#ffe94a")
-                c.rect(14 * u, 15 * u, 18 * u, 18 * u, lemon)
-                c.rect(13 * u, 16 * u, 19 * u, 17 * u, lemon)
-                c.rect(16 * u, 14 * u, 17 * u, 15 * u, hexc("#3f9a3a"))
-                continue
-            c.rect(px - u, py, px + 2 * u, py + u, pip)   # plus-shaped pip, bright centre
-            c.rect(px, py - u, px + u, py + 2 * u, pip)
-            c.rect(px, py, px + u, py + u, glint)
-        c.ellipse(0.28, 0.24, 0.40, 0.32, hexc("#fff6d8"))
-    return draw
-
-
 # ---------------- Herb planters (Farming tier 1) ----------------
 
 def planter_box(c, soil="#3e2c1c"):

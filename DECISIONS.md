@@ -12,6 +12,11 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-24: The potion, glyph and relic icons go in the game (mockups/item-icons)
+- Decision: "Yes, put them in, merge both, and start the jewellery", to the 55 icons of sheets 16 and 17. They and the food icons go to `main`; jewellery,
+  totems and Thieving's finds are drawn next.
+- Why: not given.
+
 ## 2026-12-24: The food, fish and farm icons go in the game (mockups/item-icons)
 - Decision: "Yes, put them in and start on the potions", to the 123 icons of sheets 12 to 14. Potions, incense, glyphs and relics are drawn next.
 - Why: not given.

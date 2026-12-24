@@ -19,36 +19,27 @@ from .late_monsters import fish_spot, reaper
 from .crafting import AMULET_GEM, GEMS, JEWEL_GEMS, JEWEL_METALS, TOTEM_GEM, TOTEM_WOOD, amulet, gem_ring, icon_spool, pet_magpie, totem, totem_id
 from .survival import SURVIVAL_ICONS
 from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
-from .devotion import GODS, INCENSE, PYRE_WOODS, RELICS, altar, god, icon_censer, icon_pyre, incense, pet_ember, pyre, relic
-from .herblore import POTIONS, apothecary_table, icon_mortar, pet_toad, potion, vial
+from .devotion import GODS, PYRE_WOODS, altar, god, icon_censer, icon_pyre, pet_ember, pyre
+from .herblore import apothecary_table, icon_mortar, pet_toad
 from .arcana import SPELLS, arcane_lectern, icon_orb, pet_moth
-from .philters import PHILTERS, philter
-from .inscription import GLYPHS, glyph, icon_inkwell, pet_octopus
+from .inscription import icon_inkwell, pet_octopus
 from .foraging import bush, cliff_nests, flax_plants, icon_forage, mushroom_ring, pet_hedgehog, saplings, tea
 from .quest_lantern import drowned_lighthouse, ferry_landing, icon_quest, lantern_glyphs, lantern_warded, pet_wisp, quest_lantern_reeds, reeds_wade
 from .quest_star import chart_rift, mine_starstone, quest_hollow_star, star_anchor, star_binding
 from .hall import soul_icon, mark_icon, hunger_icon, hourglass_icon, ward_icon, hood_icon, pet_icon, frame_icon
 from .quest_tear import quest_beyond_the_tear
 from .quest_hen import follow_feathers, grubbs_tooth, hen_coop, henhouse, portrait, quest_hen_thief
-from .training import TRAINING_ITEMS
 from .sailing import DOCK_CHORES, boat, icon_wheel, pet_gull, workplace
 from .cartography import TERRAINS, icon_map, pet_tortoise, raft, terrain
 from .map_table import scouting_report, sea_chart, treasure_map
 from . import hunter
 from .husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS, hay_rack, icon_husbandry, pet_sheepdog
 from .construction import FURNITURE, REPAIRS, RIBBONS, carpenters_bench, icon_construction, icon_home, pet_badger, ribbon
-from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, planter_crop, tree_crop, tree_head, icon_compost_bin, icon_watering_can, pet_rabbit, plot_crop, wheelbarrow, wish_orb, smoke_ring
+from .farming import CHORES, FARM_PLOTS, FRUIT_TREES, HERBS, herb_head, planter_crop, tree_crop, tree_head, icon_compost_bin, icon_watering_can, pet_rabbit, plot_crop, wheelbarrow, smoke_ring
 
 
 SUBJECTS = {
     # Items (one per ItemDef id)
-    "wish_orb_1": ("Items", wish_orb(1)),
-    "wish_orb_2": ("Items", wish_orb(2)),
-    "wish_orb_3": ("Items", wish_orb(3)),
-    "wish_orb_4": ("Items", wish_orb(4)),
-    "wish_orb_5": ("Items", wish_orb(5)),
-    "wish_orb_6": ("Items", wish_orb(6)),
-    "wish_orb_7": ("Items", wish_orb(7)),
     "rock_clay": ("Nodes", node_clay),
     "rock_sand": ("Nodes", node_sand),
     # Gathering nodes (processing nodes use their output item's sprite)
@@ -140,8 +131,6 @@ SUBJECTS = {
     "pet_melee": ("Pets", pet_wolf()),
     "pet_hitpoints": ("Pets", pet_phoenix()),
     **ITEM_ICONS,  # materials, weapons, armour and other gear (item_icons/)
-    # Training supplies (the shop's rations and training glyph)
-    **{k: ("Items", v) for k, v in TRAINING_ITEMS.items()},
     "bandit": ("Monsters", beast("bandit")),
     "wild_ox": ("Monsters", beast("wild_ox")),
     "skeleton": ("Monsters", beast("skeleton")),
@@ -202,13 +191,10 @@ SUBJECTS = {
     # Inscription: bark trees and bark, glyphs, skill icon, pet, stylus tools
     "tree_birch": ("Nodes", tree("#8fc45a", trunk="#ece6da", marks="#2a2622")),
     "tree_silverbark": ("Nodes", tree("#a8c8e0", trunk="#c8d0dc", shape="oak", sparkle="#f2f8ff")),
-    **{"glyph_" + g: ("Items", glyph(g)) for g in GLYPHS},
     "inscription": ("Skills", icon_inkwell()),
     "pet_inscription": ("Pets", pet_octopus()),
     # Devotion (ContentDb.DevotionSkill): pyres (node art), ash, the gods' portraits and relics, the altar, censers, icon, pet
     **{"pyre_" + w: ("Nodes", pyre(w)) for w in PYRE_WOODS},
-    **{i: ("Items", incense(i)) for i in INCENSE},
-    **{r: ("Items", relic(r)) for r in RELICS},
     **{"god_" + g: ("Gods", god(g)) for g in GODS},
     "altar": ("Items", altar()),
     "devotion": ("Skills", icon_pyre()),
@@ -216,14 +202,11 @@ SUBJECTS = {
     "icon_bell": ("Ui", icon_bell()),  # Notifications: the Settings tab and the first-launch question
     "pet_devotion": ("Pets", pet_ember()),
     # Herblore (ContentDb.HerbloreSkill): potions, the vial, the apothecary table, pestles, icon, pet
-    **{p: ("Items", potion(p)) for p in POTIONS},
-    "vial": ("Items", vial()),
     "apothecary_table": ("Items", apothecary_table()),
     "herblore": ("Skills", icon_mortar()),
     "pet_herblore": ("Pets", pet_toad()),
     # Arcana (ContentDb.ArcanaSkill): the wells' spells (node art), the Arcane Lectern, wands, icon, pet
     **{n: ("Nodes", fn()) for n, fn in SPELLS.items()},
-    **{p: ("Items", philter(p)) for p in PHILTERS},
     "arcane_lectern": ("Items", arcane_lectern()),
     "arcana": ("Skills", icon_orb()),
     "pet_arcana": ("Pets", pet_moth()),

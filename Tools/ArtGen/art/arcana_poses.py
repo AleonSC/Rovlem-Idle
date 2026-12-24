@@ -19,11 +19,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from . import arms
-from .arcana import ALCHEMY
+from .arcana import ALCHEMY, RECIPES
 from .barn_poses import COLS, FRAMES, HANDS, STAGES, keys
 from .chore_poses import BURST, IMPACT, RECOVER, bits, lerp, outline, shade
 from .core import ground
-from .philters import RECIPES
 
 CW, PX, TAU = 116, 12, math.tau
 AT, WIDE = -2, 104  # WorkScene.cs SpellAt, SpellWide

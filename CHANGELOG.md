@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- New icons for potions, the vial, philters, incense, glyphs, relics and the wish orbs (55). A potion's stopper is what it is brewed from, and combat potions are round flasks, skilling ones square bottles. Each philter's bottle has the shape of what it does. A glyph is a slab in its element's colour with one big sign. Inscription writes the sign onto the blank slab, stroke by stroke
 - New icons for food, fish and farm goods (123): every fish, cut of meat, dish, tea and ration, and every crop, fruit, herb, seed pouch, sapling and thing the animals give. Each fish has an outline of its own, and each cut of meat is a different cut. Cooked food is the raw one browned, with the grill's bars on it and no plate behind it. Cooking's work scenes cook and serve the new food
 - New icons for the newest leather and robes, Snakeskin, Pigskin, Shadowhide and every robe but Astral, which had its own already, and for their hides and fabrics. Cloth is folded in a neat square, and its hem and mark tell you which robe it makes
 - New icons for what you gather and refine: logs, planks, ores, bars, gems, nails, bark, hides, cloth, coins and what a hunter brings home (88). Logs show their tree, each ore and gem has a shape of its own, and bars carry the sign of the armour they make. Bog Hide is crocodile skin, like the boots made of it

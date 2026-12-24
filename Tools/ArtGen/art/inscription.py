@@ -10,61 +10,6 @@ GLYPHS = {"air": "#8fb4d8", "water": "#4f97d8", "earth": "#7aa04a", "fire": "#ee
           "magma": "#e0482a", "void": "#9a5ad8", "soul": "#f06a9a"}
 
 
-def glyph(element):
-    """A square bark tablet with the element's sign glowing on it."""
-    g = hexc(GLYPHS[element])
-    tab = hexc("#c9a46a")
-
-    def draw(c):
-        c.rect(0.16, 0.18, 0.84, 0.86, shade(tab, 0.7))
-        c.rect(0.16, 0.14, 0.80, 0.82, tab)
-        c.rect(0.22, 0.20, 0.74, 0.76, shade(tab, 1.12))
-        w = 0.05
-        if element == "air":  # three wind lines
-            for y, x1 in ((0.36, 0.66), (0.48, 0.60), (0.60, 0.66)):
-                c.line([(0.30, y), (x1, y)], g, w)
-        elif element == "water":  # droplet
-            c.poly([(0.48, 0.24), (0.64, 0.52), (0.32, 0.52)], g)
-            c.circle(0.48, 0.56, 0.16, g)
-        elif element == "earth":  # triangle with a bar (alchemy sign)
-            c.poly([(0.30, 0.30), (0.66, 0.30), (0.48, 0.66)], g)
-            c.poly([(0.38, 0.36), (0.58, 0.36), (0.48, 0.54)], shade(tab, 1.12))
-            c.line([(0.28, 0.42), (0.68, 0.42)], g, w)
-        elif element == "fire":  # flame
-            c.poly([(0.48, 0.22), (0.66, 0.56), (0.56, 0.70), (0.40, 0.70), (0.30, 0.56)], g)
-            c.poly([(0.48, 0.42), (0.56, 0.60), (0.40, 0.60)], hexc("#ffd36a"))
-        elif element == "storm":  # lightning bolt
-            c.poly([(0.54, 0.22), (0.34, 0.50), (0.48, 0.50), (0.40, 0.74), (0.64, 0.42), (0.50, 0.42), (0.60, 0.22)], g)
-        elif element == "dust":  # a swirl of specks
-            for x, y, r in ((0.34, 0.60, 0.07), (0.48, 0.48, 0.08), (0.60, 0.36, 0.06), (0.62, 0.62, 0.05), (0.38, 0.36, 0.05), (0.50, 0.68, 0.04)):
-                c.circle(x, y, r, g)
-        elif element == "mud":  # a puddle with a bubble
-            c.poly([(0.28, 0.58), (0.40, 0.50), (0.58, 0.50), (0.70, 0.60), (0.56, 0.70), (0.36, 0.70)], g)
-            c.circle(0.50, 0.40, 0.08, g)
-            c.circle(0.52, 0.38, 0.03, shade(tab, 1.12))
-        elif element == "smoke":  # two rising puffs
-            c.circle(0.42, 0.62, 0.12, g)
-            c.circle(0.56, 0.44, 0.10, shade(g, 1.15))
-            c.circle(0.46, 0.30, 0.07, shade(g, 1.25))
-        elif element == "steam":  # wavy rising lines over a drop
-            for x in (0.36, 0.48, 0.60):
-                c.line([(x, 0.62), (x + 0.04, 0.48), (x, 0.36), (x + 0.04, 0.24)], g, w)
-            c.circle(0.48, 0.68, 0.07, hexc("#4f97d8"))
-        elif element == "magma":  # a cracked rock glowing from inside
-            c.circle(0.48, 0.50, 0.20, hexc("#4a2a22"))
-            c.line([(0.36, 0.40), (0.48, 0.52), (0.44, 0.64)], g, w)
-            c.line([(0.48, 0.52), (0.62, 0.46)], g, w)
-            c.circle(0.48, 0.52, 0.04, hexc("#ffd36a"))
-        elif element == "void":  # ring around a dark core
-            c.circle(0.48, 0.48, 0.18, g)
-            c.circle(0.48, 0.48, 0.10, hexc("#1c1428"))
-        else:  # soul: a flame-like wisp with an eye
-            c.circle(0.48, 0.54, 0.16, g)
-            c.poly([(0.36, 0.48), (0.48, 0.22), (0.60, 0.48)], g)
-            c.circle(0.48, 0.54, 0.06, hexc("#fff0f6"))
-    return draw
-
-
 def icon_inkwell():
     """Inscription: parchment with a red rune, an inkwell beside it and a quill standing in the ink."""
     face, glass, ink = hexc("#e8d3a4"), hexc("#3a4a6a"), hexc("#25305a")

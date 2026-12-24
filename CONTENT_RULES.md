@@ -92,11 +92,12 @@ pass. Finish the content instead.
 - [ ] A potion (`ItemDef.Potion`: kind, effect, `Value`, `Doses`) is a `Misc` item with an effect of its kind (combat
       effects for combat potions; `Potions.IsCombat`). Add it as a row in `PotionRows` (`ContentDb.Herblore.cs`: its
       recipe, value and group follow), a description in `Descriptions`, and its colour and flask shape in `POTIONS`
-      (`art/herblore.py`). For its scene, add it to a place in `BREWED` (`art/brew_strip.py`) and its herbs and what rises
+      (`art/herblore.py`: "round" for combat, "tall" for skilling); its icon in `POTIONS` in `art/item_icons/potions.py`, a `flask` or `bottle` to match with
+      what it is brewed from as the stopper. For its scene, add it to a place in `BREWED` (`art/brew_strip.py`) and its herbs and what rises
       off it to `BREWS` (`art/brew_poses.py`). `Validate()` and the `HerbloreBrewing` test check (it must sell above its vial and inputs).
 - [ ] A philter (a `PotionEffect` from `Carry` on; `PotionDef.Philter`) bends a rule, never adds a plain boost. Add it as a row in `PhilterRows`
       (`ContentDb.Arcana.cs`: a finished potion of its kind, then glyphs; doses, time, XP and price follow), its words in `Potions.Effect`, a
-      description, its colours and sign in `PHILTERS` and its recipe in `RECIPES` (`art/philters.py`), and rows in `SPELLS` and `COUNT`
+      description, its icon in `PHILTERS` (`art/item_icons/potions.py`) and its recipe in `RECIPES` (`art/arcana.py`), and rows in `SPELLS` and `COUNT`
       (`art/arcana_poses.py`; the rest of its scene follows). It must work the same offline, and hired workers use no doses. `Validate()` and
       the `PhilterContent` test check.
 - [ ] A well (an Arcana spell, `NodeDef.Well`) is a row in `WellRows` (`ContentDb.Arcana.cs`): glyph inputs, no
@@ -134,7 +135,7 @@ pass. Finish the content instead.
       rows in level and value order (`GemRules` test checks).
 - [ ] A wish orb (the seven collectables, any action, very rare) is a `Misc` item with `Unique = true`, in
       `GameContent.WishOrbList` (`Validate()` checks: exactly seven, and only they are `Unique`). `Game.GainItem` caps a
-      `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `wish_orb(stars)` in `art/outfits.py`.
+      `Unique` item at one; `Game.RollWishOrb` gives one you don't hold. Sprite: `orb(stars)` in `art/item_icons/magic.py`.
 - Automatic: bank, shop sell list, wiki page, hover card, completion log, statistics, offline report, saves.
 
 - [ ] A hidden node (`NodeDef.HiddenTile`, set in `ContentDb.CartographyLinks` with `Hide`, or `HideAt` past Homeland) is in another skill than
@@ -522,7 +523,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] A new `BlessingKind` needs its rule where that stat is worked out (through `Devotion.Bonus`), its text in
       `Devotion.Describe` and a test in `Tests.Devotion.cs`.
 - [ ] Art: the portrait `Gods/god_<id>` (`god()` in `Tools/ArtGen/art/devotion.py`, `GODS`) and the relic
-      (`relic()`, `RELICS`). A relic needs a description.
+      (`RELICS` in `art/item_icons/magic.py`). A relic needs a description.
 - [ ] Backdrop: the temple dressed for the god, a theme in `THEMES` (`Tools/ArtGen/art/backdrop_devotion.py`: walls,
       light, flames, window sky, statue, hangings, floor props) that makes `Backdrops/devotion_<id>`. It shows behind
       the node list while the god is your patron. The same theme makes the statue's pulsing glow
