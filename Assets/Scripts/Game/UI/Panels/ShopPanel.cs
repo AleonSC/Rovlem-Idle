@@ -10,14 +10,14 @@ namespace Lemrov.Unity.UI
     /// The shop (the only place items are sold): what is for sale stands on the shelves of one wooden cabinet, each thing with
     /// a price tag pinned to the board under it; the picked one lies on the counter, and the card in front of the counter
     /// says what it does and buys or sells it (mockups/shop-rework).
-    /// Four tabs over the cabinet: Supplies (ShopPanel.Supplies.cs), Skills (each skill's tools, crew and gear,
-    /// ShopPanel.Skills.cs), Cosmetics (ShopPanel.Cosmetics.cs) and Sell items (ShopPanel.Sell.cs). Each has a strip of chips
-    /// under the cabinet's crown (which goods to show) and a line on its base. The cabinet, the card and where they stand are
+    /// Four tabs over the cabinet: Supplies (ShopPanel.Supplies.cs), Skills (each skill's tools, crew and gear, ShopPanel.Skills.cs, on pages of
+    /// its own, ShopPanel.Pages.cs), Cosmetics (ShopPanel.Cosmetics.cs) and Sell items (ShopPanel.Sell.cs). Each has a strip
+    /// under the cabinet's crown (which goods to show: chips, the Skills tab's pages) and a line on its base. The cabinet, the card and where they stand are
     /// ShopPanel.Cabinet.cs; the search box at the header's right filters every tab (ShopPanel.Search.cs).
-    /// What can be bought now is "new": an "N NEW" tag on the Skills tab and on its shelf, a red ◆ on its skill chip, a NEW tag
-    /// on the thing. Items not looked at yet are new on the Sell tab, until pointed at or the tab is left.
+    /// What can be bought now is "new": an "N NEW" tag on the Skills tab, whose first page is all of it, and a number on its skill's
+    /// drawer. Items not looked at yet are new on the Sell tab, until pointed at or the tab is left.
     /// With living light backdrops on, the page stands in the general store (<see cref="RoomBackdrop"/>); without, it is the
-    /// cabinet and the card on the plain page.
+    /// cabinet and the card on the plain page. The shopkeeper is only in landscape.
     /// </summary>
     public sealed partial class ShopPanel : Panel
     {
@@ -30,9 +30,9 @@ namespace Lemrov.Unity.UI
         readonly List<KeyValuePair<ShopView, Button>> tabButtons = new List<KeyValuePair<ShopView, Button>>();
         /// <summary>"New" = can be bought now (the same count as the sidebar's "N new").</summary>
         readonly Label upgradesNew, sellNew;
-        /// <summary>Each tab's strip of chips and its line on the cabinet's base, by <see cref="ShopView"/>.</summary>
+        /// <summary>Each tab's strip and its line on the cabinet's base, by <see cref="ShopView"/>.</summary>
         readonly VisualElement[] strips = new VisualElement[4], bases = new VisualElement[4];
-        readonly Carousel[] stripScrolls = new Carousel[4];
+        readonly Carousel[] stripScrolls = new Carousel[4]; // null: a strip without chips
         /// <summary>The general store behind the page (living light).</summary>
         readonly RoomBackdrop room;
         readonly Action<string, long> onBank;
@@ -117,15 +117,13 @@ namespace Lemrov.Unity.UI
             return e;
         }
 
-        /// <summary>A chip in a tab's strip: icon (or none), its name, a dim count (or none). A chip with
-        /// <paramref name="iconOnly"/> shows its name only while picked.</summary>
-        static VisualElement Chip(Texture2D icon, string name, bool iconOnly, object value, Action onClick)
+        /// <summary>A chip in a tab's strip: icon (or none) and its name.</summary>
+        static VisualElement Chip(Texture2D icon, string name, object value, Action onClick)
         {
             var chip = Ui.Div("shop-chip");
             chip.userData = value;
             if (icon != null) chip.Add(Art.Sprite(icon, 0, name, "shop-chip-icon"));
             chip.Add(Ui.Text(name, "shop-chip-label"));
-            if (iconOnly) { chip.AddToClassList("icon-only"); HoverCard.Hint(chip, name); }
             Ui.OnClick(chip, e => onClick());
             return chip;
         }
@@ -153,12 +151,13 @@ namespace Lemrov.Unity.UI
             picks.Clear(); // each visit starts on the first thing you can buy
             supplyFilter = null;
             confirmUntil = -1;
-            // Open on the skill being trained: its upgrades, and its own supplies picked.
+            // What the skill being trained can use comes first: its new upgrades, and its own supplies picked.
             var sa = game.CurrentAction as SkillAction;
             string training = sa != null ? sa.Skill.Id : null;
             if (training != null) foreach (var it in supplyItems) if (it.ShopSkill == training) { picks[SuppliesKey] = it.Id; break; }
-            if (training != null && shopSkills.Contains(training)) SelectSkill(training);
-            else if (shopSkills.Count > 0) SelectSkill(skillId ?? shopSkills[0]);
+            trained = training != null && shopSkills.Contains(training) ? training : null;
+            skillId = trained ?? skillId ?? shopSkills[0];
+            OpenPage(news.Total > 0 ? SkillPage.Ready : SkillPage.All);
             Restock(true);
         }
 
@@ -188,20 +187,17 @@ namespace Lemrov.Unity.UI
                 Ui.Show(bases[i], i == (int)v);
             }
             bool sell = v == ShopView.Sell;
-            Ui.Show(shelfRows, !sell);
             Ui.Show(sellShelves, sell);
             Ui.Show(pickBody, !sell);
             Ui.Show(sellBody, sell);
             cabinet.EnableInClassList("selling", sell);
-            cabinet.EnableInClassList("stocking", v == ShopView.Supplies);
             pickCard.EnableInClassList("selling", sell);
             // The tutorial's hen: its card is up as soon as the tab opens.
             string buy = v == ShopView.Supplies ? Tutorial.GuidedBuy(game.Content, game.State) : null;
             if (buy != null) { picks[SuppliesKey] = buy; FilterSupplies(null); }
-            newCheck.Reset(); // the search note is about the tab on show
             confirmUntil = -1;
+            LayPage();
             if (sell) ShowSellPick();
-            FitShelves();
             Restock(true);
         }
 
@@ -221,11 +217,15 @@ namespace Lemrov.Unity.UI
             if (p == portrait) return;
             portrait = p;
             PlaceSearch();
-            FitShelves();
+            LayPage();
             Restock(true);
         }
 
-        public override void OnHide() { if (view == ShopView.Sell) MarkListedSeen(); }
+        public override void OnHide()
+        {
+            CloseDetail();
+            if (view == ShopView.Sell) MarkListedSeen();
+        }
 
         public override void Unbind() { game.State.Bank.Changed -= onBank; }
 
@@ -244,12 +244,12 @@ namespace Lemrov.Unity.UI
             RefreshGuide();
         }
 
-        /// <summary>The NEW counts (per skill from <see cref="ShopNews"/>, and items not seen on the Sell tab) and the
-        /// shelves' marks. A few times a second, not every frame.</summary>
+        /// <summary>The NEW counts (<see cref="ShopNews"/>, and items not seen on the Sell tab) and the shelves' marks. A few times a
+        /// second, not every frame.</summary>
         void RefreshNew()
         {
             if (!newCheck.Due(0.25f)) return;
-            foreach (var kv in chipNew) Ui.Show(kv.Value, news.For(kv.Key) > 0);
+            RefreshDrawers();
             Ui.SetPip(upgradesNew, news.Total, " NEW");
             Ui.SetPip(sellNew, game.NewToSellCount(), " NEW");
             RefreshSearchNote();

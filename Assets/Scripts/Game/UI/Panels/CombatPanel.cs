@@ -8,9 +8,9 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// Idle combat: a skill-page header for the style you fight with (CombatPanel.Header.cs), the fight scene (<see cref="CombatScene"/>: you and the monster trading blows in the
     /// area's backdrop; your nameplate with HP and the eat line at its top left), the loadout bar (Rotation, Style, Food,
-    /// Gear buttons that open their popups; CombatPanel.Bar.cs), the route of areas from town outward in one sideways row
-    /// (Areas.cs), and the selected area's monsters. The route and the monsters fold under centred headers. A second tab
-    /// lists the dungeons instead (CombatPanel.Dungeons.cs).
+    /// Gear cells that open their popups; the pack button on the scene slides it in and out; CombatPanel.Bar.cs), the route of
+    /// areas from town outward in one sideways row (Areas.cs), and the picked area's monsters in a box that slides out from
+    /// under it (CombatPanel.Route.cs). A second tab lists the dungeons instead (CombatPanel.Dungeons.cs).
     /// </summary>
     public sealed partial class CombatPanel : Panel
     {
@@ -112,7 +112,7 @@ namespace Lemrov.Unity.UI
         long stanceStamp;
         readonly List<KeyValuePair<string, VisualElement>> styleChips = new List<KeyValuePair<string, VisualElement>>();
         readonly List<KeyValuePair<string, Label>> styleLabels = new List<KeyValuePair<string, Label>>();
-        long styleStamp, areaStamp;
+        long styleStamp;
         // Sorcery style: a chip per spell (glyph icon, name, casts left); shown only while a staff is worn.
         VisualElement spellRow;
         readonly List<KeyValuePair<SpellDef, VisualElement>> spellChips = new List<KeyValuePair<SpellDef, VisualElement>>();
@@ -128,23 +128,6 @@ namespace Lemrov.Unity.UI
         readonly List<KeyValuePair<ItemDef, VisualElement>> arrowChips = new List<KeyValuePair<ItemDef, VisualElement>>();
         readonly List<KeyValuePair<ItemDef, Label>> arrowCounts = new List<KeyValuePair<ItemDef, Label>>();
         long arrowStamp;
-        // Route map: one stop per area, town outward. The monster list shows the selected area only.
-        readonly List<AreaStop> stops = new List<AreaStop>();
-        readonly List<VisualElement> routeLinks = new List<VisualElement>(); // routeLinks[i] sits before stops[i + 1]
-        readonly List<KeyValuePair<MonsterDef, VisualElement>> monsterCards = new List<KeyValuePair<MonsterDef, VisualElement>>();
-        Label areaTitle, areaFlavour, areaLock;
-        Carousel routeScroll;
-        AreaDef selectedArea;
-        string followedMonster;
-
-        sealed class AreaStop
-        {
-            public AreaDef Area;
-            public VisualElement Root;
-            public Label Sub;
-            /// <summary>Kills toward opening it, under "14 / 20 kills"; shown once there are some.</summary>
-            public Bar Kills;
-        }
         long gearStamp, combatSetStamp;
         readonly Action<long> refreshCombatSet;
         readonly Action<int> fillLoadout;
@@ -181,6 +164,10 @@ namespace Lemrov.Unity.UI
             plates.Add(scene.MonsterPlate); // the enemy's, top right
             sceneFrame.Add(plates);
             Root.Add(sceneFrame);
+            // The loadout bar: Rotation, Style, Food and Gear, each opening its popup. Not in the list: it stays put while that scrolls.
+            gearBody = BuildGear(openGear); // shown in the Gear popup
+            Root.Add(BuildLoadoutBar());
+            scene.Root.Add(BuildPackButton()); // slides it in and out
             // The list over the picked area's scene, as a skill page's node list (CombatBackdrop).
             var listArea = Ui.Div("combat-list-area");
             backdrop = new CombatBackdrop(listArea);
@@ -190,14 +177,10 @@ namespace Lemrov.Unity.UI
             // The Reaper's claim (he waits, his Keep, the Mark) first: it's what stops you fighting.
             reaper = new ReaperCard(game, toasts);
             scroll.Add(reaper.Root);
-            // The loadout bar: Rotation, Style, Food and Gear, each opening its popup.
-            gearBody = BuildGear(openGear); // shown in the Gear popup
-            scroll.Add(BuildLoadoutBar());
-
             scroll.Add(BuildViewTabs());
             areasView = Ui.Div("combat-areas");
             BuildRoute(areasView);
-            BuildMonsterList(areasView);
+            BuildFoes(areasView);
             scroll.Add(areasView);
             BuildDungeons(scroll);
         }
@@ -373,61 +356,6 @@ namespace Lemrov.Unity.UI
             gear.Add(gearDoll.Root);
             BuildAmmoRows(gear);
             return gear;
-        }
-
-        /// <summary>Route: areas from town outward in one sideways row (scroll it, or its chevrons). Each stop is a square
-        /// well (its first monster, or a lock while shut); the picked one has a gold glow edge. On a solid card, as the names
-        /// don't read on the area's scene; folds to its header.</summary>
-        void BuildRoute(VisualElement scroll)
-        {
-            routeScroll = new Carousel("route-scroll");
-            routeScroll.SetHorizontal(true);
-            Label _, __;
-            var card = Banner.DimCard("route-card");
-            card.Add(FoldHeader("ROUTE FROM TOWN", "fold.combat.route", routeScroll, out _, out __, false, "route-title"));
-            var route = Ui.Div("route");
-            for (int i = 0; i < game.Content.AreaList.Count; i++)
-            {
-                var a = game.Content.AreaList[i];
-                if (i > 0) { var link = Ui.Div("route-link"); routeLinks.Add(link); route.Add(link); }
-                var stop = new AreaStop { Area = a, Root = Ui.Div("route-stop") };
-                var icon = Ui.Div("banner-well", "route-well");
-                var glow = Ui.Div("route-glow");
-                glow.pickingMode = PickingMode.Ignore;
-                icon.Add(glow);
-                icon.Add(Art.Sprite(a.MonsterIds.Count > 0 ? Art.Monster(a.MonsterIds[0]) : null, 40, a.Name, "route-sprite"));
-                icon.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "route-lock"));
-                stop.Root.Add(icon);
-                stop.Root.Add(Ui.Text(a.Name, "route-name"));
-                stop.Sub = Ui.Text("", "route-sub");
-                stop.Root.Add(stop.Sub);
-                stop.Kills = new Bar("route-kills");
-                stop.Root.Add(stop.Kills);
-                var area = a;
-                Ui.OnClick(stop.Root, e => { selectedArea = area; areaStamp = 0; });
-                HoverCard.Hint(stop.Root, a.Flavour);
-                route.Add(stop.Root);
-                stops.Add(stop);
-            }
-            routeScroll.Add(route);
-            card.Add(routeScroll);
-            scroll.Add(card);
-        }
-
-        /// <summary>Monsters of the selected area: a solid bar with a centred fold header (the area's name, its flavour and
-        /// the lock reason under it), then a card per monster.</summary>
-        void BuildMonsterList(VisualElement scroll)
-        {
-            var body = Ui.Div("area-body");
-            var card = Banner.DimCard("area-card");
-            card.Add(FoldHeader("", "fold.combat.area", body, out areaTitle, out areaFlavour, true, "area-head"));
-            areaLock = Ui.Text("", "fold-head-sub", "area-lock");
-            areaFlavour.parent.Add(areaLock);
-            scroll.Add(card);
-            var list = Ui.Div("card-grid", "monster-grid");
-            foreach (var m in game.Content.MonsterList) if (game.Content.DungeonOf(m.Id) == null) list.Add(MonsterCard(m));
-            body.Add(list);
-            scroll.Add(body);
         }
 
         /// <summary>One monster's card: versus layout, kill timer, loot and Fight / Retreat.</summary>
@@ -786,12 +714,17 @@ namespace Lemrov.Unity.UI
             var c = game.Content;
             reaper.Refresh();
             // The tutorial's monster glows (no tag: during its step it's the only card shown, RefreshRoute).
+            bool tutored = false;
             foreach (var kv in monsterCards)
             {
-                kv.Value.EnableInClassList("tutorial-target", Tutorial.Wants(c, st, null, kv.Key.Id));
+                bool wants = Tutorial.Wants(c, st, null, kv.Key.Id);
+                tutored |= wants;
+                kv.Value.EnableInClassList("tutorial-target", wants);
                 kv.Value.EnableInClassList("tutorial-guide", Tutorial.Guides(c, st, null, kv.Key.Id));
                 kv.Value.EnableInClassList("wanted", st.Slayer.Current != null && st.Slayer.Current.MonsterId == kv.Key.Id);
             }
+            if (tutored && !foesTutored) foesOpen = true; // a step that asks for a kill takes the monsters out once
+            foesTutored = tutored;
             int hpl = st.Level(SkillIds.Hitpoints);
             long styleLevels = 0;
             foreach (var id in CombatStyle.Skills) styleLevels = styleLevels * 100 + st.Level(id);
@@ -839,53 +772,6 @@ namespace Lemrov.Unity.UI
                 v.Fight.EnableInClassList("btn-primary", !locked);
                 v.Fight.EnableInClassList("btn-secondary", locked);
                 v.Fight.EnableInClassList("btn-locked", locked);
-            }
-        }
-
-        /// <summary>Route stops (open, locked with progress, where you fight) and which monster cards show. The selection
-        /// follows the fight when it changes; otherwise it starts on the furthest open area.</summary>
-        void RefreshRoute(CombatAction ca)
-        {
-            var c = game.Content;
-            var st = game.State;
-            string fighting = ca != null ? ca.Monster.Id : null;
-            if (fighting != followedMonster)
-            {
-                followedMonster = fighting;
-                var here = c.AreaOf(fighting);
-                if (here != null) selectedArea = here;
-            }
-            if (selectedArea == null)
-                foreach (var a in c.AreaList) if (Areas.IsOpen(st, a)) selectedArea = a;
-            var fightArea = c.AreaOf(fighting);
-            long progress = 0;
-            foreach (var s in stops) progress = progress * 31 + Areas.Progress(st, s.Area) + (Areas.IsOpen(st, s.Area) ? 1000 : 0);
-            if (!new Stamp().Add(selectedArea).Add(fightArea).Add(progress).Changed(ref areaStamp)) return;
-
-            foreach (var s in stops)
-            {
-                var a = s.Area;
-                bool open = Areas.IsOpen(st, a);
-                s.Root.EnableInClassList("locked", !open);
-                s.Root.EnableInClassList("selected", a == selectedArea);
-                s.Root.EnableInClassList("here", a == fightArea);
-                Ui.SetText(s.Sub, open ? (a.Leagues == 0 ? "In town" : a.Leagues + " league" + (a.Leagues == 1 ? "" : "s"))
-                    : Areas.Progress(st, a) + " / " + a.UnlockKills + " kills");
-                bool started = !open && a.UnlockKills > 0 && Areas.Progress(st, a) > 0;
-                if (started) s.Kills.Set((double)Areas.Progress(st, a) / a.UnlockKills);
-                Ui.Show(s.Kills, started);
-            }
-            if (selectedArea == null) return;
-            Ui.SetText(areaTitle, selectedArea.Name);
-            Ui.SetText(areaFlavour, selectedArea.Flavour);
-            bool lockedArea = !Areas.IsOpen(st, selectedArea);
-            Ui.SetText(areaLock, lockedArea && selectedArea.UnlockArea != null
-                ? "Locked: " + Areas.Requirement(selectedArea) + " to travel here (" + Areas.Progress(st, selectedArea) + "/" + selectedArea.UnlockKills + ")" : "");
-            Ui.Show(areaLock, lockedArea);
-            foreach (var kv in monsterCards)
-            {
-                Ui.Show(kv.Value, c.AreaOf(kv.Key.Id) == selectedArea && Tutorial.ShowsMonster(c, st, kv.Key.Id));
-                kv.Value.EnableInClassList("locked", lockedArea);
             }
         }
     }

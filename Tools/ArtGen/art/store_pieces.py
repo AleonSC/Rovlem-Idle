@@ -1,6 +1,6 @@
 """The Shop page's furniture (Art/Ui/shop_*; ShopPanel.Cabinet.cs, shop.uss; mockups/shop-rework), drawn with the pantry's
 lit canvas (living_pantry_kit.py) and shown at 3x: the cabinet's back, shelf, post, crown and base, and the price tags with
-their pin. Each is a tile or sliced (shop.uss gives the ends). Also the chains its tabs hang by, and the Frames chip's icon."""
+their pin, and the skills' drawers. Each is a tile or sliced (shop.uss gives the ends). Also the chains its tabs hang by, and the Frames chip's icon."""
 
 import os
 import random
@@ -104,6 +104,21 @@ def base(d):
     save(d, p, "base")
 
 
+def drawer(d, name, k):
+    """A skill's drawer front: a walnut board with a lit upper edge, sunk a little into the cabinet. Ends 3, middle tiles.
+    k: how bright (one with something new in it is lit)."""
+    w, h = 44, 19
+    p = Pad(w, h)
+    p.wood(0, 0, w - 1, h - 1, c(WAL) * k, seed=23, amt=.42, gl=.15)
+    p.rect(0, 0, w - 1, h - 1, c(WAL_DK) * .45)
+    p.wood(1, 1, w - 2, h - 2, c(WAL) * k, seed=23, amt=.26, gl=.10)
+    p.rect(1, 1, w - 2, 1, c(WAL_LT) * k * 1.05, ny=-.7, gl=.3)
+    p.rect(1, 1, 1, h - 2, c(WAL_LT) * k * .8, nx=-.5)
+    p.rect(1, h - 2, w - 2, h - 2, c(WAL_DK) * .9, ny=.5)
+    p.rect(w - 2, 2, w - 2, h - 2, c(WAL_DK) * .9, nx=.5)
+    save(d, p, name)
+
+
 def tag(d, name, paper, edge, rim=None):
     """A price tag: cream card with its corners cut, a brass eyelet at the top, a shadow under it. Ends 9, middle stretches."""
     w, h, r = 44, 17, random.Random(3)
@@ -170,6 +185,8 @@ def build(d):
     """Writes every piece into d (Art/Ui)."""
     for piece in (back, shelf, post, crown, base, pin, chain, frame):
         piece(d)
+    drawer(d, "drawer", .85)
+    drawer(d, "drawer_lit", 1.35)
     tag(d, "tag", "#f1e3bf", "#8a6236")
     tag(d, "tag_can", "#fbeec8", "#6b4310", "#e0a838")  # you can buy it: a gold edge
     tag(d, "tag_on", "#fff6d8", "#7a4c10", "#ffce4c")   # the picked thing

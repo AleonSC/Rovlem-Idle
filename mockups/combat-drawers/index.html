@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lemrov combat drawers</title>
+<meta name="claude:search" content="A clickable mockup of Lemrov's combat page, a pixel-art idle game. The pack button on the fight scene shows and hides the strip of Rotation, Style, Food and Gear; an area's icon on the route slides its monsters out from under it. Two widths of each to compare, on a PC or an upright phone.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:#0b0a09;color:#e9dcc0;font:15px/1.4 "Liberation Sans",Arial,sans-serif;overflow-x:clip}
+#bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 16px;border-bottom:1px solid #6d5426}
+#bar p{margin:0;flex:1 1 320px;color:#b9aa8a}
+#bar .pick{display:flex;align-items:center;gap:10px}#bar .pick[hidden]{display:none}#bar fieldset{border:0;margin:0;padding:0;display:flex}
+#bar button{font:inherit;font-weight:700;color:#e9dcc0;background:#1a1714;border:1px solid #6d5426;min-height:44px;padding:0 16px;cursor:pointer;margin-left:-1px}
+#bar button[aria-pressed=true]{background:#3a2e18;color:#ffd675;border-color:#d9a441;position:relative}
+#bar button:focus-visible{outline:2px solid #ffd675;outline-offset:2px}
+#fit{margin:0 auto;overflow:hidden}#at{transform-origin:0 0;width:max-content}
+</style></head><body>
+<div id="bar"><div class="pick"><span>Strip</span><fieldset><button data-k="small" data-v="">Full</button><button data-k="small" data-v="1">Small</button></fieldset></div>
+<div class="pick"><span>Monsters' box</span><fieldset><button data-k="wide" data-v="">Fitted</button><button data-k="wide" data-v="1">Full</button></fieldset></div>
+<div class="pick"><span>Screen</span><fieldset><button data-k="up" data-v="">PC</button><button data-k="up" data-v="1">Phone</button></fieldset></div>
+<p>Click the pack on the fight scene, and any area's icon. Levels and hit chances are samples.</p></div>
+<div id="fit"><div id="at"></div></div>
+<script src="page.js"></script><script src="play.js"></script></body></html>

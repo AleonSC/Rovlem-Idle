@@ -25,7 +25,7 @@ namespace Lemrov.Unity.UI
                 if (s == CosmeticSlot.Cursor && Device.TouchOnly) continue; // no pointer on phones and tablets
                 if (OnSale(s).Count == 0) continue;
                 slots.Add(s);
-                var chip = Chip(SlotIcon(s), AppearancePanel.SlotTitle(s), false, s, () => SelectSlot(s));
+                var chip = Chip(SlotIcon(s), AppearancePanel.SlotTitle(s), s, () => SelectSlot(s));
                 var count = slotCounts[s] = Ui.Text("", "shop-chip-count");
                 chip.Add(count);
                 slotChips.Add(chip);

@@ -24,6 +24,34 @@ Entry format:
   hide sells for more), so the hunting is as long as before. Ramhorn Gloves take Pigskin too: no beast gives Thick Hide any more. The new
   animals' other drops (flax, clay, silver ore, fur, a little beef), and the looks of the animals and the three new sets.
 
+## 2026-12-24: Combat's strip and monsters slide out as drawers (mockups/combat-drawers)
+- Decision: "1 full, 2 fitted".
+  - The strip (Rotation, Style, Food, Gear) comes out from under the scene, as wide as the page and with its numbers. A button at the bottom left of the
+    animation bar toggles it, and it starts in view.
+  - The Route from town box is how you choose the area. Clicking an area's icon slides its monsters out from under the box, clicking it again retracts them.
+    Their box is fitted to their cards.
+- Why: the strip starts in view "so the player never misses it and toggling it off is their choice"; the headers were to be "simplified in terms of ease of
+  access", the monsters "in their own box rather than appearing as a header section".
+- Rejected: a small strip with names only; a monsters' box as wide as the page.
+- Details (Claude's choice, told to the owner with the mockup): the monsters start out; a hidden strip comes back on reload, as the eye button's list does; the
+  route loses its own fold arrow; the strip no longer scrolls away with the list. Told after building: the First Day step that asks for a kill takes the monsters out
+  once if they were put away.
+
+## 2026-12-24: The Shop's new Skills tab is built; Trading Post and Reaper's Hall follow it in portrait only
+- Decision: "Build the shop but keep the trading post how it is except in portrait mode, make it work like the shop and remove the clerk from
+  view in the portrait mode only. Same with the reaper"
+  - Shop: the Skills tab of `mockups/shop-phone`, upright and on wide screens.
+  - Trading Post: wide screens stay as they are. Upright: the portrait half of `mockups/trading-post-skills`, no merchant.
+  - Reaper's Hall: wide screens stay as they are. Upright: works like the Shop, no Reaper.
+- Why: portrait had "too many small icons and such to click through", and a keeper there is "too much wasted space. But only on portrait."
+- Rejected: the Trading Post's new landscape (`mockups/trading-post-skills`, `wide-*`).
+
+## 2026-12-24: No shopkeeper on upright phones (mockups/shop-phone)
+- Decision: the Shop has no shopkeeper in portrait, with any setting; the shelves get the room. Landscape keeps him, with the picked thing and
+  the buy box lined up with his counter. Built the same day with the new Skills tab.
+- Why: "it's too much wasted space. But only on portrait."
+- Replaces: the counter between the shelves and the card on upright phones (2026-12-23, Claude's choice then).
+
 ## 2026-12-23: Welcome back report, new layout (mockups/welcome-back)
 - Decision: "Build it in the game", after commenting on a mockup of the report:
   - The name is plain text, not on a wooden plank, and the line under it ("Your adventure continues") is gone.

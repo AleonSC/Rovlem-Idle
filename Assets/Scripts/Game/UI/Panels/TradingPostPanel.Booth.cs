@@ -6,18 +6,16 @@ namespace Lemrov.Unity.UI
 {
     // The merchant at his counter, where the Shop's keeper stands (mockups/trading-post-clerk; art: Tools/ArtGen living_booth.py): top right
     // in a booth of his own under the same awning, the picked good on the counter beside him, the deal card as the counter's front.
-    // Upright phones: he stands between the stall and the card, if the page is high enough. He is part of the stall, not a scene
-    // behind it, so he moves without Living light too (Reduce motion holds him still).
+    // Upright phones have no merchant, only the card under the stall. He is part of the stall, not a scene behind it, so he moves
+    // without Living light too (Reduce motion holds him still).
     public sealed partial class TradingPostPanel
     {
-        /// <summary>One shape of the booth ("" wide, "_slim", "_portrait"): a loop per time of day, loaded the first time it shows.</summary>
+        /// <summary>One shape of the booth ("" wide, "_slim"): a loop per time of day, loaded the first time it shows.</summary>
         sealed class BoothScene { public VisualElement Host; public string Suffix; public LivingLooks Looks; public bool Tried; }
 
-        /// <summary>A phone's page needs to be this high for the merchant: with less, the stall and the card take it all.</summary>
-        const float MannedHeight = 715f;
         static readonly string[] FrontLooks = { "night", "dawn", "day", "dusk" }; // DayLight's
 
-        BoothScene wideBooth, slimBooth, tallBooth, shownBooth;
+        BoothScene wideBooth, slimBooth, shownBooth;
         VisualElement boothDye, stand, standShadow, standIcon, front, frontNext;
         int frontA = -1, frontB = -1;
 
@@ -28,7 +26,6 @@ namespace Lemrov.Unity.UI
             var booth = Ui.Div("trade-booth");
             wideBooth = MakeScene(booth, "", "wide");
             slimBooth = MakeScene(booth, "_slim", "narrow");
-            tallBooth = MakeScene(booth, "_portrait", "tall");
             stand = Scenery(booth, "trade-stand");
             Scenery(stand, "trade-stand-glow");
             standShadow = Art.Slot(0, "trade-stand-icon", "shadow");
@@ -63,8 +60,8 @@ namespace Lemrov.Unity.UI
         /// <summary>Per frame: plays the booth in the page's shape, once the page has been laid out.</summary>
         void RefreshBooth()
         {
-            if (!fitted || portrait && !manned) return;
-            var s = portrait ? tallBooth : slim ? slimBooth : wideBooth;
+            if (!fitted || portrait) return;
+            var s = slim ? slimBooth : wideBooth;
             if (s != shownBooth)
             {
                 if (shownBooth != null) Ui.Show(shownBooth.Host, false);
