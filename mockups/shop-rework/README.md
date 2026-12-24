@@ -1,5 +1,7 @@
 # Shop rework (picked and built, 2026-12-23)
 
+Since then (2026-12-24) the Skills tab has pages in place of its icon strip and portrait has no shopkeeper: `../shop-phone`. The `built-*` pictures show that.
+
 Built as shown: `built-*.png` are the page as built, from the game's own styles and art (Unity itself wasn't run). The rest is the mockup.
 
 The store is the page: goods stand on a wooden cabinet's shelves with price tags, and the thing you picked sits on the
@@ -33,5 +35,5 @@ counter in front of the shopkeeper, with its card and Buy button under it.
 `python3 make.py compare`.
 
 **Built page**: `node built-shot.js [name]` draws it (`built.js` copies what `ShopPanel.*.cs` makes: keep the two in step; `built-data.js` is
-dumped from the game's content). `node built-shot.js check` lays out every skill, tab and cosmetic on eight screen sizes and lists what
+dumped from the game's content). `node built-shot.js check` lays out every skill, tab and cosmetic on ten screen sizes and lists what
 doesn't fit; rows of chips scroll on narrow screens, and the 14 frames take a third shelf.

@@ -1,4 +1,6 @@
-# Shop: what you can buy first (mockup, not decided)
+# Shop: what you can buy first (picked and built, 2026-12-24)
+
+Built in `ShopPanel.Pages.cs`; the page as built is `../shop-rework/built-1*` and `built-6*`.
 
 Why: the owner finds portrait has "too many small icons and such to click through", then asked for "this same concept in landscape". Only the
 Skills tab.
@@ -11,7 +13,7 @@ Skills tab.
 | `3-one-skill` | `wide-3-one-skill` | One skill: unlocked things first; locked ones folded into a line (portrait) or on the lower shelf (landscape) |
 | `4-living-light` | | Portrait with Living light on: no shopkeeper (decided) |
 
-**Portrait**: Buy is on the row, so the card under the cabinet goes; a tap on the row itself would open the details (tiers, story). The tabs lose their icons.
+**Portrait**: Buy is on the row, so the card under the cabinet goes; a tap on the row itself opens the details (tiers, story). The tabs lose their icons.
 
 **Landscape**: the shelves, the shopkeeper and the card stay, and Buy stays on the card, as there is room for it. The buy box fills the counter
 at every width, so the picked thing stands clear of the cabinet. That part is a bug fix and already in the game (`ShopPanel.Cabinet.cs`);

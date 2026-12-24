@@ -4,8 +4,8 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// How many upgrades the shop flags NEW (<see cref="Game.IsNewInShop"/>), per skill and in all: counted at most
-    /// twice a second (or right after <see cref="Recount"/>), and shared by the sidebar's "N new" and the shop's tabs
-    /// and chips so the shop isn't walked twice.
+    /// twice a second (or right after <see cref="Recount"/>), and shared by the sidebar's "N new" and the shop's tab,
+    /// first page and drawers so the shop isn't walked twice.
     /// </summary>
     public sealed class ShopNews
     {
@@ -13,11 +13,15 @@ namespace Lemrov.Unity.UI
         readonly Dictionary<string, int> perSkill = new Dictionary<string, int>();
         Throttle check;
         int total;
+        long which;
 
         public ShopNews(Game game) { this.game = game; }
 
         /// <summary>Moves on each time the counts are taken again.</summary>
         public int Version { get; private set; }
+
+        /// <summary>A stamp of which upgrades are flagged NEW: it changes when one more is, or one no longer is.</summary>
+        public long Which { get { Update(); return which; } }
 
         /// <summary>Upgrades flagged NEW in all.</summary>
         public int Total { get { Update(); return total; } }
@@ -38,10 +42,12 @@ namespace Lemrov.Unity.UI
             if (!check.Due(0.5f)) return;
             total = 0;
             perSkill.Clear();
+            which = 17;
             foreach (var u in game.Content.UpgradeList)
             {
                 if (!game.IsNewInShop(u.Id)) continue;
                 total++;
+                which = unchecked(which * 31 + u.Id.GetHashCode());
                 int n;
                 perSkill.TryGetValue(u.SkillId, out n);
                 perSkill[u.SkillId] = n + 1;

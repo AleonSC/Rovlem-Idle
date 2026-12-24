@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-24
 
+- Shop: the Skills tab no longer has a row of small icons. It opens on Ready to buy: every new upgrade you can buy now, from every skill, the skill you're training first, then the cheapest. All skills shows a named drawer per skill, with how many new things it holds
+- Shop, on phones held upright: the Skills tab is a list. Each line says what the thing does, and its price tag buys it with one tap; tap the line itself for the whole card. Locked things are folded into one line at the end of each skill
+- Shop, on phones held upright: no shopkeeper. The shelves have the room
+- Shop: a skill's things are sorted into Unlocked and Locked shelves, with what you own already at the end
 - Shop, on wide screens with Living light: the cabinet no longer covers the left end of the shopkeeper's counter. The thing you picked stands on the counter again, and the box with Buy is as wide as the counter
 
 ## 2026-12-23

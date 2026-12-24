@@ -112,17 +112,34 @@
 .shop-chip-label { margin: 0; padding: 0; font-size: 12px; -unity-font-style: bold; color: var(--text); white-space: nowrap; }
 .shop-chip.selected > .shop-chip-label { color: var(--gold-bright); }
 .shop-chip-count { margin: 0 0 0 6px; padding: 0; font-size: 11px; -unity-font-style: bold; color: var(--text-dim); white-space: nowrap; }
-.shop-chip.icon-only { padding: 0 5px; }
-.shop-chip.icon-only > .shop-chip-icon { margin-right: 0; }
-.shop-chip.icon-only > .shop-chip-label { display: none; margin-left: 6px; }
-.shop-chip.icon-only.selected { padding: 0 10px; }
-.shop-chip.icon-only.selected > .shop-chip-label { display: flex; }
-.shop-chip-new {
-    position: absolute; right: -4px; top: -4px; width: 8px; height: 8px; rotate: 45deg;
-    background-color: var(--danger); border-width: 1px; border-color: var(--panel);
-}
 .shop-chips-label { margin: 0 8px 0 0; padding: 0; font-size: 12px; color: var(--text-dim); }
 .shop-strip-note { margin: 0 12px; padding: 0; flex-shrink: 0; font-size: 12px; color: var(--text); white-space: nowrap; }
+
+/* The Skills tab's: which page, or the way back from a drawer and whose it is. */
+.shop-skill-strip { justify-content: center; }
+.shop-pages {
+    flex-direction: row; flex-shrink: 0; width: 430px; max-width: 100%; height: 36px;
+    background-color: var(--panel); border-width: 1px; border-color: var(--gold-dark);
+}
+.app .btn.shop-page {
+    flex-direction: row; align-items: center; justify-content: center; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; min-height: 0;
+    margin: 0; padding: 0; border-width: 1px; border-color: rgba(0, 0, 0, 0); border-radius: 0; background-color: rgba(0, 0, 0, 0);
+}
+.app .btn.shop-page:hover { background-color: var(--panel-2); }
+.app .btn.shop-page.selected { border-color: var(--gold); background-color: var(--panel-3); }
+.shop-page-label { margin: 0; padding: 0; font-size: 13px; -unity-font-style: bold; color: var(--text-dim); white-space: nowrap; }
+.shop-page.selected > .shop-page-label { color: var(--gold-bright); }
+.shop-page-count { margin-left: 8px; }
+.shop-skill-head { flex-grow: 1; flex-direction: row; align-items: center; justify-content: center; height: 40px; }
+.app .btn.shop-back {
+    position: absolute; left: 12px; height: 32px; min-height: 0; margin: 0; padding: 0 12px 0 10px; border-radius: 0;
+    background-color: var(--panel); border-width: 1px; border-color: var(--gold-dark);
+}
+.app.portrait .btn.shop-back { position: relative; left: 0; height: 36px; margin-right: 12px; }
+.shop-back .btn-icon-label { font-size: 13px; color: var(--text); }
+.shop-skill-icon { width: 30px; height: 30px; margin-right: 8px; flex-shrink: 0; }
+.shop-skill-name { margin: 0; padding: 0; font-size: 18px; -unity-font-style: bold; color: var(--gold-bright); white-space: nowrap; }
+.shop-skill-speed { display: none; margin: 0; padding: 0; font-size: 13px; -unity-font-style: bold; color: var(--text); white-space: nowrap; }
 
 /* The base: what the tab gives you, or a line about it; on Sell the worth and "Sell all unlocked". */
 .shop-base {
@@ -180,11 +197,9 @@
     margin: 0; padding: 0; font-size: 12px; letter-spacing: 2.5px; -unity-font-style: bold; color: var(--store-label); white-space: nowrap;
     text-shadow: 0 1px 0 rgba(0, 0, 0, 1);
 }
-.shop-bay-new { margin-left: 10px; }
 .narrow .shop-bay-label, .portrait .shop-bay-label { left: 8px; }
 .narrow .shop-bay-title, .portrait .shop-bay-title { letter-spacing: 1.5px; }
 .narrow .shop-bay-gem, .portrait .shop-bay-gem { margin-right: 6px; }
-.narrow .shop-bay-new, .portrait .shop-bay-new { margin-left: 5px; }
 .shop-goods { flex-direction: row; justify-content: space-around; align-items: flex-end; padding: 0 6px; }
 
 /* A thing: its art (a soft shadow behind it), a padlock while locked, NEW, a glow behind it while picked. */
@@ -235,13 +250,10 @@
 .shop-tag-icon.lock { width: 9px; height: 11px; -unity-background-image-tint-color: var(--store-off-price); }
 .shop-tag-icon.icon_success { width: 11px; height: 11px; }
 .shop-tag-status { margin: 0; padding: 0; font-size: 12px; -unity-font-style: bold; color: var(--store-ink-price); white-space: nowrap; }
-.shop-tag-count { margin: 0 0 0 7px; padding: 0; font-size: 10px; -unity-font-style: bold; color: var(--store-ink-soft); white-space: nowrap; }
 .shop-good.own .shop-tag-status { color: var(--store-ink-own); }
 .shop-good.off .shop-tag-name { color: var(--store-off); }
 .shop-good.off .shop-tag-status { color: var(--store-off-price); }
-.shop-good.off .shop-tag-count { color: var(--store-off-soft); }
 .shop-good.off.selected .shop-tag-name { color: var(--store-ink); }
-.narrow .shop-good.off .shop-tag-count { display: none; }
 
 /* Supplies: two-line names on taller tags. */
 .stocking .shop-board { bottom: 74px; }
@@ -257,6 +269,32 @@
 .small-art .shop-good-shade { width: 72px; height: 72px; margin-left: -32px; }
 .small-art .shop-glow { width: 130px; height: 130px; margin-left: -65px; }
 .small-art .shop-padlock { margin-left: 12px; }
+
+/* A drawer per skill, five to a row (three upright): lit, with a count, while there's something new in it. */
+.shop-drawers { flex-shrink: 0; padding: 0 40px 10px 40px; }
+.shop-drawer-row { flex-direction: row; flex-wrap: wrap; }
+.shop-drawer {
+    flex-direction: row; align-items: center; width: 18.4%; height: 57px; margin: 4px 0.8%; padding: 0 4px 0 10px; background-image: resource("Art/Ui/shop_drawer");
+    -unity-slice-left: 3; -unity-slice-right: 3; -unity-slice-top: 3; -unity-slice-bottom: 3; -unity-slice-scale: 3px; -unity-slice-type: tiled;
+}
+.shop-drawer.lit { background-image: resource("Art/Ui/shop_drawer_lit"); }
+.shop-drawer:hover { translate: 0 -2px; }
+.shop-drawer-icon { width: 34px; height: 34px; margin-right: 7px; flex-shrink: 0; }
+.shop-drawer-name {
+    flex-shrink: 1; min-width: 0; margin: 0; padding: 0; font-size: 14px; -unity-font-style: bold; color: var(--store-drawer); white-space: nowrap;
+    text-shadow: 0 1px 0 rgba(0, 0, 0, 1);
+}
+.shop-drawer.lit > .shop-drawer-name { color: var(--store-drawer-lit); }
+.shop-drawer-count { position: absolute; right: -4px; top: -6px; margin: 0; }
+.stacked .shop-drawers { padding: 0 34px 10px 34px; }
+.stacked .shop-drawer { padding-left: 8px; }
+.stacked .shop-drawer-icon { width: 28px; height: 28px; margin-right: 5px; }
+.stacked .shop-drawer-name { font-size: 12px; }
+.narrow .shop-drawers { padding: 0 26px 8px 26px; }
+.narrow .shop-drawer { width: 32.1%; height: 48px; margin: 3px 0.6%; padding: 0 1px 0 6px; }
+.narrow .shop-drawer-icon { width: 24px; height: 24px; margin-right: 4px; }
+.shop-line-label { flex-direction: row; align-items: center; flex-shrink: 0; height: 24px; margin: 6px 0 2px 6px; }
+.shop-line-note { margin: 0 0 0 8px; padding: 0; font-size: 11px; color: var(--text-dim); }
 
 /* The Sell tab: the boards behind, the things over them in a wrapping grid. */
 .shop-sell-boards { position: absolute; left: 0; right: 0; top: 0; }
@@ -294,7 +332,6 @@
 /* ---------------- The counter: the picked thing and its card ---------------- */
 .shop-counter-side { width: 30%; min-width: 340px; max-width: 394px; flex-shrink: 0; margin: 62px 0 0 25px; }
 .shop-living .shop-counter-side { min-width: 0; max-width: none; margin-top: 0; }
-.shop-counter-gap { display: none; }
 /* A point on the page (the code's): the thing's left foot on the counter. */
 .shop-stand { position: absolute; width: 0; height: 0; }
 .shop-stand-thing { position: absolute; left: 0; bottom: 0; width: 96px; height: 96px; align-items: center; justify-content: flex-end; }
@@ -431,22 +468,22 @@
 .tight .sell-card-foot { margin-top: 8px; }
 
 /* ---------------- Upright phones ----------------
-   The cabinet, the counter's strip with the shopkeeper, then the card, short: no tiers, rules or stories. */
+   The cabinet, then the card, short: no picture, tiers, rules or stories. No shopkeeper. On the Skills tab the cabinet takes
+   the whole page, and a thing's card opens as a popup (.shop-detail) with all of it. */
 .portrait .shop-panel { padding-bottom: 21px; }
 .portrait .shop-body { flex-direction: column; }
-.portrait .shop-left { flex-basis: 0; min-height: 324px; }
+.portrait .shop-left { flex-basis: 0; min-height: 300px; }
 .portrait .shop-tabs { margin: 0 0 8px 0; }
 .portrait .shop-living .shop-tabs { margin: 12px 0 12px 0; }
 .app.portrait .shop-tabs > .btn.tab.shop-tab { width: auto; flex-grow: 1; height: 38px; padding: 0 6px; }
-.portrait .shop-tabs > .shop-tab > .shop-tab-icon { display: flex; width: 20px; height: 20px; margin-right: 5px; }
-.portrait .shop-tabs .shop-tab-label { font-size: 12px; }
+.portrait .shop-tabs .shop-tab-label { font-size: 13px; }
 .portrait .shop-tabs > .shop-tab > .shop-tab-new { top: -11px; }
 .portrait .shop-tab-chain { top: -16px; height: 15px; }
 .portrait .shop-cabinet { margin: 0 4px; }
 .portrait .shop-crown, .portrait .shop-base {
     height: 27px; margin: 0 -4px; padding: 0; background-image: resource("Art/Ui/shop_shelf"); -unity-slice-left: 8; -unity-slice-right: 8;
 }
-.portrait .shop-base > .shop-base-facts, .portrait .shop-base > .shop-base-line { display: none; }
+.portrait .shop-base > .shop-base-skills, .portrait .shop-base > .shop-base-line { display: none; }
 .portrait .selling > .shop-base { height: 44px; padding: 0 12px; background-image: resource("Art/Ui/shop_base"); -unity-slice-left: 14; -unity-slice-right: 14; }
 .portrait .selling > .shop-base > .shop-base-line.sell { display: flex; }
 .portrait .shop-base-line.sell > .shop-base-label { display: none; }
@@ -457,6 +494,12 @@
 .portrait .shop-strip-scroll { height: 44px; }
 .portrait .shop-chip { height: 32px; }
 .portrait .shop-strip-note { display: none; }
+.portrait .shop-skill-strip { height: auto; margin: 8px 26px 2px 26px; }
+.portrait .shop-pages { width: 100%; height: 38px; }
+.portrait .shop-page-label { font-size: 14px; }
+.portrait .shop-skill-head { height: 38px; }
+.portrait .shop-skill-name { flex-grow: 1; }
+.portrait .shop-skill-speed { display: flex; }
 .portrait .shop-row { padding: 0 18px; }
 .portrait .shop-goods { padding: 0 2px; }
 .portrait .shop-sell-grid { padding: 0 20px; }
@@ -471,20 +514,54 @@
 .portrait .shop-padlock { margin-left: 14px; }
 .portrait .shop-tag { height: 43px; margin-left: 2px; margin-right: 2px; padding-top: 2px; }
 .portrait .shop-tag-name, .portrait .shop-tag-status { font-size: 11px; }
-.portrait .shop-tag-count { display: none; }
 .portrait .shop-painting { width: 92px; height: 64px; border-width: 4px; padding: 2px; }
 .portrait .shop-painting .frame-swatch { padding: 5px; }
 .portrait .shop-painting .frame-swatch-line { height: 3px; margin-bottom: 4px; }
 .portrait .shop-cosmetic, .portrait .shop-cosmetic .look-swatch, .portrait .shop-cosmetic .look-swatch.weapon { width: 64px; height: 64px; }
 .portrait .shop-cosmetic .cursor-swatch { width: 48px; height: 48px; margin-bottom: 6px; }
 
-.portrait .shop-counter-side { width: auto; min-width: 0; max-width: none; margin: 0; flex-shrink: 1; min-height: 0; } /* a short phone: the counter's strip goes first */
-.portrait .shop-counter-gap { display: flex; height: 12px; flex-shrink: 1; }
-.portrait .shop-living .shop-counter-gap { height: 176px; }
-.portrait .shop-stand-thing { width: 80px; height: 80px; }
-.portrait .shop-stand-thing.painting { left: -6px; width: 92px; }
-.portrait .shop-stand-thing .shop-good-icon { width: 80px; height: 80px; }
-.portrait .shop-stand-thing .shop-good-shade { width: 80px; height: 80px; margin-left: -35px; }
+/* The Skills tab: a line per thing on a board of its own, with a tag that buys it. */
+.portrait .listing .shop-rows { padding: 0 0 12px 0; }
+.portrait .shop-line-label { height: 24px; margin: 6px 0 0 28px; }
+.portrait .shop-line { flex-direction: row; align-items: flex-start; height: 78px; flex-shrink: 0; padding: 0 26px 0 24px; }
+.portrait .shop-line > .shop-board { left: 12px; right: 12px; bottom: 4px; height: 18px; -unity-slice-scale: 2px; }
+.portrait .shop-line > .shop-board-shade { left: 18px; right: 18px; bottom: -5px; height: 9px; }
+.portrait .shop-line-art { position: absolute; left: 28px; bottom: 13px; width: 56px; height: 56px; }
+.portrait .shop-line-art > .shop-good-icon { width: 56px; height: 56px; }
+.portrait .shop-line-art > .shop-good-shade { left: 3px; bottom: -1px; width: 56px; height: 56px; margin-left: 0; }
+.portrait .shop-line.off .shop-good-icon { -unity-background-image-tint-color: var(--store-shaded); }
+.portrait .shop-line-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; height: 60px; margin-left: 68px; padding-right: 8px; justify-content: center; }
+.shop-line-name { margin: 0; padding: 0; font-size: 15px; -unity-font-style: bold; color: var(--text); white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.shop-line-does { margin: 2px 0 0 0; padding: 0; font-size: 12px; color: var(--store-says); white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
+.portrait .shop-line.off .shop-line-name { color: var(--text-dim); }
+.shop-line-uses { flex-direction: row; }
+.shop-line-mat { margin-left: 4px; }
+.shop-line-mat.good-text { color: var(--good); -unity-font-style: normal; }
+.shop-line-mat.danger-text { color: var(--danger-light); -unity-font-style: normal; }
+.portrait .shop-line > .shop-tag { width: 88px; height: 49px; flex-shrink: 0; align-self: flex-start; margin: 10px 0 0 0; padding: 5px 2px 3px 2px; }
+.portrait .shop-line > .shop-tag > .shop-tag-name { font-size: 14px; letter-spacing: 1px; }
+.portrait .shop-line > .shop-tag .shop-tag-status { font-size: 13px; }
+.portrait .shop-line.can > .shop-tag { background-image: resource("Art/Ui/shop_tag_can"); }
+.portrait .shop-line.off > .shop-tag { background-image: resource("Art/Ui/shop_tag_off"); }
+.portrait .shop-line.off > .shop-tag > .shop-tag-name { font-size: 12px; color: var(--store-off); }
+.portrait .shop-line.off > .shop-tag .shop-tag-status { font-size: 12px; color: var(--store-off-price); }
+.portrait .shop-line.own > .shop-tag > .shop-tag-name { font-size: 13px; letter-spacing: 0; color: var(--store-ink-own); }
+.portrait .shop-line.own > .shop-tag .shop-tag-icon { width: 16px; height: 16px; margin: 0; }
+/* "5 still locked": a menu's row, so a plain solid card. */
+.portrait .shop-locked {
+    flex-direction: row; align-items: center; flex-shrink: 0; margin: 14px 26px 6px 26px; padding: 10px 12px;
+    background-color: var(--panel); border-width: 1px; border-color: var(--border);
+}
+.portrait .shop-locked-icon { width: 20px; height: 24px; margin-right: 12px; flex-shrink: 0; }
+.portrait .shop-locked-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
+.portrait .shop-locked-chevron { width: 16px; height: 16px; flex-shrink: 0; }
+.portrait .shop-drawers { padding: 0 21px 12px 21px; }
+.portrait .shop-drawers .shop-line-label { margin-left: 7px; }
+.portrait .shop-drawer { width: 31.7%; height: 57px; margin: 3px 0.8%; padding: 0 1px 0 6px; }
+.portrait .shop-drawer-icon { width: 26px; height: 26px; margin-right: 4px; }
+.portrait .shop-drawer-name { font-size: 12px; letter-spacing: -0.1px; }
+
+.portrait .shop-counter-side, .portrait .shop-living .shop-counter-side { width: auto; min-width: 0; max-width: none; margin: 12px 0 0 0; }
 .portrait .shop-card { flex-grow: 0; padding: 12px 18px 10px 18px; }
 .portrait .shop-card-portrait, .portrait .shop-card-rule, .portrait .shop-card-story, .portrait .shop-card-note, .portrait .shop-tiers,
 .portrait .shop-level-track, .portrait .sell-slider { display: none; }
@@ -506,7 +583,6 @@
 .app.portrait .shop-card .btn.buy-card-custom, .portrait .shop-card .buy-card-amount { width: 28%; height: 32px; align-self: auto; margin-top: 6px; }
 .portrait .shop-card .buy-card-spacer { width: 100%; min-height: 6px; }
 .portrait .shop-card-preview { height: 84px; min-height: 60px; margin-top: 4px; }
-.portrait .shop-living .shop-card-preview { display: none; } /* it lies on the counter */
 .portrait .shop-card-preview .frame-swatch { width: 120px; height: 66px; padding: 9px; }
 .portrait .shop-card-preview .look-swatch, .portrait .shop-card-preview .look-swatch.weapon, .portrait .shop-card-preview .cursor-swatch { width: 72px; height: 72px; }
 .portrait .shop-card .seg.sell-quick { width: 100%; }
@@ -516,3 +592,13 @@
 .app.portrait .btn.sell-lock { width: 44px; height: 40px; padding: 0; justify-content: center; }
 .portrait .sell-lock-img { margin-right: 0; }
 .portrait .sell-lock .btn-icon-label { display: none; }
+
+/* A skill thing's card as a popup: all of it. Its name plank is the kicker. */
+.shop-detail .shop-card-body { padding-top: 12px; }
+.shop-detail .shop-card-kicker { display: none; }
+.portrait .shop-detail .shop-card-portrait, .portrait .shop-detail .shop-card-rule, .portrait .shop-detail .shop-tiers, .portrait .shop-detail .shop-level-track { display: flex; }
+.portrait .shop-detail .shop-card-story, .portrait .shop-detail .shop-card-note { display: flex; margin-top: 8px; font-size: 13px; }
+.portrait .shop-detail .shop-card-name { margin-top: 0; font-size: 20px; }
+.portrait .shop-detail .shop-card-text { margin-top: 6px; font-size: 14px; }
+.portrait .shop-detail .shop-mats, .portrait .shop-detail .shop-facts { margin-top: 12px; }
+.portrait .shop-detail .shop-card-spacer { min-height: 14px; }

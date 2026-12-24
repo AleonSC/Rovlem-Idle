@@ -8,18 +8,22 @@ namespace Lemrov.Unity.UI
 {
     // The cabinet and the counter (mockups/shop-rework). The cabinet: a crown, the tab's strip of chips, shelves of goods
     // between two posts (they share the height; more shelves than fit scroll), a base with the tab's line. The counter: the
-    // picked thing lies on it by the shopkeeper, and its card is the counter's front (upright phones: the counter is under
-    // the cabinet). Furniture is art (Tools/ArtGen store_pieces.py, Styles/shop.uss).
+    // picked thing lies on it by the shopkeeper, and its card is the counter's front. Upright there is no shopkeeper and no
+    // counter: the card stands under the cabinet, and the Skills tab goes without it (ShopPanel.Pages.cs). Furniture is art (Tools/ArtGen store_pieces.py, Styles/shop.uss).
     public sealed partial class ShopPanel : Panel
     {
         /// <summary>One thing on a shelf, and what its card says. Made again whenever its state changes (<see cref="Stock"/>); only
         /// whether it can be bought changes in place.</summary>
         sealed class Good
         {
-            /// <summary>What a pick is remembered by: "tools", "workers", "held", or the upgrade's, item's or cosmetic's id.</summary>
+            /// <summary>What a pick is remembered by: the item's or cosmetic's id; a skill's goods "smithing.tools", ".workers", ".held" or the
+            /// upgrade's or item's id after the skill's.</summary>
             public string Key;
-            /// <summary>The price tag: a short name, then the price, the level it needs or "Owned", and a dim "3 / 5".</summary>
-            public string Name, Status, Count;
+            /// <summary>The price tag: a short name, then the price, the level it needs or "Owned".</summary>
+            public string Name, Status;
+            /// <summary>Its line upright: what buying it does (null: <see cref="Text"/>), and the materials it uses (or null).</summary>
+            public string Gives;
+            public IEnumerable<ItemStack> Uses;
             /// <summary>The card: kicker, full name, what it does (and more on hover), a line of its story.</summary>
             public string Kicker, Title, Text, Note, Story;
             public Texture2D Picture;
@@ -33,7 +37,7 @@ namespace Lemrov.Unity.UI
             public int Level;
             /// <summary>It is yours: a tick on its tag.</summary>
             public bool Owned;
-            /// <summary>The upgrade it buys (a tier line's next one): NEW tags. Null for the rest.</summary>
+            /// <summary>The upgrade it buys (a tier line's next one): it can be NEW. Null for the rest.</summary>
             public UpgradeDef Upgrade;
             public long Cost;
             public Func<bool> Can;
@@ -52,16 +56,17 @@ namespace Lemrov.Unity.UI
         /// <summary>Goods that stand together, with a label over them ("UPGRADES"; null = none).</summary>
         sealed class Bay
         {
-            public readonly string Title;
+            /// <summary>The label, and (upright) a dim word after it.</summary>
+            public string Title, Note;
+            /// <summary>Its goods are locked: upright they fold into one line.</summary>
+            public bool Shut;
             public readonly List<Good> Goods = new List<Good>();
             public Bay(string title) { Title = title; }
         }
 
-        VisualElement body, left, cabinet, cabinetInside, cabinetBase, shelfRows, counterSide, counterGap;
+        VisualElement body, left, cabinet, cabinetInside, cabinetBase, shelfRows, counterSide;
         Carousel shelfScroll;
         readonly List<Good> goods = new List<Good>();
-        /// <summary>Each labelled bay's "N NEW" tag and its goods.</summary>
-        readonly List<KeyValuePair<Label, Bay>> bayNew = new List<KeyValuePair<Label, Bay>>();
         /// <summary>What is picked per tab and chip (<see cref="PickKey"/>), until the shop is opened again.</summary>
         readonly Dictionary<string, string> picks = new Dictionary<string, string>();
         const string SuppliesKey = "supplies";
@@ -91,12 +96,11 @@ namespace Lemrov.Unity.UI
             body.Add(left);
 
             counterSide = Ui.Div("shop-counter-side");
-            counterGap = Deco("shop-counter-gap");
-            counterSide.Add(counterGap); // upright: the store's counter shows through here
             pickCard = Banner.Card("shop-card");
             // Little height for the card (Large text): it packs closer.
             counterSide.RegisterCallback<GeometryChangedEvent>(e => pickCard.EnableInClassList("tight", !portrait && e.newRect.height < 425f));
             pickBody = Ui.Div("shop-card-body");
+            pickBodyAt = pickCard.childCount;
             pickCard.Add(pickBody);
             counterSide.Add(pickCard);
             body.Add(counterSide);
@@ -117,9 +121,9 @@ namespace Lemrov.Unity.UI
         void FitShelves()
         {
             if (!(shelfWidth > 0) || !(shelfHeight > 0)) return;
-            bool supplies = view == ShopView.Supplies, sell = view == ShopView.Sell;
+            bool supplies = Crowded, sell = view == ShopView.Sell;
             // The narrowest a thing gets, the most to a shelf, and the lowest a shelf gets with large and small art (shop.uss).
-            float slot = portrait ? (sell ? 82f : 100f) : supplies ? 74f : sell ? 88f : 112f;
+            float slot = portrait ? (sell ? 82f : 100f) : supplies ? (view == ShopView.Supplies ? 74f : 80f) : sell ? 88f : 112f;
             float large = supplies ? 200f : 188f, small = supplies ? 176f : sell ? 150f : 164f;
             float inside = shelfWidth - (portrait ? 40f : 66f);
             int per = Mathf.Clamp((int)(inside / slot), 3, supplies ? 9 : sell ? 14 : 6), rows;
@@ -153,15 +157,17 @@ namespace Lemrov.Unity.UI
         void RefreshShelves()
         {
             var sig = new Stamp().Add((long)view).Add(query).Add(perRow).Add(rowsShown);
-            sig = view == ShopView.Supplies ? SupplySig(sig) : view == ShopView.Upgrades ? SkillSig(sig) : CosmeticSig(sig);
+            sig = view == ShopView.Supplies ? SupplySig(sig) : view == ShopView.Upgrades ? PageSig(sig) : CosmeticSig(sig);
             bool stocked = sig.Changed(ref stockStamp);
             if (stocked) Stock();
             if (!coinCheck.Due(0.2f) && !stocked) return;
             RefreshLots();
             var have = new Stamp().Add(game.State.Coins);
             foreach (var m in matLabels) have = have.Add(Math.Min(game.State.Bank.Count(m.ItemId), m.Need));
+            foreach (var m in lineMats) have = have.Add(game.State.Bank.Count(m.ItemId) >= m.Need);
             if (!have.Changed(ref coinsStamp) && !stocked) return;
             RefreshMats();
+            RefreshLineMats();
             RefreshPick();
             MarkGoods();
         }
@@ -170,10 +176,20 @@ namespace Lemrov.Unity.UI
         {
             foreach (var g in goods) TutorialGuide.Mark(g.Root, false, null);
             goods.Clear();
-            bayNew.Clear();
+            lineMats.Clear();
             shelfRows.Clear();
-            var bays = view == ShopView.Supplies ? SupplyBays() : view == ShopView.Upgrades ? SkillBays() : CosmeticBays();
+            var bays = view == ShopView.Supplies ? SupplyBays() : view == ShopView.Upgrades ? PageBays() : CosmeticBays();
             bays.RemoveAll(b => b.Goods.Count == 0);
+            newCheck.Reset(); // the note, and the drawers' counts, this frame
+            if (Listing)
+            {
+                StockLines(bays);
+                // The popup keeps up with its thing, and goes once the thing is off the page.
+                var shown = DetailOpen ? goods.Find(g => g.Key == picks[PickKey()]) : null;
+                if (shown == null) CloseDetail();
+                ShowPick(shown);
+                return;
+            }
             foreach (var b in bays) goods.AddRange(b.Goods);
             var rows = Arrange(bays);
             foreach (var r in rows) shelfRows.Add(MakeRow(r));
@@ -185,13 +201,13 @@ namespace Lemrov.Unity.UI
             if (picks.TryGetValue(PickKey(), out key)) on = goods.Find(g => g.Key == key);
             if (on == null) on = goods.Find(g => g.Lots == null && g.Can() && !g.Owned) ?? (goods.Count > 0 ? goods[0] : null);
             if (on != null && query.Length == 0) picks[PickKey()] = on.Key;
+            if (on != null && picked != null && on.Key != picked.Key) pickMoved = Time.unscaledTime;
             ShowPick(on);
-            newCheck.Reset(); // mark the new ones this frame
         }
 
         string PickKey()
         {
-            return view == ShopView.Supplies ? SuppliesKey : view == ShopView.Upgrades ? "skills." + skillId : "cosmetics." + slot;
+            return view == ShopView.Supplies ? SuppliesKey : view != ShopView.Upgrades ? "cosmetics." + slot : skillPage == SkillPage.One ? "skills." + skillId : "skills";
         }
 
         /// <summary>The bays shelf by shelf: a bay longer than a shelf goes on under itself, and bays share a shelf while they
@@ -242,13 +258,6 @@ namespace Lemrov.Unity.UI
                     var label = Ui.Div("shop-bay-label");
                     label.Add(Ui.Div("shop-bay-gem"));
                     label.Add(Ui.Text(b.Title, "shop-bay-title"));
-                    if (b.Goods.Count > 1) // one thing alone says NEW itself
-                    {
-                        var isNew = Ui.Pip(label, "shop-bay-new");
-                        isNew.AddToClassList("gold-tag");
-                        isNew.AddToClassList("small");
-                        bayNew.Add(new KeyValuePair<Label, Bay>(isNew, b));
-                    }
                     bay.Add(label);
                 }
                 var line = Ui.Div("shop-goods");
@@ -271,9 +280,8 @@ namespace Lemrov.Unity.UI
             var art = Ui.Div("shop-good-art");
             Picture(art, g);
             if (off) art.Add(Padlock());
-            art.Add(NewTag());
             root.Add(art);
-            root.Add(PriceTag(g.Name, off ? "lock" : g.Owned ? "icon_success" : null, g.Status, g.Count));
+            root.Add(PriceTag(g.Name, off ? "lock" : g.Owned ? "icon_success" : null, g.Status));
             Ui.OnClick(root, e => { picks[PickKey()] = g.Key; ShowPick(g); });
             return root;
         }
@@ -312,8 +320,8 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>The paper pinned to the board under a thing: its name, then an icon (Art/Ui; null = a coin), what it says
-        /// beside it and a dim count.</summary>
-        static VisualElement PriceTag(string name, string icon, string status, string count)
+        /// beside it.</summary>
+        static VisualElement PriceTag(string name, string icon, string status)
         {
             var tag = Ui.Div("shop-tag");
             tag.Add(Deco("shop-tag-pin"));
@@ -322,27 +330,15 @@ namespace Lemrov.Unity.UI
             line.Add(icon == null ? Art.Sprite(Art.Item(ItemIds.Coins), 0, "Coins", "shop-tag-icon", "coins")
                 : Art.Sprite(Art.Load("Ui", icon), 0, "", "shop-tag-icon", icon));
             line.Add(Ui.Text(status, "shop-tag-status"));
-            if (count != null) line.Add(Ui.Text(count, "shop-tag-count"));
             tag.Add(line);
             return tag;
         }
 
-        /// <summary>The goods that can be bought now (gold-edged tags), the NEW ones, and each bay's count of them.</summary>
+        /// <summary>The goods that can be bought now: gold-edged tags.</summary>
         void MarkGoods()
         {
-            foreach (var g in goods)
-            {
-                // Supplies and cosmetics can nearly always be bought: plain tags.
-                bool can = g.Lots == null && g.Cosmetic == null && g.Can();
-                g.Root.EnableInClassList("can", can);
-                g.Root.EnableInClassList("new", can && g.Upgrade != null && game.IsNewInShop(g.Upgrade.Id));
-            }
-            foreach (var kv in bayNew)
-            {
-                int n = 0;
-                foreach (var g in kv.Value.Goods) if (g.Root.ClassListContains("new")) n++;
-                Ui.SetPip(kv.Key, n, " NEW");
-            }
+            // On the shelves supplies and cosmetics have plain tags: they can nearly always be bought.
+            foreach (var g in goods) g.Root.EnableInClassList("can", (Listing || g.Lots == null && g.Cosmetic == null) && g.Done == null && g.Can());
         }
 
         /// <summary>Brings the picked chip and the picked thing's shelf into view once they have been laid out (the shop, a tab or a
@@ -355,9 +351,10 @@ namespace Lemrov.Unity.UI
             if (view == ShopView.Sell) at = sellPick != null && sellTiles.TryGet(sellPick, out t) ? t.Root : null;
             else at = picked != null ? picked.Root : null;
             var strip = stripScrolls[(int)view];
-            if (!(strip.layout.width > 0) || !(shelfHeight > 0) || (at != null && !(at.worldBound.height > 0))) return; // not laid out yet
+            if (!(shelfHeight > 0) || strip != null && !(strip.layout.width > 0) || !Drawers && at != null && !(at.worldBound.height > 0)) return; // not laid out yet
             scrollToPick = false;
-            if (at != null) shelfScroll.ScrollIntoView(at);
+            if (at != null && !Drawers) shelfScroll.ScrollIntoView(at);
+            if (strip == null) return; // the Skills tab has no chips
             foreach (var row in strip.Content.Children())
                 foreach (var chip in row.Children()) if (chip.ClassListContains("selected")) strip.ScrollIntoView(chip);
         }
@@ -367,6 +364,8 @@ namespace Lemrov.Unity.UI
         VisualElement pickCard, pickBody, pickWrap, stand;
         Button pickBuy;
         Good picked;
+        /// <summary>When the shelves put another thing on the counter: the second half of a double-click on Buy mustn't buy it too.</summary>
+        float pickMoved = -1f;
         /// <summary>The card's amounts and Buy while the picked thing is sold by the amount, with its bank count.</summary>
         BuyCard lots;
         Label lotsHave;
@@ -395,7 +394,7 @@ namespace Lemrov.Unity.UI
             Ui.Show(pickCard, g != null);
             stand.Clear();
             if (g == null) return;
-            LayOnCounter(g);
+            if (!portrait) LayOnCounter(g);
 
             // Without the counter the card shows the picture itself (shop.uss); a cosmetic's card always shows its own.
             if (g.Cosmetic == null) pickBody.Add(Banner.Frame(HoverCard.Attach(Art.Sprite(g.Picture, 0, g.Title), g.Wiki, g.WikiId), "shop-card-portrait"));
@@ -423,7 +422,12 @@ namespace Lemrov.Unity.UI
             else if (g.Lock != null) pickBody.Add(Ui.Text(g.Lock, "shop-card-lock"));
             else
             {
-                pickBuy = Ui.Btn(g.BuyText ?? "BUY " + Format.Compact(g.Cost) + "g", () => { picks[PickKey()] = g.Key; g.Buy(); });
+                pickBuy = Ui.Btn(g.BuyText ?? "BUY " + Format.Compact(g.Cost) + "g", () =>
+                {
+                    if (Ui.TooSoon(pickMoved)) return;
+                    picks[PickKey()] = g.Key;
+                    g.Buy();
+                });
                 pickWrap = Banner.Ribbon(pickBuy, "shop-card-buy");
                 pickBody.Add(pickWrap);
             }
@@ -507,51 +511,37 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Wide: the counter's left end and top, the card's top, and where a thing on it stands (its left and its foot).</summary>
         const float CounterX = 364f, CounterY = 107f, CardY = CounterY + 14f, SpotX = CounterX + 8.5f, SpotY = CounterY + 5f;
-        /// <summary>Upright: the counter's top, the card's, and the thing's left and foot.</summary>
-        const float TallCounterY = 210f, TallCardY = TallCounterY + 12f, TallSpotX = 10.7f, TallSpotY = TallCounterY + 3.3f;
         /// <summary>The card is as wide as the counter it stands before (so the cabinet ends where the counter starts, clear of the
         /// thing on it), but never under this; and how far it stays from the page's right edge.</summary>
         const float CardLeast = 340f, CardRight = 3f;
-        /// <summary>An upright page keeps this much free under its card.</summary>
-        const float TallFoot = 21f;
-        /// <summary>Upright: the least height between the cabinet and the card for a thing on the counter.</summary>
-        const float StandRoom = 84f;
 
         Vector2 standAt;
-        float cardWide = -1f, cardTop = -1f, cardHigh = -1f;
+        float cardWide = -1f, cardTop = -1f;
 
-        /// <summary>Per frame: restyled only when something moved (another screen size, the room switched on or off).</summary>
+        /// <summary>Per frame: restyled only when something moved (another screen size, the room switched on or off). Upright the card
+        /// just follows the cabinet.</summary>
         void PlaceByCounter()
         {
-            Vector2 spot, at;
-            float s, wide = -1f, top = -1f, high = -1f;
-            bool lit = room.At(portrait ? TallSpotX : SpotX, portrait ? TallSpotY : SpotY, out spot, out s);
-            if (lit && portrait)
-            {
-                // A tall card reaches over the counter: the thing stands on the card's edge then. No room for it on a short phone.
-                lit = counterGap.layout.height >= StandRoom;
-                spot.y = Mathf.Min(spot.y, body.layout.y + counterSide.layout.y + pickCard.layout.y + 8f);
-            }
+            Vector2 spot = Vector2.zero, at;
+            float s, wide = -1f, top = -1f;
+            bool lit = !portrait && room.At(SpotX, SpotY, out spot, out s);
             Ui.Show(stand, lit && (view == ShopView.Sell ? sellPick != null : picked != null));
-            if (lit && !portrait && room.At(CounterX, CardY, out at, out s))
+            if (lit && room.At(CounterX, CardY, out at, out s))
             {
                 wide = Mathf.Round(Mathf.Max(Root.layout.width - CardRight - at.x, CardLeast));
                 top = Mathf.Round(at.y - body.layout.y);
             }
-            else if (portrait && room.At(0f, TallCardY, out at, out s)) high = Mathf.Round(Mathf.Max(0f, Root.layout.height - TallFoot - at.y));
             if (lit && (Mathf.Abs(spot.x - standAt.x) > 0.5f || Mathf.Abs(spot.y - standAt.y) > 0.5f))
             {
                 standAt = spot;
                 stand.style.left = Mathf.Round(spot.x);
                 stand.style.top = Mathf.Round(spot.y);
             }
-            if (wide == cardWide && top == cardTop && high == cardHigh || float.IsNaN(wide) || float.IsNaN(top) || float.IsNaN(high)) return;
+            if (wide == cardWide && top == cardTop || float.IsNaN(wide) || float.IsNaN(top)) return;
             cardWide = wide;
             cardTop = top;
-            cardHigh = high;
             counterSide.style.width = wide < 0 ? StyleKeyword.Null : (StyleLength)wide;
             counterSide.style.marginTop = top < 0 ? StyleKeyword.Null : (StyleLength)top;
-            pickCard.style.minHeight = high < 0 ? StyleKeyword.Null : (StyleLength)high;
         }
     }
 }
