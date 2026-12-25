@@ -242,6 +242,8 @@
 /* Window (Kit/Window.cs); Popup reuses .window-plank-head and .window-close. Both are banner cards (Banner kit):
    square, gold edge and inner frame, then the panels' plank head (Banner.Head) with the pixel close box at the right. ".card." beats the frame cosmetics (".frame_x .card", base.uss). */
 .window-host { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+/* The Welcome back report sits under these layers: whatever was open waits, hidden, until it's collected (UiRoot). */
+.away-open .window-host, .away-open .popup-layer, .away-open .tour-layer { display: none; }
 .window-layer {
     position: absolute; left: 0; top: 0; right: 0; bottom: 0;
     background-color: var(--scrim); align-items: center; justify-content: center;

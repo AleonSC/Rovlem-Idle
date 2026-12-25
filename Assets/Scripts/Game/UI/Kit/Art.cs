@@ -17,7 +17,26 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Static caches survive play mode when domain reload is off: start each run clean.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetCache() { cache.Clear(); }
+        static void ResetCache() { cache.Clear(); feet.Clear(); }
+
+        /// <summary>texture -> the blank rows under its drawing.</summary>
+        static readonly Dictionary<Texture2D, int> feet = new Dictionary<Texture2D, int>();
+
+        /// <summary>The blank rows under what a picture draws. Only for art PixelArtImporter makes readable (Items, Upgrades, Hall);
+        /// 1, the usual, when it can't be read.</summary>
+        static int BlankRows(Texture2D tex)
+        {
+            int rows;
+            if (feet.TryGetValue(tex, out rows)) return rows;
+            rows = 1;
+            if (tex.isReadable)
+            {
+                var px = tex.GetPixels32(); // rows run bottom up
+                for (int i = 0; i < px.Length; i++)
+                    if (px[i].a >= 40) { rows = i / tex.width; break; }
+            }
+            return feet[tex] = rows;
+        }
 
         public static Texture2D Load(string folder, string id)
         {
@@ -113,6 +132,25 @@ namespace Lemrov.Unity.UI
                 e.Add(Ui.Text(Theme.Initials(fallbackName), "sprite-initials"));
             }
             return e;
+        }
+
+        /// <summary>Stands pictures of <paramref name="tex"/> on a shelf by what is drawn, not by the picture's edge: a box over the
+        /// whole parent (which must be as tall as the picture), lowered or raised so every drawing's foot is on the same line,
+        /// the one a picture with the usual one blank row under it stands on. Put the picture and its shadow in it. For pictures
+        /// swapped later (<see cref="Set"/>), <see cref="Stand"/> moves the box again.</summary>
+        public static VisualElement Standing(Texture2D tex, params VisualElement[] pictures)
+        {
+            var box = Ui.Div("standing");
+            box.pickingMode = PickingMode.Ignore;
+            Stand(box, tex);
+            foreach (var p in pictures) box.Add(p);
+            return box;
+        }
+
+        /// <summary>Moves a <see cref="Standing"/> box to suit <paramref name="tex"/>.</summary>
+        public static void Stand(VisualElement box, Texture2D tex)
+        {
+            if (tex != null) box.style.translate = new Translate(0, Length.Percent(100f * (BlankRows(tex) - 1) / tex.height));
         }
 
         /// <summary>A sprite element with nothing in it yet, for icons filled in later with <see cref="Set"/>

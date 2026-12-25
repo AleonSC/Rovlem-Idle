@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/woodcutting_living_tree_hickory.
+loop living_tree_hickory 0 0 12 48 4

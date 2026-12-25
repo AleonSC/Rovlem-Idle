@@ -182,7 +182,8 @@ namespace Lemrov.Unity.UI
             t.Root.userData = item.Id;
             t.Root.Add(Deco("shop-glow"));
             var art = Ui.Div("shop-good-art");
-            art.Add(HoverCard.Attach(Art.Sprite(Art.Item(item.Id), 0, item.Name, "shop-good-icon"), WikiKind.Item, item.Id));
+            var picture = Art.Item(item.Id);
+            art.Add(Art.Standing(picture, HoverCard.Attach(Art.Sprite(picture, 0, item.Name, "shop-good-icon"), WikiKind.Item, item.Id)));
             t.Count = Ui.Text("", "shop-good-count");
             t.Count.pickingMode = PickingMode.Ignore;
             art.Add(t.Count);

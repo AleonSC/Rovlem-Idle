@@ -6,9 +6,7 @@ from .kit import BONE, CYAN, NIGHT, PINK, TEAL, star, METALS as M
 from .plate import cuirass
 
 LEATHER = {"leather": ramp("#40240f", "#7c5028", "#b07c44", "#d8a86c", "#f6d8a4"), "hardleather": ramp("#28140e", "#4e2c1c", "#7a4a30", "#a47050", "#d0a080"),
-           "trollhide": ramp("#26301c", "#4a5c36", "#74885a", "#a0b284", "#d0deb8"), "frostfur": ramp("#54708c", "#94b0c8", "#cce0ec", "#f0f8fc", "#ffffff"),
-           "wyvernhide": ramp("#0e3028", "#205c4a", "#388c70", "#68b898", "#b0e4cc"), "drakehide": ramp("#3c0e0c", "#74221a", "#ac3c2c", "#d86c50", "#ffb08c"),
-           "rifthide": ramp("#160e2c", "#30205a", "#4c3688", "#7458b4", "#a898e0")}
+           "frostfur": ramp("#54708c", "#94b0c8", "#cce0ec", "#f0f8fc", "#ffffff"), "rifthide": ramp("#160e2c", "#30205a", "#4c3688", "#7458b4", "#a898e0")}
 ASTRAL = ramp("#0c1238", "#1e2a64", "#364690", "#5c70bc", "#a0b0e8")
 LILAC = ramp("#4c3c68", "#8070a4", "#b4a4d4", "#dcd0f0", "#ffffff")
 SKY = ramp("#2c5484", "#5088c0", "#88bce8", "#c0e0fc", "#ffffff")
@@ -19,12 +17,17 @@ WOLF = ramp("#24262e", "#4c505e", "#787e90", "#a8aebe", "#dce0e8")
 DEER = ramp("#3c1c0e", "#743c20", "#a86038", "#d08c5c", "#f4c498")
 MAUVE = ramp("#2c2440", "#54467a", "#8070a8", "#a89ccc", "#d8d0f0")
 DUSK = ramp("#16141e", "#322e42", "#524c68", "#7a7494", "#aca6c4")
+TROLL = ramp("#26301c", "#4a5c36", "#74885a", "#a0b284", "#d0deb8")  # the hides no set takes: the troll's, the wyvern's, the drake's
+WYVERN = ramp("#0e3028", "#205c4a", "#388c70", "#68b898", "#b0e4cc")
+DRAKE = ramp("#3c0e0c", "#74221a", "#ac3c2c", "#d86c50", "#ffb08c")
+SLABS = ramp("#2a303c", "#566070", "#8791a0", "#b6c0cc", "#e8eef4")
+LICHEN = ramp("#28380f", "#4c6a20", "#80a23c", "#b0cc68", "#e0f0a4")
+MAMMOTH = ramp("#341a0c", "#683a1c", "#9c6034", "#c88e5c", "#f0c498")
 CROC = ramp("#16281a", "#2e5230", "#508040", "#80ac5c", "#c0dc94")
 SNAKE = ramp("#2c260e", "#625622", "#9c8c38", "#c8b85c", "#f0e4a0")
 PIG = ramp("#5c2a2c", "#a45c56", "#dc9084", "#f4b8ac", "#ffe0d6")
 SHADOW = ramp("#16122a", "#302a4e", "#4e4676", "#7a72a6", "#b4acd8")
 MIST = ramp("#1c5450", "#48a498", "#90e0d0", "#c8fcf0", "#ffffff")
-SCALE = ramp("#142a38", "#2c5068", "#4c7c98", "#7cacc4", "#bce0ec")  # wyvern scales
 
 
 # ---------------- Hoods and caps (looking right) ----------------
@@ -68,6 +71,24 @@ def points(c, xs, y, h, col, w=2.6, up=False):
         c.plate([(x - w, y), (x + w, y), (x + (.4 if up else 0), y + (h if up else -h))], col, bevel=.9)
 
 
+def slabs(c, at):
+    """Slabs of a stony hide: (x, y, width, height), each its own stone."""
+    for x, y, w, h in at:
+        c.plate([(x - w / 2, y - h / 2), (x - w / 2 + .6, y + h / 2), (x + w / 2, y + h / 2 - .4), (x + w / 2 - .4, y - h / 2)], SLABS, bevel=1, lift=1)
+
+
+def moss(c, at):
+    for x, y in at:
+        c.ball(x, y, 2.2, 1.5, LICHEN)
+        c.ball(x + 1.6, y - 1, 1.4, 1.2, LICHEN)
+
+
+def locks(c, at):
+    """Locks of long fur, hanging."""
+    for x, y in at:
+        c.plate([(x - 2.4, y + 1.6), (x + 2.2, y + 2), (x + 1.4, y - 1), (x - .4, y - 4)], MAMMOTH, bevel=1.1, lift=1)
+
+
 def leather_coif(c):
     c.plate([(-10, 14), (-9, 21), (-4, 26), (3, 26), (8.6, 21), (10, 14)], LEATHER["leather"], bevel=2.6)
     c.plate([(-9, 13), (0, 13), (-.6, 5), (-4, 3), (-8, 5)], LEATHER["leather"], bevel=1.8, lift=-1)
@@ -81,22 +102,24 @@ def hardleather_coif(c):
     c.limb([(9, 16, 1.3), (9.4, 9, 1.2)], M["iron"])
 
 
-def trollhide_coif(c):
-    """A mane, and two tusks up from the jaw."""
-    for x, y in ((-10, 6), (-11, 12), (-10, 18), (-6, 23), (0, 26), (5, 25)):
-        c.ball(x, y, 3.6, 3.4, BROWNFUR)
-    hood(c, LEATHER["trollhide"])
-    eye(c, 5, 19)
-    teeth(c, ((10, 14.4),))
-    c.curve([(3, 4, 1.8), (7, 4.6, 1.6), (8.4, 9, .7)], BONE)
+def crocskin_coif(c):
+    """A crocodile's head: the long jaw over your brow, ridges down the back."""
+    for x, y in ((-11, 9), (-11, 14.6), (-9, 20), (-5, 24.4)):
+        c.plate([(x - 3.4, y + 2.6), (x + 2, y + 3), (x + 2, y - 3)], CROC, bevel=1, lift=-1)
+    hood(c, CROC)
+    c.plate([(-1, 26), (5, 25.6), (8, 22), (14, 21), (14, 17), (2, 15.6)], CROC, bevel=1.8)
+    teeth(c, ((6, 16.4), (9.4, 16.8), (12.6, 17.2)), WHITE)
+    slit(c, 3.4, 24, GOLD, 1.9)
+    flat(c, box(11.4, 19.4, 13, 21), INK)
 
 
-def wyvernhide_coif(c):
-    c.curve([(-3, 23, 2.6), (-9, 26, 2.2), (-12, 30, .7)], GOLD)
-    c.plate([(-8, 11), (-14, 9), (-8, 5)], GOLD, bevel=1)
-    hood(c, LEATHER["wyvernhide"])
-    c.plate([(6, 23), (13.4, 17), (9, 14.6), (5, 16)], LEATHER["wyvernhide"], bevel=1.4)
-    c.limb([(3, 20.6, 1.4), (9, 18.4, 1.2)], GOLD)
+def stonehide_coif(c):
+    """A lizard's head in slabs of stone, moss in the cracks."""
+    hood(c, SLABS)
+    c.plate([(2, 25), (8, 24.4), (14, 20.4), (14, 16.4), (4, 15.4)], SLABS, bevel=1.8)
+    slabs(c, ((-7.6, 20.4, 5, 4.6), (-1.6, 23.6, 5.4, 4), (-8, 14.4, 5.4, 4.6), (-3, 17.6, 4.6, 4.4), (-7.4, 8.4, 5, 4.6), (-2.4, 11.6, 4, 4.6), (-3.6, 5.4, 5, 3.4)))
+    moss(c, ((-5, 20.4), (-9.4, 11.4)))
+    slit(c, 8, 21, EMBER, 1.9)
 
 
 def frostfur_coif(c):
@@ -110,14 +133,15 @@ def frostfur_coif(c):
         c.ball(x, y, 3, 2.8, FUR)
 
 
-def drakehide_coif(c):
-    """A drake's head, its horns back."""
-    for y, q in ((22, 0), (17, -3)):
-        c.curve([(-4, y, 2.4), (-9, y + 3.4, 2), (-13.4, y + 8, .7)], GOLD)
-    hood(c, LEATHER["drakehide"])
-    c.plate([(3, 24), (9, 22.6), (14, 18), (13.4, 14.6), (4, 15)], LEATHER["drakehide"], bevel=1.6)
-    eye(c, 6, 20, GOLD)
-    teeth(c, ((6.4, 15), (9.6, 15), (12.4, 15.4)))
+def mammoth_coif(c):
+    """A mammoth's head: the trunk up, two tusks at your cheek, one shaggy ear."""
+    c.curve([(5, 20, 3.4), (10.6, 18.6, 2.8), (13, 23, 2.3), (11.4, 28.4, 1.8)], MAMMOTH)
+    hood(c, MAMMOTH)
+    c.ball(-1.4, 24.6, 6.4, 4.6, MAMMOTH, lift=1)
+    locks(c, ((-9.4, 12), (-9.6, 6.4), (-5.4, 4.6)))
+    c.plate([(-8, 19), (-3.4, 20.6), (-.6, 16), (-2.4, 9), (-6, 7.6), (-8.6, 12)], BROWNFUR, bevel=1.8, lift=-1)
+    eye(c, 4.6, 20.8)
+    c.curve([(2.6, 13.6, 2.2), (8, 10, 2.1), (12.6, 11.6, 1.6), (13.6, 16, .7)], BONE)
 
 
 def snakeskin_coif(c):
@@ -230,21 +254,20 @@ def hardleather_body(c):
     c.ball(0, 19.4, 2.8, 2.8, M["iron"])
 
 
-def trollhide_body(c):
-    jerkin(c, LEATHER["trollhide"], None, BROWNFUR, BONE, BROWNFUR)
+def crocskin_body(c):
+    jerkin(c, CROC, None, HIDE, GOLD)
+    belly(c, CREAM)
     for s in (-1, 1):
-        for x, y in ((6, 26), (10, 24.4), (12, 20.6)):
-            c.ball(s * x, y, 3.2, 3, BROWNFUR)
-    teeth(c, ((-3, 22), (0, 21), (3, 22)))
+        for x, y in ((7, 22), (11.4, 21.4), (6.6, 17), (6, 6.4)):
+            c.plate([(s * x - 1.8, y - 1.6), (s * x, y + 1.8), (s * x + 1.8, y - 1.6)], CROC, bevel=.8, lift=-1)
 
 
-def wyvernhide_body(c):
-    """Hide, with the beast's blue scales on the shoulders."""
-    jerkin(c, LEATHER["wyvernhide"], None, HIDE, arm=SCALE)
+def stonehide_body(c):
+    jerkin(c, SLABS, None, HIDE, GOLD)
+    slabs(c, ((-4.6, 22.8, 5.6, 4.2), (2, 23, 5.6, 4.2), (-6.4, 17.6, 4.6, 4.2), (-.6, 18, 5.4, 4.2), (5.6, 17.6, 4.4, 4.2), (-5, 5.6, 5, 4.4), (1, 5, 5.4, 4.4), (6.6, 6, 4, 4.2)))
     for s in (-1, 1):
-        c.plate([(s * 7, 26), (s * 14, 30), (s * 11.4, 22)], GOLD, bevel=1)
-        c.plate([(s * 11, 20), (s * 15.4, 19), (s * 11, 15)], GOLD, bevel=1)
-    belly(c, GOLD)
+        c.plate([(s * 7.4, 23), (s * 9, 28.4), (s * 14, 24.6), (s * 13, 20.6)], SLABS, bevel=1.4, lift=1)
+    moss(c, ((-8.6, 24.6), (3, 15.8), (-2, 7.6)))
 
 
 def frostfur_body(c):
@@ -253,12 +276,15 @@ def frostfur_body(c):
         c.ball(x, y, 3.2, 3, FUR)
 
 
-def drakehide_body(c):
-    jerkin(c, LEATHER["drakehide"], None, GOLD, None)
+def mammoth_body(c):
+    """Shaggy all over, closed with two toggles of tusk."""
+    points(c, (-8, -2.8, 2.8, 8), 5, 3.4, MAMMOTH, 2.8)
+    jerkin(c, MAMMOTH, None, BROWNFUR, None)
     for s in (-1, 1):
-        c.curve([(s * 9, 24, 2.4), (s * 12, 26.4, 2), (s * 12.6, 30, .7)], GOLD)
-    belly(c, GOLD)
-    teeth(c, ((-6, 5), (-2, 5), (2, 5), (6, 5)))
+        locks(c, ((s * 11.6, 21), (s * 7, 22.6), (s * 5.6, 17), (s * 4, 6), (s * 8.6, 6.4)))
+    c.carve([(0, 24), (0, 14)], 2)
+    for y in (21.4, 16.6):
+        c.limb([(-3.4, y, 1.4), (3.4, y, 1.4)], BONE)
 
 
 def snakeskin_body(c):
@@ -346,20 +372,20 @@ def hardleather_chaps(c):
     chaps(c, LEATHER["hardleather"], M["iron"], GOLD, straps)
 
 
-def trollhide_chaps(c):
+def crocskin_chaps(c):
     def sign(c, s):
-        for x in (3.6, 6.8, 10):
-            c.ball(s * x, 10, 2.4, 2.6, BROWNFUR)
-        teeth(c, ((s * 4.4, 5), (s * 8.6, 5)))
-    chaps(c, LEATHER["trollhide"], BROWNFUR, BONE, sign)
+        for y in (20.4, 15, 9.6):
+            for x in (4, 8):
+                c.plate([(s * x - 1.8, y - 1.6), (s * x, y + 1.8), (s * x + 1.8, y - 1.6)], CROC, bevel=.8, lift=-1)
+        c.limb([(s * 3, 4, 1.8), (s * 10, 4, 1.8)], CREAM)
+    chaps(c, CROC, sign=sign)
 
 
-def wyvernhide_chaps(c):
+def stonehide_chaps(c):
     def sign(c, s):
-        c.plate([(s * 1, 25), (s * 8.4, 26), (s * 9.8, 18.6), (s * 5.4, 16), (s * 1.6, 18.6)], SCALE, bevel=1.4)
-        c.plate([(s * 9, 19), (s * 15, 18), (s * 10, 13)], GOLD, bevel=1)
-        c.plate([(s * 3, 18), (s * 8.4, 18), (s * 7.4, 11), (s * 5.6, 9), (s * 4, 11)], GOLD, bevel=1.2)
-    chaps(c, LEATHER["wyvernhide"], HIDE, GOLD, sign)
+        slabs(c, ((s * 4.6, 21, 5.4, 4.4), (s * 4.6, 15, 4.6, 4.4), (s * 8.4, 17.4, 3, 4.4), (s * 5, 9, 4.6, 4.4), (s * 9, 11, 2.8, 4.4), (s * 6.6, 4.4, 6.4, 3.2)))
+        moss(c, ((s * 7.4, 13.4),))
+    chaps(c, SLABS, sign=sign)
 
 
 def frostfur_chaps(c):
@@ -369,13 +395,12 @@ def frostfur_chaps(c):
     chaps(c, SKY, HIDE, GOLD, sign, None)
 
 
-def drakehide_chaps(c):
+def mammoth_chaps(c):
     def sign(c, s):
-        c.plate([(s * 3.4, 21), (s * 8, 21), (s * 8.4, 10), (s * 4, 10)], GOLD, bevel=1.2)
-        for y in (13, 17):
-            c.carve([(s * 3.4, y), (s * 8.2, y)], 1)
-        teeth(c, ((s * 4, 5), (s * 8.6, 5)))
-    chaps(c, LEATHER["drakehide"], GOLD, None, sign)
+        locks(c, ((s * 4.4, 21), (s * 7.6, 16.4), (s * 4.6, 12), (s * 8.4, 8.6)))
+        for x in (4, 7, 10):
+            c.plate([(s * x - 1.4, 5), (s * x + 1.4, 5), (s * x, 1.8)], BONE, bevel=.6)
+    chaps(c, MAMMOTH, BROWNFUR, BONE, sign)
 
 
 def snakeskin_chaps(c):
@@ -589,7 +614,7 @@ def harefoot_boots(c):
     boot(c, LEATHER["leather"], (FUR,), FUR)
 
 
-def crocskin_boots(c):
+def mirecroc_boots(c):
     boot(c, CROC, (HIDE,), None, BONE)
     for x, y in ((-5, 18), (0, 18), (-2.6, 14), (-5, 10), (1, 9.6)):
         c.carve([(x - 2, y + 1), (x, y - .6), (x + 2, y + 1)], 1)
@@ -637,10 +662,10 @@ def masquerade_mask(c):
         oval(c, s * 6.2, 15.4, 3, 2, INK)
 
 
-SETS = ["%s_%s" % (t, p) for p in ("coif", "body", "chaps") for t in ("snakeskin", "pigskin", "shadowhide", *LEATHER)] + ["astral_hat", "astral_robe_top", "astral_robe_bottom"]
+SETS = ["%s_%s" % (t, p) for p in ("coif", "body", "chaps") for t in "leather hardleather snakeskin pigskin crocskin frostfur stonehide shadowhide mammoth rifthide".split()] + ["astral_hat", "astral_robe_top", "astral_robe_bottom"]
 REST = {k: globals()[k] for k in ("bearhide_helmet wolfpelt_coif wolfpelt_body wolfpelt_chaps staghorn_hat staghorn_robe_top staghorn_robe_bottom training_coif training_body training_chaps "
                                   "training_hat training_robe_top training_robe_bottom burlap_hood shadowweave_vest padded_breeches felt_slippers midnight_cloak masquerade_mask harefoot_boots "
-                                  "crocskin_boots frostpaw_boots foxtail_cape golden_mantle whitestag_cloak").split()}
-REST.update(boartusk_gloves=claw_gloves(BEAR, HIDE, "tusk"), ramhorn_gloves=claw_gloves(SLATE, HIDE, "horn"), sabreclaw_gloves=claw_gloves(LEATHER["drakehide"], GOLD, "claw"),
+                                  "mirecroc_boots frostpaw_boots foxtail_cape golden_mantle whitestag_cloak").split()}
+REST.update(boartusk_gloves=claw_gloves(BEAR, HIDE, "tusk"), ramhorn_gloves=claw_gloves(SLATE, HIDE, "horn"), sabreclaw_gloves=claw_gloves(DRAKE, GOLD, "claw"),
             eelskin_gloves=claw_gloves(TEAL, NIGHT, "fin"))
 ICONS = {k: plain(f) for k, f in dict({k: globals()[k] for k in SETS}, **REST).items()}

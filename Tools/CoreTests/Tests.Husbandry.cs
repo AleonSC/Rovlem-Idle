@@ -136,6 +136,60 @@ static partial class Tests
         Check(h.PenHappiness(0) == 0 && h.State.Bank.Count("feather") == before, "neglected animals give nothing");
     }
 
+    static void PensCarryOver()
+    {
+        const double Happy = 97;
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 }); // no lucky doubles
+        g.DevOpenAllAreas();
+        AllMasters(g);
+        g.State.Skill("husbandry").Xp = XpTable.XpForLevel(60);
+        string why;
+        // One harvest with every need at Happy when it comes. They fall on the way there, so set them just before.
+        Action harvest = () =>
+        {
+            g.Tick(GameRules.PenHarvestSeconds - g.State.PenClock - 0.001);
+            foreach (var p in g.State.Pens) for (int k = 0; k < 3; k++) if (p.AnimalId != null) p.Needs[k] = Happy;
+            g.Tick(0.002);
+        };
+        var pig = content.Node("husbandry", "pig");
+        var ram = content.Node("husbandry", "golden_ram");
+        int slot = GameRules.PenSlotsPerTier;
+        foreach (int s in new[] { slot, slot + 1 }) g.State.Pens[s].Open = true;
+        g.DevGive(pig.Stock, 1);
+        Check(g.PlaceAnimal(slot, pig.Id, out why), "a pig: " + why);
+        long truffles = g.State.Bank.Count("truffle");
+        for (int i = 0; i < 51; i++) harvest();
+        Check(g.State.Bank.Count("truffle") - truffles == 98, "51 harvests of 2 truffles at 97% happy give 98, not 51: " + (g.State.Bank.Count("truffle") - truffles));
+
+        // The Golden Fleece: one every 18 harvests at full happiness, 19 at 97%.
+        g.RemoveAnimal(slot, out why);
+        g.DevGive(ram.Stock, 1);
+        Check(g.PlaceAnimal(slot, ram.Id, out why), "a golden ram: " + why);
+        int fleece = ram.Outputs.FindIndex(d => d.ItemId == "golden_fleece");
+        Check(ram.Outputs[fleece].Harvests == 18 && Math.Abs(ram.Outputs[fleece].PerHarvest - 1 / 18.0) < 1e-12, "a fleece takes 18 harvests");
+        long had = g.State.Bank.Count("golden_fleece");
+        for (int i = 0; i < 9; i++) harvest();
+        Check(g.State.Bank.Count("golden_fleece") == had && Math.Abs(g.AnimalGrown(slot, fleece) - 9 * Happy / 100 / 18) < 1e-6, "half grown after 9: " + g.AnimalGrown(slot, fleece));
+        Check(g.AnimalYield(slot, fleece) == 0 && g.AnimalYield(slot, 0) >= 34, "wool next harvest, no fleece yet");
+
+        // It keeps through a save, and through a stay in the bank (and a save there).
+        double grown = g.AnimalGrown(slot, fleece);
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(Math.Abs(back.AnimalGrown(slot, fleece) - grown) < 1e-9, "saved in the pen");
+        Check(back.RemoveAnimal(slot, out why) && back.AnimalGrown(slot, fleece) == 0, "taken out");
+        back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(back.State)));
+        Check(back.PlaceAnimal(slot + 1, ram.Id, out why) && Math.Abs(back.AnimalGrown(slot + 1, fleece) - grown) < 1e-9, "and in the bank: " + back.AnimalGrown(slot + 1, fleece));
+        for (int i = 0; i < 9; i++) harvest();
+        Check(g.State.Bank.Count("golden_fleece") == had && g.AnimalYield(slot, fleece) == 1, "18 at 97%: not quite, the next one has it");
+        harvest();
+        Check(g.State.Bank.Count("golden_fleece") == had + 1 && g.AnimalGrown(slot, fleece) < 0.03, "the 19th gives the fleece");
+        // Saves from before, and bad numbers, start at nothing.
+        var json = SaveSerializer.ToJson(g.State);
+        Check(json.Contains("\"grown\""), "written");
+        var old = SaveSerializer.FromJson(json.Replace("\"grown\"", "\"gone\""));
+        Check(old.Pens[slot].AnimalId == ram.Id && old.Pens[slot].Grown[fleece] == 0, "an older save loads with nothing grown");
+    }
+
     static void PensSaveAndOffline()
     {
         Game g; NodeDef hen;
@@ -192,7 +246,7 @@ static partial class Tests
         Check(g.BreedingPair(out pa, out pb), "a pair");
         Check(g.RareBirthChance() == 0.15 && g.RareBirthChance() < GameRules.RareBirthOneParent, "a plain pair: 15% rare, less than with a rare parent: " + g.RareBirthChance());
         Check(g.BreedSecondsLeft() > 5 * 3600 && g.BreedSecondsLeft() <= 6 * 3600, "a new pair (75% happy): a baby in about 6 hours: " + g.BreedSecondsLeft());
-        Check(g.AnimalYield(a, hen.Outputs[0]) == 0, "the breeding pen gives no produce");
+        Check(g.AnimalYield(a, 0) == 0, "the breeding pen gives no produce");
         long feathers = g.State.Bank.Count("feather");
         long hens = g.State.Bank.Count(hen.Stock), coins = g.State.Bank.Count("coins");
         int born = 0, rare = 0;

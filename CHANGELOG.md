@@ -4,6 +4,40 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- The Straw Dummy now drops Basic Bark instead of Logs: 1, on a quarter of kills
+- The Wooden Dummy drops fewer Logs: 1 or 2 on a quarter of kills (was 2 to 4 on most)
+- Bandits drop fewer Oak Logs: 1 on a fifth of kills (was 2 to 4)
+- All other monsters drop far fewer logs, ore, fibres and fish: on at most a quarter of kills, in stacks about half
+  the size. Goblins pay a few more coins
+- Every basic bow and staff, one every 10 levels up to 90, can now be made from skilling alone. New for the levels that only had Hunter's horn weapons: **Hickory** (worn at 30), **Mahogany** (50) and **Ebony** (70). They hit as hard as the horn ones, which still save arrows and glyphs
+- Woodcutting: three new trees, each in a place of its own: Hickory (34) on an archers' green, Mahogany (52) by a jungle temple, Ebony (70) at a waterhole at sundown. Their logs are for bows and staves only
+- The Willow Tree opens at Woodcutting 24 (was 30), and its bow and staff at Crafting 24 and 26 (were 30 and 32), closer to the level they are worn at. It takes a little less time and gives a little less XP. Willow totems, pyres and planks stay at 30
+- Monsters drop a few of the logs too, on a quarter of kills: the Skeleton Willow, the Troll Hickory in place of Willow, the Harpy Mahogany and the Will-o'-Wisp Ebony. The Frost Giant drops Skyshard Ore, in place of some of its Starsteel Ore
+- Every plate, leather and robe set now has gloves and boots, 60 new pieces in all: Gauntlets and Boots from Smithing, Gloves and Boots from Crafting. Each takes 1 bar, hide or fabric, and each set's pair has its own look on you
+- A set's defence is now spread over five pieces, and a full set blocks the same as before. Armour you already own blocks about 20% less until you make its gloves and boots. The Bone Helmet (10 defence, was 14), Golem Helm (18, was 24) and Frostplate (51, was 64) follow, so they don't outdo the sets. So do Hunter's three sets, which take the gloves and boots of another set
+- Without gloves or boots, armour shows your bare hands and plain brown shoes. Gloves and boots don't count towards your armour tier, so wearing Hunter's pairs for their effect never lowers it
+- Hunter's Crocskin Boots are now called Mirecroc Boots, as the Crocskin set has boots of its own. Yours are renamed and still take 4% off the damage
+- Every basic leather and robe set, one every 10 levels up to 90, can now be made from skilling alone. Monsters around that level drop the same materials, slower, so fighting still helps
+- New leather sets: Crocskin (worn at 40, was Troll Hide), Stonehide (60, was Wyvern) and Mammoth (80, was Drakehide). New robes: Wool (now worn at 20, was Shroud), Thistledown (30, was Wool), Lotus (40, was Spider Silk), Sea Silk (50, was Harpy Feather), Nightbloom (70, was Wispweave) and Emberweave (80, was Phoenix). Stats, wear levels and Crafting levels are the same
+- Armour you own became the new set worn at the same level, and leftover Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix Plume became that level's new cloth. Wool Cloth stays Wool Cloth, for the sets worn at 20. Wyvern Scales became Stony Hide
+- Hunter: seven new beasts, so every leather has one: Badger (10), Marsh Adder (18), Snow Fox (50), Stoneback Lizard (62), Shadow Panther (70), Woolly Mammoth (80) and Rift Bison (90), the last in a new land, the Riftlands
+- Foraging: five new places for the robes' fibres: Thistle Patch (28), Lotus Pond (44), Moth Cocoons (64), Nightbloom Dell (72) and Rift Cocoons (90)
+- Fishing: the Clam Bed (52) gives clam beards for Sea Silk. Farming: Ember Cotton (80) grows in a vegetable plot, for Emberweave
+- Crafting weaves every robe's cloth from its fibre. Wool Cloth takes 3 Wool (was 8) and sells for 27 (was 80). Robes worn from 30 up sell for less too, as their cloth is no longer a rare drop
+- Monsters: the Skeleton drops wool, the Troll thistledown, the Giant Spider lotus stems, the Harpy clam beards, the Gem Moth cocoons, the Will-o'-Wisp nightbloom, the Phoenix ember cotton and the Astral Titan rift cocoons. The Troll Cave gives Croc Hide, the Stone Golem Stony Hide and the Frost Giant Mammoth Hide. Troll, Wyvern and Drake Hides still drop, for offerings and potions
+- Mining's Rift Vein (astralite) opens at Mining 90 by itself, was 95 and only after The Hollow Star. That quest now gives +5% Mining speed for good instead
+- Bog Hide is now called Croc Hide
+- Phones: leaving the app with the Skills list, More or the top menu open closes it, so it's no longer there when you come back. Nothing covers the Welcome back report any more: a window you left open waits until you press Collect
+- Sorcery's robes are made at the same Crafting level as Archery's leather of the same tier: Linen from 6 (was 12), Cotton 16 (was 20), Shroud 26 (was 29) and so on up to Astral 94 (was 95). They give the leather's XP too, which is less than before: 29% less for Linen, 6% for Astral
+- The first four robe sets block more, so early mages are less fragile: Linen 12 defence (was 10), Cotton 22 (was 18), Shroud 36 (was 28), Wool 50 (was 44). Without a shield, Bandits and Wild Oxen are now Hard for a mage at their level, not Deadly. Robes still block the least of the three styles
+- Archery and Sorcery each get a new talent that saves ammo, the first side node of their skill trees. Recover Arrows (beside Scavenger) and Spare Glyphs (beside Transmute): 14% of shots use no arrow, or casts no glyphs, a rank, up to 70%. It adds to horn weapons and the Staghorn set, up to 90% in all
+- Husbandry: pens no longer round produce down and lose the rest. The part of an item a harvest leaves over goes into the next, so a Pig at 97% happy gives nearly 2 truffles a harvest, not 1
+- Golden Rams grow a Golden Fleece over about 3 hours when happy, not one every 10 minutes; the pen shows how far it is. It still sells for 2,500. Four well kept rams earn about 13,000 coins an hour, was about 70,000
+- Amulets are made 8 to 10 levels earlier, about when you can first have the bar and the gem: Iron 25, Steel 40, Duskite 55, Starsteel 70, Aurorite 85 (Bronze is still 20)
+- Bows are made at the level you can fell their wood, and staves 2 levels later, for example the Willow Bow at 30 (was 35) and Willow Staff at 32 (was 38). A staff is inscribed at the same level its blank is carved
+- Recipes no longer open long before you can get what they need: Gold Ring 45 (was 25), Mint Tea 30 (was 20), Mushroom Brew 35 (was 30), Kindle the Forge 20 (was 12), Quicken Roots 28 (was 22), Iron to Silver 45 (was 40). If you're below a new level, making that thing stops until you reach it
+- Teas: Lavender Tea opens at 70 (was 78). Glowcap Brew opens at 82 (was 70) and restores 600 Stature (was 400). Starbloom Tonic opens at 99 (was 85) and is now the strongest, 1,000 Stature (was 600)
+- The skill tree's branch line stays straight when a talent's name takes two lines
 - Sorcery is far cheaper to keep up. Inscription writes 5 times the glyphs from the same bark: 5 from Birch Bark, 10 from Inscription Bark, and 10 (was 2) from every binding. An hour of casting now takes 1 to 2 hours of gathering and writing at most levels, about the same as Archery's arrows; it was up to 40. Monsters drop 3 to 4 times as many glyphs. Each glyph sells for less, so a sheet of bark is worth about the same (glyphs already in your bank sell for less too, and so do philters and staves)
 - Every skill now takes 250 to 500 hours to 99, gathering and making all your own materials. The skills whose goods you use most sit near the top
 - Crafting was by far the quickest skill (90 hours) and now takes about 475: bows, staves, totems, rings, amulets and skilling jewellery give less XP. Totems are still its best XP late on
@@ -12,6 +46,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Farming and Husbandry: crops, trees and animals give 25 to 60% less XP, and Picking Vegetables and Shearing Sheep 12% more. With every plot or pen full they took 162 and 208 hours, now about 260. What they produce hasn't changed
 - Herblore potions and Arcana's philters give about 17% more XP, and Mining's rocks from Starsteel up (Ruby and Diamond too) 9%
 - Daily tasks that ask for arrows or glyphs ask for more of them, since a craft makes several
+- Shop on phones: the price tags on the Skills tab say BUY and LOCKED again (they had lost their last letter: "BU", "LOCKE"), and the price no longer touches the tag's bottom edge. The Reaper's Hall's tags got the same fix
+- Shop, Trading Post and Reaper's Hall: everything stands on its shelf, and on the counter, at the same height. Some icons sank into the board and others floated a little
 
 ## 2026-12-24
 

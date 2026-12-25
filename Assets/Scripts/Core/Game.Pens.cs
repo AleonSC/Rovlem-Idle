@@ -141,12 +141,24 @@ namespace Lemrov
         /// <summary>0..1: what each animal in the pen gives of its produce at a harvest (its happiness).</summary>
         public double PenProduce(int tier) { return PenHappiness(tier) / 100; }
 
-        /// <summary>What the animal in the slot gives of an output at the next harvest, at its pen's happiness now.</summary>
-        public long AnimalYield(int slot, Drop output)
+        /// <summary>What the animal in the slot gives of an output (0, 1, ...) at the next harvest, at its pen's happiness now.</summary>
+        public long AnimalYield(int slot, int output)
         {
             var node = PenAnimal(slot);
             if (node == null || GameRules.IsBreedSlot(slot)) return 0; // the breeding pen breeds instead
-            return (long)Math.Floor(output.Min * PenProduce(GameRules.PenTier(slot)) * (1 + AnimalBonus(slot)) + 1e-9) * Yield(node);
+            double left;
+            return Whole(node.Outputs[output].PerHarvest * PenProduce(GameRules.PenTier(slot)) * (1 + AnimalBonus(slot)) + State.Pens[slot].Grown[output], out left) * Yield(node);
+        }
+
+        /// <summary>0..1: how far the animal's next one of an output that takes several harvests (Drop.Harvests) has grown.</summary>
+        public double AnimalGrown(int slot, int output) { return PenAnimal(slot) != null ? State.Pens[slot].Grown[output] : 0; }
+
+        /// <summary>The whole items in an amount; the part of one left over goes into the next harvest.</summary>
+        static long Whole(double amount, out double left)
+        {
+            double n = Math.Floor(amount + 1e-9);
+            left = Math.Max(0, amount - n);
+            return (long)n;
         }
 
         /// <summary>Seconds until the pens are harvested next.</summary>
@@ -183,7 +195,7 @@ namespace Lemrov
         }
 
         /// <summary>Put an animal from the bank in an empty slot; a new one's needs start at
-        /// <see cref="GameRules.NewAnimalNeed"/>, one that lived in a pen before keeps the needs it had.</summary>
+        /// <see cref="GameRules.NewAnimalNeed"/>, one that lived in a pen before keeps the needs and part-grown produce it had.</summary>
         public bool PlaceAnimal(int slot, string animalId, out string reason)
         {
             reason = CanPlaceAnimal(slot, animalId);
@@ -198,6 +210,7 @@ namespace Lemrov
                 p.Needs[i] = kept != null ? kept.Needs[i] : GameRules.NewAnimalNeed;
                 p.Maxed[i] = kept != null && kept.Maxed[i];
             }
+            for (int i = 0; i < p.Grown.Length; i++) p.Grown[i] = kept != null ? kept.Grown[i] : 0;
             return true;
         }
 
@@ -209,10 +222,11 @@ namespace Lemrov
             if (reason != null) return false;
             if (TendingSlot == slot) StopAction(node.Name + " went back to stock");
             GainItem(node.Stock, 1);
-            State.Stocked.Keep(node.Stock, State.Pens[slot].Needs, State.Pens[slot].Maxed);
+            State.Stocked.Keep(node.Stock, State.Pens[slot].Needs, State.Pens[slot].Maxed, State.Pens[slot].Grown);
             State.Pens[slot].AnimalId = null;
             if (GameRules.IsBreedSlot(slot)) State.BreedProgress = 0; // a new pair starts over
             for (int k = 0; k < 3; k++) State.Pens[slot].Maxed[k] = false;
+            for (int k = 0; k < State.Pens[slot].Grown.Length; k++) State.Pens[slot].Grown[k] = 0;
             return true;
         }
 
@@ -452,16 +466,18 @@ namespace Lemrov
             State.Stocked.EndMaxed();
         }
 
-        /// <summary>One animal's harvest: its outputs' Min times share (rounded down; doubled on a proficiency proc), XP,
-        /// proficiency.</summary>
+        /// <summary>One animal's harvest: each output's PerHarvest times share, whole ones only (the part left over goes into its
+        /// next harvest; doubled on a proficiency proc), XP, proficiency.</summary>
         void HarvestAnimal(int slot, NodeDef node, double share)
         {
             var info = new ActionCompletedInfo { SkillId = node.SkillId, NodeId = node.Id, Xp = node.Xp * share, Pen = slot };
             info.Extra = RollExtra(node, Rng);
             long mult = (1 + info.Extra) * (long)Yield(node);
-            foreach (var d in node.Outputs)
+            var grown = State.Pens[slot].Grown;
+            for (int i = 0; i < node.Outputs.Count; i++)
             {
-                long n = (long)Math.Floor(d.Min * share + 1e-9) * mult;
+                var d = node.Outputs[i];
+                long n = Whole(d.PerHarvest * share + grown[i], out grown[i]) * mult;
                 if (n <= 0) continue;
                 GainItem(d.ItemId, n);
                 info.Gained.Add(new ItemStack(d.ItemId, n));

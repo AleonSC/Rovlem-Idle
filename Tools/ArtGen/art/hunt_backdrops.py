@@ -11,7 +11,8 @@ from . import living_areas, living_forage
 from .core import ART
 
 OWN = "woods"
-LANDS = {"meadow": "flax_field", "woods": "forest_road", "highlands": "cliffside_nests", "marsh": "marsh_herb_beds", "frostwild": "frostreach"}
+LANDS = {"meadow": "flax_field", "woods": "forest_road", "highlands": "cliffside_nests", "marsh": "marsh_herb_beds", "frostwild": "frostreach",
+         "riftlands": "astral_rift"}
 
 
 def _save(im, blur, *path):

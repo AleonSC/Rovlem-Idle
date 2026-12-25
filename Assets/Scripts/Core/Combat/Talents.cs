@@ -23,6 +23,9 @@ namespace Lemrov
         Loot,
         /// <summary>+% XP in the style's skill.</summary>
         Xp,
+        /// <summary>Chance a shot uses no arrow or a cast no glyphs (Archery and Sorcery), adding to the gear's, up to
+        /// <see cref="GameRules.MaxFreeAmmo"/>.</summary>
+        FreeAmmo,
         // Hitpoints' Survival tree (always on, whatever style you fight with; rules in PlayerHealth):
         /// <summary>+% max HP.</summary>
         MaxHp,
@@ -64,13 +67,16 @@ namespace Lemrov
         /// <summary>Place in the tree: row 0 is the top, columns are the branches.</summary>
         public int Row { get; set; }
         public int Col { get; set; }
+        /// <summary>0: in its branch. -1 or 1: a side node, hanging left or right of the talent at its row and column (the one it needs).</summary>
+        public int Side { get; set; }
 
         public TalentDef() { MaxRank = 5; RequiresRank = 3; }
 
         /// <summary>"+12% max hit" for a rank (rank 0 shows one rank's worth).</summary>
         public string Describe(int rank)
         {
-            return Talents.Describe(Effect, Value * Math.Max(1, rank));
+            double value = Value * Math.Max(1, rank);
+            return Effect == TalentEffect.FreeAmmo ? Ammo.Saved(SkillId, value) : Talents.Describe(Effect, value);
         }
     }
 
@@ -153,6 +159,7 @@ namespace Lemrov
                 case TalentEffect.Crit: return pct + " critical hits (" + Format.Percent(GameRules.CritDamage) + " of max hit)";
                 case TalentEffect.Lifesteal: return "Heal " + pct + " of damage dealt";
                 case TalentEffect.Loot: return pct + " chance of double loot";
+                case TalentEffect.FreeAmmo: return pct + " of attacks use no ammo";
                 case TalentEffect.MaxHp: return "+" + pct + " max HP";
                 case TalentEffect.Toughness: return "−" + pct + " damage taken";
                 case TalentEffect.LastStand: return "−" + pct + " damage taken under " + Format.Percent(GameRules.LastStandFraction) + " HP";

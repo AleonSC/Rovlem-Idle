@@ -1723,47 +1723,53 @@ static partial class Tests
         Check(content.Node("woodcutting", "tree_normal").Outputs[1].Min == 1 && content.Node("woodcutting", "tree_normal").Outputs[1].ItemId == "bird_nest", "a nest stays one nest");
     }
 
-    /// <summary>
-    /// Combat's drops of other skills' materials (all cargo: a scouting report doesn't roll them again) stay at most at
-    /// 75% of their own skill's rate at the monster's combat level, and each monster that drops any has one or two
-    /// signature materials at 50-75% (the Training Yard's dummies and feather droppers need none). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear
-    /// of that level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
-    /// </summary>
     static bool IsGem(string itemId) { return Array.Exists(ContentDb.Gems, g => g.Id == itemId); }
 
     /// <summary>Materials no side-rate test holds (owner, 2026-12-23): feathers have no one home skill, and monsters keep
     /// their hides whatever skill gives them too. Bones have no home node, so they need no entry.</summary>
     static bool NoSideRule(string itemId) { return itemId == "feather" || itemId.StartsWith("hide_"); }
 
+    /// <summary>Logs, ore, fibres and fish: what Woodcutting, Mining, Fishing and Foraging mainly gather (gems, feathers and
+    /// nests aside), with the fibres other skills give.</summary>
+    static HashSet<string> BasicMaterials()
+    {
+        var set = new HashSet<string> { "wool", "ember_cotton", "clam_beard" };
+        foreach (var s in content.SkillList)
+        {
+            if (s.Id != "woodcutting" && s.Id != "mining" && s.Id != "fishing" && s.Id != "foraging") continue;
+            foreach (var n in s.Nodes)
+                if (n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && !IsGem(n.Outputs[0].ItemId)) set.Add(n.Outputs[0].ItemId);
+        }
+        set.Remove("feather");
+        set.Remove("bird_nest");
+        return set;
+    }
+
+    /// <summary>
+    /// Monsters drop logs, ore, fibres and fish on at most a quarter of kills (owner, 2026-12-25). Another skill's material
+    /// is cargo (a scouting report doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat
+    /// level. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear of that level (Equip best).
+    /// LEMROV_SIDE_RATES=1 prints every rate.
+    /// </summary>
     static void CombatSideRates()
     {
         bool print = Environment.GetEnvironmentVariable("LEMROV_SIDE_RATES") == "1";
+        var basics = BasicMaterials();
         foreach (var m in content.MonsterList)
         {
             int level = Math.Max(1, m.CombatLevel);
             double kills = KillsPerHour(m);
-            int materials = 0, signature = 0;
-            bool gems = false, feathers = false;
             foreach (var d in m.Drops)
             {
-                if (d.ItemId == "feather") feathers = true; // no rate rule, and enough on their own: no signature material needed
+                if (basics.Contains(d.ItemId)) Check(d.Chance <= 0.25, m.Id + ": " + d.ItemId + " on " + Math.Round(d.Chance * 100) + "% of kills (max 25%)");
                 if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
                 double home = HomeRate(d.ItemId, "combat", level);
                 if (home <= 0) continue;
                 double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
                 if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", m.Id, d.ItemId, share));
-                if (IsGem(d.ItemId)) gems = true; // gems: rare finds, not counted as a signature material
-                else
-                {
-                    materials++;
-                    if (share >= 0.5) signature++;
-                }
                 Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
                 Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
             }
-            // The Training Yard's dummies are exempt from the 50% floor (owner's call): at their low levels swings are slow.
-            bool dummy = content.AreaOf(m.Id) != null && content.AreaOf(m.Id).Id == "training_yard";
-            Check(materials == 0 || (signature >= (gems || feathers || dummy ? 0 : 1) && signature <= 2), m.Id + ": " + signature + " signature materials (want 1-2 at 50-75%)");
         }
     }
 
@@ -1834,7 +1840,7 @@ static partial class Tests
                         if (NoSideRule(d.ItemId)) continue;
                         double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
                         if (home <= 0) continue;
-                        double share = GameRules.PenSlotsPerTier * d.Min * 3600 / GameRules.PenHarvestSeconds / home;
+                        double share = GameRules.PenSlotsPerTier * d.PerHarvest * 3600 / GameRules.PenHarvestSeconds / home;
                         if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%} (a full pen)", n.Id, d.ItemId, share));
                         Check(share <= 0.75, n.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
                     }

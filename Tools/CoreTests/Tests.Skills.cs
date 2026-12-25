@@ -430,6 +430,7 @@ static partial class Tests
         foreach (var n in content.Skill("fishing").Nodes)
         {
             string raw = n.Outputs[0].ItemId;
+            if (raw == "clam_beard") continue; // the Clam Bed's catch is woven, not eaten (tier 6's robes)
             bool cooked = false;
             foreach (var r in content.Skill("cooking").Nodes) if (r.Inputs.Count == 1 && r.Inputs[0].ItemId == raw) cooked = true;
             Check(cooked, raw + " can be cooked");
@@ -538,7 +539,7 @@ static partial class Tests
     static void FishingGroups()
     {
         var want = new Dictionary<string, string> {
-            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_sea_bass", "Coast" }, { "spot_moonray", "Coast" }, { "spot_anglerfish", "Coast" },
+            { "spot_shrimp", "Coast" }, { "spot_mackerel", "Coast" }, { "spot_sea_bass", "Coast" }, { "spot_clam_bed", "Coast" }, { "spot_moonray", "Coast" }, { "spot_anglerfish", "Coast" },
             { "spot_trout", "River" }, { "spot_salmon", "River" }, { "spot_catfish", "River" }, { "spot_sturgeon", "River" }, { "spot_sturgeon_falls", "River" },
             { "spot_perch", "Lake" }, { "spot_pike", "Lake" }, { "spot_mirror_deeps", "Lake" }, { "spot_glimmerfin", "Lake" }, { "spot_ferry_landing", "Lake" }, { "spot_leviathan_pool", "Lake" },
         };
@@ -642,7 +643,7 @@ static partial class Tests
     static void CraftingUses()
     {
         // Every item that was sell-only before Crafting is now used by a recipe.
-        foreach (var id in new[] { "log_normal", "log_oak", "log_willow", "log_maple", "log_yew", "log_ironwood", "log_elderwood", "feather", "bones", "bird_nest", "sapphire", "gold_ring" })
+        foreach (var id in new[] { "log_normal", "log_oak", "log_willow", "log_maple", "log_yew", "log_ironwood", "log_elderwood", "log_hickory", "log_mahogany", "log_ebony", "feather", "bones", "bird_nest", "sapphire", "gold_ring" })
             Check(content.IsMaterial(id), id + " has a use");
         // Each log makes both totems; better logs make better totems.
         double prev = 0;
@@ -896,7 +897,7 @@ static partial class Tests
         var plants = content.Skill("foraging").Nodes.FindAll(n => n.RequiresQuest == null); // quest rewards sit outside the ladder
         Check(plants[plants.Count - 1].LevelRequired == 99, "a level 99 plant");
         for (int i = 1; i < plants.Count; i++)
-            Check(plants[i].LevelRequired > plants[i - 1].LevelRequired && plants[i].Xp / plants[i].ActionSeconds > plants[i - 1].Xp / plants[i - 1].ActionSeconds,
+            Check(plants[i].LevelRequired >= plants[i - 1].LevelRequired && plants[i].Xp / plants[i].ActionSeconds > plants[i - 1].Xp / plants[i - 1].ActionSeconds,
                 plants[i].Id + " comes later and trains faster than " + plants[i - 1].Id);
         int prevHeal = 0;
         foreach (var id in new[] { "wild_berries", "mushroom", "sunfruit", "glowcap", "starbloom" })

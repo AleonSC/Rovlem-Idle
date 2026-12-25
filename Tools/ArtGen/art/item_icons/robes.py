@@ -1,26 +1,31 @@
-"""Sorcery's robes, one fabric a tier (ContentDb.RobeTiers), and the fabrics: a cloth is folded in a neat square, its hem and mark those of the robe made of
-it; the Harpy Feather and the Phoenix Plume are feathers. Each piece keeps the shape and the mark it has on you (art/worn/robes.py). Astral's robe is in cloth.py."""
+"""Sorcery's robes, one fabric a tier (ContentDb.RobeTiers), the fabrics, and what each is woven from. A cloth is folded in a neat square, its hem and mark
+those of the robe made of it. Each piece keeps the shape and the mark it has on you (art/worn/robes.py). Astral's robe is in cloth.py; flax, cotton and wool elsewhere."""
 import math
 
 from ..beasts.clay import ramp
-from ..plain import CREAM, EMBER, GOLD, HIDE, INK, RED, SEA, WHITE, WOOD, box, flat, plain, slant
-from .cloth import ASTRAL, brim, collar, eye, hood, points, robe, skirt, slit
-from .kit import BONE, NIGHT, PINK
+from ..plain import CREAM, EMBER, GOLD, HIDE, INK, SEA, SLATE, WHITE, WOOD, box, flat, plain
+from .cloth import ASTRAL, brim, collar, points, robe, skirt
+from .kit import CYAN, NIGHT, PINK
 
 LINEN = ramp("#5c4c2c", "#a08c5c", "#d8c694", "#f0e4bc", "#fffbe6")
 FLAX = ramp("#1c3074", "#3c60b4", "#6c98ec", "#a4c4fc", "#e0ecff")
 COTTON = ramp("#18305c", "#345c98", "#5c8cc8", "#90b8e8", "#d0e4fc")
-SHROUD = ramp("#2c2e2a", "#565a50", "#84887a", "#b0b4a2", "#dce0cc")
-WRAP = ramp("#5c5844", "#98947a", "#ccc8a8", "#ece8cc", "#ffffec")
 WOOL = ramp("#14301c", "#2c5832", "#4c844e", "#7cb078", "#b8dcb0")
 FLEECE = ramp("#6c5c48", "#b8a88c", "#ece0c8", "#fffaec", "#ffffff")
-SILK = ramp("#4c4c68", "#8486a4", "#bcc0dc", "#e4e8f8", "#ffffff")
-SPIDER = ramp("#181028", "#32244c", "#52406e", "#7e689c", "#b8a4d0")
-RUSSET = ramp("#3c1c0c", "#784020", "#b46c34", "#dc9c5c", "#f8cc98")
+MAUVE = ramp("#2c1848", "#5a3a80", "#8d62b0", "#bc98d8", "#e8d4f4")
+THISTLE = ramp("#54186c", "#9440b8", "#cc78e8", "#eeb4ff", "#ffe8ff")
+BUR = ramp("#1a3414", "#365c28", "#5f8f4c", "#90be74", "#ccecb0")
+BLUSH = ramp("#6c3c48", "#bc8490", "#f0c9cf", "#fce4e8", "#ffffff")
+LOTUS = ramp("#741c40", "#bc4470", "#ee7c9c", "#ffb4c8", "#ffe8f0")
+PAD = ramp("#103824", "#226444", "#3f9466", "#74c490", "#c0f0c8")
+SEASILK = ramp("#0c3440", "#1c6474", "#2f93a4", "#68c4cc", "#c0f0ec")
+FOAM = ramp("#4c94a4", "#94ccd4", "#dcf4f4", "#ffffff", "#ffffff")
+SHELL = ramp("#7c4030", "#c87c64", "#f4bca0", "#ffdcc8", "#fff4ec")
 MOTH = ramp("#4c1c40", "#8a4074", "#c470ac", "#e8a0d0", "#ffd4ee")
-WISP = ramp("#0c2a2c", "#1c4e50", "#307876", "#5ca8a0", "#a8dcd0")
-GLOW = ramp("#1c6c44", "#4cc484", "#94f8bc", "#d4ffe4", "#ffffff")
-FIRE = ramp("#4c0c0c", "#94201a", "#d43c28", "#f47448", "#ffb48c")
+DUSKLEAF = ramp("#0c2628", "#1c4648", "#346e6a", "#64a098", "#b0dcd0")
+NIGHTLEAF = ramp("#14381c", "#30642c", "#64a05a", "#98cc80", "#d4f4b4")
+PETAL = ramp("#5c6ca4", "#a4b0dc", "#e0e6fc", "#ffffff", "#ffffff")
+CHAR = ramp("#1a1214", "#362a2e", "#58464a", "#867074", "#c0a8a8")
 
 
 # ---------------- Marks ----------------
@@ -44,15 +49,19 @@ def eyespot(c, x, y, r):
     flat(c, box(x - r * .34, y - .2, x + .2, y + r * .4), WHITE, 3)
 
 
-def light(c, x, y, r):
-    c.ball(x, y, r, r, GLOW)
-
-
-def feathers(c, rows, col, w=3, h=5.4, alt=None):
-    """Rows of feathers, the lowest first: (y, [x, ...])."""
-    for i, (y, xs) in enumerate(rows):
+def petals(c, rows, w=3, h=5.4):
+    """Rows of lotus petals, tips down, the lowest first: (y, [x, ...])."""
+    for y, xs in rows:
         for x in xs:
-            c.plate([(x - w, y + h), (x + w, y + h), (x + w, y + 1.4), (x, y - 1.6), (x - w, y + 1.4)], (alt if alt and i % 2 else col), bevel=1.3)
+            c.plate([(x - w * .7, y + h), (x + w * .7, y + h), (x + w, y + 1.8), (x, y - 2.2), (x - w, y + 1.8)], LOTUS, bevel=1.3)
+
+
+def foam(c, y, half=9.4):
+    """A wave breaking along a hem."""
+    for i in range(5):
+        x = -half + half * i / 2
+        c.ball(x, y, 2.9, 2.6, FOAM)
+        c.ball(x + 1, y - 1, 1.2, 1, SEASILK, lift=2, edge=0)
 
 
 # ---------------- Hats ----------------
@@ -77,14 +86,6 @@ def cotton_hat(c):
     c.plate([(-9, 11.4), (-5.4, 13.4), (-2, 11.2), (-5.4, 9.6)], HIDE, bevel=.8)
 
 
-def shroud_hat(c):
-    """Grave wrappings round and round, one end loose."""
-    c.plate([(-8, 10), (-13.4, 8), (-13.8, 1.8), (-10.4, 3.4), (-7, 2)], WRAP, bevel=1, lift=-1)
-    hood(c, WRAP)
-    for pts in ([(-10, 20), (-3, 22), (8, 21.6)], [(-11.4, 14), (-5, 16.4), (3.4, 16.4)], [(-10.6, 8), (-5, 10), (1.4, 10)]):
-        c.limb([p + (.9,) for p in pts], SHROUD, edge=0, lift=-1)
-
-
 def wool_hat(c):
     """A fleece cap, its flap lined with green wool."""
     c.plate([(-9.6, 13), (-2, 13), (-2.6, 4.6), (-6, 2.2), (-9.6, 4)], WOOL, bevel=1.4)
@@ -95,28 +96,40 @@ def wool_hat(c):
     fluff(c, ((-9.4, 11.8), (-3, 11.4), (3.6, 11.4), (10, 11.8)), 3.9)
 
 
-def spidersilk_hat(c):
-    """A spider's head: red eyes, fangs, a silk ruff."""
-    for x, y, u, v in ((-4, 24, -9, 29.4), (0, 25, -2, 30.4), (4, 25, 5, 30)):
-        c.limb([(x, y, 1.6), (u, v, .8)], SPIDER)
-    hood(c, SPIDER)
-    c.plate([(2, 25), (9, 23.4), (13.6, 19), (12, 15), (4, 15.4)], SPIDER, bevel=1.6)
-    for x, y, r in ((4.4, 20.4, 1.7), (9, 20.4, 1.4)):
-        slit(c, x, y, RED, r)
-    c.curve([(6, 15.4, 1.5), (7.4, 11.4, 1.3), (5.4, 8.4, .6)], BONE)
-    c.curve([(11, 15.6, 1.5), (12.6, 11.8, 1.3), (11, 9, .6)], BONE)
-    c.plate([(-12.4, 6), (-9, 9), (-4, 7.4), (1, 8), (4, 5), (1, 2), (-10, 2)], SILK, bevel=1.4)
+def thistledown_hat(c):
+    """A thistle's head, spines all round and its purple crown up."""
+    for x, u in ((-6.4, -10.4), (-3.4, -5.6), (0, 0), (3.4, 5.6), (6.4, 10.4)):
+        c.plate([(x - 2.4, 17), (u - 1.8, 28 - abs(u) * .1), (u, 30.4 - abs(u) * .16), (u + 1.8, 28 - abs(u) * .1), (x + 2.4, 17)], THISTLE, bevel=1.2)
+    for s in (-1, 1):
+        for x, y in ((9, 15.6), (10.4, 10), (9.6, 5)):
+            c.plate([(s * (x - 2), y + 2.4), (s * (x + 4), y + 1.4), (s * (x - 2), y - 2)], BUR, bevel=.9)
+    c.plate([(-10, 3), (-11, 10), (-8.4, 16.4), (-4, 19.6), (4, 19.6), (8.4, 16.4), (11, 10), (10, 3)], BUR, bevel=3)
+    for x, y in ((-5, 14), (0, 15), (5, 14), (-7, 8.4), (-2.4, 9), (2.4, 9), (7, 8.4)):
+        c.carve([(x - 1.6, y + 1), (x, y - 1.4), (x + 1.6, y + 1)], 1)
 
 
-def harpy_hat(c):
-    """A bird of prey's head, crest up."""
-    for x, y, u, v in ((-6, 20, -13, 23), (-4, 23, -9.6, 29), (0, 24, -2.6, 30.4)):
-        c.plate([(x - 1.6, y - 2.4), (u, v), (x + 2.4, y + 1.6)], CREAM, bevel=1)
-    hood(c, RUSSET)
-    c.plate([(1, 24), (6, 24), (9.4, 20), (7.4, 15.4), (2, 15.4)], CREAM, bevel=1.4)
-    c.curve([(8, 20.6, 2.9), (12, 18.6, 2.4), (13, 13.6, .8)], GOLD)
-    eye(c, 5, 20.8)
-    feathers(c, ((3.6, (-6.6, -1)), (9.6, (-7, -2))), RUSSET, 3.2, 5)
+def lotus_hat(c):
+    """A lily pad for a brim, a pink bud on top."""
+    c.plate([(-7, 14), (-9, 19.4), (-3.4, 21)], LOTUS, bevel=1.1)
+    c.plate([(7, 14), (9, 19.4), (3.4, 21)], LOTUS, bevel=1.1)
+    c.plate([(-5.6, 14), (-6, 21), (-1.4, 27), (3, 22), (1, 14)], LOTUS, bevel=1.6)
+    c.plate([(5.6, 14), (6, 21), (1.4, 27), (-3, 22), (-1, 14)], LOTUS, bevel=1.6)
+    c.plate([(-3.4, 14), (-3.8, 21), (0, 30), (3.8, 21), (3.4, 14)], LOTUS, bevel=1.6, lift=1)
+    c.ball(0, 9.6, 14, 6, PAD)
+    for x, y in ((-10, 7.4), (-5, 5.4), (5, 5.4), (10, 7.4), (0, 4.6)):
+        c.limb([(x * .25, 11.6, .7), (x, y, .7)], PAD, edge=0, lift=1)
+
+
+def seasilk_hat(c):
+    """A scallop shell stood up on a gold band."""
+    tips = [(-13, 17.6), (-11, 23), (-6.4, 27.6), (0, 29.6), (6.4, 27.6), (11, 23), (13, 17.6)]
+    for x, y in tips:
+        c.ball(x * .93, y * .97, 2.9, 2.9, SHELL)
+    c.plate([(-3.4, 8)] + tips + [(3.4, 8)], SHELL, bevel=2)
+    for x, y in ((-9.6, 21), (-5, 25), (0, 27), (5, 25), (9.6, 21)):
+        c.carve([(x * .3, 11), (x, y)], 1)
+    c.limb([(-10, 6, 2.4), (10, 6, 2.4)], GOLD)
+    c.ball(0, 7, 3, 3, WHITE)
 
 
 def mothsilk_hat(c):
@@ -132,25 +145,22 @@ def mothsilk_hat(c):
     flat(c, box(2.4, 15.4, 4.8, 17.8), WHITE, 3)
 
 
-def wispweave_hat(c):
-    """A tall hat, its point curled over with a light caught in it."""
-    c.curve([(-1, 13, 7), (-2.6, 20, 4.8), (.6, 26.6, 3), (6.6, 27.6, 1.9), (9.8, 24, 1.2)], WISP)
-    c.plate([(-8.6, 8), (-7.4, 15), (5.6, 15), (8.6, 8)], WISP, bevel=2)
-    brim(c, WISP, 7, 14, 3.6)
-    c.curve([(-8.4, 10, 1.6), (0, 8.2, 1.6), (8.4, 10, 1.6)], GLOW)
-    light(c, 10, 19.6, 3.5)
+def nightbloom_hat(c):
+    """A white flower worn upside down, its stem curled over."""
+    c.curve([(0, 20, 1.8), (-.6, 25.6, 1.7), (3.6, 29, 1.5), (7.6, 27, 1.2), (7, 24, .8)], NIGHTLEAF)
+    for x, u in ((-6.4, -10.4), (6.4, 10.4), (-3.4, -5.4), (3.4, 5.4), (0, 0)):
+        c.plate([(x - 3.4, 18.6), (u - 4, 8), (u, 2.6 + abs(u) * .12), (u + 4, 8), (x + 3.4, 18.6)], PETAL, bevel=1.8)
+    c.plate([(-7.4, 15.4), (-6.6, 20), (-2.6, 22.6), (2.6, 22.6), (6.6, 20), (7.4, 15.4), (3.6, 17), (0, 13.4), (-3.6, 17)], NIGHTLEAF, bevel=1.4)
 
 
-def phoenix_hat(c):
-    """A phoenix's head, its crest alight."""
-    for pts in ([(-6, 6), (-14, 11), (-8, 15)], [(-7, 11), (-14, 20), (-5, 20)], [(-7, 17), (-10.4, 28.4), (-1, 23)], [(-3, 21), (-1, 30.6), (4, 23)]):
-        c.plate(pts, GOLD, bevel=1.3)
-    for pts in ([(-6, 11), (-11.4, 15.4), (-5, 18)], [(-6, 16), (-9, 23.4), (-2, 22)], [(-3, 21), (-2.4, 27.4), (3, 23)]):
-        c.plate(pts, EMBER, bevel=1.2)
+def emberweave_hat(c):
+    """A pointed hood of charred cloth, its tip and its edge still alight."""
+    for pts, col in (([(-8, 24), (-12.6, 28), (-8.6, 27.4), (-9, 30.6), (-4, 27), (-3, 23)], EMBER), ([(-7.4, 23.6), (-9.4, 27), (-6, 27), (-3.4, 22.6)], GOLD)):
+        c.plate(pts, col, bevel=1)
     flat(c, [(2, 17), (9.6, 17), (8.6, 8), (5, 4), (0, 4)], INK)
-    c.plate([(-6, 2), (-7.6, 12), (-5, 20), (0, 24.6), (6, 24), (10.6, 19), (10, 15.4), (4.4, 15), (1.4, 10), (2.6, 2)], FIRE, bevel=2.2)
-    c.curve([(8, 20, 2.9), (12, 18.2, 2.4), (13.2, 13.4, .8)], GOLD)
-    slit(c, 4.4, 20)
+    c.plate([(-9.4, 2), (-11.6, 13), (-10.4, 21), (-7.4, 25.4), (-1, 24), (5.4, 22.6), (10.6, 17.6), (10, 14.4), (4.4, 14), (1.4, 10), (2.6, 2)], CHAR, bevel=2.4)
+    c.curve([(10.4, 16.4, 1.5), (4.4, 15.6, 1.5), (.8, 10.4, 1.5), (2, 3, 1.5)], EMBER)
+    c.curve([(9.4, 16, .7), (4.4, 15.4, .7), (1, 10.4, .7), (2, 3.4, .7)], GOLD, edge=0)
 
 
 # ---------------- Robe tops ----------------
@@ -174,19 +184,6 @@ def cotton_robe_top(c):
         c.ball(0, y, 1.4, 1.4, WHITE)
 
 
-def strips(c, lines, w=1.8, col=WRAP):
-    for a, b in lines:
-        c.limb([a + (w,), b + (w,)], col)
-
-
-def shroud_robe_top(c):
-    points(c, (-8, -2.8, 2.8, 8), 5, 3.2, SHROUD, 2.8)
-    robe(c, SHROUD)
-    for s in (-1, 1):
-        strips(c, (((s * 11.4, 21), (s * 7.4, 18)), ((s * 12.6, 16.4), (s * 9, 13.4))), 1.5)
-    strips(c, (((-6, 21), (6, 18)), ((-6.8, 14), (7, 15)), ((-8.4, 9), (8, 7))))
-
-
 def wool_robe_top(c):
     robe(c, WOOL, None, HIDE)
     c.plate(box(-1.8, 11.6, 1.8, 15.4), GOLD, bevel=.8)
@@ -196,21 +193,33 @@ def wool_robe_top(c):
     fluff(c, ((-9.4, 4.4), (-4.8, 4), (0, 4), (4.8, 4), (9.4, 4.4)), 2.9)
 
 
-def spidersilk_robe_top(c):
-    """A web across the chest, a red gem at its middle."""
-    robe(c, SILK, SPIDER, SPIDER, SPIDER)
-    for a in ((-7, 26), (7, 26), (-7, 17), (7, 17)):
-        c.limb([(0, 20, .8), a + (.8,)], SPIDER, edge=0)
-    c.plate([(0, 24), (3, 20), (0, 16), (-3, 20)], RED, bevel=1.1)
-
-
-def harpy_robe_top(c):
-    """Feathers over the shoulders and round the hem."""
-    robe(c, RUSSET)
-    feathers(c, ((3.4, (-8, -2.8, 2.8, 8)),), CREAM, 2.9, 5.4)
+def thistledown_robe_top(c):
+    """A ruff of green spines, down along the hem."""
+    robe(c, MAUVE, None, BUR)
+    for x, y, u, v in ((-8, 26, -11.6, 21.4), (8, 26, 11.6, 21.4), (-4.6, 24.6, -6, 18.6), (4.6, 24.6, 6, 18.6), (0, 24, 0, 16.6)):
+        c.plate([(x - 2.8, y + 1.6), (x + 2.8, y + 1.6), (u, v)], BUR, bevel=1.1)
     for s in (-1, 1):
-        feathers(c, ((15.4, (s * 11.4,)), (20.4, (s * 7,))), CREAM, 3.2, 6)
-    c.limb([(-6.8, 13.6, 1.6), (6.8, 13.6, 1.6)], GOLD)
+        fluff(c, ((s * 12.6, 14.8), (s * 9.4, 13)), 2.6, WHITE)
+    fluff(c, ((-9.4, 4.4), (-4.8, 4), (0, 4), (4.8, 4), (9.4, 4.4)), 2.9, WHITE)
+
+
+def lotus_robe_top(c):
+    """Petals over the shoulders and round the hem."""
+    robe(c, BLUSH)
+    petals(c, ((4, (-8, -2.8, 2.8, 8)),))
+    for s in (-1, 1):
+        petals(c, ((15.6, (s * 11.4,)), (20.6, (s * 7,))), 3.2, 6)
+    c.limb([(-6.8, 13.6, 1.7), (6.8, 13.6, 1.7)], PAD)
+    c.ball(0, 13.6, 2.6, 2.6, PAD, lift=1)
+
+
+def seasilk_robe_top(c):
+    """Foam at the cuffs and the hem, a gold edge down the front."""
+    robe(c, SEASILK, None, GOLD, None, GOLD)
+    for s in (-1, 1):
+        fluff(c, ((s * 12.6, 14.8), (s * 9.4, 13)), 2.4, FOAM)
+    foam(c, 4)
+    c.ball(0, 21.6, 3, 2.8, SHELL)
 
 
 def mothsilk_robe_top(c):
@@ -221,23 +230,22 @@ def mothsilk_robe_top(c):
         c.limb([(s * 14, 15.4, 1.5), (s * 9.6, 12.6, 1.5)], GOLD)
 
 
-def wispweave_robe_top(c):
-    points(c, (-8, -2.8, 2.8, 8), 5, 3.2, WISP, 2.8)
-    robe(c, WISP)
-    c.limb([(-6.8, 13.6, 1.6), (6.8, 13.6, 1.6)], NIGHT)
-    for x, y, r in ((0, 19.6, 2.8), (-5.4, 8.4, 2), (5, 6.8, 2), (-10.6, 18.4, 1.8), (10.6, 18.4, 1.8)):
-        light(c, x, y, r)
+def nightbloom_robe_top(c):
+    """White flowers on night leaves, a vine for a belt."""
+    points(c, (-8, -2.8, 2.8, 8), 5, 3.2, NIGHTLEAF, 2.8)
+    robe(c, DUSKLEAF)
+    c.curve([(-6.8, 14.4, 1.4), (-2, 12.6, 1.4), (2, 14.4, 1.4), (6.8, 13, 1.4)], NIGHTLEAF)
+    for x, y, r in ((0, 20, 2.6), (-5.6, 7.6, 1.9), (5, 8.4, 1.9)):
+        flower(c, x, y, r, PETAL)
 
 
-def phoenix_robe_top(c):
-    """Flames up from the hem, and off the shoulders."""
-    for s in (-1, 1):
-        for x, y, u, v in ((7, 25, 11.4, 30.4), (10, 22, 15, 25.4)):
-            c.plate([(s * (x - 2), y - 1), (s * u, v), (s * (x + 2), y - 2.6)], GOLD, bevel=1)
-    robe(c, FIRE, GOLD, GOLD)
+def emberweave_robe_top(c):
+    """Charred cloth, burning up from the hem and down the front."""
+    robe(c, CHAR, EMBER, EMBER)
     points(c, (-8.4, -3, 3, 8.4), 2, 6.6, EMBER, 2.9, True)
     points(c, (-5.6, 0, 5.6), 2, 4.6, GOLD, 2.4, True)
-    c.plate([(0, 24), (3, 20), (0, 16), (-3, 20)], GOLD, bevel=1.1)
+    c.curve([(-3, 26, 1.2), (.6, 21, 1.2), (-.6, 17, 1.2), (0, 14, 1.2)], EMBER, edge=0)
+    c.ball(0, 13.6, 2.6, 2.6, GOLD)
 
 
 # ---------------- Robe bottoms ----------------
@@ -261,34 +269,33 @@ def ragged(c, col, y=5):
     c.plate([(-7, 26), (7, 26), (9.6, 14), (12.4, 4.6), (-12.4, 4.6), (-9.6, 14)], col, bevel=2.4)
 
 
-def shroud_robe_bottom(c):
-    ragged(c, SHROUD)
-    strips(c, (((-8, 20), (8, 22)), ((-9.4, 15.4), (9, 13)), ((-11, 7.4), (11, 9))))
-    c.limb([(-7, 26, 2.1), (7, 26, 2.1)], WRAP)
-    c.plate([(3, 26), (6, 26), (7.6, 17.6), (4.4, 18)], WRAP, bevel=.9)
-
-
 def wool_robe_bottom(c):
     skirt(c, WOOL, HIDE)
     fluff(c, ((-11, 5), (-5.6, 4.6), (0, 4.6), (5.6, 4.6), (11, 5)), 3.2)
 
 
-def spidersilk_robe_bottom(c):
-    """A spider let down from the belt."""
-    skirt(c, SILK, SPIDER, SPIDER, None)
-    c.limb([(0, 24, .8), (0, 16, .8)], SPIDER, edge=0)
-    for s in (-1, 1):
-        for a, b, u, v in ((4, 15.4, 5.6, 18.4), (5.4, 12.6, 7.4, 13.4), (4.4, 10, 6, 7)):
-            c.limb([(0, 12.6, .9), (s * a, b, .9), (s * u, v, .7)], SPIDER, edge=0)
-    c.ball(0, 12.4, 3.2, 3.8, SPIDER)
-    flat(c, box(-1, 10.8, 1, 13), RED, 3)
-    c.plate([(0, 29.6), (3, 26), (0, 22.4), (-3, 26)], RED, bevel=1)
+def thistledown_robe_bottom(c):
+    skirt(c, MAUVE, BUR, None, None)
+    for x, y in ((0, 17), (-6, 11), (6, 11)):
+        c.limb([(x, y - 3.4, .8), (x, y, .8)], WHITE, edge=0)
+        for u, v in ((-2.6, 1.6), (0, 2.8), (2.6, 1.6)):
+            c.limb([(x, y, .8), (x + u, y + v, .9)], WHITE, edge=0)
+    fluff(c, ((-11, 5), (-5.6, 4.6), (0, 4.6), (5.6, 4.6), (11, 5)), 3.2, WHITE)
 
 
-def harpy_robe_bottom(c):
-    skirt(c, RUSSET, GOLD, None, None)
-    feathers(c, ((3.6, (-10.4, -5.2, 0, 5.2, 10.4)), (8.6, (-7.8, -2.6, 2.6, 7.8)), (13.6, (-6.6, 0, 6.6)), (18.4, (-3.6, 3.6))), RUSSET, 2.9, 5.4, CREAM)
-    c.limb([(-7, 26, 2.1), (7, 26, 2.1)], GOLD)
+def lotus_robe_bottom(c):
+    """Petals all the way down."""
+    skirt(c, BLUSH, PAD, None, None)
+    petals(c, ((4, (-10.4, -5.2, 0, 5.2, 10.4)), (9.4, (-7.8, -2.6, 2.6, 7.8)), (14.8, (-6.6, 0, 6.6)), (19.6, (-3.6, 3.6))), 3, 5.4)
+    c.limb([(-7, 26, 2.1), (7, 26, 2.1)], PAD)
+
+
+def seasilk_robe_bottom(c):
+    """Waves breaking along the hem."""
+    skirt(c, SEASILK, GOLD, None, None)
+    c.curve([(-9.4, 12.6, 1), (-5, 14.6, 1), (0, 12.4, 1), (5, 14.6, 1), (9.4, 12.6, 1)], FOAM, edge=0)
+    foam(c, 4.6, 11)
+    c.ball(0, 26, 3, 2.8, SHELL)
 
 
 def mothsilk_robe_bottom(c):
@@ -297,17 +304,19 @@ def mothsilk_robe_bottom(c):
         eyespot(c, s * 5.4, 12.6, 4)
 
 
-def wispweave_robe_bottom(c):
-    ragged(c, WISP)
-    c.limb([(-7, 26, 2.1), (7, 26, 2.1)], NIGHT)
-    for x, y, r in ((0, 18.6, 2.6), (-5.6, 12.6, 2.2), (5.4, 11, 2.2), (-1, 7, 1.8)):
-        light(c, x, y, r)
+def nightbloom_robe_bottom(c):
+    ragged(c, DUSKLEAF)
+    points(c, (-10, -5, 0, 5, 10), 5.4, 3.6, NIGHTLEAF, 2.9)
+    c.curve([(-4, 24, 1), (-1.6, 19, 1), (-4, 14, 1), (-1.6, 9, 1)], NIGHTLEAF, edge=0)
+    c.limb([(-7, 26, 2.1), (7, 26, 2.1)], NIGHTLEAF)
+    for x, y, r in ((3.6, 18, 2.4), (-5.6, 11.6, 2.2), (5.6, 9.6, 2)):
+        flower(c, x, y, r, PETAL)
 
 
-def phoenix_robe_bottom(c):
-    skirt(c, FIRE, GOLD, None, None)
-    points(c, (-10, -5, 0, 5, 10), 2, 11, EMBER, 3, True)
-    points(c, (-7.6, -2.6, 2.6, 7.6), 2, 7, GOLD, 2.4, True)
+def emberweave_robe_bottom(c):
+    skirt(c, CHAR, EMBER, None, None)
+    points(c, (-10, -5, 0, 5, 10), 2, 10, EMBER, 3, True)
+    points(c, (-7.6, -2.6, 2.6, 7.6), 2, 6.4, GOLD, 2.4, True)
 
 
 # ---------------- Fabrics ----------------
@@ -331,21 +340,6 @@ def square(col, trim=None, mark=None, edge=None):
     return plain(draw)
 
 
-def frayed(c):
-    """Grey wrappings under a pale one, its edge in tatters."""
-    flat(c, [(-13.6, 19), (-13.4, 14.6), (-11, 11), (-9.4, 15), (-7, 8.6), (-4.8, 13), (-2.4, 7.6), (0, 11.4), (0, 12.6)], WRAP, 2, 1)
-    flat(c, [(13.6, 19), (13.4, 13), (11.4, 15.4), (9, 9.6), (6.6, 13.4), (4, 8), (2, 11.6), (0, 11.4), (0, 12.6)], WRAP, 1, 1)
-    flat(c, [(-13.6, 19), (-12, 21), (-1.6, 26.4), (1.6, 26.4), (12, 21), (13.6, 19), (1.4, 12.6), (-1.4, 12.6)], WRAP, 3, 1)
-    for a, b in (((-8, 21.4), (2.6, 16.4)), ((-3, 23.8), (7.8, 18.8))):
-        c.limb([a + (.8,), b + (.8,)], SHROUD, edge=0)
-
-
-def topweb(c):
-    for a in ((-9, 20), (-1, 15.4), (9, 20.4), (1, 25)):
-        c.limb([(0, 20.2, .8), a + (.7,)], SPIDER, edge=0)
-    c.curve([(-5, 20, .7), (-.6, 17.6, .7), (5, 20.4, .7), (.6, 22.8, .7), (-5, 20, .7)], SPIDER, edge=0)
-
-
 def topeye(c):
     for rx, ry, col in ((6.6, 4, GOLD), (4.6, 2.8, SEA)):
         c.ball(0, 20.2, rx, ry, col)
@@ -365,44 +359,119 @@ def lights(*at):
     return draw
 
 
+def topdown(c):
+    """A thistle seed on its parachute."""
+    c.limb([(0, 15.8, .9), (0, 20, .9)], WHITE, edge=0)
+    for u, v in ((-5, 1.4), (-2.6, 3.6), (0, 4.4), (2.6, 3.6), (5, 1.4)):
+        c.limb([(0, 19.6, .9), (u, 19.6 + v, .9)], WHITE, edge=0)
+
+
+def topblossom(c):
+    for x, u in ((-3, -7), (3, 7), (0, 0)):
+        c.plate([(x - 2, 17), (u - 1.4, 21), (u, 24.6 - abs(u) * .3), (u + 1.4, 21), (x + 2, 17)], LOTUS, bevel=1)
+
+
+def topwaves(c):
+    for y in (18, 22):
+        c.curve([(-6, y, .9), (-3, y + 1.8, .9), (0, y, .9), (3, y + 1.8, .9), (6, y, .9)], FOAM, edge=0)
+
+
+def topflame(c):
+    c.plate([(-4, 17), (-5, 20), (-3, 21.4), (-2, 25), (1, 22.4), (2.6, 24), (4.6, 20), (3.6, 17)], EMBER, bevel=1)
+    c.plate([(-1.8, 17), (-2, 19), (0, 21.6), (2, 19), (1.6, 17)], GOLD, bevel=.7)
+
+
 CLOTHS = {
     "cloth_linen": square(LINEN, FLAX, lambda c: flower(c, 0, 20.4, 2.5)),
     "cloth": square(WHITE, SEA),
-    "cloth_shroud": square(SHROUD, None, None, frayed),
     "cloth_wool": square(WOOL, None, None, lambda c: fluff(c, ((-12, 18.6), (-7.6, 16.4), (-3.2, 14.2), (1.4, 14.2), (6, 16.2), (11, 18.4)), 2.7)),
-    "cloth_spider": square(SILK, SPIDER, topweb),
+    "cloth_thistle": square(MAUVE, BUR, topdown),
+    "cloth_lotus": square(BLUSH, PAD, topblossom),
+    "cloth_seasilk": square(SEASILK, GOLD, topwaves),
     "cloth_moth": square(MOTH, GOLD, topeye),
-    "cloth_wisp": square(WISP, None, lights((0, 20.4, 3), (-8, 11, 2), (7, 9, 2))),
+    "cloth_nightbloom": square(DUSKLEAF, NIGHTLEAF, lambda c: flower(c, 0, 20.4, 2.6, PETAL)),
+    "cloth_ember": square(CHAR, EMBER, topflame),
     "cloth_astral": square(ASTRAL, PINK, topstar),
 }
 
 
-def quill(c, col, tip=None, bars=()):
-    """The bank's feather, larger."""
-    P = slant(0, 16)
-    c.limb([P(0, -20) + (1.1,), P(0, -8) + (1.3,)], CREAM)
-    c.plate([P(0, -13), P(-5, -7), P(-6.4, 3), P(-5, 12), P(0, 19.6), P(4, 12), P(5.4, 7), P(3, 6), P(5.8, 1), P(3.4, 0), P(5, -7)], col, bevel=1.8)
-    for b in bars:
-        c.limb([P(-5.4, b + 2.6) + (1.1,), P(0, b) + (1.1,), P(4.4, b + 2.6) + (1.1,)], CREAM, edge=0)
-    if tip:
-        c.plate([P(-5.6, 9), P(-5, 12), P(0, 19.6), P(4, 12), P(4.6, 9), P(0, 6.4)], tip, bevel=1.4)
-    c.carve([P(0, -12), P(0, 14)], 2)
+# ---------------- What they are woven from ----------------
+
+def thistledown(c):
+    """A thistle gone to seed, its down spilling out."""
+    c.limb([(0, 2, 1.5), (0, 8, 1.6)], BUR)
+    for x, y, q in ((-7.4, 19, 5), (7.4, 19, 5), (-4, 24.6, 4.8), (4, 24.6, 4.8), (0, 19.4, 6.4)):
+        c.ball(x, y, q, q, WHITE)
+    for s in (-1, 1):
+        c.plate([(s * 4, 13), (s * 12, 15.4), (s * 6.6, 8.4)], BUR, bevel=1)
+    c.plate([(-7.6, 14.6), (-3.8, 13), (0, 15), (3.8, 13), (7.6, 14.6), (7, 9), (3.6, 5.6), (-3.6, 5.6), (-7, 9)], BUR, bevel=2)
 
 
-def harpy(c):
-    """Long, stiff, barred with cream, gold at the tip."""
-    quill(c, RUSSET, GOLD, (-6, 0))
+def lotus_stem(c):
+    """Two cut stems and the flower: the silk is drawn from the stems."""
+    for s in (-1, 1):
+        c.curve([(s * 9.4, 3.4, 2.1), (s * 4.4, 10, 2), (0, 18, 1.8)], PAD)
+        c.ball(s * 10, 3.6, 2.4, 2, BLUSH)
+    for x, u, t in ((-4, -12.6, 21), (4, 12.6, 21), (-2.6, -7.4, 27), (2.6, 7.4, 27), (0, 0, 30)):
+        c.plate([(x - 2.6, 14.6), (u * .8 - 2.6, t - 5.6), (u, t), (u * .8 + 2.6, t - 5.6), (x + 2.6, 14.6)], LOTUS, bevel=1.5)
+    c.ball(0, 16, 3.6, 2.6, GOLD)
 
 
-def phoenix(c):
-    """A red plume, burning at one end."""
-    P = slant(-1, 15)
-    c.plate([P(-4, 0), P(-9, 3), P(-6.6, 7), P(-8.4, 12.4), P(-3.6, 11.4), P(-1, 18.4), P(2, 12.4), P(6.6, 14), P(6.4, 8.4), P(9.4, 4), P(4, 0)], GOLD, bevel=1.5)
-    c.limb([P(0, -19) + (1.1,), P(0, -8) + (1.3,)], CREAM)
-    c.plate([P(0, -13), P(-4.6, -7), P(-5.6, 0), P(-3.6, .6), P(-4.6, 6), P(0, 13.4), P(3.8, 7), P(4.8, 4), P(2.6, 3), P(5.2, -2), P(3, -3), P(4.6, -8)], FIRE, bevel=1.8)
-    c.plate([P(-4.4, 4), P(-4.4, 6), P(0, 13.4), P(3.8, 7), P(4.4, 5), P(0, 1.6)], EMBER, bevel=1.2, lift=1)
-    c.carve([P(0, -12), P(0, 8)], 2)
+def clam_beard(c):
+    """A tall clam, and at its foot the golden beard it moors itself with."""
+    for x, u, y in ((-3, -10, 6.4), (-1.6, -5.6, 3), (0, 0, 2), (1.6, 5.6, 3), (3, 10, 6.4)):
+        c.curve([(x, 12, 1.9), (u * .6, 7.4, 1.7), (u, y, 1)], GOLD)
+    c.plate([(-3, 9), (-9, 16), (-11.4, 23), (-8, 28.4), (0, 30.4), (8, 28.4), (11.4, 23), (9, 16), (3, 9)], SHELL, bevel=1.6, lift=-1)
+    c.plate([(-2.6, 10), (-7.4, 16.4), (-9.4, 22.6), (-7, 26.6), (0, 28), (7, 26.6), (9.4, 22.6), (7.4, 16.4), (2.6, 10)], SLATE, bevel=2.4)
+    for y, w in ((24.4, 7.6), (20.4, 7.2), (16.4, 5)):
+        c.curve([(-w, y - .8, .8), (0, y + 1.4, .8), (w, y - .8, .8)], SLATE, edge=0, lift=-1)
 
 
-SETS = ["%s_%s" % (t, p) for p in ("hat", "robe_top", "robe_bottom") for t in "linen cotton shroud wool spidersilk harpy mothsilk wispweave phoenix".split()]
-ICONS = dict({k: plain(globals()[k]) for k in SETS}, **CLOTHS, cloth_harpy=plain(harpy), cloth_phoenix=plain(phoenix))
+def cocoon(col, bands, twig=WOOD):
+    """Hung from a twig, wound round and round."""
+    def draw(c):
+        c.limb([(-13, 28, 1.5), (13, 27, 1.5)], twig)
+        c.limb([(0, 28, 1.4), (0, 24, 1.8)], col)
+        c.ball(0, 14, 8.6, 12, col)
+        bands(c)
+    return draw
+
+
+def wound(c):
+    for y, w in ((21, 5.6), (16, 7.6), (11, 7.4), (6, 5)):
+        c.limb([(-w, y - 1.6, .9), (w, y + 1.6, .9)], MOTH, edge=0, lift=-1)
+
+
+def riven(c):
+    for pts in ([(-3, 24), (1, 19), (-3, 14), (2, 9), (-1, 4)], [(1, 19), (6, 17)], [(-3, 14), (-7, 11)]):
+        c.limb([p + (1,) for p in pts], CYAN, edge=0)
+
+
+def nightbloom(c):
+    """Open in the dark: white petals, a gold heart."""
+    c.curve([(-3, 2, 1.5), (0, 8, 1.6), (0, 14, 1.6)], NIGHTLEAF)
+    c.plate([(0, 5), (6, 9.6), (13, 7), (7, 3)], NIGHTLEAF, bevel=1.4)
+    for i in range(6):
+        a = math.tau * i / 6 + math.pi / 2
+        u, v = math.cos(a), math.sin(a)
+        c.plate([(u * 2 - v * 2.6, 18.6 + v * 2 + u * 2.6), (u * 8 - v * 3.4, 18.6 + v * 7.6 + u * 3.4), (u * 12.4, 18.6 + v * 11.6), (u * 8 + v * 3.4, 18.6 + v * 7.6 - u * 3.4),
+                 (u * 2 + v * 2.6, 18.6 + v * 2 - u * 2.6)], PETAL, bevel=1.4)
+    c.ball(0, 18.6, 3.4, 3.4, GOLD)
+
+
+def ember_cotton(c):
+    """A charred husk, the cotton in it glowing."""
+    c.limb([(0, 2, 1.6), (0, 11, 1.8)], CHAR)
+    for x, y in ((-6.4, 14.6), (6.4, 14.6), (0, 21.4)):
+        c.ball(x, y, 7, 6.8, EMBER)
+    for x, y in ((-6.4, 15.4), (6.4, 15.4), (0, 22)):
+        c.ball(x, y, 3.8, 3.6, GOLD, edge=0)
+    c.ball(0, 14, 5, 5, EMBER)
+    for s in (-1, 1):
+        c.plate([(0, 5), (s * 7, 6), (s * 12, 12.6), (s * 5, 11.4), (0, 10)], CHAR, bevel=1.2)
+
+
+FIBRES = {k: plain(f) for k, f in dict(thistledown=thistledown, lotus_stem=lotus_stem, clam_beard=clam_beard, moth_cocoon=cocoon(MOTH, wound), nightbloom=nightbloom,
+                                       ember_cotton=ember_cotton, rift_cocoon=cocoon(NIGHT, riven, CHAR)).items()}
+SETS = ["%s_%s" % (t, p) for p in ("hat", "robe_top", "robe_bottom") for t in "linen cotton wool thistledown lotus seasilk mothsilk nightbloom emberweave".split()]
+ICONS = dict({k: plain(globals()[k]) for k in SETS}, **CLOTHS, **FIBRES)

@@ -13,11 +13,12 @@ from .shop import icon_armour, icon_calendar, icon_food, icon_gear, icon_graphs,
 from .thieving import _banners, _crates, _gem_sign, _ivy, building, chest, tower, treasury, vault, icon_mask, pet_ferret
 from .townsfolk import person
 from .slayer import SUBJECTS as SLAYER
+from .fibre_nodes import SUBJECTS as FIBRE_NODES
 from .hidden import SUBJECTS as HIDDEN
 from .late_monsters import fish_spot, reaper
 from .crafting import icon_spool, pet_magpie
 from .survival import SURVIVAL_ICONS
-from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
+from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, talent_freeammo, ABILITY_ICONS
 from .devotion import GODS, PYRE_WOODS, god, icon_censer, icon_pyre, pet_ember, pyre
 from .herblore import icon_mortar, pet_toad
 from .arcana import SPELLS, icon_orb, pet_moth
@@ -45,6 +46,9 @@ SUBJECTS = {
     "tree_oak": ("Nodes", tree("#4a7d34", shape="oak")),
     "tree_willow": ("Nodes", tree("#9aab4a", trunk="#6a5a36", shape="willow")),
     "tree_maple": ("Nodes", tree("#d0692e", trunk="#6b4426")),
+    "tree_hickory": ("Nodes", tree("#e0aa38", trunk="#7a5636", shape="tall")),
+    "tree_mahogany": ("Nodes", tree("#3f9a48", trunk="#a04430", shape="high")),
+    "tree_ebony": ("Nodes", tree("#76803a", trunk="#3a3340", shape="flat")),
     "tree_yew": ("Nodes", tree("#2f5a3a", trunk="#5a3a28", shape="pine")),
     "tree_ironwood": ("Nodes", tree("#5f7f8a", trunk="#4f5560", shape="oak")),
     "tree_elderwood": ("Nodes", tree("#9a72c4", trunk="#4a3a5a", shape="willow")),
@@ -198,7 +202,7 @@ SUBJECTS = {
     # The Astral Bow and Staff: elderwood set with astralite (worn at 95)
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
-        ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("loot", talent_loot), ("xp", talent_xp))},
+        ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("loot", talent_loot), ("xp", talent_xp), ("freeammo", talent_freeammo))},
     **{name: ("Talents", fn()) for name, fn in SURVIVAL_ICONS.items()},  # Hitpoints' Survival tree
     **{name: ("Abilities", fn()) for name, fn in ABILITY_ICONS.items()},
     # Foraging: plants, their produce, the bowstring, skill icon, pet and sickle tools
@@ -303,6 +307,7 @@ SUBJECTS = {
     "construction": ("Skills", icon_construction()),
     "pet_construction": ("Pets", pet_badger()),
     "home": ("Skills", icon_home()),
+    **FIBRE_NODES,  # where the robes' fibres grow (fibre_nodes.py)
     **HIDDEN,  # the hidden places of the map (hidden.py)
     **SLAYER,  # Slayer and the Troll Cave: icon, pet, the points shop, chests (slayer.py)
 }

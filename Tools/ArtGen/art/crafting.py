@@ -6,6 +6,7 @@ from .pets import _eye
 
 TOTEM_WOOD = {"normal": "#8a5a32", "oak": "#6e4a2a", "willow": "#7a7444", "maple": "#7a4a2a", "yew": "#5a3a28",
               "ironwood": "#4f5560", "elderwood": "#4a3a5a"}
+WEAPON_WOOD = {"hickory": "#b08c58", "mahogany": "#8c3428", "ebony": "#4a4452"}  # bows and staves only, no totems (ContentDb.WoodWeapons)
 
 
 # The gem each wood's totem is carved with (ContentDb.CraftingRecipes): its eyes and its belly.

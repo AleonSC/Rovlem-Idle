@@ -1,0 +1,14 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_ebony_living_dawn.
+scene 960 72
+loop farmstrip_tree_ebony_dawn 0 0 6 1 1
+loop farmstrip_tree_ebony_dawn_gust 0 6 2 8 2
+loop farmstrip_tree_ebony_dawn_0 18 47 6 24 24
+loop farmstrip_tree_ebony_dawn_1 36 20 6 24 24
+loop farmstrip_tree_ebony_dawn_2 239 22 6 24 24
+loop farmstrip_tree_ebony_dawn_3 276 46 6 24 24
+loop farmstrip_tree_ebony_dawn_4 305 33 6 24 24
+loop farmstrip_tree_ebony_dawn_5 327 20 6 24 24
+loop farmstrip_tree_ebony_dawn_6 571 20 6 24 16
+loop farmstrip_tree_ebony_dawn_7 839 22 6 24 24
+loop farmstrip_tree_ebony_dawn_8 878 47 6 24 24
+loop farmstrip_tree_ebony_dawn_9 908 20 6 24 24

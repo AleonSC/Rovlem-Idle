@@ -358,6 +358,10 @@ namespace Lemrov
         public readonly double[] Needs = new double[3];
         /// <summary>Needs tended to 100: they stay full and add <see cref="GameRules.MaxedBonus"/> produce until the next harvest.</summary>
         public readonly bool[] Maxed = new bool[3];
+        /// <summary>Per output of the animal: the part of one item (0..1) its harvests have left over, added to the next.</summary>
+        public readonly double[] Grown = new double[MaxOutputs];
+        /// <summary>The most kinds of produce an animal gives (GameContent.Validate).</summary>
+        public const int MaxOutputs = 3;
         /// <summary>Unlocked (Game.UnlockPenSlot). The first slot always is.</summary>
         public bool Open;
 
@@ -370,11 +374,12 @@ namespace Lemrov
         }
     }
 
-    /// <summary>One animal's needs while it waits in the bank (they don't fall there), and which are maxed.</summary>
+    /// <summary>One animal's needs while it waits in the bank (they don't fall there), which are maxed, and its part-grown produce.</summary>
     public sealed class AnimalNeeds
     {
         public readonly double[] Needs = new double[3];
         public readonly bool[] Maxed = new bool[3];
+        public readonly double[] Grown = new double[PenSlot.MaxOutputs];
     }
 
     /// <summary>
@@ -393,11 +398,12 @@ namespace Lemrov
             bank.Changed += (id, delta) => { if (delta < 0) Trim(id); };
         }
 
-        /// <summary>Remember an animal's needs; call once it is in the bank.</summary>
-        public void Keep(string itemId, double[] needs, bool[] maxed)
+        /// <summary>Remember an animal's needs and part-grown produce; call once it is in the bank.</summary>
+        public void Keep(string itemId, double[] needs, bool[] maxed, double[] grown)
         {
             var a = new AnimalNeeds();
             for (int k = 0; k < 3; k++) { a.Needs[k] = needs[k]; a.Maxed[k] = maxed[k]; }
+            for (int k = 0; k < a.Grown.Length; k++) a.Grown[k] = grown[k];
             List<AnimalNeeds> list;
             if (!ByItem.TryGetValue(itemId, out list)) ByItem[itemId] = list = new List<AnimalNeeds>();
             list.Add(a);

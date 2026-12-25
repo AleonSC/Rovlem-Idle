@@ -57,8 +57,18 @@ PLANTS = dict([  # node id: its colours, trees and light (P)
       clear=((-70, 110),), dim=.72, flower="fff4c0 d8c8ff", soil=(.62, .62, .95), sky=(.5, .46, .8), fly=(255, 246, 200), beams=0),
     P("wild_hive", "4c6c2c 6c943c 98b84c ccdc78", OAKB, "7ca444", "oak", flower="ffd050 f0a0c8 fff4e0 b89cf0", near=(36, 44), gap=(110, 170),
       clear=((-130, -40), (34, 100)), rows=1, sky=(1.1, 1.02, .92), fly=(255, 226, 120), beams=1.3),
+    P("thistle_patch", "4c6c3c 6c8c48 94ac5c c4cc80", OAKB, "94a04c", "round", flower="c07cdc e8c8f8 fffaf0", rows=1, near=None, beams=1.2),
+    P("lotus_pond", "3c6448 5c8450 88a85c bccc80", "50402c 746040 98805a", "6c9854", "willow", mist=.3, near=(38, 44), gap=(90, 160),
+      clear=((20, 100),), flower="f8b0c8 fff0f4 a8d090", sky=(1.06, .96, .98), fly=(255, 240, 220)),
+    P("moth_cocoons", "34244c 5c3c70 8c5c94 c490c0", DARKB, "705c84", "oak", mist=.3, near=None, dim=.8, flower="e898cc ffd4ec",
+      soil=(.9, .72, .98), sky=(.9, .64, .86), fly=(255, 214, 238), beams=.5),
+    P("nightbloom_dell", "123c40 205c50 3c8468 7cc094", DARKB, "2c6c58", "round", mist=.35, near=(40, 48), gap=(60, 110), clear=((30, 110),), dim=.72,
+      flower="d8e8ff ffffff", soil=(.5, .74, .78), sky=(.44, .66, .78), fly=(224, 255, 236), beams=0),
+    P("rift_cocoons", "28204c 443878 7060b0 b0a0f0", DARKB, "4c4494", "conifer", mist=.25, near=None, rows=0, dim=.76, flower="70e8f0 c090ff",
+      soil=(.56, .52, .98), sky=(.56, .5, .9), fly=(150, 244, 250), beams=0),
 ])
 IDS = list(PLANTS)
+FIBRES = ("thistle_patch", "lotus_pond", "moth_cocoons", "nightbloom_dell", "rift_cocoons")  # their places: forage_fibres.py
 ws.KINDS.update(PLANTS)  # so wood_strip draws their trees, floors and falling leaves
 
 def ball(d, x, y, rx, ry, pal, seed=0, tex=.12):
@@ -528,6 +538,9 @@ def place(pid, d, e, t):
             d.line((x - 1 + s, 53 - hh, x + 1 + s, 53 - hh), fill=c)
             d.point((x + s, 52 - hh), fill=shade(c, 1.15))
             d.point((x + s, 53 - hh), fill=(255, 232, 130) if x % 5 else shade(c, .7))
+    elif pid in FIBRES:
+        from .forage_fibres import PLACES  # it draws with this file's leaves
+        PLACES[pid](d, e, t, r, th)
     else:  # starbloom glade
         for x in spread(CX - 56, CX + 300):  # a tarn holding the stars
             ws.pond(d, x, x + 150, t, (40, 56, 128), (84, 104, 188), False)
@@ -562,7 +575,18 @@ def alive(pid, im, t):
         for i, x in enumerate(spread(CX - 86, CX + 66, CX + 262)):
             bees(d, x, 31, t, 15, 27, 13, i)
         bees(d, CX, 43, t, 14, 120, 5, 9)
-    if pid in ("flax_patch", "berry_bush", "cotton_bush", "flax_field", "sunfruit_bush", "cliffside_nests", "wild_hive"):
+    if pid in ("moth_cocoons", "rift_cocoons"):
+        from .forage_fibres import moth
+        for i, x in enumerate(spread(CX - 70, CX - 20, CX + 46, CX + 118, CX - 140, CX + 230)):
+            moth(d, x + 14 * math.sin(TAU * t + i), 32 + i * 5 % 14 + 4 * math.sin(TAU * t * 2 + i), t, (255, 240, 230) if pid == "moth_cocoons" else (150, 190, 255), 3 + i % 2)
+    if pid == "thistle_patch":  # down on the wind
+        r = random.Random(4)
+        for i in range(60):
+            q = (t + r.random()) % 1
+            x, y = (r.randrange(W) + q * 90) % W, r.randint(8, 48) - 8 * math.sin(q * math.pi)
+            if .05 < q < .95:
+                d.point((x, y), fill=(255, 255, 255)); d.point((x, y + 1), fill=(214, 204, 214))
+    if pid in ("flax_patch", "berry_bush", "cotton_bush", "flax_field", "sunfruit_bush", "cliffside_nests", "wild_hive", "thistle_patch", "lotus_pond"):
         r = random.Random(pid + "b")
         for i in range(14):
             x, y = r.randrange(W) + 9 * math.sin(TAU * t + i), r.randint(30, 50) + 5 * math.sin(TAU * t * 2 + i)
@@ -608,7 +632,7 @@ def layers(pid):
     return far, Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
 
 
-ROOFED = ("mushroom_ring", "glowcap_hollow")  # deep under the crowns: no sky, only what leaks through
+ROOFED = ("mushroom_ring", "glowcap_hollow", "moth_cocoons")  # deep under the crowns: no sky, only what leaks through
 
 
 @lru_cache(None)
@@ -625,7 +649,9 @@ def crowns(pid):
 
 # ---------------------------------------------------------------- the light
 
-VEIL = {"mushroom_ring": ((34, 56, 44), 190), "glowcap_hollow": ((16, 34, 48), 215), "starbloom_glade": ((26, 26, 78), 222)}  # over the sky
+VEIL = {"mushroom_ring": ((34, 56, 44), 190), "glowcap_hollow": ((16, 34, 48), 215), "starbloom_glade": ((26, 26, 78), 222),
+        "moth_cocoons": ((150, 74, 124), 190), "nightbloom_dell": ((18, 52, 84), 222), "rift_cocoons": ((44, 28, 104), 232)}  # over the sky
+STARRY = {"starbloom_glade": True, "nightbloom_dell": True, "rift_cocoons": False}  # always night there; does the moon show?
 LAMPLIT = ("flax_patch", "henhouse", "flax_field")  # their own light is windows: out by day
 
 
@@ -641,7 +667,7 @@ def _things(pid, i):
     return thing, np.asarray(glow), live, halo
 
 
-def _stars(out, bare, t):
+def _stars(out, bare, t, moon):
     """The glade's own sky, over the veil: always starry, a moon, a star falling."""
     r = random.Random(3)
     im = Image.new("RGBA", (W, H))
@@ -651,7 +677,8 @@ def _stars(out, bare, t):
         ph, c = r.random(), r.choice(((255, 255, 255), (200, 210, 255), (255, 240, 200)))
         if math.sin(TAU * (t + ph)) > -.6:
             d.point((x, y), fill=c)
-    d.ellipse((CX + 35, 5, CX + 45, 15), fill=(226, 232, 246))
+    if moon:
+        d.ellipse((CX + 35, 5, CX + 45, 15), fill=(226, 232, 246))
     if t < .22:
         x, y = CX - 40 + t * 420, 3 + t * 70
         for i in range(12):
@@ -705,8 +732,8 @@ def _lit(pid, look, slow, i):
     if pid in VEIL:
         c, a = VEIL[pid]
         out[bare] = tuple(int(v * (.55 + .45 * k)) for v, k in zip(c, amb)) + (a,)
-    if pid == "starbloom_glade":
-        _stars(out, bare, i / FAST)
+    if pid in STARRY:
+        _stars(out, bare, i / FAST, STARRY[pid])
     return out
 
 

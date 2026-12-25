@@ -8,7 +8,8 @@ from .shop import METALS
 
 
 STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple": "#e8842e", "yew": "#d0524a",
-              "ironwood": "#a9c3e0", "elderwood": "#c08af0", "horn": "#e8b04a", "titanhorn": "#9fe0ec", "starhorn": "#ff8a4a"}
+              "ironwood": "#a9c3e0", "elderwood": "#c08af0", "horn": "#e8b04a", "titanhorn": "#9fe0ec", "starhorn": "#ff8a4a",
+              "hickory": "#5a9ae8", "mahogany": "#b088e8", "ebony": "#eef2fa"}
 HORNS = {"horn": "#cfae7e", "titanhorn": "#8e7a66", "starhorn": "#5a4a78"}  # Hunter's bows and staves (ContentDb.HornWeapons)
 
 
@@ -241,6 +242,23 @@ def talent_loot():
         c.rect(0.34, 0.26, 0.66, 0.33, hexc("#e6dcc4"))
         c.circle(0.50, 0.62, 0.15, hexc("#e2b23f"))
         c.circle(0.50, 0.62, 0.09, hexc("#f3cd75"))
+    return draw
+
+
+def talent_freeammo():
+    """Two gold arrows chasing each other round a green gem: ammo that comes back (arrows and glyphs alike)."""
+    gold, gem = hexc("#e2b23f"), hexc("#79a85a")
+
+    def draw(c):
+        for turn in (0, 180):
+            arc = [math.radians(turn + a) for a in range(200, 318, 8)]
+            at = lambda t, r: (0.50 + math.cos(t) * r, 0.50 + math.sin(t) * r)
+            c.poly([at(a, 0.42) for a in arc] + [at(a, 0.29) for a in reversed(arc)], gold if turn == 0 else shade(gold, 0.82))
+            tip, back = arc[-1] + 0.62, arc[-1] - 0.06
+            c.poly([at(tip, 0.35), at(back, 0.53), at(back, 0.17)], hexc("#f3cd75") if turn == 0 else gold)
+        c.poly([(0.50, 0.33), (0.65, 0.50), (0.50, 0.67), (0.35, 0.50)], shade(gem, 0.8))
+        c.poly([(0.50, 0.33), (0.35, 0.50), (0.50, 0.50)], shade(gem, 1.35))
+        c.poly([(0.50, 0.33), (0.65, 0.50), (0.50, 0.50)], gem)
     return draw
 
 

@@ -16,7 +16,7 @@ namespace Lemrov.Unity.UI
         static readonly string[] FrontLooks = { "night", "dawn", "day", "dusk" }; // DayLight's
 
         BoothScene wideBooth, slimBooth, shownBooth;
-        VisualElement boothDye, stand, standShadow, standIcon, front, frontNext;
+        VisualElement boothDye, stand, standing, standShadow, standIcon, front, frontNext;
         int frontA = -1, frontB = -1;
 
         /// <summary>The booth and, under it, the counter's front with the deal card on it.</summary>
@@ -31,8 +31,7 @@ namespace Lemrov.Unity.UI
             standShadow = Art.Slot(0, "trade-stand-icon", "shadow");
             standIcon = Art.Slot(0, "trade-stand-icon");
             standShadow.pickingMode = standIcon.pickingMode = PickingMode.Ignore;
-            stand.Add(standShadow);
-            stand.Add(standIcon);
+            stand.Add(standing = Art.Standing(null, standShadow, standIcon));
             Scenery(booth, "trade-post", "left");
             Scenery(booth, "trade-post", "right");
             var awning = Scenery(booth, "trade-booth-awning");
@@ -81,6 +80,7 @@ namespace Lemrov.Unity.UI
             if (tex == null) return;
             Art.Set(standShadow, tex);
             Art.Set(standIcon, tex);
+            Art.Stand(standing, tex);
         }
 
         /// <summary>The counter's front in the hour's light: look a, and b fading in over it by t (<see cref="LightLanterns"/>).</summary>

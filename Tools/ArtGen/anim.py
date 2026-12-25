@@ -43,10 +43,13 @@ TREES = {
     "tree_oak": ("#4a7d34", "#c99a5c"),
     "tree_royal_oak": ("#3f7a2a", "#d8a860"),
     "tree_willow": ("#9aab4a", "#d6cc8a"),
+    "tree_hickory": ("#d8a83a", "#e8cc94"),
     "tree_maple": ("#d0692e", "#e0b070"),
+    "tree_mahogany": ("#3a8a4a", "#d07a5c"),
     "tree_yew": ("#2f5a3a", "#c88a5a"),
     "tree_old_growth_yew": ("#1f4a2e", "#b07a4a"),
     "tree_silverbark": ("#a8c8e0", "#c8d0dc"),
+    "tree_ebony": ("#6a7a3a", "#5a5264"),
     "tree_ironwood": ("#5f7f8a", "#a8aeb8"),
     "tree_elderwood": ("#9a72c4", "#c8a8e0"),
     "tree_driftwood_cove": ("#4f9a3a", "#e6cc98"),
@@ -318,6 +321,7 @@ SPOTS = {
     "spot_pike": ("#3a4a2a", "bubbles", "#d8f0c8"),
     "spot_mirror_deeps": ("#24384a", "big", None),
     "spot_sea_bass": ("#4a5866", "foam", "#eaf4fa"),
+    "spot_clam_bed": ("#c8a878", "cage", None),
     "spot_catfish": ("#3a3026", "big", None),
     "spot_glimmerfin": ("#4fb0c8", "glints", "#fff6c0"),
     "spot_sturgeon": ("#2e3236", "big", None),
@@ -674,14 +678,17 @@ PLANTS = {"flax_patch": ("#7aa04a", "#7f9fe8"), "berry_bush": ("#4a7d34", "#c238
           "sunfruit_bush": ("#3f7a3a", "#f0a030"), "cliffside_nests": ("#8a6237", "#efe8da"),
           "glowcap_hollow": ("#2f4a3a", "#7fe3e0"), "silverbark_thicket": ("#a8c8e0", "#c8d0dc"),
           "starbloom_glade": ("#4f8a4a", "#e8e4ff"), "henhouse": ("#8a5a32", "#efe8da"),
-          "marsh_herb_beds": ("#3f6a4a", "#a080d0"), "wild_hive": ("#8a5c34", "#ffc83c")}
+          "marsh_herb_beds": ("#3f6a4a", "#a080d0"), "wild_hive": ("#8a5c34", "#ffc83c"),
+          "thistle_patch": ("#5a8048", "#f4f0fa"), "lotus_pond": ("#4a8a60", "#f088ac"), "moth_cocoons": ("#5c3c70", "#ec9cd0"),
+          "nightbloom_dell": ("#2c6450", "#e8f0ff"), "rift_cocoons": ("#5446a0", "#70a0ff")}
 
 
 # What each gives (its first output in ContentDb), tossed into the basket in the work scene.
 PLANT_GIVES = {"flax_patch": "flax", "berry_bush": "wild_berries", "nesting_hedge": "feather", "mushroom_ring": "mushroom", "flax_field": "flax",
                "cotton_bush": "cotton", "sunfruit_bush": "sunfruit", "cliffside_nests": "bird_nest", "glowcap_hollow": "glowcap",
                "silverbark_thicket": "bark_silver", "starbloom_glade": "starbloom", "henhouse": "feather", "marsh_herb_beds": "mint",
-               "wild_hive": "honeycomb"}
+               "wild_hive": "honeycomb", "thistle_patch": "thistledown", "lotus_pond": "lotus_stem", "moth_cocoons": "moth_cocoon",
+               "nightbloom_dell": "nightbloom", "rift_cocoons": "rift_cocoon"}
 
 
 def plant_clips(plant_id):
@@ -721,7 +728,7 @@ def survey_clips(node_id):
 # Farming plots (ContentDb.Farming): the colour of the crop that flies up on a harvest.
 FARM_CROPS = {"charcoal_patch": "#2a2420", "potato_patch": "#c49a5a", "onion_patch": "#c8743a", "cabbage_patch": "#8cc05a", "wheat_field": "#e0b24a",
               "pumpkin_patch": "#e07a26", "moonmelon_patch": "#6a8ad0", "emberpepper_patch": "#d83a26",
-              "starwheat_field": "#f6e08a"}
+              "starwheat_field": "#f6e08a", "ember_cotton_patch": "#e8763a"}
 
 FARM_CROPS.update({h + "_planter": artgen.HERBS[h][1] or artgen.HERBS[h][0] for h in artgen.HERBS})
 FARM_CROPS.update({t: col for t, (_, _, col, _) in artgen.FRUIT_TREES.items()})
@@ -979,7 +986,7 @@ def target_clips(skill, node_id):
 MAP_TABLE = ["draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
-GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
+GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody")]
 SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
 # Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
 SMITH_PICKS = ["lockpick_copper", "lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
@@ -988,13 +995,13 @@ SMITH_NAILS = ["nails_copper", "nails_bronze", "nails_iron", "nails_steel"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
-BOW_WOODS = TOTEM_LOGS + ["astral"] + artgen.HORNS  # what bows and staves are made of
+BOW_WOODS = TOTEM_LOGS + artgen.WEAPON_WOODS + ["astral"] + artgen.HORNS  # what bows and staves are made of
 CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone) for w in TOTEM_LOGS for bone in (False, True)]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite")] + ["craft_gold_ring"] + ["craft_%s_ring" % g for g in artgen.GEMS]
                + ["craft_%s_%s_%s" % (m, g, k) for g in artgen.JEWEL_GEMS for m in artgen.JEWEL_METALS for k in ("band", "pendant")]
                + ["craft_%s%s" % (k, w) for w in BOW_WOODS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
-               + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
-               + ["craft_cloth", "craft_cloth_linen", "craft_cloth_wool"] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
+               + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "gloves", "boots", "chaps", "body")]
+               + ["craft_" + f for f in craft_bench.FABRICS] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "gloves", "boots", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
                   "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench", "craft_hunting_blind"]
                + ["craft_" + g for g in craft_bench.HUNTING_GEAR + craft_bench.HUNTING_SETS]
@@ -1005,7 +1012,7 @@ CRAFT_SHOW = {}
 SCENE_NODES = {
     "woodcutting": list(TREES),
     "mining": list(ROCKS) + quest_work.of("mining"),
-    "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_pike", "spot_sea_bass",
+    "fishing": ["spot_shrimp", "spot_perch", "spot_trout", "spot_mackerel", "spot_salmon", "spot_pike", "spot_sea_bass", "spot_clam_bed",
                 "spot_catfish", "spot_mirror_deeps", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
@@ -1035,7 +1042,7 @@ SCENE_NODES = {
 }
 SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salmon": "raw_salmon",
               "spot_glimmerfin": "raw_glimmerfin", "spot_moonray": "raw_moonray", "spot_ferry_landing": "raw_glimmerfin",
-              "spot_perch": "raw_perch", "spot_pike": "raw_pike", "spot_mirror_deeps": "raw_pike", "spot_sea_bass": "raw_sea_bass", "spot_catfish": "raw_catfish", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
+              "spot_perch": "raw_perch", "spot_pike": "raw_pike", "spot_mirror_deeps": "raw_pike", "spot_sea_bass": "raw_sea_bass", "spot_clam_bed": "clam_beard", "spot_catfish": "raw_catfish", "spot_mackerel": "raw_mackerel", "spot_sturgeon": "raw_sturgeon",
               "spot_sturgeon_falls": "raw_sturgeon", "spot_anglerfish": "raw_anglerfish", "spot_leviathan_pool": "raw_anglerfish"}
 RECIPE_OUTPUT = {"smelt_copper": "bar_copper", "smelt_titanium": "bar_titanium", "smelt_starforged": "bar_starforged", "smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel",
@@ -1696,17 +1703,17 @@ def fight_kit(kit):
 PREVIEW_KITS = [
     (),
     ("bronze_sword",),
-    ("iron_sword", "iron_helmet", "iron_platebody", "iron_platelegs", "iron_shield"),
-    ("astralite_sword", "astralite_helmet", "astralite_platebody", "astralite_platelegs", "starward_aegis"),
+    ("iron_sword", "iron_helmet", "iron_platebody", "iron_platelegs", "iron_shield", "iron_gauntlets", "iron_boots"),
+    ("astralite_sword", "astralite_helmet", "astralite_platebody", "astralite_platelegs", "starward_aegis", "astralite_gauntlets", "astralite_boots"),
     ("drakefang", "bone_helmet", "frostplate", "aurorite_platelegs", "wyvern_shield"),
     ("troll_club", "golem_helm", "starsteel_platebody", "duskite_platelegs", "lamplighter_lantern"),
-    ("wraith_blade", "steel_helmet", "steel_platebody", "steel_platelegs", "steel_shield"),
+    ("wraith_blade", "steel_helmet", "steel_platebody", "steel_platelegs", "steel_shield", "steel_gauntlets", "steel_boots"),
     ("crude_bow", "leather_coif", "leather_body", "leather_chaps"),
-    ("bow_yew", "wyvernhide_coif", "wyvernhide_body", "wyvernhide_chaps"),
-    ("bow_astral", "rifthide_coif", "rifthide_body", "rifthide_chaps"),
+    ("bow_yew", "stonehide_coif", "stonehide_body", "stonehide_chaps", "stonehide_gloves", "stonehide_boots"),
+    ("bow_astral", "rifthide_coif", "rifthide_body", "rifthide_chaps", "rifthide_gloves", "rifthide_boots"),
     ("crude_staff", "linen_hat", "linen_robe_top", "linen_robe_bottom"),
-    ("staff_maple", "shroud_hat", "shroud_robe_top", "shroud_robe_bottom"),
-    ("staff_astral", "astral_hat", "astral_robe_top", "astral_robe_bottom"),
+    ("staff_maple", "lotus_hat", "lotus_robe_top", "lotus_robe_bottom", "lotus_gloves", "lotus_boots"),
+    ("staff_astral", "astral_hat", "astral_robe_top", "astral_robe_bottom", "astral_gloves", "astral_boots"),
 ]
 
 

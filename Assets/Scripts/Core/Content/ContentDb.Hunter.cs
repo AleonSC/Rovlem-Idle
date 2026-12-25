@@ -9,9 +9,8 @@ namespace Lemrov
         /// <summary>Hunter's own materials. Items first: Crafting, Fletching, Devotion and Herblore take them.</summary>
         static void HunterMaterials(GameContent c)
         {
-            // Two hides only Hunter gives and only Hunter's gear takes; the others are Archery's tiers (LeatherTiers).
+            // The one hide only Hunter's gear takes; the others are Archery's tiers (LeatherTiers), one beast each.
             Item(c, "hide_fox", "Fox Pelt", ItemCategory.Resource, 10);
-            Item(c, "hide_bog", "Bog Hide", ItemCategory.Resource, 25);
             Item(c, "horn", "Horn", ItemCategory.Resource, 20);
             Item(c, "fur", "Fur", ItemCategory.Resource, 14);
             Item(c, "fang", "Fang", ItemCategory.Resource, 40);
@@ -26,9 +25,10 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Hunter: one beast per node, caught in a trap every 5-31s: slower than other gathering, but every catch gives
+        /// Hunter: one beast per node, caught in a trap every 5-44s: slower than other gathering, but every catch gives
         /// something good. Filed by the land it lives on (NodeDef.Group). Each beast likes one bait (NodeDef.Bait), off
-        /// until the player ticks it (Bait.cs). Hides come at about 4x the rate of the monster that drops them.
+        /// until the player ticks it (Bait.cs). Every leather tier has a beast (LeatherTiers), and its hide comes 2 to 4 times
+        /// as fast as from the monster that drops it.
         /// </summary>
         static void HunterSkill(GameContent c)
         {
@@ -40,16 +40,23 @@ namespace Lemrov
 
             Beast(hunter, "Meadow", "beast_pigeon", "Wood Pigeon", 1, 5.5, 15.3, "weeds", new Drop("feather", 2, 3));
             Beast(hunter, "Meadow", "beast_hare", "Wild Hare", 6, 14.5, 51.6, "cabbage", new Drop("hide_leather"), new Drop("raw_rabbit", 1, 1, 0.5));
+            Beast(hunter, "Woods", "beast_badger", "Badger", 10, 16, 63.5, "wild_berries", new Drop("hide_hard"), new Drop("fur", 1, 1, 0.15));
             Beast(hunter, "Meadow", "beast_fox", "Red Fox", 12, 17, 70.8, "egg", new Drop("hide_fox"), new Drop("raw_chicken", 1, 2, 0.25));
+            Beast(hunter, "Marsh", "beast_adder", "Marsh Adder", 18, 18, 84.6, "raw_rabbit", new Drop("hide_snake"), new Drop("egg", 1, 2, 0.10));
             Beast(hunter, "Woods", "beast_boar", "Wild Boar", 22, 20, 101, "potato", new Drop("hide_pig"), new Drop("raw_pork", 1, 1, 0.10));
             Beast(hunter, "Highlands", "beast_ram", "Mountain Ram", 30, 16.5, 91.7, "wheat", new Drop("horn"), new Drop("raw_mutton", 1, 1, 0.15));
             Beast(hunter, "Marsh", "beast_crocodile", "Mire Crocodile", 36, 22, 132, "raw_duck", new Drop("hide_bog"), new Drop("fang", 1, 1, 0.10));
             Beast(hunter, "Marsh", "beast_beaver", "River Beaver", 45, 19, 129.3, "log_willow", new Drop("fur", 2, 2));
+            Beast(hunter, "Frostwild", "beast_snowfox", "Snow Fox", 50, 30, 216, "raw_chicken", new Drop("hide_frost"), new Drop("fur", 1, 1, 0.25));
             Beast(hunter, "Woods", "beast_deer", "Musk Deer", 55, 20, 151.1, "apple", new Drop("horn", 1, 2), new Drop("musk", 1, 1, 0.35));
             Beast(hunter, "Highlands", "beast_wolf", "Dire Wolf", 60, 24, 186.7, "raw_goat", new Drop("fang", 1, 2), new Drop("fur", 1, 1, 0.35));
+            Beast(hunter, "Highlands", "beast_lizard", "Stoneback Lizard", 62, 34, 267.6, "sunfruit", new Drop("hide_stone"), new Drop("amethyst", 1, 1, 0.08));
             Beast(hunter, "Woods", "beast_bear", "Great Bear", 66, 25, 201.4, "raw_salmon", new Drop("fur", 4, 6), new Drop("fang", 1, 1, 0.25));
+            Beast(hunter, "Woods", "beast_panther", "Shadow Panther", 70, 36, 296.3, "raw_beef", new Drop("hide_shadow"), new Drop("fang", 1, 1, 0.10));
             Beast(hunter, "Frostwild", "beast_leopard", "Snow Leopard", 76, 31, 262.6, "raw_mutton", new Drop("hide_frost"), new Drop("fur", 1, 2, 0.5));
+            Beast(hunter, "Frostwild", "beast_mammoth", "Woolly Mammoth", 80, 34, 296.5, "pear", new Drop("hide_mammoth"), new Drop("horn", 1, 2, 0.4));
             Beast(hunter, "Frostwild", "beast_sabrecat", "Sabrecat", 88, 26, 239.8, "raw_yak", new Drop("fang", 2, 4), new Drop("fur", 1, 3, 0.5));
+            Beast(hunter, RiftLand, "beast_bison", "Rift Bison", 90, 44, 412.3, "glowcap", new Drop("hide_rift"), new Drop("horn", 1, 3, 0.4));
             Beast(hunter, "Highlands", "beast_stag", "White Stag", 99, 28, 281.6, "moonmelon", new Drop("horn", 5, 7), new Drop("musk"), new Drop("fur", 1, 3, 0.5));
 
             // Rare finds, rolled on every catch like Thieving's stealth gear: about one every 3 to 5 hours at base speed.
@@ -60,6 +67,9 @@ namespace Lemrov
             RareFind(hunter, "beast_sabrecat", "sabre_tooth", 554);
             RareFind(hunter, "beast_stag", "moonlit_antler", 643);
         }
+
+        /// <summary>The land under the Astral Rift, the last one Hunter opens.</summary>
+        const string RiftLand = "Riftlands";
 
         static void RareFind(SkillDef hunter, string beast, string item, int oneIn)
         {
@@ -75,8 +85,8 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Horn bows and staves, worn at 30, 50 and 70 (the levels wood has none for). The same stats as wood and metal at that
-        /// level, and some attacks use no arrow or glyphs (EquipStats.FreeAmmo). Crafting carves them, Fletching strings the
+        /// Horn bows and staves, worn at 30, 50 and 70. The same stats as the hickory, mahogany and ebony ones of that
+        /// level (WoodWeapons), and some attacks use no arrow or glyphs (EquipStats.FreeAmmo). Crafting carves them, Fletching strings the
         /// bows (with the others') and Inscription finishes the staves (StaffInscriptions).
         /// </summary>
         static void HornWeapons(GameContent c, SkillDef crafting, SkillDef fletching)
@@ -122,7 +132,7 @@ namespace Lemrov
                     From = new[] { new ItemStack("hide_fox", 150), new ItemStack("hide_leather", 60) } },
                 new { Id = "boartusk_gloves", N = "Boar-Tusk Gloves", Slot = EquipSlot.Gloves, Wear = 20, Craft = 29, Sec = 75.0, Xp = 5.5, E = GearEffect.Ambush, V = 0.5,
                     From = new[] { new ItemStack("hide_pig", 150), new ItemStack("hide_fox", 50) } },
-                new { Id = "crocskin_boots", N = "Crocskin Boots", Slot = EquipSlot.Boots, Wear = 40, Craft = 48, Sec = 90.0, Xp = 9.0, E = GearEffect.Shelter, V = 0.04,
+                new { Id = "mirecroc_boots", N = "Mirecroc Boots", Slot = EquipSlot.Boots, Wear = 40, Craft = 48, Sec = 90.0, Xp = 9.0, E = GearEffect.Shelter, V = 0.04,
                     From = new[] { new ItemStack("hide_bog", 200), new ItemStack("fang", 15) } },
                 new { Id = "ramhorn_gloves", N = "Ramhorn Gloves", Slot = EquipSlot.Gloves, Wear = 40, Craft = 49, Sec = 90.0, Xp = 9.0, E = GearEffect.Crit, V = 0.02,
                     From = new[] { new ItemStack("horn", 250), new ItemStack("hide_pig", 100), new ItemStack("bar_titanium", 10) } },
@@ -159,7 +169,7 @@ namespace Lemrov
                     Like = new[] { "starsteel_helmet", "starsteel_platelegs", "starsteel_platebody" }, E = GearEffect.Shelter, V = 0.08,
                     Share = new[] { new ItemStack("fur", 300), new ItemStack("fang", 15) }, Rare = "great_claw" },
                 new { Id = "wolfpelt", N = "Wolfpelt", Names = new[] { "Coif", "Chaps", "Body" },
-                    Like = new[] { "wyvernhide_coif", "wyvernhide_chaps", "wyvernhide_body" }, E = GearEffect.Crit, V = 0.03,
+                    Like = new[] { "stonehide_coif", "stonehide_chaps", "stonehide_body" }, E = GearEffect.Crit, V = 0.03,
                     Share = new[] { new ItemStack("fang", 75), new ItemStack("fur", 100) }, Rare = "dire_pelt" },
                 new { Id = "staghorn", N = "Staghorn", Names = new[] { "Hat", "Robe Bottom", "Robe Top" },
                     Like = new[] { "mothsilk_hat", "mothsilk_robe_bottom", "mothsilk_robe_top" }, E = GearEffect.Thrift, V = 0.15,

@@ -75,8 +75,8 @@ namespace Lemrov
                     foreach (var p in e.Set.Pieces) if (p != it.Id) o.Add("Set piece", c.Item(p).Name + (Gear.Worn(st, c.Item(p).Equip.Slot) == p ? "  ·  you're wearing it" : ""), Find(WikiKind.Item, p));
                 }
                 if (e.ArmourTier > 0)
-                    o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, against the tier a monster suggests (yours: "
-                        + ArmourTiers.Of(c, st) + ")");
+                    o.Add("Armour tier", e.ArmourTier + (ArmourTiers.Counts(e.Slot) ? ": your helmet, body and legs tiers, averaged, against the tier a monster suggests (yours: "
+                        + ArmourTiers.Of(c, st) + ")" : ": of its set. Only your helmet, body and legs count towards the tier a monster suggests"));
                 string armourStyle = Gear.ArmourStyle(e);
                 if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
                 if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)
@@ -679,7 +679,7 @@ namespace Lemrov
             if (n.SiftsSeeds) outs.Add("A seed", Format.Percent(GameRules.SiftSeedChance) + " a sift, from the crops you can plant now (higher crops rarer; never a sapling)");
             foreach (var d in n.SiftsSeeds ? Sifting.Loot(g) : n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(c, st, n)) : ForageDef.Loot(n, m))
             {
-                string chance = d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);
+                string chance = d.Harvests > 1 ? "every " + d.Harvests + " harvests at full happiness" : d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);
                 string qty = Format.Qty(d).Substring(1) + " × ";
                 if (d.Label != null) { outs.Add(qty + d.Label, chance); continue; }
                 outs.Add(qty + ItemName(d.ItemId), chance, Find(WikiKind.Item, d.ItemId));

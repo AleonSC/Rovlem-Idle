@@ -14,7 +14,7 @@ from PIL import Image
 from . import extras, held, hunting, leather, plate, practice, robes
 from .pixels import F, SKIN, fist, layer, mix, over, palette, stamp, turned
 from ..core import OUTLINE, ground as shadow_under, hexc, shade
-from ..crafting import TOTEM_WOOD
+from ..crafting import TOTEM_WOOD, WEAPON_WOOD
 from ..farming import SKILL_GLOVES
 from ..gear import GEAR_METALS
 from ..outfits import OUTFITS
@@ -193,6 +193,8 @@ def _worn(look, dy):
         legs, body, head = (layer(stamp(a, look.pal, dy=d)) for a, d in zip(look.art, (0, dy, dy)))
         return over(legs, body, head)
     img = layer(stamp(look.art, look.pal, dy=0 if look.kind in ("legs", "boots") else dy))
+    if look.extra.get("tucked"):  # shoes under a robe's hem: no line drawn across it
+        img.paste((0, 0, 0, 0), (0, 0, F, look.art[0]))
     return _open_hem(img, look.pal) if look.extra.get("robe") else img
 
 
@@ -266,12 +268,17 @@ def pal_robe(t):
     return _trimmed(robes, t, *ROBES[t])
 
 
-def _gauntlets(m):
-    if m == "copper":
-        return hexc("#8a5a32"), shade(hexc("#8a5a32"), 0.6)
-    p = pal_plate(m)
-    rim = {"steel": "G", "bronze": "G", "starsteel": "G", "starforged": "G", "aurorite": "G", "astralite": "A", "duskite": "4"}.get(m, "3")
-    return p["2"], p[rim]
+def _set_gloves():
+    """The armour sets' gloves, item id -> (hand, rim)."""
+    out = {}
+    for m, (hand, rim) in plate.GLOVES.items():
+        out[m + "_gauntlets"] = pal_plate(m)[hand], pal_plate(m)[rim]
+    for t in LEATHER:
+        p = pal_leather(t)
+        out[t + "_gloves"] = mix(p["2"], (255, 248, 226, 255), 0.14), p[leather.RIM.get(t, "D")]
+    for t, (hand, rim) in robes.GLOVES.items():
+        out[t + "_gloves"] = pal_robe(t)[hand], pal_robe(t)[rim]
+    return out
 
 
 def _staff_look(base, gem, art, own, **extra):
@@ -303,16 +310,17 @@ def _looks():
         L[m + "_shield"] = Look("shield", held.SHIELD[m][0], palette(col, held.SHIELD[m][1]))
         p = pal_plate(m)
         L[m + "_helmet"], L[m + "_platelegs"] = Look("head", plate.HEAD[m], p), Look("legs", plate.LEGS[m], p)
-        L[m + "_platebody"] = Look("body", plate.BODY[m], p, glove=_gauntlets(m))
+        L[m + "_platebody"], L[m + "_boots"] = Look("body", plate.BODY[m], p, glove=BARE), Look("boots", plate.BOOTS[m], p)
     for t in LEATHER:
         p = pal_leather(t)
         L[t + "_coif"], L[t + "_chaps"] = Look("head", leather.HEAD[t], p), Look("legs", leather.LEGS[t], p)
-        L[t + "_body"] = Look("body", leather.BODY[t], p, glove=(mix(p["2"], (255, 248, 226, 255), 0.14), p["D"]))
+        L[t + "_body"], L[t + "_boots"] = Look("body", leather.BODY[t], p, glove=(SKIN, p["D"])), Look("boots", leather.BOOTS[t], p)
     for t in ROBES:
         p = pal_robe(t)
         L[t + "_hat"], L[t + "_robe_bottom"] = Look("head", robes.HEAD[t], p), Look("legs", robes.LEGS[t], p)
         L[t + "_robe_top"] = Look("body", robes.BODY[t], p, glove=(SKIN, p["D"]), robe=True)
-    for w, col in dict(TOTEM_WOOD, crude="#9a7a4a", astral="#3a4070", **HORNS).items():
+        L[t + "_boots"] = Look("boots", robes.BOOTS[t], p, tucked=True)
+    for w, col in dict(TOTEM_WOOD, crude="#9a7a4a", astral="#3a4070", **WEAPON_WOOD, **HORNS).items():
         rows, at, own = held.BOW[w]
         L["crude_bow" if w == "crude" else "bow_" + w] = Look("ranged", rows, palette(col, own), at, string=held.STRING.get(w, "#e8e0c8"))
         gem, (rows, own) = dict(STAFF_GEMS, crude="#9aa0a6", astral="#fff0c4")[w], held.STAFF[w]
@@ -345,11 +353,11 @@ def _looks():
 
 
 LOOKS = _looks()
-# Item id -> (hand, rim) the wearer's hands show: skill gloves and stealth gloves, else the body armour's.
-GLOVES = dict({i: l.glove for i, l in LOOKS.items() if l.glove},
-              eelskin_gloves=(hexc("#2f6a5e"), hexc("#1f4a42")), boartusk_gloves=(hexc("#6e4a3c"), hexc("#efe2c0")),
-              ramhorn_gloves=(hexc("#6c8090"), hexc("#efe2c0")), sabreclaw_gloves=(hexc("#a04a34"), hexc("#ecc256")),
-              **{"gloves_" + s: (hexc(v[0]), hexc("#e0b040")) for s, v in SKILL_GLOVES.items()})
+# Item id -> (hand, rim) the wearer's hands show: whatever is in the gloves slot, else the body armour's cuffs on bare hands.
+GLOVES = dict({i: l.glove for i, l in LOOKS.items() if l.glove}, **_set_gloves())
+GLOVES.update({"eelskin_gloves": (hexc("#2f6a5e"), hexc("#1f4a42")), "boartusk_gloves": (hexc("#6e4a3c"), hexc("#efe2c0")),
+               "ramhorn_gloves": (hexc("#6c8090"), hexc("#efe2c0")), "sabreclaw_gloves": (hexc("#a04a34"), hexc("#ecc256"))})
+GLOVES.update({"gloves_" + s: (hexc(v[0]), hexc("#e0b040")) for s, v in SKILL_GLOVES.items()})
 
 
 def check():

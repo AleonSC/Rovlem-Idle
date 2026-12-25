@@ -13,8 +13,9 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **Offline is the same as online.** Time away runs the same rules as live play.
 - **Fair XP.** Hired help brings items, not XP. Pets and rare finds roll on time spent, so buying speed doesn't make
   them come faster.
-- **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
-  own skill's rate: enough to get by, slower than training it. Bones, feathers and hides have no such limit.
+- **No dead ends.** Side sources (Sailing, Thieving) bring in other skills' materials at 50-75% of their own skill's
+  rate: enough to get by, slower than training it. Monsters give less: logs, ore, fibres and fish on at most a quarter
+  of kills, in small stacks. Bones, feathers and hides have no such limit.
 
 ## Skills (25)
 | Kind | Skills |
@@ -73,9 +74,9 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.
   Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (4.9s at
   level 1, like shrimp, up to 15.2s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
-  (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. A dish's XP goes by its level too: 21.6K an hour
+  (Starbloom), and potions take 10s at level 1 rising evenly to 30s at 95. A dish's XP goes by its level too: 21.6K an hour
   of cooking at 1, about 40K at 40 and 48K at 99.
-  Leather and robes take 4s per hide or fabric (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
+  Leather and robes take 4s per hide or fabric (coif or hat, gloves and boots 4s, chaps or bottom 8s, body or top 12s). Charted-land
   nodes don't count when pacing a recipe (they're a bonus for exploring), unless nothing else gathers the item (mint).
 - **Hours to 99**: every skill takes 250 to 500 hours, at base speed (no upgrades, crew, pets or boosts), from nothing, with
   every material gathered and made by you. Skills whose goods you use all the time sit near the top. With the materials
@@ -108,8 +109,9 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 - **Teas**: Cooking brews foraged plants and farmed herbs into teas, drunk while Thieving.
 - **Archery**: logs + feathers (+ bars from bronze up, or a Hunter's fang) → arrows (Fletching); Crafting carves bows from logs or horn, Fletching strings them.
 - **Sorcery**: bark → glyphs (Inscription) → spells; Crafting carves staves from logs or horn, Inscription finishes them.
-- **Armour**: plate (Smithing, Melee), leather from hides (Hunter's beasts or monsters; Crafting, Archery), robes from fabrics
-  (woven from flax, cotton and wool, or dropped by monsters; Crafting, Sorcery). One set a style at 60 comes from a Hunter's fur, fangs and horn instead.
+- **Armour**: plate (Smithing, Melee), leather from hides (Crafting, Archery), robes from fabrics Crafting weaves
+  (Sorcery). Every basic set, one every 10 levels up to 90, can be made from skilling alone: bars from Mining, hides from Hunter, fibres mostly from Foraging. Monsters
+  around that level drop the same materials, slower, for players who mostly fight. One more set a style at 60 comes from a Hunter's fur, fangs and horn.
 - **Totems** (Crafting): one per wood, made in one step from logs, feathers (skilling XP) or bones (combat XP) and the wood's gem. Normal +5% for 500 actions or kills, up to elderwood +20% for 2,000. Worn in two pockets. Only XP that uses a charge gets the bonus (actions, tending, plot harvests; not pen harvests, breeding, the Altar, points of interest or quest rewards), and the same goes for a skilling potion's XP.
 - **Potions** (Herblore): herbs and fruit → combat or skilling potions on a belt. **Philters** (Arcana): a finished potion and glyphs → one that bends a rule instead.
 - **Devotion**: burn logs with offerings for a god's blessing (a buff to a group of skills).
@@ -119,21 +121,22 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 The scenes described for each skill are the landscape view. On a phone held upright, each skill page shows a simple
 tall picture behind its list instead, on purpose: the layered, animated scenes (Farming's farm, Sailing's harbour and
 the rest) stay landscape-only.
-- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene, in the farm scenes' style, shows each tree's own place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, a ruined chapel, rune stones...) seen close up (you large in the middle, workers smaller and further back as they join), with the tree towering over you: every cut deepens the notch and shakes it, and on the 5th it falls and regrows. A plate under each hired worker fills with their own progress (you have none). It follows the time of day (dawn, day, dusk, night): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest (with Living light on, a clearing in the pines with a waterfall and a fox asleep by a felled log, as bright as the trees' places); while you chop a tree, that tree's own place fades in there, brighter than other skills' scenes (the cards stay as dark): a woodcutter's cabin at sunrise, a birch brook with deer, a great oak with an owl and a swing, a bannered avenue to a castle, a dusk lake with a boat and swans, silverbarks under a full moon, a stair of red gates, a chapel with a lit window, giant old yews with a white stag, metal trees in a lightning storm, an elder in a rune circle under an aurora. The forest follows the time of day; the trees' places have their own hour and take a lighter tint of it. With Settings → Graphics → Living light on, they all move (smoke, water, falling leaves, lanterns, lightning, wind in the trees); off, they are stills. The birch and silverbark trunks sit under their leaves. Phones held upright keep the simple forest.
+- **Woodcutting**: 12 trees (Normal 1 to Elderwood 90; Willow at 24, and Hickory 34, Mahogany 52 and Ebony 70, whose logs make only bows and staves), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene, in the farm scenes' style, shows each tree's own place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, a ruined chapel, rune stones...) seen close up (you large in the middle, workers smaller and further back as they join), with the tree towering over you: every cut deepens the notch and shakes it, and on the 5th it falls and regrows. A plate under each hired worker fills with their own progress (you have none). It follows the time of day (dawn, day, dusk, night): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest (with Living light on, a clearing in the pines with a waterfall and a fox asleep by a felled log, as bright as the trees' places); while you chop a tree, that tree's own place fades in there, brighter than other skills' scenes (the cards stay as dark): a woodcutter's cabin at sunrise, a birch brook with deer, a great oak with an owl and a swing, a bannered avenue to a castle, a dusk lake with a boat and swans, an archers' green with a striped tent and arrows thudding home (Hickory), silverbarks under a full moon, a stair of red gates, a jungle temple with a river pouring down its steps and macaws flying over (Mahogany), a chapel with a lit window, giant old yews with a white stag, elephants drinking at a waterhole before a huge red sun (Ebony), metal trees in a lightning storm, an elder in a rune circle under an aurora. The forest follows the time of day; the trees' places have their own hour and take a lighter tint of it. With Settings → Graphics → Living light on, they all move (smoke, water, falling leaves, lanterns, lightning, wind in the trees); off, they are stills. The birch and silverbark trunks sit under their leaves. Phones held upright keep the simple forest.
 - **Mining** (the scene above shows a lantern-lit mine with the ore in the wall and a cart rolling past; a plate under each hired worker shows their seconds left): ores, coal, clay, sand, gem rocks and a few rich late rocks; a swing takes 2.9s (Copper) to 13s (Fallen Star). Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
   Gem rocks give a gem every swing: amethyst 4.35s, sapphire 5.05s, emerald 5.8s, ruby 6.5s, diamond 7.2s.
   Coal isn't an ore: the Coal Rock is quick (2.9s) and cheap (3 coins) and gives the least XP per hour at its level. With Settings → Graphics → Living light on, the tunnel behind the rock list opens into a great cavern, as bright as Woodcutting's forest and the same at every hour: a pale shaft of light falls through the roof onto giant crystals in a lake that mirrors them, ore carts cross a trestle, a hoist hauls its bucket up, tiny miners work the far galleries, a canary hops in its cage, a mole looks out by the track and bats wheel in the light; the ore cart still rolls past in front.
-- **Fishing**: 12 fish by water (coast, river, lake); a cast takes 3.95s (Shrimp) to 13.7s (Leviathan's Pool). In its close-up scene each spot is a living water of its own that mirrors its shore and follows the time of day (Perch Pond's willows and ducks, Salmon Run's rapids and bear, Sea Bass Rocks' lighthouse, Sturgeon Falls' rainbow...). You and your workers cast, wait on the float, and when it bites the rod bends and the fish swings into a basket, full after five (then a fresh one); at the Shrimp Spot you haul up a pot. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day. With Settings → Graphics → Living light on, the waters are alive, drawn in full detail and as bright as Woodcutting's places (45%): in the open water sun rays fall through the ripples past a whale and her calf, a rowing boat with a baited line and a chest of gold (on phones held upright too). Each spot's own water then fades in: the coast's reef, wreck, turtle and giant clam between the kelp; the lake's lily pads, reeds, duck and frog; the river's plunging fall, otter, willow roots and autumn leaves; the Abyssal Trench's smoking vents, whale bones, jellyfish and an anglerfish that shows when its lure lights; and Leviathan's Pool, a drowned temple with the Leviathan winding through it. Its fish swim over it. Tap the water (not a card) and bubbles come out there, wobble up and pop at the surface.
-- **Foraging**: flax, cotton, feathers, raw food; a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its close-up scene each plant has a living place of its own (a weaver's cottage by the flax, Odda's coop, fairy rings in deep woods, a sea cliff, a white stag among silverbarks...) that follows the time of day like Woodcutting's (Mining doesn't: it's underground; Starbloom Glade is always starry). You kneel at the plant with a basket on your back and a sickle. Every pick strips a fifth of the plant and flies over your shoulder into the basket, full after five (then a fresh one); weeds are thrown away past it. After five picks the plant is bare and grows back. Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, as detailed and as bright as Woodcutting's trees have (45%), which fades in while you forage it: a flax meadow by a thatched cottage, country lanes of berry bushes (a village spire behind), cotton (a barn and a loaded cart) and sunfruit at sunset, a blossoming hedge of nests, the henhouse yard with its cock on the roof, a mushroom ring in old woods with a hare in it, a sea of flax under a windmill, a sea cliff of nests across from a lighthouse, a marsh of pools and herbs at golden evening with a heron, a glowing hollow at night, a misty silver thicket with a stag and a starlit glade. Both follow the time of day. Settings → Graphics → Living light makes Woodcutting's forest come alive (light and fog, wind in the pines and grass, drifting dust and fireflies) and swaps this tent for one as detailed as Woodcutting's forest, brighter than other skills' scenes (the cards stay as dark) and with a lighter tint of the hour: stitched canvas lashed to log beams, the flap open on a low sun over pines and a path, sunbeams across the boards and a patterned round rug, a few baskets of finds with room between them, a shelf of jars and books and glowing glowcaps on a stump, while a lantern swings and flickers, herbs sway, spores rise, a robin sits on the berries, a butterfly drifts by and birds cross the sky; off by default. It brings each plant's place alive too: flax and grass ripple in the wind, bushes stir, clouds and mist drift, butterflies flutter, birds cross the sky and sunbeams breathe; the windmill turns, hens peck about the yard, lights dance round the mushroom ring as motes sink through its shaft of light, gulls wheel over the surf, glowcaps pulse as their spores rise, the heron dips to the water and dragonflies dart, silver leaves fall through the thicket's fog and a shooting star crosses the starbloom glade.
-- **Hunter**: 13 beasts caught in traps, filed under the land they live in. A catch takes 5.5s (Wood Pigeon) to 31s (Snow Leopard):
+- **Fishing**: 12 fish by water (coast, river, lake); a cast takes 3.95s (Shrimp) to 13.7s (Leviathan's Pool). The Clam Bed (52) gives clam beards instead, for Sea Silk robes, and now and then a mackerel. In its close-up scene each spot is a living water of its own that mirrors its shore and follows the time of day (Perch Pond's willows and ducks, Salmon Run's rapids and bear, Sea Bass Rocks' lighthouse, Sturgeon Falls' rainbow...). You and your workers cast, wait on the float, and when it bites the rod bends and the fish swings into a basket, full after five (then a fresh one); at the Shrimp Spot and the Clam Bed you haul up a pot. Behind the spot list is empty water until you fish; then the spot's own water (its colours, plants and fish) fades in, lit for the time of day. With Settings → Graphics → Living light on, the waters are alive, drawn in full detail and as bright as Woodcutting's places (45%): in the open water sun rays fall through the ripples past a whale and her calf, a rowing boat with a baited line and a chest of gold (on phones held upright too). Each spot's own water then fades in: the coast's reef, wreck, turtle and giant clam between the kelp; the lake's lily pads, reeds, duck and frog; the river's plunging fall, otter, willow roots and autumn leaves; the Abyssal Trench's smoking vents, whale bones, jellyfish and an anglerfish that shows when its lure lights; and Leviathan's Pool, a drowned temple with the Leviathan winding through it. Its fish swim over it. Tap the water (not a card) and bubbles come out there, wobble up and pop at the surface.
+- **Foraging**: flax, cotton, feathers, raw food, and the fibres of the higher robes (Thistle Patch 28, Lotus Pond 44, Moth Cocoons 64, Nightbloom Dell 72, Rift Cocoons 90); a pick takes 4.35s (Henhouse) to 14.1s (Starbloom Glade). New plants sometimes give weeds instead, less as proficiency grows. In its close-up scene each plant has a living place of its own (a weaver's cottage by the flax, Odda's coop, fairy rings in deep woods, a sea cliff, a white stag among silverbarks...) that follows the time of day like Woodcutting's (Mining doesn't: it's underground; Starbloom Glade is always starry). You kneel at the plant with a basket on your back and a sickle. Every pick strips a fifth of the plant and flies over your shoulder into the basket, full after five (then a fresh one); weeds are thrown away past it. After five picks the plant is bare and grows back. Behind the plant list is the inside of the forager's tent: canvas lit by a lantern, herbs drying on the ridge rope, the back flap open on the dusk and baskets heaped with flax, berries, cotton, feathers, mushrooms, sunfruit, glowcaps, silverbark and starblooms. Each plant also has its own place, as detailed and as bright as Woodcutting's trees have (45%), which fades in while you forage it: a flax meadow by a thatched cottage, country lanes of berry bushes (a village spire behind), cotton (a barn and a loaded cart) and sunfruit at sunset, a blossoming hedge of nests, the henhouse yard with its cock on the roof, a mushroom ring in old woods with a hare in it, a sea of flax under a windmill, a sea cliff of nests across from a lighthouse, a marsh of pools and herbs at golden evening with a heron, a glowing hollow at night, a misty silver thicket with a stag, a starlit glade, a windy field of thistles, a temple pond of lotuses, an old wood hung with moths' cocoons, a moonlit dell of white blooms and crystal trees under the rift. Both follow the time of day. Settings → Graphics → Living light makes Woodcutting's forest come alive (light and fog, wind in the pines and grass, drifting dust and fireflies) and swaps this tent for one as detailed as Woodcutting's forest, brighter than other skills' scenes (the cards stay as dark) and with a lighter tint of the hour: stitched canvas lashed to log beams, the flap open on a low sun over pines and a path, sunbeams across the boards and a patterned round rug, a few baskets of finds with room between them, a shelf of jars and books and glowing glowcaps on a stump, while a lantern swings and flickers, herbs sway, spores rise, a robin sits on the berries, a butterfly drifts by and birds cross the sky; off by default. It brings each plant's place alive too: flax and grass ripple in the wind, bushes stir, clouds and mist drift, butterflies flutter, birds cross the sky and sunbeams breathe; the windmill turns, hens peck about the yard, lights dance round the mushroom ring as motes sink through its shaft of light, gulls wheel over the surf, glowcaps pulse as their spores rise, the heron dips to the water and dragonflies dart, silver leaves fall through the thicket's fog and a shooting star crosses the starbloom glade.
+- **Hunter**: 20 beasts caught in traps, filed under the land they live in. A catch takes 5.5s (Wood Pigeon) to 44s (Rift Bison):
   slower than other gathering, but each one gives something good.
   - Meadow: Wood Pigeon 1 (feathers), Wild Hare 6 (leather hide), Red Fox 12 (fox pelt).
-  - Woods: Wild Boar 22 (pigskin), Musk Deer 55 (horn, musk), Great Bear 66 (fur, fangs).
-  - Highlands: Mountain Ram 30 (horn), Dire Wolf 60 (fangs, fur), White Stag 99 (horn, musk, fur).
-  - Marsh: Mire Crocodile 36 (bog hide, fangs), River Beaver 45 (fur).
-  - Frostwild: Snow Leopard 76 (frost pelt, fur), Sabrecat 88 (fangs, fur).
-  - Hides come at about 4x the rate of the monster that drops them; monsters keep theirs. Some beasts also give raw meat now and then.
+  - Woods: Badger 10 (thick hide, fur), Wild Boar 22 (pigskin), Musk Deer 55 (horn, musk), Great Bear 66 (fur, fangs), Shadow Panther 70 (shadowhide, fangs).
+  - Marsh: Marsh Adder 18 (snakeskin, eggs), Mire Crocodile 36 (croc hide, fangs), River Beaver 45 (fur).
+  - Highlands: Mountain Ram 30 (horn), Dire Wolf 60 (fangs, fur), Stoneback Lizard 62 (stony hide, amethyst), White Stag 99 (horn, musk, fur).
+  - Frostwild: Snow Fox 50 (frost pelt, fur), Snow Leopard 76 (frost pelt, fur), Woolly Mammoth 80 (mammoth hide, horn), Sabrecat 88 (fangs, fur).
+  - Riftlands: Rift Bison 90 (rift hide, horn).
+  - Every leather tier has a beast. Hides come at 2 to 4x the rate of the monster that drops them; monsters keep theirs. Some beasts also give raw meat now and then.
   - **Bait**: each beast likes one item the game already has (a Red Fox an egg, a Great Bear raw salmon). A check box on its card, off until
     you tick it and remembered per beast, sets it out: your catches take 20% less time (the card's time turns green) and one bait lasts 5.
     Hired trappers don't use it. The scene names the beast you hunt, with its bait as a slot top right: the same switch, with
@@ -147,7 +150,7 @@ the rest) stay landscape-only.
   - Ranks: Trapper, Tracker (40 + a Hunting Blind, Crafting 17), Huntmaster (60 + the fee: hired trappers and a foreman). Pet: Tuft the Lynx.
     Gloves: Trapper's Gloves (what a beast only sometimes gives comes 25% more often). Solenne's blessing (more items) covers Hunter.
   - The scene, close up like the others: you kneel behind a bush with the trap's rope while the beast creeps up to the bait; the jaws snap, it's gone in
-    a puff and its hide lands in your pack, five to a pack. Each land has its own place (meadow, bear den, high crags, marsh, snowfield) that follows the
+    a puff and its hide lands in your pack, five to a pack. Each land has its own place (meadow, bear den, high crags, marsh, snowfield, the crystal lands under the rift) that follows the
     time of day, and the page behind the cards shows that land too (45%).
 - **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
@@ -161,7 +164,7 @@ the rest) stay landscape-only.
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring. With Settings → Graphics → Living light on, the farm is redrawn in fine detail and lit by the sun or moon: a stone windmill on its hill, gusts running through the wheat, the scarecrow among his pumpkins, a red barn with a hayloft and a rooster vane, a silo and a timbered farmhouse, with patchwork fields and grazing cows behind. Dawn brings mist, the day hens, butterflies and a crow by the scarecrow, dusk lights the windows and the gate lantern, night an owl and fireflies; it follows the time of day by blending dawn, day, dusk and night. It shows as bright as Woodcutting's places (45%). The still farm keeps its own visitors: a cow, a crow and passing birds.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). An animal taken out and put back keeps its needs as they were; a new one starts at 75%. The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). In the breeding pen a pair of one kind has a baby every 4 to 12 hours: 12 when neglected, 5 when happy, 4 when happy with every need maxed at each harvest. Taking a parent out starts the wait over. 15 babies in 100 are rare variants (never sold; 25 in 100 with one rare parent, always with two): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. The scene
+  10 minutes, and the part of an item left over goes into the next harvest (an empty slot's Choose an animal box lists the animals you hold, locked by level). An animal taken out and put back keeps its needs as they were; a new one starts at 75%. The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). In the breeding pen a pair of one kind has a baby every 4 to 12 hours: 12 when neglected, 5 when happy, 4 when happy with every need maxed at each harvest. Taking a parent out starts the wait over. 15 babies in 100 are rare variants (never sold; 25 in 100 with one rare parent, always with two): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also grows a Golden Fleece, one every 3 hours when happy, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. The scene
   above the pens is the pen whose tab is open, each slot a paddock with its animal living in it: the small pen is a farmyard with a duck pond,
   the medium a hill pasture, the large an open range under snowy mountains, the breeding pen a nursery among blossom with a nest. Animals wander, eat at
   their trough (as full as they are fed), get muddy and draw flies, hang their head with a bubble showing what they want when a need is under 35%, give off hearts when all three are
@@ -357,13 +360,13 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | Spell | Lv | Glyphs | Per cast | Cap | Effect while it holds |
   |---|---|---|---|---|---|
   | Hydrate Plots | 1 | 1 Water | 20 | 6,000 | crops grow 20% faster, +10% harvest; each growing plot drinks 1 a minute |
-  | Kindle the Forge | 12 | Fire + coal | 10 | 3,000 | Smithing 10% faster; 1 per action |
-  | Quicken Roots | 22 | Mud | 8 | 2,000 | herbs and trees grow 15% faster |
+  | Kindle the Forge | 20 | Fire + coal | 10 | 3,000 | Smithing 10% faster; 1 per action |
+  | Quicken Roots | 28 | Mud | 8 | 2,000 | herbs and trees grow 15% faster |
   | Fair Winds | 30 | 2 Air | 5 | 1,500 | Sailing 15% faster; 1 per action |
   | Scrying | 45 | Storm | 6 | 1,200 | surveys 15% faster; 1 per survey |
   A full store stops the cast.
 - **Alchemy**: pick a recipe and idle it: Copper → Tin (20), Sand → Glass (22), Logs → Coal (25), Bones → Compost (28),
-  Iron → Silver (40), Silver → Gold (55). Each costs more than it gives in coins: it trades coins for time.
+  Iron → Silver (45), Silver → Gold (55). Each costs more than it gives in coins: it trades coins for time.
 - **Philters**: a finished Herblore potion and glyphs → a philter for the same two belt slots (a potion or a philter, never
   both). It loses the potion's boost and bends a rule instead. Time and XP as a potion of its level; sells for a quarter more
   than what goes in. Hired workers use no doses.
@@ -395,15 +398,15 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   coins), each piece about half its tier 1 piece's bonuses, with no armour tier (it counts as none). Each set has its
   own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Archery), and a
   novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear starts at ×1, other supplies at ×10 (any amount can be picked).
-- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
-  90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95) and, made of Hunter's horn, at 30/50/70, with the same bonuses
-  as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
+- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather, robes, bows and staves come in a tier every 10 levels (1 to
+  90), each armour set in five pieces: head, body, legs, gloves (plate's are gauntlets) and boots; the Astral Bow and Staff are worn at 95. Every basic tier
+  can be made from skilling alone. Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
   style (Melee, Archery, Sorcery), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
   Archery, a sword or plate on Melee, a staff or robes on Sorcery). The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
-  your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; with a sword you stand on guard,
+  your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; in armour without its gloves or boots your hands are bare and your shoes plain brown; with a sword you stand on guard,
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
   the enemy is drawn to its size, from a chicken or a goblin about as tall as you to giants and titans twice your height, with its own wind-up, blow,
   flinch and death; the drake's fire and the Hollow Star's beam reach you from where they stand; your
@@ -421,8 +424,25 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
   then the Loot box across the card, and Fight (Retreat while fighting) with "+ Queue" beside it. No time-per-kill estimate.
+- **Bows and staves, tier by tier** (Archery and Sorcery; 8 logs each, with feathers for a bow or bones for a staff): one wood a tier. Woodcutting fells it; a monster around that
+  level drops a few of the logs too. Bows are carved at the tree's level (from 5) and strung by Fletching, staves 2 levels later and finished with glyphs by Inscription.
+
+  | Tier (worn at) | Wood | Tree | Monster | A staff's glyphs |
+  |---|---|---|---|---|
+  | 1 (1) | Wooden | 1 | the Wooden Dummy | 10 Air |
+  | 2 (10) | Oak | 15 | Bandit (11) | 10 Earth |
+  | 3 (20) | Willow | 24 | Skeleton (22) | 10 Fire |
+  | 4 (30) | Hickory | 34 | Troll (34) | 10 Mud |
+  | 5 (40) | Maple | 45 | Wyvern (49) | 10 Storm |
+  | 6 (50) | Mahogany | 52 | Harpy (54) | 10 Smoke |
+  | 7 (60) | Yew | 60 | Wraith (66) | 10 Magma |
+  | 8 (70) | Ebony | 70 | Will-o'-Wisp (71) | 14 Magma |
+  | 9 (80) | Ironwood | 75 | Frost Giant (78), Phoenix (88) | 8 Void |
+  | 10 (90) | Elderwood | 90 | Elder Drake (89), Rift Stalker (93) | 8 Soul |
+
+  Swords take 1 to 10's metals the same way; Starforged's Skyshard Ore comes from Mining and, a little, from the Frost Giant.
 - **Horn weapons** (Hunter): the Horn, Titanhorn and Starhorn Bow and Staff, worn at 30, 50 and 70, take 60, 150 and 300 horn. The same bonuses as
-  other weapons of their level; 10%, 15% or 20% of their attacks use no arrow or glyphs.
+  the Hickory, Mahogany and Ebony ones, for far more work; 10%, 15% or 20% of their attacks use no arrow or glyphs.
 - **Barbed arrows** (Hunter's fangs, 60, 75 and 90): hit softer than the metal arrow of their level, but each hit bleeds for 4% of its damage more over
   3s. A bow fires the best arrow you hold; click one in the Gear popup to fire that one while it lasts, and again to go back.
 - **Capes, boots and gloves** (Crafting's Hunting Gear, from a Hunter's catch): no stats, one effect each, for any style. Half an hour to 2.5 hours of
@@ -433,7 +453,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | 10 | Harefoot Boots | 18 | 120 Leather Hide | the next monster comes 1s sooner |
   | 20 | Foxtail Cape | 28 | 150 Fox Pelt, 60 Leather Hide | 3% double loot |
   | 20 | Boar-Tusk Gloves | 29 | 150 Pigskin, 50 Fox Pelt | your first hit on each monster does +50% |
-  | 40 | Crocskin Boots | 48 | 200 Bog Hide, 15 Fang | 4% less damage taken |
+  | 40 | Mirecroc Boots | 48 | 200 Croc Hide, 15 Fang | 4% less damage taken |
   | 40 | Ramhorn Gloves | 49 | 250 Horn, 100 Pigskin, 10 Titanium Bars | +2% critical chance |
   | 60 | Golden Fleece Mantle | 68 | 1,000 Fur, 1 Golden Fleece | 8% double loot |
   | 70 | Frostpaw Boots | 78 | 200 Frost Pelt, 300 Fur, 10 Starforged Bars, 1 Ghost Pelt | monsters attack 6% slower (not in Cautious) |
@@ -451,7 +471,9 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   motes); Archery's arrows of light strike a target (wind, leaves); Hitpoints' pixel heart beats over a heart-monitor
   trace (blood cells). 4 s loops.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
-  icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
+  icon splits into 3 branches; click a talent to see it, + Rank spends a point. A **side node** is a
+  diamond hanging off a talent: Archery's Recover Arrows (beside Scavenger) and Sorcery's Spare Glyphs (beside Transmute) let 14% of shots or casts
+  a rank cost nothing, 70% at rank 5; with a horn weapon or the Staghorn set 90% at most. Empty sockets mark where more may go later.
 - **Hitpoints page**: its **Survival tree**, in the same place and size as the style trees. A Vitals button at the tree's
   top left opens a popup (HP with the auto-eat line, the after-kill eat line, damage taken, food healing, auto-eat line,
   knock-out time, share of combat level; base values, the tree's bonus in green). The tree has the same
@@ -472,7 +494,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
     (absorbs the next 2 hits), Soul Siphon (150%, heals half the damage), Meteor (400%, 4 casts).
   - Archery and Sorcery abilities use ammo: an arrow or a cast's glyphs each, more where listed (Volley 3, Chain
     Lightning 3, Meteor 4), none for Hunter's Mark, and none at all with a tier 0 weapon.
-- **Armour sets** (Crafting's Hunting Sets, from a Hunter's catch): three sets worn at 60, one a style, with the same stats as Starsteel, Wyvern and
+- **Armour sets** (Crafting's Hunting Sets, from a Hunter's catch): three sets worn at 60, one a style, with the same stats as Starsteel, Stonehide and
   Mothsilk. Wear all three pieces and fight with that style, and the set does something more. Two to three hours of hunting a set; only the body needs a rare find.
 
   | Set | Style | Head (66) | Legs (67) | Body (68) | All three |
@@ -481,45 +503,49 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | Wolfpelt | Archery | 75 Fang, 100 Fur | 150 Fang, 200 Fur | 225 Fang, 300 Fur, 1 Dire Pelt | +3% critical chance |
   | Staghorn | Sorcery | 100 Horn, 20 Musk, 50 Fur | 200 Horn, 40 Musk, 100 Fur | 300 Horn, 60 Musk, 150 Fur, 1 Crowned Antler | 15% of casts use no glyphs |
 
-  The number by each piece is its Crafting level. The bonus adds to gear that does the same: 12% less damage with Crocskin Boots, 35% free casts with the best
-  horn staff.
+  The number by each piece is its Crafting level. The bonus adds to gear that does the same: 12% less damage with Mirecroc Boots, 35% free casts with the best
+  horn staff. A Hunter's set stays three pieces: wear Starsteel, Stonehide or Mothsilk gloves and boots with it for a full set's defence, or a Hunter's pair for its effect.
+- **Gloves and boots**: one pair of each in every plate, leather and robe set, for 1 bar, hide or fabric each (and 1 thread, but for plate). They have defence and nothing else.
+  A set's defence is split over its five pieces at about 3 head, 8 body, 5 legs, 2 gloves, 2 boots, and comes to what the first three alone gave before, so three pieces have
+  about 80% of it. Hunter's gloves and boots are the other choice for those two slots: an effect and no defence.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
-  item: copper, leather and linen robes are tier 1 (worn at 1), then bronze/hard leather/cotton 2 (10), iron/snakeskin/shroud
-  3 (20), steel/pigskin/wool 4 (30), titanium/troll hide/spider silk 5 (40), duskite/frostfur/harpy feather 6
-  (50), starsteel/wyvern/mothsilk and Hunter's three sets 7 (60), starforged/shadowhide/wispweave 8 (70), aurorite/drakehide/phoenix 9 (80),
-  astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
+  item: copper, leather and linen robes are tier 1 (worn at 1), then bronze/hard leather/cotton 2 (10), iron/snakeskin/wool
+  3 (20), steel/pigskin/thistledown 4 (30), titanium/crocskin/lotus 5 (40), duskite/frostfur/sea silk 6
+  (50), starsteel/stonehide/mothsilk and Hunter's three sets 7 (60), starforged/shadowhide/nightbloom 8 (70), aurorite/mammoth/emberweave 9 (80),
+  astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3 with 10 defence, Golem Helm 5 with 18, Frostplate 7 with 51). From the Goblin
   (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Giant Spider's and the Troll Cave's, 6 the Snow Wolf's and the Harpy's, 7 the Gem Moth's too, 8 the Will-o'-Wisp's, 9 the Phoenix's too. Your tier is the
-  average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
-- **Leather, tier by tier** (Archery; coif 1 hide, chaps 2, body 3, and 1 thread each): one animal a tier.
+  average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0). Gloves and boots don't count, so a pair with an effect never lowers it.
+- **Leather, tier by tier** (Archery; coif, gloves and boots 1 hide each, chaps 2, body 3, and 1 thread each): one animal a tier. Hunter catches it; monsters around that level drop it too, slower.
 
-  | Tier (worn at) | Set | Made from | Where the hide comes from |
-  |---|---|---|---|
-  | 1 (1) | Leather | Leather Hide | Cow (combat 3, Lemrov Outskirts), Goblin; Hunter's Wild Hare; butchered cows |
-  | 2 (10) | Hard Leather | Thick Hide | Wild Ox (14, Forest Road), Bandit; butchered yaks and bison |
-  | 3 (20) | Snakeskin | Snakeskin | Barrow Viper (24, Old Barrow) |
-  | 4 (30) | Pigskin | Pigskin | Troll (34); Hunter's Wild Boar; butchered pigs |
-  | 5 (40) | Troll Hide | Troll Hide | Troll, all of the Troll Cave and its chests |
-  | 6 (50) | Frostfur | Frost Pelt | Snow Wolf (52, Wyvern Crags), Frost Giant; Hunter's Snow Leopard |
-  | 7 (60) | Wyvern | Wyvern Hide and as many Wyvern Scales | Wyvern (49) |
-  | 8 (70) | Shadowhide | Shadowhide | Wraith (66) |
-  | 9 (80) | Drakehide | Drake Hide | Elder Drake (89) |
-  | 10 (90) | Rifthide | Rift Hide | Rift Stalker (93) |
+  | Tier (worn at) | Set | Made from | Hunter's beast | Monsters |
+  |---|---|---|---|---|
+  | 1 (1) | Leather | Leather Hide | Wild Hare 6 | Cow (3), Goblin (5); butchered cows |
+  | 2 (10) | Hard Leather | Thick Hide | Badger 10 | Bandit (11), Wild Ox (14); butchered yaks and bison |
+  | 3 (20) | Snakeskin | Snakeskin | Marsh Adder 18 | Barrow Viper (24) |
+  | 4 (30) | Pigskin | Pigskin | Wild Boar 22 | Troll (34); butchered pigs |
+  | 5 (40) | Crocskin | Croc Hide | Mire Crocodile 36 | The Troll Cave: Cave Hound (38), Troll Digger (42), Old Mossback (46), its chests |
+  | 6 (50) | Frostfur | Frost Pelt | Snow Fox 50, Snow Leopard 76 | Snow Wolf (52) |
+  | 7 (60) | Stonehide | Stony Hide | Stoneback Lizard 62 | Stone Golem (63) |
+  | 8 (70) | Shadowhide | Shadowhide | Shadow Panther 70 | Wraith (66) |
+  | 9 (80) | Mammoth | Mammoth Hide | Woolly Mammoth 80 | Frost Giant (78) |
+  | 10 (90) | Rifthide | Rift Hide | Rift Bison 90 | Rift Stalker (93) |
 
-  Fox Pelt (Red Fox) and Bog Hide (Mire Crocodile) are Hunter's alone, for its own gear.
-- **Robes, tier by tier** (Sorcery; hat 1 fabric, bottom 2, top 3, and 1 thread each, all by Crafting): one fabric a tier, no glyphs.
+  Fox Pelt (Red Fox) is Hunter's alone, for its own gear. Troll, Wyvern and Drake Hides still drop: burnt as offerings, and the last two go in potions.
+- **Robes, tier by tier** (Sorcery; hat, gloves and boots 1 fabric each, bottom 2, top 3, and 1 thread each, all by Crafting): one fabric a tier, no glyphs. Crafting weaves every fabric from
+  a fibre another skill gathers (2 of flax or cotton, 3 of the others); monsters around that level drop a little of the fibre too.
 
-  | Tier (worn at) | Set | Made from | Where the fabric comes from |
-  |---|---|---|---|
-  | 1 (1) | Linen | Linen | Woven from 2 Flax (Crafting 5) |
-  | 2 (10) | Cotton | Cloth | Woven from 2 Cotton (Crafting 10), or a Hunter's fur |
-  | 3 (20) | Shroud | Shroud | Skeleton (24, Old Barrow) |
-  | 4 (30) | Wool | Wool Cloth | Woven from 8 of Husbandry's Wool (Crafting 35) |
-  | 5 (40) | Spider Silk | Spider Silk | Giant Spider (39, Troll Hills) |
-  | 6 (50) | Harpy Feather | Harpy Feather | Harpy (54, Wyvern Crags) |
-  | 7 (60) | Mothsilk | Mothsilk | Gem Moth (63, Deep Quarry) |
-  | 8 (70) | Wispweave | Wispweave | Will-o'-Wisp (71, Hollow Marsh) |
-  | 9 (80) | Phoenix | Phoenix Plume | Phoenix (88, Drake's Spire) |
-  | 10 (90) | Astral | Astral Silk | Astral Titan |
+  | Tier (worn at) | Set | Woven from (Crafting) | Skill | Monster |
+  |---|---|---|---|---|
+  | 1 (1) | Linen | Flax (5) | Foraging 1 | Cow (3) |
+  | 2 (10) | Cotton | Cotton (10), or a Hunter's fur | Foraging 15 | Bandit (11) |
+  | 3 (20) | Wool | Wool (25) | Husbandry 20 | Skeleton (22) |
+  | 4 (30) | Thistledown | Thistledown (35) | Foraging 28, the Thistle Patch | Troll (34) |
+  | 5 (40) | Lotus | Lotus Stem (45) | Foraging 44, the Lotus Pond | Giant Spider (39) |
+  | 6 (50) | Sea Silk | Clam Beard (55) | Fishing 52, the Clam Bed | Harpy (54) |
+  | 7 (60) | Mothsilk | Moth Cocoon (65) | Foraging 64, Moth Cocoons | Gem Moth (63) |
+  | 8 (70) | Nightbloom | Nightbloom (75) | Foraging 72, the Nightbloom Dell | Will-o'-Wisp (71) |
+  | 9 (80) | Emberweave | Ember Cotton (85) | Farming 80, a vegetable plot | Phoenix (88); seeds from it and the Elder Drake |
+  | 10 (90) | Astral | Rift Cocoon (93) | Foraging 90, Rift Cocoons | Astral Titan (98) |
 
   Plain Cloth is also what furniture and workplaces take.
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
@@ -528,8 +554,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   at most one bite every 3 seconds, so a monster that hurts you faster than that knocks you out whatever food you carry.
   The Eat button is quicker: ready 1.5 seconds after your last bite, so eating by hand can keep you up for longer.
   At its level, with level-fitting fish: its tier's set costs a little food; one tier behind about 1.2-1.6x as much; two behind about 1.5-2.6x, and early on (Skeleton) it can kill; no armour dies within
-  minutes from the Bandit on. Leather and robes soak less than plate (from tier 5 they get extra defence: leather ×1.2,
-  robes ×1.6); with a shield they hold at the suggested tier. Robes without a shield are risky early (Bandit to Troll).
+  minutes from the Bandit on. Leather and robes soak less than plate: a leather set has 75% of its defence, 90% from tier 5;
+  robes 60% at tier 1, rising to 80% from tier 5. With a shield they hold at the suggested tier. Robes without a shield are a hard fight early (Bandit to Troll), not a deadly one.
   The Deadly tag means an hour of it will likely knock you out.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next. The page shows the area you pick behind its
   list, fading from one to the next. With Settings → Graphics → Living light on, that scene and the fight's
@@ -649,7 +675,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   stopped. Then levels, xp, items and kills in total; a card for each level-up, pet, hidden place or proficiency; small cards for skills that
   only got xp; what each foreman brought; the loot (used-up items in red); and small tags for the rest: daily tasks, overtime or a temp worker
   ending, a blessing's tier, new abilities, quest steps, a Soul Ward used. If you earned achievements, a trophy button at the top left
-  has a red number: click it to see them, again to go back.
+  has a red number: click it to see them, again to go back. It always comes first: a window you left open waits behind it.
 - **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
   phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
   **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never

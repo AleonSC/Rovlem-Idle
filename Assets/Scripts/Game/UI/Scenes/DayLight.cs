@@ -76,10 +76,13 @@ namespace Lemrov.Unity.UI
             { "tree_oak", Forest(new[] { "#3a5a7a", "#4a6a84", "#6a8494", "#8aa09c" }, "#ffeec0", 1f) },
             { "tree_royal_oak", Forest(new[] { "#5a4a6a", "#8a6070", "#c08060", "#e0a860" }, "#ffe080", 1f) },
             { "tree_willow", Forest(new[] { "#4a5a6a", "#56686e", "#687a76", "#7a8a7a" }, null, 1f) },
+            { "tree_hickory", Forest(new[] { "#4a6890", "#6e86a0", "#a8a898", "#dcc88c" }, null, 1f) },
             { "tree_silverbark", Forest(new[] { "#141c2c", "#1a2436", "#202c40", "#28364a" }, "#e8f0ff", 1.7f) },
             { "tree_maple", Forest(new[] { "#4a3a5a", "#7a5060", "#b0705a", "#d89a5a" }, null, 1f) },
+            { "tree_mahogany", Forest(new[] { "#3e7488", "#569094", "#84ae9c", "#bccca4" }, null, 1f) },
             { "tree_yew", Forest(new[] { "#1c2430", "#202a34", "#24303a", "#28363e" }, null, 1.6f) },
             { "tree_old_growth_yew", Forest(new[] { "#141c22", "#18222a", "#1c2830", "#202e34" }, null, 1.6f) },
+            { "tree_ebony", Forest(new[] { "#4a2c50", "#7c3450", "#bc5444", "#ec9450" }, null, 1f) },
             { "tree_ironwood", Forest(new[] { "#3a4250", "#464e5a", "#565e68", "#6a7078" }, null, 1.3f) },
             { "tree_elderwood", Forest(new[] { "#1a1428", "#221a34", "#2a2040", "#34284c" }, "#e8d8ff", 1.8f) },
             { "tree_driftwood_cove", Forest(new[] { "#4a80ac", "#669aba", "#8ab4c4", "#b0cac8" }, null, 1f) },
@@ -103,6 +106,11 @@ namespace Lemrov.Unity.UI
             { "silverbark_thicket", Forest(new[] { "#3a4454", "#46505e", "#56606c", "#6a7480" }, null, 1.2f) },
             { "starbloom_glade", Forest(new[] { "#0c0e24", "#10122c", "#141834", "#1a1e3e" }, null, 1.7f) },
             { "wild_hive", Forest(new[] { "#4c6a92", "#64809c", "#8c9aa0", "#c4b494" }, null, 1f) },
+            { "thistle_patch", Forest(new[] { "#4c6c98", "#6482a4", "#94a0ac", "#c8b8a4" }, null, 1f) },
+            { "lotus_pond", Forest(new[] { "#5a6a98", "#8084a8", "#b096a4", "#d8b09c" }, null, 1f) },
+            { "moth_cocoons", Forest(new[] { "#30204a", "#3a2654", "#442c5c", "#4e3264" }, null, 1.4f) },
+            { "nightbloom_dell", Forest(new[] { "#0a1830", "#0e2038", "#122a42", "#18344c" }, null, 1.7f) },
+            { "rift_cocoons", Forest(new[] { "#120e30", "#18123c", "#201848", "#2a1e58" }, null, 1.7f) },
         };
 
         static Spec Forest(string[] sky, string moon, float dayLift)

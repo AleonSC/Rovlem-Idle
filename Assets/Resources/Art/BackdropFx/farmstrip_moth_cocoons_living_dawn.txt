@@ -1,0 +1,9 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_moth_cocoons_living_dawn.
+scene 960 72
+loop farmstrip_moth_cocoons_dawn 0 0 6 1 1
+loop farmstrip_moth_cocoons_dawn_gust 0 0 2 8 2
+loop farmstrip_moth_cocoons_dawn_0 0 13 6 24 2
+loop farmstrip_moth_cocoons_dawn_motes 0 10 6 24 6
+loop farmstrip_moth_cocoons_dawn_motes 320 10 6 24 6
+loop farmstrip_moth_cocoons_dawn_motes 640 10 6 24 6
+roof top_moth_cocoons_dawn 280 -48 1 1 1

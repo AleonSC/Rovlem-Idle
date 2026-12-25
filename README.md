@@ -34,7 +34,7 @@ Open the folder in Unity Hub and press Play in any scene. `GameBootstrap` spawns
 | `Assets/Resources/UI/` | `Styles/order.txt` names every style file in the order `UiStyles` puts them on (later rules win, so order matters; never `@import`: Unity can drop the link when a pull adds a file while the editor is open): `palette.uss` (colour variables, default theme), then one file per area (`base`, `controls`, `banner` (the house style's parts), `book` (the open books' parts), `profile`, `game-screen`, `skills`, `bank`, `combat`, `portrait`, `cosmetics`, ...). `LemrovTheme.tss`: default control theme. |
 | `Assets/Scripts/Editor/` | `PixelArtImporter` (crisp import settings for `Resources/Art`), `MusicImporter`, `ChangelogSync` (copies `CHANGELOG.md` into Resources). |
 | `Assets/Resources/Art/` | Generated pixel sprites, one PNG per content id. |
-| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator; CI skips it when it already passed on the same art and generator. A game file the generator reads goes in its `INPUTS`) and `ArtGen/mixcheck.py` (the game puts mixed outfits together as the generator draws them). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. |
+| `Tools/` | `CompileCheck/check.sh` and `CoreTests/run.sh` (Mono; tests in `CoreTests/Tests.<Area>.cs`, run order in `Tests.cs`); CI runs both, builds `Balance`, and runs `ArtGen/check.py` (committed sprites match the generator; CI skips it when it already passed on the same art and generator. A game file the generator reads goes in its `INPUTS`) and `ArtGen/mixcheck.py` (the game puts mixed outfits together as the generator draws them). `ArtGen/artgen.py` makes the sprites (draw code in `ArtGen/art/`: `core.py` canvas and styles, one module per kind of subject, `subjects.py` every sprite id, `sheets.py` the build), `SoundGen/soundgen.py` the sounds and music. `Balance/run.sh [hours]` prints node rates, item sinks and bot playthroughs (all-rounder, thief, woodcutter, miner-smith, fighter) from the real Core: run it before changing prices or rates. `SkillTree/run.sh` (also needs Pillow) builds `SkillTree/out/index.html`, a page showing what every skill and monster brings in, at what level, and which items several of them give or use. |
 
 ## How the systems fit
 Player-facing design, in plain words: `DESIGN.md`. This section is the technical side: where each rule lives.
@@ -93,7 +93,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **XP pace** (`GameRules.HoursTo99Min` / `HoursTo99Max`, 250 to 500): a skill's hours to 99 at base, from nothing, always on the
   best XP an hour its level allows, with every material gathered and made by you (combat: fighting alone; Farming and Husbandry:
   chores alone under the top, with every plot or pen full over the bottom). Test: `HoursToNinetyNine`; `LEMROV_XP_HOURS=1
-  Tools/CoreTests/run.sh` prints every skill. `AmmoWork` keeps an hour of Sorcery's glyphs near the work of an hour of arrows.
+  Tools/CoreTests/run.sh` prints every skill. `AmmoWork` keeps an hour of Sorcery's glyphs near the work of an hour of arrows. `LevelsLineUp` keeps recipes from
+  opening long before their ingredients, and gear from being made long after it can be worn.
 - **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerProficiency` / `PreservePerProficiency` / `PreserveCap`):
   one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. Skill
   level gives none. On gathering nodes (no inputs, a farm plot or a pen animal) node proficiency gives +0.1% a level
@@ -236,7 +237,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
-  divides the raw price to match, and scales side sources so the 50-75% rules hold. Content is written at ×1. Test:
+  divides the raw price to match, and scales side sources to keep their shares. Content is written at ×1. Test:
   `GatherYield`.
 - **Exchange** (**off**: the Trading Post replaced it, and it has no panel; its code and save fields are still there: `Core/Exchange/Exchange.cs`,
   `Game.Exchange.cs`): a simulated market for the main output of every level 1 gathering node. Price = SellValue × a
@@ -280,8 +281,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `ArrowDef.Bleed` of its damage more over `GameRules.BarbSeconds` (`CombatAction`, on the same tick as Rend). The Combat panel's Gear popup shows
     the arrows (and how many) while a bow is worn; a click picks one. Saved: only the pick (`combat.arrow`).
   - **Skill trees** (`Talents.cs`): shown as a tree on the Melee, Archery and Sorcery pages' Skill tree tab (`SkillTreeView`,
-    in `StylePage` with the Abilities tab; empty side-node sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
-    columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
+    in `StylePage` with the Abilities tab; empty sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
+    columns, 5 ranks each, plus **side nodes** (`TalentDef.Side`: a diamond left or right of a talent, needing 3 ranks in it): Archery's Recover Arrows
+    and Sorcery's Spare Glyphs (`TalentEffect.FreeAmmo`, 14% a rank; it adds to horn weapons and the Staghorn set, `GameRules.MaxFreeAmmo` 90% in all). A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
     lifesteal, food healing (Second Wind, Field Dressing, Meditation), double loot, XP. Only the tree of the style in use applies. Reset is free
     (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
@@ -354,8 +356,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
     Outskirts (Chicken, Cow, Goblin) → Forest Road (Bandit, Wild Ox) → Old Barrow (Skeleton, Barrow Viper) → Troll Hills (Troll, Giant Spider) → Wyvern Crags
     (Wyvern, Snow Wolf, Harpy) → Deep Quarry (Stone Golem, Gem Moth) → Hollow Marsh (Wraith, Will-o'-Wisp) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake, Phoenix) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-10; your tier is the average of helmet, body and legs): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
-    The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
+    Drake, Phoenix) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-10; your tier is the average of helmet, body and legs, never gloves and boots): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
+    The Rift (and Mining's Rift Vein at 90) gives astralite ore, rift hides (Hunter's Rift Bison too) and rift cocoons (Foraging's too), for the gear worn at 90, and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
     keep what they reached. Combat shows the route as one sideways row: click a stop and its
@@ -364,8 +366,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in
   their own style, shields and jewellery in your best style).
-  - **Gear ladder** (`GearLadder` test): swords, plate, leather and robes come every 10 levels (1 to 90); bows and
-    staves at 1/10/20/40/60/80/90, with the same bonus multiple as the plate worn at that level. Only the Astral Bow
+  - **Gear ladder** (`GearLadder` test): swords, plate, leather, robes, bows and staves come every 10
+    levels (1 to 90), with the same bonus multiple as the plate worn at that level. Only the Astral Bow
     and Staff sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
     goes back to the bank (`WearGearSet`, toasted).
   - **Style armour**: head, body and legs are made for one style (`EquipStats.SkillId`): plate for Melee, leather for
@@ -382,7 +384,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `CombatLoadout` carries it into the fight. The forecasts (time per kill, damage taken) count all but Leech, as they leave out the lifesteal talent.
   - **Armour sets** (`Core/Combat/ArmourSets.cs`, `EquipStats.Set`, `GameContent.ArmourSetList`): a helmet, body and legs that do one gear effect together, on top of
     their stats. The bonus counts while you wear all three and fight with their style (`ArmourSet.Full`; `GearEffects.Of` adds it). Hunter's three (`HunterSets`, worn at
-    60, the stats of Starsteel, Wyvern Hide and Arcane): Bearhide `Shelter` 8%, Wolfpelt `Crit` 3%, Staghorn `Thrift` 15% (casts that use no glyphs, added to a horn
+    60, the stats of Starsteel, Stonehide and Mothsilk): Bearhide `Shelter` 8%, Wolfpelt `Crit` 3%, Staghorn `Thrift` 15% (casts that use no glyphs, added to a horn
     staff's). Hovers and the wiki say the bonus and how many of the three you wear. Of two pieces with the same stats, "Equip best" takes the one from a set.
     (Not `GearSets`, the loadouts you save.)
   - **Armour soaks damage**: gear defence D cuts a monster's hits by D / (D + 2 × its combat level)
@@ -396,20 +398,24 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `CombatFormulas.OutpacesFood` (Deadly tag) is true when food can't keep up on average, or when its hits between two
     bites take you from the eat line to 0 too often (`BurstMargin` standard deviations); `IsDangerous` still warns when
     one hit can finish you from the eat line. `AnHourAtItsTier` fights every monster for an hour to check.
-  - Smithing makes a sword, helmet, shield, platelegs and platebody in copper, bronze, iron, steel, titanium,
+  - **An armour set is five pieces** (`ContentDb.SetDef` 3, 8, 5, 2, 2: head, body, legs, gloves, boots; the `SetsHaveGlovesAndBoots` test). Gloves and boots take 1 bar, hide or
+    fabric and have defence alone. They carry their set's `ArmourTier` (`ArmourTiers.HasTier`), but only head, body and legs count towards yours (`ArmourTiers.Counts`).
+  - Smithing makes a sword, gauntlets, helmet, boots, shield, platelegs and platebody in copper, bronze, iron, steel, titanium,
     duskite, starsteel, starforged, aurorite and astralite (armour tiers 1-10, worn at 1, 10, 20 ... 90; Smithing from
     wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
-  - Crafting makes **leather** (Archery: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
-    Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern (as many scales again as hides: `LeatherTier.Hide2`), Shadowhide, Drakehide and Rifthide (wear 1, 10 ... 90;
-    Crafting 6-96). One animal a tier (the owner's list; the `LeatherTiersAndHides` test): Cows and Goblins, Wild Oxen and Bandits, Barrow Vipers,
-    Trolls (pigskin and troll hide), Snow Wolves and Frost Giants, Wyverns (scales and hide), Wraiths, Elder Drakes, Rift Stalkers. And **robes** (Sorcery: hat 1 fabric, bottom 2, top 3,
-    + 1 Thread, no glyphs) in Linen, Cotton, Shroud, Wool, Spider Silk, Harpy Feather, Mothsilk, Wispweave, Phoenix and Astral, worn at 1, 10 ... 90, Crafting 12-97.
-    One fabric a tier (`ContentDb.RobeTiers`; the `RobeTiersAndFabrics` test): Linen (2 Flax), Cloth (2 Cotton) and Wool Cloth (8 Wool) are woven by Crafting; Skeletons,
-    Giant Spiders, Harpies, Gem Moths, Will-o'-Wisps, Phoenixes and the Astral Titan drop the others.
+  - Crafting makes **leather** (Archery: coif, gloves and boots 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
+    Snakeskin, Pigskin, Crocskin, Frostfur, Stonehide, Shadowhide, Mammoth and Rifthide (wear 1, 10 ... 90;
+    Crafting 6-96). **Basic gear comes from skilling, and combat only adds to it** (the owner's rule): one animal a tier, a Hunter beast that opens around the wear level and a
+    monster that drops the same hide slower (`ContentDb.LeatherTiers`; the `LeatherTiersAndHides` test). Drops only one monster has are kept for later gear with effects. And **robes** (Sorcery: hat, gloves and boots 1 fabric, bottom 2, top 3,
+    + 1 Thread, no glyphs) in Linen, Cotton, Wool, Thistledown, Lotus, Sea Silk, Mothsilk, Nightbloom, Emberweave and Astral, worn at 1, 10 ... 90, made at the leather's
+    Crafting level and XP of the same tier (6-96), with 60% of plate's defence at tier 1 rising to 80% from tier 5.
+    One fabric a tier, all woven by Crafting from a fibre (`RobeTier.Fibre`; the `RobeTiersAndFabrics` test): Foraging's flax, cotton, thistledown, lotus stems, moth
+    cocoons, nightbloom and rift cocoons, Husbandry's wool, Fishing's clam beards and Farming's ember cotton. A monster around the wear level also drops a little of each fibre. Saves before v32 had Troll Hide, Wyvern, Drakehide, Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix sets: each became the new set of its tier (`SetsFromSkilling`). Before v33 Hunter's Mirecroc Boots were Crocskin Boots, now that set's own (`MirecrocBoots`).
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
-    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Archery / Sorcery 1/10/20/40/60/80/90. The
-    Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
+    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per wood, a wood for every ten levels (`ContentDb.WoodWeapons`; the `WoodWeaponTiers` test):
+    wear at Archery / Sorcery 1, 10 ... 90. Hickory (30), mahogany (50) and ebony (70) are for these alone: no totems, pyres, planks or arrows. Each log has a tree and a monster around that level. The
+    Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 98 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Archery or Sorcery straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
     **Tier 0 weapons**: Oddly-Shaped Bow (Archery), The Stick You Found As A Kid (Sorcery) and Undeniably Legendary Heroic
@@ -576,7 +582,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
     that only sometimes gives its gem, and a ring.
   - **Jewellery**: amulets (1 bar + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
-    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring (1 gold bar) + 1 gem, Crafting 25-86) for the Ring slot. Every piece takes 4s.
+    diamond for aurorite; Crafting 20-85, as soon as both can be had) for the Amulet slot, and a ring per gem (gold ring (1 gold bar, Crafting 45; also found) + 1 gem, Crafting 25-86) for the Ring slot. Every piece takes 4s.
   - **Rank Items** (`ContentDb.Workplaces`, the "Rank Items" group): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Hay Rack, Altar, Apothecary Table, Raft, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
     Stove, Wheelbarrow, Crowbar (iron).
@@ -649,7 +655,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   drops are `Sifting.Loot(game)`: `GameRules.SiftSeedChance` (25%) shared over the seeds of crops you can plant now
   (`Game.CropOpen`), weight 1/(i+3) lowest first; its `Outputs` list every non-tree seed so sources and the log see it.
   Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
-  eaten raw), Emberpepper (65), Starwheat (85): they feed Cooking (`FarmDishes`). Herbs: Mint (40), Sage (44), Thyme
+  eaten raw), Emberpepper (65), Starwheat (85) and Ember Cotton (80, for Emberweave robes): the food feeds Cooking (`FarmDishes`). Herbs: Mint (40), Sage (44), Thyme
   (48), Lavender (52), Moonleaf (56): Cooking brews them into teas (`ContentDb.Teas`). Fruit trees: Apple (60), Pear
   (66), Plum (72), Cherry (80), Starfruit (90): fruit is eaten raw. UI: `FarmField` (folds; a tab per tier over one sideways row of its plot
   cards, each with a seed picker for its tier, Harvest, Uproot, Unlock) above the chore and crop cards (vegetables have no
@@ -662,7 +668,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (v15); v15 saves keep their open beds, and the old picking jobs (Pick Potatoes …) move to the chores (v16).
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at proficiency 1 goes from 30% (Flax Patch)
-    to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's proficiency to 0 at proficiency 50
+    to 60% (Silverbark Thicket, Rift Cocoons, Starbloom Glade) and shrinks evenly with that plant's proficiency to 0 at proficiency 50
     (`GameRules.ForageCleanProficiency`). XP and proficiency either way. The node card's Loot list and the wiki show the
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
     Forager's Gloves (`GlovePerk.NoJunk`) remove junk entirely. Counted as `skill.junk.*` (Statistics → Work).
@@ -671,7 +677,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
   queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into Cloth for the Cotton robes, furniture and workplaces), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into Cloth for the Cotton robes, furniture and workplaces), the robes' fibres one a pick
+  (Thistle Patch 28, Lotus Pond 44, Moth Cocoons 64, Nightbloom Dell 72, Rift Cocoons 90), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 98), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 150), Cliffside Nests (70, a bird
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 230), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 310, the best raw food, + 3% sapphire). Flax → Bowstring
@@ -712,8 +719,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `GameRules.TendAmount` to one need, feed uses one of its crop, a little XP). A need tended to 100 is **maxed**: it stops
   falling and adds `MaxedBonus` (+10%) produce until the next harvest, and tending moves on to the next need (stops when all are). Its **happiness** is their average; a
   pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,
-  `TickPens`, so offline too) each animal gives floor(produce × its pen's happiness), XP and proficiency the same way,
-  straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
+  `TickPens`, so offline too) each animal gives produce × its pen's happiness in whole items (the part of one left over waits in
+  `PenSlot.Grown` for the next harvest, saved as "grown"; a `Drop.Grown` output, the Golden Fleece, takes 18 harvests at full happiness), XP and
+  proficiency the same way, straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
   The **breeding pen** (`GameRules.BreedTier`, the last `BreedSlots` = 2 slots, level 30 and coins, any rank) holds a pair
   of any one kind (an animal and its rare count as one). It gives no produce; instead each harvest brings the pair
   nearer a baby (`State.BreedProgress`, saved as "breed" in "pens"; `GameRules.BreedHours` = 12 hours when neglected, faster
@@ -728,8 +736,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Storm (40, air+water), Smoke (45, air+fire), Steam (50, water+fire), Magma (60, earth+fire).
   - **Top**: the same with two combinations: Void (75, smoke+dust), Soul (90, storm+magma).
   - **Staves** (`ContentDb.StaffInscriptions`): Inscription finishes the blank staves Crafting carves, with one glyph
-    per wood: Wooden (5, 10 Air), Oak (15, 10 Earth), Willow (25, 10 Fire), Maple (45, 10 Storm), Yew (62, 10 Magma),
-    Ironwood (78, 8 Void), Elderwood (92, 8 Soul), Astral (97, 12 Soul). Each glyph unlocks before its staff. Saves before v13 had
+    per wood, at the level the blank is carved (2 above the wood's): Wooden (7, 10 Air), Oak (17, 10 Earth), Willow (26, 10 Fire), Hickory (36, 10 Mud), Maple (47, 10 Storm),
+    Mahogany (54, 10 Smoke), Yew (62, 10 Magma), Ebony (72, 14 Magma), Ironwood (77, 8 Void), Elderwood (92, 8 Soul), Astral (98, 12 Soul). Each glyph unlocks before its staff. Saves before v13 had
     `craft_staff_*`; the migration renames it to `craft_blank_staff_*` (actions, queue, foremen, dailies, proficiency, stats).
   - XP is per action. Glyphs feed Sorcery spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
@@ -788,12 +796,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   level, regen 0.2%/s, and you auto-drink your chosen **tea** below 40% (`GameState.TeaItemId`, picked on the
   Thieving page's Tea card or in the bank). At 0 Stature you're **knocked out**: a 60 s stun
   (`GameRules.KnockoutStunSeconds`), Stature refills and thieving carries on (no items lost). Built so combat can hit
-  Stature later. Teas (Cooking, from foraged plants and farm herbs): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mint Tea (20,
-  +100), Mushroom Brew (30, +140), Sage Tea (40, +190), Sunfruit Tea (50, +250), Thyme Tea (60, +320), Glowcap Brew (70,
-  +400), Lavender Tea (78, +500), Starbloom Tonic (85, +600), Moonleaf Tonic (92, +800). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
+  Stature later. Teas (Cooking, from foraged plants and farm herbs): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mint Tea (30,
+  +100), Mushroom Brew (35, +140), Sage Tea (40, +190), Sunfruit Tea (50, +250), Thyme Tea (60, +320), Lavender Tea (70,
+  +500), Glowcap Brew (82, +600), Moonleaf Tonic (92, +800), Starbloom Tonic (99, +1000). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
   pickpockets).
-- **Hunter** (`ContentDb.Hunter.cs`): 13 beasts (`beast_*`), filed by the land they live in (`NodeDef.Group`: Meadow, Woods, Highlands, Marsh,
-  Frostwild). Slow catches that each give something good: hides at about 4x their monster's rate, horn, fur, fangs, musk.
+- **Hunter** (`ContentDb.Hunter.cs`): 20 beasts (`beast_*`), filed by the land they live in (`NodeDef.Group`: Meadow, Woods, Marsh, Highlands,
+  Frostwild, Riftlands). Slow catches that each give something good: a hide for every leather tier at 2 to 4x its monster's rate, horn, fur, fangs, musk.
   **Bait** (`Skills/Bait.cs`, `Game.Bait.cs`): a beast likes one item (`NodeDef.Bait`). The player ticks it per beast (`Game.SetBait`,
   `GameState.BaitOn`, off by default; the card's `BaitLine` and the scene's `BaitSlot` are the same switch). Ticked, one bait goes in the
   trap when a hunt starts, after your own catches and when the box is ticked (`Game.SetOutBait`), never by the clock, so one long tick and many short ones agree.
@@ -804,10 +812,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for sage, thyme or lavender (`MuskFor`). Six beasts have a **rare find** (`NodeDef.RareFind`, the last of their `Outputs`: one about every 3 to 5 hours
   at base speed; keen gloves help), a gold line on the card (`LootTable`). `HunterGear` makes a catch into nine capes, boots and gloves with an effect each
   (Gear effects, above), and `HunterSets` three sets of armour (Armour sets, above); only a set's body takes a rare find.
-- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
-  Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
+- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (24), Hickory (34), Silverbark (35), Maple (45), Mahogany (52),
+  Yew (60), Ebony (70), Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
-  for Crafting XP.
+  for Crafting XP. The Straw Dummy drops it too.
 
 - **Construction and the Home** (`Core/Home/Home.cs`, `Game.Home.cs`, `ContentDb.Construction.cs`,
   `SaveSerializer.Home.cs`, `HomePanel*.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).
@@ -874,7 +882,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Quests: The Hen Thief (Lemrov Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
   and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
   the rift, mine starstone, inscribe soul glyphs, forge the Star Anchor from 10 astralite + 10 aurorite bars, beat the
-  Hollow Star; seal the rift for +5% Smithing speed or claim the Starward Aegis; opens the Rift Vein, Mining 95 astralite).
+  Hollow Star; seal the rift for +5% Smithing speed or claim the Starward Aegis; either way +5% Mining speed). No basic gear waits on it: Mining 90 opens the Rift Vein.
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
@@ -1081,7 +1089,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   top bar's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid, and the tab editor is one line.
-  Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
+  Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; those menus and sheets
+  also close when the app goes to the background (`GameScreen.CloseMenusNow`). Any window or popup still open when the in-game Welcome
+  back report comes up is hidden until it's collected (`.away-open` on the app, set by `UiRoot`). Touch hover
   cards open on a long press and stay after the finger lifts (that release is dropped, so reading a hint never acts); the next
   tap anywhere only closes the card, and holding the card opens its wiki page (`HoverCard`). Phones play in landscape; Settings → General → "Portrait mode"
   lets them also turn upright with the phone (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.
@@ -1235,6 +1245,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   With living light on, the page stands in the store (`RoomBackdrop`): the picked thing lies on the counter by the shopkeeper and
   its card is the counter's front (`PlaceByCounter`; the counter's place is `living_store.py`'s, a core test compares them). In
   portrait there is no shopkeeper or counter: a short card (no tier strip or story) stands under the cabinet.
+  Things stand on the boards by what their icon draws, not by its edge (`Art.Standing`, the Trading Post's and the Reaper's shelves too: icons leave 0 to 8 blank rows under the drawing; a new folder of such icons must be readable in `PixelArtImporter`).
   `FitShelves` picks how many shelves and goods fit; more scroll. The search (`ShopPanel.Search.cs`) filters every tab by name, dims
   tabs with no match and says where matches are; it clears when the shop opens.
   Supplies (`ShopPanel.Supplies.cs`, consumables only): everything on two shelves (Food, Craft and training, Animals), chips narrow
@@ -1380,7 +1391,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Arcana's sanctum (`living_arcana.py`, on the trees' kit, always night) shows as strong too.
     Foraging: each plant has its own place behind the node list the same way, at the same 45% (`ForageBackdrops/<nodeId>` and its
     loop, `Tools/ArtGen/art/living_forage.py`, on the trees' kit): fields, lanes and a farmyard early on (`living_forage_fields.py`),
-    old woods, a sea cliff, a marsh and night glades later (`living_forage_deep.py`), what grows in them in `living_forage_kit.py`.
+    old woods, a sea cliff, a marsh and night glades later (`living_forage_deep.py`), the robes' fibres (`living_forage_fibres.py`; their strips and plants `forage_fibres.py`), what grows in them in `living_forage_kit.py`.
     Hunter: each land the same way (`HuntBackdrops/<land>`, `SkillPanel.SceneFile`), borrowing places the game has: a field, a cliff and a marsh of Foraging's, the forest
     road and Frostreach of Combat's (`Tools/ArtGen/art/hunt_backdrops.py`); its loops play those places' own sheets.
     Foraging's small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.
@@ -1442,7 +1453,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     anim.py `fighter_layers`): the cape, `player_fight_body[_<covered>]` (the outfit left out where a worn helmet, body or legs
     hides it: `h`, `b`, `l`, in that order, anim.py `COVERS`), the worn legs, boots, body, head, shield and weapon
     (`gear_<item>`), and your hands on top: `glove_<item>` of the worn gloves, else of the worn body, else
-    `player_fight_<style>_arm`. A skilling outfit is one layer. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0)
+    `player_fight_<style>_arm`. A set's body has bare hands and its legs plain shoes; its own gloves and boots cover them (`BOOTS` and `GLOVES` in each style's module; robes' boots
+    go under the hem, `tucked`). A skilling outfit is one layer. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0)
     and arm (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11; a `glove_` strip has it once per style). Body and
     arm are player art (recoloured and dressed in your outfit's parts by `PlayerLook`); gear keeps its own colours but for the skin showing in
     it. Jewellery, ammo and pocket items aren't drawn. The art is a module per kind in `art/worn/` (pixel rows on a 48 px frame),

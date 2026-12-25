@@ -13,8 +13,11 @@ namespace Lemrov
             Item(c, "log_normal", "Logs", ItemCategory.Resource, 1);
             Item(c, "log_oak", "Oak Logs", ItemCategory.Resource, 5);
             Item(c, "log_willow", "Willow Logs", ItemCategory.Resource, 10);
+            Item(c, "log_hickory", "Hickory Logs", ItemCategory.Resource, 14);
             Item(c, "log_maple", "Maple Logs", ItemCategory.Resource, 20);
+            Item(c, "log_mahogany", "Mahogany Logs", ItemCategory.Resource, 28);
             Item(c, "log_yew", "Yew Logs", ItemCategory.Resource, 40);
+            Item(c, "log_ebony", "Ebony Logs", ItemCategory.Resource, 45);
             Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 50);
             Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 70);
             // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems), or seeds.
@@ -54,7 +57,7 @@ namespace Lemrov
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 27);
             Item(c, "ore_skyshard", "Skyshard Ore", ItemCategory.Resource, 28); // the Starforged bar's own ore
             Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 39);
-            // Only the Astral Rift's monsters drop it: the endgame metal (gear worn at 90).
+            // The Rift Vein's (Mining 90) and the Astral Rift's monsters': the endgame metal (gear worn at 90).
             Item(c, "ore_astralite", "Astralite Ore", ItemCategory.Resource, 54);
             Item(c, "bar_copper", "Copper Bar", ItemCategory.Bar, 4);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
@@ -127,25 +130,33 @@ namespace Lemrov
             // Cotton (Foraging): Crafting weaves it into cloth, for the Cotton robes and furniture. Thread (from flax) stitches leather and robes.
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
             Item(c, "thread", "Thread", ItemCategory.Resource, 3);
-            // Fabrics: one per robe tier, woven (Linen, Cloth, Wool Cloth) or dropped by monsters ready to use.
+            // The rarer fibres, one per robe tier (RobeTiers): Foraging's, Fishing's clams and Farming's ember cotton. Each sells for about what
+            // its skill's other goods of that level do.
+            Item(c, "thistledown", "Thistledown", ItemCategory.Resource, 10);
+            Item(c, "lotus_stem", "Lotus Stem", ItemCategory.Resource, 15);
+            Item(c, "clam_beard", "Clam Beard", ItemCategory.Resource, 19);
+            Item(c, "moth_cocoon", "Moth Cocoon", ItemCategory.Resource, 30);
+            Item(c, "nightbloom", "Nightbloom", ItemCategory.Resource, 40);
+            Item(c, "rift_cocoon", "Rift Cocoon", ItemCategory.Resource, 70);
+            // Fabrics: one per robe tier, woven from its fibre (RobeRecipes).
             foreach (var t in RobeTiers) Item(c, t.Cloth, t.ClothName, ItemCategory.Resource, t.ClothValue);
-            // Hides: dropped by monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
-            foreach (var h in LeatherTiers)
-            {
-                Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
-                if (h.Hide2 != null) Item(c, h.Hide2, h.Hide2Name, ItemCategory.Resource, h.Hide2Value);
-            }
+            // Hides: from Hunter and monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
+            foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
+            // Hides only one monster has, no longer a basic set's: the gods want them (Devotion) and Herblore brews two of them.
+            Item(c, "hide_troll", "Troll Hide", ItemCategory.Resource, 35);
+            Item(c, "hide_wyvern", "Wyvern Hide", ItemCategory.Resource, 70);
+            Item(c, "hide_drake", "Drake Hide", ItemCategory.Resource, 140);
 
             HunterMaterials(c);
 
             // ---- Gear: smithed from bars (bronze/iron/steel), plus rare monster-only pieces ----
             var gearRecipes = SmithedGear(c);
-            Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 14, null, 30, 3);
+            Wear(Item(c, "bone_helmet", "Bone Helmet", ItemCategory.Equipment, 120), EquipSlot.Head, 0, 2, 10, null, 30, 3);
             Wear(Item(c, "troll_club", "Troll Club", ItemCategory.Equipment, 400), EquipSlot.Weapon, 18, 26, 0, SkillIds.Melee, 40);
             Wear(Item(c, "wyvern_shield", "Wyvern Scale Shield", ItemCategory.Equipment, 600), EquipSlot.Shield, 0, 0, 36, null, 50);
-            Wear(Item(c, "golem_helm", "Golem Helm", ItemCategory.Equipment, 1200), EquipSlot.Head, 0, 4, 24, null, 55, 5);
+            Wear(Item(c, "golem_helm", "Golem Helm", ItemCategory.Equipment, 1200), EquipSlot.Head, 0, 4, 18, null, 55, 5);
             Wear(Item(c, "wraith_blade", "Wraith Blade", ItemCategory.Equipment, 2500), EquipSlot.Weapon, 48, 30, 0, SkillIds.Melee, 65);
-            Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 64, null, 75, 7);
+            Wear(Item(c, "frostplate", "Frostplate Body", ItemCategory.Equipment, 4000), EquipSlot.Body, 0, 0, 51, null, 75, 7);
             Wear(Item(c, "drakefang", "Drakefang", ItemCategory.Equipment, 8000), EquipSlot.Weapon, 62, 42, 0, SkillIds.Melee, 85);
             // The Troll Cave's chest only (rare): hits hardest of the amulets worn at 40, but it's no truer.
             Wear(Item(c, "mossback_tusk", "Mossback's Tusk", ItemCategory.Equipment, 900), EquipSlot.Amulet, 7, 9, 0, null, 40);
@@ -212,56 +223,74 @@ namespace Lemrov
         /// <summary>The two jewellery metals: bonus per piece. Silver is the weaker, earlier one.</summary>
         public const double SilverJewelBonus = 0.05, GoldJewelBonus = 0.10;
 
-        /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs): the same for plate (Melee),
+        /// <summary>Style armour bonuses at the first tier, by piece (head, body, legs; gloves and boots have defence only): the same for plate (Melee),
         /// leather (Archery) and robes (Sorcery), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
-        static readonly int[] ArmourAcc = { 2, 3, 2 }, ArmourStr = { 1, 2, 1 };
+        static readonly int[] ArmourAcc = { 2, 3, 2, 0, 0 }, ArmourStr = { 1, 2, 1, 0, 0 };
 
-        /// <summary>Hide: what it's made from; Hide2: a second material, as many of it again (null: none).</summary>
-        sealed class LeatherTier { public string Id, N, Hide, HideName, Hide2, Hide2Name; public int HideValue, Hide2Value, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
+        /// <summary>Plate's defence at the first tier, by piece (head, body, legs, gloves, boots). Leather has LeatherDef of it and robes RobeDef,
+        /// before a tier's DefMult.</summary>
+        static readonly int[] SetDef = { 3, 8, 5, 2, 2 };
+        const double LeatherDef = 0.75, RobeDef = 0.5;
 
-        /// <summary>Archery leather, one animal per tier (the owner's list), each hide dropped by monsters around the level it is worn at:
-        /// cows and goblins, oxen and bandits, vipers, trolls (their stolen pigs, then their own hide), snow wolves, wyverns (their hide and
-        /// their scales together), wraiths, elder drakes and rift stalkers. One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
+        /// <summary>Hide: what it's made from, and what one sells for.</summary>
+        sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
+
+        /// <summary>Archery leather, one animal per tier (the owner's list, 2026-12-25). Hunter catches every tier's animal a little after the
+        /// set is worn, and monsters around that level drop its hide too, slower: a basic set never waits on fighting, nor on hunting.
+        /// One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
         static readonly LeatherTier[] LeatherTiers = {
             new LeatherTier { Id = "leather", Tier = 1, N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
             new LeatherTier { Id = "hardleather", Tier = 2, N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16 },
             new LeatherTier { Id = "snakeskin", Tier = 3, N = "Snakeskin", Hide = "hide_snake", HideName = "Snakeskin", HideValue = 20, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
             new LeatherTier { Id = "pigskin", Tier = 4, N = "Pigskin", Hide = "hide_pig", HideName = "Pigskin", HideValue = 25, Wear = 30, Craft = 36, Mult = 3.4, Xp = 29, DefMult = 1.1 },
-            new LeatherTier { Id = "trollhide", Tier = 5, N = "Troll Hide", Hide = "hide_troll", HideName = "Troll Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.2 },
+            new LeatherTier { Id = "crocskin", Tier = 5, N = "Crocskin", Hide = "hide_bog", HideName = "Croc Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.2 },
             new LeatherTier { Id = "frostfur", Tier = 6, N = "Frostfur", Hide = "hide_frost", HideName = "Frost Pelt", HideValue = 100, Wear = 50, Craft = 56, Mult = 4.75, Xp = 44, DefMult = 1.2 },
-            new LeatherTier { Id = "wyvernhide", Tier = 7, N = "Wyvern", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Hide2 = "hide_scale", Hide2Name = "Wyvern Scales", Hide2Value = 50, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.2 },
+            new LeatherTier { Id = "stonehide", Tier = 7, N = "Stonehide", Hide = "hide_stone", HideName = "Stony Hide", HideValue = 120, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.2 },
             new LeatherTier { Id = "shadowhide", Tier = 8, N = "Shadowhide", Hide = "hide_shadow", HideName = "Shadowhide", HideValue = 130, Wear = 70, Craft = 76, Mult = 6.25, Xp = 61, DefMult = 1.2 },
-            new LeatherTier { Id = "drakehide", Tier = 9, N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.2 },
+            new LeatherTier { Id = "mammoth", Tier = 9, N = "Mammoth", Hide = "hide_mammoth", HideName = "Mammoth Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.2 },
             new LeatherTier { Id = "rifthide", Tier = 10, N = "Rifthide", Hide = "hide_rift", HideName = "Rift Hide", HideValue = 230, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88, DefMult = 1.2 } };
 
-        /// <summary>Leather and robes take this long per hide or fabric (coif 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.
-        /// A tier with a second material takes no longer for it.</summary>
+        /// <summary>Leather and robes take this long per hide or fabric (coif, gloves and boots 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.</summary>
         const double LeatherSecondsPer = 4.0;
 
-        /// <summary>Cloth: the fabric it's made from, and what that sells for.</summary>
-        sealed class RobeTier { public string Id, N, Cloth, ClothName; public int ClothValue, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
+        /// <summary>Cloth: the fabric it's made from, and what that sells for. Fibre: what Crafting weaves one from (Fibres of them, at level
+        /// Weave, for WeaveXp).</summary>
+        sealed class RobeTier { public string Id, N, Cloth, ClothName, Fibre; public int ClothValue, Wear, Craft, Fibres, Weave; public double Mult, Xp, WeaveXp, DefMult = 1; public int Tier; }
 
-        /// <summary>Sorcery robes, one fabric per tier and made like leather, by Crafting alone: linen, cotton and wool are woven, the rest
-        /// dropped by monsters around the level they are worn at: skeletons, giant spiders, harpies, gem moths, will-o'-wisps, phoenixes
-        /// and the astral titan. One tier every 10 levels of wear.</summary>
+        /// <summary>Sorcery robes, one fabric per tier (the owner's list, 2026-12-25) and made like leather, by Crafting alone: every fabric is woven
+        /// from a fibre another skill gathers (Foraging most of them, Husbandry's wool, Fishing's clams, Farming's ember cotton), and
+        /// monsters around the level it is worn at drop a little of the fibre too. One tier every 10 levels of wear. Crafting levels and XP
+        /// are the leather's of the same tier; weaving gives about three quarters of sewing's XP an hour. Defence is 60% of
+        /// plate's at tier 1, rising to 80% from tier 5 (DefMult), no piece above the leather one of its tier.</summary>
         static readonly RobeTier[] RobeTiers = {
-            new RobeTier { Id = "linen", Tier = 1, N = "Linen", Cloth = "cloth_linen", ClothName = "Linen", ClothValue = 6, Wear = 1, Craft = 12, Mult = 1.0, Xp = 14 },
-            new RobeTier { Id = "cotton", Tier = 2, N = "Cotton", Cloth = "cloth", ClothName = "Cloth", ClothValue = 8, Wear = 10, Craft = 20, Mult = 1.75, Xp = 20 },
-            new RobeTier { Id = "shroud", Tier = 3, N = "Shroud", Cloth = "cloth_shroud", ClothName = "Shroud", ClothValue = 27, Wear = 20, Craft = 29, Mult = 2.75, Xp = 26 },
-            new RobeTier { Id = "wool", Tier = 4, N = "Wool", Cloth = "cloth_wool", ClothName = "Wool Cloth", ClothValue = 80, Wear = 30, Craft = 39, Mult = 3.4, Xp = 33, DefMult = 1.3 },
-            new RobeTier { Id = "spidersilk", Tier = 5, N = "Spider Silk", Cloth = "cloth_spider", ClothName = "Spider Silk", ClothValue = 90, Wear = 40, Craft = 49, Mult = 4.0, Xp = 40, DefMult = 1.6 },
-            new RobeTier { Id = "harpy", Tier = 6, N = "Harpy Feather", Cloth = "cloth_harpy", ClothName = "Harpy Feather", ClothValue = 105, Wear = 50, Craft = 59, Mult = 4.75, Xp = 48, DefMult = 1.6 },
-            new RobeTier { Id = "mothsilk", Tier = 7, N = "Mothsilk", Cloth = "cloth_moth", ClothName = "Mothsilk", ClothValue = 115, Wear = 60, Craft = 69, Mult = 5.5, Xp = 56, DefMult = 1.6 },
-            new RobeTier { Id = "wispweave", Tier = 8, N = "Wispweave", Cloth = "cloth_wisp", ClothName = "Wispweave", ClothValue = 230, Wear = 70, Craft = 79, Mult = 6.25, Xp = 65, DefMult = 1.6 },
-            new RobeTier { Id = "phoenix", Tier = 9, N = "Phoenix", Cloth = "cloth_phoenix", ClothName = "Phoenix Plume", ClothValue = 240, Wear = 80, Craft = 89, Mult = 7.0, Xp = 75, DefMult = 1.6 },
-            new RobeTier { Id = "astral", Tier = 10, N = "Astral", Cloth = "cloth_astral", ClothName = "Astral Silk", ClothValue = 275, Wear = 90, Craft = 95, Mult = 9.5, Xp = 94, DefMult = 1.6 } };
+            new RobeTier { Id = "linen", Tier = 1, N = "Linen", Cloth = "cloth_linen", ClothName = "Linen", ClothValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10, DefMult = 1.2,
+                Fibre = "flax", Fibres = 2, Weave = 5, WeaveXp = 7 },
+            new RobeTier { Id = "cotton", Tier = 2, N = "Cotton", Cloth = "cloth", ClothName = "Cloth", ClothValue = 8, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16, DefMult = 1.3,
+                Fibre = "cotton", Fibres = 2, Weave = 10, WeaveXp = 8 },
+            new RobeTier { Id = "wool", Tier = 3, N = "Wool", Cloth = "cloth_wool", ClothName = "Wool Cloth", ClothValue = 27, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22, DefMult = 1.3,
+                Fibre = "wool", Fibres = 3, Weave = 25, WeaveXp = 11 },
+            new RobeTier { Id = "thistledown", Tier = 4, N = "Thistledown", Cloth = "cloth_thistle", ClothName = "Thistle Cloth", ClothValue = 36, Wear = 30, Craft = 36, Mult = 3.4, Xp = 29, DefMult = 1.45,
+                Fibre = "thistledown", Fibres = 3, Weave = 35, WeaveXp = 14 },
+            new RobeTier { Id = "lotus", Tier = 5, N = "Lotus", Cloth = "cloth_lotus", ClothName = "Lotus Silk", ClothValue = 55, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.6,
+                Fibre = "lotus_stem", Fibres = 3, Weave = 45, WeaveXp = 17 },
+            new RobeTier { Id = "seasilk", Tier = 6, N = "Sea Silk", Cloth = "cloth_seasilk", ClothName = "Sea Silk", ClothValue = 70, Wear = 50, Craft = 56, Mult = 4.75, Xp = 44, DefMult = 1.6,
+                Fibre = "clam_beard", Fibres = 3, Weave = 55, WeaveXp = 21 },
+            new RobeTier { Id = "mothsilk", Tier = 7, N = "Mothsilk", Cloth = "cloth_moth", ClothName = "Mothsilk", ClothValue = 110, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.6,
+                Fibre = "moth_cocoon", Fibres = 3, Weave = 65, WeaveXp = 24 },
+            new RobeTier { Id = "nightbloom", Tier = 8, N = "Nightbloom", Cloth = "cloth_nightbloom", ClothName = "Nightbloom Cloth", ClothValue = 145, Wear = 70, Craft = 76, Mult = 6.25, Xp = 61, DefMult = 1.6,
+                Fibre = "nightbloom", Fibres = 3, Weave = 75, WeaveXp = 29 },
+            new RobeTier { Id = "emberweave", Tier = 9, N = "Emberweave", Cloth = "cloth_ember", ClothName = "Ember Cloth", ClothValue = 165, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.6,
+                Fibre = "ember_cotton", Fibres = 3, Weave = 85, WeaveXp = 33 },
+            new RobeTier { Id = "astral", Tier = 10, N = "Astral", Cloth = "cloth_astral", ClothName = "Astral Silk", ClothValue = 255, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88, DefMult = 1.6,
+                Fibre = "rift_cocoon", Fibres = 3, Weave = 93, WeaveXp = 41 } };
 
         sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; }
 
         /// <summary>
-        /// Sword, helmet, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
-        /// style, at the tier's level (1, 10, 20 ... 90). Helmet, platelegs and platebody are Melee armour (their accuracy
-        /// and max hit only count with Melee, like leather for Archery and robes for Sorcery); the shield is any style. Bonuses are the bronze piece's times the tier's Mult. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
+        /// Sword, gauntlets, helmet, boots, shield, platelegs and platebody in each metal. The sword needs Melee, the armour any combat
+        /// style, at the tier's level (1, 10, 20 ... 90). All but the shield are Melee gear (their accuracy and max hit only count with
+        /// Melee, like leather for Archery and robes for Sorcery); the shield is any style. Bonuses are the copper piece's times the
+        /// tier's Mult; gauntlets and boots have defence only. Each sells for 1.25x its bars. Returns the Smithing recipes, added with the skill.
         /// </summary>
         static List<GearRecipe> SmithedGear(GameContent c)
         {
@@ -269,31 +298,34 @@ namespace Lemrov
             foreach (var t in new[] {
                 // Ten tiers, one every 10 levels, alternating a pure metal (one ore) and an alloy (two inputs, or ore + coal).
                 // Mult follows the wear level, the same as leather and robes worn there.
-                new { M = "copper", Tier = 1, N = "Copper", Wear = 1, Smith = 1, BarValue = 4, Mult = 1.0, Step = 2 },
-                new { M = "bronze", Tier = 2, N = "Bronze", Wear = 10, Smith = 12, BarValue = 8, Mult = 1.75, Step = 2 },
-                new { M = "iron", Tier = 3, N = "Iron", Wear = 20, Smith = 22, BarValue = 18, Mult = 2.75, Step = 2 },
-                new { M = "steel", Tier = 4, N = "Steel", Wear = 30, Smith = 32, BarValue = 40, Mult = 3.4, Step = 2 },
-                new { M = "titanium", Tier = 5, N = "Titanium", Wear = 40, Smith = 42, BarValue = 60, Mult = 4.0, Step = 2 },
-                new { M = "duskite", Tier = 6, N = "Duskite", Wear = 50, Smith = 52, BarValue = 80, Mult = 4.75, Step = 2 },
-                new { M = "starsteel", Tier = 7, N = "Starsteel", Wear = 60, Smith = 62, BarValue = 150, Mult = 5.5, Step = 2 },
-                new { M = "starforged", Tier = 8, N = "Starforged", Wear = 70, Smith = 72, BarValue = 210, Mult = 6.25, Step = 2 },
-                new { M = "aurorite", Tier = 9, N = "Aurorite", Wear = 80, Smith = 82, BarValue = 280, Mult = 7.0, Step = 2 },
+                new { M = "copper", Tier = 1, N = "Copper", Wear = 1, Smith = 1, BarValue = 4, Mult = 1.0 },
+                new { M = "bronze", Tier = 2, N = "Bronze", Wear = 10, Smith = 12, BarValue = 8, Mult = 1.75 },
+                new { M = "iron", Tier = 3, N = "Iron", Wear = 20, Smith = 22, BarValue = 18, Mult = 2.75 },
+                new { M = "steel", Tier = 4, N = "Steel", Wear = 30, Smith = 32, BarValue = 40, Mult = 3.4 },
+                new { M = "titanium", Tier = 5, N = "Titanium", Wear = 40, Smith = 42, BarValue = 60, Mult = 4.0 },
+                new { M = "duskite", Tier = 6, N = "Duskite", Wear = 50, Smith = 52, BarValue = 80, Mult = 4.75 },
+                new { M = "starsteel", Tier = 7, N = "Starsteel", Wear = 60, Smith = 62, BarValue = 150, Mult = 5.5 },
+                new { M = "starforged", Tier = 8, N = "Starforged", Wear = 70, Smith = 72, BarValue = 210, Mult = 6.25 },
+                new { M = "aurorite", Tier = 9, N = "Aurorite", Wear = 80, Smith = 82, BarValue = 280, Mult = 7.0 },
                 // The endgame tier, from the Astral Rift's ore: worn at 90, Smithing 92-98 like every tier, the platebody at 99.
-                new { M = "astralite", Tier = 10, N = "Astralite", Wear = 90, Smith = 92, BarValue = 450, Mult = 9.5, Step = 2 } })
+                new { M = "astralite", Tier = 10, N = "Astralite", Wear = 90, Smith = 92, BarValue = 450, Mult = 9.5 } })
             {
-                // Piece: slot, bars, accuracy/strength/defence at bronze (times the tier's Mult, rounded).
+                // Piece: slot, bars, accuracy/strength/defence at copper (times the tier's Mult, rounded), and how many levels after the
+                // tier's first it is smithed.
                 foreach (var p in new[] {
-                    new { Id = "sword", N = "Sword", Slot = EquipSlot.Weapon, Bars = 1, Acc = 8, Str = 4, Def = 0 },
-                    new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = ArmourAcc[0], Str = ArmourStr[0], Def = 4 },
-                    new { Id = "shield", N = "Shield", Slot = EquipSlot.Shield, Bars = 2, Acc = 0, Str = 0, Def = 8 },
-                    new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = ArmourAcc[2], Str = ArmourStr[2], Def = 6 },
-                    new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = ArmourAcc[1], Str = ArmourStr[1], Def = 10 } })
+                    new { Id = "sword", N = "Sword", Slot = EquipSlot.Weapon, Bars = 1, Acc = 8, Str = 4, Def = 0, Up = 0 },
+                    new { Id = "gauntlets", N = "Gauntlets", Slot = EquipSlot.Gloves, Bars = 1, Acc = 0, Str = 0, Def = SetDef[3], Up = 1 },
+                    new { Id = "helmet", N = "Helmet", Slot = EquipSlot.Head, Bars = 1, Acc = ArmourAcc[0], Str = ArmourStr[0], Def = SetDef[0], Up = 2 },
+                    new { Id = "boots", N = "Boots", Slot = EquipSlot.Boots, Bars = 1, Acc = 0, Str = 0, Def = SetDef[4], Up = 3 },
+                    new { Id = "shield", N = "Shield", Slot = EquipSlot.Shield, Bars = 2, Acc = 0, Str = 0, Def = 8, Up = 4 },
+                    new { Id = "platelegs", N = "Platelegs", Slot = EquipSlot.Legs, Bars = 3, Acc = ArmourAcc[2], Str = ArmourStr[2], Def = SetDef[2], Up = 6 },
+                    new { Id = "platebody", N = "Platebody", Slot = EquipSlot.Body, Bars = 5, Acc = ArmourAcc[1], Str = ArmourStr[1], Def = SetDef[1], Up = 8 } })
                 {
                     double mult = t.Mult;
                     var it = Item(c, t.M + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round(p.Bars * t.BarValue * 1.25));
                     Wear(it, p.Slot, (int)Math.Round(p.Acc * mult), (int)Math.Round(p.Str * mult), (int)Math.Round(p.Def * mult),
-                        p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear, ArmourTiers.Counts(p.Slot) ? t.Tier : 0);
-                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = Math.Min(XpTable.MaxLevel, t.Smith + recipes.Count % 5 * t.Step) });
+                        p.Slot == EquipSlot.Shield ? null : SkillIds.Melee, t.Wear, ArmourTiers.HasTier(p.Slot) ? t.Tier : 0);
+                    recipes.Add(new GearRecipe { Item = it, Bar = "bar_" + t.M, Group = t.N, Bars = p.Bars, Level = Math.Min(XpTable.MaxLevel, t.Smith + p.Up) });
                 }
             }
             return recipes;
@@ -324,15 +356,15 @@ namespace Lemrov
         {
             Tea("nettle_tea", "Nettle Tea", "weeds", 2, 1, 2.0, 8, 3, 30),
             Tea("berry_tea", "Berry Tea", "wild_berries", 1, 10, 2.2, 14, 8, 60),
-            Tea("mint_tea", "Mint Tea", "mint", 1, 20, 2.5, 22, 16, 100),
-            Tea("mushroom_brew", "Mushroom Brew", "mushroom", 1, 30, 2.8, 30, 20, 140),
+            Tea("mint_tea", "Mint Tea", "mint", 1, 30, 2.5, 22, 16, 100),
+            Tea("mushroom_brew", "Mushroom Brew", "mushroom", 1, 35, 2.8, 30, 20, 140),
             Tea("sage_tea", "Sage Tea", "sage", 1, 40, 3.0, 38, 28, 190),
             Tea("sunfruit_tea", "Sunfruit Tea", "sunfruit", 1, 50, 3.2, 45, 38, 250),
             Tea("thyme_tea", "Thyme Tea", "thyme", 1, 60, 3.5, 55, 50, 320),
-            Tea("glowcap_brew", "Glowcap Brew", "glowcap", 1, 70, 3.8, 65, 65, 400),
-            Tea("lavender_tea", "Lavender Tea", "lavender", 1, 78, 4.0, 75, 90, 500),
-            Tea("starbloom_tonic", "Starbloom Tonic", "starbloom", 1, 85, 4.2, 85, 135, 600),
-            Tea("moonleaf_tonic", "Moonleaf Tonic", "moonleaf", 1, 92, 4.4, 92, 160, 800),
+            Tea("lavender_tea", "Lavender Tea", "lavender", 1, 70, 4.0, 75, 90, 500),
+            Tea("glowcap_brew", "Glowcap Brew", "glowcap", 1, 82, 4.2, 85, 100, 600),
+            Tea("moonleaf_tonic", "Moonleaf Tonic", "moonleaf", 1, 92, 4.3, 92, 160, 800),
+            Tea("starbloom_tonic", "Starbloom Tonic", "starbloom", 1, 99, 4.4, 100, 200, 1000),
         };
     }
 }

@@ -1,0 +1,8 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_mahogany_living_dawn.
+scene 960 72
+loop farmstrip_tree_mahogany_dawn 0 0 6 1 1
+loop farmstrip_tree_mahogany_dawn_gust 0 5 2 8 2
+loop farmstrip_tree_mahogany_dawn_0 17 22 6 24 24
+loop farmstrip_tree_mahogany_dawn_1 243 22 6 24 24
+loop farmstrip_tree_mahogany_dawn_2 617 22 6 24 24
+loop farmstrip_tree_mahogany_dawn_3 843 22 6 24 24

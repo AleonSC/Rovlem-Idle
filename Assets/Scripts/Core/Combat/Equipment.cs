@@ -23,8 +23,8 @@ namespace Lemrov
         /// <see cref="Level"/> in its own style; pieces for no one style (jewellery) in any one (<see cref="CombatStyle.BestLevel"/>).</summary>
         public string SkillId;
         public int Level = 1;
-        /// <summary>Armour tier (<see cref="ArmourTiers"/>, 1 to <see cref="ArmourTiers.Max"/>) of a helmet, body or legs
-        /// piece with defence; 0 for anything else. Set on the item, so any source can give a tier.</summary>
+        /// <summary>Armour tier (<see cref="ArmourTiers"/>, 1 to <see cref="ArmourTiers.Max"/>) of a helmet, body, legs,
+        /// gloves or boots piece with defence; 0 for anything else. Set on the item, so any source can give a tier.</summary>
         public int ArmourTier;
         /// <summary>Every slot the piece fills at once (a skilling outfit: head, body and legs), or null for just
         /// <see cref="Slot"/>. Taking it out of any of them takes the whole piece off (<see cref="Gear.SlotsOf"/>).</summary>
@@ -146,7 +146,7 @@ namespace Lemrov
         /// <summary>What a piece does besides its stats (free ammo, a Slayer charm's damage, a gear effect), or null.</summary>
         public static string Perk(EquipStats e)
         {
-            if (e.FreeAmmo > 0) return Util.Format.Percent(e.FreeAmmo) + (e.SkillId == SkillIds.Magic ? " of casts use no glyphs" : " of shots use no arrow");
+            if (e.FreeAmmo > 0) return Ammo.Saved(e.SkillId, e.FreeAmmo);
             if (e.SlayerDamage > 0) return "+" + Util.Format.Percent(e.SlayerDamage) + " damage to what your Slayer poster wants";
             return e.Effect != GearEffect.None ? GearEffects.Describe(e.Effect, e.EffectValue) : null;
         }

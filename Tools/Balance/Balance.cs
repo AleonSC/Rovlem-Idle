@@ -117,6 +117,14 @@ static class Balance
                     }
                     // Archery and Sorcery need ammo: plenty of every arrow and glyph (they fire the best the level allows).
                     foreach (var it in c.ItemList) if (it.Arrow != null || it.Id.StartsWith("glyph_")) g.State.Bank.Add(it.Id, 1000000);
+                    // The style's best weapon first: Equip best keeps to the style of the weapon in hand.
+                    g.State.CombatStyle = style;
+                    ItemDef best = null;
+                    foreach (var it in c.ItemList)
+                        if (it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && !it.Equip.NoAmmo && g.State.Bank.Count(it.Id) > 0
+                            && (best == null || it.Equip.Strength > best.Equip.Strength)) best = it;
+                    string cant;
+                    if (best == null || !g.Equip(best.Id, out cant)) throw new Exception(style + " has no weapon at level " + su.L);
                     g.EquipBest();
                     g.AmmoProblem(); // picks the best spell the level allows
                     var weapon = c.Item(Gear.Worn(g.State, EquipSlot.Weapon));
@@ -178,7 +186,7 @@ static class Balance
                 if (gearMetal != "")
                 {
                     string metal = gearMetal.Split('+')[0];
-                    foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add(metal + "_" + piece, 1);
+                    foreach (var piece in new[] { "sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody" }) g.State.Bank.Add(metal + "_" + piece, 1);
                     if (gearMetal.Contains("+drops")) foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" }) g.State.Bank.Add(id, 1);
                     if (gearMetal.Contains("+late")) foreach (var id in LateDrops) g.State.Bank.Add(id, 1);
                     g.EquipBest();
@@ -213,7 +221,7 @@ static class Balance
         if (gearMetal == "") return 0;
         long v = 0;
         string metal = gearMetal.Split('+')[0];
-        foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
+        foreach (var piece in new[] { "sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody" })
             v += Math.Min(1, g.State.Bank.Count(metal + "_" + piece)) * c.Item(metal + "_" + piece).SellValue;
         if (gearMetal.Contains("+drops")) foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" }) v += Math.Min(1, g.State.Bank.Count(id)) * c.Item(id).SellValue;
         if (gearMetal.Contains("+late")) foreach (var id in LateDrops) v += Math.Min(1, g.State.Bank.Count(id)) * c.Item(id).SellValue;

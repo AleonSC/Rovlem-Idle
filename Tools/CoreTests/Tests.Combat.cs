@@ -120,14 +120,14 @@ static partial class Tests
     static readonly string[] PlateTiers = { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" };
 
     /// <summary>A player at <paramref name="level"/> in every combat skill wearing a full plate set of
-    /// <paramref name="tier"/> (sword, helmet, body, legs, shield), or nothing at <see cref="ArmourTiers.None"/>.</summary>
+    /// <paramref name="tier"/> (sword, helmet, body, legs, gauntlets, boots, shield), or nothing at <see cref="ArmourTiers.None"/>.</summary>
     static Game Fighter(int level, int tier, int seed = 1)
     {
         var g = NewGame(seed);
         foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, level);
         if (tier > ArmourTiers.None)
         {
-            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(PlateTiers[tier - 1] + "_" + piece, 1);
+            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "gauntlets", "boots", "shield" }) g.State.Bank.Add(PlateTiers[tier - 1] + "_" + piece, 1);
             g.EquipBest();
         }
         return g;
@@ -191,11 +191,11 @@ static partial class Tests
         }
     }
 
-    /// <summary>Leather (Archery) and robes (Sorcery) of each tier, worst first, as head / body / legs ids (null: the style
+    /// <summary>Leather (Archery) and robes (Sorcery) of each tier, worst first, as set names (null: the style
     /// has no set of that tier).</summary>
     static readonly string[][] StyleArmourTiers = {
-        new[] { "leather", "hardleather", "snakeskin", "pigskin", "trollhide", "frostfur", "wyvernhide", "shadowhide", "drakehide", "rifthide" },
-        new[] { "linen", "cotton", "shroud", "wool", "spidersilk", "harpy", "mothsilk", "wispweave", "phoenix", "astral" } };
+        new[] { "leather", "hardleather", "snakeskin", "pigskin", "crocskin", "frostfur", "stonehide", "shadowhide", "mammoth", "rifthide" },
+        new[] { "linen", "cotton", "wool", "thistledown", "lotus", "seasilk", "mothsilk", "nightbloom", "emberweave", "astral" } };
 
     /// <summary>Leather and robes block less than plate, but with a shield neither makes a monster Deadly at its
     /// suggested tier; plate still blocks the most.</summary>
@@ -210,7 +210,7 @@ static partial class Tests
             {
                 string n = StyleArmourTiers[k][t - 1];
                 if (n == null) continue;
-                var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom" };
+                var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps", n + "_gloves", n + "_boots" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom", n + "_gloves", n + "_boots" };
                 var g = Fighter(m.CombatLevel, ArmourTiers.None);
                 foreach (var id in pieces) g.State.Bank.Add(id, 1);
                 g.State.Bank.Add(PlateTiers[t - 1] + "_shield", 1);
@@ -224,13 +224,14 @@ static partial class Tests
     }
 
     /// <summary>Armour tiers are set on the items (copper, leather and linen tier 1 ... astralite, rifthide and astral
-    /// tier 10; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (a gap counts
+    /// tier 10; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (gloves and boots don't count; a gap counts
     /// as none), rounded down. A monster's tier is a suggestion only: it never changes its hits.</summary>
     static void ArmourTierLabel()
     {
         for (int t = 1; t <= ArmourTiers.Max; t++)
         {
-            foreach (var id in new[] { PlateTiers[t - 1] + "_helmet", StyleArmourTiers[0][t - 1] + "_body", StyleArmourTiers[1][t - 1] + "_robe_bottom" })
+            foreach (var id in new[] { PlateTiers[t - 1] + "_helmet", StyleArmourTiers[0][t - 1] + "_body", StyleArmourTiers[1][t - 1] + "_robe_bottom",
+                PlateTiers[t - 1] + "_gauntlets", StyleArmourTiers[0][t - 1] + "_boots", StyleArmourTiers[1][t - 1] + "_gloves" })
                 if (!id.StartsWith("_")) Check(content.Item(id).Equip.ArmourTier == t, id + " is tier " + t);
             Check(content.Item(PlateTiers[t - 1] + "_shield").Equip.ArmourTier == ArmourTiers.None && content.Item(PlateTiers[t - 1] + "_sword").Equip.ArmourTier == ArmourTiers.None, "shields and weapons have no tier");
         }
@@ -240,6 +241,9 @@ static partial class Tests
         Check(ArmourTiers.Of(content, g.State) == 4, "full steel is tier 4");
         Check(g.Unequip(EquipSlot.Head), "helmet off");
         Check(ArmourTiers.Of(content, g.State) == 2, "a missing helmet pulls steel down to tier 2");
+        var hands = Fighter(40, 4);
+        Check(hands.Unequip(EquipSlot.Gloves) && hands.Unequip(EquipSlot.Boots) && ArmourTiers.Of(content, hands.State) == 4, "gauntlets and boots don't count: an effect pair keeps your tier");
+        Check(content.Item("mirecroc_boots").Equip.ArmourTier == ArmourTiers.None && content.Item("gloves_mining").Equip.ArmourTier == ArmourTiers.None, "gloves and boots without defence have no tier");
         Check(ArmourTiers.Of(content, NewGame().State) == ArmourTiers.None, "nothing worn: none");
         var skel = content.Monster("skeleton");
         Check(skel.ArmourTier == 3 && ArmourTiers.Behind(skel, 3) == 0 && ArmourTiers.Behind(skel, 1) == 2 && ArmourTiers.Behind(skel, 6) == 0, "tiers behind");
@@ -273,7 +277,7 @@ static partial class Tests
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, 90);
             g.DevOpenAllAreas();
             g.State.Bank.Add("starforged_sword", 1);
-            if (armour) foreach (var id in new[] { "starforged_helmet", "starforged_platebody", "starforged_platelegs", "starforged_shield" }) g.State.Bank.Add(id, 1);
+            if (armour) foreach (var id in new[] { "starforged_helmet", "starforged_platebody", "starforged_platelegs", "starforged_gauntlets", "starforged_boots", "starforged_shield" }) g.State.Bank.Add(id, 1);
             g.EquipBest();
             g.State.Bank.Add("moonray", 100000);
             g.SetFood("moonray");
@@ -570,7 +574,7 @@ static partial class Tests
                 foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints }) g.State.Skill(sk).Xp = XpTable.XpForLevel(lvl);
                 if (geared)
                 {
-                    foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add((m == "elder_drake" ? "starforged_" : "starsteel_") + p, 1);
+                    foreach (var p in new[] { "sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody" }) g.State.Bank.Add((m == "elder_drake" ? "starforged_" : "starsteel_") + p, 1);
                     g.EquipBest();
                     g.State.Bank.Add("moonray", 100000);
                     g.SetFood("moonray");
@@ -1004,8 +1008,7 @@ static partial class Tests
         Check(g.State.Bank.Count("bow_normal") >= 1 && g.Equip("bow_normal"), "made and worn");
         // Carve a blank staff (Crafting), inscribe it with Air glyphs (Inscription), wear it.
         var sg = NewGame(3);
-        sg.State.Skill("crafting").Xp = XpTable.XpForLevel(9);
-        sg.State.Skill("inscription").Xp = XpTable.XpForLevel(5);
+        foreach (var id in new[] { "crafting", "inscription" }) sg.State.Skill(id).Xp = XpTable.XpForLevel(7);
         sg.State.Bank.Add("log_normal", 8); sg.State.Bank.Add("bones", 5); sg.State.Bank.Add("glyph_air", 10);
         Check(sg.StartSkill("crafting", "craft_blank_staff_normal", out why), "carve a blank staff: " + why);
         sg.Tick(sg.ActionSeconds(content.Node("crafting", "craft_blank_staff_normal")) + 0.01);
@@ -1037,7 +1040,7 @@ static partial class Tests
             Check(content.PetForSkill(id) != null && content.Achievement("lvl_" + id + "_99") != null, id + " has a pet and achievements");
             var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Skill, id), g);
             bool tree = false, weapons = false;
-            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 13; } // tier 0 + crude + one per wood + astral + 3 horn
+            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 10; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 16; } // tier 0 + crude + one per wood + astral + 3 horn
             Check(tree && weapons, id + " wiki page lists its weapons and skill tree");
         }
         Check(Totems.KindFor(content, SkillIds.Magic) == TotemKind.Combat, "bone totems boost the new styles");
@@ -1052,7 +1055,8 @@ static partial class Tests
             var tree = content.TalentsFor(id);
             int ranks = 0;
             foreach (var t in tree) ranks += t.MaxRank;
-            Check(tree.Count == 9 && ranks > Talents.PointsEarned(99), id + " tree: 9 talents, more ranks than points (a choice)");
+            Check(tree.FindAll(t => t.Side == 0).Count == 9 && ranks > Talents.PointsEarned(99), id + " tree: 9 talents in its branches, more ranks than points (a choice)");
+            Check(tree.FindAll(t => t.Side != 0).Count == (id == SkillIds.Melee ? 0 : 1), id + ": a side node for the styles that use ammo");
         }
         var g = NewGame();
         var st = g.State;
@@ -1087,6 +1091,43 @@ static partial class Tests
         Check(g.ResetTalents(SkillIds.Magic) == 0 && changes == 10, "nothing to reset in another tree");
         Check(g.ResetTalents(SkillIds.Melee) == 10 && st.Talents.Count == 0 && Talents.PointsFree(content, st, SkillIds.Melee) == 10 && changes == 11, "reset refunds");
         Check(Talents.Describe(TalentEffect.Speed, 0.06) == "−6% attack time" && content.Talent("melee_might").Describe(0) == "+4% max hit", "descriptions");
+    }
+
+    static void SkillTreeSavesAmmo()
+    {
+        string why;
+        foreach (var x in new[] {
+            new { Style = SkillIds.Ranged, Node = "ranged_recover_arrows", Beside = "ranged_scavenger", Above = "ranged_marksman", Weapon = "bow_maple", Horn = "bow_starhorn", Says = "14% of shots use no arrow" },
+            new { Style = SkillIds.Magic, Node = "magic_spare_glyphs", Beside = "magic_transmute", Above = "magic_scholar", Weapon = "staff_maple", Horn = "staff_starhorn", Says = "14% of casts use no glyphs" } })
+        {
+            var t = content.Talent(x.Node);
+            Check(t.Side == 1 && t.Requires == x.Beside && t.Describe(1) == x.Says, x.Node + ": " + t.Describe(1));
+            var g = ArmourGame(null, x.Weapon, "bandit");
+            Check(!g.LearnTalent(x.Node, out why) && why == "Needs " + content.Talent(x.Beside).Name + " rank 3", why);
+            foreach (var id in new[] { x.Above, x.Beside }) for (int i = 0; i < 3; i++) Check(g.LearnTalent(id, out why), id + ": " + why);
+            Check(CombatLoadout.Of(content, g.State).FreeAmmo == 0, "nothing yet");
+            Check(g.LearnTalent(x.Node, out why) && Math.Abs(CombatLoadout.Of(content, g.State).FreeAmmo - 0.14) < 1e-9, "14% a rank: " + why);
+            for (int i = 0; i < 4; i++) Check(g.LearnTalent(x.Node, out why), why);
+            Check(Math.Abs(CombatLoadout.Of(content, g.State).FreeAmmo - 0.70) < 1e-9, "70% at rank 5");
+            int shots = 0;
+            g.CombatHit += h => { if (h.ByPlayer && !h.Bleed) shots++; };
+            for (int i = 0; i < 12000; i++) { g.State.PlayerHp = 900; g.Tick(0.1); }
+            double free = g.State.Stats.Get(Stat.AmmoSaved);
+            Check(shots > 300 && Math.Abs(free / shots - 0.70) < 0.05, "about 70% cost nothing: " + free + " of " + shots);
+            // With the best horn weapon 90%, and never more (a full Staghorn set would make it 105% for Sorcery).
+            g.StopAction("");
+            g.State.Bank.Add(x.Horn, 1);
+            Check(g.Equip(x.Horn, out why) && Math.Abs(CombatLoadout.Of(content, g.State).FreeAmmo - 0.90) < 1e-9, "90% with a " + x.Horn + ": " + why);
+            if (x.Style == SkillIds.Magic)
+            {
+                foreach (var p in SetOf("staghorn").Pieces) { g.State.Bank.Add(p, 1); Check(g.Equip(p, out why), p + ": " + why); }
+                Check(CombatLoadout.Of(content, g.State).FreeAmmo == GameRules.MaxFreeAmmo, "90% is the most");
+            }
+        }
+        // Only the style in use: an archer's node saves a mage nothing.
+        var other = ArmourGame(null, "staff_maple");
+        foreach (var id in new[] { "ranged_marksman", "ranged_scavenger", "ranged_recover_arrows" }) for (int i = 0; i < 3; i++) Check(other.LearnTalent(id, out why), id + ": " + why);
+        Check(CombatLoadout.Of(content, other.State).FreeAmmo == 0, "Archery's node doesn't save glyphs");
     }
 
     static void SkillTreeCombat()
@@ -1142,7 +1183,7 @@ static partial class Tests
         int crits = 0, biggest = 0;
         l.CombatHit += h => { if (h.ByPlayer && h.Crit) { crits++; if (h.AbilityId == null) biggest = Math.Max(biggest, h.Damage); } };
         // Starsteel plate: every monster swing lands here, and its hits roll their min hit, so armour keeps them small.
-        foreach (var id in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_shield" }) l.State.Bank.Add(id, 1);
+        foreach (var id in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_gauntlets", "starsteel_boots", "starsteel_shield" }) l.State.Bank.Add(id, 1);
         l.EquipBest();
         PlayerHealth.Ensure(l.Content, l.State);
         PlayerHealth.Hurt(l.Content, l.State, PlayerHealth.Max(l.Content, l.State) / 2); // room for lifesteal to heal

@@ -46,7 +46,11 @@ pass. Finish the content instead.
       (`Tools/ArtGen/art/craft_bench.py`), its icon in `art/item_icons/cloth.py`, and how it looks on you in `CAPE`/`BOOTS` (`art/worn/extras.py`) or
       `GLOVES` (`art/worn/looks.py`). A new effect needs its words in `GearEffects.Describe`, its place in `CombatFormulas` (so the forecasts count it) and a
       line in the `GearEffectsInFights` test.
-- [ ] A set of armour (`ArmourSet`, `GameContent.ArmourSetList`): a helmet, body and legs of one style, level and tier, `EquipStats.Set` on each, and one
+- [ ] Armour of a tier (plate, leather, robes) is five pieces: head, body, legs, gloves (plate: gauntlets) and boots, its defence split by `ContentDb.SetDef` (3, 8, 5, 2, 2). Gloves and
+      boots take 1 bar, hide or fabric and have defence alone: **defence or an effect, never both**. The ids are `<set>_gloves` (`_gauntlets`) and `<set>_boots`; how they look on you is in
+      `BOOTS` and `GLOVES` of `art/worn/plate.py`, `leather.py` or `robes.py`, the icons in `art/item_icons/gloves_boots.py`. The `SetsHaveGlovesAndBoots` test checks every set. A piece
+      that comes alone (a rare drop) goes by the same split, or it outdoes the set.
+- [ ] A set with a bonus (`ArmourSet`, `GameContent.ArmourSetList`): a helmet, body and legs of one style, level and tier, `EquipStats.Set` on each, and one
       `GearEffect` for wearing all three, within `GearEffects.Cap` (`Validate()` checks). Its stats are those of the armour worn at that level: the bonus is the extra.
       A Hunter's set is a row in `HunterSets` (`ContentDb.Hunter.cs`), its ids in `HUNTING_SETS` (`art/craft_bench.py`), and its worn rows and cuffs in
       `art/worn/hunting.py`; icons in `art/item_icons/` (`cloth.py`, `plate.py`). A line in the `ArmourSetsInFights` test.
@@ -65,19 +69,24 @@ pass. Finish the content instead.
       and `Anim/glove_<id>`.
 - [ ] Gear that only goes in one skill's set (an outfit, gloves, stealth gear) also shows while you work: `at_work.items(skill)` lists
       it, and `python3 anim.py workgear` draws it into `Art/WorkGear/<id>/`. Same test.
-- [ ] Armour (a helmet, body or legs piece with defence) has an armour tier: the last argument of `Wear(...)`, 1 to 10
+- [ ] Armour (a helmet, body, legs, gloves or boots piece with defence) has an armour tier (gloves and boots don't count towards yours): the last argument of `Wear(...)`, 1 to 10
       (`ArmourTiers.cs`; `Validate` checks, and that nothing else has one). It's set on the item, not worked out from
       its level, so a drop or a quest reward can give any tier. Guideline: the tier of the plate worn at about its
       level (one every 10 levels: tier 1 at 1, 2 at 10, 3 at 20 ... 10 at 90), so a tier never skips progression.
       The one exception is training armour (`ContentDb.Training.cs`): shop-only (`ShopPrice` > 0), level 1, no tier,
       bonuses under tier 1's (the `TrainingSupplies` test checks).
-- [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it, and a second material if it takes one, `Hide2`; give a
-      monster around the level it is worn at the drop, and add both to the `LeatherTiersAndHides` test), a robe
-      tier in `ContentDb.RobeTiers` (its fabric is added with it: weave it in `RobeRecipes` or give a monster around that level the drop, and add it to the
-      `RobeTiersAndFabrics` test; robes take no glyphs). Add the tier to `LEATHER`/`ROBES` in
-      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up. Their icons: leather in `art/item_icons/cloth.py`, its hide in `materials.py`, a robe and its fabric (folded cloth: `square`) in `robes.py`.
-- [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
-      `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
+- [ ] **Basic gear comes from skilling, and combat only adds to it** (owner's rule, 2026-12-25): a basic set's material is gathered by a skill around the level the set is worn
+      at, and a monster around that level drops it too, slower (a fibre on at most a quarter of kills, a hide at a quarter to a half of the skill's rate). Never a material only monsters give:
+      a drop only one monster has is for gear with effects.
+- [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give it a Hunter beast and a monster, and add them to the
+      `LeatherTiersAndHides` test), a robe
+      tier in `ContentDb.RobeTiers` (its fabric is added with it, and `Fibre` is what Crafting weaves it from; give the fibre a node and a monster, and add them to the
+      `RobeTiersAndFabrics` test; robes take no glyphs, and share the Crafting level and XP of the leather of their tier). Add the tier to `LEATHER`/`ROBES` in
+      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up. Their icons: leather in `art/item_icons/cloth.py`, its hide in `materials.py`, a robe and its fabric (folded cloth: `square`) in `robes.py`, its fibre in `farm.py` or `materials.py`.
+- [ ] A basic bow or staff is a row in `ContentDb.WoodWeapons` (one of each per wood, a wood every ten levels; its log needs a tree around that level and a monster that drops
+      a little of it (at most a quarter of kills), and a row in the `WoodWeaponTiers` test). Its art: the wood in `BOW_WOODS` (`Tools/ArtGen/anim.py`; it feeds `CRAFT_NODES` and the scenes), colours in `WEAPON_WOOD`
+      (`art/crafting.py`; a totem wood is in `TOTEM_WOOD`), its stone in `STAFF_GEMS` (`art/ranged_magic.py`), icons in `BOWS`, `STAVES` and `LOGS` (`art/item_icons/weapons.py`,
+      `materials.py`), held shapes in `BOW` and `STAFF` (`art/worn/held.py`): an outline no other tier has. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
       A staff is two recipes too: Crafting carves `blank_<staff>`, and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
@@ -162,7 +171,7 @@ pass. Finish the content instead.
       under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). **No side-rate rule at all, from
       any skill or monster, on bones, feathers (no one true source) and hides (monsters keep theirs, whatever skill gives
       them too): owner's call, `NoSideRule` in the tests.** Rates are the normal ones: what an open Star Philter adds may go
-      over (owner's call). The
+      over (owner's call), and so may the Straw Dummy's Basic Bark (owner's call). The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its
@@ -184,7 +193,8 @@ Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/i
       way round: every tier has a shape of its own, the one you see worn (see Item).
 - [ ] Long tools lean to the right, head at the top (a pen, nib down); everything else stands on the bottom of the frame.
 - [ ] Skilling outfits: a tunic or robe with sleeves out, no hat or legs, and one or two things that mark the trade (apron, hood, satchel).
-- [ ] Gloves: one mitt in the trade's colour, a gold cuff, a round badge. (Thieving's fingerguards are a tool, so they have fingers.)
+- [ ] An armour set's gloves have fingers and its boots come as a pair (`item_icons/gloves_boots.py`), in the set's own shape and colours.
+- [ ] Skill gloves: one mitt in the trade's colour, a gold cuff, a round badge. (Thieving's fingerguards are a tool, so they have fingers.)
 
 ## Skill (gathering or processing)
 - [ ] `ContentDb.Skill(c, id, name, kind, color, ink, verb, phrase, sound)`:
@@ -269,8 +279,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `ContentDb.SkillTrees`: `T(id, name, effect, valuePerRank)` inside a style's (or Hitpoints') `Tree(...)`. Only
       skills in `Talents.HasTree` may have one; Hitpoints' Survival tree is always on, its rules in `PlayerHealth`. Three per column, top
       to bottom; each needs 3 ranks in the one above (`Validate` checks the layout). The id gets the skill's prefix (`melee_might`).
+      A side node: `SideNode(c, skillId, beside, side, T(...))` after the tree; it hangs left (-1) or right (1) of the talent `beside` and needs 3 ranks in it.
+      Put it where `SkillTreeView.Sockets` has an empty socket.
 - [ ] `Value > 0`, `MaxRank ≥ 1`; one talent per box; a maxed tree gives at most 50% attack speed, crits and
-      double loot; a tree has at least as many ranks as a level 99 player has points.
+      double loot, and saves at most `GameRules.MaxFreeAmmo` of the ammo; a tree has at least as many ranks as a level 99 player has points.
 - [ ] Icon: one per `TalentEffect`, `Talents/<effect in lower case>` (`talent_*` in `art/ranged_magic.py`, listed in `art/subjects.py`). A new effect also needs its
       rule in `CombatFormulas` / `CombatAction`, its text in `Talents.Describe`, and a test.
 - Automatic: skill tree popup, wiki skill page, saves.
@@ -303,6 +315,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       A Smithing recipe made only from bars gets both from `ContentDb.ForgePace` (from its bars): write 0, 0.
       A Cooking dish gets both from its level (`ContentDb.KitchenPace`): the XP you write isn't used.
       Smelting recipes are not paced: write a time on the 3-6s tier curve and XP for that tier's XP per hour.
+- [ ] Levels line up (`LevelsLineUp` test): a recipe opens at most 9 levels before its ingredients can all be had, and gear is made at most 12 levels
+      after it can be worn, or 5 after its ingredients where those come later.
 - [ ] XP pace: every skill takes 250 to 500 hours to 99, materials gathered and made by the player (`HoursToNinetyNine` test;
       `LEMROV_XP_HOURS=1 Tools/CoreTests/run.sh` prints each). Skills whose goods players use a lot belong near 500. A node that
       becomes its skill's best XP moves this: lower its XP before touching the rest. Combat's is one number,
@@ -314,7 +328,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       there. The panel orders headers by their first node and lists each group by level.
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
-- [ ] Fletching recipe: its work scene is drawn from its colours: a bow's wood in `BOWS` (`Tools/ArtGen/art/fletch_bench.py`; a totem wood is there already),
+- [ ] Fletching recipe: its work scene is drawn from its colours: a bow's wood in `BOWS` (`Tools/ArtGen/art/fletch_bench.py`; the totem and weapon woods are there already),
       an arrow's row in `ARROWS`. The group "Arrows" is whittled, any other strung (`ContentDb.FletchScenes`; a core test checks the art is there).
 - [ ] Crafting recipe: its work scene is made from the item's sprite. If it isn't carved from wood, name its kind of bench work in
       both `ContentDb.CraftVerb` and `kind()` (`Tools/ArtGen/art/craft_bench.py`; a core test checks the art is there).
@@ -327,10 +341,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Inscription recipe: its work scene is made from the item's sprite; add the light it is made in to `LIGHT` and the glyphs it uses to `USES`
       (`Tools/ArtGen/art/scribe_altar.py`). A new kind of thing written needs a kind in both `ContentDb.ScribeVerb` and `kind()` there (a core test checks).
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
-      each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
+      each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks; a spot that gives something else first, like the Clam Bed, still gives one now and then).
       A new water, or a scene of its own, also needs its living light loop: a scene in `WATERS` and a line in `SCENES`
       (`Tools/ArtGen/art/living_spots.py`; the same test checks).
-      For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`).
+      For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`); one that hauls a pot, not a rod, goes in `POTS` (`fish_poses.py`).
 - [ ] Tree (Woodcutting): a theme in `THEMES` (`Tools/ArtGen/art/tree_scenes.py`) and a row in `TREES` (`anim.py`):
       its forest in the profile (`Anim/bg_<id>`). A place of its own behind the node list (`TreeBackdrops/<id>`, its loop
       and blurs): a scene in `SCENES` (`Tools/ArtGen/art/living_trees.py`; the art build stops without one). For the
@@ -338,7 +352,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       Its bar's sky bands and moon also go in `DayLight.Trees` (`DayLight.cs`) so day and night work on it: the art
       build fails if the two differ, and a core test checks the art.
 - [ ] Beast (Hunter): a `Beast(...)` row in `ContentDb.Hunter.cs`: its land (`Group`), one `Bait` (an item something gives, best a food or crop with few
-      uses; `Validate()` checks) and loot. Aim for Foraging's XP per hour at its level; a hide comes at about 4x its monster's rate.
+      uses; `Validate()` checks) and loot. Aim for Foraging's XP per hour at its level; a hide comes at 2 to 4x its monster's rate.
       Art: a row in `BEASTS` in both `Tools/ArtGen/art/wild_beasts.py` (the beast) and `art/hunt_poses.py` (what lands in the pack). A new land needs a row in
       `PLACES` and `SHOWS` (`art/hunt_strip.py`) and in `LANDS` (`art/hunt_backdrops.py`). A core test checks the art.
       It has no inputs, junk or scene verb. Show its time with `Game.CrewSeconds`, which counts the bait.
@@ -373,7 +387,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `FRUIT_TREES` and its fruit in `FRUITS`.
 - [ ] Husbandry animals: use `Animal(...)` in `ContentDb.Husbandry` (sets `NodeDef.Animal`, `PenTier`, `Rank` = tier, the
       pen's Group, `Stock` = a Misc item with the node's id sold in the Husbandry shop, and `Feed` = a crop). Its outputs
-      are sure amounts (Min == Max): a harvest gives floor(Min × the pen's happiness). `Validate()` checks the stock is
+      are sure amounts (Min == Max), at most 3 kinds: a harvest gives Min × the pen's happiness in whole items, and what is left over goes into
+      the next. Something worth a lot grows over several harvests: `Drop.Grown(item, harvests)`. `Validate()` checks the stock is
       sold in the skill's shop, the feed has a source, and the tier. Art: its icon in `art/item_icons/animals.py` (saved to both
       `Items/<id>` and `Nodes/<id>`), its produce's colours in `ANIMALS` in `art/husbandry.py`, and itself in the pen strip (`art/pen_strip.py`). A new feed crop needs its mash colour in
       `MASH` (`art/pen_strip.py`). Barn chores are plain nodes with art from `BARN_CHORES`; their work
@@ -454,11 +469,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - [ ] Another skill's material in its drops (ore, logs, fish, gems, bark; not bones, feathers or hides) is `Drop.AsCargo` (a scouting report
-      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
-      are its signature materials at 50-75% (aim ~62%), the rest small extras. Gems never count as signature
-      materials (a monster whose only one was a gem may have none), and a monster that drops feathers needs none. The Training Yard's dummies need no signature
-      material (their low-level swings are slow; owner's call). Coins carry the value a change moves.
-      The `CombatSideRates` test checks (kills an hour: melee gear of the level).
+      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level. Coins carry the value a change moves (not the
+      2026-12-25 cut to basic materials: owner's call).
+- [ ] Logs, ore, fibres and fish drop on at most a quarter of kills, in small stacks (owner, 2026-12-25): skilling is the
+      source and combat a top-up. The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
 

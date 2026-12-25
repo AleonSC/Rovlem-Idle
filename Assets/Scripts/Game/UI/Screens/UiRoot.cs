@@ -151,6 +151,9 @@ namespace Lemrov.Unity.UI
             fx.Rescan(); // the new screen's cards and buttons get their cosmetic layers
         }
 
+        /// <summary>The in-game Welcome back report (<see cref="OfflineModal"/>) is on screen.</summary>
+        bool AwayReportUp { get { return current == gameScreen && Runner.PendingOfflineReport != null; } }
+
         int devToggledFrame = -1;
 
         void ToggleDev()
@@ -162,7 +165,10 @@ namespace Lemrov.Unity.UI
 
         void OnApplicationPause(bool paused)
         {
-            if (paused && magnifier != null) magnifier.Suspend();
+            if (!paused) return;
+            if (magnifier != null) magnifier.Suspend();
+            // A phone keeps the game as it was, so an open menu would still be there next time.
+            if (gameScreen != null) gameScreen.CloseMenusNow();
         }
 
         /// <summary>The phone is running out of memory: let go of what isn't on screen before it closes the game.</summary>
@@ -179,14 +185,16 @@ namespace Lemrov.Unity.UI
         {
 #if ENABLE_LEGACY_INPUT_MANAGER
             if (Input.GetKeyDown(KeyCode.F1)) ToggleDev();
-            // Android back button arrives as Escape: close the top popup, then a top-bar window.
-            if (Input.GetKeyDown(KeyCode.Escape) && !Popup.CloseTop(app) && current == gameScreen) gameScreen.CloseWindow();
+            // Android back button arrives as Escape: close the top popup, then a top-bar window. Not while the Welcome
+            // back report hides them.
+            if (Input.GetKeyDown(KeyCode.Escape) && !AwayReportUp && !Popup.CloseTop(app) && current == gameScreen) gameScreen.CloseWindow();
 #endif
             // Each step is guarded: one that throws every frame (a bad save tripping a panel) must not stop the rest,
             // above all the keep doors, which would otherwise stay shut over a running game.
             var game = current == gameScreen ? Runner.Game : null;
             RunTimers(); // guards each timer itself
             try { UpdateOrientation(); UpdateSafeArea(); } catch (Exception e) { Report(e); }
+            app.EnableInClassList("away-open", AwayReportUp); // hides what would cover the report (modal.uss)
             try { skin.Apply(game); PlayerLook.Apply(game); PlayerLook.Pulse(Time.unscaledTime); } catch (Exception e) { Report(e); }
             try { fx.Tick(game); } catch (Exception e) { Report(e); }
             try { cursor.Tick(game); } catch (Exception e) { Report(e); }

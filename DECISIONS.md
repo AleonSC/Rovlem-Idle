@@ -12,6 +12,103 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Monsters drop much less of the basic materials
+- Decision: "Cut other monsters too", after being offered: each logs, ore, fibre and fish drop becomes 1 to half its old
+  most, on at most 25% of kills (about a third of before), and told that it breaks the rule that a monster gives its main
+  material at 50-75% of the skilling rate. That floor is gone; the 75% cap stays.
+- Claude's call, not the owner's: the Goblin's coins went from 4-15 to 6-22 (same chance) so its loot is still worth more
+  than a Cow's.
+- Coins: "Leave coins as they are". The loot value this takes away is not made up in coins; the Goblin's raise stays.
+- Rejected: 0 as the lowest roll of those drops. Raised ("i wanted 0 as a base for those"), then "Keep current drops".
+- Why: not given.
+
+## 2026-12-25: The Straw Dummy drops Basic Bark, not Logs
+- Decision: "make straw dummies drop basic bark instead of logs". The Wooden Dummy keeps its Logs, but fewer: "make logs 0-2 for the wooden dummy at 25%", then "fix all monster drops similar to
+  that, where they drop 0-x of something at under 50% chance", "in terms of the basic materials". So it is 1-2 at 25%: no other
+  monster drop could be 0 (the game requires at least 1).
+- Amount: "make it x1 and 25%", after being told the side-source cap (75% of Woodcutting) would mean about 9%. At 25% it is about twice
+  a Normal Tree's Basic Bark an hour: an exception for this drop.
+- Why: not given.
+
+## 2026-12-25: Bandits drop fewer Oak Logs
+- Decision: "make bandit drop 0-1 oak logs". They already dropped 2-4 on 20% of kills, so the chance stays; the owner then asked for
+  0-x drops under 50% to be fixed, so it is 1 on 20%.
+- Why: not given.
+
+## 2026-12-25: Basic weapons come from skilling too
+- Decision: "I want a base 1-90 range that can be obtained solely by skilling like the armours we just reworked", for the weapons of every style. On Claude's check and
+  list: "Go with the list" (chosen over the same list with new arrows for 30, 50 and 70).
+- Why: swords had all ten tiers, but bows and staves had only Hunter's horn weapons at 30, 50 and 70: effect gear, 18 to 86 minutes of work each where a wooden one takes 3 to 5.
+- Approved list (tree's Woodcutting level; monster that also drops the logs):
+  - Willow (worn at 20): the tree opens at 24, was 30; the Skeleton. **Hickory** (30): 34; the Troll, in place of Willow. **Mahogany** (50): 52; the Harpy.
+    **Ebony** (70): 70; the Will-o'-Wisp.
+  - Bows are made at the tree's level and staves 2 later. Stats are the horn weapons' of that level, without the ammo saving; horn stays as the effect option.
+  - Skyshard Ore, the one basic metal no monster dropped, comes from the Frost Giant too, in place of part of its Starsteel Ore.
+  - The new woods are for bows and staves only: no totems, pyres or planks. The monster-only weapons (Troll Club, Wraith Blade, Drakefang, Reaper's Scythe) stay as extras.
+- The looks: "Build it", on `mockups/basic-weapons` (six bows and staves, each with an outline no other tier has), and the whole list was built the same day.
+- Claude chose while building: the new trees' times and XP sit on the curve of the trees around them; Hickory staves take 10 Mud glyphs, Mahogany 10 Smoke, Ebony 14 Magma. The trees'
+  places: an archers' green (Hickory), a jungle temple (Mahogany), a waterhole at sundown (Ebony).
+- The new drops keep to "Monsters drop much less of the basic materials", decided the same day in another session: brought in line when the two were merged (built at about 62% of the
+  skill's rate, now 1 to half that stack on 25% of kills, Starsteel 20%), and the Skeleton's coins stay as they are.
+
+## 2026-12-25: Armour sets get gloves and boots (mockups/gloves-boots)
+- Decision: every plate, leather and robe set gets gloves and boots, five pieces in all. The owner said yes to a mockup of tiers 1, 5 and 10 first, made after the new
+  basic sets were in.
+- Why: "it feels more complete as a player to gear up a full set". Effect gear (Hunter's gloves and boots) stays useful because they plan "an enchantment feature to
+  arcana", with "something that turns items into enchantments to apply to another piece of gear".
+- Rejected: Claude's first advice, to keep the two slots for effect gear only.
+- Order: gloves and boots, then enchanting in Arcana, then effect gear from drops only one monster has.
+- Details (Claude's proposals, seen by the owner before the go-ahead): a set's defence is split over the five pieces and its total stays the same (plate at bronze's scale: 3, 8, 5, 2, 2;
+  it was 4, 10, 6), so monsters need no change; a glove or boot takes 1 bar, hide or fabric; Hunter's three sets stay three pieces, and its gloves and boots keep an effect and no
+  stats; its Crocskin Boots become Mirecroc Boots. For enchanting: same slot only, one a piece, the item is used up, and it can be taken off again for glyphs.
+- Looks: the owner approved the mockup the same day, "yes, build all 60 pieces into the game". The other seven tiers of each style follow it. Built.
+- Claude's calls while building: the Bone Helmet, Golem Helm and Frostplate lose defence by the same split, or one rare piece would beat its set's; gloves and boots don't count towards your
+  armour tier, so effect gear never lowers it.
+
+## 2026-12-25: Basic gear comes from skilling, combat only adds to it
+- Decision: every style has basic gear "that can be crafted from obtaining skilling", one tier every 10 levels up to 90. Combat stays "a source of materials to
+  supplement the Skilling grind". Drops only one monster has are for later gear "with effects or enchantments or something".
+- Why: "I don't like the idea of a fabric that is basically just cloth that already exists being used as a crafting material, especially when it's only dropped from
+  enemies" (about Shroud). Six leather tiers and seven robe tiers had no skilling source.
+- Approved, from Claude's list (skilling source; monsters that also drop it). It replaces parts of the two 2026-12-24 lists below. **New set**, * new to gather:
+  - Leather: 1 Leather (Wild Hare; Cow, Goblin), 2 Hard Leather (Badger*, Hunter 10; Bandit, Wild Ox), 3 Snakeskin (Marsh Adder*, 18; Barrow Viper), 4 Pigskin (Wild
+    Boar; Troll), 5 **Crocskin** (Mire Crocodile; Troll Cave), 6 Frostfur (Snow Fox*, 50; Snow Wolf), 7 **Stonehide** (Stoneback Lizard*, 62; Stone Golem),
+    8 Shadowhide (Shadow Panther*, 70; Wraith), 9 **Mammoth** (Woolly Mammoth*, 80; Frost Giant), 10 Rifthide (Rift Bison*, 90; Rift Stalker).
+  - Robes, all woven by Crafting: 1 Linen (flax; Cow), 2 Cotton (cotton; Bandit), 3 Wool (rabbits, Husbandry 20), 4 **Thistledown** (Thistle Patch*, Foraging), 5 **Lotus**
+    (Lotus Pond*, Foraging 44; Giant Spider), 6 **Sea Silk** (Clam Bed*, Fishing 52; Harpy), 7 Mothsilk (Moth Cocoons*, Foraging 64; Gem Moth), 8 **Nightbloom**
+    (Foraging* 72; Will-o'-Wisp), 9 **Emberweave** (Ember Cotton*, Farming 80; Phoenix), 10 Astral (Rift Cocoons*, Foraging 90; Astral Titan).
+  - Stats, wear levels and Crafting XP stay with the tier; armour a player owns becomes the new set of its tier. Troll, Wyvern and Drake Hides keep dropping (offerings and
+    potions use them); Wyvern Scales, Spider Silk, Harpy Feather, Wispweave and Phoenix Plume stop until the effect gear exists.
+- The owner's change: "swap thisledown and wool so wool is t30 instead". The list had Thistledown at tier 3 and Wool at tier 4, so Claude took it as Wool tier 3 (worn at 20)
+  and Thistledown tier 4 (worn at 30), and asked the owner to confirm, as "t30" could also mean worn at 30.
+- Tier 10: "open tier 10 by skill level alone". The Rift Vein, Rift Bison and Rift Cocoons open at level 90; The Hollow Star gets another reward than the Rift Vein.
+- The looks of the 8 new sets (`mockups/basic-gear`) and that reading of the swap: "this is fine, build it". Built the same day.
+- Details (Claude's choice): the Thistle Patch opens at 28, as 30 is Marsh Herb Beds'. The Hollow Star gives +5% Mining speed for good in the Rift Vein's place, also to players
+  who finished it. The Rift Bison lives in a new hunting land, the Riftlands. Bog Hide is called Croc Hide. A fibre or a scale that stopped dropping became its tier's new
+  material. Robes from tier 4 sell for less, as their cloth is woven now, not a rare drop. Weaving gives about three quarters of sewing's XP, or Crafting would take under 400 hours to 99.
+
+## 2026-12-25: Robes line up with leather: Crafting levels, XP and early defence
+- Decision: "yes, make both changes", on Claude's proposal: robes take the Crafting levels and XP of the leather of their tier, and early robes block more.
+- Why: "How can we bring this in line with the other styles?" Robes opened 1 to 6 Crafting levels after leather, and tiers 1 to 3 had half of plate's defence
+  where later ones have 80% (leather goes from 75% to 90%).
+- Details (Claude's choice): proposed as about 60% climbing evenly to 80%. It climbs 60, 63, 65, 74, 80%, a little slower in the middle, because at an even climb some
+  robes tied the leather piece of their tier, and robes block the least. Tiers 5 to 10 keep their defence.
+
+## 2026-12-25: Archery and Sorcery save ammo through their skill trees
+- Decision: "Archery and sorcery should have a ammo preservation chance for the skill tree".
+- Why: counting the work of making your own ammo, Archery took about 940 hours to 99 and Sorcery 780, over the 250 to 500 the owner wants.
+- Rejected: Claude's suggestion of making arrows and glyphs about 3 times cheaper.
+- Details (Claude's choice): the trees' first side nodes, in the sockets left for them, so no talent is lost: Recover Arrows beside Scavenger, Spare Glyphs
+  beside Transmute, 14% a rank to 70%, at most 90% with horn weapons and the Staghorn set. With it Archery takes about 460 hours and Sorcery 410, ammo included.
+
+## 2026-12-25: Pen rounding, Golden Rams, misplaced levels and the balance tool
+- Decision: "Fix 2, 3, 4, 5" of Claude's list of open issues: pens rounded produce down, Golden Rams paid too much, some levels didn't line up, and
+  `Tools/Balance` tested Archery and Sorcery with no weapon.
+- Why: four Golden Rams made about 70,000 coins an hour where most level 50 work makes 3,000 to 16,000; the Gold Ring, Willow Staff, Glowcap Brew and
+  Starbloom Tonic opened long before their ingredients; amulets and the Willow Bow came long after they could be worn.
+- Details (Claude's choice): the Golden Fleece keeps the owner's price of 2,500 but takes 18 harvests to grow; what a harvest leaves over is kept for every animal.
+  Levels moved, not recipes, and never the level gear is worn at. A test now holds the rule (CONTENT_RULES "Levels line up").
+
 ## 2026-12-25: Every skill takes 250 to 500 hours to 99
 - Decision: "I want exp rates to be between 250-500h for a 99."
 - Why: "The higher end is for things with a lot of utility like crafting, where players will be using it a lot."

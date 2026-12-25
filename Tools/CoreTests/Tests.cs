@@ -101,7 +101,7 @@ static partial class Tests
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("Side sources: Sailing and Thieving materials stay at 50-75% of their own skill", SideSourceRates);
-        Run("Side sources: combat's materials: 1-2 signature ones at 50-75%, the rest under 75%", CombatSideRates);
+        Run("Side sources: combat's materials stay small: at most a quarter of kills, under 75% of their skill's rate", CombatSideRates);
         Run("Combat: the first monsters' loot stays small and grows with their toughness", EarlyLootStaysSmall);
         Run("Side sources: a dungeon's chests stay under 75% of other skills", ChestSideRates);
         Run("Side sources: other skills' materials from gathering nodes stay under 75%", GatheringSideRates);
@@ -111,6 +111,7 @@ static partial class Tests
         Run("Gathering yield: off, one item per gathering action", GatherYield);
         Run("Recipe pace: at base, gathering stays a bit ahead of processing", RecipePace);
         Run("Forge pace: a smithed piece takes at least as long as smelting its bars", ForgePace);
+        Run("Levels line up: no recipe long before its ingredients, no gear long after it can be worn", LevelsLineUp);
         Run("XP pace: every skill takes 250 to 500 hours to 99", HoursToNinetyNine);
         Run("XP pace: an hour of Sorcery's glyphs takes about the work of an hour of arrows", AmmoWork);
         Run("Extra resources: gathering stays ahead with proficiency (not level), keep is capped", ExtraResources);
@@ -269,9 +270,11 @@ static partial class Tests
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
         Run("Aurorite: the gear-only metal of tier 9 (plate at 80, Smithing to 90)", AuroriteTier);
         Run("Astral Rift: the endgame area and gear worn at 90 in every style", AstralRift);
-        Run("Gear ladder: plate, leather and robes every 10 levels, bows and staves at 1/10/20/40/60/80/90, the same bonus steps", GearLadder);
+        Run("Gear ladder: plate, leather, robes, bows and staves every 10 levels, the same bonus steps", GearLadder);
         Run("Gear: the leather tiers, their hides and who drops them", LeatherTiersAndHides);
         Run("Gear: the robe tiers, their fabrics and where each comes from", RobeTiersAndFabrics);
+        Run("Gear: a wood for every tier of bow and staff, all from skilling", WoodWeaponTiers);
+        Run("Gear: every armour set has gloves and boots, its defence split five ways", SetsHaveGlovesAndBoots);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
@@ -292,6 +295,8 @@ static partial class Tests
         Run("Saves: v18 drops the retired Sapphire Geode", MigrateV18Geode);
         Run("Saves: v29 moves each leather piece to its tier's new set; hides stay", MigrateV29Leather);
         Run("Saves: v30 renames each robe to its tier's new set", MigrateV30Robes);
+        Run("Saves: v31 moves each replaced set and its material to its tier's new one", MigrateV31Sets);
+        Run("Saves: v32 renames Hunter's Crocskin Boots to Mirecroc Boots", MigrateV32Mirecroc);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
         Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
         Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);
@@ -318,6 +323,7 @@ static partial class Tests
         Run("Style armour: plate Melee, leather Archery, robes Sorcery; bonuses only with their style", StyleArmour);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
+        Run("Skill trees: Archery's and Sorcery's side node saves ammo, up to 90% with the gear", SkillTreeSavesAmmo);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
         Run("Menu sounds: every clip is there, one per press", MenuSounds);
         Run("Quests: requirements, steps in order, quest nodes and boss only on their step, XP, rewards", QuestFlow);
@@ -414,6 +420,7 @@ static partial class Tests
         Run("Husbandry: place animals from stock; tending raises a need slowly (feed costs a crop), maxes it until the harvest for more produce", PensPlaceAndCare);
         Run("Husbandry: an animal put back keeps its needs", PensKeepNeeds);
         Run("Husbandry: needs fall, harvests every 10 minutes at the pen's happiness, empty slots don't count", PensHarvest);
+        Run("Husbandry: the part of an item a harvest leaves over goes into the next; the Golden Fleece grows over many", PensCarryOver);
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
         Run("Husbandry: the breeding pen: a pair of one kind has a baby every 4 to 12 hours (free), now and then a rare", PensBreeding);
         Run("Husbandry: tending spends no overtime, pen time counts once, no Train daily, pen harvests get no totem bonus", PensFairShare);

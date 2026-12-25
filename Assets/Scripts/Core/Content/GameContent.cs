@@ -464,12 +464,12 @@ namespace Lemrov
                 }
                 if (it.Equip != null)
                 {
-                    // Armour tiers: every helmet, body and legs piece with defence has one; nothing else does.
-                    bool armour = ArmourTiers.Counts(it.Equip.Slot) && it.Equip.Defence > 0 && it.Equip.Covers == null;
+                    // Armour tiers: every helmet, body, legs, gloves and boots piece with defence has one; nothing else does.
+                    bool armour = ArmourTiers.HasTier(it.Equip.Slot) && it.Equip.Defence > 0 && it.Equip.Covers == null;
                     // Training armour (shop-only, level 1) sits below tier 1: it has no tier.
                     bool training = armour && it.ShopPrice > 0 && it.Equip.Level == 1 && it.Equip.ArmourTier == ArmourTiers.None;
                     need(armour ? training || it.Equip.ArmourTier >= 1 && it.Equip.ArmourTier <= ArmourTiers.Max : it.Equip.ArmourTier == ArmourTiers.None,
-                        it.Id + (armour ? ": a helmet, body or legs piece with defence needs an ArmourTier 1.." + ArmourTiers.Max + " (or none: shop-only level 1 training armour)" : ": only helmet, body and legs armour has an ArmourTier"));
+                        it.Id + (armour ? ": a helmet, body, legs, gloves or boots piece with defence needs an ArmourTier 1.." + ArmourTiers.Max + " (or none: shop-only level 1 training armour)" : ": only helmet, body, legs, gloves and boots armour has an ArmourTier"));
                 }
                 if (it.Totem != null)
                     need(it.Totem.XpBonus > 0 && it.Totem.Charges > 0 && it.Category == ItemCategory.Misc && it.Equip == null && it.Heal == 0,
@@ -658,8 +658,10 @@ namespace Lemrov
                             n.Id + ": an animal's PenTier is 0.." + (GameRules.PenTiers - 1) + " and it needs at least that rank");
                         foreach (var d in n.Outputs)
                             need(d.Chance >= 1 && d.OneOf == null && d.Min == d.Max && d.Min > 0, n.Id + ": an animal's produce is a sure amount (Min = Max)");
+                        need(n.Outputs.Count <= PenSlot.MaxOutputs, n.Id + ": an animal gives at most " + PenSlot.MaxOutputs + " kinds of produce (PenSlot.Grown)");
                     }
-                    else need(n.Stock == null && n.Feed == null && n.PenTier == 0 && n.RareOf == null && n.Rare == null, n.Id + ": only animals have a Stock, Feed, PenTier or rare");
+                    else need(n.Stock == null && n.Feed == null && n.PenTier == 0 && n.RareOf == null && n.Rare == null && !n.Outputs.Exists(d => d.Harvests != 0),
+                        n.Id + ": only animals have a Stock, Feed, PenTier, rare or produce that grows over Harvests");
                     foreach (var i in n.Inputs) need(Item(i.ItemId) != null && i.Count > 0, n.Id + ": bad input " + i.ItemId);
                     if (n.Materials.Count > 0)
                     {
@@ -897,27 +899,31 @@ namespace Lemrov
                 need(t.Value > 0 && t.MaxRank >= 1, t.Id + ": talent needs a Value > 0 and MaxRank >= 1");
                 var req = t.Requires == null ? null : Talent(t.Requires);
                 need(t.Requires == null || req != null, t.Id + ": requires unknown talent " + t.Requires);
-                // Three boxes per column, top to bottom: the top one is free, each below needs the one right above it.
+                // Three boxes per column, top to bottom: the top one is free, each below needs the one right above it. A side
+                // node (Side) hangs beside a box and needs the talent in it.
                 need(t.Row >= 0 && t.Row <= 2 && t.Col >= 0, t.Id + ": tree box must be in rows 0-2 and a column >= 0");
-                need((t.Row == 0) == (t.Requires == null), t.Id + (t.Row == 0 ? ": a top-row talent requires nothing" : ": a talent below the top row requires the one above it"));
-                if (req != null) need(req.Col == t.Col && req.Row == t.Row - 1, t.Id + ": must require the talent directly above it (row " + (t.Row - 1) + ", col " + t.Col + ")");
+                need(t.Side >= -1 && t.Side <= 1, t.Id + ": Side is -1 (left), 0 (in its branch) or 1 (right)");
+                need(t.Effect != TalentEffect.FreeAmmo || t.SkillId == SkillIds.Ranged || t.SkillId == SkillIds.Magic, t.Id + ": only Archery and Sorcery use ammo");
+                if (t.Side != 0) need(req != null && req.Side == 0 && req.Col == t.Col && req.Row == t.Row, t.Id + ": a side node requires the talent it hangs beside");
+                else need((t.Row == 0) == (t.Requires == null), t.Id + (t.Row == 0 ? ": a top-row talent requires nothing" : ": a talent below the top row requires the one above it"));
+                if (req != null && t.Side == 0) need(req.Side == 0 && req.Col == t.Col && req.Row == t.Row - 1, t.Id + ": must require the talent directly above it (row " + (t.Row - 1) + ", col " + t.Col + ")");
                 if (req != null)
                 {
                     need(req.SkillId == t.SkillId, t.Id + ": requires " + t.Requires + " from another tree");
                     need(t.RequiresRank >= 1 && t.RequiresRank <= req.MaxRank, t.Id + ": RequiresRank must be 1.." + req.MaxRank);
-                    need(req.Row < t.Row, t.Id + ": must sit in a row below " + t.Requires);
+                    need(req.Row < t.Row || t.Side != 0, t.Id + ": must sit in a row below " + t.Requires);
                 }
                 var seen = new HashSet<string> { t.Id };
                 for (var r = req; r != null; r = r.Requires == null ? null : Talent(r.Requires))
                     if (!seen.Add(r.Id)) { need(false, t.Id + ": Requires chain loops back on itself"); break; }
                 foreach (var o in TalentsFor(t.SkillId))
-                    need(o == t || o.Row != t.Row || o.Col != t.Col, t.Id + ": shares its tree box (row " + t.Row + ", col " + t.Col + ") with " + o.Id);
+                    need(o == t || o.Row != t.Row || o.Col != t.Col || o.Side != t.Side, t.Id + ": shares its tree box (row " + t.Row + ", col " + t.Col + ", side " + t.Side + ") with " + o.Id);
             }
             need(TalentsFor(SkillIds.Hitpoints).Count > 0, "hitpoints: needs its Survival tree (ContentDb.SkillTrees)");
             foreach (var id in CombatStyle.Skills)
             {
                 need(TalentsFor(id).Count > 0, id + ": combat style needs a skill tree (ContentDb.SkillTrees)");
-                double speed = 0, crit = 0, loot = 0;
+                double speed = 0, crit = 0, loot = 0, ammo = 0;
                 int ranks = 0;
                 bool weapon = false;
                 foreach (var t in TalentsFor(id))
@@ -926,8 +932,10 @@ namespace Lemrov
                     if (t.Effect == TalentEffect.Speed) speed += t.Value * t.MaxRank;
                     if (t.Effect == TalentEffect.Crit) crit += t.Value * t.MaxRank;
                     if (t.Effect == TalentEffect.Loot) loot += t.Value * t.MaxRank;
+                    if (t.Effect == TalentEffect.FreeAmmo) ammo += t.Value * t.MaxRank;
                 }
                 need(speed <= GameRules.MaxTalentSpeed && crit <= 0.5 && loot <= 0.5, id + ": a maxed tree gives at most 50% attack speed, crits and double loot");
+                need(ammo <= GameRules.MaxFreeAmmo, id + ": a maxed tree saves more ammo than GameRules.MaxFreeAmmo allows");
                 need(ranks >= Talents.PointsEarned(XpTable.MaxLevel), id + ": the tree has fewer ranks than a level " + XpTable.MaxLevel + " player has points");
                 foreach (var it in ItemList)
                     if (it.Equip != null && it.Equip.Slot == EquipSlot.Weapon && it.Equip.SkillId == id && it.Equip.Level == 1) weapon = true;

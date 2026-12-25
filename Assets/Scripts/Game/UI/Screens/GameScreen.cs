@@ -488,6 +488,13 @@ namespace Lemrov.Unity.UI
             return shown != null && shown.Back();
         }
 
+        /// <summary>The app goes to the background: the dropdowns (Skills, More, ☰) close, so coming back shows the page.
+        /// A window you were working in (gear, potions) stays.</summary>
+        public void CloseMenusNow()
+        {
+            foreach (var w in new Window[] { menuWindow, skillsSheet, moreSheet }) w.CloseNow();
+        }
+
         /// <summary>The Gear button: opens on the shown skill's (or Combat's) loadouts, else on the last set visited or
         /// equipped into (<see cref="Game.LastGearSet"/>, saved). Any combat set opens as the current style's.</summary>
         void OpenGear()

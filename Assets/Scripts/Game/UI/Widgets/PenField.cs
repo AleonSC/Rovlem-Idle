@@ -514,8 +514,14 @@ namespace Lemrov.Unity.UI
                         needBars[k].EnableInClassList("low", v < 25);
                     }
                     var parts = new List<string>();
-                    foreach (var d in animal.Outputs)
-                        parts.Add(game.AnimalYield(index, d) + " / " + d.Min + " " + game.Content.ItemName(d.ItemId));
+                    for (int o = 0; o < animal.Outputs.Count; o++)
+                    {
+                        var d = animal.Outputs[o];
+                        string name = game.Content.ItemName(d.ItemId);
+                        long n = game.AnimalYield(index, o);
+                        if (d.Harvests <= 1) parts.Add(n + " / " + d.Min + " " + name);
+                        else parts.Add(n > 0 ? n + " " + name : name + " " + Math.Floor(game.AnimalGrown(index, o) * 100) + "% grown");
+                    }
                     double bonus = game.AnimalBonus(index);
                     double baby = GameRules.IsBreedSlot(index) ? game.BreedSecondsLeft() : -1;
                     if (GameRules.IsBreedSlot(index))

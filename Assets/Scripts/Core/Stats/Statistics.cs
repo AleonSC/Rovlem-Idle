@@ -125,7 +125,7 @@ namespace Lemrov
         public const string Misses = "combat.misses";
         public const string SpellsCast = "combat.spellsCast";
         public const string ArrowsFired = "combat.arrowsFired";
-        /// <summary>Shots and casts that used no arrow or glyphs: a horn weapon (EquipStats.FreeAmmo) or a full Staghorn set (GearEffect.Thrift).</summary>
+        /// <summary>Shots and casts that used no arrow or glyphs: a horn weapon (EquipStats.FreeAmmo), a full Staghorn set (GearEffect.Thrift) or the skill tree (TalentEffect.FreeAmmo).</summary>
         public const string AmmoSaved = "combat.ammoSaved";
         public const string Deaths = "combat.deaths";
         /// <summary>The Reaper (Reaper.cs): visits, items he took, Marks left, tolls paid (and their coins), XP the Mark cost.</summary>

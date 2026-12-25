@@ -290,6 +290,86 @@ def wild_hive(d, rnd):
             d.point((x + q + 1, y), fill=hexc("#2a1c10"))
 
 
+def thistle_patch(d, rnd):
+    _hill(d, 26, 3, "#5c5a72", 2, 5, 1.5)
+    _hill(d, 33, 1, "#7a5878", 3, 7, .6)  # heather
+    for y in (35, 38):  # a dry-stone wall
+        for x in range(0, BW, 8):
+            d.rectangle([x + y % 4, y, x + y % 4 + 6, y + 2], fill=hexc(rnd.choice(["#8a8278", "#7a7268", "#968e84"])))
+    _ground(d, "#4e6230", "#7e9042", "#33261b")
+    for x in range(5, BW, 11):  # thistles, in flower and in down
+        h = rnd.randint(5, 10)
+        d.line([x, BH - 8, x, BH - 8 - h], fill=hexc("#567a42"))
+        d.rectangle([x - 1, BH - 10 - h, x + 1, BH - 8 - h], fill=hexc("#eeeaf4" if x % 3 else "#a868cc"))
+
+
+def lotus_pond(d, rnd):
+    _hill(d, 27, 2, "#5c6a80", 2, 5, 1.2)
+    _blob_tree(d, rnd, "#48684a")
+    d.rectangle([0, 34, BW, BH], fill=hexc("#4c8094"))  # the water
+    for _ in range(18):
+        x, y = rnd.randrange(BW - 5), rnd.randrange(35, 41)
+        d.line([x, y, x + 4, y], fill=hexc("#a4c8d0"))
+    for x in range(8, BW - 6, 17):  # pads and lotuses
+        y = 37 + x % 3
+        d.ellipse([x - 5, y, x + 5, y + 2], fill=hexc("#4a8a60"))
+        d.polygon([(x - 3, y - 2), (x, y - 4), (x + 3, y - 2), (x, y + 1)], fill=hexc("#f088ac"))
+        d.point((x, y - 2), fill=hexc("#fff0f4"))
+    _ground(d, "#3c5c34", "#64884a", "#2e2820")
+
+
+def moth_cocoons(d, rnd):
+    d.rectangle([0, 10, BW, BH], fill=hexc("#40284e"))
+    _hill(d, 30, 3, "#4a3058", 3, 7)
+    for base in range(0, BW, 10):  # the leaf roof
+        x0, top = base + rnd.randint(0, 5), rnd.randint(-5, 3)
+        _wrap(lambda xx: d.ellipse([xx - 9, top, xx + 9, top + 14], fill=hexc("#2c1c40")), x0)
+    for tx in (22, 86):  # old mulberries
+        d.rectangle([tx, 0, tx + 6, BH - 8], fill=hexc("#3c2a3c"))
+        d.line([tx + 1, 0, tx + 1, BH - 8], fill=hexc("#5c4458"))
+    for x in range(6, BW, 13):  # cocoons on their threads
+        y = 18 + (x * 5) % 9
+        d.line([x, 8, x, y], fill=hexc("#8a6894"))
+        d.ellipse([x - 2, y, x + 2, y + 7], fill=hexc("#d078b4"))
+        d.line([x - 1, y + 2, x - 1, y + 5], fill=hexc("#f8c0e0"))
+    _ground(d, "#38284a", "#5c4468", "#2a1e30")
+
+
+def nightbloom_dell(d, rnd):
+    _hill(d, 28, 2, "#143044", 2, 5, 1)
+    _blob_tree(d, rnd, "#123840")
+    for x in (52, 72):  # a stone arch
+        d.rectangle([x, 20, x + 4, BH - 8], fill=hexc("#4c6a72"))
+        d.line([x, 20, x, BH - 8], fill=hexc("#7c9ca0"))
+    d.arc([52, 10, 76, 32], 180, 360, fill=hexc("#4c6a72"), width=5)
+    _ground(d, "#123834", "#22584c", "#12221e")
+    for x in range(6, BW, 11):  # white blooms
+        y = BH - 10 - (x * 3) % 6
+        d.line([x, y, x, BH - 8], fill=hexc("#3c7a62"))
+        d.line([x - 2, y, x + 2, y], fill=hexc("#dce8ff"))
+        d.line([x, y - 2, x, y + 2], fill=hexc("#ffffff"))
+        d.point((x, y), fill=hexc("#f8c04c"))
+
+
+def rift_cocoons(d, rnd):
+    _hill(d, 29, 3, "#241c54", 2, 5, 1.6)
+    for y in range(2, 30):  # the tear
+        q = 4 * (1 - abs(y - 16) / 14) + 1
+        x = 64 + round(3 * math.sin(y * .3))
+        d.line([x - q, y, x + q, y], fill=hexc("#b88cf8"))
+        if q > 2:
+            d.line([x - q + 1, y, x + q - 1, y], fill=hexc("#60dce4"))
+    for x, h in ((22, 26), (104, 28)):  # bare trees, starry cocoons
+        d.line([x, 40, x, 40 - h], fill=hexc("#5446a0"), width=2)
+        for s, a, b in ((-1, 16, 24), (1, 14, 22), (-1, 22, 30), (1, 22, 28)):
+            d.line([x, 40 - a, x + s * 12, 40 - b], fill=hexc("#5446a0"))
+            d.ellipse([x + s * 10 - 1, 41 - b, x + s * 10 + 2, 47 - b], fill=hexc("#4c6ce0"))
+            d.point((x + s * 10, 43 - b), fill=hexc("#80f4f0"))
+    _ground(d, "#221c48", "#443a84", "#1a1632")
+    for x in range(5, BW, 15):
+        d.line([x, BH - 8, x + 1, BH - 13 + x % 3], fill=hexc("#7cecec"))
+
+
 # node id -> its strip: drawn sky bands (DayLight.Plants keeps a copy), daytime lift (land drawn dark reads as day), draw.
 BARS = {
     "flax_patch": Bar(("#4a6a8c", "#5a7a98", "#7a96ac", "#98b0bc"), 1.0, flax_patch),
@@ -306,6 +386,11 @@ BARS = {
     "silverbark_thicket": Bar(("#3a4454", "#46505e", "#56606c", "#6a7480"), 1.2, silverbark_thicket),
     "starbloom_glade": Bar(("#0c0e24", "#10122c", "#141834", "#1a1e3e"), 1.7, starbloom_glade),
     "wild_hive": Bar(("#4c6a92", "#64809c", "#8c9aa0", "#c4b494"), 1.0, wild_hive),
+    "thistle_patch": Bar(("#4c6c98", "#6482a4", "#94a0ac", "#c8b8a4"), 1.0, thistle_patch),
+    "lotus_pond": Bar(("#5a6a98", "#8084a8", "#b096a4", "#d8b09c"), 1.0, lotus_pond),
+    "moth_cocoons": Bar(("#30204a", "#3a2654", "#442c5c", "#4e3264"), 1.4, moth_cocoons),
+    "nightbloom_dell": Bar(("#0a1830", "#0e2038", "#122a42", "#18344c"), 1.7, nightbloom_dell),
+    "rift_cocoons": Bar(("#120e30", "#18123c", "#201848", "#2a1e58"), 1.7, rift_cocoons),
 }
 
 

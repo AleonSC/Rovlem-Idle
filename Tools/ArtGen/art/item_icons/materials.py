@@ -4,7 +4,8 @@ import math
 
 from ..beasts.clay import ramp
 from ..plain import CREAM, EMBER, GLASS, GOLD, HIDE, INK, LEAF, RED, SACK, SEA, SLATE, STONE, WHITE, WOOD, box, flat, oval, plain, roll, shaped, slant
-from .cloth import BEAR, BROWNFUR, CROC, FUR, LEATHER, MIST, PIG, SCALE, SHADOW, SNAKE, WOLF, cracks, diamonds
+from ..crafting import WEAPON_WOOD
+from .cloth import BEAR, BROWNFUR, CROC, FUR, DRAKE, LEATHER, MAMMOTH, MIST, PIG, SHADOW, SLABS, SNAKE, TROLL, WOLF, WYVERN, cracks, diamonds, locks, moss, slabs
 from .kit import BONE, COPPER, CYAN, METALS, MOSS, NIGHT, PINK, TEAL, mirror, star
 from .plate import cross, diamond, leaf, sun
 from .robes import FLEECE
@@ -24,7 +25,9 @@ ROCK = ramp("#2a2624", "#524c48", "#7c746e", "#a8a098", "#d8d0c8")
 CUT = {"normal": ramp("#5c3c1c", "#a87840", "#dcb070", "#f4d4a0", "#fff0d0"), "oak": ramp("#4c2c12", "#8c5c2c", "#bc8848", "#dcb074", "#f8d8a8"),
        "willow": ramp("#4c4c18", "#90903c", "#c8c868", "#e8e89c", "#fcfcd0"), "maple": ramp("#602c10", "#b06430", "#ec9c58", "#fcc48c", "#ffe8c4"),
        "yew": ramp("#481c10", "#8c4028", "#c46c48", "#e89c78", "#ffd0b4"), "ironwood": ramp("#283444", "#586c84", "#8ca4bc", "#bcd0e0", "#ecf4fc"),
-       "elderwood": ramp("#3c2060", "#7850ac", "#ac80dc", "#d4b4f8", "#f4e4ff")}
+       "elderwood": ramp("#3c2060", "#7850ac", "#ac80dc", "#d4b4f8", "#f4e4ff"),
+       "hickory": ramp("#5c4420", "#a88448", "#dcbc7c", "#f4dcac", "#fff4d8"), "mahogany": ramp("#541814", "#983c30", "#d46c54", "#f0a084", "#ffd4c0"),
+       "ebony": ramp("#14121c", "#2e2a38", "#4a4658", "#787288", "#b4aec4")}
 
 
 # ---------------- Wood ----------------
@@ -58,6 +61,26 @@ def drooping(c, col):
     c.curve([(0, 27, 1.2), (6, 29, 1.2), (12, 25, 1)], WOOD)
     for x, y in ((4.6, 28), (11, 26)):
         c.plate([(x - 2, y - 2), (x, y + 1), (x + 2.4, y - 3), (x + 1.4, y - 9), (x - .6, y - 11)], col, bevel=1)
+
+
+def nuts(c, col):
+    """Two hickory nuts in their husks."""
+    for x, y in ((3, 25), (10, 22.6)):
+        c.ball(x, y, 4, 4.2, col)
+        c.carve([(x, y + 3.6), (x + .4, y - 3.4)], 1)
+
+
+def broad(c, col):
+    """One long glossy leaf, its rib down the middle."""
+    c.plate([(0, 24), (2.4, 28.6), (7.4, 30.4), (13.4, 28), (15, 24.4), (9.6, 22.4), (4, 22)], col, bevel=1.3)
+    c.carve([(1.6, 24.6), (12.6, 26.6)], 1)
+
+
+def pale_ring(c):
+    """Black wood in a pale jacket: all ebony shows is the rim."""
+    oval(c, 6, 10.4, 6.2, 7.2, CREAM, 3)
+    oval(c, 6, 10.4, 5, 5.9, CUT["ebony"], 1)
+    oval(c, 6, 10.4, 2.6, 3.2, CUT["ebony"], 3)
 
 
 def berries(c, col):
@@ -419,14 +442,18 @@ def mane(c):
     for y in (26.4, 21.4, 16.4, 11.4, 7):
         c.ball(0, y, 4, 3.6, BROWNFUR)
     for x, y in ((-7, 21), (7, 19), (-6, 11), (7, 9)):
-        c.ball(x, y, 1.7, 1.7, LEATHER["trollhide"], lift=1)
+        c.ball(x, y, 1.7, 1.7, TROLL, lift=1)
 
 
-def scales(c):
-    """A handful of a wyvern's scales, one over the other."""
-    for y, xs in ((22, (-9, 0, 9)), (15.6, (-4.6, 4.6)), (9, (-9, 0, 9))):
-        for x in xs:
-            c.plate([(x - 5, y + 6), (x + 5, y + 6), (x + 5, y), (x, y - 6.4), (x - 5, y)], SCALE, bevel=1.8)
+def slabbed(c):
+    """Stone plates in rows, moss between them."""
+    slabs(c, ((-4.4, 23, 7, 4.8), (4, 23, 7, 4.8), (-5.4, 17, 4.6, 4.8), (.4, 17, 5.4, 4.8), (5.8, 17, 4, 4.8), (-3.8, 11, 6, 4.8), (3.6, 11, 6.4, 4.8), (0, 6, 5, 3.4)))
+    moss(c, ((-10, 23.4), (3, 19.8), (-7, 7.6)))
+
+
+def shaggy(c):
+    for x, y in ((-8, 23.4), (-2.6, 24.6), (3, 24), (8, 23), (-5, 18), (.4, 18.6), (5.6, 17.6), (-5, 11.6), (.6, 12.4), (5.4, 11), (-1.6, 6.6), (3.4, 6.4)):
+        locks(c, ((x, y),))
 
 
 def furry(col):
@@ -492,8 +519,8 @@ def hide_fox(c):
 
 
 HIDES = {"leather": hide(LEATHER["leather"], spine), "hard": hide(LEATHER["hardleather"], ribs),
-         "bog": hide(CROC, scutes), "troll": hide(LEATHER["trollhide"], mane), "scale": plain(scales),
-         "wyvern": hide(LEATHER["wyvernhide"], spined(GOLD)), "frost": hide(LEATHER["frostfur"], spine, furry(FUR)), "drake": hide(LEATHER["drakehide"], plated),
+         "bog": hide(CROC, scutes), "troll": hide(TROLL, mane), "stone": hide(SLABS, slabbed), "mammoth": hide(MAMMOTH, shaggy, furry(MAMMOTH)),
+         "wyvern": hide(WYVERN, spined(GOLD)), "frost": hide(LEATHER["frostfur"], spine, furry(FUR)), "drake": hide(DRAKE, plated),
          "rift": hide(LEATHER["rifthide"], torn_sky), "snake": plain(hide_snake), "pig": plain(hide_pig), "shadow": plain(hide_shadow), "fox": plain(hide_fox)}
 
 
@@ -602,10 +629,11 @@ def coins(c):
 
 
 LOGS = {"normal": log("normal"), "oak": log("oak", twig(lobed, LEAF)), "willow": log("willow", twig(drooping, MOSS)), "maple": log("maple", twig(lobed, RED)),
-        "yew": log("yew", twig(berries, RED)), "ironwood": log("ironwood", bound(SILVER)), "elderwood": log("elderwood", glowing(PINK))}
+        "yew": log("yew", twig(berries, RED)), "ironwood": log("ironwood", bound(SILVER)), "elderwood": log("elderwood", glowing(PINK)),
+        "hickory": log("hickory", twig(nuts, LEAF)), "mahogany": log("mahogany", twig(broad, LEAF)), "ebony": log("ebony", pale_ring)}
 ICONS = {
     **{"log_" + w: i for w, i in LOGS.items()},
-    **{"plank" if w == "normal" else "plank_" + w: planks(w) for w in LOGS},
+    **{"plank" if w == "normal" else "plank_" + w: planks(w) for w in LOGS if w not in WEAPON_WOOD},
     **{"ore_" + m: i for m, i in ORES.items()},
     "coal": plain(coal), "clay": plain(clay), "sand": plain(sand),
     **{"bar_" + m: bar(col, SIGNS.get(m)) for m, col in METALS.items()}, "bar_silver": bar(SILVER), "bar_gold": bar(GOLD),

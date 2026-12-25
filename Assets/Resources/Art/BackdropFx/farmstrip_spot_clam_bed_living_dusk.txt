@@ -1,0 +1,20 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_clam_bed_living_dusk.
+scene 960 72
+loop farmstrip_spot_clam_bed_dusk 0 0 6 1 1
+loop farmstrip_spot_clam_bed_dusk_water 0 36 6 24 2
+loop farmstrip_spot_clam_bed_dusk_0 30 5 6 24 24
+loop farmstrip_spot_clam_bed_dusk_1 75 33 6 24 24
+loop farmstrip_spot_clam_bed_dusk_2 127 10 6 24 24
+loop farmstrip_spot_clam_bed_dusk_3 184 34 6 24 24
+loop farmstrip_spot_clam_bed_dusk_4 236 15 6 24 24
+loop farmstrip_spot_clam_bed_dusk_5 339 9 6 24 24
+loop farmstrip_spot_clam_bed_dusk_6 430 14 6 24 24
+loop farmstrip_spot_clam_bed_dusk_7 545 8 6 24 24
+loop farmstrip_spot_clam_bed_dusk_8 648 13 6 24 24
+loop farmstrip_spot_clam_bed_dusk_9 715 33 6 24 24
+loop farmstrip_spot_clam_bed_dusk_10 751 7 6 24 24
+loop farmstrip_spot_clam_bed_dusk_11 824 34 6 24 24
+loop farmstrip_spot_clam_bed_dusk_12 854 12 6 24 24
+loop farmstrip_spot_clam_bed_dusk_motes 0 10 6 24 6
+loop farmstrip_spot_clam_bed_dusk_motes 320 10 6 24 6
+loop farmstrip_spot_clam_bed_dusk_motes 640 10 6 24 6

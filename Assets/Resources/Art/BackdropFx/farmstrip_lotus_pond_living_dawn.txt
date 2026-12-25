@@ -1,0 +1,15 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_lotus_pond_living_dawn.
+scene 960 72
+loop farmstrip_lotus_pond_dawn 0 0 6 1 1
+loop farmstrip_lotus_pond_dawn_gust 0 9 2 8 2
+loop farmstrip_lotus_pond_dawn_0 0 36 6 24 24
+loop farmstrip_lotus_pond_dawn_1 22 25 6 24 23
+loop farmstrip_lotus_pond_dawn_2 121 31 6 24 17
+loop farmstrip_lotus_pond_dawn_3 254 37 6 24 24
+loop farmstrip_lotus_pond_dawn_4 289 35 6 24 16
+loop farmstrip_lotus_pond_dawn_5 438 36 6 24 17
+loop farmstrip_lotus_pond_dawn_6 568 32 6 24 16
+loop farmstrip_lotus_pond_dawn_7 708 24 6 24 8
+loop farmstrip_lotus_pond_dawn_motes 0 10 6 24 6
+loop farmstrip_lotus_pond_dawn_motes 320 10 6 24 6
+loop farmstrip_lotus_pond_dawn_motes 640 10 6 24 6

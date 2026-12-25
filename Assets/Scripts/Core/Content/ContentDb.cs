@@ -65,7 +65,7 @@ namespace Lemrov
         // so gathering's coins per hour stay about where they were (items already worth 1-2 can't drop that far: those
         // nodes earn more). Every side source (Sailing, Thieving, monsters, Farming, another gathering skill's node,
         // like Foraging's silverbark) gives as many more as the home skill's best node at its level gained, so it keeps
-        // its 50-75% share (CONTENT_RULES); quest bosses, nests and map finds give as many more as the price fell.
+        // its share (CONTENT_RULES); quest bosses, nests and map finds give as many more as the price fell.
 
         static readonly string[] GatherYieldSkills = { "woodcutting", "mining", "fishing", "foraging" };
 
@@ -350,7 +350,20 @@ namespace Lemrov
             }
         }
 
-        /// <param name="tier">Armour tier (ArmourTiers) of a helmet, body or legs piece; 0 for anything else.</param>
+        /// <summary>A side node: hangs right (<paramref name="side"/> 1) or left (-1) of the talent <paramref name="beside"/>, which it needs.</summary>
+        static void SideNode(GameContent c, string skillId, string beside, int side, TalentDef t)
+        {
+            var at = c.Talent(skillId + "_" + beside);
+            t.Id = skillId + "_" + t.Id;
+            t.SkillId = skillId;
+            t.Col = at.Col;
+            t.Row = at.Row;
+            t.Side = side;
+            t.Requires = at.Id;
+            c.AddTalent(t);
+        }
+
+        /// <param name="tier">Armour tier (ArmourTiers) of armour with defence (ArmourTiers.HasTier); 0 for anything else.</param>
         static ItemDef Wear(ItemDef it, EquipSlot slot, int accuracy, int strength, int defence, string skillId, int level, int tier = 0)
         {
             it.Equip = new EquipStats { Slot = slot, Accuracy = accuracy, Strength = strength, Defence = defence, SkillId = skillId, Level = level, ArmourTier = tier };
