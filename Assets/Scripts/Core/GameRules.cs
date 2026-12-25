@@ -88,7 +88,7 @@ namespace Lemrov
         public const double CritDamage = 1.5;
         /// <summary>Levels in a combat style per skill point for its tree.</summary>
         public const int LevelsPerSkillPoint = 3;
-        /// <summary>Style proficiency XP per point of damage a landed hit deals (Abilities.cs): a little slower than the style's XP.</summary>
+        /// <summary>Style proficiency XP per point of damage a landed hit deals (Abilities.cs): a little faster than the style's XP.</summary>
         public const double ProficiencyPerDamage = 0.3;
         /// <summary>Execute is only ready while the enemy is under this share of its HP.</summary>
         public const double ExecuteBelow = 0.25;
@@ -322,6 +322,12 @@ namespace Lemrov
             return System.Math.Round(4.9 + 10.3 * System.Math.Sqrt(System.Math.Max(0, level - 1) / 98.0), 1);
         }
 
+        /// <summary>A dish's XP an hour of cooking, by its level like the time: 21.6K at 1 rising to 48K at 99, fastest early.</summary>
+        public static double DishXpPerHour(int level)
+        {
+            return 21600 + 26400 * System.Math.Pow(System.Math.Max(0, level - 1) / 98.0, 0.4);
+        }
+
         public static double PotionSeconds(int level)
         {
             return System.Math.Round(10 + 20 * System.Math.Min(1.0, System.Math.Max(0, level - 1) / 94.0), 1);
@@ -330,6 +336,11 @@ namespace Lemrov
         // Forge pace (ContentDb.ForgePace): a Smithing recipe made from bars takes ForgeTime times the time to smelt all
         // its bars (a 5-bar platebody 5x a sword), so every piece of a metal gives the same XP per hour.
         public const double ForgeTime = 1.5;
+
+        // XP pace (the HoursToNinetyNine test): a skill takes this many hours to 99 at base speed, from nothing, gathering and
+        // making every material yourself (combat: the fighting alone). Skills whose goods other skills keep using (Crafting,
+        // Smithing, Herblore...) sit near the top.
+        public const double HoursTo99Min = 250, HoursTo99Max = 500;
 
         // Overtime (Game.BuyOvertime): pay a skill's hired workers to work harder for a while.
         /// <summary>Each hired worker (not you) works this much faster during overtime: 5 workers → ×7 instead of ×5.</summary>

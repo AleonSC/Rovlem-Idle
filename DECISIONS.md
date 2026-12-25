@@ -12,6 +12,25 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Every skill takes 250 to 500 hours to 99
+- Decision: "I want exp rates to be between 250-500h for a 99."
+- Why: "The higher end is for things with a lot of utility like crafting, where players will be using it a lot."
+- Details (Claude's choice): hours are counted as in the audit the owner answered: base speed, no upgrades or boosts, every material gathered and made
+  by you; combat counts the fighting alone. A test holds every skill to it. Crafting went from 90 to about 475, Fletching 241 to 410, Cooking 263 to
+  400. Farming and Husbandry fit it both ways: chores alone just under 500, everything full just over 250. Combat's three styles changed by one number, so
+  Archery and Sorcery (about 260) stay quicker than Melee (350). Construction and Devotion (320-340) stay at the low end: few other skills use what they make.
+
+## 2026-12-25: Sorcery is much cheaper to keep up
+- Decision: "rebalance the sorcerery to be much less to sustain".
+- Why: from the audit: at high levels an hour of casting took about 40 hours of gathering and writing glyphs, against about 2 for Archery.
+- Details (Claude's choice): the same bark makes 5 times the glyphs; spells cost what they did. It now matches Archery's arrows level by level (a test holds
+  it), and each glyph sells for less so Inscription earns about the same coins.
+
+## 2026-12-25: The Trading Post replaced the Exchange; Construction is basically done
+- Decision: "Exchange is off because it's now the trading post. Construction is basically done, that was leftover." The docs no longer call one paused
+  and the other a work in progress.
+- Why: as above.
+
 ## 2026-12-24: The Eat button waits 1.5 seconds, auto-eat 3
 - Decision: "Make it so the manual eat cool down is only 1.5 seconds" and "Put auto eat at 3s" (both were 4, one shared wait).
 - Why: not given.

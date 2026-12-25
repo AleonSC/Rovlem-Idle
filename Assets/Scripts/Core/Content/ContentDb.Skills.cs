@@ -74,22 +74,22 @@ namespace Lemrov
             Node(mining, "rock_gold", "Gold Rock", 45, 5.8, 27.7, "ore_gold");
             Node(mining, "rock_duskite", "Duskite Rock", 50, 7.2, 36.0, "ore_duskite");
             // Starmetal rocks carry sapphires (the Vein and the Fallen Star too): the mined source of them past 60.
-            var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 10.85, 60.8, "ore_starsteel");
+            var starsteel = Node(mining, "rock_starsteel", "Starsteel Rock", 60, 10.85, 66, "ore_starsteel");
             starsteel.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
-            Node(mining, "rock_skyshard", "Skyshard Rock", 70, 8.65, 53.3, "ore_skyshard");
-            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 10.1, 67.8, "ore_aurorite");
+            Node(mining, "rock_skyshard", "Skyshard Rock", 70, 8.65, 58, "ore_skyshard");
+            Node(mining, "rock_aurorite", "Aurorite Rock", 80, 10.1, 74, "ore_aurorite");
             // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
-            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 10.85, 79.6, "ore_astralite");
+            var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 10.85, 87, "ore_astralite");
             riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
             riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
             var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 8.65, 26.0, "coal");
             seam.Outputs[0] = new Drop("coal", 3, 5);
             seam.Outputs.Add(new Drop("sapphire", 1, 1, 0.016));
-            var vein = Node(mining, "rock_starsteel_vein", "Rich Starsteel Vein", 90, 11.55, 86.6, "ore_starsteel");
+            var vein = Node(mining, "rock_starsteel_vein", "Rich Starsteel Vein", 90, 11.55, 94.4, "ore_starsteel");
             vein.Outputs[0] = new Drop("ore_starsteel", 1, 2);
             vein.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
-            var star = Node(mining, "rock_fallen_star", "Fallen Star", 99, 13.0, 104.0, "ore_starsteel");
+            var star = Node(mining, "rock_fallen_star", "Fallen Star", 99, 13.0, 113, "ore_starsteel");
             star.Outputs[0] = new Drop("ore_starsteel", 2, 3);
             star.Outputs.Add(new Drop("sapphire", 1, 2, 0.08));
             // Gem rocks: one per gem, a gem every swing (4.35s for amethyst up to 7.2s for diamond), worth about the ore of the level.
@@ -591,17 +591,17 @@ namespace Lemrov
             var crudeStaff = Wear(Item(c, "crude_staff", "Crude Staff", ItemCategory.Equipment, crudeValue), EquipSlot.Weapon, 4, 3, 0, SkillIds.Magic, 1);
             Recipe(crafting, "craft_crude_staff", crudeStaff.Name, 1, 3.0, 8, crudeStaff.Id, new ItemStack("log_normal", 4)).Group = "Staves";
 
-            // Totems: one per wood and kind, carved in one step (30s for plain wood up to 10 minutes for elderwood; XP per second kept) from 15 logs, feathers (skilling) or bones (combat) and the
+            // Totems: one per wood and kind, carved in one step (30s for plain wood up to 10 minutes for elderwood; TotemXp is XP a second: counting the materials, Crafting's best) from 15 logs, feathers (skilling) or bones (combat) and the
             // wood's gem (none for plain wood). Better wood: bigger bonus (+5% to +20%) and more charges (500 to 2,000).
             // Ids from Totems.ItemId (totem_oak, bone_totem_oak); the old tiers II-V (totem_oak_3) load as these.
             var logs = new[] {
-                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 500, Xp = 10.0, Extra = 5, Gem = (string)null },
-                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.075, Charges = 750, Xp = 20.0, Extra = 6, Gem = "amethyst" },
-                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.10, Charges = 1000, Xp = 32.0, Extra = 8, Gem = "amethyst" },
-                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.125, Charges = 1250, Xp = 48.0, Extra = 10, Gem = "sapphire" },
-                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.15, Charges = 1500, Xp = 68.0, Extra = 12, Gem = "emerald" },
-                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.175, Charges = 1750, Xp = 90.0, Extra = 15, Gem = "ruby" },
-                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.20, Charges = 2000, Xp = 120.0, Extra = 20, Gem = "diamond" } };
+                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 500, Xp = 10.0, TotemXp = 6.0, Extra = 5, Gem = (string)null },
+                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.075, Charges = 750, Xp = 14.0, TotemXp = 9.0, Extra = 6, Gem = "amethyst" },
+                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.10, Charges = 1000, Xp = 18.0, TotemXp = 9.5, Extra = 8, Gem = "amethyst" },
+                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.125, Charges = 1250, Xp = 23.0, TotemXp = 10.0, Extra = 10, Gem = "sapphire" },
+                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.15, Charges = 1500, Xp = 28.0, TotemXp = 10.4, Extra = 12, Gem = "emerald" },
+                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.175, Charges = 1750, Xp = 31.0, TotemXp = 10.8, Extra = 15, Gem = "ruby" },
+                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.20, Charges = 2000, Xp = 33.0, TotemXp = 11.2, Extra = 20, Gem = "diamond" } };
             for (int w = 0; w < logs.Length; w++)
             {
                 var t = logs[w];
@@ -621,7 +621,7 @@ namespace Lemrov
                     int lvl = Math.Min(90, t.Lvl + (combat ? 3 : 0));
                     var inputs = new List<ItemStack> { new ItemStack(t.Log, Totems.Logs), new ItemStack(extra, nExtra) };
                     if (t.Gem != null) inputs.Add(new ItemStack(t.Gem, 1));
-                    Recipe(crafting, "craft_" + id, it.Name, lvl, sec, Math.Round(t.Xp * 0.6 * sec), id, inputs.ToArray()).Group = combat ? "Bone Totems" : "Totems";
+                    Recipe(crafting, "craft_" + id, it.Name, lvl, sec, Math.Round(t.TotemXp * sec), id, inputs.ToArray()).Group = combat ? "Bone Totems" : "Totems";
                 }
             }
 
@@ -659,7 +659,7 @@ namespace Lemrov
             }
             // The Astral Bow and Staff (worn at 95, above every other piece): elderwood carved around astralite bars from the Astral Rift, then
             // strung (Fletching) or inscribed with soul glyphs (Inscription, StaffInscriptions) like the others.
-            const double astralMult = 10.75, astralXp = 150;
+            const double astralMult = 10.75, astralXp = 35;
             foreach (var k in new[] {
                 new { Id = "bow_astral", N = "Astral Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = 97, G = "Bows" },
                 new { Id = "staff_astral", N = "Astral Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = 98, G = "Staves" } })
@@ -680,11 +680,11 @@ namespace Lemrov
             // Every piece of jewellery: one bar (or a gold ring) + one gem, 4s. Amulets: the gem of the metal's tier,, worn in the Amulet slot (combat level of the metal's gear).
             var amulets = new[] {
                 new { M = "bronze", N = "Bronze", Lvl = 20, Gem = "amethyst", Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
-                new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Acc = 4, Str = 2, Wear = 10, Xp = 70.0 },
-                new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Acc = 6, Str = 3, Wear = 20, Xp = 110.0 },
-                new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Acc = 9, Str = 5, Wear = 40, Xp = 160.0 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Acc = 12, Str = 7, Wear = 60, Xp = 220.0 },
-                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Acc = 15, Str = 9, Wear = 80, Xp = 290.0 } };
+                new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Acc = 4, Str = 2, Wear = 10, Xp = 60.0 },
+                new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Acc = 6, Str = 3, Wear = 20, Xp = 80.0 },
+                new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Acc = 9, Str = 5, Wear = 40, Xp = 95.0 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Acc = 12, Str = 7, Wear = 60, Xp = 110.0 },
+                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Acc = 15, Str = 9, Wear = 80, Xp = 130.0 } };
             foreach (var a in amulets)
             {
                 string bar = "bar_" + a.M;
@@ -693,7 +693,7 @@ namespace Lemrov
                 Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 1), new ItemStack(a.Gem, 1)).Group = "Jewellery";
             }
             // A gold ring from a gold bar, so rings no longer wait on a lucky drop (monsters still drop them).
-            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 60, "gold_ring", new ItemStack("bar_gold", 1)).Group = "Jewellery";
+            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 40, "gold_ring", new ItemStack("bar_gold", 1)).Group = "Jewellery";
             // Rings: a gold ring set with a gem, one per gem (GemDef.Ring*).
             foreach (var g in Gems)
             {
@@ -712,7 +712,7 @@ namespace Lemrov
                         var it = Wear(Item(c, metal.M + "_" + jg.Gem + (band ? "_band" : "_pendant"), metal.N + " " + gemName + (band ? " Band" : " Pendant"), ItemCategory.Equipment,
                             (int)Math.Round((bars * c.Item(bar).SellValue + c.Item(jg.Gem).SellValue) * 1.15)), Jewellery.SlotOf(kind), 0, 0, 0, null, 1);
                         it.Jewel = new JewelDef { Skills = jg.Skills, Kind = kind, Value = metal.V };
-                        Recipe(crafting, "craft_" + it.Id, it.Name, metal.Lvl, 4.0, 20 + 2.0 * metal.Lvl * (band ? 1 : 1.4), it.Id, new ItemStack(bar, bars), new ItemStack(jg.Gem, 1)).Group = "Skilling Jewellery";
+                        Recipe(crafting, "craft_" + it.Id, it.Name, metal.Lvl, 4.0, 35 + metal.Lvl * (band ? 0.6 : 0.8), it.Id, new ItemStack(bar, bars), new ItemStack(jg.Gem, 1)).Group = "Skilling Jewellery";
                     }
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
@@ -757,12 +757,12 @@ namespace Lemrov
                 new { Id = "iron", N = "Iron", Bar = "bar_iron", Log = "log_oak", Lvl = 10, Craft = 12, Max = 7, Acc = 7, Xp = 14.0, Out = 10 },
                 new { Id = "steel", N = "Steel", Bar = "bar_steel", Log = "log_willow", Lvl = 20, Craft = 30, Max = 10, Acc = 9, Xp = 24.0, Out = 10 },
                 new { Id = "duskite", N = "Duskite", Bar = "bar_duskite", Log = "log_maple", Lvl = 40, Craft = 45, Max = 17, Acc = 14, Xp = 40.0, Out = 10 },
-                new { Id = "barbed_yew", N = "Barbed Yew", Bar = "fang", Log = "log_yew", Lvl = 60, Craft = 60, Max = 22, Acc = 20, Xp = 60.0, Out = 10 },
-                new { Id = "starsteel", N = "Starsteel", Bar = "bar_starsteel", Log = "log_yew", Lvl = 60, Craft = 60, Max = 28, Acc = 20, Xp = 60.0, Out = 10 },
-                new { Id = "barbed_ironwood", N = "Barbed Ironwood", Bar = "fang", Log = "log_ironwood", Lvl = 75, Craft = 75, Max = 32, Acc = 26, Xp = 80.0, Out = 10 },
-                new { Id = "ironwood", N = "Ironwood", Bar = "bar_starsteel", Log = "log_ironwood", Lvl = 75, Craft = 75, Max = 40, Acc = 26, Xp = 80.0, Out = 10 },
-                new { Id = "barbed_elderwood", N = "Barbed Elderwood", Bar = "fang", Log = "log_elderwood", Lvl = 90, Craft = 90, Max = 43, Acc = 30, Xp = 105.0, Out = 10 },
-                new { Id = "elderwood", N = "Elderwood", Bar = "bar_starsteel", Log = "log_elderwood", Lvl = 90, Craft = 90, Max = 54, Acc = 30, Xp = 105.0, Out = 10 } })
+                new { Id = "barbed_yew", N = "Barbed Yew", Bar = "fang", Log = "log_yew", Lvl = 60, Craft = 60, Max = 22, Acc = 20, Xp = 42.0, Out = 10 },
+                new { Id = "starsteel", N = "Starsteel", Bar = "bar_starsteel", Log = "log_yew", Lvl = 60, Craft = 60, Max = 28, Acc = 20, Xp = 42.0, Out = 10 },
+                new { Id = "barbed_ironwood", N = "Barbed Ironwood", Bar = "fang", Log = "log_ironwood", Lvl = 75, Craft = 75, Max = 32, Acc = 26, Xp = 48.0, Out = 10 },
+                new { Id = "ironwood", N = "Ironwood", Bar = "bar_starsteel", Log = "log_ironwood", Lvl = 75, Craft = 75, Max = 40, Acc = 26, Xp = 48.0, Out = 10 },
+                new { Id = "barbed_elderwood", N = "Barbed Elderwood", Bar = "fang", Log = "log_elderwood", Lvl = 90, Craft = 90, Max = 43, Acc = 30, Xp = 55.0, Out = 10 },
+                new { Id = "elderwood", N = "Elderwood", Bar = "bar_starsteel", Log = "log_elderwood", Lvl = 90, Craft = 90, Max = 54, Acc = 30, Xp = 55.0, Out = 10 } })
             {
                 int feathers = t.Bar == "" ? 1 : 2;
                 // Never worth less than what went in (rounding once made bronze arrows lose coins).
@@ -861,38 +861,40 @@ namespace Lemrov
 
         /// <summary>
         /// Inscription in three tiers. Basic glyphs (Air, Water, Earth, Fire) take one bark of the player's pick (Barks:
-        /// better bark, more glyphs). Combination glyphs bind two basic glyphs with Silverbark, and the top glyphs (Void,
-        /// Soul) bind two combination glyphs with Silverbark. Every binding uses 1 Silverbark + 2 of each glyph for 2.
+        /// better bark, more glyphs) for 5. Combination glyphs bind two basic glyphs with Silverbark, and the top glyphs
+        /// (Void, Soul) bind two combination glyphs with Silverbark. Every binding uses 1 Silverbark + 2 of each glyph for 10,
+        /// so an hour of Sorcery's glyphs takes about the work of an hour of Archery's arrows (the AmmoWork test).
         /// XP is per action, not per glyph.
         /// </summary>
         static void InscriptionRecipes(GameContent c, SkillDef inscription)
         {
             foreach (var g in new[] {
-                new { Id = "air", N = "Air", Lvl = 1, Sec = 2.5, Xp = 6.0, Value = 4, A = "", B = "" },
-                new { Id = "water", N = "Water", Lvl = 5, Sec = 2.5, Xp = 8.0, Value = 5, A = "", B = "" },
-                new { Id = "earth", N = "Earth", Lvl = 10, Sec = 2.5, Xp = 10.0, Value = 6, A = "", B = "" },
-                new { Id = "fire", N = "Fire", Lvl = 15, Sec = 2.5, Xp = 12.0, Value = 7, A = "", B = "" },
-                new { Id = "dust", N = "Dust", Lvl = 30, Sec = 3.5, Xp = 30.0, Value = 24, A = "air", B = "earth" },
-                new { Id = "mud", N = "Mud", Lvl = 35, Sec = 3.5, Xp = 34.0, Value = 27, A = "water", B = "earth" },
-                new { Id = "storm", N = "Storm", Lvl = 40, Sec = 3.5, Xp = 38.0, Value = 28, A = "air", B = "water" },
-                new { Id = "smoke", N = "Smoke", Lvl = 45, Sec = 3.5, Xp = 42.0, Value = 30, A = "air", B = "fire" },
-                new { Id = "steam", N = "Steam", Lvl = 50, Sec = 3.5, Xp = 46.0, Value = 33, A = "water", B = "fire" },
-                new { Id = "magma", N = "Magma", Lvl = 60, Sec = 4.0, Xp = 55.0, Value = 36, A = "earth", B = "fire" },
-                new { Id = "void", N = "Void", Lvl = 75, Sec = 4.5, Xp = 80.0, Value = 75, A = "smoke", B = "dust" },
-                new { Id = "soul", N = "Soul", Lvl = 90, Sec = 5.0, Xp = 110.0, Value = 90, A = "storm", B = "magma" } })
+                new { Id = "air", N = "Air", Lvl = 1, Sec = 2.5, Xp = 6.0, Value = 1, A = "", B = "" },
+                new { Id = "water", N = "Water", Lvl = 5, Sec = 2.5, Xp = 8.0, Value = 1, A = "", B = "" },
+                new { Id = "earth", N = "Earth", Lvl = 10, Sec = 2.5, Xp = 10.0, Value = 1, A = "", B = "" },
+                new { Id = "fire", N = "Fire", Lvl = 15, Sec = 2.5, Xp = 12.0, Value = 1, A = "", B = "" },
+                new { Id = "dust", N = "Dust", Lvl = 30, Sec = 3.5, Xp = 30.0, Value = 5, A = "air", B = "earth" },
+                new { Id = "mud", N = "Mud", Lvl = 35, Sec = 3.5, Xp = 34.0, Value = 5, A = "water", B = "earth" },
+                new { Id = "storm", N = "Storm", Lvl = 40, Sec = 3.5, Xp = 38.0, Value = 6, A = "air", B = "water" },
+                new { Id = "smoke", N = "Smoke", Lvl = 45, Sec = 3.5, Xp = 42.0, Value = 6, A = "air", B = "fire" },
+                new { Id = "steam", N = "Steam", Lvl = 50, Sec = 3.5, Xp = 46.0, Value = 7, A = "water", B = "fire" },
+                new { Id = "magma", N = "Magma", Lvl = 60, Sec = 4.0, Xp = 55.0, Value = 7, A = "earth", B = "fire" },
+                new { Id = "void", N = "Void", Lvl = 75, Sec = 4.5, Xp = 80.0, Value = 15, A = "smoke", B = "dust" },
+                new { Id = "soul", N = "Soul", Lvl = 90, Sec = 5.0, Xp = 110.0, Value = 18, A = "storm", B = "magma" } })
             {
                 var it = Item(c, "glyph_" + g.Id, g.N + " Glyph", ItemCategory.Misc, g.Value);
                 if (g.A == "")
                 {
                     var n = Recipe(inscription, "inscribe_" + g.Id, it.Name, g.Lvl, g.Sec, g.Xp, it.Id, new ItemStack(Barks[0].ItemId, 1));
                     n.Materials.AddRange(Barks);
+                    n.Outputs[0] = new Drop(it.Id, 5, 5);
                     n.Group = "Basic glyphs";
                 }
                 else
                 {
                     var n = Recipe(inscription, "inscribe_" + g.Id, it.Name, g.Lvl, g.Sec, g.Xp, it.Id, new ItemStack("bark_silver", 1),
                         new ItemStack("glyph_" + g.A, 2), new ItemStack("glyph_" + g.B, 2));
-                    n.Outputs[0] = new Drop(it.Id, 2, 2);
+                    n.Outputs[0] = new Drop(it.Id, 10, 10);
                     n.Group = g.Lvl >= 75 ? "Top glyphs" : "Combination glyphs";
                 }
             }
@@ -1068,7 +1070,7 @@ namespace Lemrov
             Chore(farming, "plant_seeds", "Planting Seeds", 20, 4.0, 20, Coins(2, 5), new Drop("wheat_seed", 1, 1, 0.06));
             Chore(farming, "mend_fences", "Mending Fences", 30, 4.5, 27, Coins(3, 7), new Drop("pumpkin_seed", 1, 1, 0.05));
             // The last chore: picking a neighbour's vegetables, one of them at random each go.
-            Chore(farming, "pick_vegetables", "Picking Vegetables", 35, 5.0, 33,
+            Chore(farming, "pick_vegetables", "Picking Vegetables", 35, 5.0, 37,
                 Drop.Random("Random vegetable", 1, 1, 1.0, "potato", "onion", "cabbage", "wheat", "pumpkin"));
             SiftWeeds(farming);
             // Each chore has its own motion over the list (chore_poses.py); tilling swings Farming's hoe.
@@ -1078,27 +1080,27 @@ namespace Lemrov
                 farming.Node(parts[0]).SceneVerb = parts[1];
             }
             // Vegetable beds (tier 0, from Farmhand). Their level is the planting level; 40+ needs the Farmer rank too.
-            Plot(farming, "potato_patch", "Potato Patch", 0, 1, 600, 160, "potato", "potato_seed", 4, 6);
+            Plot(farming, "potato_patch", "Potato Patch", 0, 1, 600, 120, "potato", "potato_seed", 4, 6);
             CharcoalPatch(c, farming);
-            Plot(farming, "onion_patch", "Onion Patch", 0, 8, 900, 280, "onion", "onion_seed", 4, 6);
-            Plot(farming, "cabbage_patch", "Cabbage Patch", 0, 15, 1500, 540, "cabbage", "cabbage_seed", 3, 5);
-            Plot(farming, "wheat_field", "Wheat Field", 0, 25, 2400, 1100, "wheat", "wheat_seed", 6, 9);
-            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 0, 33, 3600, 2000, "pumpkin", "pumpkin_seed", 2, 4);
-            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 0, 50, 5400, 4000, "moonmelon", "moonmelon_seed", 2, 3);
-            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 0, 65, 7200, 6000, "emberpepper", "emberpepper_seed", 3, 5);
-            Plot(farming, "starwheat_field", "Starwheat Field", 0, 85, 10800, 10000, "starwheat", "starwheat_seed", 3, 5);
+            Plot(farming, "onion_patch", "Onion Patch", 0, 8, 900, 200, "onion", "onion_seed", 4, 6);
+            Plot(farming, "cabbage_patch", "Cabbage Patch", 0, 15, 1500, 360, "cabbage", "cabbage_seed", 3, 5);
+            Plot(farming, "wheat_field", "Wheat Field", 0, 25, 2400, 640, "wheat", "wheat_seed", 6, 9);
+            Plot(farming, "pumpkin_patch", "Pumpkin Patch", 0, 33, 3600, 1050, "pumpkin", "pumpkin_seed", 2, 4);
+            Plot(farming, "moonmelon_patch", "Moonmelon Patch", 0, 50, 5400, 1800, "moonmelon", "moonmelon_seed", 2, 3);
+            Plot(farming, "emberpepper_patch", "Emberpepper Patch", 0, 65, 7200, 2600, "emberpepper", "emberpepper_seed", 3, 5);
+            Plot(farming, "starwheat_field", "Starwheat Field", 0, 85, 10800, 4500, "starwheat", "starwheat_seed", 3, 5);
             // Herb planters (tier 1, Farmer).
-            Plot(farming, "mint_planter", "Mint Planter", 1, 40, 1800, 1400, "mint", "mint_seed", 3, 5);
-            Plot(farming, "sage_planter", "Sage Planter", 1, 44, 2400, 2100, "sage", "sage_seed", 3, 5);
-            Plot(farming, "thyme_planter", "Thyme Planter", 1, 48, 3000, 2900, "thyme", "thyme_seed", 3, 5);
-            Plot(farming, "lavender_planter", "Lavender Planter", 1, 52, 3900, 4000, "lavender", "lavender_seed", 3, 5);
-            Plot(farming, "moonleaf_planter", "Moonleaf Planter", 1, 56, 4800, 5400, "moonleaf", "moonleaf_seed", 2, 4);
+            Plot(farming, "mint_planter", "Mint Planter", 1, 40, 1800, 650, "mint", "mint_seed", 3, 5);
+            Plot(farming, "sage_planter", "Sage Planter", 1, 44, 2400, 900, "sage", "sage_seed", 3, 5);
+            Plot(farming, "thyme_planter", "Thyme Planter", 1, 48, 3000, 1180, "thyme", "thyme_seed", 3, 5);
+            Plot(farming, "lavender_planter", "Lavender Planter", 1, 52, 3900, 1600, "lavender", "lavender_seed", 3, 5);
+            Plot(farming, "moonleaf_planter", "Moonleaf Planter", 1, 56, 4800, 2100, "moonleaf", "moonleaf_seed", 2, 4);
             // Fruit trees (tier 2, Farm Owner): planted once from a sapling, they fruit again after every harvest.
-            Plot(farming, "apple_tree", "Apple Tree", 2, 60, 7200, 6500, "apple", "apple_sapling", 4, 7).Perennial = true;
-            Plot(farming, "pear_tree", "Pear Tree", 2, 66, 9000, 8800, "pear", "pear_sapling", 4, 7).Perennial = true;
-            Plot(farming, "plum_tree", "Plum Tree", 2, 72, 10800, 11500, "plum", "plum_sapling", 4, 7).Perennial = true;
-            Plot(farming, "cherry_tree", "Cherry Tree", 2, 80, 12600, 14500, "cherry", "cherry_sapling", 5, 8).Perennial = true;
-            Plot(farming, "starfruit_tree", "Starfruit Tree", 2, 90, 16200, 20000, "starfruit", "starfruit_sapling", 3, 6).Perennial = true;
+            Plot(farming, "apple_tree", "Apple Tree", 2, 60, 7200, 3000, "apple", "apple_sapling", 4, 7).Perennial = true;
+            Plot(farming, "pear_tree", "Pear Tree", 2, 66, 9000, 3900, "pear", "pear_sapling", 4, 7).Perennial = true;
+            Plot(farming, "plum_tree", "Plum Tree", 2, 72, 10800, 4800, "plum", "plum_sapling", 4, 7).Perennial = true;
+            Plot(farming, "cherry_tree", "Cherry Tree", 2, 80, 12600, 5800, "cherry", "cherry_sapling", 5, 8).Perennial = true;
+            Plot(farming, "starfruit_tree", "Starfruit Tree", 2, 90, 16200, 7700, "starfruit", "starfruit_sapling", 3, 6).Perennial = true;
             // Sift Weeds lists every seed it can ever give (the crops exist now): Sifting.Share over all of them.
             farming.Node("sift_weeds").Outputs.AddRange(Sifting.Share(Sifting.Crops(c)));
         }

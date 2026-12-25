@@ -1958,9 +1958,9 @@ namespace Lemrov.Unity.UI
                     {
                         var o = opt;
                         var chip = Ui.Div("row", "material-chip");
-                        HoverCard.Hint(chip, content.ItemName(o.ItemId) + ": makes " + o.Yield + " per action");
+                        HoverCard.Hint(chip, content.ItemName(o.ItemId) + ": makes " + node.Makes(o) + " per action");
                         chip.Add(ItemIcon.Make(content.Item(o.ItemId), o.ItemId, "icon-small"));
-                        chip.Add(Ui.Text("×" + o.Yield, "material-chip-yield"));
+                        chip.Add(Ui.Text("×" + node.Makes(o), "material-chip-yield"));
                         var have = Ui.Text("", "node-need-have");
                         haveLabels.Add(have); haveItems.Add(o.ItemId); haveNeed.Add(node.Inputs[0].Count);
                         chip.Add(have);

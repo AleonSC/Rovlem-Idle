@@ -111,6 +111,8 @@ static partial class Tests
         Run("Gathering yield: off, one item per gathering action", GatherYield);
         Run("Recipe pace: at base, gathering stays a bit ahead of processing", RecipePace);
         Run("Forge pace: a smithed piece takes at least as long as smelting its bars", ForgePace);
+        Run("XP pace: every skill takes 250 to 500 hours to 99", HoursToNinetyNine);
+        Run("XP pace: an hour of Sorcery's glyphs takes about the work of an hour of arrows", AmmoWork);
         Run("Extra resources: gathering stays ahead with proficiency (not level), keep is capped", ExtraResources);
         Run("Exchange: goods, prices, trades, pressure", ExchangeTrading);
         Run("Exchange: capped stock, restock, shortages", ExchangeStock);

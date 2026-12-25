@@ -301,7 +301,12 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       their real input counts. A recipe that uses gathered materials gets its time and XP set by `ContentDb.RecipePace`
       (README "Recipe pace"): write its XP for the time you write, and the pass keeps XP per hour.
       A Smithing recipe made only from bars gets both from `ContentDb.ForgePace` (from its bars): write 0, 0.
+      A Cooking dish gets both from its level (`ContentDb.KitchenPace`): the XP you write isn't used.
       Smelting recipes are not paced: write a time on the 3-6s tier curve and XP for that tier's XP per hour.
+- [ ] XP pace: every skill takes 250 to 500 hours to 99, materials gathered and made by the player (`HoursToNinetyNine` test;
+      `LEMROV_XP_HOURS=1 Tools/CoreTests/run.sh` prints each). Skills whose goods players use a lot belong near 500. A node that
+      becomes its skill's best XP moves this: lower its XP before touching the rest. Combat's is one number,
+      `CombatFormulas.StyleXpPerDamage`; a new top monster, weapon or set can make a style quicker than 250.
 - [ ] `Group` (required, `Validate` checks): the folding header the skill panel files the node under. Smithing groups
       by metal ("Bronze": the bar and everything made from it). Mining: a gem rock goes under "Gem Rocks", every other
       rock under "Core Ores". Woodcutting, Foraging, Cartography and Cooking list theirs in `ContentDb.NodeGroups`
@@ -475,6 +480,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 ## Spell
 - [ ] `ContentDb.MagicSpells`: id (lower_snake_case), name, `Level` (in order), `MaxHit > 0`, `Accuracy`, and at
       least one glyph cost (`Validate()`). Its chip icon is its last glyph's sprite, so put the spell's own element last.
+      An hour of casting takes about the work of an hour of Archery's arrows (`AmmoWork` test).
       Sorcery can't attack without a spell, so keep one at level 1 with an easy glyph (`Validate()` checks).
 - Automatic: Combat spell picker, Sorcery wiki page, glyph "Used for", Sell all keeps its glyphs, saves.
 

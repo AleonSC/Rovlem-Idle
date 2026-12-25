@@ -82,13 +82,18 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Recipe pace** (`GameRules.GatherAhead`, `ContentDb.RecipePace`): balanced at base (no workers, tools, proficiency);
   speed-ups are balanced on top. A recipe that uses gathered materials takes `GatherAhead` (1.25) times the seconds the
   best base node open at its level needs to gather its inputs (cooking shrimp off the shrimp spot), so an hour of
-  gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written.
+  gathering feeds 1.25 hours of processing. XP per action scales with the time, so XP per hour stays as written (Cooking's
+  dishes get theirs from `GameRules.DishXpPerHour(level)` in `KitchenPace` instead).
   Inputs that aren't gathered (bars, totems) don't count, quest nodes keep their times. Big crafts are long on purpose.
   Smithing's smelting is the exception: it keeps a written gentle curve (copper 2.9s, bronze and iron 5.8s, then steel 8.65s rising to astralite 13s, about the time to mine the bar's ore and coal), so Mining is
   the bottleneck there. Test: `RecipePace`. Smithing recipes made from bars are timed off them (`ContentDb.ForgePace`):
   `GameRules.ForgeTime` (1.5) times the slowest bar's smelt time, plus `ForgeExtraBar` (0.25) of that per extra bar (sword
   1x, platebody 2x), paying
   each bar's smelting XP; their written time and XP are placeholders. Test: `ForgePace`.
+- **XP pace** (`GameRules.HoursTo99Min` / `HoursTo99Max`, 250 to 500): a skill's hours to 99 at base, from nothing, always on the
+  best XP an hour its level allows, with every material gathered and made by you (combat: fighting alone; Farming and Husbandry:
+  chores alone under the top, with every plot or pen full over the bottom). Test: `HoursToNinetyNine`; `LEMROV_XP_HOURS=1
+  Tools/CoreTests/run.sh` prints every skill. `AmmoWork` keeps an hour of Sorcery's glyphs near the work of an hour of arrows.
 - **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerProficiency` / `PreservePerProficiency` / `PreserveCap`):
   one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. Skill
   level gives none. On gathering nodes (no inputs, a farm plot or a pen animal) node proficiency gives +0.1% a level
@@ -99,8 +104,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `ExtraResources` test sees it.
 - **Active play**: `Game.ActiveClick()` advances the current action by 15%, e.g. clicking the tree you're chopping.
 - **Offline**: on load or resume, the whole time since the last save runs through `Game.Tick` in 60s chunks (600 s while idle with no foreman working), the
-  same code as live play, so offline and online give the same results (idle time too: the Exchange restocks,
-  foremen gather, history moves on). Dates (daily reset, achievement and pet dates) follow simulated time.
+  same code as live play, so offline and online give the same results (idle time too: foremen gather,
+  history moves on). Dates (daily reset, achievement and pet dates) follow simulated time.
   `OfflineProgress.Claim` counts from the latest clock any save has seen (`ClockHighUtc`). If the clock is now
   behind that mark it went back: the mark moves back to now (a phone that booted in 2038 can't stop offline time for
   years) and what the jump could have earned (at most the cap) is owed (`ClockDebtSeconds`, saved as `"clockDebt"`)
@@ -233,7 +238,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
   divides the raw price to match, and scales side sources so the 50-75% rules hold. Content is written at ×1. Test:
   `GatherYield`.
-- **Exchange** (**paused**: its panel was removed while it's reworked; `Core/Exchange/Exchange.cs`,
+- **Exchange** (**off**: the Trading Post replaced it, and it has no panel; its code and save fields are still there: `Core/Exchange/Exchange.cs`,
   `Game.Exchange.cs`): a simulated market for the main output of every level 1 gathering node. Price = SellValue × a
   market multiplier (0.6–1.6, a pure function of item and time, so offline and reloads agree) × your trade pressure
   (fades over time). Buying costs 15% more and never less than the bank's sell price; 500 stock per item, refilling over
@@ -553,7 +558,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     (`NodeDef.Supply`). A kill uses a scouting report for a second drop roll (cargo again excepted: monsters' ores,
     logs, fish, feathers and gems are `Drop.AsCargo`) unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
 - **Crafting** (processing, `ContentDb.CraftingRecipes`): uses up what other skills leave over.
-  - **Totems** (one step: 15 logs + feathers or bones + the wood's gem, one recipe pair per wood; 30s up to 10 minutes, `Totems.CraftSeconds`, kept by `RecipePace`; XP per second the same): a feather totem
+  - **Totems** (one step: 15 logs + feathers or bones + the wood's gem, one recipe pair per wood; 30s up to 10 minutes, `Totems.CraftSeconds`, kept by `RecipePace`; XP a second is `TotemXp` in the `logs` table, Crafting's best once the materials are counted): a feather totem
     boosts all skilling XP, a bone totem all combat XP, by +5% (normal logs) to +20% (elderwood) for 500 to 2,000
     successful actions or kills. Gems: none (normal), amethyst (oak, willow), sapphire (maple), emerald (yew), ruby
     (ironwood), diamond (elderwood) (`TotemDef.Gem`). The old tiers II-V (`totem_oak_3`) load as their wood's totem
@@ -717,9 +722,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   sometimes its kind's **rare variant** (`NodeDef.RareOf`/`Rare`, `Game.RareBirthChance`: 15% from a plain pair, 25% with
   one rare parent, always with two): bred only, never sold, twice the produce, in the plain kind's pen.
 - **Inscription** (processing, `ContentDb.InscriptionRecipes`): glyphs in three tiers, each a recipe header.
-  - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (1 glyph) or
-    Inscription Bark (2) on the card (`ContentDb.Barks`).
-  - **Combination**: 1 Silverbark + 2 each of two basic glyphs make 2: Dust (30, air+earth), Mud (35, water+earth),
+  - **Basic**: Air (1), Water (5), Earth (10), Fire (15), 1 bark each. The player picks Birch Bark (5 glyphs) or
+    Inscription Bark (10) on the card (`ContentDb.Barks`: yield 1 or 2, times the 5 the recipe makes; `NodeDef.Makes`).
+  - **Combination**: 1 Silverbark + 2 each of two basic glyphs make 10: Dust (30, air+earth), Mud (35, water+earth),
     Storm (40, air+water), Smoke (45, air+fire), Steam (50, water+fire), Magma (60, earth+fire).
   - **Top**: the same with two combinations: Void (75, smoke+dust), Soul (90, storm+magma).
   - **Staves** (`ContentDb.StaffInscriptions`): Inscription finishes the blank staves Crafting carves, with one glyph
