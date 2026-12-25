@@ -679,7 +679,7 @@ namespace Lemrov
             if (n.SiftsSeeds) outs.Add("A seed", Format.Percent(GameRules.SiftSeedChance) + " a sift, from the crops you can plant now (higher crops rarer; never a sapling)");
             foreach (var d in n.SiftsSeeds ? Sifting.Loot(g) : n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(c, st, n)) : ForageDef.Loot(n, m))
             {
-                string chance = d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);
+                string chance = d.Harvests > 1 ? "every " + d.Harvests + " harvests at full happiness" : d.Chance >= 1 ? "100%" : Format.Percent(d.Chance);
                 string qty = Format.Qty(d).Substring(1) + " × ";
                 if (d.Label != null) { outs.Add(qty + d.Label, chance); continue; }
                 outs.Add(qty + ItemName(d.ItemId), chance, Find(WikiKind.Item, d.ItemId));

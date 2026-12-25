@@ -32,8 +32,8 @@ namespace Lemrov
         static readonly WellRow[] WellRows =
         {
             WellOf("cast_hydrate_plots", "Hydrate Plots", 1, 3.0, 8, "water", "Water store", "farming", WellHelp.Plots, 0.20, 0.10, 20, 6000, S("glyph_water", 1)),
-            WellOf("cast_kindle_forge", "Kindle the Forge", 12, 3.5, 17, "heat", "Forge heat", "smithing", WellHelp.Actions, 0.10, 0, 10, 3000, S("glyph_fire", 1), S("coal", 1)),
-            WellOf("cast_quicken_roots", "Quicken Roots", 22, 4.0, 28, "growth", "Growth store", "farming", WellHelp.Trees, 0.15, 0, 8, 2000, S("glyph_mud", 1)),
+            WellOf("cast_kindle_forge", "Kindle the Forge", 20, 3.5, 17, "heat", "Forge heat", "smithing", WellHelp.Actions, 0.10, 0, 10, 3000, S("glyph_fire", 1), S("coal", 1)),
+            WellOf("cast_quicken_roots", "Quicken Roots", 28, 4.0, 28, "growth", "Growth store", "farming", WellHelp.Trees, 0.15, 0, 8, 2000, S("glyph_mud", 1)),
             WellOf("cast_fair_winds", "Fair Winds", 30, 4.2, 37, "wind", "Wind store", "sailing", WellHelp.Actions, 0.15, 0, 5, 1500, S("glyph_air", 2)),
             WellOf("cast_scrying", "Scrying", 45, 5.0, 60, "sight", "Sight store", "cartography", WellHelp.Surveys, 0.15, 0, 6, 1200, S("glyph_storm", 1)),
         };
@@ -61,7 +61,7 @@ namespace Lemrov
             Transmute(arc, "transmute_sand_glass", "Sand to Glass", 22, 4.2, 30, "molten_glass", 1, S("sand", 2), S("glyph_fire", 1));
             Transmute(arc, "transmute_logs_coal", "Logs to Coal", 25, 4.5, 35, "coal", 2, S("log_normal", 3), S("glyph_fire", 1));
             Transmute(arc, "transmute_bones_compost", "Bones to Compost", 28, 4.8, 40, "compost", 2, S("bones", 2), S("glyph_mud", 1));
-            Transmute(arc, "transmute_iron_silver", "Iron to Silver", 40, 6.0, 66, "ore_silver", 1, S("ore_iron", 4), S("glyph_steam", 1));
+            Transmute(arc, "transmute_iron_silver", "Iron to Silver", 45, 6.0, 66, "ore_silver", 1, S("ore_iron", 4), S("glyph_steam", 1));
             Transmute(arc, "transmute_silver_gold", "Silver to Gold", 55, 7.5, 107, "ore_gold", 1, S("ore_silver", 3), S("glyph_magma", 1));
             foreach (var r in PhilterRows) AddPhilter(c, arc, r);
         }

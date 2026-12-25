@@ -93,7 +93,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **XP pace** (`GameRules.HoursTo99Min` / `HoursTo99Max`, 250 to 500): a skill's hours to 99 at base, from nothing, always on the
   best XP an hour its level allows, with every material gathered and made by you (combat: fighting alone; Farming and Husbandry:
   chores alone under the top, with every plot or pen full over the bottom). Test: `HoursToNinetyNine`; `LEMROV_XP_HOURS=1
-  Tools/CoreTests/run.sh` prints every skill. `AmmoWork` keeps an hour of Sorcery's glyphs near the work of an hour of arrows.
+  Tools/CoreTests/run.sh` prints every skill. `AmmoWork` keeps an hour of Sorcery's glyphs near the work of an hour of arrows. `LevelsLineUp` keeps recipes from
+  opening long before their ingredients, and gear from being made long after it can be worn.
 - **Extra resources** (`Game.ExtraChance` / `RollExtra`, `GameRules.ExtraPerProficiency` / `PreservePerProficiency` / `PreserveCap`):
   one chance of more items per action, with no cap: 130% is one more lot for sure plus a 30% chance of a second. Skill
   level gives none. On gathering nodes (no inputs, a farm plot or a pen animal) node proficiency gives +0.1% a level
@@ -280,8 +281,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `ArrowDef.Bleed` of its damage more over `GameRules.BarbSeconds` (`CombatAction`, on the same tick as Rend). The Combat panel's Gear popup shows
     the arrows (and how many) while a bow is worn; a click picks one. Saved: only the pick (`combat.arrow`).
   - **Skill trees** (`Talents.cs`): shown as a tree on the Melee, Archery and Sorcery pages' Skill tree tab (`SkillTreeView`,
-    in `StylePage` with the Abilities tab; empty side-node sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
-    columns, 5 ranks each. A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
+    in `StylePage` with the Abilities tab; empty sockets are look only), and as a popup with the same view (`SkillTree.cs`) from the Style popup in Combat. One per style, 9 talents in three
+    columns, 5 ranks each, plus **side nodes** (`TalentDef.Side`: a diamond left or right of a talent, needing 3 ranks in it): Archery's Recover Arrows
+    and Sorcery's Spare Glyphs (`TalentEffect.FreeAmmo`, 14% a rank; it adds to horn weapons and the Staghorn set, `GameRules.MaxFreeAmmo` 90% in all). A style earns 1 skill point every 3 levels (33 at 99, against 45 ranks). A talent needs
     3 ranks in the one above it. Effects: accuracy, max hit, evasion, attack speed, critical hits (150% of max hit),
     lifesteal, food healing (Second Wind, Field Dressing, Meditation), double loot, XP. Only the tree of the style in use applies. Reset is free
     (`Game.ResetTalents`). Saved as `"talents"` (additive, no version bump). Works offline (same code path).
@@ -409,7 +411,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Giant Spiders, Harpies, Gem Moths, Will-o'-Wisps, Phoenixes and the Astral Titan drop the others.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
     Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Archery / Sorcery 1/10/20/40/60/80/90. The
-    Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 97 with 12 soul glyphs). Before
+    Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 98 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Archery or Sorcery straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
     **Tier 0 weapons**: Oddly-Shaped Bow (Archery), The Stick You Found As A Kid (Sorcery) and Undeniably Legendary Heroic
@@ -576,7 +578,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - **Gems** (`ContentDb.Gems`): Amethyst, Sapphire, Emerald, Ruby, Diamond. Each has a Mining rock (20/40/55/70/85)
     that only sometimes gives its gem, and a ring.
   - **Jewellery**: amulets (1 bar + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
-    diamond for aurorite; Crafting 20-93) for the Amulet slot, and a ring per gem (gold ring (1 gold bar) + 1 gem, Crafting 25-86) for the Ring slot. Every piece takes 4s.
+    diamond for aurorite; Crafting 20-85, as soon as both can be had) for the Amulet slot, and a ring per gem (gold ring (1 gold bar, Crafting 45; also found) + 1 gem, Crafting 25-86) for the Ring slot. Every piece takes 4s.
   - **Rank Items** (`ContentDb.Workplaces`, the "Rank Items" group): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
     Basket, Bellows, Scribe's Desk, Fletcher's Bench, Hay Rack, Altar, Apothecary Table, Raft, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
     Stove, Wheelbarrow, Crowbar (iron).
@@ -712,8 +714,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `GameRules.TendAmount` to one need, feed uses one of its crop, a little XP). A need tended to 100 is **maxed**: it stops
   falling and adds `MaxedBonus` (+10%) produce until the next harvest, and tending moves on to the next need (stops when all are). Its **happiness** is their average; a
   pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,
-  `TickPens`, so offline too) each animal gives floor(produce × its pen's happiness), XP and proficiency the same way,
-  straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
+  `TickPens`, so offline too) each animal gives produce × its pen's happiness in whole items (the part of one left over waits in
+  `PenSlot.Grown` for the next harvest, saved as "grown"; a `Drop.Grown` output, the Golden Fleece, takes 18 harvests at full happiness), XP and
+  proficiency the same way, straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
   The **breeding pen** (`GameRules.BreedTier`, the last `BreedSlots` = 2 slots, level 30 and coins, any rank) holds a pair
   of any one kind (an animal and its rare count as one). It gives no produce; instead each harvest brings the pair
   nearer a baby (`State.BreedProgress`, saved as "breed" in "pens"; `GameRules.BreedHours` = 12 hours when neglected, faster
@@ -728,8 +731,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Storm (40, air+water), Smoke (45, air+fire), Steam (50, water+fire), Magma (60, earth+fire).
   - **Top**: the same with two combinations: Void (75, smoke+dust), Soul (90, storm+magma).
   - **Staves** (`ContentDb.StaffInscriptions`): Inscription finishes the blank staves Crafting carves, with one glyph
-    per wood: Wooden (5, 10 Air), Oak (15, 10 Earth), Willow (25, 10 Fire), Maple (45, 10 Storm), Yew (62, 10 Magma),
-    Ironwood (78, 8 Void), Elderwood (92, 8 Soul), Astral (97, 12 Soul). Each glyph unlocks before its staff. Saves before v13 had
+    per wood, at the level the blank is carved (2 above the wood's): Wooden (7, 10 Air), Oak (17, 10 Earth), Willow (32, 10 Fire), Maple (47, 10 Storm),
+    Yew (62, 10 Magma), Ironwood (77, 8 Void), Elderwood (92, 8 Soul), Astral (98, 12 Soul). Each glyph unlocks before its staff. Saves before v13 had
     `craft_staff_*`; the migration renames it to `craft_blank_staff_*` (actions, queue, foremen, dailies, proficiency, stats).
   - XP is per action. Glyphs feed Sorcery spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
@@ -788,9 +791,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   level, regen 0.2%/s, and you auto-drink your chosen **tea** below 40% (`GameState.TeaItemId`, picked on the
   Thieving page's Tea card or in the bank). At 0 Stature you're **knocked out**: a 60 s stun
   (`GameRules.KnockoutStunSeconds`), Stature refills and thieving carries on (no items lost). Built so combat can hit
-  Stature later. Teas (Cooking, from foraged plants and farm herbs): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mint Tea (20,
-  +100), Mushroom Brew (30, +140), Sage Tea (40, +190), Sunfruit Tea (50, +250), Thyme Tea (60, +320), Glowcap Brew (70,
-  +400), Lavender Tea (78, +500), Starbloom Tonic (85, +600), Moonleaf Tonic (92, +800). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
+  Stature later. Teas (Cooking, from foraged plants and farm herbs): Nettle Tea (1, 2 weeds, +30), Berry Tea (10, +60), Mint Tea (30,
+  +100), Mushroom Brew (35, +140), Sage Tea (40, +190), Sunfruit Tea (50, +250), Thyme Tea (60, +320), Lavender Tea (70,
+  +500), Glowcap Brew (82, +600), Moonleaf Tonic (92, +800), Starbloom Tonic (99, +1000). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
   pickpockets).
 - **Hunter** (`ContentDb.Hunter.cs`): 13 beasts (`beast_*`), filed by the land they live in (`NodeDef.Group`: Meadow, Woods, Highlands, Marsh,
   Frostwild). Slow catches that each give something good: hides at about 4x their monster's rate, horn, fur, fangs, musk.

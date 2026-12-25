@@ -4,6 +4,14 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- Archery and Sorcery each get a new talent that saves ammo, the first side node of their skill trees. Recover Arrows (beside Scavenger) and Spare Glyphs (beside Transmute): 14% of shots use no arrow, or casts no glyphs, a rank, up to 70%. It adds to horn weapons and the Staghorn set, up to 90% in all
+- Husbandry: pens no longer round produce down and lose the rest. The part of an item a harvest leaves over goes into the next, so a Pig at 97% happy gives nearly 2 truffles a harvest, not 1
+- Golden Rams grow a Golden Fleece over about 3 hours when happy, not one every 10 minutes; the pen shows how far it is. It still sells for 2,500. Four well kept rams earn about 13,000 coins an hour, was about 70,000
+- Amulets are made 8 to 10 levels earlier, about when you can first have the bar and the gem: Iron 25, Steel 40, Duskite 55, Starsteel 70, Aurorite 85 (Bronze is still 20)
+- Bows are made at the level you can fell their wood, and staves 2 levels later, for example the Willow Bow at 30 (was 35) and Willow Staff at 32 (was 38). A staff is inscribed at the same level its blank is carved
+- Recipes no longer open long before you can get what they need: Gold Ring 45 (was 25), Mint Tea 30 (was 20), Mushroom Brew 35 (was 30), Kindle the Forge 20 (was 12), Quicken Roots 28 (was 22), Iron to Silver 45 (was 40). If you're below a new level, making that thing stops until you reach it
+- Teas: Lavender Tea opens at 70 (was 78). Glowcap Brew opens at 82 (was 70) and restores 600 Stature (was 400). Starbloom Tonic opens at 99 (was 85) and is now the strongest, 1,000 Stature (was 600)
+- The skill tree's branch line stays straight when a talent's name takes two lines
 - Sorcery is far cheaper to keep up. Inscription writes 5 times the glyphs from the same bark: 5 from Birch Bark, 10 from Inscription Bark, and 10 (was 2) from every binding. An hour of casting now takes 1 to 2 hours of gathering and writing at most levels, about the same as Archery's arrows; it was up to 40. Monsters drop 3 to 4 times as many glyphs. Each glyph sells for less, so a sheet of bark is worth about the same (glyphs already in your bank sell for less too, and so do philters and staves)
 - Every skill now takes 250 to 500 hours to 99, gathering and making all your own materials. The skills whose goods you use most sit near the top
 - Crafting was by far the quickest skill (90 hours) and now takes about 475: bows, staves, totems, rings, amulets and skilling jewellery give less XP. Totems are still its best XP late on

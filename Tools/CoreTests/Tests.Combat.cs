@@ -1004,8 +1004,7 @@ static partial class Tests
         Check(g.State.Bank.Count("bow_normal") >= 1 && g.Equip("bow_normal"), "made and worn");
         // Carve a blank staff (Crafting), inscribe it with Air glyphs (Inscription), wear it.
         var sg = NewGame(3);
-        sg.State.Skill("crafting").Xp = XpTable.XpForLevel(9);
-        sg.State.Skill("inscription").Xp = XpTable.XpForLevel(5);
+        foreach (var id in new[] { "crafting", "inscription" }) sg.State.Skill(id).Xp = XpTable.XpForLevel(7);
         sg.State.Bank.Add("log_normal", 8); sg.State.Bank.Add("bones", 5); sg.State.Bank.Add("glyph_air", 10);
         Check(sg.StartSkill("crafting", "craft_blank_staff_normal", out why), "carve a blank staff: " + why);
         sg.Tick(sg.ActionSeconds(content.Node("crafting", "craft_blank_staff_normal")) + 0.01);
@@ -1037,7 +1036,7 @@ static partial class Tests
             Check(content.PetForSkill(id) != null && content.Achievement("lvl_" + id + "_99") != null, id + " has a pet and achievements");
             var page = new Wiki(content).Page(new Wiki(content).Find(WikiKind.Skill, id), g);
             bool tree = false, weapons = false;
-            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 9; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 13; } // tier 0 + crude + one per wood + astral + 3 horn
+            foreach (var sec in page.Sections) { if (sec.Title.StartsWith("Skill tree")) tree = sec.Lines.Count == 10; if (sec.Title == "Weapons") weapons = sec.Lines.Count == 13; } // tier 0 + crude + one per wood + astral + 3 horn
             Check(tree && weapons, id + " wiki page lists its weapons and skill tree");
         }
         Check(Totems.KindFor(content, SkillIds.Magic) == TotemKind.Combat, "bone totems boost the new styles");
@@ -1052,7 +1051,8 @@ static partial class Tests
             var tree = content.TalentsFor(id);
             int ranks = 0;
             foreach (var t in tree) ranks += t.MaxRank;
-            Check(tree.Count == 9 && ranks > Talents.PointsEarned(99), id + " tree: 9 talents, more ranks than points (a choice)");
+            Check(tree.FindAll(t => t.Side == 0).Count == 9 && ranks > Talents.PointsEarned(99), id + " tree: 9 talents in its branches, more ranks than points (a choice)");
+            Check(tree.FindAll(t => t.Side != 0).Count == (id == SkillIds.Melee ? 0 : 1), id + ": a side node for the styles that use ammo");
         }
         var g = NewGame();
         var st = g.State;
@@ -1087,6 +1087,43 @@ static partial class Tests
         Check(g.ResetTalents(SkillIds.Magic) == 0 && changes == 10, "nothing to reset in another tree");
         Check(g.ResetTalents(SkillIds.Melee) == 10 && st.Talents.Count == 0 && Talents.PointsFree(content, st, SkillIds.Melee) == 10 && changes == 11, "reset refunds");
         Check(Talents.Describe(TalentEffect.Speed, 0.06) == "−6% attack time" && content.Talent("melee_might").Describe(0) == "+4% max hit", "descriptions");
+    }
+
+    static void SkillTreeSavesAmmo()
+    {
+        string why;
+        foreach (var x in new[] {
+            new { Style = SkillIds.Ranged, Node = "ranged_recover_arrows", Beside = "ranged_scavenger", Above = "ranged_marksman", Weapon = "bow_maple", Horn = "bow_starhorn", Says = "14% of shots use no arrow" },
+            new { Style = SkillIds.Magic, Node = "magic_spare_glyphs", Beside = "magic_transmute", Above = "magic_scholar", Weapon = "staff_maple", Horn = "staff_starhorn", Says = "14% of casts use no glyphs" } })
+        {
+            var t = content.Talent(x.Node);
+            Check(t.Side == 1 && t.Requires == x.Beside && t.Describe(1) == x.Says, x.Node + ": " + t.Describe(1));
+            var g = ArmourGame(null, x.Weapon, "bandit");
+            Check(!g.LearnTalent(x.Node, out why) && why == "Needs " + content.Talent(x.Beside).Name + " rank 3", why);
+            foreach (var id in new[] { x.Above, x.Beside }) for (int i = 0; i < 3; i++) Check(g.LearnTalent(id, out why), id + ": " + why);
+            Check(CombatLoadout.Of(content, g.State).FreeAmmo == 0, "nothing yet");
+            Check(g.LearnTalent(x.Node, out why) && Math.Abs(CombatLoadout.Of(content, g.State).FreeAmmo - 0.14) < 1e-9, "14% a rank: " + why);
+            for (int i = 0; i < 4; i++) Check(g.LearnTalent(x.Node, out why), why);
+            Check(Math.Abs(CombatLoadout.Of(content, g.State).FreeAmmo - 0.70) < 1e-9, "70% at rank 5");
+            int shots = 0;
+            g.CombatHit += h => { if (h.ByPlayer && !h.Bleed) shots++; };
+            for (int i = 0; i < 12000; i++) { g.State.PlayerHp = 900; g.Tick(0.1); }
+            double free = g.State.Stats.Get(Stat.AmmoSaved);
+            Check(shots > 300 && Math.Abs(free / shots - 0.70) < 0.05, "about 70% cost nothing: " + free + " of " + shots);
+            // With the best horn weapon 90%, and never more (a full Staghorn set would make it 105% for Sorcery).
+            g.StopAction("");
+            g.State.Bank.Add(x.Horn, 1);
+            Check(g.Equip(x.Horn, out why) && Math.Abs(CombatLoadout.Of(content, g.State).FreeAmmo - 0.90) < 1e-9, "90% with a " + x.Horn + ": " + why);
+            if (x.Style == SkillIds.Magic)
+            {
+                foreach (var p in SetOf("staghorn").Pieces) { g.State.Bank.Add(p, 1); Check(g.Equip(p, out why), p + ": " + why); }
+                Check(CombatLoadout.Of(content, g.State).FreeAmmo == GameRules.MaxFreeAmmo, "90% is the most");
+            }
+        }
+        // Only the style in use: an archer's node saves a mage nothing.
+        var other = ArmourGame(null, "staff_maple");
+        foreach (var id in new[] { "ranged_marksman", "ranged_scavenger", "ranged_recover_arrows" }) for (int i = 0; i < 3; i++) Check(other.LearnTalent(id, out why), id + ": " + why);
+        Check(CombatLoadout.Of(content, other.State).FreeAmmo == 0, "Archery's node doesn't save glyphs");
     }
 
     static void SkillTreeCombat()

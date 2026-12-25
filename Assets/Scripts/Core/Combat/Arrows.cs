@@ -55,6 +55,12 @@ namespace Lemrov
     /// <summary>What Archery and Sorcery use up: arrows and glyphs. Melee needs nothing, nor does a tier 0 weapon.</summary>
     public static class Ammo
     {
+        /// <summary>"12% of shots use no arrow", or of casts no glyphs for Sorcery.</summary>
+        public static string Saved(string skillId, double chance)
+        {
+            return Util.Format.Percent(chance) + (skillId == SkillIds.Magic ? " of casts use no glyphs" : " of shots use no arrow");
+        }
+
         /// <summary>True while the worn weapon needs no ammo (<see cref="EquipStats.NoAmmo"/>): no arrows or glyphs are
         /// used, and none add their bonus.</summary>
         public static bool Free(GameContent c, GameState s)

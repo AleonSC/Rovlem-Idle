@@ -269,8 +269,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] `ContentDb.SkillTrees`: `T(id, name, effect, valuePerRank)` inside a style's (or Hitpoints') `Tree(...)`. Only
       skills in `Talents.HasTree` may have one; Hitpoints' Survival tree is always on, its rules in `PlayerHealth`. Three per column, top
       to bottom; each needs 3 ranks in the one above (`Validate` checks the layout). The id gets the skill's prefix (`melee_might`).
+      A side node: `SideNode(c, skillId, beside, side, T(...))` after the tree; it hangs left (-1) or right (1) of the talent `beside` and needs 3 ranks in it.
+      Put it where `SkillTreeView.Sockets` has an empty socket.
 - [ ] `Value > 0`, `MaxRank ≥ 1`; one talent per box; a maxed tree gives at most 50% attack speed, crits and
-      double loot; a tree has at least as many ranks as a level 99 player has points.
+      double loot, and saves at most `GameRules.MaxFreeAmmo` of the ammo; a tree has at least as many ranks as a level 99 player has points.
 - [ ] Icon: one per `TalentEffect`, `Talents/<effect in lower case>` (`talent_*` in `art/ranged_magic.py`, listed in `art/subjects.py`). A new effect also needs its
       rule in `CombatFormulas` / `CombatAction`, its text in `Talents.Describe`, and a test.
 - Automatic: skill tree popup, wiki skill page, saves.
@@ -303,6 +305,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       A Smithing recipe made only from bars gets both from `ContentDb.ForgePace` (from its bars): write 0, 0.
       A Cooking dish gets both from its level (`ContentDb.KitchenPace`): the XP you write isn't used.
       Smelting recipes are not paced: write a time on the 3-6s tier curve and XP for that tier's XP per hour.
+- [ ] Levels line up (`LevelsLineUp` test): a recipe opens at most 9 levels before its ingredients can all be had, and gear is made at most 12 levels
+      after it can be worn, or 5 after its ingredients where those come later.
 - [ ] XP pace: every skill takes 250 to 500 hours to 99, materials gathered and made by the player (`HoursToNinetyNine` test;
       `LEMROV_XP_HOURS=1 Tools/CoreTests/run.sh` prints each). Skills whose goods players use a lot belong near 500. A node that
       becomes its skill's best XP moves this: lower its XP before touching the rest. Combat's is one number,
@@ -373,7 +377,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `FRUIT_TREES` and its fruit in `FRUITS`.
 - [ ] Husbandry animals: use `Animal(...)` in `ContentDb.Husbandry` (sets `NodeDef.Animal`, `PenTier`, `Rank` = tier, the
       pen's Group, `Stock` = a Misc item with the node's id sold in the Husbandry shop, and `Feed` = a crop). Its outputs
-      are sure amounts (Min == Max): a harvest gives floor(Min × the pen's happiness). `Validate()` checks the stock is
+      are sure amounts (Min == Max), at most 3 kinds: a harvest gives Min × the pen's happiness in whole items, and what is left over goes into
+      the next. Something worth a lot grows over several harvests: `Drop.Grown(item, harvests)`. `Validate()` checks the stock is
       sold in the skill's shop, the feed has a source, and the tier. Art: its icon in `art/item_icons/animals.py` (saved to both
       `Items/<id>` and `Nodes/<id>`), its produce's colours in `ANIMALS` in `art/husbandry.py`, and itself in the pen strip (`art/pen_strip.py`). A new feed crop needs its mash colour in
       `MASH` (`art/pen_strip.py`). Barn chores are plain nodes with art from `BARN_CHORES`; their work

@@ -73,7 +73,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.
   Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (4.9s at
   level 1, like shrimp, up to 15.2s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
-  (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. A dish's XP goes by its level too: 21.6K an hour
+  (Starbloom), and potions take 10s at level 1 rising evenly to 30s at 95. A dish's XP goes by its level too: 21.6K an hour
   of cooking at 1, about 40K at 40 and 48K at 99.
   Leather and robes take 4s per hide or fabric (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
   nodes don't count when pacing a recipe (they're a bonus for exploring), unless nothing else gathers the item (mint).
@@ -161,7 +161,7 @@ the rest) stay landscape-only.
   rarer, never a tree sapling). The Charcoal Patch (a level 1 vegetable bed, 8h) is planted with Burnt Food and gives
   1–3 Burnt Food back (compost doesn't help it); 1 harvest in 30 also gives the Smoke Ring. With Settings → Graphics → Living light on, the farm is redrawn in fine detail and lit by the sun or moon: a stone windmill on its hill, gusts running through the wheat, the scarecrow among his pumpkins, a red barn with a hayloft and a rooster vane, a silo and a timbered farmhouse, with patchwork fields and grazing cows behind. Dawn brings mist, the day hens, butterflies and a crow by the scarecrow, dusk lights the windows and the gate lantern, night an owl and fireflies; it follows the time of day by blending dawn, day, dusk and night. It shows as bright as Woodcutting's places (45%). The still farm keeps its own visitors: a cow, a crow and passing birds.
 - **Husbandry**: animals in pens. Keep them fed, played with and clean; happy animals give more produce every
-  10 minutes (an empty slot's Choose an animal box lists the animals you hold, locked by level). An animal taken out and put back keeps its needs as they were; a new one starts at 75%. The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). In the breeding pen a pair of one kind has a baby every 4 to 12 hours: 12 when neglected, 5 when happy, 4 when happy with every need maxed at each harvest. Taking a parent out starts the wait over. 15 babies in 100 are rare variants (never sold; 25 in 100 with one rare parent, always with two): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also gives the Golden Fleece, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. The scene
+  10 minutes, and the part of an item left over goes into the next harvest (an empty slot's Choose an animal box lists the animals you hold, locked by level). An animal taken out and put back keeps its needs as they were; a new one starts at 75%. The shop sells nine: Hen, Duck, Rabbit (small pen), Goat, Sheep, Pig (medium), Cow, Yak, Bison (large, level 85). In the breeding pen a pair of one kind has a baby every 4 to 12 hours: 12 when neglected, 5 when happy, 4 when happy with every need maxed at each harvest. Taking a parent out starts the wait over. 15 babies in 100 are rare variants (never sold; 25 in 100 with one rare parent, always with two): Golden Hen, Jade Duck, Moon Rabbit, Silver Goat, Golden Ram (the Sheep's; it also grows a Golden Fleece, one every 3 hours when happy, which sells for 2,500), Rose Pig, Starry Cow, Frost Yak, White Bison. The scene
   above the pens is the pen whose tab is open, each slot a paddock with its animal living in it: the small pen is a farmyard with a duck pond,
   the medium a hill pasture, the large an open range under snowy mountains, the breeding pen a nursery among blossom with a nest. Animals wander, eat at
   their trough (as full as they are fed), get muddy and draw flies, hang their head with a bubble showing what they want when a need is under 35%, give off hearts when all three are
@@ -357,13 +357,13 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | Spell | Lv | Glyphs | Per cast | Cap | Effect while it holds |
   |---|---|---|---|---|---|
   | Hydrate Plots | 1 | 1 Water | 20 | 6,000 | crops grow 20% faster, +10% harvest; each growing plot drinks 1 a minute |
-  | Kindle the Forge | 12 | Fire + coal | 10 | 3,000 | Smithing 10% faster; 1 per action |
-  | Quicken Roots | 22 | Mud | 8 | 2,000 | herbs and trees grow 15% faster |
+  | Kindle the Forge | 20 | Fire + coal | 10 | 3,000 | Smithing 10% faster; 1 per action |
+  | Quicken Roots | 28 | Mud | 8 | 2,000 | herbs and trees grow 15% faster |
   | Fair Winds | 30 | 2 Air | 5 | 1,500 | Sailing 15% faster; 1 per action |
   | Scrying | 45 | Storm | 6 | 1,200 | surveys 15% faster; 1 per survey |
   A full store stops the cast.
 - **Alchemy**: pick a recipe and idle it: Copper → Tin (20), Sand → Glass (22), Logs → Coal (25), Bones → Compost (28),
-  Iron → Silver (40), Silver → Gold (55). Each costs more than it gives in coins: it trades coins for time.
+  Iron → Silver (45), Silver → Gold (55). Each costs more than it gives in coins: it trades coins for time.
 - **Philters**: a finished Herblore potion and glyphs → a philter for the same two belt slots (a potion or a philter, never
   both). It loses the potion's boost and bends a rule instead. Time and XP as a potion of its level; sells for a quarter more
   than what goes in. Hired workers use no doses.
@@ -451,7 +451,9 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   motes); Archery's arrows of light strike a target (wind, leaves); Hitpoints' pixel heart beats over a heart-monitor
   trace (blood cells). 4 s loops.
 - **Combat skill trees**: one per style, 9 talents, a point every 3 levels; free to reset. Drawn as a tree: the style's
-  icon splits into 3 branches; click a talent to see it, + Rank spends a point. Empty sockets mark where side nodes may go later.
+  icon splits into 3 branches; click a talent to see it, + Rank spends a point. A **side node** is a
+  diamond hanging off a talent: Archery's Recover Arrows (beside Scavenger) and Sorcery's Spare Glyphs (beside Transmute) let 14% of shots or casts
+  a rank cost nothing, 70% at rank 5; with a horn weapon or the Staghorn set 90% at most. Empty sockets mark where more may go later.
 - **Hitpoints page**: its **Survival tree**, in the same place and size as the style trees. A Vitals button at the tree's
   top left opens a popup (HP with the auto-eat line, the after-kill eat line, damage taken, food healing, auto-eat line,
   knock-out time, share of combat level; base values, the tree's bonus in green). The tree has the same

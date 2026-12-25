@@ -350,6 +350,19 @@ namespace Lemrov
             }
         }
 
+        /// <summary>A side node: hangs right (<paramref name="side"/> 1) or left (-1) of the talent <paramref name="beside"/>, which it needs.</summary>
+        static void SideNode(GameContent c, string skillId, string beside, int side, TalentDef t)
+        {
+            var at = c.Talent(skillId + "_" + beside);
+            t.Id = skillId + "_" + t.Id;
+            t.SkillId = skillId;
+            t.Col = at.Col;
+            t.Row = at.Row;
+            t.Side = side;
+            t.Requires = at.Id;
+            c.AddTalent(t);
+        }
+
         /// <param name="tier">Armour tier (ArmourTiers) of a helmet, body or legs piece; 0 for anything else.</param>
         static ItemDef Wear(ItemDef it, EquipSlot slot, int accuracy, int strength, int defence, string skillId, int level, int tier = 0)
         {

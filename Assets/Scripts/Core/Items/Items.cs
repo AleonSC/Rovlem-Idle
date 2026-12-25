@@ -97,10 +97,24 @@ namespace Lemrov
         /// (<see cref="NodeDef.Supply"/>'s sea charts, Combat's scouting reports) skips it, so it stays under the skill
         /// that makes it.</summary>
         public bool Cargo;
+        /// <summary>A Husbandry animal's produce that takes this many harvests to grow at full happiness (the Golden Fleece);
+        /// 0 or 1: some at every harvest.</summary>
+        public int Harvests;
         public Drop(string itemId, int min = 1, int max = 1, double chance = 1)
         {
-            ItemId = itemId; Min = min; Max = max; Chance = chance; OneOf = null; Label = null; Cargo = false;
+            ItemId = itemId; Min = min; Max = max; Chance = chance; OneOf = null; Label = null; Cargo = false; Harvests = 0;
         }
+
+        /// <summary>A pen animal's produce that grows over several harvests: one every <paramref name="harvests"/> at full happiness.</summary>
+        public static Drop Grown(string itemId, int harvests)
+        {
+            var d = new Drop(itemId);
+            d.Harvests = harvests;
+            return d;
+        }
+
+        /// <summary>What a fully happy pen animal gives of it at a harvest, on average.</summary>
+        public double PerHarvest { get { return (double)Min / System.Math.Max(1, Harvests); } }
 
         /// <summary>A <see cref="Cargo"/> drop: a supply's extra roll skips it.</summary>
         public static Drop AsCargo(string itemId, int min = 1, int max = 1, double chance = 1)

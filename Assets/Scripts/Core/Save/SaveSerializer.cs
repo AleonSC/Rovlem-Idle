@@ -370,17 +370,18 @@ namespace Lemrov.Save
                     e["animal"] = p.AnimalId;
                     e["needs"] = new List<object> { p.Needs[0], p.Needs[1], p.Needs[2] };
                     e["maxed"] = new List<object> { p.Maxed[0], p.Maxed[1], p.Maxed[2] };
+                    e["grown"] = new List<object> { p.Grown[0], p.Grown[1], p.Grown[2] };
                 }
                 pens.Add(e);
             }
             // "breed" is additive: a pair from before breeding took time starts at 0.
             var pensOut = new Dictionary<string, object> { { "slots", pens }, { "clock", Math.Max(0, s.PenClock) }, { "breed", Math.Max(0, s.BreedProgress) } };
-            // Additive: none = every animal in the bank is new. Each animal is its three needs, then which are maxed.
+            // Additive: none = every animal in the bank is new. Each animal is its three needs, which are maxed, then its part-grown produce.
             var stocked = new Dictionary<string, object>();
             foreach (var kv in s.Stocked.ByItem)
             {
                 var list = new List<object>();
-                foreach (var a in kv.Value) list.Add(new List<object> { a.Needs[0], a.Needs[1], a.Needs[2], a.Maxed[0], a.Maxed[1], a.Maxed[2] });
+                foreach (var a in kv.Value) list.Add(new List<object> { a.Needs[0], a.Needs[1], a.Needs[2], a.Maxed[0], a.Maxed[1], a.Maxed[2], a.Grown[0], a.Grown[1], a.Grown[2] });
                 stocked[kv.Key] = list;
             }
             if (stocked.Count > 0) pensOut["stocked"] = stocked;
@@ -1006,6 +1007,8 @@ namespace Lemrov.Save
                         p.Maxed[k] = maxed != null && k < maxed.Count && maxed[k] is bool && (bool)maxed[k];
                         if (p.Maxed[k]) p.Needs[k] = 100;
                     }
+                    var grown = Json.GetArray(e, "grown"); // additive: older saves have nothing part-grown
+                    for (int k = 0; k < p.Grown.Length; k++) p.Grown[k] = grown != null && k < grown.Count ? Part(grown[k]) : 0;
                 }
                 var stocked = Json.GetObject(pensObj, "stocked");
                 if (stocked != null)
@@ -1025,7 +1028,9 @@ namespace Lemrov.Save
                                 double v = Num(e[k]);
                                 needs[k] = maxed[k] ? 100 : v >= 0 && v <= 100 ? v : 0;
                             }
-                            s.Stocked.Keep(kv.Key, needs, maxed); // never more than the bank holds
+                            var grown = new double[PenSlot.MaxOutputs]; // additive: 6 values before it
+                            for (int k = 0; k < grown.Length; k++) grown[k] = e.Count > 6 + k ? Part(e[6 + k]) : 0;
+                            s.Stocked.Keep(kv.Key, needs, maxed, grown); // never more than the bank holds
                         }
                     }
             }
@@ -1134,6 +1139,9 @@ namespace Lemrov.Save
             // A missing or unreadable date counts as "now": the safe side for lastSavedUtc (no offline time granted).
             return DateTime.UtcNow;
         }
+
+        /// <summary>A saved part of one item: 0 up to (not at) 1, else 0.</summary>
+        static double Part(object o) { double v = Num(o); return v >= 0 && v < 1 ? v : 0; }
 
         static double Num(object o)
         {
