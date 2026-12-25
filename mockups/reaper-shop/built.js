@@ -22,7 +22,7 @@ async function built(host,{w,h,tall,lit,you:y,pick,detail}){const T=!!tall,keep=
  // ---- the cabinet
  const inner=Math.round(cab[3])-(T?27+57:42+60),sw=cab[2],high=Math.floor(inner/Math.min(3,Math.max(1,Math.floor(inner/(slim?N.ShelfLowNarrow:N.ShelfLow))))),pitch=slim?N.KeepPitchNarrow:N.KeepPitch,room_=sw-(slim?54:81),per=Math.max(1,Math.floor(room_/pitch));
  const count=o=>o.group=='Keep'?'':o.id=='mark_for_death'?y.mark?y.mark[2]+' left':'':o.id=='reapers_hunger'?y.hunger?parseInt(y.hunger)+'m left':'':o.id=='borrowed_time'&&y.borrowed?y.borrowed+' / 3':'';
- const nm=o=>o.short||o.name,pics=o=>[pic(o.art,'hall-icon shade'),pic(o.art,'hall-icon')];
+ const nm=o=>o.short||o.name,pics=o=>[el('standing',pic(o.art,'hall-icon shade'),pic(o.art,'hall-icon'))];
  const verb=o=>o.id=='mark_for_death'?'MARK':o.group=='Keep'?'BUY BACK':'BUY',good=o=>{const mine=yours(o),can=y.souls>=o.price;return box(`hall-good ${o==on?'selected':''} ${mine?'own':can?'can':'off'}`,box('hall-glow'),box('hall-art',pics(o)),box('hall-tag',box('hall-nail'),tx(nm(o),'hall-tag-name'),
   box('hall-tag-line',mine?pic('Ui/icon_success','hall-tag-tick'):pic('Hall/soul','hall-tag-soul'),tx(mine?o.group=='Relic'?'Owned':'Held':compact(o.price),'hall-tag-price'),!mine&&tx(count(o),'hall-tag-count'))))};
  const shelf=(c='')=>st(box('hall-shelf '+c,box('hall-board-shade'),box('hall-board')),{height:high+'px'}),bay=(caps,grow,list)=>st(box('hall-bay',box('hall-goods',list.map(good)),caps&&box('hall-bay-label',box('hall-gem'),tx(caps,'hall-bay-title'))),{flexGrow:grow}),of=g=>OFFERS.filter(o=>o.group==g);

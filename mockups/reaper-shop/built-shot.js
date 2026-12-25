@@ -6,7 +6,7 @@ if(process.argv[2]=='check'&&!process.argv[3]){const run=require('child_process'
 (async()=>{const check=process.argv[2]=='check',only=check?null:process.argv[2],b=await chromium.launch(),p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:check?1:+process.env.SCALE||2});
 p.on('response',r=>r.status()>399&&!r.url().endsWith('favicon.ico')&&console.log(r.status(),r.url()));p.on('pageerror',e=>console.log(e.stack));
 const root=path.resolve(__dirname,'../..'),srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(f)]||'text/plain'});r.end(d)})}).listen(0,'127.0.0.1');
-await new Promise(r=>srv.on('listening',r));await p.goto(`http://127.0.0.1:${srv.address().port}/mockups/reaper-shop/index.html`);await p.addScriptTag({path:path.join(__dirname,'built.js')});
+await new Promise(r=>srv.on('listening',r));await p.goto(`http://127.0.0.1:${srv.address().port}/mockups/reaper-shop/index.html`);for(const f of['../shop-rework/standing.js','built.js'])await p.addScriptTag({path:path.join(__dirname,f)});
 if(check){const z=process.argv[3];console.log(z+': '+((await p.evaluate(async([w,h,tall])=>{document.getElementById('out').innerHTML='<div id="at"></div>';const host=await builtHost(document.getElementById('at')),out=new Map(),r=e=>e.getBoundingClientRect();
  for(const lit of[1,0])for(const c in YOU)for(const pick of[...OFFERS.map(o=>o.id),...YOU[c].keep.map(k=>k[0])]){const a=await built(host,{w,h,tall,lit,you:YOU[c],pick,detail:1}),bad=[],q=s=>[...a.querySelectorAll(s)],say=e=>e.textContent.trim().slice(0,40);
   const over=(b,k,what)=>{const x=r(b),y=r(k);if(y.width&&(y.right>x.right+1||y.left<x.left-1||y.bottom>x.bottom+1||y.top<x.top-1))bad.push(what+': '+say(k))};
@@ -23,6 +23,6 @@ else{const now='mark_for_death',shots={'built-1':['16:9',{pick:now}],'built-2-re
  if(process.env.OUT)Object.assign(shots,more);
  for(const n in shots){if(only&&!n.startsWith(only))continue;const[z,...list]=shots[n],[w,h,tall]=SIZES[z];
   await p.evaluate(async([list,w,h,tall])=>{const out=document.getElementById('out');out.innerHTML='<div id="row" style="display:flex;gap:24px;width:max-content">'+list.map(()=>'<div class="at"></div>').join('')+'</div>';
-   for(const[i,o]of list.entries()){const host=await builtHost(out.querySelectorAll('.at')[i]),a=await built(host,{w,h,tall,lit:1,...o,you:YOU[o.you||'now']});if(o.scroll){const d=a.querySelector('.carousel-track'),s=d.parentNode;d.style.transform=`translateY(${s.clientHeight-d.offsetHeight}px)`;s.classList.add('more-before');s.classList.remove('more-after')}await paint(host)}},[list,w,h,tall]);
+   for(const[i,o]of list.entries()){const host=await builtHost(out.querySelectorAll('.at')[i]),a=await built(host,{w,h,tall,lit:1,...o,you:YOU[o.you||'now']});if(o.scroll){const d=a.querySelector('.carousel-track'),s=d.parentNode;d.style.transform=`translateY(${s.clientHeight-d.offsetHeight}px)`;s.classList.add('more-before');s.classList.remove('more-after')}await standAll(host);await paint(host)}},[list,w,h,tall]);
   await p.waitForTimeout(200);await p.locator('#row').screenshot({path:(process.env.OUT||__dirname)+'/'+n+'.png'})}}
 await b.close();srv.close()})();

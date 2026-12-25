@@ -1235,6 +1235,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   With living light on, the page stands in the store (`RoomBackdrop`): the picked thing lies on the counter by the shopkeeper and
   its card is the counter's front (`PlaceByCounter`; the counter's place is `living_store.py`'s, a core test compares them). In
   portrait there is no shopkeeper or counter: a short card (no tier strip or story) stands under the cabinet.
+  Things stand on the boards by what their icon draws, not by its edge (`Art.Standing`, the Trading Post's and the Reaper's shelves too: icons leave 0 to 8 blank rows under the drawing; a new folder of such icons must be readable in `PixelArtImporter`).
   `FitShelves` picks how many shelves and goods fit; more scroll. The search (`ShopPanel.Search.cs`) filters every tab by name, dims
   tabs with no match and says where matches are; it clears when the shop opens.
   Supplies (`ShopPanel.Supplies.cs`, consumables only): everything on two shelves (Food, Craft and training, Animals), chips narrow

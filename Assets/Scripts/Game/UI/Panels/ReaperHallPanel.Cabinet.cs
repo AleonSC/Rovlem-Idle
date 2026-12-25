@@ -300,12 +300,11 @@ namespace Lemrov.Unity.UI
         {
             var shade = Art.Sprite(g.Picture, 0, "", "hall-icon", "shade");
             shade.pickingMode = PickingMode.Ignore;
-            into.Add(shade);
             var icon = Art.Sprite(g.Picture, 0, g.Name, "hall-icon");
             if (g.Offer == null || g.Id == ReaperHall.Scythe) HoverCard.Attach(icon, WikiKind.Item, g.Offer == null ? g.Id : g.Offer.Gives);
             else if (g.Id == ReaperHall.Shade) HoverCard.Attach(icon, WikiKind.Pet, g.Offer.Gives);
             else HoverCard.Hint(icon, g.Effect);
-            into.Add(icon);
+            into.Add(Art.Standing(g.Picture, shade, icon));
         }
 
         /// <summary>Every number and button, in place.</summary>

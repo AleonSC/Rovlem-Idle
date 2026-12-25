@@ -300,8 +300,7 @@ namespace Lemrov.Unity.UI
             }
             var shade = Art.Sprite(g.Picture, 0, "", "shop-good-shade");
             shade.pickingMode = PickingMode.Ignore;
-            into.Add(shade);
-            into.Add(HoverCard.Attach(Art.Sprite(g.Picture, 0, g.Title, "shop-good-icon"), g.Wiki, g.WikiId));
+            into.Add(Art.Standing(g.Picture, shade, HoverCard.Attach(Art.Sprite(g.Picture, 0, g.Title, "shop-good-icon"), g.Wiki, g.WikiId)));
         }
 
         static VisualElement Padlock()

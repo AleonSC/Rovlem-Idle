@@ -8,6 +8,8 @@
 /* Pixel-art sprites (Art.cs). 32x32 art shown at 32/64/96 px; sizes are set in code. */
 .sprite { flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; align-items: center; justify-content: center; }
 /* Foraging: the picks in the basket on the worker's back (WorkScene.SyncBasket), drawn over the worker's frame. */
+/* Art.Standing: over its whole parent, moved by code so what is drawn stands on the parent's foot. */
+.standing { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: flex-end; }
 .sprite-missing { border-radius: 8px; background-color: var(--panel-3); }
 .sprite-initials { font-size: 14px; -unity-font-style: bold; color: var(--text-faint); }
 .badge {

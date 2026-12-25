@@ -232,8 +232,8 @@ namespace Lemrov.Unity.UI
             var it = new Item { Id = id, Root = Ui.Div("trade-item") };
             var art = Ui.Div("trade-item-art");
             art.Add(Ui.Div("trade-item-glow"));
-            art.Add(Art.Sprite(Art.Item(id), 0, name, "trade-item-shadow"));
-            art.Add(Art.Sprite(Art.Item(id), 0, name, "trade-item-icon"));
+            var picture = Art.Item(id);
+            art.Add(Art.Standing(picture, Art.Sprite(picture, 0, name, "trade-item-shadow"), Art.Sprite(picture, 0, name, "trade-item-icon")));
             it.Root.Add(art);
             it.Count = Ui.Text("", "trade-item-count");
             it.Root.Add(it.Count);
