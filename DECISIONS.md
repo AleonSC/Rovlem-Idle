@@ -12,6 +12,21 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Monster drops follow a curve by level
+- Decision: the owner's shape: "low tier stuff to be common at low level combat enemies and then slowly dissipate until its
+  basically non existent after t60 at at t40 start introducing mid-tier items from basically non existent until 99 where its
+  abundant. high tier items will be introduced at t60 and max out at moderately abundant at 99". On Claude's numbers (share
+  of the skilling rate: low 50% at level 1 to none at 60; mid none at 40 to 50% at 99; high none at 60 to 25% at 99):
+  "Use these numbers", "do it".
+- Why: "that way skilling high tier nodes will always be better than combat".
+- Replaces "Monsters drop much less of the basic materials" and, for these materials, the 75% cap. Low-level drops went up
+  about five times; level 60+ monsters lost coal, sand and silverbark.
+- Claude chose while building: tiers are low 1-39, mid 40-59, high 60+; a 2% trace just under a tier's start (the Giant
+  Spider keeps its Lotus Stem); the Training Yard follows the curve too, so the Wooden Dummy's hand-set logs went up (the
+  Straw Dummy's bark is as set); high monsters gained a mid material (Wraith pike, Will-o'-Wisp catfish, Frost Giant salmon,
+  Phoenix gold, Elder Drake titanium, Rift Stalker sea bass, Astral Titan duskite); the Troll lost its pike; the Wild Ox
+  gained iron so its loot stays worth more than a Goblin's; coins are unchanged.
+
 ## 2026-12-25: Rank items are bought in the Shop, not made (mockups/rank-items-shop)
 - Decision: a skill's rank item (Mine Cart, Rowboat...) is bought with coins from that skill's drawer in Shop → Skills, and gives
   the rank at once. "Yes, build it with those prices": Practitioner 5,000 at level 40, Master 25K at 60, Sailing's Ship 25K. The 20

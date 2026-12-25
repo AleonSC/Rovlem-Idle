@@ -1728,27 +1728,56 @@ static partial class Tests
     /// their hides whatever skill gives them too. Bones have no home node, so they need no entry.</summary>
     static bool NoSideRule(string itemId) { return itemId == "feather" || itemId.StartsWith("hide_"); }
 
-    /// <summary>Logs, ore, fibres and fish: what Woodcutting, Mining, Fishing and Foraging mainly gather (gems, feathers and
-    /// nests aside), with the fibres other skills give.</summary>
-    static HashSet<string> BasicMaterials()
+    /// <summary>Logs, ore, fibres and fish, by the level they are gathered at: what Woodcutting, Mining, Fishing and
+    /// Foraging mainly gather (gems, feathers and nests aside), with Husbandry's wool and Farming's ember cotton.</summary>
+    static Dictionary<string, int> BasicMaterials()
     {
-        var set = new HashSet<string> { "wool", "ember_cotton", "clam_beard" };
+        var levels = new Dictionary<string, int>();
         foreach (var s in content.SkillList)
         {
-            if (s.Id != "woodcutting" && s.Id != "mining" && s.Id != "fishing" && s.Id != "foraging") continue;
+            bool gathering = s.Id == "woodcutting" || s.Id == "mining" || s.Id == "fishing" || s.Id == "foraging";
             foreach (var n in s.Nodes)
-                if (n.Inputs.Count == 0 && n.Outputs.Count > 0 && n.Outputs[0].OneOf == null && !IsGem(n.Outputs[0].ItemId)) set.Add(n.Outputs[0].ItemId);
+            {
+                if (n.Outputs.Count == 0 || n.Outputs[0].OneOf != null) continue;
+                var id = n.Outputs[0].ItemId;
+                bool counts = gathering ? n.Inputs.Count == 0 && !IsGem(id) && id != "feather" && id != "bird_nest"
+                    : s.Id == "husbandry" && id == "wool" && !n.Animal || id == "ember_cotton" && n.Plot;
+                if (counts && (!levels.ContainsKey(id) || n.LevelRequired < levels[id])) levels[id] = n.LevelRequired;
+            }
         }
-        set.Remove("feather");
-        set.Remove("bird_nest");
-        return set;
+        return levels;
+    }
+
+    /// <summary>An hour of skilling a material: its best node at this level, or for a crop all its tier's plots.</summary>
+    static double SkillingRate(string itemId, int level)
+    {
+        double best = HomeRate(itemId, "combat", level);
+        if (best > 0) return best;
+        foreach (var n in content.Skill("farming").Nodes)
+            if (n.Plot && n.Outputs.Count > 0 && n.Outputs[0].ItemId == itemId)
+                best = GameRules.FarmPlotsPerTier * (n.Outputs[0].Min + n.Outputs[0].Max) / 2.0 * n.Outputs[0].Chance * 3600 / n.ActionSeconds;
+        return best;
     }
 
     /// <summary>
-    /// Monsters drop logs, ore, fibres and fish on at most a quarter of kills (owner, 2026-12-25). Another skill's material
-    /// is cargo (a scouting report doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat
-    /// level. Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear of that level (Equip best).
-    /// LEMROV_SIDE_RATES=1 prints every rate.
+    /// The owner's drop curve (2026-12-25): what a monster of this combat level gives an hour of a material gathered at
+    /// this level, as a share of skilling it. Low (1-39) fades from half at 1 to nothing at 60; mid (40-59) grows from
+    /// nothing at 40 to half at 99; high (60+) from nothing at 60 to a quarter at 99. A mid or high material just under
+    /// its start is a trace (2%).
+    /// </summary>
+    static double DropShare(int opens, int monsterLevel)
+    {
+        if (opens < 40) return Math.Max(0, 0.5 * (60 - monsterLevel) / 59.0);
+        double share = opens < 60 ? 0.5 * (monsterLevel - 40) / 59.0 : 0.25 * (monsterLevel - 60) / 39.0;
+        if (share < 0.02 && monsterLevel >= (opens < 60 ? 35 : 55)) return 0.02;
+        return Math.Max(0, share);
+    }
+
+    /// <summary>
+    /// Monsters' logs, ore, fibres and fish follow the drop curve (DropShare), so skilling is always the faster way. Any
+    /// other skill's material stays under 75% of that skill's rate. Another skill's material is cargo (a scouting report
+    /// doesn't roll it again). Kills an hour: Melee and Hitpoints at the monster's level, the smithed melee gear of that
+    /// level (Equip best). LEMROV_SIDE_RATES=1 prints every rate.
     /// </summary>
     static void CombatSideRates()
     {
@@ -1760,14 +1789,22 @@ static partial class Tests
             double kills = KillsPerHour(m);
             foreach (var d in m.Drops)
             {
-                if (basics.Contains(d.ItemId)) Check(d.Chance <= 0.25, m.Id + ": " + d.ItemId + " on " + Math.Round(d.Chance * 100) + "% of kills (max 25%)");
                 if (d.ItemId == ItemIds.Coins || d.OneOf != null || NoSideRule(d.ItemId)) continue;
-                double home = HomeRate(d.ItemId, "combat", level);
+                int opens;
+                bool basic = basics.TryGetValue(d.ItemId, out opens);
+                double home = basic ? SkillingRate(d.ItemId, Math.Max(level, opens)) : HomeRate(d.ItemId, "combat", level);
                 if (home <= 0) continue;
                 double share = kills * d.Chance * (d.Min + d.Max) / 2.0 / home;
                 if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%}", m.Id, d.ItemId, share));
-                Check(d.Cargo, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
-                Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                Check(d.Cargo || HomeRate(d.ItemId, "combat", level) <= 0, m.Id + ": " + d.ItemId + " is another skill's material: Drop.AsCargo");
+                if (!basic)
+                {
+                    Check(share <= 0.75, m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
+                    continue;
+                }
+                double want = DropShare(opens, level);
+                Check(want > 0 && Math.Abs(share - want) <= want * 0.1 + 0.002,
+                    m.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of skilling, the drop curve says " + Math.Round(want * 100) + "%");
             }
         }
     }

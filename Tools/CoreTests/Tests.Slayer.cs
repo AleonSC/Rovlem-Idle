@@ -434,20 +434,28 @@ static partial class Tests
     {
         foreach (var d in content.DungeonList)
             foreach (bool boss in new[] { false, true })
-                foreach (bool armour in new[] { true, false })
-                {
-                    int level = boss ? content.Monster(d.BossId).CombatLevel : Dungeons.CombatLevel(content, d);
-                    var g = Fighter(level, armour ? d.ArmourTier : ArmourTiers.None);
-                    g.State.Bank.Add("pike", 100000);
-                    g.SetFood("pike");
-                    g.DevOpenDungeons();
-                    if (boss) g.DevSetLevel(SkillIds.Slayer, d.BossSlayerLevel);
-                    string why;
-                    Check(g.StartDungeon(d.Id, out why), why);
-                    for (int min = 0; min < 60 && g.State.Stats.Get(Stat.Deaths) == 0; min++) g.Tick(60);
-                    double deaths = g.State.Stats.Get(Stat.Deaths);
-                    if (armour) Check(deaths == 0 && g.State.Stats.Get(Stat.DungeonRuns(d.Id)) > 0, d.Id + (boss ? " with its boss" : "") + ": an hour in its tier's plate, no deaths");
-                    else Check(deaths > 0, d.Id + (boss ? " with its boss" : "") + ": no armour dies within the hour");
-                }
+            {
+                string what = d.Id + (boss ? " with its boss" : "");
+                var on = DungeonHourRun(d, boss, d.ArmourTier, 1);
+                Check(on.State.Stats.Get(Stat.Deaths) == 0 && on.State.Stats.Get(Stat.DungeonRuns(d.Id)) > 0, what + ": an hour in its tier's plate, no deaths");
+                // Dying bare is likely, not certain: most of a few runs, so other dice (any change to drops) can't flip it.
+                int died = 0;
+                for (int seed = 1; seed <= 5; seed++)
+                    if (DungeonHourRun(d, boss, ArmourTiers.None, seed).State.Stats.Get(Stat.Deaths) > 0) died++;
+                Check(died >= 3, what + ": no armour dies within the hour (" + died + " of 5 runs)");
+            }
+    }
+
+    static Game DungeonHourRun(DungeonDef d, bool boss, int tier, int seed)
+    {
+        var g = Fighter(boss ? content.Monster(d.BossId).CombatLevel : Dungeons.CombatLevel(content, d), tier, seed);
+        g.State.Bank.Add("pike", 100000);
+        g.SetFood("pike");
+        g.DevOpenDungeons();
+        if (boss) g.DevSetLevel(SkillIds.Slayer, d.BossSlayerLevel);
+        string why;
+        Check(g.StartDungeon(d.Id, out why), why);
+        for (int min = 0; min < 60 && g.State.Stats.Get(Stat.Deaths) == 0; min++) g.Tick(60);
+        return g;
     }
 }

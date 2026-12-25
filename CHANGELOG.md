@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- What monsters drop of logs, ore, fibres and fish now goes by their level, replacing the cuts made earlier today: low
+  level materials are common from weak monsters and gone from level 60 up, middle ones build up from level 40, the best
+  ones from level 60. Skilling is still always the faster way. Seven high monsters drop an extra ore or fish,
+  the Wild Ox some Iron Ore, and the Troll no longer drops pike
 - **Skill ranks are bought in the Shop now**, not made and claimed. Each skill's drawer (Shop → Skills) shows its next rank first: a Mine Cart makes you a Mining Practitioner (level 40, 5,000 coins), then Master (level 60, 25K). Sailing's Ship is 25K too. You get the rank the moment you buy it
 - A next rank is on the shelf from level 1, locked with its level. Once you can buy it, it counts as new and shows on Ready to buy
 - A tree, rock or recipe waiting for a rank now says "Buy a Mine Cart: 5,000", and a click opens the Shop with it picked. The Ranks popup leads there too
