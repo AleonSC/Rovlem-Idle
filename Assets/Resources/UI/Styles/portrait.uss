@@ -174,6 +174,17 @@
 .portrait .tree-socket-space { width: 30px; }
 .portrait .tree-socket-stub { width: 6px; }
 .portrait .tree-socket-gem { width: 14px; height: 14px; margin: 0 4px; }
+/* A side node: a smaller diamond, reaching a little into the talent's own box. */
+.portrait .tree-node.side { width: 42px; margin-left: -6px; }
+.portrait .tree-socket-space.left > .tree-node.side { margin-left: 0; margin-right: -6px; }
+.portrait .tree-side-link { left: -12px; width: 14px; }
+.portrait .tree-socket-space.left > .tree-side-link { left: auto; right: -12px; }
+.portrait .tree-side-well { width: 42px; }
+.portrait .tree-side-gem { width: 28px; height: 28px; }
+.portrait .tree-side-sprite { width: 20px; height: 20px; }
+.portrait .tree-node.side > .tree-node-name { font-size: 10px; }
+.portrait .tree-node.side .tree-pip { margin: 0 1px; }
+.portrait .tree-side-well > .tree-node-plus { right: -5px; top: -3px; }
 .portrait .ability-slot { width: 58px; }
 .portrait .ability-slot-well { width: 44px; height: 44px; }
 .portrait .ability-drop-glow { left: -31px; top: -30px; }

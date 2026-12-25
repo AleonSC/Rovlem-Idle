@@ -625,7 +625,8 @@ namespace Lemrov
                 }
             }
 
-            // Archery and Sorcery weapons: 8 logs + feathers (bow) or bones (staff), one of each per log. Bows are accurate,
+            // Archery and Sorcery weapons: 8 logs + feathers (bow) or bones (staff), one of each per log. Bows are made at the
+            // level that fells the wood, staves 2 later. Bows are accurate,
             // staves hit hard. Bonuses are the wooden one's times the tier's Mult, and each wood is worn at a metal's
             // level with that metal's Mult (1/10/20/40/60/80/90: copper, bronze, iron, titanium, starsteel, aurorite, astralite).
             var woods = new[] {
@@ -636,8 +637,8 @@ namespace Lemrov
                 var t = logs[i];
                 var w = woods[i];
                 foreach (var k in new[] {
-                    new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = Math.Min(95, t.Lvl + 5), G = "Bows" },
-                    new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = Math.Min(97, t.Lvl + 8), G = "Staves" } })
+                    new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = Math.Max(5, t.Lvl), G = "Bows" },
+                    new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = Math.Max(7, t.Lvl + 2), G = "Staves" } })
                 {
                     bool isBow = k.Skill == SkillIds.Ranged;
                     int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue) * 1.2);
@@ -677,14 +678,14 @@ namespace Lemrov
             // Hunter's horn bows and staves, worn at 30, 50 and 70.
             HornWeapons(c, crafting, fletching);
 
-            // Every piece of jewellery: one bar (or a gold ring) + one gem, 4s. Amulets: the gem of the metal's tier,, worn in the Amulet slot (combat level of the metal's gear).
+            // Every piece of jewellery: one bar (or a gold ring) + one gem, 4s. Amulets: the gem of the metal's tier, made once both can be had, worn in the Amulet slot (combat level of the metal's gear).
             var amulets = new[] {
                 new { M = "bronze", N = "Bronze", Lvl = 20, Gem = "amethyst", Acc = 2, Str = 1, Wear = 1, Xp = 40.0 },
-                new { M = "iron", N = "Iron", Lvl = 35, Gem = "amethyst", Acc = 4, Str = 2, Wear = 10, Xp = 60.0 },
-                new { M = "steel", N = "Steel", Lvl = 50, Gem = "sapphire", Acc = 6, Str = 3, Wear = 20, Xp = 80.0 },
-                new { M = "duskite", N = "Duskite", Lvl = 65, Gem = "emerald", Acc = 9, Str = 5, Wear = 40, Xp = 95.0 },
-                new { M = "starsteel", N = "Starsteel", Lvl = 80, Gem = "ruby", Acc = 12, Str = 7, Wear = 60, Xp = 110.0 },
-                new { M = "aurorite", N = "Aurorite", Lvl = 93, Gem = "diamond", Acc = 15, Str = 9, Wear = 80, Xp = 130.0 } };
+                new { M = "iron", N = "Iron", Lvl = 25, Gem = "amethyst", Acc = 4, Str = 2, Wear = 10, Xp = 60.0 },
+                new { M = "steel", N = "Steel", Lvl = 40, Gem = "sapphire", Acc = 6, Str = 3, Wear = 20, Xp = 80.0 },
+                new { M = "duskite", N = "Duskite", Lvl = 55, Gem = "emerald", Acc = 9, Str = 5, Wear = 40, Xp = 95.0 },
+                new { M = "starsteel", N = "Starsteel", Lvl = 70, Gem = "ruby", Acc = 12, Str = 7, Wear = 60, Xp = 110.0 },
+                new { M = "aurorite", N = "Aurorite", Lvl = 85, Gem = "diamond", Acc = 15, Str = 9, Wear = 80, Xp = 130.0 } };
             foreach (var a in amulets)
             {
                 string bar = "bar_" + a.M;
@@ -692,8 +693,8 @@ namespace Lemrov
                     EquipSlot.Amulet, a.Acc, a.Str, 0, null, a.Wear);
                 Recipe(crafting, "craft_" + it.Id, it.Name, a.Lvl, 4.0, a.Xp, it.Id, new ItemStack(bar, 1), new ItemStack(a.Gem, 1)).Group = "Jewellery";
             }
-            // A gold ring from a gold bar, so rings no longer wait on a lucky drop (monsters still drop them).
-            Recipe(crafting, "craft_gold_ring", "Gold Ring", 25, 4.0, 40, "gold_ring", new ItemStack("bar_gold", 1)).Group = "Jewellery";
+            // A gold ring from a gold bar (Smithing 45), so rings no longer wait on a lucky find (bird nests, monsters and thieving still give them).
+            Recipe(crafting, "craft_gold_ring", "Gold Ring", 45, 4.0, 40, "gold_ring", new ItemStack("bar_gold", 1)).Group = "Jewellery";
             // Rings: a gold ring set with a gem, one per gem (GemDef.Ring*).
             foreach (var g in Gems)
             {
@@ -902,28 +903,29 @@ namespace Lemrov
 
         /// <summary>
         /// Inscription finishes each blank staff Crafting carves by writing glyphs on it: one glyph per wood, from the
-        /// basic glyphs up to Soul, at or above that glyph's own level. The staff is worth the blank plus its glyphs.
+        /// basic glyphs up to Soul, at the level its blank is carved. The staff is worth the blank plus its glyphs.
         /// </summary>
         static void StaffInscriptions(GameContent c, SkillDef inscription)
         {
+            var crafting = c.Skill("crafting");
             foreach (var s in new[] {
-                new { W = "normal", Lvl = 5, Glyph = "air", N = 10, Xp = 10.0 },
-                new { W = "oak", Lvl = 15, Glyph = "earth", N = 10, Xp = 20.0 },
-                new { W = "willow", Lvl = 25, Glyph = "fire", N = 10, Xp = 32.0 },
-                new { W = "maple", Lvl = 45, Glyph = "storm", N = 10, Xp = 48.0 },
-                new { W = "yew", Lvl = 62, Glyph = "magma", N = 10, Xp = 68.0 },
-                new { W = "ironwood", Lvl = 78, Glyph = "void", N = 8, Xp = 90.0 },
-                new { W = "elderwood", Lvl = 92, Glyph = "soul", N = 8, Xp = 120.0 },
-                new { W = "astral", Lvl = 97, Glyph = "soul", N = 12, Xp = 150.0 },
-                new { W = "horn", Lvl = 36, Glyph = "dust", N = 8, Xp = 40.0 },
-                new { W = "titanhorn", Lvl = 54, Glyph = "steam", N = 10, Xp = 58.0 },
-                new { W = "starhorn", Lvl = 70, Glyph = "magma", N = 14, Xp = 78.0 } })
+                new { W = "normal", Glyph = "air", N = 10, Xp = 10.0 },
+                new { W = "oak", Glyph = "earth", N = 10, Xp = 20.0 },
+                new { W = "willow", Glyph = "fire", N = 10, Xp = 32.0 },
+                new { W = "maple", Glyph = "storm", N = 10, Xp = 48.0 },
+                new { W = "yew", Glyph = "magma", N = 10, Xp = 68.0 },
+                new { W = "ironwood", Glyph = "void", N = 8, Xp = 90.0 },
+                new { W = "elderwood", Glyph = "soul", N = 8, Xp = 120.0 },
+                new { W = "astral", Glyph = "soul", N = 12, Xp = 150.0 },
+                new { W = "horn", Glyph = "dust", N = 8, Xp = 40.0 },
+                new { W = "titanhorn", Glyph = "steam", N = 10, Xp = 58.0 },
+                new { W = "starhorn", Glyph = "magma", N = 14, Xp = 78.0 } })
             {
                 var it = c.Item("staff_" + s.W);
                 var blank = c.Item("blank_" + it.Id);
                 var glyph = c.Item("glyph_" + s.Glyph);
                 it.SellValue = blank.SellValue + (int)Math.Round(s.N * glyph.SellValue * 1.2);
-                Recipe(inscription, "inscribe_" + it.Id, it.Name, s.Lvl, 3.0, s.Xp, it.Id,
+                Recipe(inscription, "inscribe_" + it.Id, it.Name, crafting.Node("craft_" + blank.Id).LevelRequired, 3.0, s.Xp, it.Id,
                     new ItemStack(blank.Id, 1), new ItemStack(glyph.Id, s.N)).Group = "Staves";
             }
         }

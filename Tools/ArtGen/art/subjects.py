@@ -17,7 +17,7 @@ from .hidden import SUBJECTS as HIDDEN
 from .late_monsters import fish_spot, reaper
 from .crafting import icon_spool, pet_magpie
 from .survival import SURVIVAL_ICONS
-from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, ABILITY_ICONS
+from .ranged_magic import icon_bow, icon_fletching, icon_staff, pet_falcon, pet_owl, pet_porcupine, talent_accuracy, talent_crit, talent_evasion, talent_lifesteal, talent_loot, talent_maxhit, talent_speed, talent_xp, talent_freeammo, ABILITY_ICONS
 from .devotion import GODS, PYRE_WOODS, god, icon_censer, icon_pyre, pet_ember, pyre
 from .herblore import icon_mortar, pet_toad
 from .arcana import SPELLS, icon_orb, pet_moth
@@ -198,7 +198,7 @@ SUBJECTS = {
     # The Astral Bow and Staff: elderwood set with astralite (worn at 95)
     **{name: ("Talents", fn()) for name, fn in (
         ("accuracy", talent_accuracy), ("maxhit", talent_maxhit), ("evasion", talent_evasion), ("speed", talent_speed),
-        ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("loot", talent_loot), ("xp", talent_xp))},
+        ("crit", talent_crit), ("lifesteal", talent_lifesteal), ("loot", talent_loot), ("xp", talent_xp), ("freeammo", talent_freeammo))},
     **{name: ("Talents", fn()) for name, fn in SURVIVAL_ICONS.items()},  # Hitpoints' Survival tree
     **{name: ("Abilities", fn()) for name, fn in ABILITY_ICONS.items()},
     # Foraging: plants, their produce, the bowstring, skill icon, pet and sickle tools

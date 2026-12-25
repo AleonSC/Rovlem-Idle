@@ -25,7 +25,8 @@ namespace Lemrov
         public SpellDef Spell;
         /// <summary>The arrow the next shot fires (Archery, in the bank), or null.</summary>
         public ItemDef Arrow;
-        /// <summary>Chance an attack uses no ammo (the weapon's <see cref="EquipStats.FreeAmmo"/>, a set's <see cref="GearEffect.Thrift"/>).</summary>
+        /// <summary>Chance an attack uses no ammo (the weapon's <see cref="EquipStats.FreeAmmo"/>, a set's <see cref="GearEffect.Thrift"/>, the
+        /// skill tree's <see cref="TalentEffect.FreeAmmo"/>), at most <see cref="GameRules.MaxFreeAmmo"/>.</summary>
         public double FreeAmmo;
         /// <summary>Your armour tier (<see cref="ArmourTiers.Of"/>).</summary>
         public int ArmourTier;
@@ -47,7 +48,8 @@ namespace Lemrov
                 lo.Spell = Spells.Casting(c, s, lo.Style);
                 lo.Arrow = Arrows.Firing(c, s);
                 var held = c.Item(Lemrov.Gear.Worn(s, EquipSlot.Weapon));
-                lo.FreeAmmo = (held != null && held.Equip != null ? held.Equip.FreeAmmo : 0) + GearEffects.Of(c, s, GearEffect.Thrift);
+                lo.FreeAmmo = Math.Min(GameRules.MaxFreeAmmo, (held != null && held.Equip != null ? held.Equip.FreeAmmo : 0)
+                    + GearEffects.Of(c, s, GearEffect.Thrift) + Talents.Bonus(c, s, lo.Style, TalentEffect.FreeAmmo));
                 lo.Crit = GearEffects.Of(c, s, GearEffect.Crit);
                 lo.Bleed = GearEffects.Of(c, s, GearEffect.Bleed) + (lo.Arrow != null ? lo.Arrow.Arrow.Bleed : 0);
                 lo.Ambush = GearEffects.Of(c, s, GearEffect.Ambush);
@@ -709,8 +711,8 @@ namespace Lemrov
         }
 
         /// <summary>Uses the attack's ammo (hit or miss): the spell's glyphs or an arrow, <paramref name="times"/> over
-        /// (an ability's <see cref="AbilityDef.Ammo"/>); short of it, as much as there is. A horn weapon takes none now and
-        /// then (<paramref name="free"/>: the chance, rolled per arrow or cast).</summary>
+        /// (an ability's <see cref="AbilityDef.Ammo"/>); short of it, as much as there is. Some take none
+        /// (<paramref name="free"/>: the chance, rolled per arrow or cast; <see cref="CombatLoadout.FreeAmmo"/>).</summary>
         void UseAmmo(SpellDef spell, ItemDef arrow, int times, double free)
         {
             var st = Game.State;

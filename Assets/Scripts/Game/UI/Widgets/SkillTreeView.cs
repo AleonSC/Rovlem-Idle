@@ -6,7 +6,7 @@ namespace Lemrov.Unity.UI
     /// <summary>
     /// A combat style page's Skill tree tab (<see cref="StylePage"/>), drawn as a tree: the style's icon at the top
     /// splits into its branches (Core <see cref="TalentDef.Col"/>), each a trunk of talents joined by links (gold once
-    /// open). Empty diamond sockets hang off some talents: places for side nodes later. Click a talent to see it in
+    /// open). Diamonds hang off some talents: a side node (<see cref="TalentDef.Side"/>), or an empty socket for one later. Click a talent to see it in
     /// the details card at the right, where + Rank spends a point. Rules in Core <see cref="Talents"/>.
     /// </summary>
     public sealed class SkillTreeView
@@ -17,7 +17,7 @@ namespace Lemrov.Unity.UI
         string selected, message;
         readonly System.Func<VisualElement> headLead;
 
-        /// <summary>Where the side-node sockets go: (row, column, side) with side -1 left, 1 right. Look only for now.</summary>
+        /// <summary>Where the empty sockets go: (row, column, side) with side -1 left, 1 right. Look only; a side node there takes its place.</summary>
         static readonly int[,] Sockets = { { 0, 0, -1 }, { 1, 1, 1 }, { 1, 2, 1 }, { 2, 0, -1 }, { 2, 2, -1 } };
 
         /// <param name="headLead">Optional: builds an element for the head's left end (Hitpoints' Vitals button).</param>
@@ -40,7 +40,7 @@ namespace Lemrov.Unity.UI
             bool always = !CombatStyle.IsStyle(skill.Id); // Hitpoints' Survival tree works whatever you fight with
             bool active = always || CombatStyle.Of(c, st) == skill.Id;
             var talents = new List<TalentDef>(c.TalentsFor(skill.Id));
-            talents.Sort((a, b) => a.Col != b.Col ? a.Col.CompareTo(b.Col) : a.Row.CompareTo(b.Row));
+            talents.Sort((a, b) => a.Col != b.Col ? a.Col.CompareTo(b.Col) : a.Row != b.Row ? a.Row.CompareTo(b.Row) : System.Math.Abs(a.Side).CompareTo(System.Math.Abs(b.Side)));
             if (talents.Count == 0) return;
             if (c.Talent(selected) == null)
             {
@@ -86,6 +86,7 @@ namespace Lemrov.Unity.UI
             var cols = new SortedDictionary<int, List<TalentDef>>();
             foreach (var t in talents)
             {
+                if (t.Side != 0) continue; // drawn beside the talent it needs
                 List<TalentDef> l;
                 if (!cols.TryGetValue(t.Col, out l)) cols[t.Col] = l = new List<TalentDef>();
                 l.Add(t);
@@ -113,9 +114,9 @@ namespace Lemrov.Unity.UI
                         col.Add(link);
                     }
                     var tier = Ui.Div("row", "tree-tier");
-                    tier.Add(Socket(t.Row, t.Col, -1));
+                    tier.Add(Beside(talents, t, -1));
                     tier.Add(Node(t, open));
-                    tier.Add(Socket(t.Row, t.Col, 1));
+                    tier.Add(Beside(talents, t, 1));
                     col.Add(tier);
                 }
                 colsRow.Add(col);
@@ -127,6 +128,14 @@ namespace Lemrov.Unity.UI
             legend.Add(Ui.Text("Side node socket: coming later", "tree-legend-text"));
             area.Add(legend);
             return area;
+        }
+
+        /// <summary>What hangs left (-1) or right (1) of a talent: its side node, an empty socket or nothing.</summary>
+        VisualElement Beside(List<TalentDef> talents, TalentDef t, int side)
+        {
+            foreach (var s in talents)
+                if (s.Side == side && s.Row == t.Row && s.Col == t.Col) return SideNode(s, Talents.Rank(game.State, t.Id) >= s.RequiresRank);
+            return Socket(t.Row, t.Col, side);
         }
 
         static VisualElement Socket(int row, int col, int side)
@@ -144,16 +153,36 @@ namespace Lemrov.Unity.UI
             return box;
         }
 
+        /// <summary>A side node: a diamond on a link from its talent's frame, clicked and ranked up like any other.</summary>
+        VisualElement SideNode(TalentDef t, bool open)
+        {
+            var box = Ui.Div("row", "tree-socket-space", "filled");
+            box.EnableInClassList("left", t.Side < 0);
+            var link = Ui.Div("tree-side-link");
+            link.EnableInClassList("open", open);
+            box.Add(link);
+            var gem = Ui.Div("tree-side-gem");
+            gem.Add(Art.Sprite(Art.Talent(t.Effect), 0, t.Name, "tree-side-sprite"));
+            var well = Ui.Div("tree-side-well");
+            well.Add(gem);
+            box.Add(Fill(Ui.Div("tree-node", "side"), well, t, open));
+            return box;
+        }
+
         VisualElement Node(TalentDef t, bool open)
+        {
+            return Fill(Ui.Div("tree-node"), Banner.Frame(Art.Sprite(Art.Talent(t.Effect), 0, t.Name), "tree-node-frame"), t, open);
+        }
+
+        /// <summary>A node's parts, the same for a branch talent and a side node: its icon's frame with a lock or +, name, rank pips and click.</summary>
+        VisualElement Fill(VisualElement node, VisualElement frame, TalentDef t, bool open)
         {
             int rank = Talents.Rank(game.State, t.Id);
             bool can = game.CanLearnTalent(t.Id) == null;
-            var node = Ui.Div("tree-node");
             node.EnableInClassList("learned", rank > 0);
             node.EnableInClassList("maxed", rank >= t.MaxRank);
             node.EnableInClassList("locked", !open);
             node.EnableInClassList("selected", t.Id == selected);
-            var frame = Banner.Frame(Art.Sprite(Art.Talent(t.Effect), 0, t.Name), "tree-node-frame");
             if (!open) frame.Add(Art.Sprite(Art.Load("Ui", "lock"), 0, "Locked", "tree-node-lock"));
             if (can) frame.Add(Banner.Tag("+", "tree-node-plus"));
             node.Add(frame);
@@ -183,7 +212,7 @@ namespace Lemrov.Unity.UI
             int rank = Talents.Rank(game.State, t.Id);
             string why = game.CanLearnTalent(t.Id);
             var card = Banner.Card("card", "tree-detail");
-            card.Add(Ui.Text("TIER " + (t.Row + 1), "tree-detail-kicker"));
+            card.Add(Ui.Text(t.Side != 0 ? "SIDE NODE" : "TIER " + (t.Row + 1), "tree-detail-kicker"));
             card.Add(Banner.Frame(Art.Sprite(Art.Talent(t.Effect), 0, t.Name), "tree-detail-frame"));
             card.Add(Ui.Text(t.Name, "tree-detail-name"));
             var rankRow = Ui.Div("row", "tree-detail-rank");

@@ -163,7 +163,7 @@
 .tree-root { width: 68px; height: 68px; }
 .tree-root > .banner-frame-sprite { width: 52px; height: 52px; }
 .tree-stem { width: 3px; height: 18px; background-color: var(--gold); }
-.tree-cols { align-self: stretch; }
+.tree-cols { align-self: stretch; align-items: flex-start; } /* top-aligned: a taller column (a name on two lines) keeps the branch bar straight */
 .tree-col { flex-grow: 1; flex-basis: 0; min-width: 0; align-items: center; }
 .tree-branch-top { align-self: stretch; height: 28px; }
 .tree-bar { position: absolute; top: 0; height: 3px; background-color: var(--gold); }
@@ -178,6 +178,23 @@
 .tree-socket-stub { width: 22px; height: 2px; background-color: var(--border-light); }
 .tree-socket-gem { width: 24px; height: 24px; rotate: 45deg; border-width: 2px; border-color: var(--border-light); background-color: var(--bg-deep); margin: 0 6px; }
 .tree-socket-gem.small { width: 10px; height: 10px; margin: 0 8px 0 2px; }
+/* A side node fills its socket: a diamond joined to its talent's frame (32px in from the box's edge). */
+.tree-socket-space.filled { height: auto; align-items: flex-start; margin-bottom: -14px; } /* its name's second line doesn't push the row below down */
+.tree-side-link { position: absolute; left: -32px; top: 29px; width: 34px; height: 3px; background-color: var(--border); }
+.tree-socket-space.left > .tree-side-link { left: auto; right: -32px; }
+.tree-side-link.open { background-color: var(--gold); }
+.tree-node.side { width: 58px; flex-shrink: 0; }
+.tree-side-well { width: 58px; height: 60px; align-items: center; justify-content: center; }
+.tree-side-gem { width: 40px; height: 40px; rotate: 45deg; align-items: center; justify-content: center; border-width: 2px; border-color: var(--gold-dark); background-color: var(--bg-deep); }
+.tree-side-sprite { width: 28px; height: 28px; rotate: -45deg; }
+.tree-node.side:hover .tree-side-gem { border-color: var(--gold); }
+.tree-node.side.learned .tree-side-gem { border-color: var(--gold); }
+.tree-node.side.maxed .tree-side-gem { border-color: var(--gold-bright); background-color: var(--panel-3); }
+.tree-node.side.selected .tree-side-gem { border-color: var(--gold-bright); border-width: 3px; }
+.tree-node.side.locked .tree-side-gem { border-color: var(--border); }
+.tree-node.side.locked .tree-side-sprite { opacity: 0.4; }
+.tree-node.side > .tree-node-name { font-size: 11px; }
+.tree-side-well > .tree-node-plus { right: -4px; top: 0; }
 .tree-node { width: 124px; align-items: center; padding-bottom: 4px; }
 .tree-node-frame { width: 60px; height: 60px; border-color: var(--gold-dark); }
 .tree-node-frame > .banner-frame-sprite { width: 48px; height: 48px; }

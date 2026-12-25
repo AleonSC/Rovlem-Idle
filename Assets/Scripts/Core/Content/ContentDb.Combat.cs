@@ -115,6 +115,8 @@ namespace Lemrov
         /// <summary>
         /// The skill tree of each combat style: three branches (columns) of three talents. A talent needs 3 ranks in
         /// the one above it. One point every 3 levels (33 at 99) against 45 ranks, so a tree can't be filled.
+        /// Side nodes hang beside a talent and need 3 ranks in it: Archery and Sorcery save ammo there (70%, so 90% with
+        /// the best horn weapon), enough that making your own still fits 500 hours to 99 (GameRules.HoursTo99Max).
         /// Melee leans on staying alive, Archery on speed and accuracy, Sorcery on big hits.
         /// </summary>
         static void SkillTrees(GameContent c)
@@ -127,10 +129,12 @@ namespace Lemrov
                 T("steady_aim", "Steady Aim", TalentEffect.Accuracy, 0.06), T("rapid_fire", "Rapid Fire", TalentEffect.Speed, 0.03), T("deadeye", "Deadeye", TalentEffect.Crit, 0.02),
                 T("fleet_foot", "Fleet Foot", TalentEffect.Evasion, 0.05), T("field_dressing", "Field Dressing", TalentEffect.FoodHeal, 0.05), T("leeching_shots", "Leeching Shots", TalentEffect.Lifesteal, 0.015),
                 T("marksman", "Marksman", TalentEffect.Xp, 0.02), T("scavenger", "Scavenger", TalentEffect.Loot, 0.03), T("piercing_shots", "Piercing Shots", TalentEffect.MaxHit, 0.03));
+            SideNode(c, SkillIds.Ranged, "scavenger", 1, T("recover_arrows", "Recover Arrows", TalentEffect.FreeAmmo, 0.14));
             Tree(c, SkillIds.Magic,
                 T("arcane_power", "Arcane Power", TalentEffect.MaxHit, 0.05), T("focus", "Focus", TalentEffect.Accuracy, 0.05), T("overload", "Overload", TalentEffect.Crit, 0.02),
                 T("mana_shield", "Mana Shield", TalentEffect.Evasion, 0.05), T("drain_life", "Drain Life", TalentEffect.Lifesteal, 0.02), T("meditation", "Meditation", TalentEffect.FoodHeal, 0.05),
                 T("scholar", "Scholar", TalentEffect.Xp, 0.02), T("transmute", "Transmute", TalentEffect.Loot, 0.03), T("quicken", "Quicken", TalentEffect.Speed, 0.02));
+            SideNode(c, SkillIds.Magic, "transmute", 1, T("spare_glyphs", "Spare Glyphs", TalentEffect.FreeAmmo, 0.14));
             // Hitpoints' Survival tree: always on. Branches Endurance, Recovery and Grit (top to bottom in each).
             Tree(c, SkillIds.Hitpoints,
                 T("thick_hide", "Thick Hide", TalentEffect.MaxHp, 0.03), T("hardy", "Hardy", TalentEffect.Toughness, 0.02), T("last_stand", "Last Stand", TalentEffect.LastStand, 0.06),

@@ -1536,6 +1536,15 @@ static partial class Tests
         var t2 = c2.TalentsFor(SkillIds.Melee).Find(x => x.Row == 1 && x.Col == 0);
         t2.Requires = c2.TalentsFor(SkillIds.Melee).Find(x => x.Row == 0 && x.Col == 1).Id;
         Check(string.Join("\n", c2.Validate().ToArray()).Contains(t2.Id + ": must require the talent directly above it"), "a requirement in another column");
+        var c4 = ContentDb.CreateDefault();
+        var side = c4.Talent("ranged_recover_arrows");
+        side.Requires = "ranged_marksman";
+        side.Value = 0.2;
+        var melee = c4.Talent("melee_veteran");
+        melee.Effect = TalentEffect.FreeAmmo;
+        errs = string.Join("\n", c4.Validate().ToArray());
+        Check(errs.Contains(side.Id + ": a side node requires the talent it hangs beside") && errs.Contains("ranged: a maxed tree saves more ammo")
+            && errs.Contains(melee.Id + ": only Archery and Sorcery use ammo"), "a side node in the wrong place, saving too much, or for Melee");
         var c3 = ContentDb.CreateDefault();
         var u = c3.UpgradeList.Find(x => x.Kind == UpgradeKind.Efficiency);
         u.Value = -0.5;

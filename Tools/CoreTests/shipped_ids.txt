@@ -1771,6 +1771,7 @@ talent magic_meditation
 talent magic_overload
 talent magic_quicken
 talent magic_scholar
+talent magic_spare_glyphs
 talent magic_transmute
 talent melee_bloodthirst
 talent melee_brutality
@@ -1788,6 +1789,7 @@ talent ranged_leeching_shots
 talent ranged_marksman
 talent ranged_piercing_shots
 talent ranged_rapid_fire
+talent ranged_recover_arrows
 talent ranged_scavenger
 talent ranged_steady_aim
 upgrade arcana_abundance

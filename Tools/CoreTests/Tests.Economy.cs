@@ -1834,7 +1834,7 @@ static partial class Tests
                         if (NoSideRule(d.ItemId)) continue;
                         double home = HomeRate(d.ItemId, s.Id, n.LevelRequired);
                         if (home <= 0) continue;
-                        double share = GameRules.PenSlotsPerTier * d.Min * 3600 / GameRules.PenHarvestSeconds / home;
+                        double share = GameRules.PenSlotsPerTier * d.PerHarvest * 3600 / GameRules.PenHarvestSeconds / home;
                         if (print) Console.WriteLine(string.Format("  {0,-22} {1,-16} {2,4:0%} (a full pen)", n.Id, d.ItemId, share));
                         Check(share <= 0.75, n.Id + ": " + d.ItemId + " at " + Math.Round(share * 100) + "% of its own skill's rate (max 75%)");
                     }

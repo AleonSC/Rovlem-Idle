@@ -244,6 +244,23 @@ def talent_loot():
     return draw
 
 
+def talent_freeammo():
+    """Two gold arrows chasing each other round a green gem: ammo that comes back (arrows and glyphs alike)."""
+    gold, gem = hexc("#e2b23f"), hexc("#79a85a")
+
+    def draw(c):
+        for turn in (0, 180):
+            arc = [math.radians(turn + a) for a in range(200, 318, 8)]
+            at = lambda t, r: (0.50 + math.cos(t) * r, 0.50 + math.sin(t) * r)
+            c.poly([at(a, 0.42) for a in arc] + [at(a, 0.29) for a in reversed(arc)], gold if turn == 0 else shade(gold, 0.82))
+            tip, back = arc[-1] + 0.62, arc[-1] - 0.06
+            c.poly([at(tip, 0.35), at(back, 0.53), at(back, 0.17)], hexc("#f3cd75") if turn == 0 else gold)
+        c.poly([(0.50, 0.33), (0.65, 0.50), (0.50, 0.67), (0.35, 0.50)], shade(gem, 0.8))
+        c.poly([(0.50, 0.33), (0.35, 0.50), (0.50, 0.50)], shade(gem, 1.35))
+        c.poly([(0.50, 0.33), (0.65, 0.50), (0.50, 0.50)], gem)
+    return draw
+
+
 def talent_xp():
     def draw(c):
         _star(c, 0.50, 0.54, 0.46, 0.20, 5, hexc("#d9ad55"))

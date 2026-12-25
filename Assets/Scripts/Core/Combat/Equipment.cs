@@ -146,7 +146,7 @@ namespace Lemrov
         /// <summary>What a piece does besides its stats (free ammo, a Slayer charm's damage, a gear effect), or null.</summary>
         public static string Perk(EquipStats e)
         {
-            if (e.FreeAmmo > 0) return Util.Format.Percent(e.FreeAmmo) + (e.SkillId == SkillIds.Magic ? " of casts use no glyphs" : " of shots use no arrow");
+            if (e.FreeAmmo > 0) return Ammo.Saved(e.SkillId, e.FreeAmmo);
             if (e.SlayerDamage > 0) return "+" + Util.Format.Percent(e.SlayerDamage) + " damage to what your Slayer poster wants";
             return e.Effect != GearEffect.None ? GearEffects.Describe(e.Effect, e.EffectValue) : null;
         }

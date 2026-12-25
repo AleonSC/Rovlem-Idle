@@ -111,6 +111,7 @@ static partial class Tests
         Run("Gathering yield: off, one item per gathering action", GatherYield);
         Run("Recipe pace: at base, gathering stays a bit ahead of processing", RecipePace);
         Run("Forge pace: a smithed piece takes at least as long as smelting its bars", ForgePace);
+        Run("Levels line up: no recipe long before its ingredients, no gear long after it can be worn", LevelsLineUp);
         Run("XP pace: every skill takes 250 to 500 hours to 99", HoursToNinetyNine);
         Run("XP pace: an hour of Sorcery's glyphs takes about the work of an hour of arrows", AmmoWork);
         Run("Extra resources: gathering stays ahead with proficiency (not level), keep is capped", ExtraResources);
@@ -318,6 +319,7 @@ static partial class Tests
         Run("Style armour: plate Melee, leather Archery, robes Sorcery; bonuses only with their style", StyleArmour);
         Run("Skill trees: points, ranks, requirements, reset, save", SkillTreeRules);
         Run("Skill trees: bonuses change combat, only for the style in use", SkillTreeCombat);
+        Run("Skill trees: Archery's and Sorcery's side node saves ammo, up to 90% with the gear", SkillTreeSavesAmmo);
         Run("Music slots: menu, gameplay, combat, per skill", MusicSlots);
         Run("Menu sounds: every clip is there, one per press", MenuSounds);
         Run("Quests: requirements, steps in order, quest nodes and boss only on their step, XP, rewards", QuestFlow);
@@ -414,6 +416,7 @@ static partial class Tests
         Run("Husbandry: place animals from stock; tending raises a need slowly (feed costs a crop), maxes it until the harvest for more produce", PensPlaceAndCare);
         Run("Husbandry: an animal put back keeps its needs", PensKeepNeeds);
         Run("Husbandry: needs fall, harvests every 10 minutes at the pen's happiness, empty slots don't count", PensHarvest);
+        Run("Husbandry: the part of an item a harvest leaves over goes into the next; the Golden Fleece grows over many", PensCarryOver);
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
         Run("Husbandry: the breeding pen: a pair of one kind has a baby every 4 to 12 hours (free), now and then a rare", PensBreeding);
         Run("Husbandry: tending spends no overtime, pen time counts once, no Train daily, pen harvests get no totem bonus", PensFairShare);

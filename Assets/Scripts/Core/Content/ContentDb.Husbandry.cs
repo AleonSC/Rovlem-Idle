@@ -6,6 +6,9 @@ namespace Lemrov
         /// <summary>Husbandry's pens (GameRules.PenTier): the animals' group, by pen.</summary>
         public static readonly string[] PenGroups = { "Small pen", "Medium pen", "Large pen" };
 
+        /// <summary>Harvests a fully happy Golden Ram takes to grow a Golden Fleece: a full pen of them earns about what the best of the large pen does.</summary>
+        const int FleeceHarvests = 18;
+
         /// <summary>
         /// Husbandry (Game.Pens.cs): three pens, one per rank (GameRules.PenTier): a Stablehand does barn chores (plain
         /// nodes, for a wage and now and then some produce) and keeps a small pen, a Herder adds a medium pen, a Rancher a
@@ -50,7 +53,7 @@ namespace Lemrov
             Rare(c, hus, "duck", "jade_duck", "Jade Duck");
             Rare(c, hus, "rabbit", "moon_rabbit", "Moon Rabbit");
             Rare(c, hus, "goat", "silver_goat", "Silver Goat");
-            Rare(c, hus, "sheep", "golden_ram", "Golden Ram").Outputs.Add(new Drop("golden_fleece", 1, 1)); // and the Golden Fleece
+            Rare(c, hus, "sheep", "golden_ram", "Golden Ram").Outputs.Add(Drop.Grown("golden_fleece", FleeceHarvests)); // and, now and then, the Golden Fleece
             Rare(c, hus, "pig", "rose_pig", "Rose Pig");
             Rare(c, hus, "cow", "starry_cow", "Starry Cow");
             Rare(c, hus, "yak", "frost_yak", "Frost Yak");

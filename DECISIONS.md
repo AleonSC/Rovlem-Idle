@@ -12,6 +12,21 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Archery and Sorcery save ammo through their skill trees
+- Decision: "Archery and sorcery should have a ammo preservation chance for the skill tree".
+- Why: counting the work of making your own ammo, Archery took about 940 hours to 99 and Sorcery 780, over the 250 to 500 the owner wants.
+- Rejected: Claude's suggestion of making arrows and glyphs about 3 times cheaper.
+- Details (Claude's choice): the trees' first side nodes, in the sockets left for them, so no talent is lost: Recover Arrows beside Scavenger, Spare Glyphs
+  beside Transmute, 14% a rank to 70%, at most 90% with horn weapons and the Staghorn set. With it Archery takes about 460 hours and Sorcery 410, ammo included.
+
+## 2026-12-25: Pen rounding, Golden Rams, misplaced levels and the balance tool
+- Decision: "Fix 2, 3, 4, 5" of Claude's list of open issues: pens rounded produce down, Golden Rams paid too much, some levels didn't line up, and
+  `Tools/Balance` tested Archery and Sorcery with no weapon.
+- Why: four Golden Rams made about 70,000 coins an hour where most level 50 work makes 3,000 to 16,000; the Gold Ring, Willow Staff, Glowcap Brew and
+  Starbloom Tonic opened long before their ingredients; amulets and the Willow Bow came long after they could be worn.
+- Details (Claude's choice): the Golden Fleece keeps the owner's price of 2,500 but takes 18 harvests to grow; what a harvest leaves over is kept for every animal.
+  Levels moved, not recipes, and never the level gear is worn at. A test now holds the rule (CONTENT_RULES "Levels line up").
+
 ## 2026-12-25: Every skill takes 250 to 500 hours to 99
 - Decision: "I want exp rates to be between 250-500h for a 99."
 - Why: "The higher end is for things with a lot of utility like crafting, where players will be using it a lot."

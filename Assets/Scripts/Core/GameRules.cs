@@ -96,6 +96,8 @@ namespace Lemrov
         public const double DrainShare = 0.5;
         /// <summary>Skill tree attack speed can't cut the attack time by more than this.</summary>
         public const double MaxTalentSpeed = 0.5;
+        /// <summary>Most of your shots and casts that can use no ammo (weapon, armour set and skill tree together).</summary>
+        public const double MaxFreeAmmo = 0.9;
         /// <summary>A recipe that takes this many of one thing is never a daily Make goal (Dailies).</summary>
         public const int DailyMaxInput = 40;
         public const double MonsterRespawnSeconds = 2.0;
@@ -338,7 +340,8 @@ namespace Lemrov
         public const double ForgeTime = 1.5;
 
         // XP pace (the HoursToNinetyNine test): a skill takes this many hours to 99 at base speed, from nothing, gathering and
-        // making every material yourself (combat: the fighting alone). Skills whose goods other skills keep using (Crafting,
+        // making every material yourself (combat: the fighting alone, and for Archery and Sorcery also with their ammo made by
+        // you and the skill tree's side node saving some). Skills whose goods other skills keep using (Crafting,
         // Smithing, Herblore...) sit near the top.
         public const double HoursTo99Min = 250, HoursTo99Max = 500;
 
