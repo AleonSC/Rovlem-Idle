@@ -1,4 +1,4 @@
-# Rank items, clearer (waiting for the owner's pick)
+# Rank items, clearer (not built: replaced by `../rank-items-shop`)
 
 The owner finds rank items (Mine Cart, Rowboat...) confusing for players as presented. The page shows what confuses
 today, then two fixes, with Mining's Practitioner rank as the example:

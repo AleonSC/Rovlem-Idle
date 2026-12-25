@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Rank items are bought in the Shop, not made (mockups/rank-items-shop)
+- Direction: a skill's rank item (Mine Cart, Rowboat...) is bought with coins from that skill's drawer in Shop → Skills. Not
+  built yet; the look and the prices (5,000 for Practitioner, 25K for Sailing's Ship) are still to be approved.
+- Why: the way rank items are presented confuses players, and buying is simpler. They aren't needed for skills to feed each other (the
+  game does that anyway); they only make the skill system a bit more unique. In the shop they work as an unintended
+  "tutorial": one per skill, so players see it and wonder "what's this", with no dialogue.
+- Replaces: mockups/rank-items-clear (clearer cards, or building the item in the Ranks popup).
+
 ## 2026-12-25: Monsters drop much less of the basic materials
 - Decision: "Cut other monsters too", after being offered: each logs, ore, fibre and fish drop becomes 1 to half its old
   most, on at most 25% of kills (about a third of before), and told that it breaks the rule that a monster gives its main
