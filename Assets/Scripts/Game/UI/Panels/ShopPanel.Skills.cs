@@ -6,7 +6,7 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // What the shop sells for a skill: its upgrades (tools, the encyclopedia, signal flags, thrift, surplus; Training for
+    // What the shop sells for a skill: its next rank (Ranks.cs), its upgrades (tools, the encyclopedia, signal flags, thrift, surplus; Training for
     // combat), its crew (workers, foreman, drills; overtime is booked from the skill panel, OvertimeWindow) and its gear (a held
     // tool such as the spyglass, outfit, gloves, training gear). A line of tiers (tools, workers, the spyglass) is one thing: the
     // next tier to buy. The Skills tab's pages, which show them, are ShopPanel.Pages.cs. The cabinet's base says what the
@@ -35,12 +35,13 @@ namespace Lemrov.Unity.UI
             return sig;
         }
 
-        /// <summary>Everything the shop has for a skill that the search matches: upgrades, crew, gear.</summary>
+        /// <summary>Everything the shop has for a skill that the search matches: its next rank, upgrades, crew, gear.</summary>
         List<Good> SkillGoods(string id)
         {
             var skill = game.Content.Skill(id);
             var to = new List<Good>();
             bool combat = skill.Kind == SkillKind.Combat;
+            RankLine(to, skill);
             if (!combat) TierLine(to, skill, "tools", "Tools", "owned", UpgradeKind.Tool);
             foreach (var kind in new[] { UpgradeKind.Efficiency, UpgradeKind.Explore, UpgradeKind.Thrift, UpgradeKind.Surplus }) UpgradeLines(to, skill, kind, "UPGRADE");
             if (!combat) TierLine(to, skill, "workers", "Workers", "hired", UpgradeKind.Worker);
@@ -54,6 +55,47 @@ namespace Lemrov.Unity.UI
         }
 
         // ---------------- What the shelves hold ----------------
+
+        const string RankKey = "rank";
+
+        /// <summary>The skill's next rank, first on the shelf from level 1 (locked until its level), so browsing the shop shows that
+        /// ranks exist: the Practitioner's Mine Cart, then the Master rank. Nothing at the top.</summary>
+        void RankLine(List<Good> to, SkillDef skill)
+        {
+            var next = Ranks.Next(game.Content, game.State, skill.Id);
+            if (next == null || !HitFor(skill.Id, next.Title) && !Hit(next.Name)) return;
+            long price = Ranks.Price(game.State, next);
+            string opens = Ranks.Opens(game.Content, game.State, skill, next);
+            var g = new Good
+            {
+                Key = RankKey, Name = next.Title, Title = next.Thing ?? Ranks.FullName(skill, next), Kicker = "NEXT RANK",
+                Text = "Makes you " + Format.Article(Ranks.FullName(skill, next)) + ". " + opens + (price == 0 ? " You already made one, so it's free." : ""),
+                Gives = opens, Story = Descriptions.For(next.ThingId), Picture = RankBar.Picture(skill, next), Wiki = WikiKind.Skill, WikiId = skill.Id,
+                Cost = price, Can = () => Ranks.Buyable(game.Content, game.State, skill.Id), Why = () => game.CanBuyRank(skill.Id), Buy = () => BuyRank(skill),
+            };
+            g.New = g.Can;
+            if (game.State.Level(skill.Id) < next.Level)
+            {
+                g.Level = next.Level;
+                g.Lock = "Requires " + skill.Name + " level " + next.Level;
+            }
+            g.Status = TagStatus(g);
+            if (price == 0) g.BuyText = "TAKE IT: FREE";
+            g.Middle = card =>
+            {
+                var strip = Ui.Div("shop-tiers", "shop-ranks");
+                foreach (var r in skill.Ranks)
+                    strip.Add(TierPip(RankBar.Picture(skill, r), r.Name, WikiKind.Skill, skill.Id, r.Name, r.Index < next.Index, r == next));
+                card.Add(strip);
+                var facts = Facts();
+                Ui.SetText(Fact(facts, "RANK NOW"), skill.Ranks[next.Index - 1].Name);
+                var then = Fact(facts, "WITH IT");
+                then.AddToClassList("gold-text");
+                Ui.SetText(then, next.Name);
+                card.Add(facts);
+            };
+            to.Add(g);
+        }
 
         /// <summary>One thing for a line of tiers: the next one to buy (the last, once all are owned), every tier on the card.</summary>
         void TierLine(List<Good> to, SkillDef skill, string key, string title, string verb, UpgradeKind kind)
@@ -114,7 +156,7 @@ namespace Lemrov.Unity.UI
             var g = new Good
             {
                 Key = u.Id, Name = u.Name, Title = u.Name, Text = u.Description, Picture = Art.Upgrade(u), Wiki = WikiKind.Upgrade, WikiId = u.Id,
-                Upgrade = u, Cost = u.CostAt(lvl), Lock = maxed ? null : game.UpgradeLockReason(u.Id), Done = !maxed ? null : u.Repeatable ? "MAXED" : "OWNED", Owned = maxed,
+                New = () => game.IsNewInShop(u.Id), Cost = u.CostAt(lvl), Lock = maxed ? null : game.UpgradeLockReason(u.Id), Done = !maxed ? null : u.Repeatable ? "MAXED" : "OWNED", Owned = maxed,
                 Can = () => game.CanBuyNow(u.Id), Why = () => game.CanBuy(u.Id), Buy = () => Buy(u),
             };
             if (g.Lock != null && game.State.Level(u.SkillId) < u.LevelRequired) g.Level = u.LevelRequired;
@@ -125,7 +167,7 @@ namespace Lemrov.Unity.UI
         /// <summary>The tag's second line: "Owned", "Maxed", the level it needs, "Locked", or its price.</summary>
         static string TagStatus(Good g)
         {
-            return g.Done == "MAXED" ? "Maxed" : g.Owned ? "Owned" : g.Level > 0 ? "Level " + g.Level : g.Lock != null ? "Locked" : Format.Compact(g.Cost);
+            return g.Done == "MAXED" ? "Maxed" : g.Owned ? "Owned" : g.Level > 0 ? "Level " + g.Level : g.Lock != null ? "Locked" : g.Cost > 0 ? Format.Compact(g.Cost) : "Free";
         }
 
         /// <summary>A held tool's tiers (Cartography's spyglass) as one thing, as <see cref="TierLine"/>.</summary>
@@ -256,6 +298,15 @@ namespace Lemrov.Unity.UI
             if (u.Kind == UpgradeKind.Foreman) msg = u.Name + " hired! Pick a node under the " + skill.Name + " scene";
             else msg += "  " + skill.Name + " ×" + game.Boosts(u.SkillId).SpeedMultiplier.ToString("0.##");
             toasts.Show(msg, "toast-level", null, Art.Upgrade(u));
+        }
+
+        /// <summary>You hold the rank at once (GameScreen's toast says so); the next one takes its place on the shelf.</summary>
+        void BuyRank(SkillDef skill)
+        {
+            string why;
+            if (!game.BuyRank(skill.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
+            news.Recount();
+            bought++;
         }
 
         void BuyHeldTool(ItemDef it)

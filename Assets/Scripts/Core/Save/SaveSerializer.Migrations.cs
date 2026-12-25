@@ -263,7 +263,131 @@ namespace Lemrov.Save
                 [31] = SetsFromSkilling,
                 // v32 -> v33: the Crocskin set has boots of its own, so Hunter's pair is the Mirecroc Boots.
                 [32] = MirecrocBoots,
+                // v33 -> v34: ranks are bought in the Shop, so the things they were claimed with are no items any more.
+                [33] = RankThingsSold,
             };
+
+        /// <summary>A thing a rank was claimed with up to v33: whose rank it was, and what the bank paid for one.</summary>
+        sealed class OldRankThing
+        {
+            public string Id, Skill, Recipe;
+            public int Rank;
+            public long Value;
+            public OldRankThing(string id, string skill, long value, bool smithed = false, int rank = 1)
+            {
+                Id = id; Skill = skill; Value = value; Rank = rank; Recipe = (smithed ? "smith_" : "craft_") + id;
+            }
+        }
+
+        /// <summary>v33 -> v34: the 20 rank items and their recipes are gone; the Shop sells the ranks. Ranks held stay. One of the
+        /// next rank's thing in the bank claims that rank if its level (40, 60) is reached; if not, it is kept as "rankThings",
+        /// and the rank costs nothing when it is. The rest are paid out at what they sold for. Work on a recipe that's gone,
+        /// running, queued or asked for by a daily task, is dropped.</summary>
+        static void RankThingsSold(Dictionary<string, object> d)
+        {
+            var things = new[]
+            {
+                new OldRankThing("logging_camp", "woodcutting", 150), new OldRankThing("mine_cart", "mining", 200, true), new OldRankThing("rowboat", "fishing", 200),
+                new OldRankThing("foragers_basket", "foraging", 60), new OldRankThing("hunting_blind", "hunter", 180), new OldRankThing("crowbar", "thieving", 150, true),
+                new OldRankThing("bellows", "smithing", 120), new OldRankThing("iron_stove", "cooking", 160, true), new OldRankThing("tool_chest", "crafting", 70, true),
+                new OldRankThing("scribes_desk", "inscription", 180), new OldRankThing("fletchers_bench", "fletching", 160), new OldRankThing("wheelbarrow", "farming", 140, true),
+                new OldRankThing("hay_rack", "husbandry", 150), new OldRankThing("altar", "devotion", 220), new OldRankThing("apothecary_table", "herblore", 190),
+                new OldRankThing("arcane_lectern", "arcana", 210), new OldRankThing("carpenters_bench", "construction", 200), new OldRankThing("raft", "cartography", 250),
+                new OldRankThing("skiff", "sailing", 400), new OldRankThing("ship", "sailing", 2500, false, 2), // after the skiff: both can be claimed in one go
+            };
+            var bank = Json.GetArray(d, "bank");
+            var skills = Json.GetObject(d, "skills");
+            var ranks = Json.GetObject(d, "ranks");
+            if (ranks == null) d["ranks"] = ranks = new Dictionary<string, object>();
+            var kept = new List<object>();
+            long coins = 0;
+            foreach (var t in things)
+            {
+                long have = 0;
+                if (bank != null)
+                    foreach (var o in bank)
+                    {
+                        var e = o as Dictionary<string, object>;
+                        if (e != null && Json.GetString(e, "id") == t.Id) have += Math.Max(0, Json.GetLong(e, "n"));
+                    }
+                if (have == 0) continue;
+                long held = Json.GetLong(ranks, t.Skill);
+                if (held < t.Rank)
+                {
+                    have--;
+                    var skill = skills != null ? Json.GetObject(skills, t.Skill) : null;
+                    int level = XpTable.LevelForXp(skill != null ? Json.GetDouble(skill, "xp") : 0);
+                    if (held == t.Rank - 1 && level >= (t.Rank == 1 ? 40 : 60)) ranks[t.Skill] = (long)t.Rank;
+                    else kept.Add(t.Id);
+                }
+                coins += have * t.Value;
+            }
+            if (kept.Count > 0) d["rankThings"] = kept;
+            var ids = new HashSet<string>();
+            var recipes = new HashSet<string>();
+            foreach (var t in things) { ids.Add(t.Id); recipes.Add(t.Recipe); }
+            RetireItems(d, ids);
+            RetireNodes(d, recipes);
+            AddCoins(d, coins);
+        }
+
+        /// <summary>Takes items that left the game out of the bank, its tabs, order and marks, and the statistics.</summary>
+        static void RetireItems(Dictionary<string, object> d, HashSet<string> ids)
+        {
+            Func<object, bool> gone = o => o is string && ids.Contains((string)o);
+            var bank = Json.GetArray(d, "bank");
+            if (bank != null) bank.RemoveAll(o => gone(Json.GetString(o as Dictionary<string, object>, "id")));
+            foreach (var key in new[] { "locked", "sellSeen", "bankSeen", "bankOrder", "bankPlaceholderItems" })
+            {
+                var list = Json.GetArray(d, key);
+                if (list != null) list.RemoveAll(o => gone(o));
+            }
+            var tabs = Json.GetArray(d, "bankTabs");
+            if (tabs != null)
+                foreach (var o in tabs)
+                {
+                    var tab = o as Dictionary<string, object>;
+                    if (tab == null) continue;
+                    var items = Json.GetArray(tab, "items");
+                    if (items != null) items.RemoveAll(i => gone(i));
+                    if (gone(Json.GetString(tab, "icon"))) tab["icon"] = null; // its first item's picture
+                }
+            DropStats(d, "item.", ids);
+            DropStats(d, "dev.spawned.", ids);
+        }
+
+        /// <summary>Drops nodes and recipes that left the game: the work on them (you go idle), daily tasks, their proficiency, picked
+        /// material and statistics. XP and what they made stay.</summary>
+        static void RetireNodes(Dictionary<string, object> d, HashSet<string> nodes)
+        {
+            Func<object, string, bool> on = (o, key) => { string id = Json.GetString(o as Dictionary<string, object>, key); return id != null && nodes.Contains(id); };
+            foreach (var key in new[] { "action", "lastAction", "queueActive" })
+                if (on(Json.GetObject(d, key), "node")) d.Remove(key);
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null) queue.RemoveAll(o => on(o, "node"));
+            var daily = Json.GetObject(d, "daily");
+            var tasks = daily != null ? Json.GetArray(daily, "tasks") : null;
+            if (tasks != null) tasks.RemoveAll(o => on(o, "target"));
+            var skills = Json.GetObject(d, "skills");
+            if (skills != null)
+                foreach (var kv in skills)
+                {
+                    var proficiency = Json.GetObject(kv.Value as Dictionary<string, object>, "proficiency");
+                    if (proficiency != null) foreach (var id in nodes) proficiency.Remove(id);
+                }
+            var mats = Json.GetObject(d, "materials");
+            if (mats != null) foreach (var id in nodes) mats.Remove(id);
+            DropStats(d, "node.", nodes);
+        }
+
+        /// <summary>Drops the statistics "prefix(...)id" for these ids.</summary>
+        static void DropStats(Dictionary<string, object> d, string prefix, HashSet<string> ids)
+        {
+            var stats = Json.GetObject(d, "stats");
+            if (stats == null) return;
+            foreach (var key in new List<string>(stats.Keys))
+                if (key.StartsWith(prefix, StringComparison.Ordinal) && ids.Contains(key.Substring(key.LastIndexOf('.') + 1))) stats.Remove(key);
+        }
 
         /// <summary>v29 -> v30: every piece of leather becomes the piece worn at the same level now (Studded is Hard Leather, Hard
         /// Leather is Snakeskin, ...), so nobody's gear gets weaker, wherever the save names it: bank, worn, loadouts, proficiency,

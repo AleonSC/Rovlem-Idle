@@ -155,7 +155,6 @@ static partial class Tests
         Run("Wiki: flavour, rules and picture place", WikiBookPages);
         Run("Wiki: node page chips, current and base rows", WikiNodeLayout);
         Run("Wiki: compost, offerings, burnt food and sift sources", WikiNewSources);
-        Run("Wiki: a workplace recipe names the rank it claims", WikiWorkplaceUse);
         Run("Dev tool: spawn items", DevSpawn);
         Run("Dev tool: give and take pets", DevPets);
         Run("Dev tool: finish, step and reset quests", DevQuests);
@@ -297,6 +296,7 @@ static partial class Tests
         Run("Saves: v30 renames each robe to its tier's new set", MigrateV30Robes);
         Run("Saves: v31 moves each replaced set and its material to its tier's new one", MigrateV31Sets);
         Run("Saves: v32 renames Hunter's Crocskin Boots to Mirecroc Boots", MigrateV32Mirecroc);
+        Run("Saves: v33 rank items claim their rank, or make it free; spares pay out; their recipes go", MigrateV33RankItems);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
         Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
         Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);
@@ -342,9 +342,9 @@ static partial class Tests
         Run("UI tour: offered once when First Day ends, finished or skipped", UiTourOffer);
         Run("ItemGained fires for gains, not moves", ItemGainedEvent);
         Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
-        Run("Ranks: every trade has a career; workplace, guild fee, old saves seeded", Careers);
+        Run("Ranks: every trade has a career; bought at 40 and 60; old saves seeded", Careers);
         Run("Ranks: Validate catches a broken career", RanksValidate);
-        Run("Ranks: a workplace recipe knows its rank and claim state", RankItemRecipes);
+        Run("Ranks: the shop says what each rank does; what it sells is no item", RankShelf);
         Run("Exchange: buying then selling back never makes coins; big trades move their own price", ExchangeNoArbitrage);
         Run("Exchange: turning the clock back can't bring back an old price", ExchangeClockBack);
         Run("Offline: idle time still restocks the Exchange and fades pressure", OfflineIdleExchange);

@@ -98,7 +98,7 @@
 .ribbon-roll.left { left: -4px; }
 .ribbon-roll.right { right: -4px; scale: -1 1; }
 .ribbon:hover > .ribbon-roll { -unity-background-image-tint-color: var(--gold-pale); }
-.ribbon > .btn, .ribbon > .ribbon-face {
+.ribbon > .btn {
     position: absolute; left: 16px; right: 16px; top: 4px; bottom: 6px; margin: 0; padding: 0 16px; border-width: 0; border-radius: 0;
     font-size: 18px; letter-spacing: 4px; background-image: resource("Art/Ui/ribbon_face");
     -unity-slice-left: 2; -unity-slice-top: 7; -unity-slice-right: 2; -unity-slice-bottom: 7; -unity-slice-scale: 2px; -unity-slice-type: tiled;
@@ -106,8 +106,6 @@
 .ribbon > .btn-secondary { background-image: resource("Art/Ui/ribbon_face_off"); }
 /* Pressed: the cloth dips between its rolls (no shrinking: that would tear it off them). */
 .ribbon > .btn:active { translate: 0 2px; scale: 1 1; }
-/* A ribbon that only labels (RANK ITEM): the gold cloth of a primary button, without being one. */
-.ribbon > .ribbon-face { background-color: var(--gold); color: var(--on-gold); -unity-font-style: bold; -unity-text-align: middle-center; }
 
 /* Kicker: a small gold heading between two fading lines ("── WELCOME BACK ──"). */
 .kicker { flex-direction: row; align-items: center; justify-content: center; }
@@ -229,9 +227,9 @@
 }
 .ribbon.small > .ribbon-roll.left { left: -5px; }
 .ribbon.small > .ribbon-roll.right { right: -5px; }
-.small > .btn, .small > .ribbon-face { background-image: resource("Art/Ui/ribbon_face_small"); -unity-slice-top: 2; -unity-slice-bottom: 3; }
+.small > .btn { background-image: resource("Art/Ui/ribbon_face_small"); -unity-slice-top: 2; -unity-slice-bottom: 3; }
 .small > .btn-secondary { background-image: resource("Art/Ui/ribbon_face_off_small"); }
-.ribbon.small > .btn, .ribbon.small > .ribbon-face { left: 9px; right: 9px; top: 2px; bottom: 4px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
+.ribbon.small > .btn { left: 9px; right: 9px; top: 2px; bottom: 4px; padding: 0 4px; font-size: 12px; letter-spacing: 2px; -unity-text-align: middle-center; }
 .ribbon.off > .ribbon-roll { -unity-background-image-tint-color: var(--border-light); }
 .gold-tag.soft { border-color: var(--gold-dark); color: var(--gold); }
 /* Gem (Banner.Gem): an inline gold ◆, as the font has none. */

@@ -53,10 +53,6 @@ namespace Lemrov
             vial.ShopPrice = 5;
             vial.ShopSkill = "herblore";
 
-            // The Practitioner's workplace (Careers): Crafting builds it.
-            Recipe(c.Skill("crafting"), "craft_apothecary_table", Item(c, "apothecary_table", "Apothecary Table", ItemCategory.Misc, 190).Name, 18, 10.0, 85,
-                "apothecary_table", new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Rank Items";
-
             var herb = Skill(c, "herblore", "Herblore", SkillKind.Processing, "#7fbf6a", "#42803a", "brew", "brew ", "brew");
             herb.HowTo = "Brew herbs, weeds and monster parts into potions, each in an Empty Vial (Shop → Supplies, or Crafting). Put a potion on the potion belt (top bar): "
                 + "one combat potion helps every attack and one skilling potion every gathering or processing action, for a number of doses. With Auto-drink on, "

@@ -55,16 +55,13 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   5%, +3% at 25%, +5% at 40, 50 and 75%, +10% at 100%).
 - **Ranks**: a career of three ranks.
   - Apprentice (1-39): the basic nodes.
-  - Practitioner (40): claim it with a rank item another skill makes (a Mine Cart, a Rowboat). Opens nodes of 40+.
-    The recipe that makes a rank item is marked on its card (gold edge, RANK ITEM ribbon, the skill's seal, a plank
-    naming the rank) and on its wiki page; Crafting files them under "Rank Items".
-  - Master (60 + a 25K fee; Sailing: a ship instead): hire workers and a foreman (Thieving has no foreman).
-  - Telling the player: a card waiting for a rank keeps its strength (only its art and stats dim) and shows a claim
-    strip on its art: a plank "🔒 PRACTITIONER RANK" over "Claim with [icon] Mine Cart · Smithing 25" (or the fee);
-    clicking it opens the skill's Ranks popup. There the rank item's row says which skill makes it (your level there
-    in red when it's too low) and has "Make in Smithing" (that skill's icon), which goes to the recipe and flashes it;
-    while that skill is too low it reads "Train Smithing" with a bar toward the recipe's level. A
-    skill whose next rank can be claimed has a gold ◆ in the sidebar until it's claimed.
+  - Practitioner (40): 5,000 coins. Opens nodes of 40+. The Shop sells it as a thing of the trade: a Mine Cart, a Rowboat, an Altar.
+  - Master (60): 25K coins (Sailing: a Ship). Hire workers and a foreman (Thieving has no foreman).
+  - The next rank is first on its skill's shelf in the Shop, from level 1: locked with its level, so a new player sees that ranks exist. Its card says what it
+    makes you and opens, and shows the three ranks. Buying it gives the rank at once; the next one takes its place.
+  - Telling the player: a card waiting for a rank keeps its strength (only its art and stats dim) and shows a
+    strip on its art: a plank "🔒 PRACTITIONER RANK" over "Buy a [icon] Mine Cart: 5,000"; clicking it opens the Shop with that picked, and so does the button in the
+    skill's Ranks popup. A skill whose next rank can be bought has a gold ◆ in the sidebar, and it counts as new in the Shop.
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills. Cartography's tool is a Spyglass you wear instead (see Cartography).
 - **Late game (no level cap)**: once a line is finished, an endless one opens to spend late coins on. Treatise
@@ -111,7 +108,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 - **Metal**: ores → bars, one per armour tier, alternating a pure metal (one ore) and an alloy (two ores, or ore and
   coal): copper 1, bronze 10 (copper + tin), iron 20, steel 30 (iron + coal), titanium 40, duskite 50 (+ coal),
   starsteel 60, starforged 70 (skyshard ore + coal), aurorite 80 (+ coal), astralite 90 (+ coal); silver 20 and gold 45
-  for jewellery. Bars make gear, arrows, lockpicks and workplaces, and buy tools.
+  for jewellery. Bars make gear, arrows, lockpicks and nails, and buy tools.
 - **Food**: fish → cooked food (heals 28 to 460) for combat. Foraged and farmed food needs no cooking but heals a
   little less. HP never regenerates on its own: food (eaten automatically below the auto-eat line, one bite every 3 seconds in a fight, or every 1.5 with the Eat button) is how you heal, plus
   a Mint Mending potion (1% of max HP a second while it lasts) and lifesteal. No food, and you'll be knocked out sooner or later.
@@ -158,7 +155,7 @@ the rest) stay landscape-only.
   - **Rare finds**: six beasts can give one, a gold line on the card. At base speed about one every 3 hours: Crowned Antler (Musk Deer, 1 in 540 catches),
     Dire Pelt (Dire Wolf, 450), Great Claw (Great Bear, 432), Ghost Pelt (Snow Leopard, 348); every 4 hours Sabre Tooth (Sabrecat, 554); every 5 hours
     Moonlit Antler (White Stag, 643). Each goes into one piece: the first three into the bodies of the three armour sets.
-  - Ranks: Trapper, Tracker (40 + a Hunting Blind, Crafting 17), Huntmaster (60 + the fee: hired trappers and a foreman). Pet: Tuft the Lynx.
+  - Ranks: Trapper, Tracker (40, a Hunting Blind), Huntmaster (60: hired trappers and a foreman). Pet: Tuft the Lynx.
     Gloves: Trapper's Gloves (what a beast only sometimes gives comes 25% more often). Solenne's blessing (more items) covers Hunter.
   - The scene, close up like the others: you kneel behind a bush with the trap's rope while the beast creeps up to the bait; the jaws snap, it's gone in
     a puff and its hide lands in your pack, five to a pack. Each land has its own place (meadow, bear den, high crags, marsh, snowfield, the crystal lands under the rift) that follows the
@@ -263,7 +260,7 @@ the rest) stay landscape-only.
   Solid, Rude achievement. Either item also turns up now and then (1 in 200) on later tries.
 
 ## Processing skills
-- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73) and workplaces. Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. You work in one living forge that follows the time of day, over running lava: at a furnace the ore melts, is poured and the bar is stacked on a pallet; at an anvil a white-hot bar is beaten into the item's shape as it cools, then hops into a crate (five fill either). Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace. With Settings → Graphics → Living light on, the lava works are redrawn in full detail, lit by the lava itself:
+- **Smithing**: bars, then gear, lockpicks, nails (for Construction: Copper 5, Bronze 15, Iron 20, Steel 35; five from a bar), lockpicks (for Thieving's chests: Copper 4, Bronze 13, Iron 23, Steel 33, Duskite 53, Starsteel 73). Every metal's gear sits 2-8 levels after its bar (astralite 92-98, its platebody 99), and nothing needs a bar you can't smelt yet. You work in one living forge that follows the time of day, over running lava: at a furnace the ore melts, is poured and the bar is stacked on a pallet; at an anvil a white-hot bar is beaten into the item's shape as it cools, then hops into a crate (five fill either). Behind the recipe list are the lava works under the forge: a lava fall feeds a river, and a paddle wheel in it drives a chain of buckets up a shaft to your furnace (the river flows, the falls pour, the wheel turns, the buckets climb and embers drift up off the lava) in the scene above (it follows your furnace when hired smiths move it). The forge in the scene has shelves of bars and candles high on its walls and a vent in the floor glowing with the lava below; no hearth, as each smith works at their own furnace. With Settings → Graphics → Living light on, the lava works are redrawn in full detail, lit by the lava itself:
   every slab of rock is lit on the side facing it, two falls break over ledges and steam, dark crust drifts on the river, veins throb,
   full buckets glow as they climb, embers rise and arches show a deeper cavern with falls far off. On the bank are a quay with metal bars,
   a crucible, lanterns, obsidian and a basking salamander. It still slides under your furnace and shows as bright as Woodcutting's places
@@ -285,7 +282,7 @@ the rest) stay landscape-only.
   as dark and calm as the forest and the mine so the cards read over it. One small round window high up follows the
   time of day: its sky, the sun or moon crossing it, and the single ray of light it casts, which swings with it; the
   room dims a little at night.
-- **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery, workplaces, boats.
+- **Crafting**: uses what others leave over: totems, bows and staves, leather and robes, jewellery.
   The scene above the recipes is one living workshop for them all: the piece takes shape on the bench and hops into a crate.
   Thread spins from flax, or two from each of Husbandry's wool. With Settings → Graphics → Living light on, the
   workshop is redrawn in full detail and follows the time of day, as bright as Woodcutting's places (45%): the lantern swings
@@ -358,8 +355,8 @@ the rest) stay landscape-only.
   or take it down (back to the bank, free). Missing pieces are built from there too: it starts Construction, which
   carries on until stopped. A locked room shows the door it needs. Displays give effects: a **Ribbon Board** (25, 3 pegs;
   Grand Ribbon Board 60, 6 pegs) holds monster ribbons. Every monster drops its own ribbon (1 in 500 kills, once);
-  hung at home it gives +5% damage against that monster (the Carpenter's Gloves raise it by half). Workplace:
-  Carpenter's Bench (Crafting 20). **Decor** (tabs in the same side window): wallpapers (Whitewash 5,000, Green Stripes
+  hung at home it gives +5% damage against that monster (the Carpenter's Gloves raise it by half). The Practitioner's thing:
+  a Carpenter's Bench. **Decor** (tabs in the same side window): wallpapers (Whitewash 5,000, Green Stripes
   15,000, Red Damask 40,000, Oak Panelling 80,000, Marble 200,000, Gilded 500,000) and floors (Flagstones 5,000,
   Checker Tiles 20,000, Parquet 60,000, Marble 150,000, Royal Carpet 300,000), bought once with coins, then used in any
   room for free (or the room's own put back). Looks only.
@@ -389,8 +386,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | Midas | 77 | skilling | Moonleaf Fortune + 5 Magma | what you and your workers gather also pays 20% of its price in coins | 200 |
   | Void | 84 | combat | Glowcap Fury + 4 Void | monsters fall at 10% HP (a kill gives the same XP) | 400 |
   | Star | 92 | skilling | Starfruit Swiftness + 4 Soul | pets, wish orbs and drops under 5% are 25% likelier while you work | 300 |
-- Pet: Glimmer the Moon Moth. Outfit: Arcanist. Gloves: Arcanist's Gloves (each cast fills 25% more). Workplace: Arcane
-  Lectern (Crafting 22).
+- Pet: Glimmer the Moon Moth. Outfit: Arcanist. Gloves: Arcanist's Gloves (each cast fills 25% more). The Practitioner's thing: an
+  Arcane Lectern.
 
 ## Combat
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
@@ -558,7 +555,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | 9 (80) | Emberweave | Ember Cotton (85) | Farming 80, a vegetable plot | Phoenix (88); seeds from it and the Elder Drake |
   | 10 (90) | Astral | Rift Cocoon (93) | Foraging 90, Rift Cocoons | Astral Titan (98) |
 
-  Plain Cloth is also what furniture and workplaces take.
+  Plain Cloth is also what furniture takes.
 - **Surviving a fight** comes from gear stats, not the tier: armour soaks defence / (defence + 2 × the monster's combat
   level) of each hit, so the same set blocks less against stronger monsters. A monster's hit rolls between a minimum
   (10% of its max at level 1, rising to 40% at 99) and its max. In a fight you eat on your own (auto-eat, Steady Breath)
@@ -739,11 +736,11 @@ Your character's outfit, weapon and colours change nothing but how you look (App
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, rank fees, outfits, gloves, farm plots, pen slots, potion vials, compost,
+encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, skill ranks, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
 The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
 Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. All four look alike: a wooden cabinet whose goods stand on shelves with a price tag each, and a card with the picked one in full and its Buy or Sell button. Tags have a gold edge when you can buy that upgrade or gear now, are grey with a lock and the level needed when you can't yet, and have a green tick when it's yours. The buttons over the shelves pick a skill (Supplies), a kind of cosmetic, or how to sort what you sell. An upgrade's card shows your speed now and with it.
-The Skills tab has two pages. **Ready to buy** (it opens here when there is something new): every upgrade you can buy now, from every skill, the one you're training first, then the cheapest. **All skills**: a named wooden drawer per skill, lit and with a number while it holds new things; inside, what's unlocked, then what's still locked.
+The Skills tab has two pages. **Ready to buy** (it opens here when there is something new): every upgrade and rank you can buy now, from every skill, the one you're training first, then the cheapest. **All skills**: a named wooden drawer per skill, lit and with a number while it holds new things; inside, the skill's next rank first, then what's unlocked, then what's still locked.
 On upright phones the Skills tab is a list: a line per thing (picture, what it does, a price tag that buys it), a tap on the line opens the whole card, and locked things are folded into one line. The other tabs keep the shelves with a short card under them. There is no shopkeeper on upright phones. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount

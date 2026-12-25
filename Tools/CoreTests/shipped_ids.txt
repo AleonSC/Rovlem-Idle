@@ -323,14 +323,11 @@ cosmetic weapon_spear
 cosmetic weapon_staff
 cosmetic weapon_sword
 dungeon troll_cave
-item altar
 item amethyst
 item amethyst_ring
 item anglerfish
-item apothecary_table
 item apple
 item apple_sapling
-item arcane_lectern
 item armchair
 item armour_stand
 item arrow_barbed_elderwood
@@ -389,7 +386,6 @@ item bearhide_coat
 item bearhide_helmet
 item bearhide_leggings
 item beef_steak
-item bellows
 item berry_brawn
 item berry_tea
 item bird_nest
@@ -448,7 +444,6 @@ item burlap_hood
 item burnt_food
 item cabbage
 item cabbage_seed
-item carpenters_bench
 item catfish
 item chandelier
 item cheese
@@ -490,7 +485,6 @@ item crocskin_boots
 item crocskin_chaps
 item crocskin_coif
 item crocskin_gloves
-item crowbar
 item crowned_antler
 item crude_bow
 item crude_staff
@@ -534,8 +528,6 @@ item fish_pie
 item fish_stew
 item flat_pebble
 item flax
-item fletchers_bench
-item foragers_basket
 item forged_seal
 item four_poster_bed
 item foxtail_cape
@@ -617,7 +609,6 @@ item hardleather_coif
 item hardleather_gloves
 item hardtack
 item harefoot_boots
-item hay_rack
 item hen
 item hide_bog
 item hide_drake
@@ -636,7 +627,6 @@ item hide_wyvern
 item hill_painting
 item honeycomb
 item horn
-item hunting_blind
 item hushstone
 item incense_ash
 item incense_glowcap
@@ -652,7 +642,6 @@ item iron_helmet
 item iron_platebody
 item iron_platelegs
 item iron_shield
-item iron_stove
 item iron_sword
 item ironwood_throne
 item jade_duck
@@ -687,7 +676,6 @@ item log_normal
 item log_oak
 item log_willow
 item log_yew
-item logging_camp
 item lotus_boots
 item lotus_gloves
 item lotus_hat
@@ -704,7 +692,6 @@ item masquerade_mask
 item midas_philter
 item midnight_cloak
 item milk
-item mine_cart
 item mint
 item mint_mending
 item mint_seed
@@ -813,7 +800,6 @@ item pumpkin_pie
 item pumpkin_seed
 item rabbit
 item rabbit_stew
-item raft
 item ramhorn_gloves
 item raw_anglerfish
 item raw_beef
@@ -883,7 +869,6 @@ item rifthide_gloves
 item roast_chicken
 item roast_duck
 item rose_pig
-item rowboat
 item ruby
 item ruby_ring
 item sabre_tooth
@@ -897,7 +882,6 @@ item sand
 item sapphire
 item sapphire_ring
 item scouting_report
-item scribes_desk
 item sea_bass
 item sea_chart
 item seasilk_boots
@@ -913,7 +897,6 @@ item shadowhide_coif
 item shadowhide_gloves
 item shadowweave_vest
 item sheep
-item ship
 item shrimp
 item shuttered_lantern
 item silver_amethyst_band
@@ -928,7 +911,6 @@ item silver_ruby_pendant
 item silver_sapphire_band
 item silver_sapphire_pendant
 item simple_wand
-item skiff
 item slayers_charm
 item slingshot
 item smoke_pellets
@@ -1028,7 +1010,6 @@ item titanium_platebody
 item titanium_platelegs
 item titanium_shield
 item titanium_sword
-item tool_chest
 item totem_elderwood
 item totem_ironwood
 item totem_maple
@@ -1076,7 +1057,6 @@ item wall_shelf
 item weeds
 item wheat
 item wheat_seed
-item wheelbarrow
 item white_bison
 item whitestag_cloak
 item wild_berries
@@ -1289,10 +1269,7 @@ node cook_vegetable_soup
 node cook_yak_stew
 node cotton_bush
 node cow
-node craft_altar
 node craft_amethyst_ring
-node craft_apothecary_table
-node craft_arcane_lectern
 node craft_astral_boots
 node craft_astral_gloves
 node craft_astral_hat
@@ -1303,7 +1280,6 @@ node craft_bark_inscription
 node craft_bearhide_coat
 node craft_bearhide_helmet
 node craft_bearhide_leggings
-node craft_bellows
 node craft_blank_staff_astral
 node craft_blank_staff_ebony
 node craft_blank_staff_elderwood
@@ -1328,7 +1304,6 @@ node craft_bone_totem_willow
 node craft_bone_totem_yew
 node craft_bowstring
 node craft_bronze_amulet
-node craft_carpenters_bench
 node craft_cloth
 node craft_cloth_astral
 node craft_cloth_ember
@@ -1359,8 +1334,6 @@ node craft_emberweave_hat
 node craft_emberweave_robe_bottom
 node craft_emberweave_robe_top
 node craft_emerald_ring
-node craft_fletchers_bench
-node craft_foragers_basket
 node craft_foxtail_cape
 node craft_frostfur_body
 node craft_frostfur_boots
@@ -1386,8 +1359,6 @@ node craft_hardleather_chaps
 node craft_hardleather_coif
 node craft_hardleather_gloves
 node craft_harefoot_boots
-node craft_hay_rack
-node craft_hunting_blind
 node craft_iron_amulet
 node craft_leather_body
 node craft_leather_boots
@@ -1399,7 +1370,6 @@ node craft_linen_gloves
 node craft_linen_hat
 node craft_linen_robe_bottom
 node craft_linen_robe_top
-node craft_logging_camp
 node craft_lotus_boots
 node craft_lotus_gloves
 node craft_lotus_hat
@@ -1427,18 +1397,15 @@ node craft_pigskin_boots
 node craft_pigskin_chaps
 node craft_pigskin_coif
 node craft_pigskin_gloves
-node craft_raft
 node craft_ramhorn_gloves
 node craft_rifthide_body
 node craft_rifthide_boots
 node craft_rifthide_chaps
 node craft_rifthide_coif
 node craft_rifthide_gloves
-node craft_rowboat
 node craft_ruby_ring
 node craft_sabreclaw_gloves
 node craft_sapphire_ring
-node craft_scribes_desk
 node craft_seasilk_boots
 node craft_seasilk_gloves
 node craft_seasilk_hat
@@ -1449,7 +1416,6 @@ node craft_shadowhide_boots
 node craft_shadowhide_chaps
 node craft_shadowhide_coif
 node craft_shadowhide_gloves
-node craft_ship
 node craft_silver_amethyst_band
 node craft_silver_amethyst_pendant
 node craft_silver_diamond_band
@@ -1460,7 +1426,6 @@ node craft_silver_ruby_band
 node craft_silver_ruby_pendant
 node craft_silver_sapphire_band
 node craft_silver_sapphire_pendant
-node craft_skiff
 node craft_snakeskin_body
 node craft_snakeskin_boots
 node craft_snakeskin_chaps
@@ -1744,7 +1709,6 @@ node smith_copper_platebody
 node smith_copper_platelegs
 node smith_copper_shield
 node smith_copper_sword
-node smith_crowbar
 node smith_duskite_boots
 node smith_duskite_gauntlets
 node smith_duskite_helmet
@@ -1758,7 +1722,6 @@ node smith_iron_helmet
 node smith_iron_platebody
 node smith_iron_platelegs
 node smith_iron_shield
-node smith_iron_stove
 node smith_iron_sword
 node smith_lockpick_copper
 node smith_lockpick_duskite
@@ -1766,7 +1729,6 @@ node smith_lockpick_iron
 node smith_lockpick_starsteel
 node smith_lockpick_steel
 node smith_lockpicks
-node smith_mine_cart
 node smith_nails_bronze
 node smith_nails_copper
 node smith_nails_iron
@@ -1799,8 +1761,6 @@ node smith_titanium_platebody
 node smith_titanium_platelegs
 node smith_titanium_shield
 node smith_titanium_sword
-node smith_tool_chest
-node smith_wheelbarrow
 node spot_anglerfish
 node spot_catfish
 node spot_clam_bed

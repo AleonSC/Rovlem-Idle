@@ -195,13 +195,6 @@ namespace Lemrov
             }
         }
 
-        /// <summary>Crafting's Hunting Blind: what a Trapper becomes a Tracker with (Careers).</summary>
-        static void HuntingBlind(GameContent c, SkillDef crafting)
-        {
-            var blind = Item(c, "hunting_blind", "Hunting Blind", ItemCategory.Misc, 180);
-            Recipe(crafting, "craft_hunting_blind", blind.Name, 17, 10.0, 80, blind.Id, new ItemStack("log_oak", 25), new ItemStack("thread", 8)).Group = "Rank Items";
-        }
-
         /// <summary>Musk does for a herb, one for one, in what already takes sage, thyme or lavender (not teas).</summary>
         static void MuskFor(NodeDef n)
         {

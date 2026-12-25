@@ -759,6 +759,63 @@ static partial class Tests
         Check(s.Skill("crafting").ProficiencyXp["craft_mirecroc_boots"] == 10 && s.Stats.Get(Stat.ItemGained("mirecroc_boots")) == 3, "proficiency and statistics follow");
     }
 
+    static void MigrateV33RankItems()
+    {
+        // Ranks are bought now. Ranks held stay; a rank item in the bank claims its rank if the level is reached, else the rank
+        // is free later; the rest pay out what they sold for; work on their recipes is dropped.
+        var st = GameState.CreateNew("old", "Old", T0);
+        foreach (var x in new[] { new { S = "mining", L = 45 }, new { S = "fishing", L = 12 }, new { S = "cooking", L = 50 }, new { S = "sailing", L = 61 }, new { S = "thieving", L = 70 }, new { S = "farming", L = 65 } })
+            st.Skill(x.S).Xp = XpTable.XpForLevel(x.L);
+        st.Ranks["cooking"] = 1;
+        st.Ranks["farming"] = 2;
+        st.Bank.Add(ItemIds.Coins, 100);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 33L;
+        Func<string, long, object> have = (id, n) => new Dictionary<string, object> { { "id", id }, { "n", n } };
+        Json.GetArray(d, "bank").AddRange(new[] { have("mine_cart", 3), have("rowboat", 2), have("iron_stove", 1), have("skiff", 1), have("ship", 1), have("wheelbarrow", 2), have("log_oak", 9) });
+        d["locked"] = new List<object> { "mine_cart", "log_oak" };
+        d["bankOrder"] = new List<object> { "rowboat", "log_oak", "ship" };
+        d["bankSeen"] = new List<object> { "skiff" };
+        d["bankTabs"] = new List<object> { new Dictionary<string, object> { { "name", "Boats" }, { "icon", "ship" }, { "items", new List<object> { "ship", "log_oak" } } } };
+        Func<string, string, Dictionary<string, object>> step = (skill, node) => new Dictionary<string, object> {
+            { "kind", "skill" }, { "skill", skill }, { "node", node }, { "limit", "UntilStops" }, { "amount", 0L }, { "done", 0.0 }, { "minutes", 60L }, { "elapsed", 0.0 } };
+        d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "smithing" }, { "node", "smith_mine_cart" }, { "timer", 0.5 } };
+        d["lastAction"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "smithing" }, { "node", "smith_mine_cart" } };
+        d["queueActive"] = step("smithing", "smith_mine_cart");
+        d["queue"] = new List<object> { step("crafting", "craft_altar"), step("mining", "rock_coal") };
+        Json.GetObject(d, "skills")["crafting"] = new Dictionary<string, object> { { "xp", 5000.0 }, { "proficiency", new Dictionary<string, object> { { "craft_rowboat", 40.0 }, { "craft_thread", 50.0 } } } };
+        Json.GetObject(d, "daily")["tasks"] = new List<object> { new Dictionary<string, object> { { "kind", "DoNode" }, { "skill", "crafting" }, { "target", "craft_skiff" }, { "amount", 5L } } };
+        var stats = Json.GetObject(d, "stats");
+        stats["item.gained.mine_cart"] = 3.0;
+        stats["node.actions.smith_mine_cart"] = 3.0;
+        stats["node.actions.craft_thread"] = 7.0;
+
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(Ranks.Of(s, "mining") == 1 && Ranks.Of(s, "sailing") == 2, "a cart at level 45 makes a Practitioner; a skiff and a ship at 61 a Captain");
+        Check(Ranks.Of(s, "cooking") == 1 && Ranks.Of(s, "farming") == 2, "ranks held stay");
+        Check(Ranks.Of(s, "fishing") == 0 && Ranks.Of(s, "thieving") == 0, "no rank without its level, or its item");
+        // Two spare carts (200), a spare rowboat (200), the stove (160) and two wheelbarrows (140) of ranks already held.
+        Check(s.Coins == 100 + 400 + 200 + 160 + 280, "spares pay out: " + s.Coins);
+        foreach (var id in new[] { "mine_cart", "rowboat", "iron_stove", "skiff", "ship", "wheelbarrow" }) Check(s.Bank.Count(id) == 0, id + " is out of the bank");
+        Check(s.Bank.Count("log_oak") == 9 && s.LockedItems.Contains("log_oak") && s.LockedItems.Count == 1, "the rest stays, locks too");
+        Check(string.Join(",", s.BankOrder.ToArray()) == "log_oak" && !s.BankSeen.Contains("skiff"), "bank order and marks");
+        Check(s.BankTabs.Count == 1 && s.BankTabs[0].IconId == null && s.BankTabs[0].Items.Count == 1 && s.BankTabs[0].Items[0] == "log_oak", "a bank tab keeps what's left");
+        Check(s.CurrentAction == null && s.LastAction == null && s.QueueActive == null && s.Queue.Count == 1 && s.Queue[0].NodeId == "rock_coal", "work on their recipes is dropped");
+        Check(s.Daily.Tasks.Count == 0, "and a daily task for one");
+        Check(!s.Skill("crafting").ProficiencyXp.ContainsKey("craft_rowboat") && s.Skill("crafting").ProficiencyXp.ContainsKey("craft_thread") && s.Skill("crafting").Xp == 5000, "proficiency goes, XP stays");
+        Check(s.Stats.Get(Stat.ItemGained("mine_cart")) == 0 && s.Stats.Get(Stat.NodeActions("smith_mine_cart")) == 0 && s.Stats.Get(Stat.NodeActions("craft_thread")) == 7, "statistics");
+
+        // The rowboat waits for Fishing 40: the rank costs nothing then, once, also after another save and load.
+        var g = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(s)), new SystemRng(1));
+        var fisher = content.Skill("fishing").Ranks[1];
+        Check(Ranks.Price(g.State, fisher) == 0 && !Ranks.Buyable(content, g.State, "fishing"), "free, but not before its level");
+        g.State.Skill("fishing").Xp = XpTable.XpForLevel(40);
+        long coins = g.State.Coins;
+        string why;
+        Check(Ranks.Buyable(content, g.State, "fishing") && g.BuyRank("fishing", out why) && g.State.Coins == coins && g.Rank("fishing") == 1, "taken for nothing");
+        Check(g.State.RankThings.Count == 0 && Ranks.Price(g.State, content.Skill("thieving").Ranks[1]) == 5000, "used up; the others cost what they cost");
+    }
+
     static void MigrateV20Nails()
     {
         // Nails are smithed now: an action, queue step or daily task on a Construction nail recipe follows it to Smithing,

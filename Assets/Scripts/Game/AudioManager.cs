@@ -119,7 +119,7 @@ namespace Lemrov.Unity
                 game.ProficiencyLevelUp -= OnProficiency;
                 game.QuestCompleted -= OnQuest;
                 game.QuestStepDone -= OnQuestStep;
-                game.RankClaimed -= OnRank;
+                game.RankGained -= OnRank;
                 game.AreaOpened -= OnArea;
                 game.ActionChanged -= OnStopped;
                 game.DailyRolled -= OnDailyRolled;
@@ -144,7 +144,7 @@ namespace Lemrov.Unity
                 game.ProficiencyLevelUp += OnProficiency;
                 game.QuestCompleted += OnQuest;
                 game.QuestStepDone += OnQuestStep;
-                game.RankClaimed += OnRank;
+                game.RankGained += OnRank;
                 game.AreaOpened += OnArea;
                 game.ActionChanged += OnStopped;
                 game.DailyRolled += OnDailyRolled;

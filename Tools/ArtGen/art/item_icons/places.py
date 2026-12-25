@@ -1,5 +1,5 @@
-"""Workplaces, boats and maps in the icon standard (CONTENT_RULES.md "Item and gear icons"). A workplace is its bench or its tool with the one
-thing that tells the trade. Id -> icon."""
+"""Workplaces, boats and maps in the icon standard (CONTENT_RULES.md "Item and gear icons"). A workplace (what the Shop sells
+a Practitioner rank as: RankDef.ThingId) is its bench or its tool with the one thing that tells the trade. Id -> icon."""
 import functools
 import math
 

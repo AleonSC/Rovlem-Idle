@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 33;
+        public const int CurrentVersion = 34;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -406,6 +406,7 @@ namespace Lemrov.Save
             var ranks = new Dictionary<string, object>();
             foreach (var kv in s.Ranks) if (kv.Value > 0) ranks[kv.Key] = (long)kv.Value;
             d["ranks"] = ranks;
+            if (s.RankThings.Count > 0) d["rankThings"] = new List<object>(s.RankThings); // only from v33 and older saves
             if (s.SeedRanks) d["seedRanks"] = true; // loaded from an old save but not seeded yet (no Game made)
             // Additive: saves without it load with no pressure on Exchange prices.
             var pressure = new Dictionary<string, object>();
@@ -1055,6 +1056,8 @@ namespace Lemrov.Save
                     int r = Json.GetInt(rk, kv.Key);
                     if (r > 0) s.Ranks[kv.Key] = r;
                 }
+            var things = Json.GetArray(d, "rankThings");
+            if (things != null) foreach (var o in things) if (o is string) s.RankThings.Add((string)o);
             var fm = Json.GetObject(d, "foremen");
             if (fm != null)
                 foreach (var kv in fm)

@@ -252,20 +252,19 @@ Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/i
 
 ## Ranks (every trade's career: Apprentice, Practitioner, Master)
 Every gathering and processing skill is a career (`Core/Skills/Ranks.cs`): **Apprentice** (learn: levels 1-39),
-**Practitioner** (do: level 40 + a workplace), **Master** (direct: level 60 + a 25K guild fee; hires workers and the
-foreman). Combat skills have none. A skill that isn't a trade can pass its own three names (`names`, e.g. Thieving's
+**Practitioner** (do: level 40 + 5,000 coins), **Master** (direct: level 60 + 25K; hires workers and the
+foreman). The Shop sells them in the skill's drawer; nothing you make or carry is ever part of a rank (owner, 2026-12-25). Combat skills have none. A skill that isn't a trade can pass its own three names (`names`, e.g. Thieving's
 Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, never the default names.
-- [ ] A new skill calls `ContentDb.Career(c, skill, practitionerWorkplace, learn, do, direct[, masterWorkplace, names])`
-      in `Careers(...)`. The workplace is a new Misc item made by **another** skill's recipe (Crafting "Workplaces"
-      or a Smithing metal group, `ContentDb.Workplaces`); claiming the rank uses it up (`Validate()` checks).
+- [ ] A new skill calls `ContentDb.Career(c, skill, thingId, thing, learn, do, direct[, masterThingId, masterThing, names])`
+      in `Careers(...)`. The thing is what the Shop calls the Practitioner rank: a tool or place of the trade ("mine_cart", "Mine Cart").
+      It is **not** an item (`Validate()` checks): only a picture, a name and a line in `Descriptions.cs` under its id.
 - [ ] A new node of level 40+ gets `Rank = 1` automatically when added before `Careers(...)`; a node added later
       must set it. Give a node a higher rank (`Rank = 2`, Group = rank name) only for a master's work (Sailing).
 - [ ] Workers and the foreman need the Master rank (`Ranks.HireLock`); check a node with `Game.NodeLockReason` /
       `Ranks.NodeLock`, never `LevelRequired` alone.
-- [ ] Add the workplace's icon (`art/item_icons/places.py`) and its recipe to `CRAFT_NODES` or
-      `SMITH_WORKPLACES` in `anim.py`.
-- Automatic: rank card with Claim on the skill page (`RankBar`), node locks, shop locks, wiki (skill, node, upgrade
-  and workplace pages), toast, saves (`"ranks"`; saves before v9 are seeded: level 20+ → Practitioner, any worker
+- [ ] Add the thing's icon (`art/item_icons/places.py`).
+- Automatic: its place in the Shop, the Ranks popup (`RankBar`), node locks, shop locks, wiki (skill, node and upgrade
+  pages), toast, saves (`"ranks"`; saves before v9 are seeded: level 20+ → Practitioner, any worker
   or foreman → Master).
 
 ## Combat skill

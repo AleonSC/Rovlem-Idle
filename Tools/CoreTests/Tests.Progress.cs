@@ -462,8 +462,8 @@ static partial class Tests
         }
         Check(total == c.Overall.Total && items == content.ItemList.Count, "chapters cover the log once: " + total + " / " + c.Overall.Total);
         foreach (var p in new[] { "ore_gold=Materials", "sapphire=Materials", "apple=Food", "nettle_draught=Food", "arrow_bronze=Weapons",
-            "unstrung_bow_oak=Weapons", "outfit_woodcutting=Skilling", "lockpick_iron=Skilling", "crowbar=Skilling", "glyph_air=Magic",
-            "relic_sun_disc=Magic", "wish_orb_1=Magic", "totem_oak=Magic", "altar=Home", "wooden_stool=Home", "coins=Curios", "ribbon_goblin=Curios", "hen=Curios" })
+            "unstrung_bow_oak=Weapons", "outfit_woodcutting=Skilling", "lockpick_iron=Skilling", "glyph_air=Magic",
+            "relic_sun_disc=Magic", "wish_orb_1=Magic", "totem_oak=Magic", "wooden_stool=Home", "coins=Curios", "ribbon_goblin=Curios", "hen=Curios" })
         {
             var kv = p.Split('=');
             Check(LogChapters.Of(content, content.Item(kv[0])).ToString() == kv[1], kv[0] + " is in " + kv[1] + ": " + LogChapters.Of(content, content.Item(kv[0])));
@@ -645,18 +645,6 @@ static partial class Tests
         Check(!g.CropOpen(top) && page(top.Seed).Contains("once you can plant " + top.Name), "sift: locked seed");
         // Plot pages show the compost harvest.
         Check(TipText(w.Page(w.Find(WikiKind.Node, crops[0].Id), g)).Contains("With compost"), "plot: with compost");
-    }
-
-    static void WikiWorkplaceUse()
-    {
-        // A recipe that makes a workplace says which rank it claims; other recipes have no such line.
-        var w = new Wiki(content);
-        var g = NewGame();
-        string chest = TipText(w.Page(w.Find(WikiKind.Node, "smith_tool_chest"), g));
-        Check(chest.Contains("Crafting: become Practitioner"), "tool chest recipe: crafting rank: " + chest);
-        string bar = TipText(w.Page(w.Find(WikiKind.Node, "smelt_bronze"), g));
-        Check(!bar.Contains("become"), "bronze bar recipe: no rank line");
-        Check(TipText(w.Page(w.Find(WikiKind.Item, "tool_chest"), g)).Contains("Crafting: become Practitioner"), "tool chest item: crafting rank");
     }
 
     static string DropText(Drop d)

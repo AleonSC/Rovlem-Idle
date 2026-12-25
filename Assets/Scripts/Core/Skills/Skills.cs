@@ -81,7 +81,7 @@ namespace Lemrov
         public string ForemanWord { get { return ForemanTitle.ToLowerInvariant(); } }
         /// <summary>
         /// The skill's career (Ranks.cs): empty, or exactly three steps, apprentice to master. You start at the first;
-        /// each later one is claimed at its level with a workplace made by another skill. Nodes need their
+        /// each later one is bought in the Shop at its level. Nodes need their
         /// <see cref="NodeDef.Rank"/>, and hiring workers (and a foreman) needs the last rank.
         /// </summary>
         public readonly List<RankDef> Ranks = new List<RankDef>();
