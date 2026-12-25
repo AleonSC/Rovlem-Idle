@@ -55,6 +55,7 @@ SPOTS = {
     "spot_pike": S("94b478", "485c40", "grass", "94ac7c", chop=.15, mist=.4, mirror=.65),
     "spot_mirror_deeps": S("6c9cc8", "1c3868", "rock", "7c98bc", chop=.05, mirror=.88, shadow=2),
     "spot_sea_bass": S("5c98a8", "245468", "rock", "8ca4b0", chop=1.3, mirror=.35),
+    "spot_clam_bed": S("84d8c8", "2c8498", "sand", "9cb8bc", chop=.6, mirror=.4),
     "spot_catfish": S("a89464", "54482c", "mud", "788c5c", chop=.2, mirror=.5, shadow=2, mist=.2),
     "spot_glimmerfin": S("6ce0dc", "2888a8", "grass", "80b898", chop=.15, glint=(255, 232, 128), mirror=.55),
     "spot_ferry_landing": S("68a4b8", "2c5c74", "plank", "80a094", chop=.5),
@@ -154,6 +155,24 @@ def leap(d, x, y, t, c, belly, k=1.0):
         ring(d, x if t < .5 else x + 16 * k, y, 3 + t % .5 * 8)
 
 
+def clam(d, x, y, r, k):
+    """A great clam on its rock, k open (0-1), its golden beard over the edge."""
+    up = 2 + round(k * 4)
+    d.pieslice((x - r, y - r * .8 - up, x + r, y + r * .8 - up), 180, 360, fill=(214, 196, 184))
+    d.arc((x - r, y - r * .8 - up, x + r, y + r * .8 - up), 200, 300, fill=(250, 240, 228))
+    for q in (-.55, -.18, .2, .56):
+        d.line((x + r * q * .6, y - up, x + r * q, y - up - r * .55), fill=(174, 150, 148))
+    d.rectangle((x - r + 1, y - up, x + r - 1, y), fill=(120, 56, 112))
+    d.line((x - r + 2, y - 1, x + r - 2, y - 1), fill=(228, 128, 180))
+    if k > .45:
+        d.rectangle((x - 1, y - 3, x + 1, y - 1), fill=(255, 250, 240))
+    d.pieslice((x - r, y - r * .6, x + r, y + r * .6), 0, 180, fill=(188, 166, 158))
+    for q in (-.5, 0, .5):
+        d.line((x + r * q, y + 1, x + r * q * .6, y + r * .5), fill=(150, 126, 128))
+    for q in (-2, 0, 2):
+        d.line((x + q, y + r * .4, x + q * 1.6, y + r * .4 + 5), fill=(240, 186, 70) if q else (255, 226, 130))
+
+
 def pines(d, r, x0, x1, base, lo, hi):
     for x in range(x0, x1, 6):
         fs.pine(d, x + r.randint(-2, 2), base + r.randint(-1, 1), r.randint(lo, hi))
@@ -180,7 +199,7 @@ def bush(d, xs, c, base=WL):
 def far(sid, im, t):
     d, r = ImageDraw.Draw(im), random.Random(sid)
     c = SPOTS[sid]["ridge"]
-    sea = sid in ("spot_shrimp", "spot_mackerel", "spot_sea_bass", "spot_moonray", "spot_anglerfish")
+    sea = sid in ("spot_shrimp", "spot_mackerel", "spot_sea_bass", "spot_clam_bed", "spot_moonray", "spot_anglerfish")
     if sid == "spot_mirror_deeps":  # snowy peaks
         for x, hh, w in both(((-270, 26, 60), (-190, 33, 70), (-96, 24, 54), (-10, 30, 64), (74, 34, 74), (170, 25, 56), (256, 31, 70), (340, 24, 60))):
             x += CX
@@ -248,6 +267,18 @@ def far(sid, im, t):
             d.polygon([(x - 1, WL - 31), (x + 4, WL - 35), (x + 9, WL - 31)], fill=(84, 54, 52))
         for i in range(11):
             gull(d, CX - 470 + i * 91 + round(6 * math.sin(t * TAU + i)), 7 + i * 5 % 13, t)
+    elif sid == "spot_clam_bed":
+        for x, w, hh in both(((-300, 92, 23), (-150, 60, 15), (24, 104, 26), (196, 70, 18))):  # chalk cliffs, grass on top
+            X0 = CX + x
+            top = [(X0 + w * k / 8, WL - hh * (.55 + .45 * math.sin(math.pi * k / 8)) - (k * 3 + w) % 3) for k in range(9)]
+            d.polygon([(X0 - 4, WL + 1)] + top + [(X0 + w + 6, WL + 1)], fill=(226, 222, 208))
+            d.polygon([top[5], top[6], top[7], top[8], (X0 + w + 6, WL + 1), (X0 + w * .62, WL + 1)], fill=(190, 190, 188))
+            for q in range(5, w - 4, 7):
+                d.line((X0 + q, WL - hh * .42 - q % 4, X0 + q + 1, WL - 1 - q % 5), fill=(204, 200, 190))
+            d.line(top, fill=(116, 166, 82), width=2)
+            d.line([(a, b - 1) for a, b in top], fill=(158, 200, 100))
+        for i in range(9):
+            gull(d, CX - 440 + i * 103 + round(7 * math.sin(t * TAU + i)), 6 + i * 5 % 11, t)
     elif sid == "spot_catfish":
         wood(im, "tree_willow", (-292, -106, 116, 300), 35)
         for x in X(-222, 10, 196):  # a great tree's roots down the bank, moss hanging off its boughs
@@ -419,6 +450,23 @@ def _on(sid, im, t):
                 if h2 > 1:
                     d.line((CX + x - 7 + a * 20, y, CX + x - 9 + a * 20, y - h2), fill=(240, 250, 252) if q % 3 else (190, 222, 230))
             d.line((CX + x - 8, y, CX + x + w + 7, y), fill=(240, 250, 252))
+    elif sid == "spot_clam_bed":
+        for x in X(-246, 128):  # beards hung up to dry
+            for q in (0, 26, 52):
+                d.line((x + q, 53, x + q, 34), fill=(104, 78, 58), width=2)
+            d.line((x, 35, x + 53, 35), fill=(224, 204, 160))
+            for q in range(4, 52, 6):
+                if q % 26 > 2:
+                    s, hh = bob(q) * .5, 8 + q % 5
+                    d.polygon([(x + q - 2, 36), (x + q + 2, 36), (x + q + 1 + s, 36 + hh), (x + q - 1 + s, 36 + hh)], fill=(232, 178, 66))
+                    d.line((x + q - 1, 37, x + q - 1 + s, 35 + hh), fill=(255, 226, 130))
+        for i, (x, w) in enumerate(((-306, 30), (-150, 34), (-54, 28), (64, 36), (226, 32), (284, 26))):
+            stone(d, CX + x, 54, w, 8, (120, 120, 128))
+            clam(d, CX + x + w // 2, 48, 9 + i % 3 * 2, .5 + .5 * math.sin(TAU * (t + i * .29)))
+            d.line((CX + x - 4, 54, CX + x + w + 5, 54), fill=(238, 250, 250))
+        for i, x in enumerate(X(-104, 18, 200)):  # pot floats
+            d.rectangle((x, 46 + bob(i), x + 2, 48 + bob(i)), fill=(236, 110, 70))
+            d.line((x, 47 + bob(i), x + 2, 47 + bob(i)), fill=(250, 244, 230))
     elif sid == "spot_catfish":
         for x in X(-250, -20, 160):
             d.line((x, 51, x + 36, 47), fill=(82, 62, 44), width=3)

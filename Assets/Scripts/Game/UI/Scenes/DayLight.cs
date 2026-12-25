@@ -103,6 +103,11 @@ namespace Lemrov.Unity.UI
             { "silverbark_thicket", Forest(new[] { "#3a4454", "#46505e", "#56606c", "#6a7480" }, null, 1.2f) },
             { "starbloom_glade", Forest(new[] { "#0c0e24", "#10122c", "#141834", "#1a1e3e" }, null, 1.7f) },
             { "wild_hive", Forest(new[] { "#4c6a92", "#64809c", "#8c9aa0", "#c4b494" }, null, 1f) },
+            { "thistle_patch", Forest(new[] { "#4c6c98", "#6482a4", "#94a0ac", "#c8b8a4" }, null, 1f) },
+            { "lotus_pond", Forest(new[] { "#5a6a98", "#8084a8", "#b096a4", "#d8b09c" }, null, 1f) },
+            { "moth_cocoons", Forest(new[] { "#30204a", "#3a2654", "#442c5c", "#4e3264" }, null, 1.4f) },
+            { "nightbloom_dell", Forest(new[] { "#0a1830", "#0e2038", "#122a42", "#18344c" }, null, 1.7f) },
+            { "rift_cocoons", Forest(new[] { "#120e30", "#18123c", "#201848", "#2a1e58" }, null, 1.7f) },
         };
 
         static Spec Forest(string[] sky, string moon, float dayLift)

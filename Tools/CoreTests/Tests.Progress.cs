@@ -802,7 +802,7 @@ static partial class Tests
     }
 
     /// <summary>The Hollow Star (Astral Rift): an endgame player charts, mines, inscribes and forges through it, beats the
-    /// boss in the 90 tier, and the Rift Vein opens. Each choice pays its own reward.</summary>
+    /// boss in the 90 tier, and Mining is quicker for good. Each choice pays its own reward.</summary>
     static void HollowStarQuest()
     {
         const string id = "the_hollow_star";
@@ -819,7 +819,9 @@ static partial class Tests
             Check(g.CanStartQuest(id) == null, "ready at the requirements: " + g.CanStartQuest(id));
             g.DevSetLevel("mining", 95);
             g.State.Ranks["mining"] = Ranks.Practitioner;
-            Check(!g.StartSkill("mining", "rock_rift_vein", out why) && why.Contains(q.Name), "the Rift Vein waits for the quest: " + why);
+            Check(g.StartSkill("mining", "rock_rift_vein", out why), "the Rift Vein opens by level alone: " + why);
+            g.Tick(30);
+            Check(g.State.Bank.Count("ore_astralite") > 0, "it gives astralite ore");
 
             Check(g.StartQuest(id) == null && g.QuestTalk(id) == null, "start and hear Seren out");
             IdleQuestNode(g, q); // chart the rift (Cartography)
@@ -851,16 +853,14 @@ static partial class Tests
             Check(g.State.Stats.Get(Stat.Deaths) == 0, "without dying in astralite");
 
             long coins = g.State.Coins;
-            double smith = g.ActionSeconds(content.Node("smithing", "smelt_bronze"));
+            double smith = g.ActionSeconds(content.Node("smithing", "smelt_bronze")), mine = g.ActionSeconds(content.Node("mining", "rock_copper"));
             Check(g.QuestChoose(id, choiceId) == null && g.QuestTalk(id) == null && Quests.IsDone(g.State, id), choiceId + ": done");
             Check(g.State.Coins == coins + q.Reward.Coins, "coins paid");
             if (choiceId == "seal")
                 Check(Math.Abs(g.ActionSeconds(content.Node("smithing", "smelt_bronze")) - smith / 1.05) < 1e-9 && g.State.Bank.Count("starward_aegis") == 0, "sealing: +5% Smithing speed, no shield");
             else
                 Check(g.State.Bank.Count("starward_aegis") == 1 && g.CanEquip("starward_aegis") == null, "claiming: the Starward Aegis, wearable at 90+");
-            Check(g.StartSkill("mining", "rock_rift_vein", out why), "the Rift Vein opens: " + why);
-            g.Tick(30);
-            Check(g.State.Bank.Count("ore_astralite") > 0, "it gives astralite ore");
+            Check(Math.Abs(g.ActionSeconds(content.Node("mining", "rock_copper")) - mine / 1.05) < 1e-9, "finished: +5% Mining speed for good");
         }
     }
 

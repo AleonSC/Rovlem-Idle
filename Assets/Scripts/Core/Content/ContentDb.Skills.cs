@@ -78,10 +78,9 @@ namespace Lemrov
             starsteel.Outputs.Add(new Drop("sapphire", 1, 1, 0.12));
             Node(mining, "rock_skyshard", "Skyshard Rock", 70, 8.65, 58, "ore_skyshard");
             Node(mining, "rock_aurorite", "Aurorite Rock", 80, 10.1, 74, "ore_aurorite");
-            // Opens after The Hollow Star: the only astralite outside the Astral Rift's monsters.
+            // Tier 10 opens by skill level alone (owner, 2026-12-25), like the Rift Bison and the Rift Cocoons.
             var riftVein = Node(mining, "rock_rift_vein", "Rift Vein", 90, 10.85, 87, "ore_astralite");
             riftVein.Outputs.Add(new Drop("diamond", 1, 1, 0.02));
-            riftVein.RequiresQuest = "the_hollow_star";
             // Late rocks: no new metals, just more of what Smithing's top tiers eat, plus the only mined gems.
             var seam = Node(mining, "rock_deep_coal", "Deep Coal Seam", 80, 8.65, 26.0, "coal");
             seam.Outputs[0] = new Drop("coal", 3, 5);
@@ -121,6 +120,11 @@ namespace Lemrov
             var seaBass = Node(fishing, "spot_sea_bass", "Sea Bass Rocks", 50, 10.45, 60.5, "raw_sea_bass");
             seaBass.Group = "Coast";
             seaBass.Outputs.Add(new Drop("sand", 1, 2, 0.08));
+            // Clams, for the beards they hold on to the rock with: sea silk, tier 6's robes. A mackerel gets in the rake now and then.
+            var clams = Node(fishing, "spot_clam_bed", "Clam Bed", 52, 10.6, 62.0, "clam_beard");
+            clams.Group = "Coast";
+            clams.Outputs.Add(new Drop("raw_mackerel", 1, 1, 0.15));
+            clams.Outputs.Add(new Drop("sand", 1, 2, 0.08));
             Node(fishing, "spot_catfish", "Catfish Hole", 55, 10.85, 65.1, "raw_catfish").Group = "River";
             Node(fishing, "spot_glimmerfin", "Glimmerfin Pool", 60, 10.85, 69.4, "raw_glimmerfin").Group = "Lake";
             Node(fishing, "spot_sturgeon", "Sturgeon Deeps", 70, 11.55, 83.7, "raw_sturgeon").Group = "River";
@@ -150,21 +154,27 @@ namespace Lemrov
             // that needs no cooking (a little weaker than fish of the same level); hedges give feathers.
             // A new plant's picks often turn up weeds instead; that fades out by proficiency 50 (ForageDef). ----
             var foraging = Skill(c, "foraging", "Foraging", SkillKind.Gathering, "#c97aa0", "#a34f7a", "forage", "forage the ", "forage");
-            foraging.HowTo = "Pick plants by hand: flax for bowstrings and thread, cotton for Sorcery robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds instead; that fades with proficiency and stops at " + GameRules.ForageCleanProficiency + ".";
+            foraging.HowTo = "Pick plants by hand: flax for bowstrings and thread, cotton and rarer fibres for Sorcery robes, feathers, and berries and mushrooms you can eat without cooking. New plants often give weeds instead; that fades with proficiency and stops at " + GameRules.ForageCleanProficiency + ".";
             Node(foraging, "flax_patch", "Flax Patch", 1, 4.7, 13.0, "flax");
             Node(foraging, "berry_bush", "Berry Bush", 10, 6.85, 27.4, "wild_berries");
             Node(foraging, "cotton_bush", "Cotton Bush", 15, 5.4, 24.5, "cotton").Outputs[0] = new Drop("cotton", 1, 2);
             var hedge = Node(foraging, "nesting_hedge", "Nesting Hedge", 20, 5.8, 29.0, "feather");
             hedge.Outputs[0] = new Drop("feather", 3, 6);
             hedge.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
+            // The rarer fibres, one robe tier each (RobeTiers): thistledown, lotus stems, cocoons and nightbloom.
+            Node(foraging, "thistle_patch", "Thistle Patch", 28, 7.5, 40.8, "thistledown");
             Node(foraging, "mushroom_ring", "Mushroom Ring", 35, 10.1, 60.6, "mushroom");
+            Node(foraging, "lotus_pond", "Lotus Pond", 44, 8.6, 57.6, "lotus_stem");
             Node(foraging, "flax_field", "Flax Field", 50, 7.95, 60.7, "flax").Outputs[0] = new Drop("flax", 3, 5);
             Node(foraging, "sunfruit_bush", "Sunfruit Bush", 60, 11.2, 86.7, "sunfruit");
+            Node(foraging, "moth_cocoons", "Moth Cocoons", 64, 10.4, 81.1, "moth_cocoon");
             var cliff = Node(foraging, "cliffside_nests", "Cliffside Nests", 70, 10.1, 80.8, "bird_nest"); // a nest every pick
             cliff.Outputs.Add(new Drop("feather", 4, 8));
+            Node(foraging, "nightbloom_dell", "Nightbloom Dell", 72, 10.6, 85.9, "nightbloom");
             Node(foraging, "glowcap_hollow", "Glowcap Hollow", 80, 11.9, 102.4, "glowcap");
             // Woodcutting's silverbark, gathered wild: one a pick, ~62% of a woodcutter's rate (slowed with the trees) (CONTENT_RULES side sources).
             Node(foraging, "silverbark_thicket", "Silverbark Thicket", 90, 12.85, 119.9, "bark_silver");
+            Node(foraging, "rift_cocoons", "Rift Cocoons", 90, 12.85, 120.4, "rift_cocoon");
             // The best raw food in the game, and now and then a sapphire tangled in the roots.
             var glade = Node(foraging, "starbloom_glade", "Starbloom Glade", 99, 14.1, 141.7, "starbloom");
             glade.Outputs.Add(new Drop("sapphire", 1, 1, 0.03));
@@ -177,6 +187,8 @@ namespace Lemrov
             foreach (var f in new[] { new { Id = "flax_patch", Junk = 0.30 }, new { Id = "berry_bush", Junk = 0.35 }, new { Id = "cotton_bush", Junk = 0.38 },
                 new { Id = "nesting_hedge", Junk = 0.40 }, new { Id = "mushroom_ring", Junk = 0.45 }, new { Id = "flax_field", Junk = 0.50 },
                 new { Id = "sunfruit_bush", Junk = 0.50 }, new { Id = "cliffside_nests", Junk = 0.55 }, new { Id = "glowcap_hollow", Junk = 0.55 },
+                new { Id = "thistle_patch", Junk = 0.42 }, new { Id = "lotus_pond", Junk = 0.45 }, new { Id = "moth_cocoons", Junk = 0.50 },
+                new { Id = "nightbloom_dell", Junk = 0.55 }, new { Id = "rift_cocoons", Junk = 0.60 },
                 new { Id = "silverbark_thicket", Junk = 0.60 }, new { Id = "starbloom_glade", Junk = 0.60 },
                 new { Id = "henhouse", Junk = 0.30 } })
                 foraging.Node(f.Id).Forage = new ForageDef { JunkItemId = "weeds", JunkChance = f.Junk };
@@ -267,14 +279,14 @@ namespace Lemrov
                 new Drop("ore_duskite", 1, 3, 0.194)).Rank = gangBoss;
             Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(626, 1152),
                 new Drop("sapphire", 2, 4, 0.12), new Drop("bar_starsteel", 1, 2, 0.038), new Drop("ruby", 1, 1, 0.25),
-                new Drop("starwheat_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.033),
+                new Drop("starwheat_seed", 1, 3, 0.10), new Drop("ember_cotton_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.033),
                 new Drop("ore_starsteel", 4, 10, 0.709)).Rank = gangBoss;
             Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(30, 70),
                 new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.030), new Drop("bar_starsteel", 1, 1, 0.012),
                 new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04),
                 new Drop("ore_starsteel", 1, 3, 0.31)).Rank = gangBoss;
             Job(thieving, TheftKind.BreakIn, "breakin_estate", "Noble Estate", 85, 12.0, 151, 40, 170, 7, Coins(96, 192),
-                new Drop("emerald", 1, 2, 0.056), new Drop("ruby", 1, 1, 0.08), new Drop("starwheat_seed", 1, 2, 0.08),
+                new Drop("emerald", 1, 2, 0.056), new Drop("ruby", 1, 1, 0.08), new Drop("starwheat_seed", 1, 2, 0.08), new Drop("ember_cotton_seed", 1, 2, 0.08),
                 new Drop("gold_ring", 1, 1, 0.06), new Drop("diamond", 1, 2, 0.039)).Rank = gangBoss;
             Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(67, 132),
                 new Drop("sapphire", 1, 3, 0.025), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.01),
@@ -718,7 +730,7 @@ namespace Lemrov
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
 
-            // Archery leather: hides (1 coif, 2 chaps, 3 body; wyvern as many scales again) + one thread spun from flax. Less defence than plate.
+            // Archery leather: hides (1 coif, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
             var spin = Recipe(crafting, "craft_thread", "Thread", 1, 2.0, 5, "thread", new ItemStack("flax", 1));
             spin.Group = "Leather";
             // Husbandry's wool spins into thread too, two from each (Game.SetMaterial picks it).
@@ -734,9 +746,8 @@ namespace Lemrov
                 {
                     var p = leatherPieces[i];
                     var from = new List<ItemStack> { new ItemStack(t.Hide, p.Hides) };
-                    if (t.Hide2 != null) from.Add(new ItemStack(t.Hide2, p.Hides));
                     from.Add(new ItemStack("thread", 1));
-                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * (t.HideValue + t.Hide2Value) + thread) * 1.2)), p.Slot,
+                    var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * t.HideValue + thread) * 1.2)), p.Slot,
                         (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Ranged, t.Wear, t.Tier);
                     Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Hides, t.Xp * p.Hides, it.Id, from.ToArray()).Group = "Leather";
                 }
@@ -837,14 +848,13 @@ namespace Lemrov
         static void RobeRecipes(GameContent c, SkillDef crafting)
         {
             // Sorcery robes: one fabric per tier (1 hat, 2 bottom, 3 top) + one thread, as leather takes hides. The least
-            // defence of the three armour kinds. Three fabrics are woven here first; monsters drop the others.
-            Recipe(crafting, "craft_cloth_linen", "Linen", 5, 2.5, 7, "cloth_linen", new ItemStack("flax", 2)).Group = "Robes";
-            Recipe(crafting, "craft_cloth", "Cloth", 10, 2.5, 8, "cloth", new ItemStack("cotton", 2)).Group = "Robes";
+            // defence of the three armour kinds. Every fabric is woven here first, a level or so before its hat.
+            foreach (var t in RobeTiers)
+                Recipe(crafting, "craft_" + t.Cloth, t.ClothName, t.Weave, 2.5, t.WeaveXp, t.Cloth, new ItemStack(t.Fibre, t.Fibres)).Group = "Robes";
             // Hunter's fur felts into cloth too, three from every two (Game.SetMaterial picks it).
             var weave = crafting.Node("craft_cloth");
             weave.Materials.Add(new MaterialOption("cotton", 1));
             weave.Materials.Add(new MaterialOption("fur", 3));
-            Recipe(crafting, "craft_cloth_wool", "Wool Cloth", 35, 2.5, 18, "cloth_wool", new ItemStack("wool", 8)).Group = "Robes";
             int thread = c.Item("thread").SellValue;
             var robePieces = new[] {
                 new { Id = "hat", N = "Hat", Slot = EquipSlot.Head, Cloth = 1, Def = 2, P = 0 },
@@ -1029,6 +1039,8 @@ namespace Lemrov
             Item(c, "moonmelon", "Moonmelon", ItemCategory.Food, 40).Heal = 200;
             Item(c, "emberpepper", "Emberpepper", ItemCategory.Resource, 30);
             Item(c, "starwheat", "Starwheat", ItemCategory.Resource, 60);
+            // The one crop that isn't food: Crafting weaves it (tier 9's robes).
+            Item(c, "ember_cotton", "Ember Cotton", ItemCategory.Resource, 45);
             // Herbs (Herb planters): Cooking brews them into teas (Teas).
             Item(c, "mint", "Mint", ItemCategory.Resource, 12);
             Item(c, "sage", "Sage", ItemCategory.Resource, 20);
@@ -1053,6 +1065,7 @@ namespace Lemrov
             Item(c, "moonmelon_seed", "Moonmelon Seed", ItemCategory.Resource, 8);
             Item(c, "emberpepper_seed", "Emberpepper Seed", ItemCategory.Resource, 10);
             Item(c, "starwheat_seed", "Starwheat Seed", ItemCategory.Resource, 15);
+            Item(c, "ember_cotton_seed", "Ember Cotton Seed", ItemCategory.Resource, 14);
             Item(c, "mint_seed", "Mint Seed", ItemCategory.Resource, 6);
             Item(c, "sage_seed", "Sage Seed", ItemCategory.Resource, 8);
             Item(c, "thyme_seed", "Thyme Seed", ItemCategory.Resource, 10);
@@ -1090,6 +1103,7 @@ namespace Lemrov
             Plot(farming, "pumpkin_patch", "Pumpkin Patch", 0, 33, 3600, 1050, "pumpkin", "pumpkin_seed", 2, 4);
             Plot(farming, "moonmelon_patch", "Moonmelon Patch", 0, 50, 5400, 1800, "moonmelon", "moonmelon_seed", 2, 3);
             Plot(farming, "emberpepper_patch", "Emberpepper Patch", 0, 65, 7200, 2600, "emberpepper", "emberpepper_seed", 3, 5);
+            Plot(farming, "ember_cotton_patch", "Ember Cotton Patch", 0, 80, 9600, 3750, "ember_cotton", "ember_cotton_seed", 8, 12);
             Plot(farming, "starwheat_field", "Starwheat Field", 0, 85, 10800, 4500, "starwheat", "starwheat_seed", 3, 5);
             // Herb planters (tier 1, Farmer).
             Plot(farming, "mint_planter", "Mint Planter", 1, 40, 1800, 650, "mint", "mint_seed", 3, 5);
@@ -1222,7 +1236,7 @@ namespace Lemrov
                 "Logs", "tree_normal tree_oak tree_willow tree_maple tree_yew tree_ironwood tree_elderwood",
                 "Bark", "tree_birch tree_silverbark");
             SetGroups(c, "foraging",
-                "Fibres", "flax_patch cotton_bush flax_field",
+                "Fibres", "flax_patch cotton_bush thistle_patch lotus_pond flax_field moth_cocoons nightbloom_dell rift_cocoons",
                 "Fruit & Fungi", "berry_bush mushroom_ring sunfruit_bush glowcap_hollow",
                 "Feathers & Nests", "henhouse nesting_hedge cliffside_nests",
                 "Rare Finds", "silverbark_thicket starbloom_glade");

@@ -32,22 +32,6 @@ wWwWk122222233
 .....hhssssss
 ......hsssss
 .......SSSS""")
-HEAD["shroud"] = (8, """
-......112
-....112222
-...11222223
-..112222WWWW3
-..1222WWW22WWW
-.122WWW22222233W
-.12W22222233VVVV
-.122222223VVVVVV
-.1WWW22223VsssV
-.122WWWW3VVssEs
-.12222223VVssEs
-..WW22223VVssssx
-..12WWW233VVsss
-...2222WWW3VSS
-...3.23.23.3""")
 HEAD["wool"] = (9, """
 ......WW.WW
 ....WWWWWWWWW
@@ -64,43 +48,62 @@ HEAD["wool"] = (9, """
 ...wWw.hssss
 ...22...SSSS
 ...2""")
-HEAD["spidersilk"] = (5, """
-....A
-...AaA..AA
-...a..AAaaA
-..Aa.Aa...aA
-..a.AAAAAA.aA
-..AAAaaaaaaa.a
-..AaaaaaaaaaaV
-.AAaaaaaaazaazV
-.AaaaaaaaaaazaazV
-.AaaaaaaaaaaaaaaV
-.AaaaaaaVWVVVWVV
-.AaaaaaVV.WsssW
-.AaaaaVVsssWEsW
-.AaaaaVVsssEs
-.Aaaa1VVsssssss
-..aa112VVsssss
-...11222VVSSS
-..112222233""")
-HEAD["harpy"] = (6, """
-.....11
-...1122
-.W1122..12
-W1222.1122
-W322.1222.WW
-.3..11222WWWWW
-..W12222WWWWWWW
-.W122122WWWWEWGG
-.W32212WWWWWWGGGGG
-..312212WWWwGGgggGG
-.W122122wwggg...gGg
-.W3221221Vsssss..g
-..3122122VsssEs
-..W122122VsssEs
-.W3221223VVssssss
-..3122122VVsssss
-...W3W3W3W3SSS""")
+HEAD["thistledown"] = (6, """
+...p..p..p..p
+..pPp.pPp.pPp
+...pPpPpPpPp
+..PpPpPpPpPpP
+...PPpPPpPPp
+...PPPPPPPPP
+.D..DdDdDdD..D
+..DDDdDDdDDdD
+.D.DdDDdDDdDD.D
+..DDDDdDDdDDDD
+D.DdDDDDDDDDdD.D
+..DDdDDdDDdDDD
+...hhssssssd
+...hhssssEs
+...hhssssEs
+...hhsssssss
+....hhsssss
+......SSSS""")
+HEAD["lotus"] = (7, """
+........P
+.......PqP
+......PqpqP
+.....PqppqP
+.....PqppqPP
+......PqqPP
+....DDDDDDDDD
+..DDlDDDlDDDlDD
+.DDDDlDDlDDlDDDDD
+DDlDDDlDlDlDDDlDDDD
+DDDDDDDDDDDDDDDDDDD
+dd.ddDddddddDdd.ddd
+.d..hhssssEs..d
+....hhssssEs
+....hhsssssss
+.....hhssss
+.......SSSS""")
+HEAD["seasilk"] = (7, """
+..........W
+.......WCWWCWW
+....WWWcCWcCWcCWW
+....WcCWcWcCcCWcW
+..WWWccWcWcCcCcCCWW
+..WcCWcCcCcWcWcCWcW
+...WcCWcWCcWCcCWcC
+....WcCcCccccCWcC
+......cCccccccC
+.......cCCcccC
+.........Ccc
+...DDDDDDWWDDDDD
+..DDhhsssWWss
+..D.hhssssEs
+.DD.hhssssEs
+.D..hhsssssss
+.....hhssss
+.......SSSS""")
 HEAD["mothsilk"] = (3, """
 .DD..........DD
 .DdD........DdD
@@ -124,52 +127,49 @@ HEAD["mothsilk"] = (3, """
 .WWwWWWWWWWsssx
 .wWWWWwWWWWwWW
 ..wwWwwwWwwWww""")
-HEAD["wispweave"] = (2, """
-......1222
-....11222223
-....122..2223
-...122.....23
-...122......3
-..1122......z
-..11223....zZz
-..12222....zZz
-..122223....z
-..1222223
-..12222223
-.112222223
-.1222222233
-.122222z233
-.DDDDDzZzDDD
-.1222222z222333
-1222222222222222333
-.44444444444444444
-.....hsssEs
-.....hsssEs
-.....hhsssssx
-......sssss
-.......SSS""")
-HEAD["phoenix"] = (1, """
+HEAD["nightbloom"] = (5, """
+........DDD
+......DDD.dD
+.....DD....D
+.....DD
+....DdDdD
+...DDWDWDDW
+....WWwWWwWW
+...WWwWWWwWWW
+...WWwWWWwWWWw
+..WWWwWWWwWWWww
+..WWwWWWWWwWWWw
+.WWWwWWWWWwWWWWw
+.WWwWWwwwwwWwWWw
+zWWwwyVyVyVywwWWz
+.zWw.Vsssssss.wWz
+z.zw.VssssEs..wz
+...z.VssssEs..z.z
+.....Vssssss.z
+.....hhssss
+.......SSSS""")
+HEAD["emberweave"] = (4, """
 .z
-.zz.....z
-..zY....zz
-..OzY...OzY
-z..OYY..OYYz
-zz.OOYY.OYYYz
-.OYYOOYY1OOYY
-..OYYYOO112OO
-.z.OOYYO112222
-.zz.OOO1122222
-..OYYO1122222222
-...OYY1222222EGGG
-zz..OO1212222GGGGG
-.OYYYO122122ggggGg
-..OOYY122122333.gg
-...OOO122123Vssss
-.zz.OO122123VsssEs
-..OYYY1221223VssEs
-...OOY1221223Vssssx
-.....OO1221223ssss
-......OY.OY.OYSS""")
+....z
+..o
+.zo.o.z
+..ozo
+..oo12
+...o1222
+...112222
+....1122222
+...112222222
+...1122222222
+..112222222ozo
+..12222222ozVVV
+..1222222ozVVVVV
+..122222ozVsssss
+..12222ozVsssEs
+..12222oVVsssEs
+..12222ozVssssss
+..z2222ooVssss
+..oo22ozooSSS
+.z..oz..z""")
 HEAD["astral"] = (2, """
 ...z
 ..zZz...ww
@@ -225,22 +225,6 @@ BODY["cotton"] = (25, """
 ...122222223333
 ...1222222W2233
 ...WWWWWWWWWWWWW""")
-BODY["shroud"] = (25, """
-...122222222
-..11222222WWW3
-.1122232WWWW233
-.1WW223222222WW3
-.12WWW3222WWWW 33
-.122223WWWW223 33
-.1WWW2322222233
-.12WWW3WWWWWW33
-..w.w.w.12WWWWI
-....WWWWWWW2WWW
-....1222222WWW3
-...12WWW222222333
-...1222WWWWW22333
-..12222222WWWW333
-..WW22222222223333""")
 BODY["wool"] = (25, """
 ..WWwWWWwWWWw
 .WWWWwWWWWwWWww
@@ -257,39 +241,55 @@ BODY["wool"] = (25, """
 ...1232232232333
 ...1223223223333
 ..WwWWwWWwWWwWWw""")
-BODY["spidersilk"] = (24, """
-....1122233
-...11w2222w233
-..11ww22ww22w23
-.11w2ww2w2ww23 3
-.12w2222w2222w 3
-.12w2222w2222w 3
-.1ww22www22ww2 3
-.12wwww2wwww223
-.aaaaaaa2w222w33
-....AaAaAazaAaAa
-....1w2222w22233
-...1ww22wwww2233
-...12wwww22wwww3
-..1222w2222w22333
-..122ww222wwww2333""")
-BODY["harpy"] = (25, """
-...1223122312
-..12231223122
-.2WW32WW32WW33
-.3122312231223
-.3122312231223 3
-.WW32WW32WW32W33
-.122312231223123
-.122312231223 23
-.2WW32WW32WW3
-..WW3.31223123
-....GGGGGGYGGGG
-....12231223123
-...2WW32WW32WW33
-...3122312231233
-..23122312231233
-..WW32WW32WW32WW""")
+BODY["thistledown"] = (24, """
+.D..D..D..D..D
+..DdDdDdDdDdD
+...DdDdDdDdDD3
+..12D2D2D2D2D33
+.1122232222W2233
+.122223222WwW233
+.1222232222W2233
+.122222322222233
+.WwWwWW3222.2233
+...wWw.222222333
+....DDDDDDDDDDD
+....12W2222W333
+...12WwW22WwW33
+...122W2222W2333
+..12222322223333
+..12222322223333""")
+BODY["lotus"] = (25, """
+....DDDDDDDDD
+...PpqPpqPpqP3
+..PppqPppqPpqP3
+..PpqqPpqqPpqP33
+.12PqP2PqP2PP2233
+.122P222P22222233
+.122222222222223
+.PpqPpqP22222233
+..PPPPP222222233
+....DDDDDDDlDDD
+....1222P222P3
+...122PpP2PpP23
+...12PppqPppqP3
+..1PppqqPppqqPp3
+..PppqqPppqqPppqP""")
+BODY["seasilk"] = (25, """
+....DDDDDDDDD
+...12222D2233
+..112222D22233
+..122322D22233
+.1222322D222233
+.12223222D22233
+.122232222D2233
+.WWDWWD222.D233
+..wWwWw222.2D33
+....DDDDDDDYDDD
+....1222322D333
+...12223222D2333
+...12232222D2333
+..1222322222D333
+..1223222222D2333""")
 BODY["mothsilk"] = (25, """
 ...WWwWWWwWWW
 ..WWWwWWWwWWWW
@@ -306,40 +306,38 @@ BODY["mothsilk"] = (25, """
 ...12DDD22D22333
 ..12DBBBD2D222333
 ..12DBZBD2D222333""")
-BODY["wispweave"] = (24, """
-...1122222
-..11222222233
-.1122222222233
-.12222232z2233 3
-.1222223zZz233 3
-.12222232z22333
-.1222223222233
-.12z222322z233
-.1zZz2D2222333
-.DDzDD.22222333
-....DDDDDDDzDDD
-....1222222Zz333
-...122z2222z2333
-...12zZz2222z333
-..12222z2z222333
-..122222zZz223333""")
-BODY["phoenix"] = (24, """
-..OYO.1222.OYO
-.OYO1122122OYO
-.O1223122312O3
-.12231223122 33
-.2OO32OO32OO3 3
-.3122312231223
-.3122312231223 3
-.OO32OO32OO32O33
-.122312231223123
-.zYzOYzOYz23123
-....GGGGGYZYGGG
-....12231223123
-...2OO32OO32OO33
-...3122312231233
-..23122312231233
-..OY32OY32OY32OY""")
+BODY["nightbloom"] = (25, """
+....1222222D3
+...11222222D33
+..112z2222D2233
+..12zZz222D2223
+.1222z22222D2233
+.12222222222D233
+.1222222222D2233
+.DDDDDD222D2z233
+...dDd2222DzZz33
+....DDDDDDDDzDDD
+....1222D2222333
+...12z22D22z2333
+...1zZz22DzZz333
+..122z222D2z2333
+..1222222D222333""")
+BODY["emberweave"] = (25, """
+...1222222233
+..11222222oz33
+..1222222oz2333
+.11222322o22333
+.12222322zo2333
+.122223222z2333
+.o2222322oz2333
+.zoozo2222o2333
+..ZzZz2222zo33
+....DDDzDDDDZDD
+....122222oz333
+...1222222o2333
+...1222322zo333
+..12223222oz3333
+..12223222o23333""")
 BODY["astral"] = (24, """
 ...WWWWWWWWW
 ..WWDDDDDDDWW3
@@ -364,26 +362,26 @@ def skirt(rows, hem):
 
 LEGS["linen"] = (37, "\n".join(["...122222233 3", "...1223222333", "...1223222333", "...1223222333", "...BDBBDBBDBB", "....mmkK.mkKK", "....kkmK.kmKK", "....kkkkKkkkkK"]))
 LEGS["cotton"] = (37, "\n".join(["...1222222333", "...1223222333", "..12223222333", "..1222W222W33", "..122232222333", "..WWWWWWWWWWWW", "....kkKK.kkKK", "....kkkkKkkkkK"]))
-LEGS["shroud"] = (37, "\n".join(["..12WWWW22233", "..122222WWWW33", "..WWW222222233", ".1222WWWW22W333", ".12222222WWW33", ".12.WW22.32W33", "..2..WWw.WWWw3", "....wWWwwwWWWw"]))
 LEGS["wool"] = skirt(["..1223223223333", "..1232232232333", "..1223223223333", ".12232232232333", ".12322322323333", ".WwWWwWWwWWwWWw"], ".wWwwWwwWwwWwww")
-LEGS["spidersilk"] = skirt(["..12w22222w22233", "..1ww2222www2233", "..1wwww2ww2ww333", ".12w22ww22222w333", ".12w2222w2222ww33", ".1ww222www22ww233"], ".aAaaAaaAaaAaaAa")
-LEGS["harpy"] = (37, "\n".join(["..12231223122333", "..12231223122333", "..WW32WW32WW32W3", ".1223122312231233", ".1223122312231233", ".2WW32WW32WW32WW3", "....GG..GG", "...GgGg.GgGgG"]))
+LEGS["thistledown"] = skirt(["..12222W222333", "..1222WwW23333W", ".12232.W22W2333", ".1223222WwW2333", ".W2232222W2W333", "WwW2W22W2WwW2W3"], ".WwWwWwWwWwWwWwW")
+LEGS["lotus"] = (37, "\n".join(["..PppqqPppqqPppqP", "..2PpqP2PpqP2PpqP", ".122PqP22PqP22PqP", ".PpqPPPpqPPPpqPPP", ".PpqP2PpqP2PpqP2P", ".2PqP22PqP22PqP2P", "...P....P....P..", "....DDDd.DDDdd"]))
+LEGS["seasilk"] = (37, "\n".join(["..1223222222D333", "..1232222WW2D333", ".1222WW2WwwW2333", ".12WWwwWw22wW3W3", ".WWww22ww222wWwW", "Www2wWW2wWWw2wwW", ".WWWWwWWWWwWWWWw", "....DDDd.DDDdd"]))
 LEGS["mothsilk"] = skirt(["..122DBD22D22333", "..1222D222D22333", "..12222222D22333", ".1222DDD22D2DD333", ".122DBBBD2DBBBD3", ".1222DBD222DBD333"], ".WwWWwWWwWWwWWwW")
-LEGS["wispweave"] = (37, "\n".join(["..122222222333", "..122z22222333", "..12zZz222z233", ".1222z222zZz333", ".12222222.2z333", ".12.222.2.22.33", "..z..2....2..z", ".zZz...z....zZz"]))
-LEGS["phoenix"] = skirt(["..12231223122333", "..12231223122333", "..OO32OO32OO32O3", ".12OY12OY12OY1233", ".1OYYO1OYYO1OYYO3", ".OYYzYOYzYYOYYzYO"], ".YzzzzYzzzzYzzzYz")
+LEGS["nightbloom"] = (37, "\n".join(["..1222222D222333", "..12222z2D222333", ".12222zZz2D2z333", ".12222.z22DzZz33", ".1D2D22D2D2zD333", ".DDdDDdDDdDDdDD3", "..D..D..D..D..D", "....kkKK.kkKKK"]))
+LEGS["emberweave"] = skirt(["..1222322zo23333", "..12223222oz3333", ".122232222o23333", ".122o2222oo2333o", ".2oozo22ozzoo3oz", ".ozzZzoozZZzozzZ"], ".zZ.zZ.zZ.zZz.Zz")
 LEGS["astral"] = skirt(["..12222222D333", "..12Z23222D3333", "..12223222D3Z33", ".112223Z22D3333", ".12Z222222D33Z33", ".1222Z2222DZ3333"], ".DDDDDDDDDDDDDDD")
 
 OWN = {
     "linen": {"m": "#a8874e", "M": "#77592f", "B": "#6f93dc"},
     "cotton": {"W": "#fbf8f0", "w": "#cfcbd0"},
-    "shroud": {"W": "#d6ceb2", "w": "#a59c80"},
     "wool": {"W": "#f1e7cf", "w": "#c9ba98"},
-    "spidersilk": {"A": "#6a5688", "a": "#3c2e52", "z": "#ff4a4a", "V": "#140e1c", "W": "#f4f1e8", "w": "#5e5886"},
-    "harpy": {"W": "#f0e2c4", "w": "#c4ae88"},
+    "thistledown": {"p": "#e39af0", "P": "#b45cd0", "W": "#fbf6ff", "w": "#d3c6e2"},
+    "lotus": {"P": "#e0668f", "p": "#fbe4ea", "q": "#f2a0b8", "l": "#8fd49a"},
+    "seasilk": {"c": "#f8c8ac", "C": "#d98c78", "W": "#f4fbf6", "w": "#a9dbe0"},
     "mothsilk": {"W": "#f3e6d8", "w": "#cdb6b4", "B": "#3f74e0", "z": "#8fd0ff"},
-    "wispweave": {"z": "#8af5b4", "Z": "#f2fff0"},
-    "phoenix": {"O": "#f0822a", "z": "#ffb03a", "Z": "#fff6c8"},
+    "nightbloom": {"W": "#eef2ff", "w": "#b9c4ee", "z": "#d6e4ff", "Z": "#ffffff", "y": "#ffe27a"},
+    "emberweave": {"o": "#d8481e", "z": "#ffae34", "Z": "#fff2b4"},
     "astral": {"z": "#fff0c4", "Z": "#ffffff", "W": "#fff0c4", "w": "#d8c890"},
 }
-HAIR = {"linen": "#7a4a26", "cotton": "#5a3a22", "shroud": "#4a4238", "wool": "#8a5a2e", "spidersilk": "#1c1624", "harpy": "#4a3426", "mothsilk": "#6a3a5a",
-        "wispweave": "#2a3a36", "phoenix": "#5a1e14", "astral": "#c8d0e8"}
+HAIR = {"linen": "#7a4a26", "cotton": "#5a3a22", "wool": "#8a5a2e", "thistledown": "#5a3a22", "lotus": "#2a1c1a", "seasilk": "#a8743a", "mothsilk": "#6a3a5a",
+        "nightbloom": "#1c2030", "emberweave": "#2a1a16", "astral": "#c8d0e8"}

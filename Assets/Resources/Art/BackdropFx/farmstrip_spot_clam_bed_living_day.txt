@@ -1,0 +1,17 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_spot_clam_bed_living_day.
+scene 960 72
+loop farmstrip_spot_clam_bed_day 0 0 6 1 1
+loop farmstrip_spot_clam_bed_day_water 0 36 6 24 2
+loop farmstrip_spot_clam_bed_day_0 30 5 6 24 24
+loop farmstrip_spot_clam_bed_day_1 75 33 6 24 24
+loop farmstrip_spot_clam_bed_day_2 127 10 6 24 24
+loop farmstrip_spot_clam_bed_day_3 184 34 6 24 24
+loop farmstrip_spot_clam_bed_day_4 236 15 6 24 24
+loop farmstrip_spot_clam_bed_day_5 339 9 6 24 24
+loop farmstrip_spot_clam_bed_day_6 430 14 6 24 24
+loop farmstrip_spot_clam_bed_day_7 545 8 6 24 24
+loop farmstrip_spot_clam_bed_day_8 648 13 6 24 24
+loop farmstrip_spot_clam_bed_day_9 715 33 6 24 24
+loop farmstrip_spot_clam_bed_day_10 751 7 6 24 24
+loop farmstrip_spot_clam_bed_day_11 824 34 6 24 24
+loop farmstrip_spot_clam_bed_day_12 854 12 6 24 24

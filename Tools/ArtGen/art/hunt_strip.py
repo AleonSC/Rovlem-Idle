@@ -1,4 +1,4 @@
-"""Hunter in the strip over the list (WorkScene.cs strip mode; mockups/hunter): five living places at 2x, one per group of
+"""Hunter in the strip over the list (WorkScene.cs strip mode; mockups/hunter): six living places at 2x, one per group of
 beasts (NodeDef.Group, in lower case after "hunt_"), in the game's own time of day.
 
 fx(ids): each place per look, "farmstrip_<place>_living_<look>". Trees, floor, light and loops are wood_strip.py's: this
@@ -24,6 +24,8 @@ PLACES = {
                        fly=(214, 244, 150)),
     "hunt_frostwild": ws.T("4c7090 86a8c4 c4dcec ffffff", "3c3440 5c5058 7c7078", "dce8f4", "conifer", flower="ffffff c0e0ff",
                            soil=(.86, 1.02, 1.3), mist=.2, fly=(250, 252, 255)),
+    "hunt_riftlands": ws.T("2c2460 443a8c 6c5cbc a898f0", "1c1838 342c60 584c94", "5c50a4", "conifer", flower="7cf0e8 d0a0ff", soil=(.66, .6, 1.12),
+                           mist=.25, fly=(150, 244, 250)),
 }
 
 
@@ -133,6 +135,32 @@ def frostwild(d, t, r):
             d.line((x + 10, 34 - q, x + 10, 34 + q), fill=(255, 255, 255))
 
 
+def riftlands(d, t, r):
+    """Islands adrift, crystals, light running through cracks in the ground."""
+    for i, x in enumerate(spread(CX - 180, CX - 44, CX + 98, CX + 226)):
+        y, w = 12 + i % 3 * 6 + round(1.8 * math.sin(ws.TAU * t + i)), 26 + i % 2 * 12
+        d.polygon([(x, y), (x + w, y), (x + w * .72, y + w * .22), (x + w * .5, y + w * .42), (x + w * .28, y + w * .24)], fill=(66, 56, 126))
+        d.polygon([(x, y), (x + w * .5, y), (x + w * .5, y + w * .42), (x + w * .28, y + w * .24)], fill=(102, 88, 176))
+        d.line((x, y, x + w, y), fill=(196, 178, 252))
+        d.polygon([(x + w * .4, y - 1), (x + w * .48, y - 8), (x + w * .56, y - 1)], fill=(96, 236, 232))
+    for x in spread(CX - 236, CX - 92, CX + 66, CX + 190):
+        for q, h, w in ((0, 15, 7), (6, 26, 9), (15, 18, 8), (22, 9, 6)):
+            d.polygon([(x + q, 52), (x + q + 1, 52 - h * .7), (x + q + w * .5, 52 - h), (x + q + w, 52 - h * .62), (x + q + w, 52)], fill=(92, 78, 196))
+            d.polygon([(x + q, 52), (x + q + 1, 52 - h * .7), (x + q + w * .5, 52 - h), (x + q + w * .4, 52)], fill=(140, 126, 240))
+            d.line((x + q + w * .5, 52 - h, x + q + w * .4, 52), fill=(176, 248, 244))
+    for i, x in enumerate(range(8, W, 46)):
+        k = .62 + .38 * math.sin(ws.TAU * t + i)
+        X, Y = x + r.randint(-9, 9), 48
+        for _ in range(4):
+            X1, Y1 = X + r.randint(4, 12), Y + r.randint(-1, 2)
+            d.line((X, Y, X1, Y1), fill=shade((110, 240, 236), k))
+            X, Y = X1, Y1
+    for x in spread(CX + 14):  # a star falls
+        if t < .3:
+            q = t / .3
+            d.line((x + q * 60 - 9, 3 + q * 16, x + q * 60, 6 + q * 16), fill=(236, 246, 255))
+
+
 def _peaks(pid, cold):
     """Mountains behind the far woods."""
     def behind(far):
@@ -160,6 +188,7 @@ SHOWS = {  # what stands there, what stands behind the far woods, and how close 
     "hunt_highlands": (highlands, _peaks("hunt_highlands", False), [(-150, 170)]),
     "hunt_marsh": (marsh, None, [(-30, 150)]),
     "hunt_frostwild": (frostwild, _peaks("hunt_frostwild", True), [(-40, 160)]),
+    "hunt_riftlands": (riftlands, None, [(-1000, 1000)]),
 }
 ws.KINDS.update(PLACES)
 ws.MORE.update({k: v[:2] for k, v in SHOWS.items()})

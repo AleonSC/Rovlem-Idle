@@ -258,6 +258,9 @@ namespace Lemrov.Save
                 [29] = LeatherTiersMoved,
                 // v30 -> v31: Sorcery's robes are named for the fabric they're made of, one a tier.
                 [30] = RobesRenamed,
+                // v31 -> v32: every basic set is made from something you gather: seven sets are replaced, and Wool and the new Thistledown
+                // take tiers 3 and 4.
+                [31] = SetsFromSkilling,
             };
 
         /// <summary>v29 -> v30: every piece of leather becomes the piece worn at the same level now (Studded is Hard Leather, Hard
@@ -275,6 +278,13 @@ namespace Lemrov.Save
                     moves[t.From + piece] = t.To + piece;
                     moves["craft_" + t.From + piece] = "craft_" + t.To + piece;
                 }
+            MoveIds(d, moves, "craft_hardleather_", "craft_frostfur_");
+        }
+
+        /// <summary>Renames ids everywhere in a save, in one pass so moves don't chain. What you are doing, did last or have queued keeps a
+        /// recipe whose id starts with one of <paramref name="keepWork"/>: the set still exists and still takes the material you have for it.</summary>
+        static void MoveIds(Dictionary<string, object> d, Dictionary<string, string> moves, params string[] keepWork)
+        {
             Func<List<Dictionary<string, object>>> work = () =>
             {
                 var list = new List<Dictionary<string, object>> { Json.GetObject(d, "action"), Json.GetObject(d, "lastAction"), Json.GetObject(d, "queueActive") };
@@ -286,7 +296,7 @@ namespace Lemrov.Save
             foreach (var w in work())
             {
                 string node = Json.GetString(w, "node");
-                kept.Add(node != null && (node.StartsWith("craft_hardleather_", StringComparison.Ordinal) || node.StartsWith("craft_frostfur_", StringComparison.Ordinal)) ? node : null);
+                kept.Add(node != null && Array.Exists(keepWork, k => node.StartsWith(k, StringComparison.Ordinal)) ? node : null);
             }
             var moved = (Dictionary<string, object>)Remap(d, moves);
             d.Clear();
@@ -309,9 +319,29 @@ namespace Lemrov.Save
                     moves[t.From + piece] = t.To + piece;
                     moves["craft_" + t.From + piece] = "craft_" + t.To + piece;
                 }
-            var moved = (Dictionary<string, object>)Remap(d, moves);
-            d.Clear();
-            foreach (var kv in moved) d[kv.Key] = kv.Value;
+            MoveIds(d, moves);
+        }
+
+        /// <summary>v31 -> v32: every piece of leather or robe becomes the one worn at the same level now (Shroud is Wool, Wool is
+        /// Thistledown, Troll Hide is Crocskin ...), so nobody's gear gets weaker. The materials that made only a set that's gone become
+        /// their tier's new one; troll, wyvern and drake hides are still used, and stay. Wool being sewn, or queued, stays Wool: its cloth does.</summary>
+        static void SetsFromSkilling(Dictionary<string, object> d)
+        {
+            var moves = new Dictionary<string, string>
+            {
+                { "cloth_shroud", "cloth_wool" }, { "cloth_spider", "cloth_lotus" }, { "cloth_harpy", "cloth_seasilk" }, { "cloth_wisp", "cloth_nightbloom" },
+                { "cloth_phoenix", "cloth_ember" }, { "hide_scale", "hide_stone" },
+            };
+            foreach (var t in new[] {
+                new { From = "trollhide", To = "crocskin", Robe = false }, new { From = "wyvernhide", To = "stonehide", Robe = false }, new { From = "drakehide", To = "mammoth", Robe = false },
+                new { From = "shroud", To = "wool", Robe = true }, new { From = "wool", To = "thistledown", Robe = true }, new { From = "spidersilk", To = "lotus", Robe = true },
+                new { From = "harpy", To = "seasilk", Robe = true }, new { From = "wispweave", To = "nightbloom", Robe = true }, new { From = "phoenix", To = "emberweave", Robe = true } })
+                foreach (var piece in t.Robe ? new[] { "_hat", "_robe_bottom", "_robe_top" } : new[] { "_coif", "_chaps", "_body" })
+                {
+                    moves[t.From + piece] = t.To + piece;
+                    moves["craft_" + t.From + piece] = "craft_" + t.To + piece;
+                }
+            MoveIds(d, moves, "craft_wool_");
         }
 
         /// <summary>v28 -> v29: six nodes became hidden finds on one map tile each (NodeDef.HiddenTile). Charting enough of

@@ -293,6 +293,7 @@ static partial class Tests
         Run("Saves: v18 drops the retired Sapphire Geode", MigrateV18Geode);
         Run("Saves: v29 moves each leather piece to its tier's new set; hides stay", MigrateV29Leather);
         Run("Saves: v30 renames each robe to its tier's new set", MigrateV30Robes);
+        Run("Saves: v31 moves each replaced set and its material to its tier's new one", MigrateV31Sets);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
         Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
         Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);

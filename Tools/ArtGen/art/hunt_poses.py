@@ -40,14 +40,16 @@ BEASTS = {  # what lands in the pack (shape, colour), and the puff
     "beast_boar": ("hide", (122, 86, 66)), "beast_ram": ("horn", (214, 182, 128)), "beast_crocodile": ("hide", (92, 146, 78)),
     "beast_beaver": ("hide", (158, 100, 58)), "beast_deer": ("horn", (214, 178, 130)), "beast_wolf": ("fang", (244, 236, 214)),
     "beast_bear": ("hide", (132, 88, 60)), "beast_leopard": ("hide", (214, 226, 240)), "beast_sabrecat": ("fang", (250, 240, 214)),
-    "beast_stag": ("horn", (240, 206, 110)),
+    "beast_stag": ("horn", (240, 206, 110)), "beast_badger": ("hide", (176, 122, 74)), "beast_adder": ("hide", (146, 162, 84)),
+    "beast_snowfox": ("hide", (222, 234, 248)), "beast_lizard": ("hide", (138, 148, 164)), "beast_panther": ("hide", (74, 66, 126)),
+    "beast_mammoth": ("hide", (164, 98, 48)), "beast_bison": ("hide", (78, 96, 200)),
 }
 NODES = tuple(BEASTS)
-SNOWY = ("beast_leopard", "beast_sabrecat")
+SNOWY = ("beast_leopard", "beast_sabrecat", "beast_snowfox", "beast_mammoth")
 
 
 def dust(node):
-    return [(240, 248, 255), (190, 214, 236)] if node in SNOWY else [(232, 216, 180), (188, 158, 114)]
+    return [(190, 244, 246), (120, 110, 214)] if node == "beast_bison" else [(240, 248, 255), (190, 214, 236)] if node in SNOWY else [(232, 216, 180), (188, 158, 114)]
 
 
 def blank():

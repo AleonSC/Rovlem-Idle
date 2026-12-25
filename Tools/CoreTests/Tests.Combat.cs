@@ -194,8 +194,8 @@ static partial class Tests
     /// <summary>Leather (Archery) and robes (Sorcery) of each tier, worst first, as head / body / legs ids (null: the style
     /// has no set of that tier).</summary>
     static readonly string[][] StyleArmourTiers = {
-        new[] { "leather", "hardleather", "snakeskin", "pigskin", "trollhide", "frostfur", "wyvernhide", "shadowhide", "drakehide", "rifthide" },
-        new[] { "linen", "cotton", "shroud", "wool", "spidersilk", "harpy", "mothsilk", "wispweave", "phoenix", "astral" } };
+        new[] { "leather", "hardleather", "snakeskin", "pigskin", "crocskin", "frostfur", "stonehide", "shadowhide", "mammoth", "rifthide" },
+        new[] { "linen", "cotton", "wool", "thistledown", "lotus", "seasilk", "mothsilk", "nightbloom", "emberweave", "astral" } };
 
     /// <summary>Leather and robes block less than plate, but with a shield neither makes a monster Deadly at its
     /// suggested tier; plate still blocks the most.</summary>

@@ -164,8 +164,8 @@ namespace Lemrov
             q.Requires.Add(Requirement.Skill("smithing", 90));
             q.Requires.Add(Requirement.Combat(90));
             q.Reward.Coins = 25000;
-            q.Reward.NodeSkillId = "mining";
-            q.Reward.NodeId = "rock_rift_vein";
+            q.Reward.SpeedSkillId = "mining";
+            q.Reward.Speed = 0.05;
 
             Step(q, "serens_sky", QuestStepKind.Talk, "Hear Seren out", 500,
                 "Seren Ashby, a stargazer camped under the Spire, says the rift is a hole where a star used to be. Something pulled it inward. I said I'd help her close it.",
@@ -238,11 +238,11 @@ namespace Lemrov
             choice.Choices.Add(claim);
 
             Step(q, "serens_farewell", QuestStepKind.Talk, "Return to Seren", 1000,
-                "Seren has marked every starstone vein on the Spire for me. The rift's leavings are mine to mine.",
+                "Seren taught me to hear starstone hum. I know where to put the pick now, on the Spire and everywhere else.",
                 Say("seren", "There. A new star, right where the old one was. I'll have to name it. I'll name it after you.", "seal"),
                 Say("seren", "The tear's smaller. Not gone. I'll keep watching it. Someone should.", "claim"),
                 Say(you, "If anything else climbs down, I'll be here.", "claim"),
-                Say("seren", "The anchor shook loose every starstone vein on the Spire. I've marked them on your chart. Dig away.")).Button = "Farewell";
+                Say("seren", "All rock hums a little, you know. You've swung a pick at a star. Hold it to your ear, and it'll tell you where to strike.")).Button = "Farewell";
         }
 
         /// <summary>Beyond the Tear (Astral Rift): Hale points at the tear in the sky at the end of the tutorial, so every

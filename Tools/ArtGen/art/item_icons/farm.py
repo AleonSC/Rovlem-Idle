@@ -439,9 +439,17 @@ def m_moon(c):
     moon(c, 0, 11, 7, MOONY)
 
 
+def m_boll(c):
+    for x, y in ((-3.6, 9.6), (3.6, 9.6), (0, 13.6)):
+        c.ball(x, y, 4, 3.8, EMBER)
+        c.ball(x, y + .4, 1.9, 1.8, GOLD, edge=0)
+    c.plate([(-6, 8), (0, 4), (6, 8), (0, 7.4)], CHARRED, bevel=.8)
+
+
+CHARRED = ramp("#1a1214", "#362a2e", "#58464a", "#867074", "#c0a8a8")
 SEEDS = {"potato": (WOOD, m_potato), "onion": (ONION, m_onion), "cabbage": (GREEN, m_cabbage), "wheat": (STRAW, m_ear(STRAW)), "pumpkin": (PUMPKIN, m_pumpkin),
          "moonmelon": (PALEBLUE, m_melon), "emberpepper": (HOTRED, m_pepper), "starwheat": (STARSTALK, m_star), "mint": (MINT, m_mint), "sage": (HERBGREY, m_sage),
-         "thyme": (ROSY, m_thyme), "lavender": (LILAC, m_lavender), "moonleaf": (MOONY, m_moon)}
+         "thyme": (ROSY, m_thyme), "lavender": (LILAC, m_lavender), "moonleaf": (MOONY, m_moon), "ember_cotton": (CHARRED, m_boll)}
 
 
 def sapling(crown, fruit, tall=False):

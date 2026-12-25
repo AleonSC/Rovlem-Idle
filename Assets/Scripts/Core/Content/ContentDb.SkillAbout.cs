@@ -20,11 +20,11 @@ namespace Lemrov
             About(c, "fishing",
                 "Work the rivers, lakes and coasts for fish. Cooked into meals, your catch is what keeps you standing in a fight.",
                 "Patient anglers find stranger things in deeper water.")
-                .Feed("cooking", "raw fish");
+                .Feed("cooking", "raw fish").Feed("crafting", "clam beards");
             About(c, "foraging",
                 "Gather what grows wild: fibres, feathers, herbs and fruit. A little of everything, feeding half the crafts in the land.",
                 "Unfamiliar plants fight back at first; a practised hand learns to pick them clean.")
-                .Feed("crafting", "flax, cotton").Feed("fletching", "feathers").Feed("cooking", "herbs").Feed("inscription", "silverbark").Feed("herblore", "weeds, berries, fungi").Feed("devotion", "herbs for incense");
+                .Feed("crafting", "flax, cotton, fibres").Feed("fletching", "feathers").Feed("cooking", "herbs").Feed("inscription", "silverbark").Feed("herblore", "weeds, berries, fungi").Feed("devotion", "herbs for incense");
             About(c, Bait.SkillId,
                 "Set traps in the meadow, the woods, the marsh and the high snows, and wait for the beasts to come. They give hides, horn, fur and fangs, and now and then a little musk.",
                 "Every beast has one food it can't resist. A patient hunter finds out which.")
@@ -43,11 +43,11 @@ namespace Lemrov
             About(c, "farming",
                 "Work the land: start on other people's farms, then tend beds, herb planters and orchards of your own. Crops grow by themselves while you do anything else.",
                 "Seeds turn up everywhere: in loot, in nests, in strangers' pockets.")
-                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones").Feed("herblore", "herbs, fruit").Feed("devotion", "herbs for incense").Feed("construction", "weeds").Feed(Wells.SkillId, "bones");
+                .Feed("cooking", "vegetables, herbs").Feed("hitpoints", "fruit").Feed("crafting", "bones, ember cotton").Feed("herblore", "herbs, fruit").Feed("devotion", "herbs for incense").Feed("construction", "weeds").Feed(Wells.SkillId, "bones");
             About(c, "husbandry",
                 "Raise animals: start mucking out other people's barns, then keep pens of your own. Fed, played with and groomed, your animals give eggs, feathers, wool and milk all by themselves.",
                 "A happy pen gives everything it has; a neglected one, next to nothing.")
-                .Feed("fletching", "feathers").Feed("crafting", "hides").Feed("cooking", "eggs, milk");
+                .Feed("fletching", "feathers").Feed("crafting", "wool, hides").Feed("cooking", "eggs, milk");
             About(c, "smithing",
                 "Smelt ore into bars at the furnace, then work them on the anvil into weapons and armour. The smith is the backbone of any warrior's kit.",
                 "Better metals ask more of your hammer, and repay it with tougher gear.")

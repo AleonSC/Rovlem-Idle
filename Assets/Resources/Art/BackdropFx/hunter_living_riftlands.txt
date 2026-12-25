@@ -1,0 +1,2 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/hunter_living_riftlands.
+loop living_combat_astral_rift 0 0 12 48 4

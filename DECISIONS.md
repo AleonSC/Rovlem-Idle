@@ -29,7 +29,10 @@ Entry format:
 - The owner's change: "swap thisledown and wool so wool is t30 instead". The list had Thistledown at tier 3 and Wool at tier 4, so Claude took it as Wool tier 3 (worn at 20)
   and Thistledown tier 4 (worn at 30), and asked the owner to confirm, as "t30" could also mean worn at 30.
 - Tier 10: "open tier 10 by skill level alone". The Rift Vein, Rift Bison and Rift Cocoons open at level 90; The Hollow Star gets another reward than the Rift Vein.
-- Still open: the looks of the 8 new sets (`mockups/basic-gear`).
+- The looks of the 8 new sets (`mockups/basic-gear`) and that reading of the swap: "this is fine, build it". Built the same day.
+- Details (Claude's choice): the Thistle Patch opens at 28, as 30 is Marsh Herb Beds'. The Hollow Star gives +5% Mining speed for good in the Rift Vein's place, also to players
+  who finished it. The Rift Bison lives in a new hunting land, the Riftlands. Bog Hide is called Croc Hide. A fibre or a scale that stopped dropping became its tier's new
+  material. Robes from tier 4 sell for less, as their cloth is woven now, not a rare drop. Weaving gives about three quarters of sewing's XP, or Crafting would take under 400 hours to 99.
 
 ## 2026-12-25: Robes line up with leather: Crafting levels, XP and early defence
 - Decision: "yes, make both changes", on Claude's proposal: robes take the Crafting levels and XP of the leather of their tier, and early robes block more.

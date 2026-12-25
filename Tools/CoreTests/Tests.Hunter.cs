@@ -27,7 +27,7 @@ static partial class Tests
     static void HunterBeasts()
     {
         var hunter = content.Skill(Bait.SkillId);
-        Check(hunter != null && hunter.Nodes.Count == 13 && hunter.Kind == SkillKind.Gathering, "13 beasts to gather from");
+        Check(hunter != null && hunter.Nodes.Count == 20 && hunter.Kind == SkillKind.Gathering, "20 beasts to gather from");
         var baits = new HashSet<string>();
         var lands = new List<string>();
         foreach (var n in hunter.Nodes)
@@ -39,7 +39,7 @@ static partial class Tests
             // Feeding a beast what it drops itself would run for ever.
             foreach (var d in n.Outputs) Check(d.ItemId != n.Bait, n.Id + " doesn't drop its own bait");
         }
-        Check(string.Join(",", lands.ToArray()) == "Meadow,Woods,Highlands,Marsh,Frostwild", "five lands: " + string.Join(",", lands.ToArray()));
+        Check(string.Join(",", lands.ToArray()) == "Meadow,Woods,Marsh,Highlands,Frostwild,Riftlands", "six lands: " + string.Join(",", lands.ToArray()));
         var levels = new List<int>();
         foreach (var n in hunter.Nodes) levels.Add(n.LevelRequired);
         levels.Sort();
@@ -575,7 +575,7 @@ static partial class Tests
     /// <summary>The sets: their style, a weapon of it, and the armour worn at the same level (head, body, legs).</summary>
     static readonly string[][] HunterSetsLike = {
         new[] { "bearhide", SkillIds.Melee, "iron_sword", "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs" },
-        new[] { "wolfpelt", SkillIds.Ranged, "bow_maple", "wyvernhide_coif", "wyvernhide_body", "wyvernhide_chaps" },
+        new[] { "wolfpelt", SkillIds.Ranged, "bow_maple", "stonehide_coif", "stonehide_body", "stonehide_chaps" },
         new[] { "staghorn", SkillIds.Magic, "staff_maple", "mothsilk_hat", "mothsilk_robe_top", "mothsilk_robe_bottom" } };
 
     static ArmourSet SetOf(string id) { return content.ArmourSetList.Find(x => x.Id == id); }
