@@ -4,7 +4,7 @@ The waters behind are fish_strip.py; the small spot clips (anim.py spot_clips) s
 A worker clip and its spot's "work" clip share their frames (WorkScene.Pose): WIND frames over the action's progress (the
 wait, then the bite bending the rod), the impact and the recovery, then CAST frames played by the clock while the fish lands
 and the line goes out again. "burst" is the splash, "find" the same with the fish flying into the creel, "creel" the basket
-with 0-5 fish in it. The shrimp spot hauls a pot on a rope instead (POT). Drawn in the worker's 48 px frame; the spot's
+with 0-5 fish in it. The shrimp spot and the clam bed haul a pot on a rope instead (POTS). Drawn in the worker's 48 px frame; the spot's
 frames start AT px in (chore_poses.py)."""
 import math
 import random
@@ -16,8 +16,8 @@ from .chore_poses import AT, CW, INK, outline, shade
 
 WIND, IMPACT, RECOVER, CAST = 24, 24, 25, 14
 FRAMES = WIND + 2 + CAST
-POT = "spot_shrimp"
-VERBS = ("fish_strip", POT + "_strip")  # WorkScene.StripVerb: the spot's own, else the skill's
+POTS = ("spot_shrimp", "spot_clam_bed")
+VERBS = ("fish_strip",) + tuple(p + "_strip" for p in POTS)  # WorkScene.StripVerb: the spot's own, else the skill's
 FX, FY = 62, 36  # the float
 CREEL = 29
 ROD = 23
@@ -127,7 +127,7 @@ def work(node, f, fish, steel=(154, 160, 168)):
     """The line, the float and what the water does, at the worker clip's frame f."""
     im = Image.new("RGBA", (CW, 48))
     d = ImageDraw.Draw(im)
-    if node == POT:
+    if node in POTS:
         up, hands = hauling(f)
         if up < 6:
             for i in range(2):
@@ -184,7 +184,7 @@ def _pot(im, x, y, fish):
 def _splash(node, k):
     im = Image.new("RGBA", (CW, 48))
     d = ImageDraw.Draw(im)
-    if node == POT and k > 5:
+    if node in POTS and k > 5:
         return im
     for i in range(2):
         if k < 8:
@@ -195,7 +195,7 @@ def _splash(node, k):
         x, y = FX + vx * k * 1.2, FY - vy * u * 1.25 + .5 * u * u
         if y < FY:
             d.rectangle((x, y, x + i % 2, y), fill=FOAM if i % 3 else SPRAY)
-    if k < 3 and node != POT:
+    if k < 3 and node not in POTS:
         for q in range(-4, 5):
             d.line((FX + q, FY, FX + q * 1.4, FY - (7 - k * 2) * (1 - abs(q) / 6)), fill=FOAM if q % 2 else SPRAY)
     return im
@@ -211,7 +211,7 @@ def _landing(node, k, fish):
     im, u = _splash(node, k), k / 8
     if k > 8:
         return im
-    if node == POT:  # tipped out of the pot
+    if node in POTS:  # tipped out of the pot
         for i in range(3):
             v = max(0, min(1, u * 1.3 - i * .12))
             x, y = FX - 4 + (CREEL + 6 - FX + 4) * v, 18 + 18 * v * v - 9 * math.sin(math.pi * v)
@@ -255,6 +255,6 @@ def creel(n, fish):
 def spot_clips(node, small):
     """The spot's clips in strip mode. small(px): its catch drawn that size."""
     cut = lambda im: im.crop((AT, 0, CW, 48))
-    on = small(9 if node == POT else 16 if node in BIG else 13)
+    on = small(9 if node in POTS else 16 if node in BIG else 13)
     return {"work": [work(node, f, on) for f in range(FRAMES)], "burst": [cut(_splash(node, k)) for k in range(9)],
-            "find": [cut(_landing(node, k, on)) for k in range(9)], "creel": [creel(n, small(9 if node == POT else 10)) for n in range(6)]}
+            "find": [cut(_landing(node, k, on)) for k in range(9)], "creel": [creel(n, small(9 if node in POTS else 10)) for n in range(6)]}

@@ -655,8 +655,8 @@ static partial class Tests
         Json.GetObject(d, "stats")["node.actions.craft_studded_body"] = 4.0;
         var s = SaveSerializer.FromJson(Json.Write(d));
         Check(s.Bank.Count("hardleather_body") == 1 && s.Bank.Count("snakeskin_body") == 2 && s.Bank.Count("pigskin_coif") == 3 && s.Bank.Count("frostfur_chaps") == 4
-            && s.Bank.Count("shadowhide_body") == 5 && s.Bank.Count("trollhide_body") == 6 && s.Bank.Count("frostfur_body") == 0, "bank: each piece is its tier's now");
-        Check(s.Bank.Count("hide_fox") == 7 && s.Bank.Count("hide_hard") == 8 && s.Bank.Count("hide_bog") == 9 && s.Bank.Count("hide_scale") == 10 && s.Bank.Count("hide_frost") == 11, "hides stay, the tanned one a Fox Pelt");
+            && s.Bank.Count("shadowhide_body") == 5 && s.Bank.Count("crocskin_body") == 6 && s.Bank.Count("frostfur_body") == 0, "bank: each piece is its tier's now");
+        Check(s.Bank.Count("hide_fox") == 7 && s.Bank.Count("hide_hard") == 8 && s.Bank.Count("hide_bog") == 9 && s.Bank.Count("hide_stone") == 10 && s.Bank.Count("hide_frost") == 11, "hides stay, the tanned one a Fox Pelt (and the scales a later tier's hide)");
         Check(Gear.Worn(s, EquipSlot.Head) == "snakeskin_coif" && Gear.Worn(s, EquipSlot.Legs) == "shadowhide_chaps", "worn pieces follow");
         Check(s.CurrentAction != null && s.CurrentAction.NodeId == "craft_hardleather_body", "crafting Hard Leather goes on with its Thick Hides");
         Check(s.LastAction != null && s.LastAction.NodeId == "craft_frostfur_body", "and what you did last");
@@ -671,9 +671,9 @@ static partial class Tests
 
     static void MigrateV30Robes()
     {
-        // Sorcery's robes took their fabric's name: each piece becomes the one worn at the same level, wherever it is named.
-        var names = new[] { new[] { "apprentice", "linen" }, new[] { "initiate", "cotton" }, new[] { "adept", "shroud" }, new[] { "scholar", "wool" }, new[] { "mystic", "spidersilk" },
-            new[] { "sage", "harpy" }, new[] { "arcane", "mothsilk" }, new[] { "archmage", "wispweave" }, new[] { "void", "phoenix" }, new[] { "astral", "astral" } };
+        // Sorcery's robes took their fabric's name: each piece becomes the one worn at the same level, wherever it is named (v31 -> v32 renamed some again).
+        var names = new[] { new[] { "apprentice", "linen" }, new[] { "initiate", "cotton" }, new[] { "adept", "wool" }, new[] { "scholar", "thistledown" }, new[] { "mystic", "lotus" },
+            new[] { "sage", "seasilk" }, new[] { "arcane", "mothsilk" }, new[] { "archmage", "nightbloom" }, new[] { "void", "emberweave" }, new[] { "astral", "astral" } };
         var pieces = new[] { "_hat", "_robe_bottom", "_robe_top" };
         var st = GameState.CreateNew("old", "Old", T0);
         var d = Json.ParseObject(SaveSerializer.ToJson(st));
@@ -695,10 +695,50 @@ static partial class Tests
                 Check(content.Item(to).Equip.ArmourTier == i + 1, to + " is still tier " + (i + 1));
             }
         Check(s.Bank.Count("cloth") == 70 && s.Bank.Count("wool") == 71 && s.Bank.Count("glyph_void") == 72, "cloth, wool and glyphs stay");
-        Check(Gear.Worn(s, EquipSlot.Head) == "shroud_hat" && Gear.Worn(s, EquipSlot.Body) == "phoenix_robe_top", "worn pieces follow");
-        Check(s.CurrentAction != null && s.CurrentAction.NodeId == "craft_harpy_hat", "so does what you were making");
+        Check(Gear.Worn(s, EquipSlot.Head) == "wool_hat" && Gear.Worn(s, EquipSlot.Body) == "emberweave_robe_top", "worn pieces follow");
+        Check(s.CurrentAction != null && s.CurrentAction.NodeId == "craft_seasilk_hat", "so does what you were making");
         var prof = s.Skill("crafting").ProficiencyXp;
-        Check(prof["craft_spidersilk_hat"] == 10 && prof["craft_cloth"] == 20 && s.Stats.Get(Stat.ItemGained("wispweave_robe_top")) == 3, "and proficiency and statistics");
+        Check(prof["craft_lotus_hat"] == 10 && prof["craft_cloth"] == 20 && s.Stats.Get(Stat.ItemGained("nightbloom_robe_top")) == 3, "and proficiency and statistics");
+    }
+
+    static void MigrateV31Sets()
+    {
+        // Every basic set is made from something you gather: each replaced piece becomes the one worn at the same level, in one pass (Shroud is
+        // Wool while Wool is Thistledown), and the materials that made only a set that's gone become its tier's new one.
+        var names = new[] { new[] { "trollhide", "crocskin", "5" }, new[] { "wyvernhide", "stonehide", "7" }, new[] { "drakehide", "mammoth", "9" }, new[] { "shroud", "wool", "3" }, new[] { "wool", "thistledown", "4" },
+            new[] { "spidersilk", "lotus", "5" }, new[] { "harpy", "seasilk", "6" }, new[] { "wispweave", "nightbloom", "8" }, new[] { "phoenix", "emberweave", "9" } };
+        var stuff = new[] { new[] { "cloth_spider", "cloth_lotus" }, new[] { "cloth_harpy", "cloth_seasilk" }, new[] { "cloth_wisp", "cloth_nightbloom" }, new[] { "cloth_phoenix", "cloth_ember" }, new[] { "hide_scale", "hide_stone" },
+            new[] { "hide_troll", "hide_troll" }, new[] { "hide_wyvern", "hide_wyvern" }, new[] { "hide_drake", "hide_drake" }, new[] { "cloth_moth", "cloth_moth" }, new[] { "wool", "wool" } };
+        Func<int, string[]> pieces = i => i < 3 ? new[] { "_coif", "_chaps", "_body" } : new[] { "_hat", "_robe_bottom", "_robe_top" };
+        var d = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("old", "Old", T0)));
+        d["version"] = 31L;
+        Func<string, long, object> stack = (id, n) => new Dictionary<string, object> { { "id", id }, { "n", n } };
+        var bank = new List<object> { stack("cloth_wool", 40), stack("cloth_shroud", 2) };
+        for (int i = 0; i < names.Length; i++) for (int k = 0; k < 3; k++) bank.Add(stack(names[i][0] + pieces(i)[k], 1 + i * 3 + k));
+        for (int i = 0; i < stuff.Length; i++) bank.Add(stack(stuff[i][0], 50 + i));
+        d["bank"] = bank;
+        d["equipment"] = new Dictionary<string, object> { { "Head", "shroud_hat" }, { "Body", "wool_robe_top" }, { "Legs", "wyvernhide_chaps" } };
+        Func<string, object> step = node => new Dictionary<string, object> {
+            { "kind", "skill" }, { "skill", "crafting" }, { "node", node }, { "limit", "UntilStops" }, { "amount", 0L }, { "done", 0.0 }, { "minutes", 60L }, { "elapsed", 0.0 } };
+        d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_wool_hat" }, { "timer", 0.5 } };
+        d["queue"] = new List<object> { step("craft_shroud_hat"), step("craft_spidersilk_hat"), step("craft_wool_robe_top"), step("craft_wyvernhide_body") };
+        Json.GetObject(d, "skills")["crafting"] = new Dictionary<string, object> { { "xp", 500000.0 }, { "proficiency", new Dictionary<string, object> { { "craft_shroud_hat", 10.0 }, { "craft_wool_hat", 20.0 }, { "craft_cloth_wool", 30.0 } } } };
+        Json.GetObject(d, "stats")["item.gained.phoenix_robe_top"] = 3.0;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        for (int i = 0; i < names.Length; i++)
+            for (int k = 0; k < 3; k++)
+            {
+                string to = names[i][1] + pieces(i)[k];
+                Check(s.Bank.Count(to) == 1 + i * 3 + k, names[i][0] + pieces(i)[k] + " is " + to + " now: " + s.Bank.Count(to));
+                Check(content.Item(to).Equip.ArmourTier.ToString() == names[i][2], to + " is still tier " + names[i][2]);
+            }
+        for (int i = 0; i < stuff.Length; i++) Check(s.Bank.Count(stuff[i][1]) == 50 + i, stuff[i][0] + " is " + stuff[i][1] + ": " + s.Bank.Count(stuff[i][1]));
+        Check(s.Bank.Count("cloth_wool") == 42, "Shroud joins the Wool Cloth: " + s.Bank.Count("cloth_wool"));
+        Check(Gear.Worn(s, EquipSlot.Head) == "wool_hat" && Gear.Worn(s, EquipSlot.Body) == "thistledown_robe_top" && Gear.Worn(s, EquipSlot.Legs) == "stonehide_chaps", "worn pieces follow");
+        Check(s.CurrentAction != null && s.CurrentAction.NodeId == "craft_wool_hat", "sewing Wool goes on with its cloth");
+        Check(s.Queue.Count == 4 && s.Queue[0].NodeId == "craft_wool_hat" && s.Queue[1].NodeId == "craft_lotus_hat" && s.Queue[2].NodeId == "craft_wool_robe_top" && s.Queue[3].NodeId == "craft_stonehide_body", "so does the queue");
+        var prof = s.Skill("crafting").ProficiencyXp;
+        Check(prof["craft_wool_hat"] == 10 && prof["craft_thistledown_hat"] == 20 && prof["craft_cloth_wool"] == 30 && s.Stats.Get(Stat.ItemGained("emberweave_robe_top")) == 3, "proficiency and statistics follow the tier");
     }
 
     static void MigrateV20Nails()

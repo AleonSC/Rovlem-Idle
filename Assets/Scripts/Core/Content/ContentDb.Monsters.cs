@@ -97,11 +97,11 @@ namespace Lemrov
             skeleton.Drops.Add(new Drop("bar_steel", 1, 1, 0.05));
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
             skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
-            skeleton.Drops.Add(new Drop("cloth_shroud", 1, 2, 0.3)); // what it was buried in, tier 3's robes
+            skeleton.Drops.Add(Drop.AsCargo("wool", 2, 4, 0.45)); // off its burial blankets, for tier 3's robes
             skeleton.Drops.Add(new Drop("wheat_seed", 1, 2, 0.08));
             skeleton.Drops.Add(new Drop("pumpkin_seed", 1, 1, 0.04));
 
-            // Tier 3's snakeskin, and its only source.
+            // Tier 3's snakeskin.
             var viper = c.AddMonster(new MonsterDef { Id = "barrow_viper", TaskKills = 120, ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Barrow Viper", Hitpoints = 260, MaxHit = 128, AttackLevel = 26, DefenceLevel = 22, AttackSeconds = 2.4 });
             viper.Drops.Add(new Drop("bones", 1, 2));
             viper.Drops.Add(new Drop("coins", 20, 60, 0.6));
@@ -120,14 +120,15 @@ namespace Lemrov
             troll.Drops.Add(new Drop("troll_club", 1, 1, 0.008));
             troll.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
             troll.Drops.Add(new Drop("hide_pig", 1, 2, 0.3)); // the farms' missing pigs
+            troll.Drops.Add(Drop.AsCargo("thistledown", 3, 5, 0.8)); // stuck all over it, tier 4's robes
             troll.Drops.Add(new Drop("pumpkin_seed", 1, 2, 0.08));
             troll.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.03));
             troll.Drops.Add(new Drop("mint_seed", 1, 2, 0.06));
 
-            // Tier 5's spider silk.
+            // Tier 5's lotus stems, from the reeds it hangs its webs in.
             var spider = c.AddMonster(new MonsterDef { Id = "giant_spider", TaskKills = 90, ArmourTier = 4, Weakness = SkillIds.Melee, Name = "Giant Spider", Hitpoints = 480, MaxHit = 138, AttackLevel = 42, DefenceLevel = 36, AttackSeconds = 2.6 });
             spider.Drops.Add(new Drop("coins", 35, 95, 0.8)); // whoever it caught
-            spider.Drops.Add(new Drop("cloth_spider", 1, 2, 0.4));
+            spider.Drops.Add(Drop.AsCargo("lotus_stem", 2, 4, 0.87));
             spider.Drops.Add(Drop.AsCargo("mushroom", 2, 4, 0.74)); // they grow where it sits
             spider.Drops.Add(new Drop("bones", 1, 3));
             spider.Drops.Add(new Drop("mint_seed", 1, 2, 0.06));
@@ -147,7 +148,6 @@ namespace Lemrov
             wyvern.Drops.Add(new Drop("gold_ring", 1, 1, 0.02));
             wyvern.Drops.Add(new Drop("wyvern_shield", 1, 1, 0.008));
             wyvern.Drops.Add(new Drop("hide_wyvern", 1, 2, 0.3));
-            wyvern.Drops.Add(new Drop("hide_scale", 1, 2, 0.3));
             wyvern.Drops.Add(new Drop("moonmelon_seed", 1, 1, 0.06));
             wyvern.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.03));
             wyvern.Drops.Add(new Drop("sage_seed", 1, 2, 0.06));
@@ -162,11 +162,11 @@ namespace Lemrov
             wolf.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.04));
             wolf.Drops.Add(new Drop("sage_seed", 1, 2, 0.05));
 
-            // Tier 6's harpy feathers: the plain ones are for arrows.
+            // Tier 6's clam beards: it drops the clams on the rocks to open them. The feathers are for arrows.
             var harpy = c.AddMonster(new MonsterDef { Id = "harpy", TaskKills = 80, ArmourTier = 6, Weakness = SkillIds.Ranged, Name = "Harpy", Hitpoints = 780, MaxHit = 190, AttackLevel = 57, DefenceLevel = 51, AttackSeconds = 2.4 });
             harpy.Drops.Add(new Drop("bones", 2, 4));
             harpy.Drops.Add(new Drop("coins", 85, 210, 0.8));
-            harpy.Drops.Add(new Drop("cloth_harpy", 1, 2, 0.4));
+            harpy.Drops.Add(Drop.AsCargo("clam_beard", 2, 4, 0.86));
             harpy.Drops.Add(Drop.AsCargo("feather", 12, 24, 0.6));
             harpy.Drops.Add(Drop.AsCargo("bird_nest", 1, 1, 0.02));
             harpy.Drops.Add(new Drop("thyme_seed", 1, 1, 0.05));
@@ -179,7 +179,8 @@ namespace Lemrov
             var hound = c.AddMonster(new MonsterDef { Id = "cave_hound", ArmourTier = 4, Weakness = SkillIds.Ranged, Name = "Cave Hound", Hitpoints = 430, MaxHit = 126, AttackLevel = 40, DefenceLevel = 36, AttackSeconds = 2.4 });
             hound.Drops.Add(new Drop("bones", 2, 3));
             hound.Drops.Add(new Drop("coins", 26, 77, 0.7));
-            hound.Drops.Add(new Drop("hide_troll", 1, 1, 0.18)); // its masters' leavings
+            // Tier 5's crocskin is the cave's: the trolls keep crocodiles in the flooded end, and wear them.
+            hound.Drops.Add(new Drop("hide_bog", 1, 1, 0.18)); // its masters' leavings
             hound.Drops.Add(new Drop("mint_seed", 1, 2, 0.05));
 
             var digger = c.AddMonster(new MonsterDef { Id = "troll_digger", ArmourTier = 4, Weakness = SkillIds.Magic, Name = "Troll Digger", Hitpoints = 520, MaxHit = 145, AttackLevel = 43, DefenceLevel = 41, AttackSeconds = 2.9 });
@@ -188,13 +189,13 @@ namespace Lemrov
             digger.Drops.Add(Drop.AsCargo("coal", 6, 12, 0.87)); // what the digging is for
             digger.Drops.Add(Drop.AsCargo("ore_titanium", 1, 2, 0.1));
             digger.Drops.Add(new Drop("bar_steel", 1, 2, 0.08));
-            digger.Drops.Add(new Drop("hide_troll", 1, 2, 0.35));
+            digger.Drops.Add(new Drop("hide_bog", 1, 2, 0.35));
             digger.Drops.Add(new Drop("troll_club", 1, 1, 0.006));
 
             var mossback = c.AddMonster(new MonsterDef { Id = "old_mossback", ArmourTier = 4, Weakness = SkillIds.Melee, Name = "Old Mossback", Hitpoints = 2000, MaxHit = 162, AttackLevel = 47, DefenceLevel = 45, AttackSeconds = 2.9 });
             mossback.Drops.Add(new Drop("bones", 4, 8));
             mossback.Drops.Add(new Drop("coins", 250, 500));
-            mossback.Drops.Add(new Drop("hide_troll", 3, 5));
+            mossback.Drops.Add(new Drop("hide_bog", 3, 5));
             mossback.Drops.Add(new Drop("moonmelon_seed", 1, 2, 0.15));
         }
 
@@ -212,11 +213,11 @@ namespace Lemrov
             foreach (var h in "HHDHDHDHDD") cave.Fights.Add(h == 'H' ? "cave_hound" : "troll_digger");
             cave.Chest.Add(new Drop("coins", 600, 1200));
             cave.Chest.Add(Drop.AsCargo("ore_duskite", 3, 6));
-            cave.Chest.Add(new Drop("hide_troll", 2, 3));
+            cave.Chest.Add(new Drop("hide_bog", 2, 3));
             cave.Chest.Add(new Drop("mossback_tusk", 1, 1, 1 / 60.0));
             cave.SmallChest.Add(new Drop("coins", 250, 500));
             cave.SmallChest.Add(Drop.AsCargo("ore_duskite", 1, 3));
-            cave.SmallChest.Add(new Drop("hide_troll", 1, 1));
+            cave.SmallChest.Add(new Drop("hide_bog", 1, 1));
             c.AddDungeon(cave);
         }
 
@@ -231,15 +232,16 @@ namespace Lemrov
             golem.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 2, 0.042));
             golem.Drops.Add(Drop.AsCargo("sand", 2, 6, 0.138)); // it crumbles
             golem.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.05));
+            golem.Drops.Add(new Drop("hide_stone", 1, 2, 0.3)); // the lizards that bask on it, tier 7's leather
             golem.Drops.Add(new Drop("golem_helm", 1, 1, 0.008));
             golem.Drops.Add(new Drop("emberpepper_seed", 1, 1, 0.05));
             golem.Drops.Add(new Drop("thyme_seed", 1, 2, 0.06));
             golem.Drops.Add(new Drop("pear_sapling", 1, 1, 0.012));
 
-            // Tier 7's mothsilk, from what eats the seams the golems were built to dig.
+            // Tier 7's cocoons, from what eats the seams the golems were built to dig.
             var moth = c.AddMonster(new MonsterDef { Id = "gem_moth", TaskKills = 80, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Gem Moth", Hitpoints = 1000, MaxHit = 215, AttackLevel = 66, DefenceLevel = 60, AttackSeconds = 2.4 });
             moth.Drops.Add(new Drop("coins", 260, 660, 0.8));
-            moth.Drops.Add(new Drop("cloth_moth", 1, 2, 0.4));
+            moth.Drops.Add(Drop.AsCargo("moth_cocoon", 2, 4, 0.93));
             moth.Drops.Add(Drop.AsCargo("ore_gold", 4, 8, 0.84)); // the dust on its wings
             moth.Drops.Add(Drop.AsCargo("sapphire", 1, 2, 0.08));
             moth.Drops.Add(Drop.AsCargo("emerald", 1, 1, 0.04));
@@ -258,10 +260,10 @@ namespace Lemrov
             wraith.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
             wraith.Drops.Add(new Drop("plum_sapling", 1, 1, 0.01));
 
-            // Tier 8's wispweave.
+            // Tier 8's nightbloom, which opens for its light.
             var wisp = c.AddMonster(new MonsterDef { Id = "will_o_wisp", TaskKills = 70, ArmourTier = 8, Weakness = SkillIds.Ranged, Name = "Will-o'-Wisp", Hitpoints = 1250, MaxHit = 240, AttackLevel = 74, DefenceLevel = 68, AttackSeconds = 2.4 });
             wisp.Drops.Add(new Drop("coins", 380, 980, 0.85)); // out of the pockets of those who followed it
-            wisp.Drops.Add(new Drop("cloth_wisp", 1, 2, 0.4));
+            wisp.Drops.Add(Drop.AsCargo("nightbloom", 2, 4, 0.93));
             wisp.Drops.Add(Drop.AsCargo("bark_silver", 2, 6, 0.93)); // it nests in the dead birches
             wisp.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
             wisp.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
@@ -279,7 +281,7 @@ namespace Lemrov
             giant.Drops.Add(new Drop("bar_starsteel", 1, 2, 0.06));
             giant.Drops.Add(new Drop("ore_aurorite", 1, 2, 0.055));
             giant.Drops.Add(new Drop("frostplate", 1, 1, 0.006));
-            giant.Drops.Add(new Drop("hide_frost", 1, 2, 0.3));
+            giant.Drops.Add(new Drop("hide_mammoth", 1, 2, 0.3)); // it herds them, and wears them: tier 9's leather
 
             var drake = c.AddMonster(new MonsterDef { Id = "elder_drake", TaskKills = 60, ArmourTier = 9, Weakness = SkillIds.Ranged, Name = "Elder Drake", Hitpoints = 2200, MaxHit = 265, AttackLevel = 90, DefenceLevel = 88, AttackSeconds = 2.9 });
             drake.Drops.Add(new Drop("bones", 4, 8));
@@ -292,12 +294,14 @@ namespace Lemrov
             drake.Drops.Add(new Drop("drakefang", 1, 1, 0.005));
             drake.Drops.Add(new Drop("hide_drake", 1, 2, 0.3));
             drake.Drops.Add(new Drop("moonleaf_seed", 1, 2, 0.06));
+            drake.Drops.Add(new Drop("ember_cotton_seed", 1, 1, 0.05));
             drake.Drops.Add(new Drop("starfruit_sapling", 1, 1, 0.006));
 
-            // Tier 9's phoenix plumes.
+            // Tier 9's ember cotton: it lines its nest with it.
             var phoenix = c.AddMonster(new MonsterDef { Id = "phoenix", TaskKills = 60, ArmourTier = 9, Weakness = SkillIds.Magic, Name = "Phoenix", Hitpoints = 2300, MaxHit = 270, AttackLevel = 91, DefenceLevel = 85, AttackSeconds = 2.8 });
             phoenix.Drops.Add(new Drop("coins", 1000, 2500, 0.9));
-            phoenix.Drops.Add(new Drop("cloth_phoenix", 1, 2, 0.4));
+            phoenix.Drops.Add(new Drop("ember_cotton", 1, 3, 0.3));
+            phoenix.Drops.Add(new Drop("ember_cotton_seed", 1, 2, 0.08));
             phoenix.Drops.Add(Drop.AsCargo("log_ironwood", 2, 6, 0.93)); // the nest, and the kindling
             phoenix.Drops.Add(Drop.AsCargo("coal", 4, 10, 0.4));
             phoenix.Drops.Add(new Drop("bar_aurorite", 1, 2, 0.05));
@@ -308,8 +312,8 @@ namespace Lemrov
         /// <summary>Combat 90+: the Astral Rift.</summary>
         static void EndgameMonsters(GameContent c)
         {
-            // Endgame (combat 90+, the Astral Rift): astralite armour; starsteel is two tiers behind and dies. The only source of astralite ore and rift hides, the 90 tier's
-            // plate, leather and astral weapons. Each has one rare piece of jewellery worn at 90.
+            // Endgame (combat 90+, the Astral Rift): astralite armour; starsteel is two tiers behind and dies. The fighter's source of astralite ore, rift hides and
+            // rift cocoons, the 90 tier's plate, leather and robes. Each has one rare piece of jewellery worn at 90.
             var stalker = c.AddMonster(new MonsterDef { Id = "rift_stalker", TaskKills = 40, ArmourTier = 10, Weakness = SkillIds.Ranged, Name = "Rift Stalker", Hitpoints = 3400, MaxHit = 319, AttackLevel = 94, DefenceLevel = 92, AttackSeconds = 2.6 });
             stalker.Drops.Add(new Drop("bones", 3, 6));
             stalker.Drops.Add(new Drop("coins", 1018, 2374, 0.9));
@@ -324,7 +328,7 @@ namespace Lemrov
             var titan = c.AddMonster(new MonsterDef { Id = "astral_titan", TaskKills = 40, ArmourTier = 10, Weakness = SkillIds.Melee, Name = "Astral Titan", Hitpoints = 4600, MaxHit = 345, AttackLevel = 98, DefenceLevel = 97, AttackSeconds = 2.9 });
             titan.Drops.Add(new Drop("bones", 5, 10));
             titan.Drops.Add(new Drop("coins", 1700, 4040, 0.9));
-            titan.Drops.Add(new Drop("cloth_astral", 1, 2, 0.3)); // tier 10's astral silk
+            titan.Drops.Add(Drop.AsCargo("rift_cocoon", 3, 5, 0.98)); // they hang off it, tier 10's robes
             titan.Drops.Add(Drop.AsCargo("ore_astralite", 8, 16, 0.462));
             titan.Drops.Add(new Drop("bar_astralite", 1, 2, 0.06));
             titan.Drops.Add(Drop.AsCargo("ore_aurorite", 2, 5, 0.138));

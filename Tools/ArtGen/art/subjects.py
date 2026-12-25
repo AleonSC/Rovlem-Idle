@@ -13,6 +13,7 @@ from .shop import icon_armour, icon_calendar, icon_food, icon_gear, icon_graphs,
 from .thieving import _banners, _crates, _gem_sign, _ivy, building, chest, tower, treasury, vault, icon_mask, pet_ferret
 from .townsfolk import person
 from .slayer import SUBJECTS as SLAYER
+from .fibre_nodes import SUBJECTS as FIBRE_NODES
 from .hidden import SUBJECTS as HIDDEN
 from .late_monsters import fish_spot, reaper
 from .crafting import icon_spool, pet_magpie
@@ -303,6 +304,7 @@ SUBJECTS = {
     "construction": ("Skills", icon_construction()),
     "pet_construction": ("Pets", pet_badger()),
     "home": ("Skills", icon_home()),
+    **FIBRE_NODES,  # where the robes' fibres grow (fibre_nodes.py)
     **HIDDEN,  # the hidden places of the map (hidden.py)
     **SLAYER,  # Slayer and the Troll Cave: icon, pet, the points shop, chests (slayer.py)
 }

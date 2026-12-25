@@ -12,13 +12,15 @@ import random
 from PIL import Image, ImageDraw
 
 from .chore_poses import outline, shade
-from .forage_strip import PLANTS, TAU, ball, bees, comb, nest, shroom
+from . import forage_fibres
+from .forage_strip import FIBRES, PLANTS, TAU, ball, bees, comb, nest, shroom
 
 TALL, BASE, PX = 96, 94, 43    # the frame, the ground in it, the plant's middle
 TOSS = -24                     # where the toss's frame starts, in the forager's
 PICKS = 5
 UNIT = (-11, -5, 1, 7, 13)     # its parts, the nearest picked first
-GLOW = {"glowcap_hollow": (80, 236, 230), "starbloom_glade": (255, 236, 170), "sunfruit_bush": (255, 190, 70), "wild_hive": (255, 190, 70)}
+GLOW = {"glowcap_hollow": (80, 236, 230), "starbloom_glade": (255, 236, 170), "sunfruit_bush": (255, 190, 70), "wild_hive": (255, 190, 70),
+        "nightbloom_dell": (176, 208, 255), "rift_cocoons": (90, 200, 255)}
 
 
 def soil(d, c=(104, 70, 46), wd=19):
@@ -33,7 +35,9 @@ def plant(pid, grown, k, t):
     l = Image.new("RGBA", (TALL, TALL))
     d = ImageDraw.Draw(l)
     sw = lambda h: round((k + .9 * math.sin(TAU * t)) * h / 26)
-    if pid in ("flax_patch", "flax_field", "starbloom_glade", "marsh_herb_beds", "silverbark_thicket"):
+    if pid in FIBRES:
+        forage_fibres.PLANTS[pid](d, PX, BASE, grown, sw, t, leaf)
+    elif pid in ("flax_patch", "flax_field", "starbloom_glade", "marsh_herb_beds", "silverbark_thicket"):
         soil(d, {"starbloom_glade": (62, 56, 96), "silverbark_thicket": (84, 80, 88), "marsh_herb_beds": (70, 64, 54)}.get(pid, (104, 70, 46)))
         for i, (u, g) in reversed(list(enumerate(zip(UNIT, grown)))):
             x, y = PX + u, BASE - 1 - i % 2
@@ -259,7 +263,7 @@ def _toss(pid, k, item=None, weed=False):
     im = Image.new("RGBA", (TALL, TALL))
     d, r = ImageDraw.Draw(im), random.Random(pid + "bits")
     leaf, x0, y0 = PLANTS[pid]["leaf"], -TOSS, TALL - 48
-    cols = [(255, 252, 244), (226, 218, 208)] if pid in ("cotton_bush", "nesting_hedge", "henhouse") else [tuple(leaf[2]), tuple(leaf[3]), tuple(leaf[1])]
+    cols = [(255, 252, 244), (226, 218, 208)] if pid in ("cotton_bush", "nesting_hedge", "henhouse", "thistle_patch", "moth_cocoons") else [tuple(leaf[2]), tuple(leaf[3]), tuple(leaf[1])]
     if pid in GLOW:
         cols += [GLOW[pid]]
     for i in range(16):

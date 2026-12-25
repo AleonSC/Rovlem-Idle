@@ -4,6 +4,16 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- Every basic leather and robe set, one every 10 levels up to 90, can now be made from skilling alone. Monsters around that level drop the same materials, slower, so fighting still helps
+- New leather sets: Crocskin (worn at 40, was Troll Hide), Stonehide (60, was Wyvern) and Mammoth (80, was Drakehide). New robes: Wool (now worn at 20, was Shroud), Thistledown (30, was Wool), Lotus (40, was Spider Silk), Sea Silk (50, was Harpy Feather), Nightbloom (70, was Wispweave) and Emberweave (80, was Phoenix). Stats, wear levels and Crafting levels are the same
+- Armour you own became the new set worn at the same level, and leftover Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix Plume became that level's new cloth. Wool Cloth stays Wool Cloth, for the sets worn at 20. Wyvern Scales became Stony Hide
+- Hunter: seven new beasts, so every leather has one: Badger (10), Marsh Adder (18), Snow Fox (50), Stoneback Lizard (62), Shadow Panther (70), Woolly Mammoth (80) and Rift Bison (90), the last in a new land, the Riftlands
+- Foraging: five new places for the robes' fibres: Thistle Patch (28), Lotus Pond (44), Moth Cocoons (64), Nightbloom Dell (72) and Rift Cocoons (90)
+- Fishing: the Clam Bed (52) gives clam beards for Sea Silk. Farming: Ember Cotton (80) grows in a vegetable plot, for Emberweave
+- Crafting weaves every robe's cloth from its fibre. Wool Cloth takes 3 Wool (was 8) and sells for 27 (was 80). Robes worn from 30 up sell for less too, as their cloth is no longer a rare drop
+- Monsters: the Skeleton drops wool, the Troll thistledown, the Giant Spider lotus stems, the Harpy clam beards, the Gem Moth cocoons, the Will-o'-Wisp nightbloom, the Phoenix ember cotton and the Astral Titan rift cocoons. The Troll Cave gives Croc Hide, the Stone Golem Stony Hide and the Frost Giant Mammoth Hide. Troll, Wyvern and Drake Hides still drop, for offerings and potions
+- Mining's Rift Vein (astralite) opens at Mining 90 by itself, was 95 and only after The Hollow Star. That quest now gives +5% Mining speed for good instead
+- Bog Hide is now called Croc Hide
 - Phones: leaving the app with the Skills list, More or the top menu open closes it, so it's no longer there when you come back. Nothing covers the Welcome back report any more: a window you left open waits until you press Collect
 - Sorcery's robes are made at the same Crafting level as Archery's leather of the same tier: Linen from 6 (was 12), Cotton 16 (was 20), Shroud 26 (was 29) and so on up to Astral 94 (was 95). They give the leather's XP too, which is less than before: 29% less for Linen, 6% for Astral
 - The first four robe sets block more, so early mages are less fragile: Linen 12 defence (was 10), Cotton 22 (was 18), Shroud 36 (was 28), Wool 50 (was 44). Without a shield, Bandits and Wild Oxen are now Hard for a mage at their level, not Deadly. Robes still block the least of the three styles

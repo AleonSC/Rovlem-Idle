@@ -1,0 +1,21 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_rift_cocoons_living_day.
+scene 960 72
+loop farmstrip_rift_cocoons_day 0 0 6 1 1
+loop farmstrip_rift_cocoons_day_gust 0 32 2 8 2
+loop farmstrip_rift_cocoons_day_0 0 0 6 24 13
+loop farmstrip_rift_cocoons_day_1 164 2 6 24 24
+loop farmstrip_rift_cocoons_day_2 202 0 6 24 24
+loop farmstrip_rift_cocoons_day_3 243 13 6 24 24
+loop farmstrip_rift_cocoons_day_4 255 6 6 24 24
+loop farmstrip_rift_cocoons_day_5 273 0 6 24 5
+loop farmstrip_rift_cocoons_day_6 640 1 6 24 18
+loop farmstrip_rift_cocoons_day_7 759 0 6 24 24
+loop farmstrip_rift_cocoons_day_8 785 1 6 24 24
+loop farmstrip_rift_cocoons_day_9 817 2 6 24 24
+loop farmstrip_rift_cocoons_day_10 834 7 6 24 24
+loop farmstrip_rift_cocoons_day_11 847 0 6 24 24
+loop farmstrip_rift_cocoons_day_12 864 1 6 24 21
+loop farmstrip_rift_cocoons_day_motes 0 10 6 24 6
+loop farmstrip_rift_cocoons_day_motes 320 10 6 24 6
+loop farmstrip_rift_cocoons_day_motes 640 10 6 24 6
+roof top_rift_cocoons_day 280 -48 1 1 1

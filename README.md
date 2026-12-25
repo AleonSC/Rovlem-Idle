@@ -357,7 +357,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Outskirts (Chicken, Cow, Goblin) → Forest Road (Bandit, Wild Ox) → Old Barrow (Skeleton, Barrow Viper) → Troll Hills (Troll, Giant Spider) → Wyvern Crags
     (Wyvern, Snow Wolf, Harpy) → Deep Quarry (Stone Golem, Gem Moth) → Hollow Marsh (Wraith, Will-o'-Wisp) → Frostreach (Frost Giant) → Drake's Spire (Elder
     Drake, Phoenix) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-10; your tier is the average of helmet, body and legs): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
-    The Rift (and, after The Hollow Star, Mining's Rift Vein at 95) gives astralite ore; rift hides only drop there (the gear worn at 90), and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
+    The Rift (and Mining's Rift Vein at 90) gives astralite ore, rift hides (Hunter's Rift Bison too) and rift cocoons (Foraging's too), for the gear worn at 90, and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
     keep what they reached. Combat shows the route as one sideways row: click a stop and its
@@ -403,13 +403,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
   - Crafting makes **leather** (Archery: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
-    Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern (as many scales again as hides: `LeatherTier.Hide2`), Shadowhide, Drakehide and Rifthide (wear 1, 10 ... 90;
-    Crafting 6-96). One animal a tier (the owner's list; the `LeatherTiersAndHides` test): Cows and Goblins, Wild Oxen and Bandits, Barrow Vipers,
-    Trolls (pigskin and troll hide), Snow Wolves and Frost Giants, Wyverns (scales and hide), Wraiths, Elder Drakes, Rift Stalkers. And **robes** (Sorcery: hat 1 fabric, bottom 2, top 3,
-    + 1 Thread, no glyphs) in Linen, Cotton, Shroud, Wool, Spider Silk, Harpy Feather, Mothsilk, Wispweave, Phoenix and Astral, worn at 1, 10 ... 90, made at the leather's
+    Snakeskin, Pigskin, Crocskin, Frostfur, Stonehide, Shadowhide, Mammoth and Rifthide (wear 1, 10 ... 90;
+    Crafting 6-96). **Basic gear comes from skilling, and combat only adds to it** (the owner's rule): one animal a tier, a Hunter beast that opens around the wear level and a
+    monster that drops the same hide slower (`ContentDb.LeatherTiers`; the `LeatherTiersAndHides` test). Drops only one monster has are kept for later gear with effects. And **robes** (Sorcery: hat 1 fabric, bottom 2, top 3,
+    + 1 Thread, no glyphs) in Linen, Cotton, Wool, Thistledown, Lotus, Sea Silk, Mothsilk, Nightbloom, Emberweave and Astral, worn at 1, 10 ... 90, made at the leather's
     Crafting level and XP of the same tier (6-96), with 60% of plate's defence at tier 1 rising to 80% from tier 5.
-    One fabric a tier (`ContentDb.RobeTiers`; the `RobeTiersAndFabrics` test): Linen (2 Flax), Cloth (2 Cotton) and Wool Cloth (8 Wool) are woven by Crafting; Skeletons,
-    Giant Spiders, Harpies, Gem Moths, Will-o'-Wisps, Phoenixes and the Astral Titan drop the others.
+    One fabric a tier, all woven by Crafting from a fibre (`RobeTier.Fibre`; the `RobeTiersAndFabrics` test): Foraging's flax, cotton, thistledown, lotus stems, moth
+    cocoons, nightbloom and rift cocoons, Husbandry's wool, Fishing's clam beards and Farming's ember cotton. A monster around the wear level drops each fibre at about 62% of
+    that skill's rate. Saves before v32 had Troll Hide, Wyvern, Drakehide, Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix sets: each became the new set of its tier (`SetsFromSkilling`).
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
     Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Archery / Sorcery 1/10/20/40/60/80/90. The
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 98 with 12 soul glyphs). Before
@@ -652,7 +653,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   drops are `Sifting.Loot(game)`: `GameRules.SiftSeedChance` (25%) shared over the seeds of crops you can plant now
   (`Game.CropOpen`), weight 1/(i+3) lowest first; its `Outputs` list every non-tree seed so sources and the log see it.
   Vegetables: Potato (1), Onion (8), Cabbage (15), Wheat (25), Pumpkin (33), Moonmelon (50,
-  eaten raw), Emberpepper (65), Starwheat (85): they feed Cooking (`FarmDishes`). Herbs: Mint (40), Sage (44), Thyme
+  eaten raw), Emberpepper (65), Starwheat (85) and Ember Cotton (80, for Emberweave robes): the food feeds Cooking (`FarmDishes`). Herbs: Mint (40), Sage (44), Thyme
   (48), Lavender (52), Moonleaf (56): Cooking brews them into teas (`ContentDb.Teas`). Fruit trees: Apple (60), Pear
   (66), Plum (72), Cherry (80), Starfruit (90): fruit is eaten raw. UI: `FarmField` (folds; a tab per tier over one sideways row of its plot
   cards, each with a seed picker for its tier, Harvest, Uproot, Unlock) above the chore and crop cards (vegetables have no
@@ -665,7 +666,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (v15); v15 saves keep their open beds, and the old picking jobs (Pick Potatoes …) move to the chores (v16).
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
     instead of the plant, so every pick still gives an item. The junk chance at proficiency 1 goes from 30% (Flax Patch)
-    to 60% (Silverbark Thicket, Starbloom Glade) and shrinks evenly with that plant's proficiency to 0 at proficiency 50
+    to 60% (Silverbark Thicket, Rift Cocoons, Starbloom Glade) and shrinks evenly with that plant's proficiency to 0 at proficiency 50
     (`GameRules.ForageCleanProficiency`). XP and proficiency either way. The node card's Loot list and the wiki show the
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
     Forager's Gloves (`GlovePerk.NoJunk`) remove junk entirely. Counted as `skill.junk.*` (Statistics → Work).
@@ -674,7 +675,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
   queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into Cloth for the Cotton robes, furniture and workplaces), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
+  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into Cloth for the Cotton robes, furniture and workplaces), the robes' fibres one a pick
+  (Thistle Patch 28, Lotus Pond 44, Moth Cocoons 64, Nightbloom Dell 72, Rift Cocoons 90), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 98), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 150), Cliffside Nests (70, a bird
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 230), Silverbark Thicket (90, 1-2 Silverbark for
   Inscription), Starbloom Glade (99, Starbloom: heals 310, the best raw food, + 3% sapphire). Flax → Bowstring
@@ -796,8 +798,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   +100), Mushroom Brew (35, +140), Sage Tea (40, +190), Sunfruit Tea (50, +250), Thyme Tea (60, +320), Lavender Tea (70,
   +500), Glowcap Brew (82, +600), Moonleaf Tonic (92, +800), Starbloom Tonic (99, +1000). Works offline, has a pet (Slink the Ferret) and shop upgrades (gloves, encyclopedia,
   pickpockets).
-- **Hunter** (`ContentDb.Hunter.cs`): 13 beasts (`beast_*`), filed by the land they live in (`NodeDef.Group`: Meadow, Woods, Highlands, Marsh,
-  Frostwild). Slow catches that each give something good: hides at about 4x their monster's rate, horn, fur, fangs, musk.
+- **Hunter** (`ContentDb.Hunter.cs`): 20 beasts (`beast_*`), filed by the land they live in (`NodeDef.Group`: Meadow, Woods, Marsh, Highlands,
+  Frostwild, Riftlands). Slow catches that each give something good: a hide for every leather tier at 2 to 4x its monster's rate, horn, fur, fangs, musk.
   **Bait** (`Skills/Bait.cs`, `Game.Bait.cs`): a beast likes one item (`NodeDef.Bait`). The player ticks it per beast (`Game.SetBait`,
   `GameState.BaitOn`, off by default; the card's `BaitLine` and the scene's `BaitSlot` are the same switch). Ticked, one bait goes in the
   trap when a hunt starts, after your own catches and when the box is ticked (`Game.SetOutBait`), never by the clock, so one long tick and many short ones agree.
@@ -878,7 +880,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Quests: The Hen Thief (Lemrov Outskirts, level 1-5), The Lantern in the Reeds (Hollow Marsh, opens the Ferry Landing)
   and The Hollow Star (Astral Rift, endgame: Cartography 70, Mining 85, Inscription 80, Smithing 90, combat 90; chart
   the rift, mine starstone, inscribe soul glyphs, forge the Star Anchor from 10 astralite + 10 aurorite bars, beat the
-  Hollow Star; seal the rift for +5% Smithing speed or claim the Starward Aegis; opens the Rift Vein, Mining 95 astralite).
+  Hollow Star; seal the rift for +5% Smithing speed or claim the Starward Aegis; either way +5% Mining speed). No basic gear waits on it: Mining 90 opens the Rift Vein.
 - **Statistics log**: every action, item, XP, second trained, click, sale, kill, hit, death and meal is counted in
   `GameState.Stats`. New stats are just new keys, with no save change.
 - **Completion log**: an item counts once it has been obtained, a monster once it has been killed, a pet once it
@@ -1387,7 +1389,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Arcana's sanctum (`living_arcana.py`, on the trees' kit, always night) shows as strong too.
     Foraging: each plant has its own place behind the node list the same way, at the same 45% (`ForageBackdrops/<nodeId>` and its
     loop, `Tools/ArtGen/art/living_forage.py`, on the trees' kit): fields, lanes and a farmyard early on (`living_forage_fields.py`),
-    old woods, a sea cliff, a marsh and night glades later (`living_forage_deep.py`), what grows in them in `living_forage_kit.py`.
+    old woods, a sea cliff, a marsh and night glades later (`living_forage_deep.py`), the robes' fibres (`living_forage_fibres.py`; their strips and plants `forage_fibres.py`), what grows in them in `living_forage_kit.py`.
     Hunter: each land the same way (`HuntBackdrops/<land>`, `SkillPanel.SceneFile`), borrowing places the game has: a field, a cliff and a marsh of Foraging's, the forest
     road and Frostreach of Combat's (`Tools/ArtGen/art/hunt_backdrops.py`); its loops play those places' own sheets.
     Foraging's small bar (`bg_<nodeId>`, `forage_bars.py`, day and night from `DayLight.Plants`) is the profile's; the work scene has its own.

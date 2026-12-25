@@ -54,7 +54,7 @@ namespace Lemrov
             Item(c, "ore_starsteel", "Starsteel Ore", ItemCategory.Resource, 27);
             Item(c, "ore_skyshard", "Skyshard Ore", ItemCategory.Resource, 28); // the Starforged bar's own ore
             Item(c, "ore_aurorite", "Aurorite Ore", ItemCategory.Resource, 39);
-            // Only the Astral Rift's monsters drop it: the endgame metal (gear worn at 90).
+            // The Rift Vein's (Mining 90) and the Astral Rift's monsters': the endgame metal (gear worn at 90).
             Item(c, "ore_astralite", "Astralite Ore", ItemCategory.Resource, 54);
             Item(c, "bar_copper", "Copper Bar", ItemCategory.Bar, 4);
             Item(c, "bar_bronze", "Bronze Bar", ItemCategory.Bar, 8);
@@ -127,14 +127,22 @@ namespace Lemrov
             // Cotton (Foraging): Crafting weaves it into cloth, for the Cotton robes and furniture. Thread (from flax) stitches leather and robes.
             Item(c, "cotton", "Cotton", ItemCategory.Resource, 3);
             Item(c, "thread", "Thread", ItemCategory.Resource, 3);
-            // Fabrics: one per robe tier, woven (Linen, Cloth, Wool Cloth) or dropped by monsters ready to use.
+            // The rarer fibres, one per robe tier (RobeTiers): Foraging's, Fishing's clams and Farming's ember cotton. Each sells for about what
+            // its skill's other goods of that level do.
+            Item(c, "thistledown", "Thistledown", ItemCategory.Resource, 10);
+            Item(c, "lotus_stem", "Lotus Stem", ItemCategory.Resource, 15);
+            Item(c, "clam_beard", "Clam Beard", ItemCategory.Resource, 19);
+            Item(c, "moth_cocoon", "Moth Cocoon", ItemCategory.Resource, 30);
+            Item(c, "nightbloom", "Nightbloom", ItemCategory.Resource, 40);
+            Item(c, "rift_cocoon", "Rift Cocoon", ItemCategory.Resource, 70);
+            // Fabrics: one per robe tier, woven from its fibre (RobeRecipes).
             foreach (var t in RobeTiers) Item(c, t.Cloth, t.ClothName, ItemCategory.Resource, t.ClothValue);
-            // Hides: dropped by monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
-            foreach (var h in LeatherTiers)
-            {
-                Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
-                if (h.Hide2 != null) Item(c, h.Hide2, h.Hide2Name, ItemCategory.Resource, h.Hide2Value);
-            }
+            // Hides: from Hunter and monsters, stitched into Archery leather armour (CraftingRecipes), one per leather tier.
+            foreach (var h in LeatherTiers) Item(c, h.Hide, h.HideName, ItemCategory.Resource, h.HideValue);
+            // Hides only one monster has, no longer a basic set's: the gods want them (Devotion) and Herblore brews two of them.
+            Item(c, "hide_troll", "Troll Hide", ItemCategory.Resource, 35);
+            Item(c, "hide_wyvern", "Wyvern Hide", ItemCategory.Resource, 70);
+            Item(c, "hide_drake", "Drake Hide", ItemCategory.Resource, 140);
 
             HunterMaterials(c);
 
@@ -216,46 +224,57 @@ namespace Lemrov
         /// leather (Archery) and robes (Sorcery), so no style is ahead. Only the defence differs: plate most, robes least.</summary>
         static readonly int[] ArmourAcc = { 2, 3, 2 }, ArmourStr = { 1, 2, 1 };
 
-        /// <summary>Hide: what it's made from; Hide2: a second material, as many of it again (null: none).</summary>
-        sealed class LeatherTier { public string Id, N, Hide, HideName, Hide2, Hide2Name; public int HideValue, Hide2Value, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
+        /// <summary>Hide: what it's made from, and what one sells for.</summary>
+        sealed class LeatherTier { public string Id, N, Hide, HideName; public int HideValue, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
 
-        /// <summary>Archery leather, one animal per tier (the owner's list), each hide dropped by monsters around the level it is worn at:
-        /// cows and goblins, oxen and bandits, vipers, trolls (their stolen pigs, then their own hide), snow wolves, wyverns (their hide and
-        /// their scales together), wraiths, elder drakes and rift stalkers. One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
+        /// <summary>Archery leather, one animal per tier (the owner's list, 2026-12-25). Hunter catches every tier's animal a little after the
+        /// set is worn, and monsters around that level drop its hide too, slower: a basic set never waits on fighting, nor on hunting.
+        /// One tier every 10 levels of wear, like plate; the bonuses are the first tier's times Mult.</summary>
         static readonly LeatherTier[] LeatherTiers = {
             new LeatherTier { Id = "leather", Tier = 1, N = "Leather", Hide = "hide_leather", HideName = "Leather Hide", HideValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10 },
             new LeatherTier { Id = "hardleather", Tier = 2, N = "Hard Leather", Hide = "hide_hard", HideName = "Thick Hide", HideValue = 15, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16 },
             new LeatherTier { Id = "snakeskin", Tier = 3, N = "Snakeskin", Hide = "hide_snake", HideName = "Snakeskin", HideValue = 20, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22 },
             new LeatherTier { Id = "pigskin", Tier = 4, N = "Pigskin", Hide = "hide_pig", HideName = "Pigskin", HideValue = 25, Wear = 30, Craft = 36, Mult = 3.4, Xp = 29, DefMult = 1.1 },
-            new LeatherTier { Id = "trollhide", Tier = 5, N = "Troll Hide", Hide = "hide_troll", HideName = "Troll Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.2 },
+            new LeatherTier { Id = "crocskin", Tier = 5, N = "Crocskin", Hide = "hide_bog", HideName = "Croc Hide", HideValue = 35, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.2 },
             new LeatherTier { Id = "frostfur", Tier = 6, N = "Frostfur", Hide = "hide_frost", HideName = "Frost Pelt", HideValue = 100, Wear = 50, Craft = 56, Mult = 4.75, Xp = 44, DefMult = 1.2 },
-            new LeatherTier { Id = "wyvernhide", Tier = 7, N = "Wyvern", Hide = "hide_wyvern", HideName = "Wyvern Hide", HideValue = 70, Hide2 = "hide_scale", Hide2Name = "Wyvern Scales", Hide2Value = 50, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.2 },
+            new LeatherTier { Id = "stonehide", Tier = 7, N = "Stonehide", Hide = "hide_stone", HideName = "Stony Hide", HideValue = 120, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.2 },
             new LeatherTier { Id = "shadowhide", Tier = 8, N = "Shadowhide", Hide = "hide_shadow", HideName = "Shadowhide", HideValue = 130, Wear = 70, Craft = 76, Mult = 6.25, Xp = 61, DefMult = 1.2 },
-            new LeatherTier { Id = "drakehide", Tier = 9, N = "Drakehide", Hide = "hide_drake", HideName = "Drake Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.2 },
+            new LeatherTier { Id = "mammoth", Tier = 9, N = "Mammoth", Hide = "hide_mammoth", HideName = "Mammoth Hide", HideValue = 140, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.2 },
             new LeatherTier { Id = "rifthide", Tier = 10, N = "Rifthide", Hide = "hide_rift", HideName = "Rift Hide", HideValue = 230, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88, DefMult = 1.2 } };
 
-        /// <summary>Leather and robes take this long per hide or fabric (coif 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.
-        /// A tier with a second material takes no longer for it.</summary>
+        /// <summary>Leather and robes take this long per hide or fabric (coif 4s, chaps 8s, body 12s), so every piece of a tier gives the same XP per hour.</summary>
         const double LeatherSecondsPer = 4.0;
 
-        /// <summary>Cloth: the fabric it's made from, and what that sells for.</summary>
-        sealed class RobeTier { public string Id, N, Cloth, ClothName; public int ClothValue, Wear, Craft; public double Mult, Xp, DefMult = 1; public int Tier; }
+        /// <summary>Cloth: the fabric it's made from, and what that sells for. Fibre: what Crafting weaves one from (Fibres of them, at level
+        /// Weave, for WeaveXp).</summary>
+        sealed class RobeTier { public string Id, N, Cloth, ClothName, Fibre; public int ClothValue, Wear, Craft, Fibres, Weave; public double Mult, Xp, WeaveXp, DefMult = 1; public int Tier; }
 
-        /// <summary>Sorcery robes, one fabric per tier and made like leather, by Crafting alone: linen, cotton and wool are woven, the rest
-        /// dropped by monsters around the level they are worn at: skeletons, giant spiders, harpies, gem moths, will-o'-wisps, phoenixes
-        /// and the astral titan. One tier every 10 levels of wear. Crafting levels and XP are the leather's of the same tier. Defence is 60% of
+        /// <summary>Sorcery robes, one fabric per tier (the owner's list, 2026-12-25) and made like leather, by Crafting alone: every fabric is woven
+        /// from a fibre another skill gathers (Foraging most of them, Husbandry's wool, Fishing's clams, Farming's ember cotton), and
+        /// monsters around the level it is worn at drop the fibre too, at about 62% of that skill's rate. One tier every 10 levels of wear. Crafting levels and XP
+        /// are the leather's of the same tier; weaving gives about three quarters of sewing's XP an hour. Defence is 60% of
         /// plate's at tier 1, rising to 80% from tier 5 (DefMult), every piece below the leather one of its tier.</summary>
         static readonly RobeTier[] RobeTiers = {
-            new RobeTier { Id = "linen", Tier = 1, N = "Linen", Cloth = "cloth_linen", ClothName = "Linen", ClothValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10, DefMult = 1.2 },
-            new RobeTier { Id = "cotton", Tier = 2, N = "Cotton", Cloth = "cloth", ClothName = "Cloth", ClothValue = 8, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16, DefMult = 1.25 },
-            new RobeTier { Id = "shroud", Tier = 3, N = "Shroud", Cloth = "cloth_shroud", ClothName = "Shroud", ClothValue = 27, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22, DefMult = 1.3 },
-            new RobeTier { Id = "wool", Tier = 4, N = "Wool", Cloth = "cloth_wool", ClothName = "Wool Cloth", ClothValue = 80, Wear = 30, Craft = 36, Mult = 3.4, Xp = 29, DefMult = 1.45 },
-            new RobeTier { Id = "spidersilk", Tier = 5, N = "Spider Silk", Cloth = "cloth_spider", ClothName = "Spider Silk", ClothValue = 90, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.6 },
-            new RobeTier { Id = "harpy", Tier = 6, N = "Harpy Feather", Cloth = "cloth_harpy", ClothName = "Harpy Feather", ClothValue = 105, Wear = 50, Craft = 56, Mult = 4.75, Xp = 44, DefMult = 1.6 },
-            new RobeTier { Id = "mothsilk", Tier = 7, N = "Mothsilk", Cloth = "cloth_moth", ClothName = "Mothsilk", ClothValue = 115, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.6 },
-            new RobeTier { Id = "wispweave", Tier = 8, N = "Wispweave", Cloth = "cloth_wisp", ClothName = "Wispweave", ClothValue = 230, Wear = 70, Craft = 76, Mult = 6.25, Xp = 61, DefMult = 1.6 },
-            new RobeTier { Id = "phoenix", Tier = 9, N = "Phoenix", Cloth = "cloth_phoenix", ClothName = "Phoenix Plume", ClothValue = 240, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.6 },
-            new RobeTier { Id = "astral", Tier = 10, N = "Astral", Cloth = "cloth_astral", ClothName = "Astral Silk", ClothValue = 275, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88, DefMult = 1.6 } };
+            new RobeTier { Id = "linen", Tier = 1, N = "Linen", Cloth = "cloth_linen", ClothName = "Linen", ClothValue = 6, Wear = 1, Craft = 6, Mult = 1.0, Xp = 10, DefMult = 1.2,
+                Fibre = "flax", Fibres = 2, Weave = 5, WeaveXp = 7 },
+            new RobeTier { Id = "cotton", Tier = 2, N = "Cotton", Cloth = "cloth", ClothName = "Cloth", ClothValue = 8, Wear = 10, Craft = 16, Mult = 1.75, Xp = 16, DefMult = 1.25,
+                Fibre = "cotton", Fibres = 2, Weave = 10, WeaveXp = 8 },
+            new RobeTier { Id = "wool", Tier = 3, N = "Wool", Cloth = "cloth_wool", ClothName = "Wool Cloth", ClothValue = 27, Wear = 20, Craft = 26, Mult = 2.75, Xp = 22, DefMult = 1.3,
+                Fibre = "wool", Fibres = 3, Weave = 25, WeaveXp = 11 },
+            new RobeTier { Id = "thistledown", Tier = 4, N = "Thistledown", Cloth = "cloth_thistle", ClothName = "Thistle Cloth", ClothValue = 36, Wear = 30, Craft = 36, Mult = 3.4, Xp = 29, DefMult = 1.45,
+                Fibre = "thistledown", Fibres = 3, Weave = 35, WeaveXp = 14 },
+            new RobeTier { Id = "lotus", Tier = 5, N = "Lotus", Cloth = "cloth_lotus", ClothName = "Lotus Silk", ClothValue = 55, Wear = 40, Craft = 46, Mult = 4.0, Xp = 36, DefMult = 1.6,
+                Fibre = "lotus_stem", Fibres = 3, Weave = 45, WeaveXp = 17 },
+            new RobeTier { Id = "seasilk", Tier = 6, N = "Sea Silk", Cloth = "cloth_seasilk", ClothName = "Sea Silk", ClothValue = 70, Wear = 50, Craft = 56, Mult = 4.75, Xp = 44, DefMult = 1.6,
+                Fibre = "clam_beard", Fibres = 3, Weave = 55, WeaveXp = 21 },
+            new RobeTier { Id = "mothsilk", Tier = 7, N = "Mothsilk", Cloth = "cloth_moth", ClothName = "Mothsilk", ClothValue = 110, Wear = 60, Craft = 66, Mult = 5.5, Xp = 52, DefMult = 1.6,
+                Fibre = "moth_cocoon", Fibres = 3, Weave = 65, WeaveXp = 24 },
+            new RobeTier { Id = "nightbloom", Tier = 8, N = "Nightbloom", Cloth = "cloth_nightbloom", ClothName = "Nightbloom Cloth", ClothValue = 145, Wear = 70, Craft = 76, Mult = 6.25, Xp = 61, DefMult = 1.6,
+                Fibre = "nightbloom", Fibres = 3, Weave = 75, WeaveXp = 29 },
+            new RobeTier { Id = "emberweave", Tier = 9, N = "Emberweave", Cloth = "cloth_ember", ClothName = "Ember Cloth", ClothValue = 165, Wear = 80, Craft = 86, Mult = 7.0, Xp = 70, DefMult = 1.6,
+                Fibre = "ember_cotton", Fibres = 3, Weave = 85, WeaveXp = 33 },
+            new RobeTier { Id = "astral", Tier = 10, N = "Astral", Cloth = "cloth_astral", ClothName = "Astral Silk", ClothValue = 255, Wear = 90, Craft = 94, Mult = 9.5, Xp = 88, DefMult = 1.6,
+                Fibre = "rift_cocoon", Fibres = 3, Weave = 93, WeaveXp = 41 } };
 
         sealed class GearRecipe { public ItemDef Item; public string Bar, Group; public int Bars, Level; }
 

@@ -12,6 +12,28 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Basic gear comes from skilling, combat only adds to it
+- Decision: every style has basic gear "that can be crafted from obtaining skilling", one tier every 10 levels up to 90. Combat stays "a source of materials to
+  supplement the Skilling grind". Drops only one monster has are for later gear "with effects or enchantments or something".
+- Why: "I don't like the idea of a fabric that is basically just cloth that already exists being used as a crafting material, especially when it's only dropped from
+  enemies" (about Shroud). Six leather tiers and seven robe tiers had no skilling source.
+- Approved, from Claude's list (skilling source; monsters that also drop it). It replaces parts of the two 2026-12-24 lists below. **New set**, * new to gather:
+  - Leather: 1 Leather (Wild Hare; Cow, Goblin), 2 Hard Leather (Badger*, Hunter 10; Bandit, Wild Ox), 3 Snakeskin (Marsh Adder*, 18; Barrow Viper), 4 Pigskin (Wild
+    Boar; Troll), 5 **Crocskin** (Mire Crocodile; Troll Cave), 6 Frostfur (Snow Fox*, 50; Snow Wolf), 7 **Stonehide** (Stoneback Lizard*, 62; Stone Golem),
+    8 Shadowhide (Shadow Panther*, 70; Wraith), 9 **Mammoth** (Woolly Mammoth*, 80; Frost Giant), 10 Rifthide (Rift Bison*, 90; Rift Stalker).
+  - Robes, all woven by Crafting: 1 Linen (flax; Cow), 2 Cotton (cotton; Bandit), 3 Wool (rabbits, Husbandry 20), 4 **Thistledown** (Thistle Patch*, Foraging), 5 **Lotus**
+    (Lotus Pond*, Foraging 44; Giant Spider), 6 **Sea Silk** (Clam Bed*, Fishing 52; Harpy), 7 Mothsilk (Moth Cocoons*, Foraging 64; Gem Moth), 8 **Nightbloom**
+    (Foraging* 72; Will-o'-Wisp), 9 **Emberweave** (Ember Cotton*, Farming 80; Phoenix), 10 Astral (Rift Cocoons*, Foraging 90; Astral Titan).
+  - Stats, wear levels and Crafting XP stay with the tier; armour a player owns becomes the new set of its tier. Troll, Wyvern and Drake Hides keep dropping (offerings and
+    potions use them); Wyvern Scales, Spider Silk, Harpy Feather, Wispweave and Phoenix Plume stop until the effect gear exists.
+- The owner's change: "swap thisledown and wool so wool is t30 instead". The list had Thistledown at tier 3 and Wool at tier 4, so Claude took it as Wool tier 3 (worn at 20)
+  and Thistledown tier 4 (worn at 30), and asked the owner to confirm, as "t30" could also mean worn at 30.
+- Tier 10: "open tier 10 by skill level alone". The Rift Vein, Rift Bison and Rift Cocoons open at level 90; The Hollow Star gets another reward than the Rift Vein.
+- The looks of the 8 new sets (`mockups/basic-gear`) and that reading of the swap: "this is fine, build it". Built the same day.
+- Details (Claude's choice): the Thistle Patch opens at 28, as 30 is Marsh Herb Beds'. The Hollow Star gives +5% Mining speed for good in the Rift Vein's place, also to players
+  who finished it. The Rift Bison lives in a new hunting land, the Riftlands. Bog Hide is called Croc Hide. A fibre or a scale that stopped dropping became its tier's new
+  material. Robes from tier 4 sell for less, as their cloth is woven now, not a rare drop. Weaving gives about three quarters of sewing's XP, or Crafting would take under 400 hours to 99.
+
 ## 2026-12-25: Robes line up with leather: Crafting levels, XP and early defence
 - Decision: "yes, make both changes", on Claude's proposal: robes take the Crafting levels and XP of the leather of their tier, and early robes block more.
 - Why: "How can we bring this in line with the other styles?" Robes opened 1 to 6 Crafting levels after leather, and tiers 1 to 3 had half of plate's defence

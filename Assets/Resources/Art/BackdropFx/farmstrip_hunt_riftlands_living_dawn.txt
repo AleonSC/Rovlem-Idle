@@ -1,0 +1,18 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_hunt_riftlands_living_dawn.
+scene 960 72
+loop farmstrip_hunt_riftlands_dawn 0 0 6 1 1
+loop farmstrip_hunt_riftlands_dawn_gust 0 16 2 8 2
+loop farmstrip_hunt_riftlands_dawn_0 0 10 6 24 24
+loop farmstrip_hunt_riftlands_dawn_1 57 8 6 24 16
+loop farmstrip_hunt_riftlands_dawn_2 198 47 6 24 24
+loop farmstrip_hunt_riftlands_dawn_3 242 14 6 24 18
+loop farmstrip_hunt_riftlands_dawn_4 385 2 6 24 12
+loop farmstrip_hunt_riftlands_dawn_5 569 8 6 24 24
+loop farmstrip_hunt_riftlands_dawn_6 615 48 6 24 24
+loop farmstrip_hunt_riftlands_dawn_7 705 14 6 24 24
+loop farmstrip_hunt_riftlands_dawn_8 787 47 6 24 24
+loop farmstrip_hunt_riftlands_dawn_9 835 48 6 24 24
+loop farmstrip_hunt_riftlands_dawn_10 885 2 6 24 24
+loop farmstrip_hunt_riftlands_dawn_motes 0 10 6 24 6
+loop farmstrip_hunt_riftlands_dawn_motes 320 10 6 24 6
+loop farmstrip_hunt_riftlands_dawn_motes 640 10 6 24 6

@@ -266,7 +266,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A plant's toss: where its frame starts in the worker's, and its size (forage_plants.py TOSS, TALL), in units.</summary>
         internal const int TossAt = -24, TossPx = 96;
         /// <summary>Plants, and molten glass, that give their own light: the hour's tint only half reaches them (forage_plants.py GLOW).</summary>
-        static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade", "build_window_pane" };
+        static readonly HashSet<string> Glowing = new HashSet<string> { "glowcap_hollow", "starbloom_glade", "nightbloom_dell", "rift_cocoons", "build_window_pane" };
         /// <summary>Quest steps where it's always night: what's worked is drawn in that light already (quest_work.py).</summary>
         static readonly HashSet<string> Nights = new HashSet<string> { "quest_wade_reeds", "quest_slip_past", "quest_stake_out", "quest_mine_starstone" };
         /// <summary>The hour's tint on what's worked (a spell's gives its own light too).</summary>

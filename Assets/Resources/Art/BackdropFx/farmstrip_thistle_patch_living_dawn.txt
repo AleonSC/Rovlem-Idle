@@ -1,0 +1,5 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_thistle_patch_living_dawn.
+scene 960 72
+loop farmstrip_thistle_patch_dawn 0 0 6 1 1
+loop farmstrip_thistle_patch_dawn_gust 0 19 2 8 2
+loop farmstrip_thistle_patch_dawn_0 0 1 6 24 2

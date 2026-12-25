@@ -112,6 +112,8 @@ clip player_fish_strip_starsteel 48 l,0:0:0,0:0,0:0,0*21 l,0:0:0,0:1,0:1,0 l,0:0
 clip player_fish_strip_idle_starsteel 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
 clip player_spot_shrimp_strip 48 l,0:0:0,0:0,0:0,0*14 l,0:0:0,0:1,0:1,0*2 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:1,0:1,0*2 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:1,0:1,0*2 l,0:0:0,0:0,0:0,0*16
 clip player_spot_shrimp_strip_idle 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
+clip player_spot_clam_bed_strip 48 l,0:0:0,0:0,0:0,0*14 l,0:0:0,0:1,0:1,0*2 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:1,0:1,0*2 l,0:0:0,0:0,0:0,0*2 l,0:0:0,0:1,0:1,0*2 l,0:0:0,0:0,0:0,0*16
+clip player_spot_clam_bed_strip_idle 48 l,0:0:0,0:0,0:0,0 l,0:0:0,0:1,0:1,0
 clip player_smith 48 s,0:0:0,0:0,0:0,0*7
 clip player_smith_idle 48 s,0:0:0,0:0,0:0,0 s,0:0:0,0:1,0:1,0
 clip player_smith_bronze 48 s,0:0:0,0:0,0:0,0*7

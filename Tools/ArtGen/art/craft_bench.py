@@ -33,7 +33,8 @@ PLANK, OWN_WOOD = ("#74502e", "#a37542", "#cfa268"), ("totem", "unstrung", "blan
 DEERSKIN = ("#86532e", "#a8683a", "#d29662")  # the staghorn set's hide (its green trim would tint the colour taken from it)
 CLAY, MOLTEN = ("#6c6260", "#948884", "#b8aca6"), ("#d8641e", "#ff9c38", "#ffe08a")
 JEWEL = {"silver": ("#8890a4", "#ccd2de", "#f4f6fa"), "gold": ("#b0741c", "#e8b038", "#ffdc74")}  # a ring starts as its metal, not its stone
-SEWN = ("bowstring", "thread", "cloth", "cloth_linen", "cloth_wool")
+FABRICS = ("cloth",) + tuple("cloth_" + k for k in "linen wool thistle lotus seasilk moth nightbloom ember astral".split())  # ContentDb.RobeTiers, all woven
+SEWN = ("bowstring", "thread") + FABRICS
 # Hunter's capes, boots and gloves (ContentDb.Hunter HunterGear, Crafting's "Hunting Gear" group).
 HUNTING_GEAR = ("harefoot_boots", "foxtail_cape", "boartusk_gloves", "crocskin_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak")
 # Hunter's armour sets (HunterSets, the "Hunting Sets" group): all three are hide, the staghorn robe too.

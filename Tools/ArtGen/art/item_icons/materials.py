@@ -4,7 +4,7 @@ import math
 
 from ..beasts.clay import ramp
 from ..plain import CREAM, EMBER, GLASS, GOLD, HIDE, INK, LEAF, RED, SACK, SEA, SLATE, STONE, WHITE, WOOD, box, flat, oval, plain, roll, shaped, slant
-from .cloth import BEAR, BROWNFUR, CROC, FUR, LEATHER, MIST, PIG, SCALE, SHADOW, SNAKE, WOLF, cracks, diamonds
+from .cloth import BEAR, BROWNFUR, CROC, FUR, DRAKE, LEATHER, MAMMOTH, MIST, PIG, SHADOW, SLABS, SNAKE, TROLL, WOLF, WYVERN, cracks, diamonds, locks, moss, slabs
 from .kit import BONE, COPPER, CYAN, METALS, MOSS, NIGHT, PINK, TEAL, mirror, star
 from .plate import cross, diamond, leaf, sun
 from .robes import FLEECE
@@ -419,14 +419,18 @@ def mane(c):
     for y in (26.4, 21.4, 16.4, 11.4, 7):
         c.ball(0, y, 4, 3.6, BROWNFUR)
     for x, y in ((-7, 21), (7, 19), (-6, 11), (7, 9)):
-        c.ball(x, y, 1.7, 1.7, LEATHER["trollhide"], lift=1)
+        c.ball(x, y, 1.7, 1.7, TROLL, lift=1)
 
 
-def scales(c):
-    """A handful of a wyvern's scales, one over the other."""
-    for y, xs in ((22, (-9, 0, 9)), (15.6, (-4.6, 4.6)), (9, (-9, 0, 9))):
-        for x in xs:
-            c.plate([(x - 5, y + 6), (x + 5, y + 6), (x + 5, y), (x, y - 6.4), (x - 5, y)], SCALE, bevel=1.8)
+def slabbed(c):
+    """Stone plates in rows, moss between them."""
+    slabs(c, ((-4.4, 23, 7, 4.8), (4, 23, 7, 4.8), (-5.4, 17, 4.6, 4.8), (.4, 17, 5.4, 4.8), (5.8, 17, 4, 4.8), (-3.8, 11, 6, 4.8), (3.6, 11, 6.4, 4.8), (0, 6, 5, 3.4)))
+    moss(c, ((-10, 23.4), (3, 19.8), (-7, 7.6)))
+
+
+def shaggy(c):
+    for x, y in ((-8, 23.4), (-2.6, 24.6), (3, 24), (8, 23), (-5, 18), (.4, 18.6), (5.6, 17.6), (-5, 11.6), (.6, 12.4), (5.4, 11), (-1.6, 6.6), (3.4, 6.4)):
+        locks(c, ((x, y),))
 
 
 def furry(col):
@@ -492,8 +496,8 @@ def hide_fox(c):
 
 
 HIDES = {"leather": hide(LEATHER["leather"], spine), "hard": hide(LEATHER["hardleather"], ribs),
-         "bog": hide(CROC, scutes), "troll": hide(LEATHER["trollhide"], mane), "scale": plain(scales),
-         "wyvern": hide(LEATHER["wyvernhide"], spined(GOLD)), "frost": hide(LEATHER["frostfur"], spine, furry(FUR)), "drake": hide(LEATHER["drakehide"], plated),
+         "bog": hide(CROC, scutes), "troll": hide(TROLL, mane), "stone": hide(SLABS, slabbed), "mammoth": hide(MAMMOTH, shaggy, furry(MAMMOTH)),
+         "wyvern": hide(WYVERN, spined(GOLD)), "frost": hide(LEATHER["frostfur"], spine, furry(FUR)), "drake": hide(DRAKE, plated),
          "rift": hide(LEATHER["rifthide"], torn_sky), "snake": plain(hide_snake), "pig": plain(hide_pig), "shadow": plain(hide_shadow), "fox": plain(hide_fox)}
 
 

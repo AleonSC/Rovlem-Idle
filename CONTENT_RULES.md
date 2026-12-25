@@ -71,11 +71,14 @@ pass. Finish the content instead.
       level (one every 10 levels: tier 1 at 1, 2 at 10, 3 at 20 ... 10 at 90), so a tier never skips progression.
       The one exception is training armour (`ContentDb.Training.cs`): shop-only (`ShopPrice` > 0), level 1, no tier,
       bonuses under tier 1's (the `TrainingSupplies` test checks).
-- [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it, and a second material if it takes one, `Hide2`; give a
-      monster around the level it is worn at the drop, and add both to the `LeatherTiersAndHides` test), a robe
-      tier in `ContentDb.RobeTiers` (its fabric is added with it: weave it in `RobeRecipes` or give a monster around that level the drop, and add it to the
+- [ ] **Basic gear comes from skilling, and combat only adds to it** (owner's rule, 2026-12-25): a basic set's material is gathered by a skill around the level the set is worn
+      at, and a monster around that level drops it too, slower (a fibre at about 62% of the skill's rate, a hide at a quarter to a half). Never a material only monsters give:
+      a drop only one monster has is for gear with effects.
+- [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give it a Hunter beast and a monster, and add them to the
+      `LeatherTiersAndHides` test), a robe
+      tier in `ContentDb.RobeTiers` (its fabric is added with it, and `Fibre` is what Crafting weaves it from; give the fibre a node and a monster, and add them to the
       `RobeTiersAndFabrics` test; robes take no glyphs, and share the Crafting level and XP of the leather of their tier). Add the tier to `LEATHER`/`ROBES` in
-      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up. Their icons: leather in `art/item_icons/cloth.py`, its hide in `materials.py`, a robe and its fabric (folded cloth: `square`) in `robes.py`.
+      `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up. Their icons: leather in `art/item_icons/cloth.py`, its hide in `materials.py`, a robe and its fabric (folded cloth: `square`) in `robes.py`, its fibre in `farm.py` or `materials.py`.
 - [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
       `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
       A staff is two recipes too: Crafting carves `blank_<staff>`, and Inscription writes
@@ -331,10 +334,10 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
 - [ ] Inscription recipe: its work scene is made from the item's sprite; add the light it is made in to `LIGHT` and the glyphs it uses to `USES`
       (`Tools/ArtGen/art/scribe_altar.py`). A new kind of thing written needs a kind in both `ContentDb.ScribeVerb` and `kind()` there (a core test checks).
 - [ ] Fishing spot: a `Group` that names its water (Coast, Lake, River: `art/underwater.py` `SCENES` draws one scene
-      each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks).
+      each), or a scene of its own there named by its node id; and a `raw_` fish output to swim in it (a core test checks; a spot that gives something else first, like the Clam Bed, still gives one now and then).
       A new water, or a scene of its own, also needs its living light loop: a scene in `WATERS` and a line in `SCENES`
       (`Tools/ArtGen/art/living_spots.py`; the same test checks).
-      For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`).
+      For the work scene, a row in `SPOTS` and a place of its own in `far()` and `on()` (`Tools/ArtGen/art/fish_strip.py`); one that hauls a pot, not a rod, goes in `POTS` (`fish_poses.py`).
 - [ ] Tree (Woodcutting): a theme in `THEMES` (`Tools/ArtGen/art/tree_scenes.py`) and a row in `TREES` (`anim.py`):
       its forest in the profile (`Anim/bg_<id>`). A place of its own behind the node list (`TreeBackdrops/<id>`, its loop
       and blurs): a scene in `SCENES` (`Tools/ArtGen/art/living_trees.py`; the art build stops without one). For the
@@ -342,7 +345,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       Its bar's sky bands and moon also go in `DayLight.Trees` (`DayLight.cs`) so day and night work on it: the art
       build fails if the two differ, and a core test checks the art.
 - [ ] Beast (Hunter): a `Beast(...)` row in `ContentDb.Hunter.cs`: its land (`Group`), one `Bait` (an item something gives, best a food or crop with few
-      uses; `Validate()` checks) and loot. Aim for Foraging's XP per hour at its level; a hide comes at about 4x its monster's rate.
+      uses; `Validate()` checks) and loot. Aim for Foraging's XP per hour at its level; a hide comes at 2 to 4x its monster's rate.
       Art: a row in `BEASTS` in both `Tools/ArtGen/art/wild_beasts.py` (the beast) and `art/hunt_poses.py` (what lands in the pack). A new land needs a row in
       `PLACES` and `SHOWS` (`art/hunt_strip.py`) and in `LANDS` (`art/hunt_backdrops.py`). A core test checks the art.
       It has no inputs, junk or scene verb. Show its time with `Game.CrewSeconds`, which counts the bait.

@@ -187,11 +187,25 @@ def head_char(c, x):
     c.line([(x + 0.01, 0.40), (x - 0.03, 0.32), (x + 0.02, 0.24)], (160, 160, 160, 140), 0.03)
 
 
+def head_ember_cotton(c, x):
+    """Ember Cotton: grey bolls on a dark stalk, a coal alight in each."""
+    stalk, boll = hexc("#4a3a34"), hexc("#b0a4a4")
+    c.line([(x, 0.76), (x, 0.34)], stalk, 0.035)
+    c.line([(x, 0.62), (x - 0.08, 0.54)], stalk, 0.03)
+    c.line([(x, 0.56), (x + 0.08, 0.48)], stalk, 0.03)
+    c.poly([(x, 0.72), (x + 0.10, 0.64), (x + 0.02, 0.76)], hexc("#7a4a3a"))
+    for dx, y, r in ((-0.08, 0.50, 0.07), (0.08, 0.44, 0.07), (0.0, 0.29, 0.085)):
+        c.circle(x + dx, y, r, shade(boll, 0.7))
+        c.circle(x + dx - 0.01, y - 0.01, r * 0.8, shade(boll, 1.3))
+        c.circle(x + dx, y + 0.01, r * 0.45, hexc("#ff7a2a"))
+        c.circle(x + dx, y + 0.01, r * 0.2, hexc("#ffe08a"))
+
+
 # Farming plots (ContentDb.Farming): node id -> the ripe crop's head drawn three times on the bed.
 FARM_PLOTS = {
     "potato_patch": head_potato, "onion_patch": head_onion, "cabbage_patch": head_cabbage, "wheat_field": head_wheat,
     "pumpkin_patch": head_pumpkin, "moonmelon_patch": head_moonmelon, "emberpepper_patch": head_ember,
-    "starwheat_field": head_starwheat, "charcoal_patch": head_char,
+    "starwheat_field": head_starwheat, "charcoal_patch": head_char, "ember_cotton_patch": head_ember_cotton,
 }
 
 
