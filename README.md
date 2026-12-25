@@ -237,7 +237,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Gathering yield** (**off for now**: `GameRules.GatherYield`, `ContentDb.GatherPrices` / `GatherYields`): one
   gathering action gives one item and raw materials keep their written prices. It's a dial: raising `GatherYieldLow` /
   `GatherYieldHigh` / `GatherYieldCoal` multiplies every guaranteed Woodcutting, Mining, Fishing or Foraging drop,
-  divides the raw price to match, and scales side sources so the 50-75% rules hold. Content is written at ×1. Test:
+  divides the raw price to match, and scales side sources to keep their shares. Content is written at ×1. Test:
   `GatherYield`.
 - **Exchange** (**off**: the Trading Post replaced it, and it has no panel; its code and save fields are still there: `Core/Exchange/Exchange.cs`,
   `Game.Exchange.cs`): a simulated market for the main output of every level 1 gathering node. Price = SellValue × a
@@ -411,8 +411,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     + 1 Thread, no glyphs) in Linen, Cotton, Wool, Thistledown, Lotus, Sea Silk, Mothsilk, Nightbloom, Emberweave and Astral, worn at 1, 10 ... 90, made at the leather's
     Crafting level and XP of the same tier (6-96), with 60% of plate's defence at tier 1 rising to 80% from tier 5.
     One fabric a tier, all woven by Crafting from a fibre (`RobeTier.Fibre`; the `RobeTiersAndFabrics` test): Foraging's flax, cotton, thistledown, lotus stems, moth
-    cocoons, nightbloom and rift cocoons, Husbandry's wool, Fishing's clam beards and Farming's ember cotton. A monster around the wear level drops each fibre at about 62% of
-    that skill's rate. Saves before v32 had Troll Hide, Wyvern, Drakehide, Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix sets: each became the new set of its tier (`SetsFromSkilling`). Before v33 Hunter's Mirecroc Boots were Crocskin Boots, now that set's own (`MirecrocBoots`).
+    cocoons, nightbloom and rift cocoons, Husbandry's wool, Fishing's clam beards and Farming's ember cotton. A monster around the wear level also drops a little of each fibre. Saves before v32 had Troll Hide, Wyvern, Drakehide, Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix sets: each became the new set of its tier (`SetsFromSkilling`). Before v33 Hunter's Mirecroc Boots were Crocskin Boots, now that set's own (`MirecrocBoots`).
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
     Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Archery / Sorcery 1/10/20/40/60/80/90. The
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 98 with 12 soul glyphs). Before

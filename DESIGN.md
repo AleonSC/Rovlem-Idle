@@ -13,8 +13,9 @@ the game is closed (up to 24 hours). Every product is used by another skill, so 
 - **Offline is the same as online.** Time away runs the same rules as live play.
 - **Fair XP.** Hired help brings items, not XP. Pets and rare finds roll on time spent, so buying speed doesn't make
   them come faster.
-- **No dead ends.** Side sources (Sailing, Thieving, monsters) bring in other skills' materials at 50-75% of their
-  own skill's rate: enough to get by, slower than training it. Bones, feathers and hides have no such limit.
+- **No dead ends.** Side sources (Sailing, Thieving) bring in other skills' materials at 50-75% of their own skill's
+  rate: enough to get by, slower than training it. Monsters give less: logs, ore, fibres and fish on at most a quarter
+  of kills, in small stacks. Bones, feathers and hides have no such limit.
 
 ## Skills (25)
 | Kind | Skills |
@@ -514,7 +515,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
 
   Fox Pelt (Red Fox) is Hunter's alone, for its own gear. Troll, Wyvern and Drake Hides still drop: burnt as offerings, and the last two go in potions.
 - **Robes, tier by tier** (Sorcery; hat, gloves and boots 1 fabric each, bottom 2, top 3, and 1 thread each, all by Crafting): one fabric a tier, no glyphs. Crafting weaves every fabric from
-  a fibre another skill gathers (2 of flax or cotton, 3 of the others); monsters around that level drop the fibre too, at about 62% of that skill's rate.
+  a fibre another skill gathers (2 of flax or cotton, 3 of the others); monsters around that level drop a little of the fibre too.
 
   | Tier (worn at) | Set | Woven from (Crafting) | Skill | Monster |
   |---|---|---|---|---|

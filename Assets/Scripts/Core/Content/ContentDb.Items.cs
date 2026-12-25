@@ -256,7 +256,7 @@ namespace Lemrov
 
         /// <summary>Sorcery robes, one fabric per tier (the owner's list, 2026-12-25) and made like leather, by Crafting alone: every fabric is woven
         /// from a fibre another skill gathers (Foraging most of them, Husbandry's wool, Fishing's clams, Farming's ember cotton), and
-        /// monsters around the level it is worn at drop the fibre too, at about 62% of that skill's rate. One tier every 10 levels of wear. Crafting levels and XP
+        /// monsters around the level it is worn at drop a little of the fibre too. One tier every 10 levels of wear. Crafting levels and XP
         /// are the leather's of the same tier; weaving gives about three quarters of sewing's XP an hour. Defence is 60% of
         /// plate's at tier 1, rising to 80% from tier 5 (DefMult), no piece above the leather one of its tier.</summary>
         static readonly RobeTier[] RobeTiers = {

@@ -76,7 +76,7 @@ pass. Finish the content instead.
       The one exception is training armour (`ContentDb.Training.cs`): shop-only (`ShopPrice` > 0), level 1, no tier,
       bonuses under tier 1's (the `TrainingSupplies` test checks).
 - [ ] **Basic gear comes from skilling, and combat only adds to it** (owner's rule, 2026-12-25): a basic set's material is gathered by a skill around the level the set is worn
-      at, and a monster around that level drops it too, slower (a fibre at about 62% of the skill's rate, a hide at a quarter to a half). Never a material only monsters give:
+      at, and a monster around that level drops it too, slower (a fibre on at most a quarter of kills, a hide at a quarter to a half of the skill's rate). Never a material only monsters give:
       a drop only one monster has is for gear with effects.
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give it a Hunter beast and a monster, and add them to the
       `LeatherTiersAndHides` test), a robe
@@ -467,11 +467,9 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - [ ] Another skill's material in its drops (ore, logs, fish, gems, bark; not bones, feathers or hides) is `Drop.AsCargo` (a scouting report
-      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level; one or two of them
-      are its signature materials at 50-75% (aim ~62%), the rest small extras. Gems never count as signature
-      materials (a monster whose only one was a gem may have none), and a monster that drops feathers needs none. The Training Yard's dummies need no signature
-      material (their low-level swings are slow; owner's call). Coins carry the value a change moves.
-      The `CombatSideRates` test checks (kills an hour: melee gear of the level).
+      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level.
+- [ ] Logs, ore, fibres and fish drop on at most a quarter of kills, in small stacks (owner, 2026-12-25): skilling is the
+      source and combat a top-up. The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
 

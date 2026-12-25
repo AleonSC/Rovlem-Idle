@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Monsters drop much less of the basic materials
+- Decision: "Cut other monsters too", after being offered: each logs, ore, fibre and fish drop becomes 1 to half its old
+  most, on at most 25% of kills (about a third of before), and told that it breaks the rule that a monster gives its main
+  material at 50-75% of the skilling rate. That floor is gone; the 75% cap stays.
+- Claude's call, not the owner's: the Goblin's coins went from 4-15 to 6-22 (same chance) so its loot is still worth more
+  than a Cow's.
+- Why: not given.
+
 ## 2026-12-25: The Straw Dummy drops Basic Bark, not Logs
 - Decision: "make straw dummies drop basic bark instead of logs". The Wooden Dummy keeps its Logs, but fewer: "make logs 0-2 for the wooden dummy at 25%", then "fix all monster drops similar to
   that, where they drop 0-x of something at under 50% chance", "in terms of the basic materials". So it is 1-2 at 25%: no other
