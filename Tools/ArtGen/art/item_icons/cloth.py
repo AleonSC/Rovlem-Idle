@@ -614,7 +614,7 @@ def harefoot_boots(c):
     boot(c, LEATHER["leather"], (FUR,), FUR)
 
 
-def crocskin_boots(c):
+def mirecroc_boots(c):
     boot(c, CROC, (HIDE,), None, BONE)
     for x, y in ((-5, 18), (0, 18), (-2.6, 14), (-5, 10), (1, 9.6)):
         c.carve([(x - 2, y + 1), (x, y - .6), (x + 2, y + 1)], 1)
@@ -665,7 +665,7 @@ def masquerade_mask(c):
 SETS = ["%s_%s" % (t, p) for p in ("coif", "body", "chaps") for t in "leather hardleather snakeskin pigskin crocskin frostfur stonehide shadowhide mammoth rifthide".split()] + ["astral_hat", "astral_robe_top", "astral_robe_bottom"]
 REST = {k: globals()[k] for k in ("bearhide_helmet wolfpelt_coif wolfpelt_body wolfpelt_chaps staghorn_hat staghorn_robe_top staghorn_robe_bottom training_coif training_body training_chaps "
                                   "training_hat training_robe_top training_robe_bottom burlap_hood shadowweave_vest padded_breeches felt_slippers midnight_cloak masquerade_mask harefoot_boots "
-                                  "crocskin_boots frostpaw_boots foxtail_cape golden_mantle whitestag_cloak").split()}
+                                  "mirecroc_boots frostpaw_boots foxtail_cape golden_mantle whitestag_cloak").split()}
 REST.update(boartusk_gloves=claw_gloves(BEAR, HIDE, "tusk"), ramhorn_gloves=claw_gloves(SLATE, HIDE, "horn"), sabreclaw_gloves=claw_gloves(DRAKE, GOLD, "claw"),
             eelskin_gloves=claw_gloves(TEAL, NIGHT, "fin"))
 ICONS = {k: plain(f) for k, f in dict({k: globals()[k] for k in SETS}, **REST).items()}

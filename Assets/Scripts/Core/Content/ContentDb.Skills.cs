@@ -730,7 +730,7 @@ namespace Lemrov
             // Basic Bark from any tree, flattened and trimmed into the middle Inscription tier.
             Recipe(crafting, "craft_bark_inscription", "Inscription Bark", 1, 2.0, 6, "bark_inscription", new ItemStack("bark_basic", 1)).Group = "Bark";
 
-            // Archery leather: hides (1 coif, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
+            // Archery leather: hides (1 coif, gloves or boots, 2 chaps, 3 body) + one thread spun from flax. Less defence than plate.
             var spin = Recipe(crafting, "craft_thread", "Thread", 1, 2.0, 5, "thread", new ItemStack("flax", 1));
             spin.Group = "Leather";
             // Husbandry's wool spins into thread too, two from each (Game.SetMaterial picks it).
@@ -738,18 +738,19 @@ namespace Lemrov
             spin.Materials.Add(new MaterialOption("wool", 2));
             int thread = c.Item("thread").SellValue;
             var leatherPieces = new[] {
-                new { Id = "coif", N = "Coif", Slot = EquipSlot.Head, Hides = 1, Def = 3, P = 0 },
-                new { Id = "chaps", N = "Chaps", Slot = EquipSlot.Legs, Hides = 2, Def = 5, P = 2 },
-                new { Id = "body", N = "Body", Slot = EquipSlot.Body, Hides = 3, Def = 7, P = 1 } };
+                new { Id = "coif", N = "Coif", Slot = EquipSlot.Head, Hides = 1, P = 0, Up = 0 },
+                new { Id = "gloves", N = "Gloves", Slot = EquipSlot.Gloves, Hides = 1, P = 3, Up = 0 },
+                new { Id = "boots", N = "Boots", Slot = EquipSlot.Boots, Hides = 1, P = 4, Up = 1 },
+                new { Id = "chaps", N = "Chaps", Slot = EquipSlot.Legs, Hides = 2, P = 2, Up = 1 },
+                new { Id = "body", N = "Body", Slot = EquipSlot.Body, Hides = 3, P = 1, Up = 2 } };
             foreach (var t in LeatherTiers)
-                for (int i = 0; i < leatherPieces.Length; i++)
+                foreach (var p in leatherPieces)
                 {
-                    var p = leatherPieces[i];
                     var from = new List<ItemStack> { new ItemStack(t.Hide, p.Hides) };
                     from.Add(new ItemStack("thread", 1));
                     var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Hides * t.HideValue + thread) * 1.2)), p.Slot,
-                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Ranged, t.Wear, t.Tier);
-                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Hides, t.Xp * p.Hides, it.Id, from.ToArray()).Group = "Leather";
+                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(SetDef[p.P] * LeatherDef * t.Mult * t.DefMult), SkillIds.Ranged, t.Wear, t.Tier);
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + p.Up, LeatherSecondsPer * p.Hides, t.Xp * p.Hides, it.Id, from.ToArray()).Group = "Leather";
                 }
         }
 
@@ -847,7 +848,7 @@ namespace Lemrov
         /// <summary>Crafting's Robes: the fabrics it weaves, then the Sorcery armour sewn from every tier's fabric.</summary>
         static void RobeRecipes(GameContent c, SkillDef crafting)
         {
-            // Sorcery robes: one fabric per tier (1 hat, 2 bottom, 3 top) + one thread, as leather takes hides. The least
+            // Sorcery robes: one fabric per tier (1 hat, gloves or boots, 2 bottom, 3 top) + one thread, as leather takes hides. The least
             // defence of the three armour kinds. Every fabric is woven here first, a level or so before its hat.
             foreach (var t in RobeTiers)
                 Recipe(crafting, "craft_" + t.Cloth, t.ClothName, t.Weave, 2.5, t.WeaveXp, t.Cloth, new ItemStack(t.Fibre, t.Fibres)).Group = "Robes";
@@ -857,16 +858,17 @@ namespace Lemrov
             weave.Materials.Add(new MaterialOption("fur", 3));
             int thread = c.Item("thread").SellValue;
             var robePieces = new[] {
-                new { Id = "hat", N = "Hat", Slot = EquipSlot.Head, Cloth = 1, Def = 2, P = 0 },
-                new { Id = "robe_bottom", N = "Robe Bottom", Slot = EquipSlot.Legs, Cloth = 2, Def = 3, P = 2 },
-                new { Id = "robe_top", N = "Robe Top", Slot = EquipSlot.Body, Cloth = 3, Def = 5, P = 1 } };
+                new { Id = "hat", N = "Hat", Slot = EquipSlot.Head, Cloth = 1, P = 0, Up = 0 },
+                new { Id = "gloves", N = "Gloves", Slot = EquipSlot.Gloves, Cloth = 1, P = 3, Up = 0 },
+                new { Id = "boots", N = "Boots", Slot = EquipSlot.Boots, Cloth = 1, P = 4, Up = 1 },
+                new { Id = "robe_bottom", N = "Robe Bottom", Slot = EquipSlot.Legs, Cloth = 2, P = 2, Up = 1 },
+                new { Id = "robe_top", N = "Robe Top", Slot = EquipSlot.Body, Cloth = 3, P = 1, Up = 2 } };
             foreach (var t in RobeTiers)
-                for (int i = 0; i < robePieces.Length; i++)
+                foreach (var p in robePieces)
                 {
-                    var p = robePieces[i];
                     var it = Wear(Item(c, t.Id + "_" + p.Id, t.N + " " + p.N, ItemCategory.Equipment, (int)Math.Round((p.Cloth * t.ClothValue + thread) * 1.2)), p.Slot,
-                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(p.Def * t.Mult * t.DefMult), SkillIds.Magic, t.Wear, t.Tier);
-                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + i, LeatherSecondsPer * p.Cloth, t.Xp * p.Cloth, it.Id, new ItemStack(t.Cloth, p.Cloth), new ItemStack("thread", 1)).Group = "Robes";
+                        (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(SetDef[p.P] * RobeDef * t.Mult * t.DefMult), SkillIds.Magic, t.Wear, t.Tier);
+                    Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + p.Up, LeatherSecondsPer * p.Cloth, t.Xp * p.Cloth, it.Id, new ItemStack(t.Cloth, p.Cloth), new ItemStack("thread", 1)).Group = "Robes";
                 }
         }
 

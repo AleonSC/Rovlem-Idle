@@ -838,7 +838,7 @@ static partial class Tests
             // The boss: a level 99 fighter in the 90 tier wins without dying.
             Check(Quests.Current(g.State, q).Kind == QuestStepKind.Boss, "boss step");
             foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints }) g.DevSetLevel(sk, 99);
-            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.DevGive("astralite_" + piece, 1);
+            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "gauntlets", "boots", "shield" }) g.DevGive("astralite_" + piece, 1);
             g.DevGive("starfeast", 1000);
             g.SetFood("starfeast");
             string bossWhy = g.StartQuestBoss(id);
@@ -889,7 +889,7 @@ static partial class Tests
         Check(g.CanStartQuest(id) == null, "opens with the Astral Rift at combat 90: " + g.CanStartQuest(id));
         Check(g.StartQuest(id) == null && g.QuestTalk(id) == null, "start and stand under the tear");
         Check(Quests.Current(g.State, q).Kind == QuestStepKind.Boss, "boss step");
-        foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.DevGive("astralite_" + piece, 1);
+        foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "gauntlets", "boots", "shield" }) g.DevGive("astralite_" + piece, 1);
         g.DevGive("starfeast", 1000);
         g.SetFood("starfeast");
         string why = g.StartQuestBoss(id);
@@ -994,7 +994,7 @@ static partial class Tests
         g.DevSetAllLevels(99);
         Check(g.StartQuestBoss(Lantern) == null, "fight the boss on its step");
         // The boss's armour tier, put on once the fight wears the combat set (so the set keeps it).
-        foreach (var p in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs" }) g.State.Bank.Add(p, 1);
+        foreach (var p in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_gauntlets", "starsteel_boots" }) g.State.Bank.Add(p, 1);
         g.EquipBest();
         for (int i = 0; i < 600 && Quests.Current(g.State, q).Kind == QuestStepKind.Boss; i++)
         {

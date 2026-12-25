@@ -186,7 +186,7 @@ static class Balance
                 if (gearMetal != "")
                 {
                     string metal = gearMetal.Split('+')[0];
-                    foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add(metal + "_" + piece, 1);
+                    foreach (var piece in new[] { "sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody" }) g.State.Bank.Add(metal + "_" + piece, 1);
                     if (gearMetal.Contains("+drops")) foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" }) g.State.Bank.Add(id, 1);
                     if (gearMetal.Contains("+late")) foreach (var id in LateDrops) g.State.Bank.Add(id, 1);
                     g.EquipBest();
@@ -221,7 +221,7 @@ static class Balance
         if (gearMetal == "") return 0;
         long v = 0;
         string metal = gearMetal.Split('+')[0];
-        foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
+        foreach (var piece in new[] { "sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody" })
             v += Math.Min(1, g.State.Bank.Count(metal + "_" + piece)) * c.Item(metal + "_" + piece).SellValue;
         if (gearMetal.Contains("+drops")) foreach (var id in new[] { "bone_helmet", "troll_club", "wyvern_shield" }) v += Math.Min(1, g.State.Bank.Count(id)) * c.Item(id).SellValue;
         if (gearMetal.Contains("+late")) foreach (var id in LateDrops) v += Math.Min(1, g.State.Bank.Count(id)) * c.Item(id).SellValue;

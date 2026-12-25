@@ -22,7 +22,9 @@ Entry format:
 - Details (Claude's proposals, seen by the owner before the go-ahead): a set's defence is split over the five pieces and its total stays the same (plate at bronze's scale: 3, 8, 5, 2, 2;
   it was 4, 10, 6), so monsters need no change; a glove or boot takes 1 bar, hide or fabric; Hunter's three sets stay three pieces, and its gloves and boots keep an effect and no
   stats; its Crocskin Boots become Mirecroc Boots. For enchanting: same slot only, one a piece, the item is used up, and it can be taken off again for glyphs.
-- Still open: the looks. Nothing is built.
+- Looks: the owner approved the mockup the same day, "yes, build all 60 pieces into the game". The other seven tiers of each style follow it. Built.
+- Claude's calls while building: the Bone Helmet, Golem Helm and Frostplate lose defence by the same split, or one rare piece would beat its set's; gloves and boots don't count towards your
+  armour tier, so effect gear never lowers it.
 
 ## 2026-12-25: Basic gear comes from skilling, combat only adds to it
 - Decision: every style has basic gear "that can be crafted from obtaining skilling", one tier every 10 levels up to 90. Combat stays "a source of materials to

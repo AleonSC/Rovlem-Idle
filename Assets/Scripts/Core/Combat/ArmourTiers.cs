@@ -3,7 +3,7 @@ using System;
 namespace Lemrov
 {
     /// <summary>
-    /// Armour tiers: every helmet, body and legs piece with defence has a tier (<see cref="EquipStats.ArmourTier"/>,
+    /// Armour tiers: every helmet, body, legs, gloves and boots piece with defence has a tier (<see cref="EquipStats.ArmourTier"/>,
     /// 1 to <see cref="Max"/>, one every 10 levels of wear: copper, leather and linen robes are tier 1 ... astralite,
     /// rifthide and astral tier 10; plate, leather and robes have a set at every tier).
     /// The tier is set on the item, not worked out from its level, so any source (a drop, a quest reward, a new armour
@@ -18,11 +18,15 @@ namespace Lemrov
         /// <summary>The highest tier.</summary>
         public const int Max = 10;
 
-        /// <summary>The slots that make up your armour tier.</summary>
+        /// <summary>The slots that make up your armour tier. Gloves and boots have a tier too but don't count: that is where gear with an
+        /// effect goes, and swapping one in shouldn't drop yours.</summary>
         public static readonly EquipSlot[] Slots = { EquipSlot.Head, EquipSlot.Body, EquipSlot.Legs };
 
         /// <summary>True for a slot that counts towards your armour tier.</summary>
         public static bool Counts(EquipSlot slot) { return Array.IndexOf(Slots, slot) >= 0; }
+
+        /// <summary>True for a slot whose armour has a tier: the ones that count, gloves and boots.</summary>
+        public static bool HasTier(EquipSlot slot) { return Counts(slot) || slot == EquipSlot.Gloves || slot == EquipSlot.Boots; }
 
         /// <summary>Your armour tier: the average of your helmet, body and legs tiers (an empty slot, or a piece with
         /// no tier, counts as <see cref="None"/>), rounded down. A missing piece pulls the set down.</summary>

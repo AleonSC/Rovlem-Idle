@@ -1,6 +1,6 @@
 """The ten robe sets, side view. 1 2 3 4 the cloth light to dark, D d the tier's trim and its shade."""
 
-HEAD, BODY, LEGS = {}, {}, {}
+HEAD, BODY, LEGS, BOOTS = {}, {}, {}, {}
 
 HEAD["linen"] = (12, """
 ......1222
@@ -364,12 +364,31 @@ LEGS["linen"] = (37, "\n".join(["...122222233 3", "...1223222333", "...122322233
 LEGS["cotton"] = (37, "\n".join(["...1222222333", "...1223222333", "..12223222333", "..1222W222W33", "..122232222333", "..WWWWWWWWWWWW", "....kkKK.kkKK", "....kkkkKkkkkK"]))
 LEGS["wool"] = skirt(["..1223223223333", "..1232232232333", "..1223223223333", ".12232232232333", ".12322322323333", ".WwWWwWWwWWwWWw"], ".wWwwWwwWwwWwww")
 LEGS["thistledown"] = skirt(["..12222W222333", "..1222WwW23333W", ".12232.W22W2333", ".1223222WwW2333", ".W2232222W2W333", "WwW2W22W2WwW2W3"], ".WwWwWwWwWwWwWwW")
-LEGS["lotus"] = (37, "\n".join(["..PppqqPppqqPppqP", "..2PpqP2PpqP2PpqP", ".122PqP22PqP22PqP", ".PpqPPPpqPPPpqPPP", ".PpqP2PpqP2PpqP2P", ".2PqP22PqP22PqP2P", "...P....P....P..", "....DDDd.DDDdd"]))
-LEGS["seasilk"] = (37, "\n".join(["..1223222222D333", "..1232222WW2D333", ".1222WW2WwwW2333", ".12WWwwWw22wW3W3", ".WWww22ww222wWwW", "Www2wWW2wWWw2wwW", ".WWWWwWWWWwWWWWw", "....DDDd.DDDdd"]))
+LEGS["lotus"] = (37, "\n".join(["..PppqqPppqqPppqP", "..2PpqP2PpqP2PpqP", ".122PqP22PqP22PqP", ".PpqPPPpqPPPpqPPP", ".PpqP2PpqP2PpqP2P", ".2PqP22PqP22PqP2P", "...P....P....P..", "....kkkK.kkkKK"]))
+LEGS["seasilk"] = (37, "\n".join(["..1223222222D333", "..1232222WW2D333", ".1222WW2WwwW2333", ".12WWwwWw22wW3W3", ".WWww22ww222wWwW", "Www2wWW2wWWw2wwW", ".WWWWwWWWWwWWWWw", "....kkkK.kkkKK"]))
 LEGS["mothsilk"] = skirt(["..122DBD22D22333", "..1222D222D22333", "..12222222D22333", ".1222DDD22D2DD333", ".122DBBBD2DBBBD3", ".1222DBD222DBD333"], ".WwWWwWWwWWwWWwW")
 LEGS["nightbloom"] = (37, "\n".join(["..1222222D222333", "..12222z2D222333", ".12222zZz2D2z333", ".12222.z22DzZz33", ".1D2D22D2D2zD333", ".DDdDDdDDdDDdDD3", "..D..D..D..D..D", "....kkKK.kkKKK"]))
 LEGS["emberweave"] = skirt(["..1222322zo23333", "..12223222oz3333", ".122232222o23333", ".122o2222oo2333o", ".2oozo22ozzoo3oz", ".ozzZzoozZZzozzZ"], ".zZ.zZ.zZ.zZz.Zz")
 LEGS["astral"] = skirt(["..12222222D333", "..12Z23222D3333", "..12223222D3Z33", ".112223Z22D3333", ".12Z222222D33Z33", ".1222Z2222DZ3333"], ".DDDDDDDDDDDDDDD")
+
+# ---- boots: shoes, since the hem hides the rest (to y 44; drawn with no line over them, so they tuck in under it)
+BOOTS["linen"] = (42, """
+....2233.2233
+....BBBB.BBBB
+....2223322233""")
+BOOTS["cotton"] = (43, """
+....1223.1223
+....222WW222WW""")
+BOOTS["wool"] = (44, "....123W.1233W")
+BOOTS["thistledown"] = (44, "....22DD.222DDd")
+BOOTS["lotus"] = (43, """
+....DllD.DllDD
+....PqppPPqppP""")
+BOOTS["seasilk"] = (44, "....DcCD.DDcCD")
+BOOTS["mothsilk"] = (44, "....WBBW.WWBBW")
+BOOTS["nightbloom"] = (44, "....DDzD.DDDzD")
+BOOTS["emberweave"] = (44, "....ozZo.oozZo")
+BOOTS["astral"] = (44, "....DWWDDDWWDD")
 
 OWN = {
     "linen": {"m": "#a8874e", "M": "#77592f", "B": "#6f93dc"},
@@ -385,3 +404,6 @@ OWN = {
 }
 HAIR = {"linen": "#7a4a26", "cotton": "#5a3a22", "wool": "#8a5a2e", "thistledown": "#5a3a22", "lotus": "#2a1c1a", "seasilk": "#a8743a", "mothsilk": "#6a3a5a",
         "nightbloom": "#1c2030", "emberweave": "#2a1a16", "astral": "#c8d0e8"}
+# The gloves: the letters of (hand, rim).
+GLOVES = {"linen": ("1", "B"), "cotton": ("2", "W"), "wool": ("2", "W"), "thistledown": ("2", "D"), "lotus": ("q", "D"), "seasilk": ("2", "D"),
+          "mothsilk": ("2", "D"), "nightbloom": ("2", "D"), "emberweave": ("2", "o"), "astral": ("2", "D")}

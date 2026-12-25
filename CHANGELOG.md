@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- Every plate, leather and robe set now has gloves and boots, 60 new pieces in all: Gauntlets and Boots from Smithing, Gloves and Boots from Crafting. Each takes 1 bar, hide or fabric, and each set's pair has its own look on you
+- A set's defence is now spread over five pieces, and a full set blocks the same as before. Armour you already own blocks about 20% less until you make its gloves and boots. The Bone Helmet (10 defence, was 14), Golem Helm (18, was 24) and Frostplate (51, was 64) follow, so they don't outdo the sets. So do Hunter's three sets, which take the gloves and boots of another set
+- Without gloves or boots, armour shows your bare hands and plain brown shoes. Gloves and boots don't count towards your armour tier, so wearing Hunter's pairs for their effect never lowers it
+- Hunter's Crocskin Boots are now called Mirecroc Boots, as the Crocskin set has boots of its own. Yours are renamed and still take 4% off the damage
 - Every basic leather and robe set, one every 10 levels up to 90, can now be made from skilling alone. Monsters around that level drop the same materials, slower, so fighting still helps
 - New leather sets: Crocskin (worn at 40, was Troll Hide), Stonehide (60, was Wyvern) and Mammoth (80, was Drakehide). New robes: Wool (now worn at 20, was Shroud), Thistledown (30, was Wool), Lotus (40, was Spider Silk), Sea Silk (50, was Harpy Feather), Nightbloom (70, was Wispweave) and Emberweave (80, was Phoenix). Stats, wear levels and Crafting levels are the same
 - Armour you own became the new set worn at the same level, and leftover Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix Plume became that level's new cloth. Wool Cloth stays Wool Cloth, for the sets worn at 20. Wyvern Scales became Stony Hide

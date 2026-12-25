@@ -363,7 +363,7 @@ namespace Lemrov
             c.AddTalent(t);
         }
 
-        /// <param name="tier">Armour tier (ArmourTiers) of a helmet, body or legs piece; 0 for anything else.</param>
+        /// <param name="tier">Armour tier (ArmourTiers) of armour with defence (ArmourTiers.HasTier); 0 for anything else.</param>
         static ItemDef Wear(ItemDef it, EquipSlot slot, int accuracy, int strength, int defence, string skillId, int level, int tier = 0)
         {
             it.Equip = new EquipStats { Slot = slot, Accuracy = accuracy, Strength = strength, Defence = defence, SkillId = skillId, Level = level, ArmourTier = tier };

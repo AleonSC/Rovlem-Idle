@@ -46,7 +46,11 @@ pass. Finish the content instead.
       (`Tools/ArtGen/art/craft_bench.py`), its icon in `art/item_icons/cloth.py`, and how it looks on you in `CAPE`/`BOOTS` (`art/worn/extras.py`) or
       `GLOVES` (`art/worn/looks.py`). A new effect needs its words in `GearEffects.Describe`, its place in `CombatFormulas` (so the forecasts count it) and a
       line in the `GearEffectsInFights` test.
-- [ ] A set of armour (`ArmourSet`, `GameContent.ArmourSetList`): a helmet, body and legs of one style, level and tier, `EquipStats.Set` on each, and one
+- [ ] Armour of a tier (plate, leather, robes) is five pieces: head, body, legs, gloves (plate: gauntlets) and boots, its defence split by `ContentDb.SetDef` (3, 8, 5, 2, 2). Gloves and
+      boots take 1 bar, hide or fabric and have defence alone: **defence or an effect, never both**. The ids are `<set>_gloves` (`_gauntlets`) and `<set>_boots`; how they look on you is in
+      `BOOTS` and `GLOVES` of `art/worn/plate.py`, `leather.py` or `robes.py`, the icons in `art/item_icons/gloves_boots.py`. The `SetsHaveGlovesAndBoots` test checks every set. A piece
+      that comes alone (a rare drop) goes by the same split, or it outdoes the set.
+- [ ] A set with a bonus (`ArmourSet`, `GameContent.ArmourSetList`): a helmet, body and legs of one style, level and tier, `EquipStats.Set` on each, and one
       `GearEffect` for wearing all three, within `GearEffects.Cap` (`Validate()` checks). Its stats are those of the armour worn at that level: the bonus is the extra.
       A Hunter's set is a row in `HunterSets` (`ContentDb.Hunter.cs`), its ids in `HUNTING_SETS` (`art/craft_bench.py`), and its worn rows and cuffs in
       `art/worn/hunting.py`; icons in `art/item_icons/` (`cloth.py`, `plate.py`). A line in the `ArmourSetsInFights` test.
@@ -65,7 +69,7 @@ pass. Finish the content instead.
       and `Anim/glove_<id>`.
 - [ ] Gear that only goes in one skill's set (an outfit, gloves, stealth gear) also shows while you work: `at_work.items(skill)` lists
       it, and `python3 anim.py workgear` draws it into `Art/WorkGear/<id>/`. Same test.
-- [ ] Armour (a helmet, body or legs piece with defence) has an armour tier: the last argument of `Wear(...)`, 1 to 10
+- [ ] Armour (a helmet, body, legs, gloves or boots piece with defence) has an armour tier (gloves and boots don't count towards yours): the last argument of `Wear(...)`, 1 to 10
       (`ArmourTiers.cs`; `Validate` checks, and that nothing else has one). It's set on the item, not worked out from
       its level, so a drop or a quest reward can give any tier. Guideline: the tier of the plate worn at about its
       level (one every 10 levels: tier 1 at 1, 2 at 10, 3 at 20 ... 10 at 90), so a tier never skips progression.
@@ -187,7 +191,8 @@ Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/i
       way round: every tier has a shape of its own, the one you see worn (see Item).
 - [ ] Long tools lean to the right, head at the top (a pen, nib down); everything else stands on the bottom of the frame.
 - [ ] Skilling outfits: a tunic or robe with sleeves out, no hat or legs, and one or two things that mark the trade (apron, hood, satchel).
-- [ ] Gloves: one mitt in the trade's colour, a gold cuff, a round badge. (Thieving's fingerguards are a tool, so they have fingers.)
+- [ ] An armour set's gloves have fingers and its boots come as a pair (`item_icons/gloves_boots.py`), in the set's own shape and colours.
+- [ ] Skill gloves: one mitt in the trade's colour, a gold cuff, a round badge. (Thieving's fingerguards are a tool, so they have fingers.)
 
 ## Skill (gathering or processing)
 - [ ] `ContentDb.Skill(c, id, name, kind, color, ink, verb, phrase, sound)`:

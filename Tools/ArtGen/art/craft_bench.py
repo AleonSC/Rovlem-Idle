@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFilter
 from . import arms
 from .core import hexc, shade
 from .craft_strip import INK, TAU, box, c3, jar, mul
+from .style_armour import ROBES
 
 STEPS, PARTS, SPIN = 12, 5, 4
 HOP, HOP_FRAMES, CRATE = 80, 7, 64
@@ -36,7 +37,7 @@ JEWEL = {"silver": ("#8890a4", "#ccd2de", "#f4f6fa"), "gold": ("#b0741c", "#e8b0
 FABRICS = ("cloth",) + tuple("cloth_" + k for k in "linen wool thistle lotus seasilk moth nightbloom ember astral".split())  # ContentDb.RobeTiers, all woven
 SEWN = ("bowstring", "thread") + FABRICS
 # Hunter's capes, boots and gloves (ContentDb.Hunter HunterGear, Crafting's "Hunting Gear" group).
-HUNTING_GEAR = ("harefoot_boots", "foxtail_cape", "boartusk_gloves", "crocskin_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak")
+HUNTING_GEAR = ("harefoot_boots", "foxtail_cape", "boartusk_gloves", "mirecroc_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak")
 # Hunter's armour sets (HunterSets, the "Hunting Sets" group): all three are hide, the staghorn robe too.
 HUNTING_SETS = tuple(s + p for s, ps in (("bearhide", ("_helmet", "_leggings", "_coat")), ("wolfpelt", ("_coif", "_chaps", "_body")),
                                          ("staghorn", ("_hat", "_robe_bottom", "_robe_top"))) for p in ps)
@@ -51,9 +52,9 @@ def kind(node_id):
         return "glass"
     if i in HUNTING_GEAR + HUNTING_SETS:
         return "leather"
-    if i in SEWN or i.endswith(("_hat", "_robe_top", "_robe_bottom")):
+    if i in SEWN or i.endswith(("_hat", "_robe_top", "_robe_bottom")) or i.endswith(("_gloves", "_boots")) and i.rsplit("_", 1)[0] in ROBES:
         return "cloth"
-    if i == "bellows" or i.endswith(("_coif", "_chaps", "_body")):
+    if i == "bellows" or i.endswith(("_coif", "_chaps", "_body", "_gloves", "_boots")):
         return "leather"
     if i.endswith(("_ring", "_amulet", "_band", "_pendant")):
         return "jewel"

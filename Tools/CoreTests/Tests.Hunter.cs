@@ -394,7 +394,7 @@ static partial class Tests
         Check(Caught(g, "beast_deer") > caught && g.State.Bank.Count("crowned_antler") == had, "just missed");
     }
 
-    static readonly string[] HunterPieces = { "harefoot_boots", "foxtail_cape", "boartusk_gloves", "crocskin_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak" };
+    static readonly string[] HunterPieces = { "harefoot_boots", "foxtail_cape", "boartusk_gloves", "mirecroc_boots", "ramhorn_gloves", "golden_mantle", "frostpaw_boots", "sabreclaw_gloves", "whitestag_cloak" };
 
     /// <summary>A fighter at 99 with a sword, one piece on (null: none), fighting this monster.</summary>
     static Game PieceGame(string piece, string monster, IRng rng = null, string weapon = "iron_sword", string stance = null)
@@ -454,6 +454,12 @@ static partial class Tests
         Check(g.BestFor(EquipSlot.Cape).Id == "foxtail_cape", "your pick stays");
         g.State.Bank.Add("golden_mantle", 1);
         Check(g.BestFor(EquipSlot.Cape).Id == "golden_mantle", "but more double loot beats some");
+        // Gloves and boots of an armour set fill an empty slot, but an effect you picked stays.
+        g.State.Bank.Add("frostpaw_boots", 1);
+        g.State.Bank.Add("astralite_boots", 1);
+        Check(g.BestFor(EquipSlot.Boots).Id == "astralite_boots", "empty: the set's boots, for their defence");
+        g.Equip("frostpaw_boots");
+        Check(g.BestFor(EquipSlot.Boots).Id == "frostpaw_boots", "your Frostpaw Boots stay");
         // They go in every combat set, and need the level in any one style.
         var low = NewGame();
         low.State.Bank.Add("harefoot_boots", 1);
@@ -515,8 +521,8 @@ static partial class Tests
             "the first only: " + string.Join(",", tuskHits.ConvertAll(x => x.ToString()).ToArray()) + " for " + string.Join(",", plainHits.ConvertAll(x => x.ToString()).ToArray()));
         Check(CombatFormulas.SecondsPerKill(content, with("boartusk_gloves").State, foe) <= CombatFormulas.SecondsPerKill(content, none.State, foe), "the forecast knows");
 
-        // Crocskin: 4% less damage, on top of Hardy's share; Ramhorn: 2% critical chance.
-        Check(Math.Abs(PlayerHealth.DamageTaken(content, with("crocskin_boots").State) - 0.96) < 1e-9 && Math.Abs(PlayerHealth.DamageTakenSteady(content, with("crocskin_boots").State) - 0.96) < 1e-9, "4% less");
+        // Mirecroc: 4% less damage, on top of Hardy's share; Ramhorn: 2% critical chance.
+        Check(Math.Abs(PlayerHealth.DamageTaken(content, with("mirecroc_boots").State) - 0.96) < 1e-9 && Math.Abs(PlayerHealth.DamageTakenSteady(content, with("mirecroc_boots").State) - 0.96) < 1e-9, "4% less");
         Check(Math.Abs(CombatFormulas.CritChance(content, with("ramhorn_gloves").State) - CombatFormulas.CritChance(content, none.State) - 0.02) < 1e-9, "2% crits");
 
         // Frostpaw: slower monsters, but not in Cautious, where you wait for them.
@@ -667,12 +673,12 @@ static partial class Tests
         Func<string, Game> plain = id => { var row = Array.Find(HunterSetsLike, r => r[0] == id); return ArmourGame(new[] { row[3], row[4], row[5] }, row[2]); };
         var foe = content.Monster("stone_golem");
 
-        // Bearhide: 8% less, adding to Crocskin's 4%, in the forecast too.
+        // Bearhide: 8% less, adding to Mirecroc's 4%, in the forecast too.
         var bear = full("bearhide");
         Check(Math.Abs(PlayerHealth.DamageTaken(content, bear.State) - 0.92) < 1e-9, "8% less");
         Check(CombatFormulas.DamageTakenPerKill(content, bear.State, foe) < CombatFormulas.DamageTakenPerKill(content, plain("bearhide").State, foe), "the forecast knows");
-        bear.State.Bank.Add("crocskin_boots", 1);
-        bear.Equip("crocskin_boots");
+        bear.State.Bank.Add("mirecroc_boots", 1);
+        bear.Equip("mirecroc_boots");
         Check(Math.Abs(PlayerHealth.DamageTaken(content, bear.State) - 0.88) < 1e-9, "12% with the boots");
 
         // Wolfpelt: 3 points more critical chance.

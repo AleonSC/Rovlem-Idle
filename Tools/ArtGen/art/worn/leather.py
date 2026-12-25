@@ -1,6 +1,6 @@
 """The ten leather sets, side view. 1 2 3 4 the hide light to dark, D d the trim colour and its shade."""
 
-HEAD, BODY, LEGS = {}, {}, {}
+HEAD, BODY, LEGS, BOOTS = {}, {}, {}, {}
 
 # ---- hoods and caps: the face shows, each hide has its own animal
 HEAD["leather"] = (13, """
@@ -332,23 +332,95 @@ BODY["rifthide"] = (24, """
 ..22z222z22.33z33
 ..2.z.2z.2..3.z.3""")
 
-# ---- chaps and boots
-def _legs(a, b, c, d, e, f, g, h):
-    return (37, "\n".join((a, b, c, d, e, f, g, h)))
+# ---- chaps, in plain shoes: the set's own feet are its BOOTS
+def _legs(a, b, c, d, e, f):
+    return (37, "\n".join((a, b, c, d, e, f, "....kkkK.kkKK", "....kkkkKkkkkK")))
 
 
-LEGS["leather"] = _legs("....122D.223d", "....122D.223d", "....122D.223d", "....222D.233d", "....kkkK.kkKK", "....kkkK.kkKK", "....kkkK.kkKK", "....kkkkKkkkkK")
-LEGS["hardleather"] = _legs("....1223.2233", "....1223.2233", "...DDDDD.DDDDD", "...12223.12233", "....1223.2233", "....1223.2233", "....DDDD.DDDD", "....44444444444")
-LEGS["snakeskin"] = _legs("....1D23.2D33", "....DDD3.DDD3", "....1D23.2D33", "....2223.2333", "....1D23.2D33", "....DDD3.DDD3", "....bbbb.bbbb", "....2223322233b")
-LEGS["pigskin"] = _legs("....1223.2233", "....12D3.22D3", "....1223.2233", "....DdDd.DdDd", "....1223.2233", "....12D3.22D3", "....kkkK.kkKK", "....kkkkKkkkkK")
-LEGS["crocskin"] = _legs("....1242.2243", "....1422.2433", "....1242.2243", "...DDDDD.DDDDD", "....1242.2243", "....1422.2433", "....1242.2243", "...2222WW2222WW")
-LEGS["stonehide"] = _legs("....1223.1223", "....2D33.2233", "....1223.1D23", "...412224.12223", "...4D2234.22333", "....1223.1223", "....2233.2233", "...1222D31222D3")
-LEGS["frostfur"] = _legs("....DDdd.DDdd", "....DDdd.DDdd", "....DDdd.DDdd", "...WWWWW.WWWWW", "...wWwWw.wWwWw", "....1223.2233", "....1223.2233", "...12223312223 3")
-LEGS["shadowhide"] = _legs("....1223.2233", "....12z3.22z3", "....1223.2233", "....2223.2333", "....VVVV.VVVV", "....VzVV.VzVV", "....2233.2333", "....VVVVzVVVVVz")
-LEGS["mammoth"] = _legs("....1223.2123", "...12212.21223", "...12232.22123", "...13213.21323", "..122123.212233", "..122322.221233", "..123232.232333", "..2i2i2322i2i23")
-LEGS["rifthide"] = _legs("....1z23.2z33", "....12z3.22z3", "....1z23.2z33", "....z223.z233", "....VVVV.VVVV", "....VzVV.VzVV", "....VVzV.VVzV", "....VVVVVVVVVVV")
+LEGS["leather"] = _legs("....122D.223d", "....122D.223d", "....122D.223d", "....222D.233d", "....122D.223d", "....222D.233d")
+LEGS["hardleather"] = _legs("....1223.2233", "....1223.2233", "...DDDDD.DDDDD", "...12223.12233", "....1223.2233", "....1223.2233")
+LEGS["snakeskin"] = _legs("....1D23.2D33", "....DDD3.DDD3", "....1D23.2D33", "....2223.2333", "....1D23.2D33", "....DDD3.DDD3")
+LEGS["pigskin"] = _legs("....1223.2233", "....12D3.22D3", "....1223.2233", "....DdDd.DdDd", "....1223.2233", "....12D3.22D3")
+LEGS["crocskin"] = _legs("....1242.2243", "....1422.2433", "....1242.2243", "....1422.2433", "....1242.2243", "....1422.2433")
+LEGS["stonehide"] = _legs("....1223.1223", "....2D33.2233", "....1223.1D23", "...412224.12223", "...4D2234.22333", "....1223.1223")
+LEGS["frostfur"] = _legs("....DDdd.DDdd", "....DDdd.DDdd", "....DDdd.DDdd", "...WWWWW.WWWWW", "...wWwWw.wWwWw", "....1223.2233")
+LEGS["shadowhide"] = _legs("....1223.2233", "....12z3.22z3", "....1223.2233", "....2223.2333", "....1z23.2z33", "....2233.2333")
+LEGS["mammoth"] = _legs("....1223.2123", "...12212.21223", "...12232.22123", "...13213.21323", "..122123.212233", "..122322.221233")
+LEGS["rifthide"] = _legs("....1z23.2z33", "....12z3.22z3", "....1z23.2z33", "....z223.z233", "....1z23.2z33", "....12z3.22z3")
+
+# ---- boots (to y 44, over the chaps)
+BOOTS["leather"] = (39, """
+...12222.12223
+...DdDdD.DdDdD
+....33D3.33D3
+....22D3.22D3
+....33D3.33D3
+....2222322223""")
+BOOTS["hardleather"] = (39, """
+...DDDDD.DDDDD
+....1223.2233
+....KKYK.KKYK
+....1223.2233
+....2233.2333
+....2223D2223 D""")
+BOOTS["snakeskin"] = (39, """
+...bbbbb.bbbbb
+....1D23.2D33
+....DDD3.DDD3
+....1D23.2D33
+....2223.2333
+....22e2b22e2 b""")
+BOOTS["pigskin"] = (40, """
+...ppppp.pppp3
+....DdDd.DdDd
+....1223.2233
+....1223.2233
+....222DD222DD""")
+BOOTS["crocskin"] = (39, """
+...DDDDD.DDDDD
+...D2D2D.D2D2D
+....1422.2433
+....1242.2243
+....1422.2433
+...2222WW2222WW""")
+BOOTS["stonehide"] = (39, """
+...DdDdD.DdDdD
+...12224.12224
+...44444.44444
+....1223.1223
+....4444.4444
+...12224312224 3""")
+BOOTS["frostfur"] = (40, """
+...WWWWW.WWWWW
+...wWwWw.wWwWw
+....DDDd.DDDd
+....1223.2233
+...WWWW33WWWW3""")
+BOOTS["shadowhide"] = (38, """
+...2...3.2...3
+...12.33.12.33
+...12233.12233
+....1z23.2z33
+....2233.2333
+....z233.z233
+...22223322223""")
+BOOTS["mammoth"] = (39, """
+...12212.21223
+..132313.213233
+..DDDYDD.DDDYDD
+..122123.212233
+..132322.231233
+..2i2i2322i2i23""")
+BOOTS["rifthide"] = (39, """
+...z.zVz.z.zVz
+...VVzVV.VVzVV
+....VzVV.VzVV
+....VVzV.VVzV
+....VzVV.VzVV
+...VVVVzVVVVVz""")
 
 OWN = {
     "leather": {}, "hardleather": {}, "snakeskin": {"b": "#e0cf9a", "e": "#ffc23a"}, "pigskin": {"p": "#f2b8ac"}, "crocskin": {"e": "#ffc23a"}, "frostfur": {}, "stonehide": {"e": "#ffb02e"},
     "shadowhide": {"z": "#8fd8c8"}, "mammoth": {"i": "#fbf3da", "j": "#d8c49a"}, "rifthide": {"z": "#7ff0e0", "Z": "#eafffb", "V": "#0d0818"},
 }
+RIM = {"rifthide": "z"}  # the gloves are the hide, a little lighter; the rim is the set's trim (D) but for these

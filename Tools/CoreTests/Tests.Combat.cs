@@ -120,14 +120,14 @@ static partial class Tests
     static readonly string[] PlateTiers = { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" };
 
     /// <summary>A player at <paramref name="level"/> in every combat skill wearing a full plate set of
-    /// <paramref name="tier"/> (sword, helmet, body, legs, shield), or nothing at <see cref="ArmourTiers.None"/>.</summary>
+    /// <paramref name="tier"/> (sword, helmet, body, legs, gauntlets, boots, shield), or nothing at <see cref="ArmourTiers.None"/>.</summary>
     static Game Fighter(int level, int tier, int seed = 1)
     {
         var g = NewGame(seed);
         foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, level);
         if (tier > ArmourTiers.None)
         {
-            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(PlateTiers[tier - 1] + "_" + piece, 1);
+            foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "gauntlets", "boots", "shield" }) g.State.Bank.Add(PlateTiers[tier - 1] + "_" + piece, 1);
             g.EquipBest();
         }
         return g;
@@ -191,7 +191,7 @@ static partial class Tests
         }
     }
 
-    /// <summary>Leather (Archery) and robes (Sorcery) of each tier, worst first, as head / body / legs ids (null: the style
+    /// <summary>Leather (Archery) and robes (Sorcery) of each tier, worst first, as set names (null: the style
     /// has no set of that tier).</summary>
     static readonly string[][] StyleArmourTiers = {
         new[] { "leather", "hardleather", "snakeskin", "pigskin", "crocskin", "frostfur", "stonehide", "shadowhide", "mammoth", "rifthide" },
@@ -210,7 +210,7 @@ static partial class Tests
             {
                 string n = StyleArmourTiers[k][t - 1];
                 if (n == null) continue;
-                var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom" };
+                var pieces = k == 0 ? new[] { n + "_coif", n + "_body", n + "_chaps", n + "_gloves", n + "_boots" } : new[] { n + "_hat", n + "_robe_top", n + "_robe_bottom", n + "_gloves", n + "_boots" };
                 var g = Fighter(m.CombatLevel, ArmourTiers.None);
                 foreach (var id in pieces) g.State.Bank.Add(id, 1);
                 g.State.Bank.Add(PlateTiers[t - 1] + "_shield", 1);
@@ -224,13 +224,14 @@ static partial class Tests
     }
 
     /// <summary>Armour tiers are set on the items (copper, leather and linen tier 1 ... astralite, rifthide and astral
-    /// tier 10; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (a gap counts
+    /// tier 10; rare pieces their own; non-armour none). Your tier is the average of helmet, body and legs (gloves and boots don't count; a gap counts
     /// as none), rounded down. A monster's tier is a suggestion only: it never changes its hits.</summary>
     static void ArmourTierLabel()
     {
         for (int t = 1; t <= ArmourTiers.Max; t++)
         {
-            foreach (var id in new[] { PlateTiers[t - 1] + "_helmet", StyleArmourTiers[0][t - 1] + "_body", StyleArmourTiers[1][t - 1] + "_robe_bottom" })
+            foreach (var id in new[] { PlateTiers[t - 1] + "_helmet", StyleArmourTiers[0][t - 1] + "_body", StyleArmourTiers[1][t - 1] + "_robe_bottom",
+                PlateTiers[t - 1] + "_gauntlets", StyleArmourTiers[0][t - 1] + "_boots", StyleArmourTiers[1][t - 1] + "_gloves" })
                 if (!id.StartsWith("_")) Check(content.Item(id).Equip.ArmourTier == t, id + " is tier " + t);
             Check(content.Item(PlateTiers[t - 1] + "_shield").Equip.ArmourTier == ArmourTiers.None && content.Item(PlateTiers[t - 1] + "_sword").Equip.ArmourTier == ArmourTiers.None, "shields and weapons have no tier");
         }
@@ -240,6 +241,9 @@ static partial class Tests
         Check(ArmourTiers.Of(content, g.State) == 4, "full steel is tier 4");
         Check(g.Unequip(EquipSlot.Head), "helmet off");
         Check(ArmourTiers.Of(content, g.State) == 2, "a missing helmet pulls steel down to tier 2");
+        var hands = Fighter(40, 4);
+        Check(hands.Unequip(EquipSlot.Gloves) && hands.Unequip(EquipSlot.Boots) && ArmourTiers.Of(content, hands.State) == 4, "gauntlets and boots don't count: an effect pair keeps your tier");
+        Check(content.Item("mirecroc_boots").Equip.ArmourTier == ArmourTiers.None && content.Item("gloves_mining").Equip.ArmourTier == ArmourTiers.None, "gloves and boots without defence have no tier");
         Check(ArmourTiers.Of(content, NewGame().State) == ArmourTiers.None, "nothing worn: none");
         var skel = content.Monster("skeleton");
         Check(skel.ArmourTier == 3 && ArmourTiers.Behind(skel, 3) == 0 && ArmourTiers.Behind(skel, 1) == 2 && ArmourTiers.Behind(skel, 6) == 0, "tiers behind");
@@ -273,7 +277,7 @@ static partial class Tests
             foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, 90);
             g.DevOpenAllAreas();
             g.State.Bank.Add("starforged_sword", 1);
-            if (armour) foreach (var id in new[] { "starforged_helmet", "starforged_platebody", "starforged_platelegs", "starforged_shield" }) g.State.Bank.Add(id, 1);
+            if (armour) foreach (var id in new[] { "starforged_helmet", "starforged_platebody", "starforged_platelegs", "starforged_gauntlets", "starforged_boots", "starforged_shield" }) g.State.Bank.Add(id, 1);
             g.EquipBest();
             g.State.Bank.Add("moonray", 100000);
             g.SetFood("moonray");
@@ -570,7 +574,7 @@ static partial class Tests
                 foreach (var sk in new[] { SkillIds.Melee, SkillIds.Hitpoints }) g.State.Skill(sk).Xp = XpTable.XpForLevel(lvl);
                 if (geared)
                 {
-                    foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) g.State.Bank.Add((m == "elder_drake" ? "starforged_" : "starsteel_") + p, 1);
+                    foreach (var p in new[] { "sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody" }) g.State.Bank.Add((m == "elder_drake" ? "starforged_" : "starsteel_") + p, 1);
                     g.EquipBest();
                     g.State.Bank.Add("moonray", 100000);
                     g.SetFood("moonray");
@@ -1179,7 +1183,7 @@ static partial class Tests
         int crits = 0, biggest = 0;
         l.CombatHit += h => { if (h.ByPlayer && h.Crit) { crits++; if (h.AbilityId == null) biggest = Math.Max(biggest, h.Damage); } };
         // Starsteel plate: every monster swing lands here, and its hits roll their min hit, so armour keeps them small.
-        foreach (var id in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_shield" }) l.State.Bank.Add(id, 1);
+        foreach (var id in new[] { "starsteel_helmet", "starsteel_platebody", "starsteel_platelegs", "starsteel_gauntlets", "starsteel_boots", "starsteel_shield" }) l.State.Bank.Add(id, 1);
         l.EquipBest();
         PlayerHealth.Ensure(l.Content, l.State);
         PlayerHealth.Hurt(l.Content, l.State, PlayerHealth.Max(l.Content, l.State) / 2); // room for lifesteal to heal
