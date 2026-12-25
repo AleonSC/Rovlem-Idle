@@ -13,7 +13,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Herblore potions and Arcana's philters give about 17% more XP, and Mining's rocks from Starsteel up (Ruby and Diamond too) 9%
 - Daily tasks that ask for arrows or glyphs ask for more of them, since a craft makes several
 - Shop on phones: the price tags on the Skills tab say BUY and LOCKED again (they had lost their last letter: "BU", "LOCKE"), and the price no longer touches the tag's bottom edge. The Reaper's Hall's tags got the same fix
-- Shop: everything stands on its shelf at the same height, on every tab. Some icons sank into the board and others floated a little
+- Shop, Trading Post and Reaper's Hall: everything stands on its shelf, and on the counter, at the same height. Some icons sank into the board and others floated a little
 
 ## 2026-12-24
 

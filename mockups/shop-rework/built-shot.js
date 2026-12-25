@@ -8,7 +8,7 @@ p.on('console',m=>m.type()=='error'||m.text().startsWith('missing')?console.log(
 const root=path.resolve(__dirname,'../..'),srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(f)]||'text/plain'});r.end(d)})}).listen(0,'127.0.0.1');
 await new Promise(r=>srv.on('listening',r));await p.goto(`http://127.0.0.1:${srv.address().port}/mockups/shop-rework/index.html`);
 if(process.env.FONT)await p.evaluate(f=>{window.FONT=f},process.env.FONT);
-for(const f of['built-data.js','built.js'])await p.addScriptTag({path:path.join(__dirname,f)});
+for(const f of['built-data.js','standing.js','built.js'])await p.addScriptTag({path:path.join(__dirname,f)});
 await p.evaluate(()=>{const s=new Map(SELLS.map(x=>[x[0],x]));window.BANK2=BANK.map(b=>({it:s.get(b[0]),n:b[2],locked:!!b[4]})).filter(b=>b.it)});
 if(check){const bad=await p.evaluate(async([z,sizes])=>{const host=document.createElement('div');document.getElementById('out').replaceChildren(host);const at=await mount(host),seen={};let n=0;
   const states=[{},{lvl:62,tools:0,workers:0,Efficiency:0,Thrift:0,Surplus:0,bars:0,outfit:0},{lvl:99,tools:5,workers:4,bars:400,outfit:0,Efficiency:20,Thrift:10,Surplus:10},{lvl:1,tools:0,workers:0,Efficiency:0,Thrift:0,Surplus:0,bars:0,outfit:0}];

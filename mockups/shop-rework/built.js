@@ -53,7 +53,7 @@ function cosmeticBays(slot){const l=COSMETICS.filter(c=>c.slot==slot).map((c,i)=
  return{bays:[[null,l]],base:el('shop-base-line',tx(SLOTS.find(s=>s[0]==slot)[3],'shop-base-note'))}}
 
 // ---------------- The page ----------------
-/** Art.Standing: paint moves it. */
+/** Art.Standing (standing.js moves it). */
 const standing=(...k)=>el('standing',k);
 const picture=(g,stand)=>g.c?el(/Frame|Background/.test(g.c.slot)?'shop-painting':'shop-cosmetic',preview(g.c)):standing(pic(g.art,'shop-good-shade'),pic(g.art,'shop-good-icon'));
 const newTag=()=>tx('NEW','gold-tag small shop-good-new');
@@ -135,10 +135,7 @@ function built(at,o,w,h){const v=o.tab,P=!!o.portrait,lit=!!o.look,data=o.data||
 
 /** Tinted and sliced backgrounds drawn once per element, as Unity draws them. */
 const IMGS={},load=u=>IMGS[u]=IMGS[u]||new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{console.log('missing '+u);r(null)};i.src=u});
-/** Art.BlankRows. */
-const blank=i=>{const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,i.width,i.height).data;let p=d.length/4-1;while(p>=0&&d[p*4+3]<40)p--;return p<0?1:i.height-1-Math.floor(p/i.width)};
-async function paint(root){for(const e of root.querySelectorAll('.standing')){const i=await load(/url\("([^"]+)"\)/.exec(e.lastChild.style.backgroundImage)[1]);if(i)e.style.translate='0 '+100*(blank(i)-1)/i.height+'%'}
- for(const e of root.querySelectorAll('div')){const c=getComputedStyle(e),u=/url\("([^"]+)"\)/.exec(c.backgroundImage),t=c.getPropertyValue('--tint').trim(),v=n=>parseFloat(c.getPropertyValue('--s-'+n))||0,l=v('left'),T=v('top'),r=v('right'),b=v('bottom'),sliced=l||T||r||b,tint=t&&t!='none';
+async function paint(root){await standAll(root);for(const e of root.querySelectorAll('div')){const c=getComputedStyle(e),u=/url\("([^"]+)"\)/.exec(c.backgroundImage),t=c.getPropertyValue('--tint').trim(),v=n=>parseFloat(c.getPropertyValue('--s-'+n))||0,l=v('left'),T=v('top'),r=v('right'),b=v('bottom'),sliced=l||T||r||b,tint=t&&t!='none';
   if(!u||!(tint||sliced)||c.display=='none')continue;const i=await load(u[1]),w=e.clientWidth,h=e.clientHeight;if(!i||!w||!h)continue;const cv=document.createElement('canvas');cv.width=w;cv.height=h;const x=cv.getContext('2d');x.imageSmoothingEnabled=!sliced&&/fade|glow|slot_fill/.test(u[1]);const k=v('scale')||1,tile=c.getPropertyValue('--s-type').trim()=='tiled';
   if(sliced){const X=[[0,l,0,l*k],[l,i.width-l-r,l*k,w-(l+r)*k],[i.width-r,r,w-r*k,r*k]],Y=[[0,T,0,T*k],[T,i.height-T-b,T*k,h-(T+b)*k],[i.height-b,b,h-b*k,b*k]];
    X.forEach((a,m)=>Y.forEach((q,n)=>{if(!a[1]||!q[1]||a[3]<=0||q[3]<=0)return;const tw=tile&&m==1?a[1]*k:a[3],th=tile&&n==1?q[1]*k:q[3];for(let p=0;p<a[3]-.01;p+=tw)for(let o=0;o<q[3]-.01;o+=th){const cw=Math.min(tw,a[3]-p),ch=Math.min(th,q[3]-o);x.drawImage(i,a[0],q[0],a[1]*cw/tw,q[1]*ch/th,a[2]+p,q[2]+o,cw,ch)}}))}

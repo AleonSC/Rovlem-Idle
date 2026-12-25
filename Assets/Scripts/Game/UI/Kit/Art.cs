@@ -22,7 +22,7 @@ namespace Lemrov.Unity.UI
         /// <summary>texture -> the blank rows under its drawing.</summary>
         static readonly Dictionary<Texture2D, int> feet = new Dictionary<Texture2D, int>();
 
-        /// <summary>The blank rows under what a picture draws. Only for art PixelArtImporter makes readable (Items, Upgrades);
+        /// <summary>The blank rows under what a picture draws. Only for art PixelArtImporter makes readable (Items, Upgrades, Hall);
         /// 1, the usual, when it can't be read.</summary>
         static int BlankRows(Texture2D tex)
         {
@@ -136,14 +136,21 @@ namespace Lemrov.Unity.UI
 
         /// <summary>Stands pictures of <paramref name="tex"/> on a shelf by what is drawn, not by the picture's edge: a box over the
         /// whole parent (which must be as tall as the picture), lowered or raised so every drawing's foot is on the same line,
-        /// the one a picture with the usual one blank row under it stands on. Put the picture and its shadow in it.</summary>
+        /// the one a picture with the usual one blank row under it stands on. Put the picture and its shadow in it. For pictures
+        /// swapped later (<see cref="Set"/>), <see cref="Stand"/> moves the box again.</summary>
         public static VisualElement Standing(Texture2D tex, params VisualElement[] pictures)
         {
             var box = Ui.Div("standing");
             box.pickingMode = PickingMode.Ignore;
-            if (tex != null) box.style.translate = new Translate(0, Length.Percent(100f * (BlankRows(tex) - 1) / tex.height));
+            Stand(box, tex);
             foreach (var p in pictures) box.Add(p);
             return box;
+        }
+
+        /// <summary>Moves a <see cref="Standing"/> box to suit <paramref name="tex"/>.</summary>
+        public static void Stand(VisualElement box, Texture2D tex)
+        {
+            if (tex != null) box.style.translate = new Translate(0, Length.Percent(100f * (BlankRows(tex) - 1) / tex.height));
         }
 
         /// <summary>A sprite element with nothing in it yet, for icons filled in later with <see cref="Set"/>
