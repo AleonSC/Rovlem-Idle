@@ -12,6 +12,10 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: The Straw Dummy drops Basic Bark, not Logs
+- Decision: "make straw dummies drop basic bark instead of logs". The Wooden Dummy keeps its Logs.
+- Why: not given.
+
 ## 2026-12-25: Armour sets get gloves and boots (mockups/gloves-boots)
 - Decision: every plate, leather and robe set gets gloves and boots, five pieces in all. The owner said yes to a mockup of tiers 1, 5 and 10 first, made after the new
   basic sets were in.

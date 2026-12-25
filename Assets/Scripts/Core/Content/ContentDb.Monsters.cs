@@ -14,7 +14,7 @@ namespace Lemrov
             // Training Yard: dummies to practise on. They barely hit back, but with no HP regen a long fight still needs food.
             var straw = c.AddMonster(new MonsterDef { Id = "straw_dummy", Weakness = SkillIds.Melee, Name = "Straw Dummy", Hitpoints = 8, MaxHit = 1, AttackLevel = 1, DefenceLevel = 1, AttackSeconds = 4.0 });
             straw.Drops.Add(new Drop("coins", 1, 1, 0.5));
-            straw.Drops.Add(Drop.AsCargo("log_normal", 2, 2, 0.65));
+            straw.Drops.Add(Drop.AsCargo("bark_basic", 2, 2, 0.65));
             straw.Drops.Add(new Drop("wooden_sword", 1, 1, 0.02)); // tier 0 weapons: one each, never crafted
             var wooden = c.AddMonster(new MonsterDef { Id = "wooden_dummy", Weakness = SkillIds.Ranged, Name = "Wooden Dummy", Hitpoints = 12, MaxHit = 2, AttackLevel = 1, DefenceLevel = 3, AttackSeconds = 3.6 });
             wooden.Drops.Add(new Drop("coins", 1, 1, 0.6));

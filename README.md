@@ -815,7 +815,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
   Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
-  for Crafting XP.
+  for Crafting XP. The Straw Dummy drops it too.
 
 - **Construction and the Home** (`Core/Home/Home.cs`, `Game.Home.cs`, `ContentDb.Construction.cs`,
   `SaveSerializer.Home.cs`, `HomePanel*.cs`, `home.uss`): Construction makes furniture items (`ItemDef.Furniture`).

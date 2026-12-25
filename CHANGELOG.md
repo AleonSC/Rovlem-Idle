@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- The Straw Dummy now drops Basic Bark instead of Logs (2 at a time, same chance as before)
 - Every plate, leather and robe set now has gloves and boots, 60 new pieces in all: Gauntlets and Boots from Smithing, Gloves and Boots from Crafting. Each takes 1 bar, hide or fabric, and each set's pair has its own look on you
 - A set's defence is now spread over five pieces, and a full set blocks the same as before. Armour you already own blocks about 20% less until you make its gloves and boots. The Bone Helmet (10 defence, was 14), Golem Helm (18, was 24) and Frostplate (51, was 64) follow, so they don't outdo the sets. So do Hunter's three sets, which take the gloves and boots of another set
 - Without gloves or boots, armour shows your bare hands and plain brown shoes. Gloves and boots don't count towards your armour tier, so wearing Hunter's pairs for their effect never lowers it
