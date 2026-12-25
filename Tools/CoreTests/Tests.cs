@@ -101,7 +101,7 @@ static partial class Tests
         Run("Wiki: node, monster and pet tooltips", OtherTips);
         Run("Selling items", Selling);
         Run("Side sources: Sailing and Thieving materials stay at 50-75% of their own skill", SideSourceRates);
-        Run("Side sources: combat's materials: 1-2 signature ones at 50-75%, the rest under 75%", CombatSideRates);
+        Run("Side sources: combat's materials stay small: at most a quarter of kills, under 75% of their skill's rate", CombatSideRates);
         Run("Combat: the first monsters' loot stays small and grows with their toughness", EarlyLootStaysSmall);
         Run("Side sources: a dungeon's chests stay under 75% of other skills", ChestSideRates);
         Run("Side sources: other skills' materials from gathering nodes stay under 75%", GatheringSideRates);

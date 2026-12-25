@@ -525,27 +525,27 @@ static partial class Tests
         var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(f.State));
         Check(saved.ScoutingReportsOff && !SaveSerializer.FromJson(SaveSerializer.ToJson(GameState.CreateNew("q", "T", T0))).ScoutingReportsOff, "the switch is saved; on by default");
 
-        // A report's extra roll skips cargo (other skills' materials): the straw dummy's logs come once a kill, its coins twice.
+        // A report's extra roll skips cargo (other skills' materials): the straw dummy's bark comes once a kill, its coins twice.
         var straw = content.Monster("straw_dummy");
-        Check(straw.Drops.Exists(d => d.ItemId == "log_normal" && d.Cargo) && straw.Drops.Exists(d => d.ItemId == ItemIds.Coins && !d.Cargo), "logs are cargo, coins aren't");
+        Check(straw.Drops.Exists(d => d.ItemId == "bark_basic" && d.Cargo) && straw.Drops.Exists(d => d.ItemId == ItemIds.Coins && !d.Cargo), "bark is cargo, coins aren't");
         var r = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 });
         r.DevGive(ItemIds.ScoutingReport, 2);
-        double lootLogs = 0, lootCoins = 0;
+        double lootBark = 0, lootCoins = 0;
         r.MonsterKilled += id =>
         {
             foreach (var st in ((CombatAction)r.CurrentAction).LastLoot)
             {
-                if (st.ItemId == "log_normal") lootLogs += st.Count;
+                if (st.ItemId == "bark_basic") lootBark += st.Count;
                 if (st.ItemId == ItemIds.Coins) lootCoins += st.Count;
             }
         };
         Check(r.StartCombat("straw_dummy", out why), "fight with reports: " + why);
         r.Tick(30);
         double rk = r.State.Stats.Get(Stat.Kills("straw_dummy"));
-        var logs = straw.Drops.Find(d => d.ItemId == "log_normal");
+        var bark = straw.Drops.Find(d => d.ItemId == "bark_basic");
         var coin = straw.Drops.Find(d => d.ItemId == ItemIds.Coins);
-        Check(rk >= 3 && lootLogs == rk * logs.Min && lootCoins == (rk + 2) * coin.Min,
-            "reports roll the coins again, not the logs: " + rk + " kills, " + lootLogs + " logs, " + lootCoins + " coins");
+        Check(rk >= 3 && lootBark == rk * bark.Min && lootCoins == (rk + 2) * coin.Min,
+            "reports roll the coins again, not the bark: " + rk + " kills, " + lootBark + " bark, " + lootCoins + " coins");
     }
 }
 

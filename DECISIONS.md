@@ -12,6 +12,29 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Monsters drop much less of the basic materials
+- Decision: "Cut other monsters too", after being offered: each logs, ore, fibre and fish drop becomes 1 to half its old
+  most, on at most 25% of kills (about a third of before), and told that it breaks the rule that a monster gives its main
+  material at 50-75% of the skilling rate. That floor is gone; the 75% cap stays.
+- Claude's call, not the owner's: the Goblin's coins went from 4-15 to 6-22 (same chance) so its loot is still worth more
+  than a Cow's.
+- Coins: "Leave coins as they are". The loot value this takes away is not made up in coins; the Goblin's raise stays.
+- Rejected: 0 as the lowest roll of those drops. Raised ("i wanted 0 as a base for those"), then "Keep current drops".
+- Why: not given.
+
+## 2026-12-25: The Straw Dummy drops Basic Bark, not Logs
+- Decision: "make straw dummies drop basic bark instead of logs". The Wooden Dummy keeps its Logs, but fewer: "make logs 0-2 for the wooden dummy at 25%", then "fix all monster drops similar to
+  that, where they drop 0-x of something at under 50% chance", "in terms of the basic materials". So it is 1-2 at 25%: no other
+  monster drop could be 0 (the game requires at least 1).
+- Amount: "make it x1 and 25%", after being told the side-source cap (75% of Woodcutting) would mean about 9%. At 25% it is about twice
+  a Normal Tree's Basic Bark an hour: an exception for this drop.
+- Why: not given.
+
+## 2026-12-25: Bandits drop fewer Oak Logs
+- Decision: "make bandit drop 0-1 oak logs". They already dropped 2-4 on 20% of kills, so the chance stays; the owner then asked for
+  0-x drops under 50% to be fixed, so it is 1 on 20%.
+- Why: not given.
+
 ## 2026-12-25: Armour sets get gloves and boots (mockups/gloves-boots)
 - Decision: every plate, leather and robe set gets gloves and boots, five pieces in all. The owner said yes to a mockup of tiers 1, 5 and 10 first, made after the new
   basic sets were in.

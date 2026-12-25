@@ -65,7 +65,7 @@ namespace Lemrov
         // so gathering's coins per hour stay about where they were (items already worth 1-2 can't drop that far: those
         // nodes earn more). Every side source (Sailing, Thieving, monsters, Farming, another gathering skill's node,
         // like Foraging's silverbark) gives as many more as the home skill's best node at its level gained, so it keeps
-        // its 50-75% share (CONTENT_RULES); quest bosses, nests and map finds give as many more as the price fell.
+        // its share (CONTENT_RULES); quest bosses, nests and map finds give as many more as the price fell.
 
         static readonly string[] GatherYieldSkills = { "woodcutting", "mining", "fishing", "foraging" };
 
