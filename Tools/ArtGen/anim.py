@@ -43,10 +43,13 @@ TREES = {
     "tree_oak": ("#4a7d34", "#c99a5c"),
     "tree_royal_oak": ("#3f7a2a", "#d8a860"),
     "tree_willow": ("#9aab4a", "#d6cc8a"),
+    "tree_hickory": ("#d8a83a", "#e8cc94"),
     "tree_maple": ("#d0692e", "#e0b070"),
+    "tree_mahogany": ("#3a8a4a", "#d07a5c"),
     "tree_yew": ("#2f5a3a", "#c88a5a"),
     "tree_old_growth_yew": ("#1f4a2e", "#b07a4a"),
     "tree_silverbark": ("#a8c8e0", "#c8d0dc"),
+    "tree_ebony": ("#6a7a3a", "#5a5264"),
     "tree_ironwood": ("#5f7f8a", "#a8aeb8"),
     "tree_elderwood": ("#9a72c4", "#c8a8e0"),
     "tree_driftwood_cove": ("#4f9a3a", "#e6cc98"),
@@ -992,7 +995,7 @@ SMITH_NAILS = ["nails_copper", "nails_bronze", "nails_iron", "nails_steel"]
 
 # Crafting recipes (ContentDb.CraftingRecipes): craft_<item> shows <item>.
 TOTEM_LOGS = ["normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood"]
-BOW_WOODS = TOTEM_LOGS + ["astral"] + artgen.HORNS  # what bows and staves are made of
+BOW_WOODS = TOTEM_LOGS + artgen.WEAPON_WOODS + ["astral"] + artgen.HORNS  # what bows and staves are made of
 CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staff"] + ["craft_" + artgen.totem_id(w, bone) for w in TOTEM_LOGS for bone in (False, True)]
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite")] + ["craft_gold_ring"] + ["craft_%s_ring" % g for g in artgen.GEMS]
                + ["craft_%s_%s_%s" % (m, g, k) for g in artgen.JEWEL_GEMS for m in artgen.JEWEL_METALS for k in ("band", "pendant")]

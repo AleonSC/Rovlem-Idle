@@ -83,8 +83,10 @@ pass. Finish the content instead.
       tier in `ContentDb.RobeTiers` (its fabric is added with it, and `Fibre` is what Crafting weaves it from; give the fibre a node and a monster, and add them to the
       `RobeTiersAndFabrics` test; robes take no glyphs, and share the Crafting level and XP of the leather of their tier). Add the tier to `LEATHER`/`ROBES` in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up. Their icons: leather in `art/item_icons/cloth.py`, its hide in `materials.py`, a robe and its fabric (folded cloth: `square`) in `robes.py`, its fibre in `farm.py` or `materials.py`.
-- [ ] A bow or staff goes in the weapon loop of `ContentDb.CraftingRecipes` (one per log), with its recipe id in
-      `CRAFT_NODES` in `Tools/ArtGen/anim.py`. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
+- [ ] A basic bow or staff is a row in `ContentDb.WoodWeapons` (one of each per wood, a wood every ten levels; its log needs a tree around that level and a monster that drops
+      a little of it (at most a quarter of kills), and a row in the `WoodWeaponTiers` test). Its art: the wood in `BOW_WOODS` (`Tools/ArtGen/anim.py`; it feeds `CRAFT_NODES` and the scenes), colours in `WEAPON_WOOD`
+      (`art/crafting.py`; a totem wood is in `TOTEM_WOOD`), its stone in `STAFF_GEMS` (`art/ranged_magic.py`), icons in `BOWS`, `STAVES` and `LOGS` (`art/item_icons/weapons.py`,
+      `materials.py`), held shapes in `BOW` and `STAFF` (`art/worn/held.py`): an outline no other tier has. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
       A staff is two recipes too: Crafting carves `blank_<staff>`, and Inscription writes
       its glyphs (`inscribe_<staff>`: add its wood, glyph and level to `ContentDb.StaffInscriptions`, and its id to
       `SCENE_NODES["inscription"]`).
@@ -326,7 +328,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       there. The panel orders headers by their first node and lists each group by level.
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
-- [ ] Fletching recipe: its work scene is drawn from its colours: a bow's wood in `BOWS` (`Tools/ArtGen/art/fletch_bench.py`; a totem wood is there already),
+- [ ] Fletching recipe: its work scene is drawn from its colours: a bow's wood in `BOWS` (`Tools/ArtGen/art/fletch_bench.py`; the totem and weapon woods are there already),
       an arrow's row in `ARROWS`. The group "Arrows" is whittled, any other strung (`ContentDb.FletchScenes`; a core test checks the art is there).
 - [ ] Crafting recipe: its work scene is made from the item's sprite. If it isn't carved from wood, name its kind of bench work in
       both `ContentDb.CraftVerb` and `kind()` (`Tools/ArtGen/art/craft_bench.py`; a core test checks the art is there).

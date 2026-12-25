@@ -366,8 +366,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Gear** (`Core/Combat/Equipment.cs`): slots Weapon, Shield, Head, Body, Legs, Amulet, Ring, Cape, Ammo, Gloves, Boots and two Pockets (`EquipSlot`). An item is gear when it has
   `ItemDef.Equip` (`EquipStats`: slot, accuracy, strength, defence, and the level needed: weapons and style armour in
   their own style, shields and jewellery in your best style).
-  - **Gear ladder** (`GearLadder` test): swords, plate, leather and robes come every 10 levels (1 to 90); bows and
-    staves at 1/10/20/40/60/80/90, with the same bonus multiple as the plate worn at that level. Only the Astral Bow
+  - **Gear ladder** (`GearLadder` test): swords, plate, leather, robes, bows and staves come every 10
+    levels (1 to 90), with the same bonus multiple as the plate worn at that level. Only the Astral Bow
     and Staff sit above it, at 95. A worn piece that a level change puts above you stays on until its loadout is next put on, then
     goes back to the bank (`WearGearSet`, toasted).
   - **Style armour**: head, body and legs are made for one style (`EquipStats.SkillId`): plate for Melee, leather for
@@ -413,7 +413,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     One fabric a tier, all woven by Crafting from a fibre (`RobeTier.Fibre`; the `RobeTiersAndFabrics` test): Foraging's flax, cotton, thistledown, lotus stems, moth
     cocoons, nightbloom and rift cocoons, Husbandry's wool, Fishing's clam beards and Farming's ember cotton. A monster around the wear level also drops a little of each fibre. Saves before v32 had Troll Hide, Wyvern, Drakehide, Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix sets: each became the new set of its tier (`SetsFromSkilling`). Before v33 Hunter's Mirecroc Boots were Crocskin Boots, now that set's own (`MirecrocBoots`).
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
-    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Archery / Sorcery 1/10/20/40/60/80/90. The
+    Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per wood, a wood for every ten levels (`ContentDb.WoodWeapons`; the `WoodWeaponTiers` test):
+    wear at Archery / Sorcery 1, 10 ... 90. Hickory (30), mahogany (50) and ebony (70) are for these alone: no totems, pyres, planks or arrows. Each log has a tree and a monster around that level. The
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 98 with 12 soul glyphs). Before
     those, a Crude Bow (Unstrung Crude Bow from 4 normal logs, + a bowstring) and Crude Staff (4 normal logs, Crafting only), all at
     level 1 and worn at 1, let a new player try Archery or Sorcery straight away. Goblins sometimes drop a Wooden Bow, Bandits a Wooden Staff.
@@ -735,8 +736,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Storm (40, air+water), Smoke (45, air+fire), Steam (50, water+fire), Magma (60, earth+fire).
   - **Top**: the same with two combinations: Void (75, smoke+dust), Soul (90, storm+magma).
   - **Staves** (`ContentDb.StaffInscriptions`): Inscription finishes the blank staves Crafting carves, with one glyph
-    per wood, at the level the blank is carved (2 above the wood's): Wooden (7, 10 Air), Oak (17, 10 Earth), Willow (32, 10 Fire), Maple (47, 10 Storm),
-    Yew (62, 10 Magma), Ironwood (77, 8 Void), Elderwood (92, 8 Soul), Astral (98, 12 Soul). Each glyph unlocks before its staff. Saves before v13 had
+    per wood, at the level the blank is carved (2 above the wood's): Wooden (7, 10 Air), Oak (17, 10 Earth), Willow (26, 10 Fire), Hickory (36, 10 Mud), Maple (47, 10 Storm),
+    Mahogany (54, 10 Smoke), Yew (62, 10 Magma), Ebony (72, 14 Magma), Ironwood (77, 8 Void), Elderwood (92, 8 Soul), Astral (98, 12 Soul). Each glyph unlocks before its staff. Saves before v13 had
     `craft_staff_*`; the migration renames it to `craft_blank_staff_*` (actions, queue, foremen, dailies, proficiency, stats).
   - XP is per action. Glyphs feed Sorcery spells. Save v8 turned the retired Frost glyph, recipe and spell into Storm.
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
@@ -811,8 +812,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   for sage, thyme or lavender (`MuskFor`). Six beasts have a **rare find** (`NodeDef.RareFind`, the last of their `Outputs`: one about every 3 to 5 hours
   at base speed; keen gloves help), a gold line on the card (`LootTable`). `HunterGear` makes a catch into nine capes, boots and gloves with an effect each
   (Gear effects, above), and `HunterSets` three sets of armour (Armour sets, above); only a set's body takes a rare find.
-- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (30), Silverbark (35), Maple (45), Yew (60),
-  Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
+- **Woodcutting** trees: Normal (1), Birch (5), Oak (15), Willow (24), Hickory (34), Silverbark (35), Maple (45), Mahogany (52),
+  Yew (60), Ebony (70), Ironwood (75), Elderwood (90). Birch gives only Birch Bark and Silverbark only Silverbark; every log tree has the
   same 5% chance (`ContentDb.BasicBarkChance`) to drop Basic Bark, which Crafting (Lv 1) turns into Inscription Bark
   for Crafting XP. The Straw Dummy drops it too.
 

@@ -98,6 +98,7 @@ namespace Lemrov
             skeleton.Drops.Add(new Drop("iron_helmet", 1, 1, 0.02));
             skeleton.Drops.Add(new Drop("bone_helmet", 1, 1, 0.01));
             skeleton.Drops.Add(Drop.AsCargo("wool", 1, 2, 0.25)); // off its burial blankets, for tier 3's robes
+            skeleton.Drops.Add(Drop.AsCargo("log_willow", 1, 3, 0.25)); // the barrow's wicker biers
             skeleton.Drops.Add(new Drop("wheat_seed", 1, 2, 0.08));
             skeleton.Drops.Add(new Drop("pumpkin_seed", 1, 1, 0.04));
 
@@ -112,7 +113,7 @@ namespace Lemrov
             var troll = c.AddMonster(new MonsterDef { Id = "troll", TaskKills = 90, ArmourTier = 3, Weakness = SkillIds.Magic, Name = "Troll", Hitpoints = 400, MaxHit = 132, AttackLevel = 35, DefenceLevel = 32, AttackSeconds = 2.9 });
             troll.Drops.Add(new Drop("bones", 2, 3));
             troll.Drops.Add(new Drop("coins", 26, 77, 0.8));
-            troll.Drops.Add(Drop.AsCargo("log_willow", 1, 4, 0.25));
+            troll.Drops.Add(Drop.AsCargo("log_hickory", 1, 4, 0.25)); // clubs, in the rough
             troll.Drops.Add(Drop.AsCargo("raw_pike", 1, 2, 0.2)); // fished from under the bridge
             troll.Drops.Add(Drop.AsCargo("raw_goat", 1, 2, 0.15)); // hill trolls eat the flocks
             troll.Drops.Add(new Drop("bar_steel", 1, 3, 0.1));
@@ -167,6 +168,7 @@ namespace Lemrov
             harpy.Drops.Add(new Drop("bones", 2, 4));
             harpy.Drops.Add(new Drop("coins", 85, 210, 0.8));
             harpy.Drops.Add(Drop.AsCargo("clam_beard", 1, 2, 0.25));
+            harpy.Drops.Add(Drop.AsCargo("log_mahogany", 1, 4, 0.25)); // off the wrecks its nest is built from
             harpy.Drops.Add(Drop.AsCargo("feather", 12, 24, 0.6));
             harpy.Drops.Add(Drop.AsCargo("bird_nest", 1, 1, 0.02));
             harpy.Drops.Add(new Drop("thyme_seed", 1, 1, 0.05));
@@ -265,6 +267,7 @@ namespace Lemrov
             wisp.Drops.Add(new Drop("coins", 380, 980, 0.85)); // out of the pockets of those who followed it
             wisp.Drops.Add(Drop.AsCargo("nightbloom", 1, 2, 0.25));
             wisp.Drops.Add(Drop.AsCargo("bark_silver", 1, 3, 0.25)); // it nests in the dead birches
+            wisp.Drops.Add(Drop.AsCargo("log_ebony", 1, 4, 0.25)); // out of the marsh: bog wood
             wisp.Drops.Add(new Drop("gold_ring", 1, 1, 0.03));
             wisp.Drops.Add(new Drop("lavender_seed", 1, 2, 0.05));
             wisp.Drops.Add(new Drop("moonleaf_seed", 1, 1, 0.03));
@@ -272,7 +275,8 @@ namespace Lemrov
             var giant = c.AddMonster(new MonsterDef { Id = "frost_giant", TaskKills = 70, ArmourTier = 7, Weakness = SkillIds.Magic, Name = "Frost Giant", Hitpoints = 1500, MaxHit = 237, AttackLevel = 80, DefenceLevel = 75, AttackSeconds = 2.9 });
             giant.Drops.Add(new Drop("bones", 3, 6));
             giant.Drops.Add(new Drop("coins", 574, 1361, 0.85));
-            giant.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 8, 0.25));
+            giant.Drops.Add(Drop.AsCargo("ore_starsteel", 1, 8, 0.2));
+            giant.Drops.Add(Drop.AsCargo("ore_skyshard", 1, 6, 0.25)); // fallen on the snowfields
             giant.Drops.Add(new Drop("starwheat_seed", 1, 1, 0.04));
             giant.Drops.Add(new Drop("moonleaf_seed", 1, 1, 0.05));
             giant.Drops.Add(new Drop("cherry_sapling", 1, 1, 0.008));

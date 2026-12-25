@@ -643,7 +643,7 @@ static partial class Tests
     static void CraftingUses()
     {
         // Every item that was sell-only before Crafting is now used by a recipe.
-        foreach (var id in new[] { "log_normal", "log_oak", "log_willow", "log_maple", "log_yew", "log_ironwood", "log_elderwood", "feather", "bones", "bird_nest", "sapphire", "gold_ring" })
+        foreach (var id in new[] { "log_normal", "log_oak", "log_willow", "log_maple", "log_yew", "log_ironwood", "log_elderwood", "log_hickory", "log_mahogany", "log_ebony", "feather", "bones", "bird_nest", "sapphire", "gold_ring" })
             Check(content.IsMaterial(id), id + " has a use");
         // Each log makes both totems; better logs make better totems.
         double prev = 0;

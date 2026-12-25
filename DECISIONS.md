@@ -35,6 +35,22 @@ Entry format:
   0-x drops under 50% to be fixed, so it is 1 on 20%.
 - Why: not given.
 
+## 2026-12-25: Basic weapons come from skilling too
+- Decision: "I want a base 1-90 range that can be obtained solely by skilling like the armours we just reworked", for the weapons of every style. On Claude's check and
+  list: "Go with the list" (chosen over the same list with new arrows for 30, 50 and 70).
+- Why: swords had all ten tiers, but bows and staves had only Hunter's horn weapons at 30, 50 and 70: effect gear, 18 to 86 minutes of work each where a wooden one takes 3 to 5.
+- Approved list (tree's Woodcutting level; monster that also drops the logs):
+  - Willow (worn at 20): the tree opens at 24, was 30; the Skeleton. **Hickory** (30): 34; the Troll, in place of Willow. **Mahogany** (50): 52; the Harpy.
+    **Ebony** (70): 70; the Will-o'-Wisp.
+  - Bows are made at the tree's level and staves 2 later. Stats are the horn weapons' of that level, without the ammo saving; horn stays as the effect option.
+  - Skyshard Ore, the one basic metal no monster dropped, comes from the Frost Giant too, in place of part of its Starsteel Ore.
+  - The new woods are for bows and staves only: no totems, pyres or planks. The monster-only weapons (Troll Club, Wraith Blade, Drakefang, Reaper's Scythe) stay as extras.
+- The looks: "Build it", on `mockups/basic-weapons` (six bows and staves, each with an outline no other tier has), and the whole list was built the same day.
+- Claude chose while building: the new trees' times and XP sit on the curve of the trees around them; Hickory staves take 10 Mud glyphs, Mahogany 10 Smoke, Ebony 14 Magma. The trees'
+  places: an archers' green (Hickory), a jungle temple (Mahogany), a waterhole at sundown (Ebony).
+- The new drops keep to "Monsters drop much less of the basic materials", decided the same day in another session: brought in line when the two were merged (built at about 62% of the
+  skill's rate, now 1 to half that stack on 25% of kills, Starsteel 20%), and the Skeleton's coins stay as they are.
+
 ## 2026-12-25: Armour sets get gloves and boots (mockups/gloves-boots)
 - Decision: every plate, leather and robe set gets gloves and boots, five pieces in all. The owner said yes to a mockup of tiers 1, 5 and 10 first, made after the new
   basic sets were in.

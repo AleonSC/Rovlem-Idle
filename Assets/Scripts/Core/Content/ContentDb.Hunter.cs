@@ -85,8 +85,8 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Horn bows and staves, worn at 30, 50 and 70 (the levels wood has none for). The same stats as wood and metal at that
-        /// level, and some attacks use no arrow or glyphs (EquipStats.FreeAmmo). Crafting carves them, Fletching strings the
+        /// Horn bows and staves, worn at 30, 50 and 70. The same stats as the hickory, mahogany and ebony ones of that
+        /// level (WoodWeapons), and some attacks use no arrow or glyphs (EquipStats.FreeAmmo). Crafting carves them, Fletching strings the
         /// bows (with the others') and Inscription finishes the staves (StaffInscriptions).
         /// </summary>
         static void HornWeapons(GameContent c, SkillDef crafting, SkillDef fletching)

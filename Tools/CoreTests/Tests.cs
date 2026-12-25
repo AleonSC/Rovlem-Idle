@@ -270,9 +270,10 @@ static partial class Tests
         Run("Metal tiers: ore, bar, gear and tools, each tier above the last", MetalTiers);
         Run("Aurorite: the gear-only metal of tier 9 (plate at 80, Smithing to 90)", AuroriteTier);
         Run("Astral Rift: the endgame area and gear worn at 90 in every style", AstralRift);
-        Run("Gear ladder: plate, leather and robes every 10 levels, bows and staves at 1/10/20/40/60/80/90, the same bonus steps", GearLadder);
+        Run("Gear ladder: plate, leather, robes, bows and staves every 10 levels, the same bonus steps", GearLadder);
         Run("Gear: the leather tiers, their hides and who drops them", LeatherTiersAndHides);
         Run("Gear: the robe tiers, their fabrics and where each comes from", RobeTiersAndFabrics);
+        Run("Gear: a wood for every tier of bow and staff, all from skilling", WoodWeaponTiers);
         Run("Gear: every armour set has gloves and boots, its defence split five ways", SetsHaveGlovesAndBoots);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);

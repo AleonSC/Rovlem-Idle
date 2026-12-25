@@ -13,9 +13,11 @@ OAKB, YEWB = "2c1c18 4a3022 6e4a30 946844 b88a58", "2c1614 502820 7c4030 a86048"
 LEAF = {"normal": "1c4428 2c6434 44863c 6cac48 a4d468", "birch": "3c6c2c 5c942f 88bc40 b8dc60 e8f890", "oak": "1c3c24 2c5a2c 48802f 78a43c b4cc58",
         "royal": "34401c 5c6420 94902c d0b83c fce878", "willow": "38502c 547434 7c9840 a8bc54 d4dc80", "silver": "24406c 3c6498 6496c8 9ccaec e0f6ff",
         "maple": "6c2018 a03820 d05a28 f08c3c ffc860", "yew": "0c2c24 184434 286044 448058 74a878", "old": "0a241c 14382a 1f5038 347050 58986c",
-        "iron": "1c2834 34485a 566e84 8ca8bc d8ecf8", "elder": "3c2468 5c3890 8854bc b888e0 ecccff"}
+        "iron": "1c2834 34485a 566e84 8ca8bc d8ecf8", "elder": "3c2468 5c3890 8854bc b888e0 ecccff",
+        "hickory": "7c4c18 b47c20 e0a830 f8d458 fff4a8", "mahogany": "143c24 20602c 3c8c38 78bc48 c8ec78", "ebony": "20241c 34401f 54602c 848438 c8a850"}
 BIRCHB, SILVERB = "6c6870 a8a4a8 dcd8d4 f8f6f0", "44547c 7c90b8 b8cce8 f0f8ff"
 IRONB, ELDERB = "20242c 3a424e 606c7a 98a4b0", "1c1630 32264a 524070 7c64a0"
+REDB, EBONYB = "3c1418 6c2420 a04430 cc7048 f0a474", "14101c 241c2c 3c3040 5c4c58 8c747c"
 WARM, GOLD = (1.0, .72, .40), (1.0, .84, .5)
 
 
@@ -1285,10 +1287,354 @@ class DriftwoodCove(Scene):
         birds(d, t, 5, 150, 22, (250, 252, 255), span=190)
 
 
+# ================================================================== the woods of the tiers between (ContentDb.WoodWeapons)
+class Hickory(Scene):
+    """The archers' green on a golden afternoon: straw targets under the hickories, a striped tent, bows on their rack, and
+    an arrow coming in."""
+    amb = (.92, .85, .74)
+
+    def build(self, p):
+        r = self.rng
+        ground(p, ridge(151, 84, (10, 6), (34, 3)), "#a08c50", "#dcc474", 151, lit=.1, haze=("#ffe8ac", .55))
+        mk = lambda h, s: broad("hickory", h, LEAF["hickory"], OAKB, s, .07, dab=(1.6, 2.4))
+        woods(p, r, mk, 99, (39, 54), 15, "#f8dc98", .50)
+        woods(p, r, mk, 108, (54, 72), 27, "#e4bc60", .22, .5, skip=(120, 330))
+        ground(p, ridge(153, 108, (12, 3), (50, 1)), "#4c6c2c", "#a4b444", 153, "#e4e078", tex=(70, 5))
+        for y in range(116, H):  # the shooting lane, mown short
+            k = (y - 116) / 34
+            p.line([(222 - 26 - 92 * k, y), (222 + 22 + 74 * k, y)], "#8cac40" if (y // 3) % 2 else "#98b84c")
+        self.tent(p, 146, 119)
+        self.rack(p, 276, 128)
+        self.fence(p, 0, 122, 74); self.fence(p, 352, 120, 80)
+        for x, y, s in ((196, 116, .52), (256, 119, .62)):
+            self.target(p, x, y, s, r)
+        lane = lambda x, y: y > 114 and 222 - 30 - 92 * (y - 116) / 34 < x < 222 + 26 + 74 * (y - 116) / 34
+        grass(p, r, 330, 110, 150, ("#4c6c2c", "#7c9438", "#b4bc4c", "#dcd470"), (2, 6), keep=lambda x, y: lane(x, y) or (272 < x < 326 and y < 131))
+        flowers(p, r, 34, 118, 148, ("#fff4d8", "#f08848", "#b8a0f0"), keep=lane)
+        for _ in range(300):  # what has come down already
+            x, y = r.randint(0, W), r.randint(111, 149)
+            if not lane(x, y) or r.random() < .16:
+                p.line([(x, y), (x + r.randint(0, 2), y)], r.choice(("#f0c040", "#d89028", "#fff09c", "#b86c20")))
+        self.target(p, 226, 139, 1.12, r)
+        self.quiver(p, 334, 145)
+        self.big = [(broad("hickory", 138, LEAF["hickory"], OAKB, 2, .09), 42, 137, False), (broad("hickory", 130, LEAF["hickory"], OAKB, 4, .09), 402, 135, True),
+                    (broad("hickory", 84, LEAF["hickory"], OAKB, 3, .08), 102, 119, False), (broad("hickory", 78, LEAF["hickory"], OAKB, 6, .08), 352, 118, True)]
+        self.big = [((rimmed(a[0], "#fffac0", -1, -1, .5), a[1]), x, y, f) for a, x, y, f in self.big]
+
+    def target(self, p, x, y, s, r):
+        """A straw butt on its easel, its rings painted on."""
+        for a, b in ((-15, -10), (15, 10)):  # the legs
+            p.line([(x + b * s, y - 40 * s), (x + a * s, y)], "#6c4828", w=max(1, int(2.6 * s))); p.line([(x + b * s - 1, y - 40 * s), (x + a * s - 1, y)], "#b08048")
+        p.line([(x + 2 * s, y - 40 * s), (x + 9 * s, y - 3 * s)], "#54381f", w=max(1, int(2 * s)))
+        cy, q = y - 25 * s, 21 * s
+        p.ell(x - q + 2 * s, cy - q + 1, x + q + 3 * s, cy + q + 1, "#8c6428"); p.ell(x - q, cy - q, x + q, cy + q, "#e0b85c")
+        for i in range(int(46 * s)):  # straw ends
+            a = r.random() * TAU
+            X, Y = x + math.cos(a) * q * .95, cy + math.sin(a) * q * .95
+            p.line([(X, Y), (X + math.cos(a) * 2 * s, Y + math.sin(a) * 2 * s)], r.choice(("#f8dc88", "#c09038")))
+        for k, col in ((.84, "#fff8e8"), (.66, "#4878b8"), (.48, "#d84434"), (.26, "#ffd848")):
+            p.ell(x - q * k, cy - q * k, x + q * k, cy + q * k, col)
+            p.line([(x - q * k * .6, cy - q * k * .76), (x, cy - q * k * .98)], mixc(col, "#ffffff", .5))
+        for a, b in ((-.30, .22), (.36, -.34), (.05, .46)):  # today's shooting
+            self.arrow(p, x + a * q, cy + b * q, s)
+
+    def arrow(self, p, x, y, s, k=0.0, wob=0.0):
+        """Stuck in at (x, y), its feathers to the left; k: faded that far."""
+        n = 13 * s
+        a, b, f = mixc("#5c3c20", "#e0b85c", k), mixc("#e0a868", "#e0b85c", k), mixc("#f4f0e4", "#e0b85c", k)
+        p.line([(x - n, y - 3 * s + wob), (x, y)], a); p.line([(x - n, y - 3 * s - 1 + wob), (x - 1, y - 1)], b)
+        for q in range(max(2, int(4 * s))):
+            p.line([(x - n + q, y - 3 * s - 2 + wob), (x - n + q - 1, y - 3 * s + 2 + wob)], f if q % 2 else mixc("#d84434", "#e0b85c", k))
+
+    def tent(self, p, x, y):
+        """A striped shooting tent, its flap tied back."""
+        for i in range(-34, 35):  # the walls
+            top = y - 27 + abs(i) * .05
+            red = (i + 34) // 7 % 2
+            p.line([(x + i, top), (x + i * 1.04, y)], ("#c04038" if red else "#f8ecd4") if i < 14 else ("#94302c" if red else "#d4c4ac"))
+        p.poly([(x - 9, y), (x - 3, y - 24), (x + 5, y - 24), (x + 11, y)], "#3c2830"); p.poly([(x - 9, y), (x - 3, y - 24), (x - 6, y - 24), (x - 14, y)], "#fff8e8")
+        for i in range(-39, 40):  # the roof, in the same stripes
+            k = i / 39
+            red = int((i + 39) // 7.9) % 2
+            p.line([(x + k * 3, y - 53), (x + i, y - 27 + 1.5 * abs(math.sin(i * .4)))], ("#d84c40" if red else "#fffaec") if k < .3 else ("#a03430" if red else "#dccdb4"))
+        p.line([(x, y - 66), (x, y - 52)], "#6c4828")
+        for a in (-44, 44):
+            p.line([(x + a * .8, y - 27), (x + a * 1.22, y + 1)], "#c8a878")
+
+    def rack(self, p, x, y):
+        """Bows waiting for the next in line."""
+        for a in (0, 40):
+            p.rect(x + a, y - 28, x + a + 2, y, "#7c5430"); p.line([(x + a, y - 28), (x + a, y)], "#b88850")
+        for b in (26, 12):
+            p.rect(x - 2, y - b, x + 44, y - b + 2, "#8c6038"); p.line([(x - 2, y - b), (x + 44, y - b)], "#d0a468")
+        for i, col in enumerate(("#d8a868", "#a86c3c", "#e8c488", "#8c5430")):
+            a = x + 7 + i * 9
+            pts = [(a - 3 * (1 - ((q - 8) / 8) ** 2) + 3, y - 34 + q * 2) for q in range(17)]
+            p.line(pts, mixc(col, "#201010", .4), w=2); p.line([(u - 1, v) for u, v in pts], col); p.line([pts[0], pts[-1]], "#fff4dc")
+
+    def fence(self, p, x, y, w):
+        for b in (13, 6):
+            p.line([(x, y - b), (x + w, y - b + 1)], "#7c5838", w=2); p.line([(x, y - b), (x + w, y - b + 1)], "#c89c64")
+        for a in range(6, w, 22):
+            p.rect(x + a, y - 18, x + a + 3, y, "#7c5838"); p.line([(x + a, y - 18), (x + a, y)], "#c89c64")
+
+    def quiver(self, p, x, y):
+        for i in range(5):  # arrows, feathers up
+            p.line([(x + i * 2, y - 18), (x + 1 + i * 1.4, y - 28 - i % 2 * 2)], "#d8a868"); p.rect(x + i * 2 + 0, y - 31 - i % 2 * 2, x + i * 2 + 1, y - 27 - i % 2 * 2, ("#f4f0e4", "#d84434")[i % 2])
+        p.poly([(x - 2, y - 20), (x + 11, y - 21), (x + 9, y), (x, y)], "#8c5430"); p.poly([(x - 2, y - 20), (x + 3, y - 20), (x + 3, y), (x, y)], "#c0824c")
+        p.line([(x - 2, y - 17), (x + 11, y - 18)], "#ffd060")
+
+    def sky(self, t):
+        rgb = disc(self.grad("#5490c8", "#94bccc", "#f0dca8", "#ffd488", bottom=98), 300, 44, 12, "#fffbe0", "#ffdc88", .7, 9)
+        return clouds(rgb, t, 152, "#e8c89c", "#fffaf0", .50, 16, y1=66, cells=6, cy=11, amount=.8)
+
+    def dyn(self, p, t):
+        for i, (tr, x, y, f) in enumerate(self.big):
+            p.ell(x - 26, y - 3, x + 30, y + 3, "#5c6424")
+            p.tree((swayed(tr[0], 2.0, t, i * .3), tr[1]), x, y, 1, f)
+        for i in range(20):  # the tent's pennant
+            b = 2.4 * sin(t * 2 - i * .07) * i / 19
+            p.line([(147 + i, 53 + b), (147 + i, 53 + b + 8 * (1 - i / 21))], "#ffd048" if i % 6 < 4 else "#e8a830")
+        tx, ty = 222, 111  # where this one hits
+        q = (t - .12) / .13
+        if 0 <= q < 1:  # in flight
+            x, y = 46 + (tx - 46) * q, ty - 10 * math.sin(q * math.pi) - 6 * (1 - q)
+            p.line([(x - 17, y - 3 + 5 * q), (x, y)], "#6c4828"); p.line([(x - 17, y - 4 + 5 * q), (x - 1, y - 1)], "#fff0c8", .3); p.rect(x - 19, y - 6 + 5 * q, x - 14, y - 1 + 5 * q, "#f4f0e4")
+        elif q >= 1:  # in, quivering; pulled out before the next
+            w = min(1, (q - 1) / 1.4)
+            self.arrow(p, tx, ty, 1.12, max(0, (t - .92) / .08), 2.4 * sin(q * 3) * (1 - w))
+
+    def lights(self, t):
+        return [(300, 44, 190, 110, GOLD, .45, .08), (226, 112, 60, 44, GOLD, .25, 0)]
+
+    def air(self, rgb, L, t):
+        rgb = mist(rgb, L, t, 153, "#ffecb8", 104, 8, .35, 28)
+        return rays(rgb, 300, 44, "#ffdc88", .22, t, 2.0)
+
+    def post(self, d, t):
+        falling(d, t, 38, ("#f0c040", "#ffe070", "#d89028", "#fff09c"), 43, 146, 34)
+        birds(d, t, 4, 40, 20, (92, 84, 88))
+
+
+class Mahogany(Scene):
+    """The lost temple in the red forest: a river let out through its door and down its steps, lianas, parrots, hot light."""
+    amb = (.80, .86, .78)
+    water = ("#148878", .42)
+    shore = 122
+
+    def build(self, p):
+        r = self.rng
+        ground(p, peaks(161, 100, ((40, 52, 70), (120, 66, 60), (330, 48, 80), (420, 62, 60)), 6), "#64a48c", "#a0d0a4", 161, lit=.05, haze=("#e8f4c0", .6))
+        mk = lambda h, s: broad("mahogany", h, LEAF["mahogany"], REDB, s, .06, .52, (1.6, 2.4))
+        woods(p, r, mk, 104, (48, 63), 14, "#b8dca8", .52)
+        self.temple(p, 224, 119, r)
+        woods(p, r, mk, 114, (66, 87), 26, "#5ca078", .22, .5, skip=(126, 322))
+        x = np.arange(lc.W)
+        ground(p, 112 + 7 * dexp(-((x - 224) / 74.0) ** 2) + ridge(163, 0, (40, 1.6)), "#24582c", "#64a03c", 163, "#b4dc5c", tex=(70, 5))
+        for y in range(122, H):  # the pool it fills
+            k = (y - 122) / 28
+            w, x = 66 + 62 * k ** .7 + 4 * math.sin(y * .7), 224 - 6 * k
+            p.line([(x - w - 3, y), (x + w + 3, y)], "#5c4c34"); p.line([(x - w, y), (x + w, y)], WATER)
+        pool = lambda x, y: y > 119 and abs(x - 224 + 6 * (y - 122) / 28) < 72 + 62 * max(0, (y - 122) / 28) ** .7
+        for x, y, w, h in ((146, 128, 22, 11), (300, 127, 20, 10), (118, 141, 26, 12), (330, 143, 28, 13), (92, 149, 16, 7)):
+            lc.boulder(p, x, y, w, h, "#4c5c4c", "#84947c", "#c8d8a4")
+        grass(p, r, 360, 113, 150, ("#24582c", "#408438", "#7cb848", "#b8e068"), (2, 7), keep=pool)
+        flowers(p, r, 40, 118, 149, ("#ff6c88", "#ffb840", "#fff4f0"), keep=pool)
+        for x, y, s in ((20, 146, 16), (74, 142, 13), (110, 149, 12), (346, 148, 14), (380, 142, 15), (424, 148, 16)):
+            fern(p, x, y, s, "#286834", "#90d050")
+        self.big = [(broad("mahogany", 146, LEAF["mahogany"], REDB, 2, .11, .52), 40, 138, False), (broad("mahogany", 148, LEAF["mahogany"], REDB, 5, .11, .52), 398, 139, True),
+                    (broad("mahogany", 112, LEAF["mahogany"], REDB, 3, .09, .52), 108, 122, False), (broad("mahogany", 108, LEAF["mahogany"], REDB, 4, .09, .52), 336, 121, True)]
+        self.big = [((rimmed(a[0], "#f8ffb0", -1 if x > 200 else 1, -1, .5), a[1]), x, y, f) for a, x, y, f in self.big]
+
+    def temple(self, p, x, y, r):
+        """Six steps of old stone, a door at the top; creepers have most of it."""
+        a, b, e = "#a49c7c", "#e4dcac", "#6c6c54"
+        for i in range(6):
+            w, yy = 76 - i * 11, y - i * 11
+            p.rect(x - w, yy - 11, x + w, yy, a); p.rect(x - w, yy - 11, x + w, yy - 10, b); p.rect(x + w * .55, yy - 9, x + w, yy, e)
+            p.line([(x - w, yy), (x + w, yy)], "#54543c")
+            for q in range(int(-w) + (i % 2) * 5, int(w), 11):  # its blocks
+                p.line([(x + q, yy - 9), (x + q, yy - 1)], "#88805f")
+            for _ in range(int(w * .5)):  # creepers over the edges
+                q, n = r.uniform(-w, w), r.randint(2, 9)
+                if abs(q) > 13:
+                    p.line([(x + q, yy - 11), (x + q + r.choice((-1, 0, 1)), yy - 11 + n)], r.choice(("#3c7c38", "#64a444", "#2c6034")))
+        yy = y - 66
+        p.rect(x - 19, yy - 21, x + 19, yy, a); p.rect(x + 11, yy - 19, x + 19, yy, e); p.rect(x - 23, yy - 25, x + 23, yy - 20, "#b8b08c"); p.line([(x - 23, yy - 25), (x + 23, yy - 25)], b)
+        for i, q in enumerate(range(-18, 19, 6)):  # its comb
+            p.rect(x + q - 1, yy - 31 + abs(q) // 6, x + q + 1, yy - 25, a if i % 2 else b)
+        p.rect(x - 9, yy - 16, x + 9, yy, "#2c3830"); p.line([(x - 10, yy - 17), (x + 10, yy - 17)], b)
+        for s in (-1, 1):  # two stone cats by the stair
+            q = x + s * 30
+            p.rect(q - 4, y - 20, q + 4, y - 11, "#c0b88c"); p.ell(q - 4, y - 28, q + 4, y - 19, "#d4cc9c"); p.poly([(q - 4, y - 26), (q - 3, y - 30), (q - 1, y - 27)], "#d4cc9c")
+            p.poly([(q + 4, y - 26), (q + 3, y - 30), (q + 1, y - 27)], "#d4cc9c"); p.dot(q - 2, y - 24, "#40e0b8", 1); p.dot(q + 2, y - 24, "#40e0b8", 1)
+
+    def fall(self, p, t):
+        """The water: out of the door, over every step, into the pool."""
+        x, y = 224, 119
+        for yy in range(y - 68, y + 4):
+            k = (yy - (y - 68)) / 72
+            step = (y - yy) % 11
+            w = 7 + 4 * k + (1.6 if step in (0, 10) else 0)
+            for q in range(int(-w), int(w) + 1):
+                v = math.sin(q * 1.7 + 2 * math.sin(q * .6)) + .8 * math.sin((yy * 5 / 37.5 - t * 4 + q * .13) * TAU)
+                col = "#f4fffc" if step in (0, 10) or v > 1.0 else "#a4ece4" if v > .1 else "#64c4c4"
+                p.dot(x + q, yy, col, .28)
+        r = random.Random(8)
+        for i in range(24):  # spray where it lands
+            q = (t * 2 + r.random()) % 1
+            a, b = x + r.uniform(-14, 14) * (1 + q), y + 4 - 9 * math.sin(q * math.pi) * r.uniform(.4, 1)
+            p.rect(a, b, a + 1, b, "#f4fffc", .3)
+
+    def sky(self, t):
+        rgb = disc(self.grad("#4cb0c0", "#90d4c4", "#e4f0b8", "#fff4b8", bottom=104), 118, 24, 10, "#fffff0", "#fff4a0", .75, 8)
+        return clouds(rgb, t, 162, "#b8dcc0", "#fffff4", .52, 18, y1=70, cells=6, cy=10, amount=.75)
+
+    def dyn(self, p, t):
+        self.fall(p, t)
+        for i, (tr, x, y, f) in enumerate(self.big):
+            p.ell(x - 30, y - 3, x + 32, y + 3, "#1c4424")
+            p.tree((swayed(tr[0], 1.6, t, i * .3), tr[1]), x, y, 1, f)
+        for i, (x, ln) in enumerate(((70, 54), (84, 40), (140, 30), (300, 34), (362, 58), (374, 42))):  # lianas
+            for j in range(ln):
+                q = j / ln
+                a = x + 3.2 * sin(t + i * .21) * q * q + 1.5 * math.sin(j * .16 + i)
+                p.dot(a, 30 + j, "#3c6c34" if j % 5 else "#90c850")
+                if j % 7 == 3:
+                    p.line([(a, 30 + j), (a + (3 if j % 2 else -3), 32 + j)], "#64a840")
+        self.parrot(p, 152, 116, t)
+
+    def parrot(self, p, x, y, t):
+        """One on a rock by the pool, looking about."""
+        e = 1 if sin(t) > -.3 else -1
+        p.line([(x - 3, y + 5), (x - 8, y + 13)], "#e04838", w=2); p.line([(x - 4, y + 5), (x - 9, y + 12)], "#4890e8")
+        p.ell(x - 5, y - 6, x + 3, y + 6, "#e84434"); p.ell(x - 5, y - 3, x, y + 6, "#f8c840"); p.line([(x - 5, y + 1), (x - 4, y + 7)], "#4890e8", w=2)
+        p.ell(x - 3, y - 11, x + 4, y - 4, "#f05844"); p.rect(x + (2 if e > 0 else -3), y - 9, x + (4 if e > 0 else -1), y - 6, "#fff8f0"); p.dot(x + (3 if e > 0 else -2), y - 8, "#201018")
+        p.poly([(x + e * 4, y - 9), (x + e * 8, y - 6), (x + e * 4, y - 4)], "#38303c")
+
+    def lights(self, t):
+        return [(118, 24, 260, 130, (1.0, .95, .62), .50, .04), (224, 96, 70, 60, (.75, 1.0, .92), .35, .05)]
+
+    def air(self, rgb, L, t):
+        for i in range(8):  # mist off the fall
+            q = (t + i / 8) % 1
+            x, y, s = 224 + (i * 37 % 40 - 20) * (.5 + q), 120 - q * 16, 6 + q * 12
+            k = np.clip(1.2 - np.sqrt((XX - x) ** 2 + (YY - y) ** 2) / s, 0, 1) * .30 * (1 - q) * min(1, q * 5)
+            rgb = rgb * (1 - k[..., None]) + arr("#f0fff4") * k[..., None]
+        rgb = mist(rgb, L, t, 163, "#dcf4b8", 108, 8, .36, 30)
+        return rays(rgb, 118, 24, "#fff4a8", .24, t, 1.2)
+
+    def post(self, d, t):
+        for i, (y0, ph, body, wing) in enumerate(((34, 0, (236, 72, 52), (72, 144, 232)), (44, .10, (72, 144, 232), (248, 200, 64)), (28, .17, (236, 72, 52), (248, 200, 64)))):  # macaws over
+            q = (t + ph + .2) % 1
+            x, y = 470 - 510 * q, y0 + 16 * math.sin(q * 5 + i)
+            f = sin(t * 7 + i * .3)
+            d.line((x + 2, y, x + 12, y + 1), fill=body); d.line((x - 2, y, x + 3, y), fill=body, width=3); d.point((x - 4, y), fill=(40, 32, 40))
+            d.polygon([(x, y), (x + 5, y), (x + 5, y - 9 * f)], fill=wing); d.polygon([(x + 1, y), (x + 4, y), (x + 1, y - 6 * f)], fill=body)
+        fireflies(d, t, 26, (20, 60, 420, 140), "#fffcc8", 47, (190, 220, 120))
+
+
+class Ebony(Scene):
+    """The waterhole at sundown: a sun as big as a hill behind the black trees, elephants come down to drink."""
+    amb = (.80, .58, .54)
+    water = ("#50243c", .22)
+    shore = 121
+    bloom = .9
+    SUN = (246, 76, 33)
+
+    def build(self, p):
+        r = self.rng
+        ground(p, peaks(171, 98, ((60, 70, 34), (92, 68, 30), (124, 72, 34), (372, 78, 40), (408, 74, 36)), 1.5), "#883c54", "#c86058", 171, lit=.05, haze=("#ff9c58", .5), slope=.5)
+        mk = lambda h, s: broad("ebony", h, LEAF["ebony"], EBONYB, s, .05, .46, (1.4, 2.0))
+        woods(p, r, mk, 103, (24, 36), 19, "#c85c48", .56, .1)
+        ground(p, ridge(172, 102, (12, 1.6), (50, .8)), "#8c4830", "#d88444", 172, "#ffc468", lit=.4, tex=(80, 4))
+        woods(p, r, mk, 111, (45, 63), 46, "#883838", .34, .3, skip=(150, 348))
+        ground(p, ridge(173, 112, (14, 2), (50, 1)), "#5c3428", "#b87438", 173, "#ffc060", tex=(70, 5))
+        for y in range(121, H):
+            k = (y - 121) / 29
+            w, x = 88 + 66 * k ** .6 + 5 * math.sin(y * .5), 236 - 8 * k
+            p.line([(x - w - 4, y), (x + w + 4, y)], "#3c2024"); p.line([(x - w, y), (x + w, y)], WATER)
+        pool = lambda x, y: y > 118 and abs(x - 236 + 8 * (y - 121) / 29) < 95 + 66 * max(0, (y - 121) / 29) ** .6
+        grass(p, r, 460, 113, 150, ("#5c3428", "#9c5c30", "#d89848", "#ffd078"), (3, 9), keep=pool)
+        for x, y, w, h in ((116, 134, 24, 11), (358, 132, 22, 10), (84, 148, 20, 9)):
+            lc.boulder(p, x, y, w, h, "#3c2430", "#80484c", "#f08c58")
+        for a, b, s in ((140, 146, 13), (150, 149, 10), (338, 146, 14), (326, 149, 10)):  # reeds
+            for q in range(6):
+                e = (q - 2.5) / 2.5
+                p.line([(a + e * 3, b), (a + e * s * .5, b - s * (1.4 - abs(e) * .4))], ("#3c2428", "#8c5430")[q % 2])
+        self.big = [(broad("ebony", 142, LEAF["ebony"], EBONYB, 2, .10, .46), 48, 138, False), (broad("ebony", 134, LEAF["ebony"], EBONYB, 4, .10, .46), 398, 136, True)]
+        self.big = [((rimmed(a[0], "#ff9c54", 1 if x < 200 else -1, -1, .75), a[1]), x, y, f) for a, x, y, f in self.big]
+
+    def elephant(self, p, x, y, s, t, e=1, ph=0.0, drink=True):
+        """Dark against the sun, facing e, its back and brow edged with light."""
+        A, B, C, R = "#38242f", "#523440", "#22161f", "#ffb468"
+        X = lambda v: x + e * v * s
+        Y = lambda v: y - v * s
+        for q, col in ((-15, C), (7, C), (-19, A), (12, A)):  # legs
+            p.poly([(X(q), Y(22)), (X(q + 8), Y(22)), (X(q + 7), Y(0)), (X(q + 1), Y(0))], col)
+        p.ell(min(X(-22), X(17)), Y(44), max(X(-22), X(17)), Y(15), A); p.ell(min(X(-19), X(12)), Y(43), max(X(-19), X(12)), Y(24), B)
+        dip = (4 + 1.5 * sin(t + ph)) * drink
+        for q in range(9):  # the back's edge
+            u = (q - 4) / 4
+            p.line([(X(-3 + u * 16), Y(30 + 14.4 * math.sqrt(max(0, 1 - u * u * .9)))), (X(-3 + (u + .25) * 16), Y(30 + 14.4 * math.sqrt(max(0, 1 - min(1, abs(u + .25)) ** 2 * .9))))], R, .35)
+        p.ell(min(X(12), X(30)), Y(45 - dip), max(X(12), X(30)), Y(23 - dip), B); p.line([(X(15), Y(43.6 - dip)), (X(21), Y(45 - dip)), (X(27), Y(42 - dip))], R, .35)
+        sw = 2.2 * sin(t * 2 + ph)
+        end = (30 + sw, 1.5) if drink else (34 + sw * 1.6, 12)
+        pts = [(28, 34 - dip), (32, 26 - dip), (32, 14), end]
+        for i in range(len(pts) - 1):  # the trunk
+            p.line([(X(pts[i][0]), Y(pts[i][1])), (X(pts[i + 1][0]), Y(pts[i + 1][1]))], B, w=max(1, int((6 - i * 1.4) * s)))
+        p.line([(X(27), Y(27 - dip)), (X(34), Y(21 - dip)), (X(38), Y(23 - dip))], "#ffe8c0", .2, w=max(1, int(2 * s)))
+        fl = .5 + .5 * sin(t * 2 + ph + .3)  # the ear, fanning
+        p.poly([(X(18), Y(43 - dip)), (X(9 - 3 * fl), Y(41 - dip)), (X(6 - 3 * fl), Y(30 - dip)), (X(13), Y(22 - dip)), (X(19), Y(29 - dip))], C)
+        p.line([(X(18), Y(43 - dip)), (X(9 - 3 * fl), Y(41 - dip)), (X(6 - 3 * fl), Y(30 - dip))], "#94584c")
+        p.dot(X(24), Y(36 - dip), "#fff0d0", .5)
+        p.line([(X(-22), Y(33)), (X(-25), Y(24)), (X(-24 + 2 * sin(t * 2 + ph)), Y(16))], C)
+
+    def sky(self, t):
+        rgb = self.grad("#38244c", "#8c3454", "#e05c40", "#ff9c48", "#ffd070", bottom=106)
+        rgb = disc(rgb, *self.SUN, "#fff4b8", "#ff9048", .8, 5)
+        rgb = clouds(rgb, t, 174, "#782c50", "#ff9c60", .50, 18, y1=88, cells=4, cy=16, amount=.8)
+        k = np.clip(1.15 - np.sqrt((XX - self.SUN[0]) ** 2 + (YY - self.SUN[1]) ** 2) / self.SUN[2], 0, 1) * 6
+        band = lc.dsin(YY * .9 + .5 * lc.dsin(XX * .05 + TAU * t)) * np.clip((YY - self.SUN[1]) / 26, 0, 1)  # the heat cuts it into bars
+        return rgb + (arr("#fff0a8") - rgb) * (np.clip(k, 0, 1) * np.clip(1 - band * 1.1, .15, 1) * .92)[..., None]
+
+    def dyn(self, p, t):
+        p.ell(150, 118, 330, 124, "#4c2828")
+        self.elephant(p, 344, 117, .62, t, -1, .5, False)
+        self.elephant(p, 172, 120, 1.0, t, 1, 0)
+        self.elephant(p, 250, 121, .46, t, -1, .25)
+        self.elephant(p, 296, 121, .94, t, -1, .8)
+        for i, (tr, x, y, f) in enumerate(self.big):
+            p.ell(x - 28, y - 3, x + 30, y + 3, "#3c2024")
+            p.tree((swayed(tr[0], 1.2, t, i * .4), tr[1]), x, y, 1, f)
+
+    def ripple(self, rgb, t):
+        """The sun's road over the water, rings where they drink."""
+        q = np.clip(1 - np.abs(XX - 246 - 4 * lc.dsin(YY * .9 + TAU * t)) / (26 + np.clip(YY - 121, 0, 99) * .5), 0, 1) * (lc.dsin(YY * 2.2 - TAU * t * 2 + 1.5 * lc.dsin(XX * .06)) > -.1)
+        rgb = rgb + arr("#ffb860") * (q * .75)[..., None]
+        for x, ph in ((203, 0), (266, .4)):
+            u = (t * 2 + ph) % 1
+            d = np.sqrt((XX - x) ** 2 + ((YY - 123) * 3.2) ** 2)
+            rgb = rgb + arr("#ffd8a0") * (np.clip(1 - np.abs(d - 4 - 22 * u) / 1.6, 0, 1) * .5 * (1 - u))[..., None]
+        return rgb
+
+    def lights(self, t):
+        return [(246, 84, 240, 120, (1.0, .62, .34), .75, .06), (246, 124, 150, 30, (1.0, .66, .36), .45, 0)]
+
+    def air(self, rgb, L, t):
+        rgb = mist(rgb, L, t, 172, "#ffb070", 106, 7, .40, 34)
+        return rays(rgb, 246, 76, "#ff9c50", .14, t, .8, 22, 260)
+
+    def post(self, d, t):
+        birds(d, t, 7, 150, 40, (60, 28, 44), span=170)
+        fireflies(d, t, 18, (20, 110, 420, 146), "#ffe0a0", 53, (210, 130, 70))
+
+
 SCENES = {"tree_normal": ("Normal Tree", Normal), "tree_birch": ("Birch", Birch), "tree_oak": ("Oak", Oak), "tree_royal_oak": ("Royal Oak", RoyalOak),
           "tree_willow": ("Willow", Willow), "tree_silverbark": ("Silverbark", Silverbark), "tree_maple": ("Maple", Maple), "tree_yew": ("Yew", Yew),
           "tree_old_growth_yew": ("Old-Growth Yew", OldGrowth), "tree_ironwood": ("Ironwood", Ironwood), "tree_elderwood": ("Elderwood", Elderwood),
-          "tree_driftwood_cove": ("Driftwood Cove", DriftwoodCove)}
+          "tree_driftwood_cove": ("Driftwood Cove", DriftwoodCove), "tree_hickory": ("Hickory", Hickory), "tree_mahogany": ("Mahogany", Mahogany),
+          "tree_ebony": ("Ebony", Ebony)}
 
 STILL = 18  # the frame shown with living light off
 

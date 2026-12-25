@@ -121,7 +121,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 The scenes described for each skill are the landscape view. On a phone held upright, each skill page shows a simple
 tall picture behind its list instead, on purpose: the layered, animated scenes (Farming's farm, Sailing's harbour and
 the rest) stay landscape-only.
-- **Woodcutting**: 9 trees (Normal 1 to Elderwood 90), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene, in the farm scenes' style, shows each tree's own place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, a ruined chapel, rune stones...) seen close up (you large in the middle, workers smaller and further back as they join), with the tree towering over you: every cut deepens the notch and shakes it, and on the 5th it falls and regrows. A plate under each hired worker fills with their own progress (you have none). It follows the time of day (dawn, day, dusk, night): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest (with Living light on, a clearing in the pines with a waterfall and a fox asleep by a felled log, as bright as the trees' places); while you chop a tree, that tree's own place fades in there, brighter than other skills' scenes (the cards stay as dark): a woodcutter's cabin at sunrise, a birch brook with deer, a great oak with an owl and a swing, a bannered avenue to a castle, a dusk lake with a boat and swans, silverbarks under a full moon, a stair of red gates, a chapel with a lit window, giant old yews with a white stag, metal trees in a lightning storm, an elder in a rune circle under an aurora. The forest follows the time of day; the trees' places have their own hour and take a lighter tint of it. With Settings → Graphics → Living light on, they all move (smoke, water, falling leaves, lanterns, lightning, wind in the trees); off, they are stills. The birch and silverbark trunks sit under their leaves. Phones held upright keep the simple forest.
+- **Woodcutting**: 12 trees (Normal 1 to Elderwood 90; Willow at 24, and Hickory 34, Mahogany 52 and Ebony 70, whose logs make only bows and staves), a cut every 3.25s (Normal) to 11.2s (Elderwood), about 12.8K XP an hour at Normal up to 36K at Elderwood. Bark for Inscription, bird nests. Its scene, in the farm scenes' style, shows each tree's own place (a woodcutter's cabin, deer among birches, old kings' arches, misty ponds, a ruined chapel, rune stones...) seen close up (you large in the middle, workers smaller and further back as they join), with the tree towering over you: every cut deepens the notch and shakes it, and on the 5th it falls and regrows. A plate under each hired worker fills with their own progress (you have none). It follows the time of day (dawn, day, dusk, night): the device's clock or a 24-minute game day, picked in Settings (or off). Behind the tree list is a quiet forest (with Living light on, a clearing in the pines with a waterfall and a fox asleep by a felled log, as bright as the trees' places); while you chop a tree, that tree's own place fades in there, brighter than other skills' scenes (the cards stay as dark): a woodcutter's cabin at sunrise, a birch brook with deer, a great oak with an owl and a swing, a bannered avenue to a castle, a dusk lake with a boat and swans, an archers' green with a striped tent and arrows thudding home (Hickory), silverbarks under a full moon, a stair of red gates, a jungle temple with a river pouring down its steps and macaws flying over (Mahogany), a chapel with a lit window, giant old yews with a white stag, elephants drinking at a waterhole before a huge red sun (Ebony), metal trees in a lightning storm, an elder in a rune circle under an aurora. The forest follows the time of day; the trees' places have their own hour and take a lighter tint of it. With Settings → Graphics → Living light on, they all move (smoke, water, falling leaves, lanterns, lightning, wind in the trees); off, they are stills. The birch and silverbark trunks sit under their leaves. Phones held upright keep the simple forest.
 - **Mining** (the scene above shows a lantern-lit mine with the ore in the wall and a cart rolling past; a plate under each hired worker shows their seconds left): ores, coal, clay, sand, gem rocks and a few rich late rocks; a swing takes 2.9s (Copper) to 13s (Fallen Star). Each metal's rock opens at its bar's level
   (tin and iron earlier, so they wait in the bank). The Starsteel Rock also turns up sapphires (12%).
   Gem rocks give a gem every swing: amethyst 4.35s, sapphire 5.05s, emerald 5.8s, ruby 6.5s, diamond 7.2s.
@@ -398,9 +398,9 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   coins), each piece about half its tier 1 piece's bonuses, with no armour tier (it counts as none). Each set has its
   own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Archery), and a
   novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear starts at ×1, other supplies at ×10 (any amount can be picked).
-- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
-  90), each armour set in five pieces: head, body, legs, gloves (plate's are gauntlets) and boots; bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95) and, made of Hunter's horn, at 30/50/70, with the same bonuses
-  as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
+- **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather, robes, bows and staves come in a tier every 10 levels (1 to
+  90), each armour set in five pieces: head, body, legs, gloves (plate's are gauntlets) and boots; the Astral Bow and Staff are worn at 95. Every basic tier
+  can be made from skilling alone. Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
   style (Melee, Archery, Sorcery), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
@@ -424,8 +424,25 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   armour is enough; bright gold: 1 tier behind; red: 2+ behind; none on monsters that need no armour), HP / ATK / DEF / XP-per-kill chips, a "tale of the tape" (YOU · VS · IT: hit
   chance, damage and speed for both sides, a gold gem on the side with the edge), the monster's HP while you fight it,
   then the Loot box across the card, and Fight (Retreat while fighting) with "+ Queue" beside it. No time-per-kill estimate.
+- **Bows and staves, tier by tier** (Archery and Sorcery; 8 logs each, with feathers for a bow or bones for a staff): one wood a tier. Woodcutting fells it; a monster around that
+  level drops a few of the logs too. Bows are carved at the tree's level (from 5) and strung by Fletching, staves 2 levels later and finished with glyphs by Inscription.
+
+  | Tier (worn at) | Wood | Tree | Monster | A staff's glyphs |
+  |---|---|---|---|---|
+  | 1 (1) | Wooden | 1 | the Wooden Dummy | 10 Air |
+  | 2 (10) | Oak | 15 | Bandit (11) | 10 Earth |
+  | 3 (20) | Willow | 24 | Skeleton (22) | 10 Fire |
+  | 4 (30) | Hickory | 34 | Troll (34) | 10 Mud |
+  | 5 (40) | Maple | 45 | Wyvern (49) | 10 Storm |
+  | 6 (50) | Mahogany | 52 | Harpy (54) | 10 Smoke |
+  | 7 (60) | Yew | 60 | Wraith (66) | 10 Magma |
+  | 8 (70) | Ebony | 70 | Will-o'-Wisp (71) | 14 Magma |
+  | 9 (80) | Ironwood | 75 | Frost Giant (78), Phoenix (88) | 8 Void |
+  | 10 (90) | Elderwood | 90 | Elder Drake (89), Rift Stalker (93) | 8 Soul |
+
+  Swords take 1 to 10's metals the same way; Starforged's Skyshard Ore comes from Mining and, a little, from the Frost Giant.
 - **Horn weapons** (Hunter): the Horn, Titanhorn and Starhorn Bow and Staff, worn at 30, 50 and 70, take 60, 150 and 300 horn. The same bonuses as
-  other weapons of their level; 10%, 15% or 20% of their attacks use no arrow or glyphs.
+  the Hickory, Mahogany and Ebony ones, for far more work; 10%, 15% or 20% of their attacks use no arrow or glyphs.
 - **Barbed arrows** (Hunter's fangs, 60, 75 and 90): hit softer than the metal arrow of their level, but each hit bleeds for 4% of its damage more over
   3s. A bow fires the best arrow you hold; click one in the Gear popup to fire that one while it lasts, and again to go back.
 - **Capes, boots and gloves** (Crafting's Hunting Gear, from a Hunter's catch): no stats, one effect each, for any style. Half an hour to 2.5 hours of

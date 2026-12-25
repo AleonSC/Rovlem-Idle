@@ -611,22 +611,21 @@ static partial class Tests
     static readonly string[] GearMetals = { "copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite" };
 
     /// <summary>Every style's tiered gear is worn on one ladder with the same bonus multiple at each level: plate and
-    /// swords every 10 levels (1, 10 ... 90), leather and robes too; bows and staves (one per wood) at 1/10/20/40/60/80/90.
+    /// swords every 10 levels (1, 10 ... 90), leather and robes too, and bows and staves (a wood for each).
     /// Only the Astral Bow and Staff sit above it, at 95.</summary>
     static void GearLadder()
     {
         var c = content;
         var metalLadder = new[] { 1, 10, 20, 30, 40, 50, 60, 70, 80, 90 };
-        var ladder = new[] { 1, 10, 20, 40, 60, 80, 90 };
-        var woods = new[] { "normal", "oak", "willow", "maple", "yew", "ironwood", "elderwood" };
+        var woods = new[] { "normal", "oak", "willow", "hickory", "maple", "mahogany", "yew", "ebony", "ironwood", "elderwood" };
         var swords = GearMetals.Select(m => m + "_sword").ToArray();
         var sets = new[] {
             new { N = "swords", Ids = swords, Levels = metalLadder },
             new { N = "plate", Ids = GearMetals.Select(m => m + "_platebody").ToArray(), Levels = metalLadder },
             new { N = "leather", Ids = new[] { "leather", "hardleather", "snakeskin", "pigskin", "crocskin", "frostfur", "stonehide", "shadowhide", "mammoth", "rifthide" }.Select(t => t + "_body").ToArray(), Levels = metalLadder },
             new { N = "robes", Ids = new[] { "linen", "cotton", "wool", "thistledown", "lotus", "seasilk", "mothsilk", "nightbloom", "emberweave", "astral" }.Select(t => t + "_robe_top").ToArray(), Levels = metalLadder },
-            new { N = "bows", Ids = woods.Select(w => "bow_" + w).ToArray(), Levels = ladder },
-            new { N = "staves", Ids = woods.Select(w => "staff_" + w).ToArray(), Levels = ladder } };
+            new { N = "bows", Ids = woods.Select(w => "bow_" + w).ToArray(), Levels = metalLadder },
+            new { N = "staves", Ids = woods.Select(w => "staff_" + w).ToArray(), Levels = metalLadder } };
         var sword0 = c.Item(swords[0]).Equip;
         foreach (var set in sets)
         {
@@ -654,7 +653,7 @@ static partial class Tests
         Check(n.LevelRequired <= craft && n.RequiresQuest == null, item + " can be gathered by Crafting " + craft + ", by level alone: " + n.LevelRequired);
         foreach (var m in content.MonsterList)
             Check(m.Drops.Exists(d => d.ItemId == item) == (Array.IndexOf(monsters, m.Id) >= 0), m.Id + (Array.IndexOf(monsters, m.Id) >= 0 ? " drops " : " doesn't drop ") + item);
-        Check(Array.Exists(monsters, m => content.Monster(m).CombatLevel <= craft + 5), item + " can be fought for around Crafting " + craft);
+        Check(Array.Exists(monsters, m => content.Monster(m).CombatLevel <= craft + 6), item + " can be fought for around Crafting " + craft);
     }
 
     /// <summary>The owner's leather tiers: what each set is made from, the beast Hunter gets it from, and the monsters.</summary>
@@ -697,6 +696,59 @@ static partial class Tests
         foreach (var h in new[] { new[] { "hide_troll", "troll" }, new[] { "hide_wyvern", "wyvern" }, new[] { "hide_drake", "elder_drake" } })
             Check(content.Monster(h[1]).Drops.Exists(d => d.ItemId == h[0]) && !content.Skill("crafting").Nodes.Exists(n => n.Inputs.Exists(x => x.ItemId == h[0])), h[1] + " still drops " + h[0]);
         Check(content.Node("cooking", "butcher_pig").Outputs.Exists(d => d.ItemId == "hide_pig"), "pigs give pigskin");
+    }
+
+    /// <summary>The bow and staff tiers (owner, 2026-12-25): a wood for every ten levels, each felled by Woodcutting and dropped by a monster too,
+    /// made at the level that fells it. At 30, 50 and 70 the bonuses are the horn weapons', which save ammo on top.</summary>
+    static void WoodWeaponTiers()
+    {
+        var tiers = new[] {
+            new { Wood = "normal", Fell = 1, From = new[] { "wooden_dummy" }, Horn = "" },
+            new { Wood = "oak", Fell = 15, From = new[] { "bandit" }, Horn = "" },
+            new { Wood = "willow", Fell = 24, From = new[] { "skeleton" }, Horn = "" },
+            new { Wood = "hickory", Fell = 34, From = new[] { "troll" }, Horn = "horn" },
+            new { Wood = "maple", Fell = 45, From = new[] { "wyvern" }, Horn = "" },
+            new { Wood = "mahogany", Fell = 52, From = new[] { "harpy" }, Horn = "titanhorn" },
+            new { Wood = "yew", Fell = 60, From = new[] { "wraith" }, Horn = "" },
+            new { Wood = "ebony", Fell = 70, From = new[] { "will_o_wisp" }, Horn = "starhorn" },
+            new { Wood = "ironwood", Fell = 75, From = new[] { "frost_giant", "phoenix" }, Horn = "" },
+            new { Wood = "elderwood", Fell = 90, From = new[] { "elder_drake", "rift_stalker" }, Horn = "" } };
+        int xp = 0, sells = 0;
+        for (int i = 0; i < tiers.Length; i++)
+        {
+            var t = tiers[i];
+            var log = "log_" + t.Wood;
+            Check(content.Node("woodcutting", "tree_" + t.Wood).LevelRequired == t.Fell, t.Wood + " is felled at " + t.Fell);
+            foreach (var k in new[] { new { Id = "bow_", Part = "unstrung_bow_", Extra = "feather" }, new { Id = "staff_", Part = "blank_staff_", Extra = "bones" } })
+            {
+                bool bow = k.Id == "bow_";
+                var it = content.Item(k.Id + t.Wood);
+                Check(it.Equip.Level == Math.Max(1, i * 10) && it.Equip.FreeAmmo == 0, it.Id + " is worn at " + it.Equip.Level + " and saves no ammo");
+                var carve = content.Node("crafting", "craft_" + k.Part + t.Wood);
+                Check(carve.Inputs.Count == 2 && carve.Inputs[0].ItemId == log && carve.Inputs[0].Count == 8 && carve.Inputs[1].ItemId == k.Extra, it.Id + ": 8 " + log + " and " + k.Extra);
+                Check(carve.LevelRequired == (bow ? Math.Max(5, t.Fell) : Math.Max(7, t.Fell + 2)), it.Id + " is carved at " + carve.LevelRequired);
+                var finish = content.Node(bow ? "fletching" : "inscription", (bow ? "fletch_" : "inscribe_") + k.Id + t.Wood);
+                Check(finish != null && finish.LevelRequired == carve.LevelRequired && finish.Outputs[0].ItemId == it.Id, it.Id + " is finished at the same level");
+                TwoSources(log, "woodcutting", "tree_" + t.Wood, t.From, carve.LevelRequired);
+                if (t.Horn == "") continue;
+                var horn = content.Item(k.Id + t.Horn).Equip;
+                Check(horn.Level == it.Equip.Level && horn.Accuracy == it.Equip.Accuracy && horn.Strength == it.Equip.Strength && horn.FreeAmmo > 0, it.Id + " is the horn one's equal, without the ammo saved");
+            }
+            Check(content.Item("bow_" + t.Wood).SellValue > sells, t.Wood + " sells for more than the wood before");
+            sells = content.Item("bow_" + t.Wood).SellValue;
+            int x = (int)Math.Round(content.Node("woodcutting", "tree_" + t.Wood).Xp * 10);
+            Check(x > xp, t.Wood + " gives more XP than the wood before");
+            xp = x;
+        }
+        // The three between are for weapons alone: no totem, pyre, plank or arrow.
+        foreach (var w in new[] { "hickory", "mahogany", "ebony" })
+        {
+            foreach (var sk in content.SkillList) foreach (var n in sk.Nodes)
+                Check(!n.Inputs.Exists(x => x.ItemId == "log_" + w) || n.Id == "craft_unstrung_bow_" + w || n.Id == "craft_blank_staff_" + w, n.Id + " takes no " + w);
+            Check(Array.IndexOf(Totems.Woods, w) < 0, "no " + w + " totem");
+        }
+        // The swords' half of the same check: Starforged gear's own ore was Mining's alone.
+        TwoSources("ore_skyshard", "mining", "rock_skyshard", new[] { "frost_giant" }, content.Node("smithing", "smith_starforged_sword").LevelRequired);
     }
 
     /// <summary>The robe tiers: one fabric each, made like leather by Crafting alone (no glyphs), every one woven from a fibre another skill

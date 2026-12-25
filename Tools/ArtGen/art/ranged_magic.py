@@ -8,7 +8,8 @@ from .shop import METALS
 
 
 STAFF_GEMS = {"normal": "#7fe3e0", "oak": "#79c85a", "willow": "#e0c04a", "maple": "#e8842e", "yew": "#d0524a",
-              "ironwood": "#a9c3e0", "elderwood": "#c08af0", "horn": "#e8b04a", "titanhorn": "#9fe0ec", "starhorn": "#ff8a4a"}
+              "ironwood": "#a9c3e0", "elderwood": "#c08af0", "horn": "#e8b04a", "titanhorn": "#9fe0ec", "starhorn": "#ff8a4a",
+              "hickory": "#5a9ae8", "mahogany": "#b088e8", "ebony": "#eef2fa"}
 HORNS = {"horn": "#cfae7e", "titanhorn": "#8e7a66", "starhorn": "#5a4a78"}  # Hunter's bows and staves (ContentDb.HornWeapons)
 
 
