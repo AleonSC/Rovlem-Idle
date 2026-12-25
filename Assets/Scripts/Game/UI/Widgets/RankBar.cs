@@ -6,13 +6,12 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A skill's career (Ranks.cs), shown in a popup from the skill header's Ranks icon (lit gold while a claim is ready).
-    /// Banner look: the ranks as a track of portraits (level tag on top, name on a plank, what the rank does under it),
+    /// A skill's career (Ranks.cs), shown in a popup from the skill header's Ranks icon (lit gold while the next rank can be
+    /// bought). Banner look: the ranks as a track of portraits (level tag on top, name on a plank, what the rank does under it),
     /// joined by a gold line that lights up to the ranks you hold; then a "NEXT · PRACTITIONER" checklist (the level with
-    /// an XP bar, the workplace from another skill, the guild fee), each row with have / need and a check or a lock;
-    /// then a hint and the Claim ribbon. The item row has "Make in Smithing" (the maker's icon; "Train Smithing" and a bar toward the recipe's
-    /// level while that skill is too low), which goes to the recipe (mockups/rank-clarity B). Portrait stacks the track as a ladder (portrait.uss). Hidden for skills
-    /// without ranks (combat).
+    /// an XP bar, and what the Shop sells it as with its price), each row with have / need and a check or a lock; then a hint
+    /// and a ribbon that opens the Shop with it picked: ranks are only sold there (mockups/rank-items-shop). Portrait stacks the
+    /// track as a ladder (portrait.uss). Hidden for skills without ranks (combat).
     /// </summary>
     public sealed class RankBar
     {
@@ -24,23 +23,9 @@ namespace Lemrov.Unity.UI
         public readonly Label Subtitle;
         readonly Game game;
         readonly SkillDef skill;
-        readonly Toasts toasts;
 
-        /// <summary>The recipe that makes the next rank's item: <see cref="Ranks.Maker"/> scans every node of every skill,
-        /// so it's looked up once per item, not every frame.</summary>
-        NodeDef MakerOf(string itemId)
-        {
-            if (itemId != makerItem) { makerItem = itemId; makerNode = Ranks.Maker(game.Content, itemId); }
-            return makerNode;
-        }
-        string makerItem;
-        NodeDef makerNode;
-        /// <summary>"Make in Smithing": go to the recipe of the next rank's item (SkillPanel closes the popup and jumps).</summary>
-        readonly System.Action<NodeDef, VisualElement> makeIt;
-        readonly Button makeBtn;
-        readonly VisualElement makeIcon;
-        readonly Label makeLabel;
-        NodeDef maker;
+        /// <summary>Opens the Shop with the next rank picked (SkillPanel closes the popup first).</summary>
+        readonly System.Action<VisualElement> openShop;
 
         /// <summary>One rank on the track.</summary>
         sealed class Step
@@ -57,21 +42,20 @@ namespace Lemrov.Unity.UI
             public Label Title, Note, Count;
             public Bar Bar;
         }
-        readonly Req levelReq, itemReq, feeReq;
+        readonly Req levelReq, buyReq;
 
         readonly Label sectionTitle, sectionNote, hint;
         readonly VisualElement reqs;
-        readonly Button claim;
-        /// <summary>Claim on a small ribbon: gold while the claim is ready, else dark (".off").</summary>
-        readonly VisualElement claimRibbon;
+        /// <summary>To the Shop, on a small ribbon: gold while the rank can be bought, else dark (".off").</summary>
+        readonly Button shop;
+        readonly VisualElement shopRibbon;
         long stamp;
 
-        public RankBar(Game game, SkillDef skill, Toasts toasts, System.Action<NodeDef, VisualElement> makeIt)
+        public RankBar(Game game, SkillDef skill, System.Action<VisualElement> openShop)
         {
-            this.makeIt = makeIt;
+            this.openShop = openShop;
             this.game = game;
             this.skill = skill;
-            this.toasts = toasts;
             Root = Ui.Div("rank-bar");
             Available = skill.HasRanks;
             if (!Available) return;
@@ -91,25 +75,15 @@ namespace Lemrov.Unity.UI
 
             reqs = Ui.Div("rank-reqs");
             levelReq = BuildReq(Art.Skill(skill.Id), true);
-            itemReq = BuildReq(null, true);
-            // Ui.IconTextBtn's layout, with the maker skill's icon (set in Refresh) in place of a Ui icon.
-            makeBtn = Ui.Btn("", () => { if (maker != null && this.makeIt != null) this.makeIt(maker, makeBtn); }, "btn-small", "btn-icon-text", "rank-make-btn");
-            makeIcon = Art.Sprite(Art.Skill(skill.Id), 0, "Make", "btn-icon-img");
-            makeBtn.Add(makeIcon);
-            makeLabel = Ui.Text("", "btn-icon-label");
-            makeBtn.Add(makeLabel);
-            itemReq.Row.Insert(itemReq.Row.IndexOf(itemReq.Count), makeBtn);
-            feeReq = BuildReq(Art.Item(ItemIds.Coins), false);
-            Ui.SetText(feeReq.Title, "Guild fee");
-            Ui.SetText(feeReq.Note, "Paid when you claim");
+            buyReq = BuildReq(null, false);
             body.Add(reqs);
 
             var foot = Ui.Div("row", "rank-foot");
             hint = Ui.Text("", "rank-hint");
             foot.Add(hint);
-            claim = Ui.Btn("CLAIM", Claim, "rank-claim");
-            claimRibbon = Banner.Ribbon(claim, "small", "rank-ribbon");
-            foot.Add(claimRibbon);
+            shop = Ui.Btn("SEE IT IN THE SHOP", () => this.openShop(shop));
+            shopRibbon = Banner.Ribbon(shop, "small", "rank-ribbon");
+            foot.Add(shopRibbon);
             body.Add(foot);
         }
 
@@ -128,7 +102,7 @@ namespace Lemrov.Unity.UI
             s.ArmIn = Ui.Div("rank-arm", "in");
             if (i == 0) s.ArmIn.AddToClassList("none");
             col.Add(s.ArmIn);
-            s.Portrait = Banner.Portrait(Art.Sprite(Icon(r), 0, r.Name), r.Index == 0 ? "START" : "LV " + r.Level, out s.Tag, "rank-portrait");
+            s.Portrait = Banner.Portrait(Art.Sprite(Picture(skill, r), 0, r.Name), r.Index == 0 ? "START" : "LV " + r.Level, out s.Tag, "rank-portrait");
             s.Tag.AddToClassList("small");
             s.Portrait.Add(Banner.Diamond("rank-diamond"));
             var lockBox = Ui.Div("rank-lock");
@@ -144,7 +118,7 @@ namespace Lemrov.Unity.UI
             info.Add(Banner.Plank(r.Name, true, "rank-plank"));
             info.Add(Ui.Text(r.About ?? "", "rank-about"));
             tile.Add(info);
-            HoverCard.Hint(tile, r.Name + ": " + r.About + (r.Index > 0 ? "\nNeeds " + skill.Name + " " + r.Level + " and " + Cost(r) + "." : ""));
+            HoverCard.Hint(tile, r.Name + ": " + r.About + (r.Index > 0 ? "\nNeeds " + skill.Name + " " + r.Level + ": " + Ranks.HowTo(r) + "." : ""));
             wrap.Add(tile);
             steps.Add(s);
             return wrap;
@@ -186,17 +160,11 @@ namespace Lemrov.Unity.UI
             var nextRank = Ranks.Next(game.Content, st, skill.Id);
             double xp = st.Skill(skill.Id).Xp;
             var sig = new Stamp().Add(rank).Add((long)xp);
-            if (nextRank != null && nextRank.WorkplaceId != null)
-            {
-                sig = sig.Add(st.Bank.Count(nextRank.WorkplaceId));
-                var m = MakerOf(nextRank.WorkplaceId);
-                if (m != null) sig = sig.Add((long)st.Skill(m.SkillId).Xp);
-            }
-            if (nextRank != null && nextRank.Fee > 0) sig = sig.Add(System.Math.Min(st.Coins, nextRank.Fee));
+            long price = nextRank != null ? Ranks.Price(st, nextRank) : 0;
+            sig = sig.Add(System.Math.Min(st.Coins, price));
             if (!sig.Changed(ref stamp)) return;
 
-            string why = nextRank == null ? "top" : game.CanClaimRank(skill.Id);
-            bool ready = why == null;
+            bool ready = nextRank != null && Ranks.Buyable(game.Content, st, skill.Id);
             for (int i = 0; i < steps.Count; i++)
             {
                 var s = steps[i];
@@ -207,7 +175,7 @@ namespace Lemrov.Unity.UI
                 s.Portrait.EnableInClassList("picked", i == rank); // the ◆ above its tag
                 s.Tag.EnableInClassList("off", i > rank + 1);
                 s.Tag.EnableInClassList("dim", i == rank + 1);
-                // The line lights up to the ranks you hold; the leg to the next one glows while it can be claimed.
+                // The line lights up to the ranks you hold; the leg to the next one glows while it can be bought.
                 Leg(s.ArmIn, i, rank, ready);
                 Leg(s.Link, i, rank, ready);
                 Leg(s.ArmOut, i + 1, rank, ready);
@@ -223,19 +191,16 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(sectionTitle, "TOP RANK");
                 Ui.SetText(sectionNote, "");
                 Ui.Show(reqs, false);
-                Ui.Show(claimRibbon, false);
+                Ui.Show(shopRibbon, false);
                 Ui.SetText(hint, "You are " + Format.Article(current.Name) + ": there is no rank above it.");
                 hint.EnableInClassList("ready", false);
                 return;
             }
 
             Ui.SetText(Subtitle, "Rank " + (rank + 1) + " of " + skill.Ranks.Count + "  ·  " + current.Name
-                + (ready ? "  ·  " + nextRank.Name + " ready to claim" : ""));
+                + (ready ? "  ·  " + nextRank.Name + " ready to buy" : ""));
             Ui.SetText(sectionTitle, "NEXT  ·  " + nextRank.Name.ToUpperInvariant());
             Ui.Show(reqs, true);
-            var todo = new List<string>();
-            int met = 0, total = 0;
-
             // Level: an XP bar from the rank before it.
             int level = st.Level(skill.Id);
             bool levelOk = level >= nextRank.Level;
@@ -245,71 +210,28 @@ namespace Lemrov.Unity.UI
             levelReq.Bar.Set(levelOk ? 1 : to > from ? (xp - from) / (to - from) : 0);
             Ui.Show(levelReq.Bar, !levelOk);
             SetCount(levelReq, level + " / " + nextRank.Level, levelOk);
-            total++; if (levelOk) met++; else todo.Add("reach level " + nextRank.Level);
 
-            // Workplace: an item made by another skill, used up.
-            Ui.Show(itemReq.Row, nextRank.WorkplaceId != null);
-            if (nextRank.WorkplaceId != null)
-            {
-                long have = st.Bank.Count(nextRank.WorkplaceId);
-                string name = game.Content.ItemName(nextRank.WorkplaceId);
-                Art.Set(itemReq.Icon, Art.Item(nextRank.WorkplaceId));
-                Ui.SetText(itemReq.Title, name);
-                maker = MakerOf(nextRank.WorkplaceId);
-                var makerSkill = maker != null ? game.Content.Skill(maker.SkillId) : null;
-                string made = "another skill makes it";
-                bool tooLow = false;
-                if (makerSkill != null)
-                {
-                    int at = st.Level(makerSkill.Id);
-                    tooLow = at < maker.LevelRequired;
-                    made = "Made with " + makerSkill.Name + " " + maker.LevelRequired + (tooLow ? " <color=#{c}><b>(you: " + at + ")</b></color>" : "");
-                    // "Make in Smithing", or "Train Smithing" with a bar toward the recipe's level while it's out of reach.
-                    Art.Set(makeIcon, Art.Skill(makerSkill.Id));
-                    Ui.SetText(makeLabel, (tooLow ? "Train " : "Make in ") + makerSkill.Name);
-                    HoverCard.Hint(makeBtn, (tooLow ? "Go to " : "Make it: go to ") + "the " + name + " recipe in " + makerSkill.Name
-                        + (tooLow ? " (opens at level " + maker.LevelRequired + ")" : ""));
-                    if (tooLow && have == 0)
-                    {
-                        double need = XpTable.XpForLevel(maker.LevelRequired);
-                        itemReq.Bar.Set(need > 0 ? st.Skill(makerSkill.Id).Xp / need : 0);
-                    }
-                }
-                Ui.Show(itemReq.Bar, tooLow && have == 0);
-                RichColour.Set(itemReq.Note, (have > 0 ? "In your bank" : made) + "  ·  used up when you claim", RichColour.Bad);
-                Ui.Show(makeBtn, have == 0 && makerSkill != null);
-                SetCount(itemReq, Format.Compact(have) + " / 1", have > 0);
-                total++; if (have > 0) met++; else todo.Add("bring " + Format.Article(name));
-            }
+            // What the Shop sells it as: a Mine Cart, or the rank itself, and the coins for it.
+            bool rich = st.Coins >= price;
+            Art.Set(buyReq.Icon, Picture(skill, nextRank));
+            Ui.SetText(buyReq.Title, nextRank.Thing ?? nextRank.Name + " rank");
+            Ui.SetText(buyReq.Note, price > 0 ? "Sold in the Shop" : "You already made one: it's free in the Shop");
+            SetCount(buyReq, price > 0 ? Format.Compact(st.Coins) + " / " + Format.Compact(price) : "Free", rich);
 
-            // Guild fee: coins.
-            Ui.Show(feeReq.Row, nextRank.Fee > 0);
-            if (nextRank.Fee > 0)
-            {
-                bool rich = st.Coins >= nextRank.Fee;
-                SetCount(feeReq, Format.Compact(st.Coins) + " / " + Format.Compact(nextRank.Fee), rich);
-                total++; if (rich) met++; else todo.Add("save " + Format.Compact(nextRank.Fee) + " coins");
-            }
-
-            Ui.SetText(sectionNote, met == total ? "all met" : (total - met) + " to go");
-            string doText = todo.Count > 0 ? string.Join(", ", todo.ToArray()) : null;
-            Ui.SetText(hint, ready ? "Ready! Claim to become " + Format.Article(nextRank.Name) + "."
-                : doText != null ? char.ToUpperInvariant(doText[0]) + doText.Substring(1) + "." : why);
+            int left = (levelOk ? 0 : 1) + (rich ? 0 : 1);
+            Ui.SetText(sectionNote, left == 0 ? "all met" : left + " to go");
+            Ui.SetText(hint, ready ? "Ready! Buy it to become " + Format.Article(nextRank.Name) + "."
+                : !levelOk ? "Reach level " + nextRank.Level + (rich ? "" : " and save " + Format.Compact(price) + " coins") + "." : "Save " + Format.Compact(price) + " coins.");
             hint.EnableInClassList("ready", ready);
 
-            Ui.Show(claimRibbon, true);
-            Ui.SetText(claim, "CLAIM " + nextRank.Name.ToUpperInvariant());
-            claim.SetEnabled(ready);
-            claim.EnableInClassList("ready", ready);
-            claim.EnableInClassList("btn-primary", ready);
-            claim.EnableInClassList("btn-secondary", !ready);
-            claimRibbon.EnableInClassList("ready", ready);
-            claimRibbon.EnableInClassList("off", !ready);
-            HoverCard.Hint(claim, ready ? "Become " + Format.Article(nextRank.Name) + ": costs " + Cost(nextRank) : why);
+            Ui.Show(shopRibbon, true);
+            shop.EnableInClassList("btn-primary", ready);
+            shop.EnableInClassList("btn-secondary", !ready);
+            shopRibbon.EnableInClassList("off", !ready);
         }
 
         /// <summary>A piece of the track line leading into rank <paramref name="to"/>: lit once it's held, "ready"
-        /// while it's the next one and can be claimed.</summary>
+        /// while it's the next one and can be bought.</summary>
         static void Leg(VisualElement e, int to, int rank, bool ready)
         {
             e.EnableInClassList("lit", to <= rank);
@@ -322,31 +244,14 @@ namespace Lemrov.Unity.UI
             q.Row.EnableInClassList("met", ok);
         }
 
-        /// <summary>A rank's picture: the first rank is the skill itself; later ones show their workplace (a logging
-        /// camp) or the fee's coins.</summary>
-        public Texture2D Icon(RankDef r)
+        /// <summary>A rank's picture: the first rank is the skill itself; later ones show what the Shop sells them as (a
+        /// logging camp), else a stack of coins.</summary>
+        public static Texture2D Picture(SkillDef skill, RankDef r)
         {
-            return r.WorkplaceId != null ? Art.Item(r.WorkplaceId) : r.Fee > 0 ? Art.Item(ItemIds.Coins) : Art.Skill(skill.Id);
+            return r.ThingId != null ? Art.Item(r.ThingId) : r.Index > 0 ? Art.Item(ItemIds.Coins) : Art.Skill(skill.Id);
         }
 
-        /// <summary>Whether the next rank can be claimed now (lit gold).</summary>
+        /// <summary>Whether the next rank can be bought now (lit gold).</summary>
         public bool Ready { get { return Available && Root.ClassListContains("ready"); } }
-
-        /// <summary>"a Logging Camp (used up)", "an Altar (used up)", "a 25K coin guild fee".</summary>
-        string Cost(RankDef r)
-        {
-            var parts = new List<string>();
-            if (r.WorkplaceId != null) parts.Add(Format.Article(game.Content.ItemName(r.WorkplaceId)) + " (used up)");
-            if (r.Fee > 0) parts.Add("a " + Format.Compact(r.Fee) + " coin guild fee");
-            return string.Join(" and ", parts.ToArray());
-        }
-
-        void Claim()
-        {
-            string why;
-            if (!game.ClaimRank(skill.Id, out why)) { toasts.Show(why, "toast-danger"); return; }
-            stamp = 0;
-            Ui.Pulse(Body, "pulse", 0.3f);
-        }
     }
 }

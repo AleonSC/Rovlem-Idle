@@ -57,9 +57,9 @@ namespace Lemrov
                 "Finer ingredients make richer dishes.")
                 .Feed("hitpoints", "food").Feed("thieving", "teas").Feed("crafting", "hides");
             About(c, "crafting",
-                "The workshop at the heart of it all: carve bows and staves, sew robes and leathers, set gems into jewellery and build the tools other trades depend on.",
+                "The workshop at the heart of it all: carve bows and staves, sew robes and leathers, set gems into jewellery and make the dishes, vials and glass other trades use up.",
                 "Totems carved here quietly speed the learning of other skills.")
-                .Feed("fletching", "bows, strings").Feed("inscription", "staves").Feed("magic", "robes").Feed("ranged", "leathers").Feed("sailing", "boats").Feed("cooking", "dishes").Feed("herblore", "vials").Feed("construction", "cloth, thread, glass");
+                .Feed("fletching", "bows, strings").Feed("inscription", "staves").Feed("magic", "robes").Feed("ranged", "leathers").Feed("cooking", "dishes").Feed("herblore", "vials").Feed("construction", "cloth, thread, glass");
             About(c, "fletching",
                 "String bows and make arrows. Every shot a ranger fires starts on the fletcher's bench.",
                 "Finer woods and metals make bows that hit harder and arrows that fly truer.")
@@ -67,7 +67,7 @@ namespace Lemrov
             About(c, "inscription",
                 "Write magic glyphs onto bark, bind them into stronger ones and inscribe staves. Every spell a mage casts burns glyphs made here.",
                 "Rarer barks hold greater power.")
-                .Feed("magic", "glyphs, staves").Feed("crafting", "glyphs").Feed("cartography", "parchment").Feed(Wells.SkillId, "glyphs");
+                .Feed("magic", "glyphs, staves").Feed("cartography", "parchment").Feed(Wells.SkillId, "glyphs");
             About(c, "devotion",
                 "Serve the gods of the realm. Choose one as your patron (more open up as you level), each with their own domain: harvest, trade, the sea, the forge, luck, war or death. Burn logs on the pyres with the offerings they favour to win their favour; the more favour, the stronger their blessing on your skills or in battle.\n\nIncense: roll the pyres' Ash, mixed with a herb for the better kinds, into incense sticks and light one in the censer. A lit stick helps every burn for a number of Devotion actions (making incense doesn't count), and each kind helps differently: more favour, spared offerings, faster burns, more relics, or favour shared with the other gods. Turn on Auto-light and the next stick is lit from your bank when one burns out.\n\nLater, dedicate Husbandry animals on the Altar for a Rite: your patron's full blessing for hours, whatever your favour.",
                 "Favour fades with time, so keep the fires burning.")

@@ -1584,7 +1584,7 @@ static partial class Tests
     }
 
     /// <summary>Every About window "Feeds into" link (SkillDef.Feeds) is real: one of the skill's node outputs is a
-    /// recipe input, seed or workplace of the other skill, or its spell glyph, arrow or gear (Sorcery, Archery, Melee),
+    /// recipe input or seed of the other skill, or its spell glyph, arrow or gear (Sorcery, Archery, Melee),
     /// food (Hitpoints) or tea (Thieving). And every recipe input has a maker that lists the recipe's skill.</summary>
     static void SkillFeedsAreReal()
     {
@@ -1610,7 +1610,6 @@ static partial class Tests
                 foreach (var m in n.Materials) set.Add(m.ItemId);
                 if (n.Seed != null) set.Add(n.Seed);
             }
-            foreach (var r in sk.Ranks) if (r.WorkplaceId != null) set.Add(r.WorkplaceId);
             if (id == SkillIds.Magic) foreach (var sp in content.SpellList) foreach (var g in sp.Glyphs) set.Add(g.ItemId);
             if (id == SkillIds.Ranged) foreach (var a in content.ArrowList) set.Add(a.Id);
             foreach (var it in content.ItemList)

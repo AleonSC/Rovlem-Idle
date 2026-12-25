@@ -393,9 +393,9 @@ namespace Lemrov
             // Every dish can burn (Burning.cs); teas and butchering can't.
             foreach (var n in cooking.Nodes) n.Burns = !n.Id.StartsWith("brew_") && n.Butchers == null;
 
-            // ---- Crafting: turns logs, hides, cloth, bones, bars and gems into totems, gear, jewellery and workplaces ----
+            // ---- Crafting: turns logs, hides, cloth, bones, bars and gems into totems, gear and jewellery ----
             var crafting = Skill(c, "crafting", "Crafting", SkillKind.Processing, "#5fb0a0", "#2f7f70", "carve", "craft ", "carve");
-            crafting.HowTo = "Turn logs, flax, cotton, wool, hides, fabrics, feathers, bones, bars, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, leather and robes, jewellery, cooking dishes, vials and rank items (what other skills claim a rank with) like boats and the altar. Totems boost XP in other skills.";
+            crafting.HowTo = "Turn logs, flax, cotton, wool, hides, fabrics, feathers, bones, bars, gems, clay and sand into unstrung bows, bowstrings, blank staves, totems, leather and robes, jewellery, cooking dishes and vials. Totems boost XP in other skills.";
 
             // ---- Fletching: bows and arrows for the Archery style, from logs, flax, feathers and bars ----
             var fletching = Skill(c, "fletching", "Fletching", SkillKind.Processing, "#b89a5a", "#806524", "fletch", "fletch ", "fletch");
@@ -413,7 +413,9 @@ namespace Lemrov
             HunterGear(c, crafting);
             HunterSets(c, crafting);
             PotteryRecipes(c, crafting);
-            Workplaces(c, crafting, smithing); // some take cloth
+            // Lockpicks and nails take their time and XP from their bars, as gear does (ForgePace).
+            Lockpicks(c, smithing);
+            Nails(c, smithing);
         }
 
         /// <summary>A strung bow's price: the unstrung bow and its string, plus Fletching's 15% share,
@@ -430,7 +432,7 @@ namespace Lemrov
             var s = Skill(c, Cartography.SkillId, "Cartography", SkillKind.Gathering, "#8a9bb0", "#566a84", "survey", "chart the ", "survey");
             s.ForemanTitle = "Head Scout";
             s.HowTo = "Explore the land tile by tile on the world map. Each terrain has a survey node: a tile is charted after a number of surveys (20 on Grassland, more on higher land), which opens the land around it. Turn on Auto explore to go straight on to the next tile. "
-                + "Every survey pays a few coins, charting a tile sometimes turns up more coins or a nest, and charted land can still be patrolled for XP. A raft (Crafting) takes you onto the lake.";
+                + "Every survey pays a few coins, charting a tile sometimes turns up more coins or a nest, and charted land can still be patrolled for XP. A raft (the Shop, level 40) takes you onto the lake.";
             foreach (var t in new[] {
                 new { Id = "survey_grassland", N = "Grassland", T = 'G', Lvl = 1, Sec = 3.0, Xp = 8.0, Lo = 1, Hi = 2 },
                 new { Id = "survey_farmland", N = "Farmland", T = 'A', Lvl = 5, Sec = 3.2, Xp = 11.0, Lo = 1, Hi = 3 },
@@ -497,9 +499,9 @@ namespace Lemrov
                 c.PoiList.Add(poi);
             }
             // Surveyor (40): your own raft, for the lake and everything past it.
-            Career(c, s, "raft", "Walk the open country around Lemrov on foot.",
+            Career(c, s, "raft", "Raft", "Walk the open country around Lemrov on foot.",
                 "Pole your own raft out onto the lake, and range further afield.", "Hire scouts and a head scout to chart for you.",
-                null, new[] { "Wanderer", "Surveyor", "Cartographer" });
+                null, null, new[] { "Wanderer", "Surveyor", "Cartographer" });
         }
 
         static Drop Cargo(Drop d) { d.Cargo = true; return d; }
@@ -508,10 +510,10 @@ namespace Lemrov
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "#23708a", "sail", "sail the ", "sail");
             s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
-            s.HowTo = "Start on the quay: dock chores (scrubbing, coiling rope, topping off the kegs, loading, tarring) pay a small wage until a ship takes you on at level 10. Then crew other people's boats for a wage as a deckhand, build a skiff (Crafting) to sail your own coastal runs, then a ship to captain long voyages and hire a crew. From Skipper, chart the sea on the Cartography map (Chart the Waters) and find new land.";
-            Career(c, s, "skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
+            s.HowTo = "Start on the quay: dock chores (scrubbing, coiling rope, topping off the kegs, loading, tarring) pay a small wage until a ship takes you on at level 10. Then crew other people's boats for a wage as a deckhand, buy a skiff (the Shop, level 40) to sail your own coastal runs, then a ship to captain long voyages and hire a crew. From Skipper, chart the sea on the Cartography map (Chart the Waters) and find new land.";
+            Career(c, s, "skiff", "Skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
                 "Sail your own skiff on short runs and keep the cargo.",
-                "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship",
+                "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship", "Ship",
                 new[] { "Deckhand", "Skipper", "Captain" });
             var deck = s.Ranks[Ranks.Apprentice];
             var skip = s.Ranks[Ranks.Practitioner];
@@ -828,7 +830,7 @@ namespace Lemrov
             if (i == "cooking_dish") return "craft_clay";
             if (i == "molten_glass" || i == VialId) return "craft_glass";
             if (i == "bowstring" || i == "thread" || n.Group == "Robes") return "craft_cloth";
-            if (i == "bellows" || n.Group == "Leather" || n.Group == HunterGearGroup || n.Group == HunterSetGroup) return "craft_leather";
+            if (n.Group == "Leather" || n.Group == HunterGearGroup || n.Group == HunterSetGroup) return "craft_leather";
             if (n.Group == "Jewellery" || n.Group == "Skilling Jewellery") return "craft_jewel";
             return "craft_wood";
         }
@@ -963,44 +965,6 @@ namespace Lemrov
             }
         }
 
-        /// <summary>
-        /// The workplaces careers are claimed with (Careers), each made by another skill: Crafting builds the wooden
-        /// ones and boats ("Rank Items"), Smithing the metal ones (under their metal).
-        /// </summary>
-        static void Workplaces(GameContent c, SkillDef crafting, SkillDef smithing)
-        {
-            Func<string, string, int, ItemDef> place = (id, name, value) => Item(c, id, name, ItemCategory.Misc, value);
-            Recipe(crafting, "craft_logging_camp", place("logging_camp", "Logging Camp", 150).Name, 12, 10.0, 60, "logging_camp",
-                new ItemStack("log_normal", 40), new ItemStack("thread", 10)).Group = "Rank Items";
-            Recipe(crafting, "craft_hay_rack", place("hay_rack", "Hay Rack", 150).Name, 16, 10.0, 70, "hay_rack",
-                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
-            Recipe(crafting, "craft_rowboat", place("rowboat", "Rowboat", 200).Name, 15, 10.0, 80, "rowboat",
-                new ItemStack("log_oak", 25), new ItemStack("thread", 6)).Group = "Rank Items";
-            Recipe(crafting, "craft_foragers_basket", place("foragers_basket", "Forager's Basket", 60).Name, 5, 8.0, 40, "foragers_basket",
-                new ItemStack("log_normal", 20), new ItemStack("thread", 5)).Group = "Rank Items";
-            Recipe(crafting, "craft_bellows", place("bellows", "Bellows", 120).Name, 15, 8.0, 70, "bellows",
-                new ItemStack("hide_leather", 3), new ItemStack("log_oak", 10)).Group = "Rank Items";
-            Recipe(crafting, "craft_scribes_desk", place("scribes_desk", "Scribe's Desk", 180).Name, 15, 10.0, 80, "scribes_desk",
-                new ItemStack("log_oak", 25), new ItemStack("cloth", 2)).Group = "Rank Items";
-            Recipe(crafting, "craft_fletchers_bench", place("fletchers_bench", "Fletcher's Bench", 160).Name, 14, 10.0, 75, "fletchers_bench",
-                new ItemStack("log_oak", 25), new ItemStack("feather", 30)).Group = "Rank Items";
-            Recipe(crafting, "craft_skiff", place("skiff", "Skiff", 400).Name, 20, 20.0, 160, "skiff",
-                new ItemStack("log_oak", 40), new ItemStack("cloth", 4), new ItemStack("thread", 10)).Group = "Rank Items";
-            Recipe(crafting, "craft_raft", place("raft", "Raft", 250).Name, 18, 12.0, 90, "raft",
-                new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
-            Recipe(crafting, "craft_ship", place("ship", "Ship", 2500).Name, 40, 40.0, 650, "ship",
-                new ItemStack("log_willow", 60), new ItemStack("cloth", 20), new ItemStack("thread", 30), new ItemStack("bar_steel", 15)).Group = "Rank Items";
-            HuntingBlind(c, crafting);
-            Recipe(smithing, "smith_tool_chest", place("tool_chest", "Tool Chest", 70).Name, 10, 0, 0, "tool_chest", new ItemStack("bar_bronze", 8)).Group = "Bronze";
-            Recipe(smithing, "smith_mine_cart", place("mine_cart", "Mine Cart", 200).Name, 25, 0, 0, "mine_cart", new ItemStack("bar_iron", 10)).Group = "Iron";
-            Recipe(smithing, "smith_iron_stove", place("iron_stove", "Iron Stove", 160).Name, 27, 0, 0, "iron_stove", new ItemStack("bar_iron", 8)).Group = "Iron";
-            Recipe(smithing, "smith_wheelbarrow", place("wheelbarrow", "Wheelbarrow", 140).Name, 21, 0, 0, "wheelbarrow", new ItemStack("bar_iron", 6)).Group = "Iron";
-            Recipe(smithing, "smith_crowbar", place("crowbar", "Crowbar", 150).Name, 20, 0, 0, "crowbar", new ItemStack("bar_iron", 6)).Group = "Iron";
-            // Workplaces, lockpicks and nails take their time and XP from their bars too (ForgePace).
-            Lockpicks(c, smithing);
-            Nails(c, smithing);
-        }
-
         /// <summary>Construction's nails: five from a bar, one tier per metal (they used to be a Construction recipe).
         /// Construction builds furniture and doors with them.</summary>
         static void Nails(GameContent c, SkillDef smithing)
@@ -1022,7 +986,7 @@ namespace Lemrov
 
         /// <summary>
         /// Thieving's lockpicks: one tier per metal, five from a bar. A chest (TheftKind.Chest) uses up one per attempt,
-        /// caught or not. The bronze tier keeps the id "lockpicks" (it used to be the Thief rank's workplace, now the Crowbar).
+        /// caught or not. The bronze tier keeps the id "lockpicks" (it was once what the Thief rank took).
         /// </summary>
         static void Lockpicks(GameContent c, SkillDef smithing)
         {
@@ -1043,7 +1007,7 @@ namespace Lemrov
         /// <summary>
         /// Sailing's voyages. An apprentice crews other people's boats for a wage (coins, a little cargo); a
         /// practitioner sails a skiff of their own and a master a ship, bringing back cargo for other skills. Each
-        /// rank's nodes share its name as their Group. The master rank takes the Ship instead of a guild fee.
+        /// rank's nodes share its name as their Group. Both later ranks are boats: the Skiff, then the Ship.
         /// </summary>
         /// <summary>
         /// Farming (Game.Farm.cs): a field in three tiers of plots, one per rank (GameRules.FarmPlotTier): a Farmhand

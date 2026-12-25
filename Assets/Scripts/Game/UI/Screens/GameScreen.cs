@@ -160,6 +160,14 @@ namespace Lemrov.Unity.UI
                 var shop = panels[ShopKey] as ShopPanel;
                 if (shop != null) shop.OpenSupplies(sid);
             };
+            SkillPanel.OpenRankShop = sid =>
+            {
+                if (!Reached(ShopKey)) { toasts.Show("The Shop opens later in First Day", "toast-danger"); return; } // the tutorial
+                Select(ShopKey);
+                Panel p;
+                var shop = panels.TryGetValue(ShopKey, out p) ? p as ShopPanel : null;
+                if (shop != null) shop.OpenRank(sid);
+            };
             AppearancePanel.OpenShop = c =>
             {
                 Select(ShopKey);
@@ -557,7 +565,7 @@ namespace Lemrov.Unity.UI
                 game.ActionCompleted -= OnDungeonFound;
                 game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
-                game.RankClaimed -= OnRankClaimed;
+                game.RankGained -= OnRankGained;
                 game.OvertimeEnded -= OnOvertimeEnded;
                 game.TempWorkerEnded -= OnTempWorkerEnded;
                 game.QueueMessage -= OnQueueMessage;
@@ -614,7 +622,7 @@ namespace Lemrov.Unity.UI
             game.ActionCompleted += OnDungeonFound;
             game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
-            game.RankClaimed += OnRankClaimed;
+            game.RankGained += OnRankGained;
             game.OvertimeEnded += OnOvertimeEnded;
             game.TempWorkerEnded += OnTempWorkerEnded;
             game.QueueMessage += OnQueueMessage;
@@ -928,8 +936,8 @@ namespace Lemrov.Unity.UI
                 if (n.SkillId != null)
                 {
                     n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
-                    // A rank ready to claim keeps the gold ◆ until it's claimed.
-                    bool rankReady = Ranks.Claimable(game.Content, st, n.SkillId);
+                    // A rank that can be bought keeps the gold ◆ until it is.
+                    bool rankReady = Ranks.Buyable(game.Content, st, n.SkillId);
                     n.SetClass("rank-ready", rankReady);
                     anyRankReady |= rankReady;
                 }

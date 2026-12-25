@@ -935,8 +935,7 @@ static partial class Tests
         Check(h.StartSkill("fletching", "fletch_arrow_wooden", out why), "fletch wooden arrows: " + why);
         h.Tick(h.ActionSeconds(content.Node("fletching", "fletch_arrow_wooden")) + 0.01);
         Check(h.State.Bank.Count("arrow_wooden") >= 5 && h.State.Skill("fletching").Xp > 0, "made " + h.State.Bank.Count("arrow_wooden"));
-        Check(content.Skill("fletching").Kind == SkillKind.Processing && content.Item("fletchers_bench") != null
-            && content.IsRankWorkplace("fletchers_bench"), "Fletching is a trade: its practitioners claim a Fletcher's Bench");
+        Check(content.Skill("fletching").Kind == SkillKind.Processing && content.Skill("fletching").Ranks[1].Thing == "Fletcher's Bench", "Fletching is a trade with ranks of its own");
 
         // v10 saves: bows and arrows were Crafting's. Action, queue, proficiency and node stats follow them to Fletching.
         var old = NewGame(6);

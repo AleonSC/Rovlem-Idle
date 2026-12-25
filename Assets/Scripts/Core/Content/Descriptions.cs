@@ -542,6 +542,7 @@ namespace Lemrov
             { "astral_robe_top", "Astral silk, sewn with whatever stars were left. It feels like wearing the dark." },
             { "astral_gloves", "Trace a line in the air and it stays there, just for a moment." },
             { "astral_boots", "Each step lands on a night sky no one else can see." },
+            // The 20 things the Shop sells skill ranks as (RankDef.ThingId: "logging_camp", "mine_cart"...) have a line here too, but are no items.
             { "logging_camp", "Tents, a sharpening wheel and a stack of axes. Proper forestry." },
             { "rowboat", "Two oars, one bench, and a reassuring lack of holes." },
             { "foragers_basket", "A sturdy wicker basket. Holds more than your pockets ever did." },

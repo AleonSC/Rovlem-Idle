@@ -212,7 +212,6 @@ static class SkillTreeExport
                 if (n.Bait != null) Use(n.Bait, s.Id, "Bait for " + n.Name, n.LevelRequired);
                 if (n.Supply != null) Use(n.Supply, s.Id, n.Name + " (optional)", n.LevelRequired);
             }
-            foreach (var r in s.Ranks) if (r.WorkplaceId != null) Use(r.WorkplaceId, s.Id, "Rank: " + r.Name, r.Level);
         }
         foreach (var u in c.UpgradeList) foreach (var m in u.Materials) Use(m.ItemId, u.SkillId, "Shop: " + u.Name, u.LevelRequired);
         foreach (var sp in c.SpellList) foreach (var g in sp.Glyphs) Use(g.ItemId, SkillIds.Magic, "Cast " + sp.Name, sp.Level);

@@ -23,7 +23,7 @@ namespace Lemrov
             { "feather", LogChapter.Materials }, { "bones", LogChapter.Materials }, { "weeds", LogChapter.Materials },
             { Burning.ItemId, LogChapter.Materials }, { Composting.ItemId, LogChapter.Materials },
             { "cooking_dish", LogChapter.Materials }, { "vial", LogChapter.Materials }, { "flat_pebble", LogChapter.Materials },
-            { "crowbar", LogChapter.Skilling }, { "lockpicks", LogChapter.Skilling },
+            { "lockpicks", LogChapter.Skilling },
             { ItemIds.ScoutingReport, LogChapter.Curios }, { "sea_chart", LogChapter.Curios }, { "firmament_chip", LogChapter.Curios },
         };
 
@@ -38,7 +38,6 @@ namespace Lemrov
                 case LogChapter.Food: return "Food and potions";
                 case LogChapter.Skilling: return "Skilling gear";
                 case LogChapter.Magic: return "Magic and relics";
-                case LogChapter.Home: return "Home and works";
                 default: return Name(ch);
             }
         }
@@ -56,7 +55,7 @@ namespace Lemrov
             if (it.Arrow != null || it.Equip != null && (it.Equip.Slot == EquipSlot.Weapon || it.Equip.Slot == EquipSlot.Shield)
                 || Starts(it, "unstrung_") || Starts(it, "blank_staff_")) return LogChapter.Weapons;
             if (it.Equip != null) return LogChapter.Armour;
-            if (it.Furniture != null || c.IsRankWorkplace(it.Id)) return LogChapter.Home;
+            if (it.Furniture != null) return LogChapter.Home;
             if (it.Totem != null || it.Incense != null || c.GodOfRelic(it.Id) != null || c.WishOrbList.Contains(it) || Starts(it, "glyph_")) return LogChapter.Magic;
             if (it.RibbonOf != null || it.Dedication != null || it.Contents != null || it.Category == ItemCategory.Currency) return LogChapter.Curios;
             return null;

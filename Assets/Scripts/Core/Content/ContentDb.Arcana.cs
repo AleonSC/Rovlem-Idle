@@ -7,8 +7,6 @@ namespace Lemrov
     // into one that bends a rule (Potions.cs).
     public static partial class ContentDb
     {
-        public const string ArcanaWorkplace = "arcane_lectern";
-
         sealed class WellRow
         {
             public string Id, Name;
@@ -40,10 +38,6 @@ namespace Lemrov
 
         static void ArcanaSkill(GameContent c)
         {
-            // The Practitioner's workplace (Careers): Crafting builds it.
-            Recipe(c.Skill("crafting"), "craft_" + ArcanaWorkplace, Item(c, ArcanaWorkplace, "Arcane Lectern", ItemCategory.Misc, 210).Name, 22, 10.0, 95,
-                ArcanaWorkplace, new ItemStack("log_oak", 20), new ItemStack("glyph_earth", 10)).Group = "Rank Items";
-
             var arc = Skill(c, Wells.SkillId, "Arcana", SkillKind.Processing, "#a98be8", "#7354bd", "cast", "cast ", "cast");
             arc.HowTo = "Cast spells with glyphs from Inscription. Wells fill a store for another skill, which drinks from it while it works, "
                 + "offline too: Hydrate Plots waters your farm (each growing plot drinks 1 water a minute; watered crops grow faster and give more), "

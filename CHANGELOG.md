@@ -4,6 +4,11 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- **Skill ranks are bought in the Shop now**, not made and claimed. Each skill's drawer (Shop → Skills) shows its next rank first: a Mine Cart makes you a Mining Practitioner (level 40, 5,000 coins), then Master (level 60, 25K). Sailing's Ship is 25K too. You get the rank the moment you buy it
+- A next rank is on the shelf from level 1, locked with its level. Once you can buy it, it counts as new and shows on Ready to buy
+- A tree, rock or recipe waiting for a rank now says "Buy a Mine Cart: 5,000", and a click opens the Shop with it picked. The Ranks popup leads there too
+- Crafting and Smithing lost the 20 recipes for rank items
+- Your save: ranks you have stay. A rank item in your bank gives you its rank for free, right away or once you reach its level. Spare ones are paid out in coins
 - The Straw Dummy now drops Basic Bark instead of Logs: 1, on a quarter of kills
 - The Wooden Dummy drops fewer Logs: 1 or 2 on a quarter of kills (was 2 to 4 on most)
 - Bandits drop fewer Oak Logs: 1 on a fifth of kills (was 2 to 4)

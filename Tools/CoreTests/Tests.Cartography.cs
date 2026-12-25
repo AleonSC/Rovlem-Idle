@@ -92,7 +92,7 @@ static partial class Tests
         g.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
         string lake = g.CanStartSkill(Cartography.SkillId, "survey_lake");
         Check(lake != null && lake.Contains("Surveyor"), "the lake needs the Surveyor rank (a raft): " + lake);
-        Check(content.Skill(Cartography.SkillId).Ranks[Ranks.Practitioner].WorkplaceId == "raft", "Surveyor's workplace is the raft");
+        Check(lake.Contains("buy a Raft in the Shop"), "the shop sells the Surveyor rank as a raft: " + lake);
         g.State.Ranks[Cartography.SkillId] = Ranks.Master;
         Check(g.CanStartSkill(Cartography.SkillId, "survey_lake") == null, "with the rank, the lake opens");
         string isle = g.CanStartSkill(Cartography.SkillId, "survey_tower_isle");

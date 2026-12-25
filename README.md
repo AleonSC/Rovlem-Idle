@@ -42,20 +42,22 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 ### Core rules
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
   A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
-  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Hunting Sets, Pottery & Glass, Rank Items).
+  the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Hunting Sets, Pottery & Glass).
   Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
-  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: claim at level 40 by using up a rank item
-  (code: `WorkplaceId`) another skill makes; opens nodes of level 40+), **Master** (direct: level 60 + a 25,000-coin guild fee; hires
-  workers and the foreman). A skill can name its ranks its own way (`Career(..., names)`): Thieving is Cutpurse,
-  Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain; Hunter is Trapper, Tracker, Huntmaster. Claimed in the skill page's Ranks popup (`RankBar`: the ranks
-  as a track of portraits, then a checklist of what the next one needs, with have / need, "Make in Smithing" to jump to the rank item's recipe, and the
-  Claim ribbon; a ladder in portrait). A node locked by rank says how to claim it (`Ranks.Lock`: "Needs Practitioner
-  rank: claim it with a Mine Cart (Smithing 25)"); its card shows `RankClaimStrip` and a click opens the popup; a skill whose rank can be
-  claimed wears the gold ◆ in the sidebar (`Ranks.Claimable`). Saved as `"ranks"` (the index,
+  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: level 40 + 5,000 coins; opens nodes of level 40+),
+  **Master** (direct: level 60 + 25,000 coins; hires workers and the foreman). A skill can name its ranks its own way
+  (`Career(..., names)`): Thieving is Cutpurse, Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain; Hunter is Trapper, Tracker, Huntmaster.
+  The **Shop sells the next one** in the skill's drawer (`ShopPanel.RankLine`: first on its shelf, from level 1, locked until its level; counted NEW and on
+  Ready to buy once `Ranks.Buyable`), the Practitioner's as a thing of the trade (`RankDef.Thing`/`ThingId`: a Mine Cart; its picture is in `Art/Items` and its line in
+  `Descriptions`, but it is no item and never in the bank). `Game.BuyRank` gives the rank at once. A node locked by rank says what to buy (`Ranks.Lock`: "Needs Practitioner
+  rank: buy a Mine Cart in the Shop for 5,000 coins"); its card shows `RankBuyStrip` ("Buy a Mine Cart: 5,000") and a click opens the Shop with it
+  picked (`SkillPanel.OpenRankShop`, `ShopPanel.OpenRank`), as does the skill page's Ranks popup (`RankBar`: the ranks as a track of portraits, then a
+  checklist of what the next one needs; a ladder in portrait). A skill whose rank can be bought wears the gold ◆ in the sidebar. Saved as `"ranks"` (the index,
   so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
-  so nobody loses their crew. Ranks claimed before they moved to 40/60 stay claimed.
+  so nobody loses their crew. Ranks held before they moved to 40/60 stay. Until v33 other skills made these things ("rank items", used up to claim the rank): the
+  migration (`RankThingsSold`) claims the rank for one in the bank, or keeps it free for when its level is reached (`GameState.RankThings`, saved as `"rankThings"`), and pays out the spares.
 - **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
   (+0.1% a level, +9.8% at 99, see "Extra resources"); recipes: keep inputs from proficiency 50 (+0.1% a level, 5% at 99).
   The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
@@ -138,7 +140,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 
 ### Economy
 - **Money & shop**: coins come from selling items (Shop → Sell items only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter is in the
-  top bar only. Shop → Skills sells, per skill (combat skills: Training and their training gear), in three groups: **Upgrades**
+  top bar only. Shop → Skills sells, per skill (combat skills: Training and their training gear), the skill's next rank, then three groups: **Upgrades**
   (tools, encyclopedia, thrift, surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves, training gear). Supplies holds only consumables (things used up); gear always sits with its skill:
   - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: only your own actions
@@ -218,7 +220,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   good has a stock of what its node makes in `TradeStockMinutes` (30) at base speed, rounded to tens, reset with the
   pick and never backwards (`TradeState.Window`); bought goods go straight to the bank (no `ItemGained` stat, no
   queue counting). Selling to a stall pays `SellPrice` (the coin blessing included) +`TradeSellPractitioner` (25%) or
-  +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: claimed rank, or the level in a skill without
+  +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: the rank you hold, or the level in a skill without
   ranks). `TradeSellAll` sells a stall everything it buys that `SellsWithAll` allows (not locked items, combat food, tea). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (restock window and
   bought counts; additive; an old `"day"` save loads with full stock). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
   (`Game.DevOpenTradingPost`: charts and explores its site, no reward).
@@ -514,7 +516,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `Game.SetAutoExplore`): then the node goes on to its next tile.
   Every survey pays a few coins (more on higher land). Some tiles turn up coins or a bird nest when charted (fixed per tile, `Cartography.Find`). A node with nothing in reach
   is locked (`Ranks.NodeLock`); with everything charted it still trains (patrol). Career: Wanderer, Surveyor (40, a
-  Raft from Crafting: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
+  Raft: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
   head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; Explorer's
   Gloves (25% chance a survey counts twice). Its tool is gear, not an upgrade: **held tools** (`Items/HeldTools.cs`,
   `ItemDef.HeldTool`, `ContentDb.Spyglasses`): spyglass_<metal>, worn in the Cartography set's weapon slot
@@ -583,14 +585,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     that only sometimes gives its gem, and a ring.
   - **Jewellery**: amulets (1 bar + the gem of their tier: amethyst for bronze and iron, then sapphire, emerald, ruby,
     diamond for aurorite; Crafting 20-85, as soon as both can be had) for the Amulet slot, and a ring per gem (gold ring (1 gold bar, Crafting 45; also found) + 1 gem, Crafting 25-86) for the Ring slot. Every piece takes 4s.
-  - **Rank Items** (`ContentDb.Workplaces`, the "Rank Items" group): what a Practitioner claims. Crafting: Logging Camp, Rowboat, Forager's
-    Basket, Bellows, Scribe's Desk, Fletcher's Bench, Hay Rack, Altar, Apothecary Table, Raft, Skiff (20), Ship (40). Smithing: Tool Chest (bronze), Mine Cart, Iron
-    Stove, Wheelbarrow, Crowbar (iron).
   - **Bird nests** (from trees and some monsters) aren't a recipe: search them from the bank (`ItemDef.Contents`,
     `Game.SearchItem`), no skill or level needed. Feathers, and sometimes a sapphire or gold ring.
   - Feathers also drop from Wyverns, Skeletons, Elder Drakes, Frost Giants and Titans, so late totems don't send you back to Chickens.
 - **Devotion** (processing, `ContentDb.DevotionSkill`, `Core/Devotion/Devotion.cs`, `Core/Game.Devotion.cs`).
-  Career: Acolyte, Priest (an Altar, Crafting), High Priest. Acolyte's Gloves: 25% chance a burn spares its offering
+  Career: Acolyte, Priest (an Altar), High Priest. Acolyte's Gloves: 25% chance a burn spares its offering
   (`GlovePerk.Devout`).
   - **Patron and pyres**: pick a **patron** among seven gods (`GodDef`, `GameContent.GodList`; Solenne 1, Aurel 1,
     Meridane 10, Varkhul 25, Pellwick 40, Korrath 55, Morvaine 70; one at a time, free to switch, `Game.Worship`).
@@ -633,8 +632,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
   `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm
   chores" group (Pulling Weeds 1: weeds; Sift Weeds 3: see below; Tilling Soil 5 (also bones), Gathering Water 12, Planting Seeds 20, Mending Fences 30: a coin
-  wage; each with a ~5% seed; Picking Vegetables 35: one random vegetable) and **vegetable beds** (tier 0). **Farmer** (40, claims the Wheelbarrow): **herb planters**
-  (tier 1). **Farm Owner** (60, guild fee): **fruit trees** (tier 2) and hired farmhands (`Game.PlotRankLock`). The first
+  wage; each with a ~5% seed; Picking Vegetables 35: one random vegetable) and **vegetable beds** (tier 0). **Farmer** (40, a Wheelbarrow): **herb planters**
+  (tier 1). **Farm Owner** (60): **fruit trees** (tier 2) and hired farmhands (`Game.PlotRankLock`). The first
   bed is open; the rest unlock in order within their tier for a Farming level and coins (`Game.UnlockPlot`;
   `GameRules.FarmPlotLevels`/`FarmPlotCosts`; the first plot of the herb and tree tiers is free). The skill's plot nodes
   are **crops** (`NodeDef.Plot`), each growing only in its tier's plots (`NodeDef.PlotTier`; its Rank is at least the
@@ -663,7 +662,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   into the first empty plot of its tier). The skill's workers are **farmhands**: the first works the last open plot,
   the next the one before; they replant its crop when a seed turns up and harvest it as soon as it ripens. No foreman,
   overtime or dailies. Outfit and Farmer's Gloves (a plot, or a tree fruiting again, starts 25% grown) count from Farming's gear set
-  even while you wear another. Pet: Clover the Rabbit; tools: hoes; career workplace: the Wheelbarrow. Saves before v14
+  even while you wear another. Pet: Clover the Rabbit; tools: hoes; career: the Wheelbarrow. Saves before v14
   (one plot per crop) fill the field with what was growing; a v14 save that had worked its field starts at Farmer
   (v15); v15 saves keep their open beds, and the old picking jobs (Pick Potatoes …) move to the chores (v16).
   - **Junk** (`ForageDef`, `Core/Skills/Forage.cs`): on a new plant a pick may turn up **Weeds** (junk, sells for 1g)
@@ -673,11 +672,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
     Forager's Gloves (`GlovePerk.NoJunk`) remove junk entirely. Counted as `skill.junk.*` (Statistics → Work).
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
-  (Bows) and makes the arrows Archery shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners claim a Fletcher's Bench (Crafting 14: oak logs + feathers). Saves before v11
+  (Bows) and makes the arrows Archery shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners buy a Fletcher's Bench. Saves before v11
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
   queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
-  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into Cloth for the Cotton robes, furniture and workplaces), the robes' fibres one a pick
+  Wild Berries: food, heals 38), Cotton Bush (15, 1-2 Cotton: woven into Cloth for the Cotton robes and furniture), the robes' fibres one a pick
   (Thistle Patch 28, Lotus Pond 44, Moth Cocoons 64, Nightbloom Dell 72, Rift Cocoons 90), Nesting Hedge (20, 3-6 feathers + 1% bird nest), Mushroom Ring (35, Forest Mushroom:
   food, heals 98), Flax Field (50, 3-5 flax), Sunfruit Bush (60, Sunfruit: heals 150), Cliffside Nests (70, a bird
   nest + 4-8 feathers), Glowcap Hollow (80, Glowcap: heals 230), Silverbark Thicket (90, 1-2 Silverbark for
@@ -694,7 +693,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   goes back to the bank; a started one is used up. With Auto-drink on, the next one of the same potion is drunk from
   the bank when one runs out (or as soon as one is back, `RefillPotion`); the choice is per slot and holds while the slot is empty. Sell all keeps belt potions (`Game.OnBelt`).
   Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
-  Apothecary Table, Crafting), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
+  Apothecary Table), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
   More tile in portrait; each slot's Choose opens an icon picker of that kind's potions, philters in a row of their own), the effect line on brew cards, the shop's Supplies tab.
 - **Arcana** (processing, `ContentDb.Arcana.cs`, `Core/Skills/Wells.cs`, `Core/Game.Wells.cs`, UI `Widgets/WellSlot.cs`,
   art `art/arcana.py`): utility magic paid in glyphs. **Wells** (`NodeDef.Well`: store id, the skill it serves, what it
@@ -706,7 +705,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `PotionEffect`) bends a rule: Storm (`CombatAction.Spill`, saved with the action as "spill"), Mist (`MonsterHitChance`), Void (`Potions.FellAt`,
   `CombatAction.Fell`), Mirror (`Potions.ReflectionDue`, counted from the open bottle's doses; `SkillAction.Reflect`, `ActionCompletedInfo.Mirrored`),
   Midas (`SkillAction.PayMidas`) and Star (`SkillAction.Star`: longer `RollFinds`, `Gloves.Likelier` for drops under 5%). Gloves:
-  `GlovePerk.Wellspring`. Workplace: Arcane Lectern.
+  `GlovePerk.Wellspring`. The Practitioner's thing: Arcane Lectern.
 - **Husbandry** (gathering, `ContentDb.Husbandry`, `Core/Game.Pens.cs`, UI `Widgets/PenField.cs`): three **pens**
   (small / medium / large; one per rank: Stablehand, Herder at 40, Rancher at 60), each with **4 slots**
   (`GameRules.PenTier`, `PenSlotLevels`/`PenSlotCosts`; `State.Pens`, saved as "pens"). The first small slot is open; the
@@ -747,9 +746,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4, Loading the Ship 6, Tarring the Hull 8: coins; the
   backdrop keeps `SailingBackdrop.ChoreVessel` moored with the busy quay and a deckhand looping the chore, Art/Voyage
   `quay` and `chore_<node>_<f>` from `art/dock_quay.py`; the bar shows the chore like a farm chore), then crew other people's ships for a wage (Harbour
-  Ferry 10, Fishing Boat 15, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40 + a Skiff, Crafting 20: oak
-  logs, cloth, thread): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
-  maple, coal, silver ore). **Captain** (Sailing 60 + a Ship instead of the fee, Crafting 40: willow, cloth, thread, steel bars):
+  Ferry 10, Fishing Boat 15, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40, a Skiff): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
+  maple, coal, silver ore). **Captain** (Sailing 60, a Ship):
   Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, gold ore, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
   rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
@@ -760,11 +758,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
   **Break-ins** (`breakin_*`: 8-12 s, the hidden stash aside; harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
   hits and payout). Ranks: **Cutpurse** (1-39: Farmer, Fisherman, Guard, Merchant; Farmhouse Chest, Tackle Box,
-  Guardhouse Chest), **Thief** (level 40 + a smithed Crowbar: Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
-  Banker; Merchant's Strongbox, Noble's Coffer), **Gang Boss** (level 60 + the guild fee, `Rank = Master`: Bank Vault,
+  Guardhouse Chest), **Thief** (level 40, a Crowbar: Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
+  Banker; Merchant's Strongbox, Noble's Coffer), **Gang Boss** (level 60, `Rank = Master`: Bank Vault,
   Archmage's Tower, Royal Treasury; Knight, Archmage, Royal Treasurer; Barracks Armoury, Noble Estate; Knight's
   Footlocker, Royal Strongbox; hires pickpockets). Lockpicks (`ContentDb.Lockpicks`) are smithed five from a bar, one tier
-  per metal (bronze keeps the old id `lockpicks`, which was the Thief workplace before the Crowbar). Tuned so that at 100% success each mark earns about twice the best gathering
+  per metal (bronze keeps the old id `lockpicks`). Tuned so that at 100% success each mark earns about twice the best gathering
   node of its level (`Tools/Balance`), with XP per hour in line with other skills. Success is
   **Stealth vs Perception** (`Core/Skills/Stealth.cs`): `min(1, (100 + stealth) / (100 + perception))`. A mark's
   perception is fixed (`TheftDef.Perception`, `Stealth.PerceptionFor`): what mastering it takes, i.e. the Thieving

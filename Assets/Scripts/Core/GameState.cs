@@ -263,8 +263,11 @@ namespace Lemrov
         /// <summary>Coins the temp worker time left is worth (what was paid for it), by skill id: refunded on the first hire.</summary>
         public readonly Dictionary<string, double> TempWorkersPaid = new Dictionary<string, double>();
 
-        /// <summary>Rank claimed in skills with a career (Ranks.cs), by skill id. Missing = 0, the first rank.</summary>
+        /// <summary>Rank held in skills with a career (Ranks.cs), by skill id. Missing = 0, the first rank.</summary>
         public readonly Dictionary<string, int> Ranks = new Dictionary<string, int>();
+        /// <summary>Rank things (RankDef.ThingId) made when ranks were claimed with them (v33 and older), for a rank not
+        /// reached yet: it costs nothing.</summary>
+        public readonly HashSet<string> RankThings = new HashSet<string>();
         /// <summary>Loaded from a save made before careers (v8 and older): Game seeds the ranks once (Ranks.SeedOldSave). Not saved.</summary>
         public bool SeedRanks;
 

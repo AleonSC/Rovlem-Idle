@@ -1051,7 +1051,7 @@ static partial class Tests
         var sk = content.Skill("sailing");
         Check(sk != null && sk.Kind == SkillKind.Gathering && sk.Ranks.Count == 3 && content.Pet("pet_sailing") != null, "Sailing: gathering, three ranks, a pet");
         Check(sk.Ranks[0].Name == "Deckhand" && sk.Ranks[1].Name == "Skipper" && sk.Ranks[2].Name == "Captain", "Deckhand, Skipper, Captain");
-        Check(sk.Ranks[1].WorkplaceId == "skiff" && sk.Ranks[2].WorkplaceId == "ship" && sk.Ranks[2].Fee == 0, "a skiff, then a ship (no fee)");
+        Check(sk.Ranks[1].Thing == "Skiff" && sk.Ranks[2].Thing == "Ship" && sk.Ranks[2].Cost == Ranks.MasterCost, "a skiff, then a ship, at every master's price");
         foreach (var n in sk.Nodes) Check(n.Group == (n.Group == ContentDb.DockChores ? ContentDb.DockChores : sk.Ranks[n.Rank].Name) && (n.Group != ContentDb.DockChores || n.Rank == 0), n.Id + " is filed under its rank (dock chores: Deckhand)");
         // A Skipper's scene shows you steering your own skiff, a Captain's your ship and crew; Deckhands keep the skill's verb.
         foreach (var n in sk.Nodes) Check(n.SceneVerb == (n.Rank == 1 ? "steer" : n.Rank == 2 ? "ship" : null), n.Id + " scene verb: " + n.SceneVerb);
@@ -1059,8 +1059,6 @@ static partial class Tests
         foreach (var n in Ranks.NodesAt(sk, 0)) Check(n.Outputs[0].ItemId == ItemIds.Coins, n.Id + " pays a wage");
         // (Not the firmament, WorldEdge: there's no cargo past the edge of the world, only a chip of sky.)
         foreach (var n in sk.Nodes) if (n.Rank > 0 && n.Survey == null && n.Edge == EdgeSite.None) Check(n.Outputs[0].ItemId != ItemIds.Coins, n.Id + " brings cargo");
-        Check(content.Node("crafting", "craft_skiff") != null && content.Node("crafting", "craft_ship") != null, "boats are crafted");
-        Check(content.IsMaterial("skiff") && content.IsMaterial("ship"), "boats count as materials (kept by Sell all)");
         Check(!Exchange.Goods(content).Contains(ItemIds.Coins), "a wage isn't traded on the Exchange");
 
         // Shiphands: named so. The fishing boat: a share of the small fish caught at its level (no deep-water fish), one loot row.
@@ -1097,8 +1095,8 @@ static partial class Tests
         Check(fishSeen.Count == catchDrop.OneOf.Length, "every fish can come up");
 
         var g = NewGame(1, false);
-        int claimed = 0;
-        g.RankClaimed += (id, r) => { if (id == "sailing") claimed++; };
+        int gained = 0;
+        g.RankGained += (id, r) => { if (id == "sailing") gained++; };
         string why;
         Check(g.Rank("sailing") == 0 && Ranks.Current(content, g.State, "sailing").Name == "Deckhand", "everyone starts as a deckhand");
         Check(!g.StartSkill("sailing", "crew_ferry", out why), "no ship takes on a level 1 deckhand");
@@ -1109,28 +1107,20 @@ static partial class Tests
 
         // Level alone doesn't open a practitioner's voyage.
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(99);
-        Check(!g.StartSkill("sailing", "sail_coastal_run", out why) && why.StartsWith("Needs Skipper rank: claim it with "), "voyage needs the rank: " + why);
-        Check(g.NodeLockReason(content.Node("sailing", "sail_trade_route")).StartsWith("Needs Captain rank: claim it with "), "captain's voyage");
+        Check(!g.StartSkill("sailing", "sail_coastal_run", out why) && why == "Needs Skipper rank: buy a Skiff in the Shop for 5,000 coins", "voyage needs the rank: " + why);
+        Check(g.NodeLockReason(content.Node("sailing", "sail_trade_route")) == "Needs Captain rank: buy a Ship in the Shop for 25K coins", "captain's voyage");
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(39);
-        Check(g.CanClaimRank("sailing") == "Requires Sailing level 40", "level first: " + g.CanClaimRank("sailing"));
+        g.DevGive(ItemIds.Coins, Ranks.PractitionerCost - 1 - g.State.Coins);
+        Check(g.CanBuyRank("sailing") == "Requires Sailing level 40", "level first: " + g.CanBuyRank("sailing"));
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(40);
-        Check(g.CanClaimRank("sailing") == "Needs a Skiff", "then a skiff: " + g.CanClaimRank("sailing"));
-
-        // Build the skiff with Crafting (an apprentice crafter can: it's below level 40), then claim Practitioner.
-        g.State.Skill("crafting").Xp = XpTable.XpForLevel(25);
-        g.State.Ranks["crafting"] = Ranks.Practitioner;
-        var skiff = content.Node("crafting", "craft_skiff");
-        foreach (var i in skiff.Inputs) g.DevGive(i.ItemId, i.Count);
-        Check(g.StartSkill("crafting", skiff.Id, out why), "build a skiff: " + why);
-        g.Tick(g.ActionSeconds(skiff) + 0.01);
-        Check(g.State.Bank.Count("skiff") == 1, "a skiff in the bank");
-        Check(g.ClaimRank("sailing", out why) && g.Rank("sailing") == 1 && claimed == 1, "claimed Skipper: " + why);
-        Check(g.State.Bank.Count("skiff") == 0, "the skiff is now yours on the water (used up)");
+        Check(g.CanBuyRank("sailing") == "Need 1 more coins" && !g.BuyRank("sailing", out why) && g.Rank("sailing") == 0, "then the coins: " + g.CanBuyRank("sailing"));
+        g.DevGive(ItemIds.Coins, 8);
+        Check(g.BuyRank("sailing", out why) && g.Rank("sailing") == 1 && gained == 1 && g.State.Coins == 7, "Skipper for 5,000: " + why);
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(40);
         Check(g.StartSkill("sailing", "sail_coastal_run", out why), "coastal run: " + why);
         g.StopAction();
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(59);
-        Check(g.CanClaimRank("sailing") == "Requires Sailing level 60", "captain is later: " + g.CanClaimRank("sailing"));
+        Check(g.CanBuyRank("sailing") == "Requires Sailing level 60", "captain is later: " + g.CanBuyRank("sailing"));
 
         // Only a master hires: workers and the foreman wait for the last rank, whatever the level and coins.
         g.State.Skill("sailing").Xp = XpTable.XpForLevel(80);
@@ -1138,10 +1128,9 @@ static partial class Tests
         Check(!g.Buy("sailing_worker2", out why) && why.StartsWith("Requires Captain rank"), "no crew before captain: " + why);
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(60);
         Check(g.CanBuy("woodcutting_worker2").StartsWith("Requires Master rank"), "every skill: workers need a master");
-        g.DevGive("ship", 1);
         long coins = g.State.Coins;
-        Check(g.ClaimRank("sailing", out why) && g.Rank("sailing") == 2 && g.State.Bank.Count("ship") == 0 && g.State.Coins == coins, "claimed Captain with the ship: " + why);
-        Check(g.CanClaimRank("sailing") == "Already Captain" && Ranks.Next(content, g.State, "sailing") == null, "top rank");
+        Check(g.BuyRank("sailing", out why) && g.Rank("sailing") == 2 && g.State.Coins == coins - 25000, "Captain with the ship, 25K: " + why);
+        Check(g.CanBuyRank("sailing") == "Already Captain" && Ranks.Next(content, g.State, "sailing") == null, "top rank");
         Check(g.Buy("sailing_worker2", out why), "a master hires: " + why);
         Check(g.Buy("sailing_foreman", out why), "and a first mate (foreman): " + why);
         Check(content.Upgrade("sailing_foreman").Name == "First Mate" && content.Skill("sailing").ForemanTitle == "First Mate"
@@ -1157,66 +1146,72 @@ static partial class Tests
         var w = new Wiki(content);
         Check(PageHas(w.Page(w.Find(WikiKind.Skill, "sailing"), NewGame()), "Captain"), "skill page lists the ranks");
         Check(PageHas(w.Page(w.Find(WikiKind.Node, "sail_coastal_run"), NewGame()), "Skipper"), "node page names its rank");
-        Check(PageHas(w.Page(w.Find(WikiKind.Item, "skiff"), NewGame()), "Skipper"), "the skiff's page says what it's for");
+        Check(PageHas(w.Page(w.Find(WikiKind.Skill, "sailing"), NewGame()), "a Skiff  ·  5,000g"), "with what the shop sells them as and the price");
+        Check(w.Find(WikiKind.Item, "skiff") == null, "a skiff is no item");
     }
 
-    static void RankItemRecipes()
+    static void RankShelf()
     {
-        // A recipe that makes a workplace knows the rank it claims; the card's state follows level, bank and rank.
-        SkillDef sk;
-        var chest = content.Node("smithing", "smith_tool_chest");
-        var r = Ranks.ClaimedBy(content, chest, out sk);
-        Check(r != null && sk.Id == "crafting" && r.Index == Ranks.Practitioner, "tool chest claims Crafting's practitioner");
-        Check(Ranks.ClaimedBy(content, content.Node("smithing", "smelt_bronze"), out sk) == null, "a bar claims nothing");
-        var g = NewGame(1, false);
-        sk = content.Skill("crafting");
-        Check(Ranks.ClaimState(g, sk, r) == 0, "level 1: not yet");
-        g.DevSetLevel("crafting", Ranks.PractitionerLevel);
-        g.State.Ranks["crafting"] = Ranks.Apprentice; // the dev setter hands out the ranks a level allows
-        Check(Ranks.ClaimState(g, sk, r) == 0, "level 40, no chest: not yet");
-        g.DevGive("tool_chest", 1);
-        Check(Ranks.ClaimState(g, sk, r) == 1, "level 40 with a chest: claimable");
-        string why;
-        Check(g.ClaimRank("crafting", out why) && Ranks.ClaimState(g, sk, r) == 2, "claimed: " + why);
+        // What the shop says a rank does: the player's reason to buy it. Nothing sold as a rank is an item or a recipe.
+        var st = NewGame(1, false).State;
+        foreach (var sk in content.SkillList)
+            foreach (var r in sk.Ranks)
+            {
+                if (r.Index == 0) continue;
+                string opens = Ranks.Opens(content, st, sk, r);
+                Check(opens.Length > 0 && opens.EndsWith("."), sk.Id + " " + r.Name + " says what it opens: " + opens);
+                if (r.Index == Ranks.Master) Check(opens.Contains("Lets you hire "), sk.Id + ": a master hires: " + opens);
+                if (r.ThingId == null) continue;
+                Check(content.Item(r.ThingId) == null, r.ThingId + " isn't an item");
+                foreach (var made in new[] { "craft_", "smith_" })
+                    foreach (var o in content.SkillList) Check(o.Node(made + r.ThingId) == null, made + r.ThingId + " isn't a recipe");
+            }
+        var mining = content.Skill("mining");
+        int nodes = Ranks.NodesAt(mining, Ranks.Practitioner).FindAll(n => Cartography.Known(st, n)).Count; // two hidden seams aren't told
+        Check(Ranks.Opens(content, st, mining, mining.Ranks[1]) == "Opens Titanium Rock and " + (nodes - 1) + " more.", "Mining: " + Ranks.Opens(content, st, mining, mining.Ranks[1]));
+        Check(Ranks.Opens(content, st, mining, mining.Ranks[2]) == "Lets you hire workers and a foreman.", "its master: " + Ranks.Opens(content, st, mining, mining.Ranks[2]));
+        Check(Ranks.Opens(content, st, content.Skill("sailing"), content.Skill("sailing").Ranks[2]).EndsWith("workers and a first mate."), "the first mate at sea");
+        Check(Ranks.FullName(mining, mining.Ranks[1]) == "Mining Practitioner" && Ranks.FullName(content.Skill("thieving"), content.Skill("thieving").Ranks[2]) == "Gang Boss", "full names");
+        // A hidden node not found yet isn't named or counted.
+        foreach (var h in content.HiddenNodes)
+        {
+            var sk = content.Skill(h.SkillId);
+            if (h.Rank > 0) Check(!Ranks.Opens(content, st, sk, sk.Ranks[h.Rank]).Contains(h.Name), h.Id + " stays hidden");
+        }
     }
 
     static void Careers()
     {
-        // Every trade: Apprentice (learn) from level 1, Practitioner at 40 with a workplace another skill makes,
-        // Master at 60 (a guild fee, or Sailing's ship). Level 40+ nodes need a practitioner.
+        // Every trade: Apprentice (learn) from level 1, Practitioner at 40 (the shop sells it as a thing of
+        // the trade, for 5,000), Master at 60 for 25K. Level 40+ nodes need a practitioner.
         foreach (var sk in content.SkillList)
         {
             if (sk.Kind == SkillKind.Combat) { Check(!sk.HasRanks, sk.Id + ": combat has no career"); continue; }
             if (sk.Kind == SkillKind.Quest) { Check(!sk.HasRanks, sk.Id + ": questing has no career"); continue; }
             Check(sk.Ranks.Count == 3 && sk.Ranks[1].Level == Ranks.PractitionerLevel && sk.Ranks[2].Level == Ranks.MasterLevel, sk.Id + ": three ranks at 1/40/60");
-            Check(sk.Ranks[1].WorkplaceId != null, sk.Id + ": a practitioner claims a workplace");
-            Check(sk.Ranks[2].WorkplaceId != null || sk.Ranks[2].Fee == Ranks.MasterFee, sk.Id + ": a master pays the guild or brings a workplace");
+            Check(sk.Ranks[1].Thing != null && sk.Ranks[1].Cost == 5000 && sk.Ranks[2].Cost == 25000, sk.Id + ": 5,000, then 25K");
             foreach (var n in sk.Nodes) if (n.LevelRequired >= Ranks.PractitionerLevel) Check(n.Rank >= 1, n.Id + ": level 40+ needs a practitioner");
             foreach (var u in content.UpgradesForSkill(sk.Id))
                 if (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman)
                     Check(u.LevelRequired >= sk.Ranks[2].Level, u.Id + ": a hire's level is at least the master rank's (" + u.LevelRequired + ")");
         }
 
-        // Claim with a fee: Woodcutting.
+        // Buying them: Woodcutting.
         var g = NewGame(1, false);
         string why;
         g.State.Skill("woodcutting").Xp = XpTable.XpForLevel(65);
-        Check(!g.StartSkill("woodcutting", "tree_maple", out why) && why.StartsWith("Needs Practitioner rank: claim it with "), "a maple needs a practitioner: " + why);
-        // The lock says how to claim it: the rank item and the skill and level that make it.
-        Check(why.Contains("a Logging Camp (Crafting "), "the lock names the rank item and its maker: " + why);
-        var camp = Ranks.Maker(content, "logging_camp");
-        Check(camp != null && camp.SkillId == "crafting" && why.EndsWith("(Crafting " + camp.LevelRequired + ")"), "Maker finds the recipe: " + why);
-        Check(!Ranks.Claimable(content, g.State, "woodcutting"), "no camp: not claimable");
-        g.DevGive("logging_camp", 1);
-        Check(Ranks.Claimable(content, g.State, "woodcutting") && g.CanClaimRank("woodcutting") == null, "a camp: claimable (sidebar ◆)");
-        Check(g.ClaimRank("woodcutting", out why) && g.Rank("woodcutting") == 1 && g.State.Bank.Count("logging_camp") == 0, "practitioner with a logging camp: " + why);
+        Check(!g.StartSkill("woodcutting", "tree_maple", out why) && why == "Needs Practitioner rank: buy a Logging Camp in the Shop for 5,000 coins", "the lock says what to buy: " + why);
+        Check(!Ranks.Buyable(content, g.State, "woodcutting"), "no coins: not for sale to you");
+        g.DevGive(ItemIds.Coins, 5000);
+        Check(Ranks.Buyable(content, g.State, "woodcutting") && g.CanBuyRank("woodcutting") == null, "5,000 coins: buyable (sidebar ◆, the shop's NEW)");
+        double spent = g.State.Stats.Get(Stat.CoinsSpent);
+        Check(g.BuyRank("woodcutting", out why) && g.Rank("woodcutting") == 1 && g.State.Coins == 0, "practitioner: " + why);
         Check(g.StartSkill("woodcutting", "tree_maple", out why), "maples now: " + why);
         g.StopAction();
-        Check(g.CanClaimRank("woodcutting").StartsWith("Need "), "the guild fee: " + g.CanClaimRank("woodcutting"));
-        g.DevGive(ItemIds.Coins, Ranks.MasterFee + 5);
-        double spent = g.State.Stats.Get(Stat.CoinsSpent);
-        Check(g.ClaimRank("woodcutting", out why) && g.Rank("woodcutting") == 2 && g.State.Coins == 5, "master for 25K: " + why);
-        Check(g.State.Stats.Get(Stat.CoinsSpent) - spent == Ranks.MasterFee, "the fee counts as coins spent");
+        Check(g.CanBuyRank("woodcutting") == "Need 25K more coins", "master costs more: " + g.CanBuyRank("woodcutting"));
+        g.DevGive(ItemIds.Coins, 25005);
+        Check(g.BuyRank("woodcutting", out why) && g.Rank("woodcutting") == 2 && g.State.Coins == 5, "master for 25K: " + why);
+        Check(g.State.Stats.Get(Stat.CoinsSpent) - spent == 30000, "both count as coins spent");
         Check(g.CanBuy("woodcutting_worker2") == null || !g.CanBuy("woodcutting_worker2").Contains("rank"), "a master hires");
 
         // Old saves (before ranks): level 20+ (what they had open) is a practitioner; anyone with workers or a foreman is a master.
@@ -1246,18 +1241,22 @@ static partial class Tests
     {
         var c = ContentDb.CreateDefault();
         var sk = c.Skill("sailing");
-        sk.Ranks[2].WorkplaceId = "log_normal"; // not made by another skill's recipe
-        sk.Ranks[1].Level = 70;                // above the rank after it
+        sk.Ranks[2].ThingId = "log_normal"; // an item: nothing you could have in the bank
+        sk.Ranks[1].Level = 70;            // above the rank after it
         var errors = string.Join("\n", c.Validate().ToArray());
-        foreach (var want in new[] { "workplace log_normal must be made by another skill's recipe", "rank Captain: Level must be above the rank before",
+        foreach (var want in new[] { "log_normal is a picture's name, not an item's id", "rank Captain: Level must be above the rank before",
             "sail_coastal_run: a node of rank Skipper can't need a lower level than the rank" })
             Check(errors.Contains(want), "expected: " + want + "\n" + errors);
         var c2 = ContentDb.CreateDefault();
         c2.Skill("sailing").Ranks.RemoveAt(2);
         Check(string.Join("\n", c2.Validate().ToArray()).Contains("has a career"), "three ranks: " + string.Join("\n", c2.Validate().ToArray()));
         var c3 = ContentDb.CreateDefault();
-        c3.Skill("cooking").Ranks[1].WorkplaceId = null;
-        Check(string.Join("\n", c3.Validate().ToArray()).Contains("cooking rank Practitioner"), "a practitioner needs a workplace");
+        c3.Skill("cooking").Ranks[1].Thing = null;
+        c3.Skill("mining").Ranks[2].Cost = 5000;
+        c3.Skill("fishing").Ranks[1].ThingId = "mine_cart";
+        errors = string.Join("\n", c3.Validate().ToArray());
+        foreach (var want in new[] { "cooking rank Practitioner: a practitioner buys a Thing", "mining rank Master: the Shop sells it, for more than the rank before", "mine_cart is already another rank's" })
+            Check(errors.Contains(want), "expected: " + want + "\n" + errors);
     }
 
     // ---------------- Audit fixes ----------------
@@ -1700,7 +1699,7 @@ static partial class Tests
                 n.Id + ": " + n.ActionSeconds + "s, " + n.Xp + " xp");
             forged++;
         }
-        Check(forged > 50, "gear, lockpicks, nails and workplaces are paced: " + forged);
+        Check(forged > 50, "gear, lockpicks and nails are paced: " + forged);
         // A platebody (5 bars) takes five times a sword: every piece of a metal gives the same XP per hour.
         var sword = content.Node("smithing", "smith_steel_sword"); var body = content.Node("smithing", "smith_steel_platebody");
         Check(Math.Abs(body.ActionSeconds - 5 * sword.ActionSeconds) < 0.11 && Math.Abs(body.Xp / body.ActionSeconds - sword.Xp / sword.ActionSeconds) < 0.05, "platebody is 5x a sword, same XP per hour");

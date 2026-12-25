@@ -119,7 +119,7 @@ namespace Lemrov.Unity.UI
             col.Add(rankNext);
             plate.Add(col);
             HoverCard.Hint(plate, "A stall pays you more for its skill's goods as you rank up: +" + Format.Percent(GameRules.TradeSellPractitioner) + " at level "
-                + Ranks.PractitionerLevel + ", +" + Format.Percent(GameRules.TradeSellMaster) + " at level " + Ranks.MasterLevel + ". Claim the rank in the skill's Ranks if it has them.");
+                + Ranks.PractitionerLevel + ", +" + Format.Percent(GameRules.TradeSellMaster) + " at level " + Ranks.MasterLevel + ". The Shop sells a skill's ranks, if it has them.");
             counter.Add(plate);
             return counter;
         }

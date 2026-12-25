@@ -5,23 +5,29 @@ namespace Lemrov
 {
     /// <summary>
     /// One step of a skill's career (SkillDef.Ranks), three in every gathering and processing skill:
-    /// Apprentice (learn: the early nodes), Practitioner (do: your own workplace, made by another skill, opens the
-    /// rest) and Master (direct: hire workers and a foreman). A skill can name them its own way (Thieving: Cutpurse,
-    /// Thief, Gang Boss). Claimed on the skill page (Game.ClaimRank).
+    /// Apprentice (learn: the early nodes), Practitioner (do: a workplace of your own opens the rest) and Master
+    /// (direct: hire workers and a foreman). A skill can name them its own way (Thieving: Cutpurse, Thief, Gang Boss).
+    /// The Shop sells them in the skill's drawer (Game.BuyRank), the Practitioner's as its workplace: a Mine Cart.
     /// </summary>
     public sealed class RankDef
     {
         /// <summary>Position in SkillDef.Ranks (set by SkillDef.AddRank). 0 is where everyone starts.</summary>
         public int Index { get; internal set; }
         public string Name { get; set; }
-        /// <summary>Skill level needed to claim it (1 for the first rank).</summary>
+        /// <summary>Skill level needed to buy it (1 for the first rank).</summary>
         public int Level { get; set; }
-        /// <summary>Item used up to claim it (a logging camp, a skiff), made by another skill. Null for none.</summary>
-        public string WorkplaceId { get; set; }
-        /// <summary>Coins paid to claim it (a master's guild fee). 0 for none.</summary>
-        public long Fee { get; set; }
+        /// <summary>What the Shop sells the rank as, "Mine Cart": only a name and a picture, nothing lands in the bank.
+        /// Null: it goes by the rank's own name (a master).</summary>
+        public string Thing { get; set; }
+        /// <summary>The <see cref="Thing"/>'s picture (Art/Items) and its line in Descriptions.cs: "mine_cart".</summary>
+        public string ThingId { get; set; }
+        /// <summary>Its price in coins (0 for the first rank). What you pay is <see cref="Ranks.Price"/>.</summary>
+        public long Cost { get; set; }
         /// <summary>What changes at this rank, in a sentence: the skill page and wiki show it.</summary>
         public string About { get; set; }
+
+        /// <summary>Its name on the shelf: "Mine Cart", "Master".</summary>
+        public string Title { get { return Thing ?? Name; } }
 
         public RankDef() { Level = 1; }
     }
@@ -32,12 +38,12 @@ namespace Lemrov
         /// <summary>A career's three ranks, in order, unless the skill names its own (ContentDb.Career).</summary>
         public static readonly string[] Names = { "Apprentice", "Practitioner", "Master" };
         public const int Apprentice = 0, Practitioner = 1, Master = 2;
-        /// <summary>Levels the later ranks are claimed at (ContentDb.Career).</summary>
+        /// <summary>Levels the later ranks are sold from (ContentDb.Career).</summary>
         public const int PractitionerLevel = 40, MasterLevel = 60;
         /// <summary>The practitioner level before careers moved to 40/60: what pre-career saves had open.</summary>
         public const int LegacyPractitionerLevel = 20;
-        /// <summary>A master's guild fee in coins, where the master rank takes no workplace.</summary>
-        public const long MasterFee = 25000;
+        /// <summary>What the later ranks cost in the Shop.</summary>
+        public const long PractitionerCost = 5000, MasterCost = 25000;
 
         /// <summary>
         /// Saves from before careers (v8 and older): every skill gets the rank its level and hires already show, so
@@ -56,7 +62,7 @@ namespace Lemrov
             }
         }
 
-        /// <summary>The rank a skill is at: 0 when it has none or nothing was claimed.</summary>
+        /// <summary>The rank a skill is at: 0 when it has none or nothing was bought.</summary>
         public static int Of(GameState s, string skillId)
         {
             int r;
@@ -70,7 +76,7 @@ namespace Lemrov
             return sk.Ranks[Math.Min(Of(s, skillId), sk.Ranks.Count - 1)];
         }
 
-        /// <summary>The next rank to claim, or null at the top (or for a skill without ranks).</summary>
+        /// <summary>The next rank to buy, or null at the top (or for a skill without ranks).</summary>
         public static RankDef Next(GameContent c, GameState s, string skillId)
         {
             var sk = c.Skill(skillId);
@@ -125,50 +131,73 @@ namespace Lemrov
             }
             if (s.Level(sk.Id) < node.LevelRequired) { if (explain) reason = "Requires " + sk.Name + " level " + node.LevelRequired; return false; }
             var need = Needed(c, node);
-            if (need != null && Of(s, sk.Id) < need.Index) { if (explain) reason = Lock(c, need); return false; }
+            if (need != null && Of(s, sk.Id) < need.Index) { if (explain) reason = Lock(need); return false; }
             if (!Shack.CheckLock(c, s, node, explain, out reason)) return false;
             return Cartography.CheckLock(c, s, node, explain, out reason);
         }
 
-        /// <summary>"Needs Practitioner rank: claim it with a Mine Cart (Crafting 25)": what a rank lock says, so the
+        /// <summary>"Needs Practitioner rank: buy a Mine Cart in the Shop for 5,000 coins": what a rank lock says, so the
         /// player learns what to do, not just what's missing.</summary>
-        public static string Lock(GameContent c, RankDef rank)
+        public static string Lock(RankDef rank)
         {
-            return "Needs " + rank.Name + " rank: claim it with " + Cost(c, rank);
+            return "Needs " + rank.Name + " rank: " + HowTo(rank);
         }
 
-        /// <summary>"a Mine Cart (Crafting 25)", "25K coins", "a Ship (Crafting 50) and 25K coins": what claiming a rank
-        /// takes besides the level.</summary>
-        public static string Cost(GameContent c, RankDef rank)
+        /// <summary>"buy a Mine Cart in the Shop for 5,000 coins", "buy it in the Shop for 25K coins".</summary>
+        public static string HowTo(RankDef rank)
         {
-            var parts = new List<string>();
-            if (rank.WorkplaceId != null)
+            return "buy " + (rank.Thing != null ? Util.Format.Article(rank.Thing) : "it") + " in the Shop for " + Util.Format.Compact(rank.Cost) + " coins";
+        }
+
+        /// <summary>What a rank costs you: nothing when its thing was made back when that's how ranks were claimed
+        /// (<see cref="GameState.RankThings"/>).</summary>
+        public static long Price(GameState s, RankDef rank)
+        {
+            return rank.ThingId != null && s.RankThings.Contains(rank.ThingId) ? 0 : rank.Cost;
+        }
+
+        /// <summary>"Mining Practitioner", "Gang Boss": a skill's own names say enough.</summary>
+        public static string FullName(SkillDef skill, RankDef rank)
+        {
+            return Array.IndexOf(Names, rank.Name) >= 0 ? skill.Name + " " + rank.Name : rank.Name;
+        }
+
+        /// <summary>What a rank opens: "Opens Titanium Rock and 15 more.", "Lets you hire workers and a foreman.", or both.
+        /// Hidden nodes not found yet aren't named or counted.</summary>
+        public static string Opens(GameContent c, GameState s, SkillDef skill, RankDef rank)
+        {
+            NodeDef first = null;
+            int count = 0;
+            foreach (var n in skill.Nodes)
             {
-                var maker = Maker(c, rank.WorkplaceId);
-                var ms = maker != null ? c.Skill(maker.SkillId) : null;
-                parts.Add(Util.Format.Article(c.ItemName(rank.WorkplaceId)) + (ms != null ? " (" + ms.Name + " " + maker.LevelRequired + ")" : ""));
+                if (n.Rank != rank.Index || !Cartography.Known(s, n)) continue;
+                count++;
+                if (first == null || n.LevelRequired < first.LevelRequired) first = n;
             }
-            if (rank.Fee > 0) parts.Add(Util.Format.Compact(rank.Fee) + " coins");
-            return parts.Count == 0 ? "nothing" : string.Join(" and ", parts.ToArray());
+            var parts = new List<string>();
+            if (first != null) parts.Add("Opens " + first.Name + (count > 1 ? " and " + (count - 1) + " more" : "") + ".");
+            if (rank == Top(skill))
+            {
+                bool workers = false, foreman = false;
+                foreach (var u in c.UpgradesForSkill(skill.Id))
+                {
+                    if (u.Kind == UpgradeKind.Worker) workers = true;
+                    if (u.Kind == UpgradeKind.Foreman) foreman = true;
+                }
+                string who = workers && foreman ? "workers and a " + skill.ForemanWord : workers ? "workers" : foreman ? "a " + skill.ForemanWord : null;
+                if (who != null) parts.Add("Lets you hire " + who + ".");
+            }
+            return string.Join(" ", parts.ToArray());
         }
 
-        /// <summary>The recipe that makes an item (a rank item's maker: Crafting's Mine Cart), or null.</summary>
-        public static NodeDef Maker(GameContent c, string itemId)
-        {
-            foreach (var s in c.SkillList)
-                foreach (var n in s.Nodes)
-                    if (n.Inputs.Count > 0 && n.Outputs.Count > 0 && n.Outputs[0].ItemId == itemId) return n;
-            return null;
-        }
-
-        /// <summary>True when the skill's next rank can be claimed now (Game.CanClaimRank is null), without building
-        /// a reason: cheap enough for the sidebar to ask every skill.</summary>
-        public static bool Claimable(GameContent c, GameState s, string skillId)
+        /// <summary>True when the skill's next rank can be bought now (Game.CanBuyRank is null), without building
+        /// a reason: cheap enough for the sidebar and the shop's NEW count to ask every skill.</summary>
+        public static bool Buyable(GameContent c, GameState s, string skillId)
         {
             var next = Next(c, s, skillId);
             if (next == null || s.Level(skillId) < next.Level) return false;
-            if (next.WorkplaceId != null && !s.Bank.Has(next.WorkplaceId, 1)) return false;
-            return next.Fee <= 0 || s.Bank.Has(ItemIds.Coins, next.Fee);
+            long price = Price(s, next);
+            return price <= 0 || s.Bank.Has(ItemIds.Coins, price);
         }
 
         /// <summary>Workers and foremen of a ranked skill wait for its last rank. Null when not locked by rank.</summary>
@@ -176,7 +205,7 @@ namespace Lemrov
         {
             if (HireOpen(c, s, u)) return null;
             var top = Top(c.Skill(u.SkillId));
-            return "Requires " + top.Name + " rank: only a master hires workers. Claim it with " + Cost(c, top);
+            return "Requires " + top.Name + " rank: only a master hires workers";
         }
 
         /// <summary>True when <see cref="HireLock"/> is null (not locked by rank), without building a reason.</summary>
@@ -193,26 +222,6 @@ namespace Lemrov
             var list = new List<NodeDef>();
             foreach (var n in skill.Nodes) if (n.Rank == rank) list.Add(n);
             return list;
-        }
-
-        /// <summary>The rank a recipe's item is used up to claim (a Tool Chest: Crafting's Practitioner), or null;
-        /// <paramref name="skill"/> is that rank's skill. Node cards and the wiki mark these recipes.</summary>
-        public static RankDef ClaimedBy(GameContent c, NodeDef node, out SkillDef skill)
-        {
-            skill = null;
-            foreach (var d in node.Outputs)
-                if (d.ItemId != null)
-                    foreach (var s in c.SkillList)
-                        foreach (var r in s.Ranks)
-                            if (r.WorkplaceId == d.ItemId) { skill = s; return r; }
-            return null;
-        }
-
-        /// <summary>Where you stand with a rank: 0 not claimable yet, 1 claimable now, 2 held.</summary>
-        public static int ClaimState(Game g, SkillDef skill, RankDef rank)
-        {
-            if (Of(g.State, skill.Id) >= rank.Index) return 2;
-            return Next(g.Content, g.State, skill.Id) == rank && Claimable(g.Content, g.State, skill.Id) ? 1 : 0; // no reason text: this runs every frame
         }
     }
 }
