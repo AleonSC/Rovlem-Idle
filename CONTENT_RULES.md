@@ -467,7 +467,7 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - [ ] Another skill's material in its drops (ore, logs, fish, gems, bark; not bones, feathers or hides) is `Drop.AsCargo` (a scouting report
-      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level.
+      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level. Coins carry the value a change moves.
 - [ ] Logs, ore, fibres and fish drop on at most a quarter of kills, in small stacks (owner, 2026-12-25): skilling is the
       source and combat a top-up. The `CombatSideRates` test checks (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
