@@ -406,7 +406,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Snakeskin, Pigskin, Troll Hide, Frostfur, Wyvern (as many scales again as hides: `LeatherTier.Hide2`), Shadowhide, Drakehide and Rifthide (wear 1, 10 ... 90;
     Crafting 6-96). One animal a tier (the owner's list; the `LeatherTiersAndHides` test): Cows and Goblins, Wild Oxen and Bandits, Barrow Vipers,
     Trolls (pigskin and troll hide), Snow Wolves and Frost Giants, Wyverns (scales and hide), Wraiths, Elder Drakes, Rift Stalkers. And **robes** (Sorcery: hat 1 fabric, bottom 2, top 3,
-    + 1 Thread, no glyphs) in Linen, Cotton, Shroud, Wool, Spider Silk, Harpy Feather, Mothsilk, Wispweave, Phoenix and Astral, worn at 1, 10 ... 90, Crafting 12-97.
+    + 1 Thread, no glyphs) in Linen, Cotton, Shroud, Wool, Spider Silk, Harpy Feather, Mothsilk, Wispweave, Phoenix and Astral, worn at 1, 10 ... 90, made at the leather's
+    Crafting level and XP of the same tier (6-96), with 60% of plate's defence at tier 1 rising to 80% from tier 5.
     One fabric a tier (`ContentDb.RobeTiers`; the `RobeTiersAndFabrics` test): Linen (2 Flax), Cloth (2 Cotton) and Wool Cloth (8 Wool) are woven by Crafting; Skeletons,
     Giant Spiders, Harpies, Gem Moths, Will-o'-Wisps, Phoenixes and the Astral Titan drop the others.
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.

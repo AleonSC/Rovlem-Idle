@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- Sorcery's robes are made at the same Crafting level as Archery's leather of the same tier: Linen from 6 (was 12), Cotton 16 (was 20), Shroud 26 (was 29) and so on up to Astral 94 (was 95). They give the leather's XP too, which is less than before: 29% less for Linen, 6% for Astral
+- The first four robe sets block more, so early mages are less fragile: Linen 12 defence (was 10), Cotton 22 (was 18), Shroud 36 (was 28), Wool 50 (was 44). Without a shield, Bandits and Wild Oxen are now Hard for a mage at their level, not Deadly. Robes still block the least of the three styles
 - Archery and Sorcery each get a new talent that saves ammo, the first side node of their skill trees. Recover Arrows (beside Scavenger) and Spare Glyphs (beside Transmute): 14% of shots use no arrow, or casts no glyphs, a rank, up to 70%. It adds to horn weapons and the Staghorn set, up to 90% in all
 - Husbandry: pens no longer round produce down and lose the rest. The part of an item a harvest leaves over goes into the next, so a Pig at 97% happy gives nearly 2 truffles a harvest, not 1
 - Golden Rams grow a Golden Fleece over about 3 hours when happy, not one every 10 minutes; the pen shows how far it is. It still sells for 2,500. Four well kept rams earn about 13,000 coins an hour, was about 70,000
