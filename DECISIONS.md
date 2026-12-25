@@ -12,6 +12,18 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Armour sets get gloves and boots (mockups/gloves-boots)
+- Decision: every plate, leather and robe set gets gloves and boots, five pieces in all. The owner said yes to a mockup of tiers 1, 5 and 10 first, made after the new
+  basic sets were in.
+- Why: "it feels more complete as a player to gear up a full set". Effect gear (Hunter's gloves and boots) stays useful because they plan "an enchantment feature to
+  arcana", with "something that turns items into enchantments to apply to another piece of gear".
+- Rejected: Claude's first advice, to keep the two slots for effect gear only.
+- Order: gloves and boots, then enchanting in Arcana, then effect gear from drops only one monster has.
+- Details (Claude's proposals, seen by the owner before the go-ahead): a set's defence is split over the five pieces and its total stays the same (plate at bronze's scale: 3, 8, 5, 2, 2;
+  it was 4, 10, 6), so monsters need no change; a glove or boot takes 1 bar, hide or fabric; Hunter's three sets stay three pieces, and its gloves and boots keep an effect and no
+  stats; its Crocskin Boots become Mirecroc Boots. For enchanting: same slot only, one a piece, the item is used up, and it can be taken off again for glyphs.
+- Still open: the looks. Nothing is built.
+
 ## 2026-12-25: Basic gear comes from skilling, combat only adds to it
 - Decision: every style has basic gear "that can be crafted from obtaining skilling", one tier every 10 levels up to 90. Combat stays "a source of materials to
   supplement the Skilling grind". Drops only one monster has are for later gear "with effects or enchantments or something".
