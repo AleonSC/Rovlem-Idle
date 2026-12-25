@@ -508,8 +508,8 @@
 .portrait .shop-line > .shop-board { left: 12px; right: 12px; bottom: 4px; height: 18px; -unity-slice-scale: 2px; }
 .portrait .shop-line > .shop-board-shade { left: 18px; right: 18px; bottom: -5px; height: 9px; }
 .portrait .shop-line-art { position: absolute; left: 28px; bottom: 13px; width: 56px; height: 56px; }
-.portrait .shop-line-art > .shop-good-icon { width: 56px; height: 56px; }
-.portrait .shop-line-art > .shop-good-shade { left: 3px; bottom: -1px; width: 56px; height: 56px; margin-left: 0; }
+.portrait .shop-line-art .shop-good-icon { width: 56px; height: 56px; }
+.portrait .shop-line-art .shop-good-shade { left: 3px; bottom: -1px; width: 56px; height: 56px; margin-left: 0; }
 .portrait .shop-line.off .shop-good-icon { -unity-background-image-tint-color: var(--store-shaded); }
 .portrait .shop-line-words { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; height: 60px; margin-left: 68px; padding-right: 8px; justify-content: center; }
 .shop-line-name { margin: 0; padding: 0; font-size: 15px; -unity-font-style: bold; color: var(--text); white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
@@ -519,8 +519,9 @@
 .shop-line-mat { margin-left: 4px; }
 .shop-line-mat.good-text { color: var(--good); -unity-font-style: normal; }
 .shop-line-mat.danger-text { color: var(--danger-light); -unity-font-style: normal; }
-.portrait .shop-line > .shop-tag { width: 88px; height: 49px; flex-shrink: 0; align-self: flex-start; margin: 10px 0 0 0; padding: 5px 2px 3px 2px; }
-.portrait .shop-line > .shop-tag > .shop-tag-name { font-size: 14px; letter-spacing: 1px; }
+.portrait .shop-line > .shop-tag { width: 88px; height: 49px; flex-shrink: 0; align-self: flex-start; margin: 10px 0 0 0; padding: 3px 2px 6px 2px; }
+/* As wide as the tag: a letter-spaced word in a box of its own width loses its last letter in Unity. */
+.portrait .shop-line > .shop-tag > .shop-tag-name { align-self: stretch; white-space: nowrap; font-size: 14px; letter-spacing: 1px; }
 .portrait .shop-line > .shop-tag .shop-tag-status { font-size: 13px; }
 .portrait .shop-line.can > .shop-tag { background-image: resource("Art/Ui/shop_tag_can"); }
 .portrait .shop-line.off > .shop-tag { background-image: resource("Art/Ui/shop_tag_off"); }

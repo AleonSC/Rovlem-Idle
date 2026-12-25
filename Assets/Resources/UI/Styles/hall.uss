@@ -222,7 +222,7 @@
 .hall-line-does { margin-top: 2px; font-size: 12px; color: var(--hall-caps); white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
 .hall-line-has { margin-top: 2px; font-size: 12px; color: var(--gold-bright); white-space: normal; text-shadow: 0 1px 0 rgba(0, 0, 0, 1); }
 .hall-line > .hall-tag { align-self: flex-start; width: 92px; margin: 8px 0 0 0; }
-.hall-line > .hall-tag > .hall-tag-name { font-size: 13px; letter-spacing: 0.5px; }
+.hall-line > .hall-tag > .hall-tag-name { align-self: stretch; white-space: nowrap; font-size: 13px; letter-spacing: 0.5px; } /* stretch: as .shop-line's */
 .hall-line.can > .hall-tag { background-image: resource("Art/Ui/hall_tag_can"); }
 .hall-line.off > .hall-tag { background-image: resource("Art/Ui/hall_tag_off"); }
 .hall-line.off .hall-tag-price { color: var(--hall-ink); }

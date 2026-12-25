@@ -5,14 +5,14 @@ namespace Lemrov.EditorTools
 {
     /// <summary>
     /// Imports everything under Assets/Resources/Art as crisp pixel art: point filter, no compression,
-    /// no mipmaps but for the title, the backgrounds' previews and the Cartography map (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites, their outfits' parts and worn gear are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight), the item icons (BankPanel.Motion) and the house's furniture (HomePanel). Art/Cursors are imported as cursors (hardware cursor textures), readable too: Unity refuses to show an unreadable one. Bump GetVersion() after
+    /// no mipmaps but for the title, the backgrounds' previews and the Cartography map (on phones the dimmed whole-scene loops are compressed, see <see cref="DimmedLoop"/>); the player's sprites, their outfits' parts and worn gear are readable (PlayerLook dresses them), and so are the scene backdrops (DayNight), the item and upgrade icons (Art.Standing, BankPanel.Motion) and the house's furniture (HomePanel). Art/Cursors are imported as cursors (hardware cursor textures), readable too: Unity refuses to show an unreadable one. Bump GetVersion() after
     /// changing these settings to reimport the art.
     /// </summary>
     public sealed class PixelArtImporter : AssetPostprocessor
     {
         const string Folder = "Assets/Resources/Art/";
 
-        public override uint GetVersion() { return 14; }
+        public override uint GetVersion() { return 15; }
 
         /// <summary>The living light and combat style loops, which show at 20-45% strength: ASTC 4x4 takes a quarter of the
         /// memory (12 MB a sheet to 3) and its small colour shifts don't show there. Not the loops shown at full strength:
@@ -66,7 +66,8 @@ namespace Lemrov.EditorTools
                 || assetPath.StartsWith(Folder + "WorkGear/") // what you wear for a skill, laid over its clips (WorkGear.cs)
                 || assetPath.StartsWith(Folder + "Cursors/") // Cursor.SetCursor only takes readable textures
                 || assetPath.StartsWith(Folder + "Home/piece_") // a click on a piece hits only what's drawn of it (HomePanel.Drawn)
-                || assetPath.StartsWith(Folder + "Items/"); // a dragged bank item's trail is in its colours (BankPanel.Motion)
+                || assetPath.StartsWith(Folder + "Upgrades/") // stood on the shop's shelves by what is drawn (Art.Standing)
+                || assetPath.StartsWith(Folder + "Items/"); // the same, and a dragged bank item's trail is in its colours (BankPanel.Motion)
         }
     }
 }

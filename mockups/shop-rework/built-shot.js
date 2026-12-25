@@ -1,5 +1,5 @@
 // The page as built, from the game's own USS and art (built.js). node built-shot.js [name]: built-*.png.
-// node built-shot.js check: what doesn't fit, over every skill, tab, cosmetic and screen size. OUT=folder puts the pictures there.
+// node built-shot.js check: what doesn't fit, over every skill, tab, cosmetic and screen size. OUT=folder puts the pictures there. FONT='Liberation Sans': the game's font on a phone (Inter is wider).
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const SIZES={'16:9':[1322,816],'16:10':[1162,816],'4:3':[922,816],'21:9':[1822,816],'wide phone':[1612,813],'16:9 Large text':[1180,710],'4:3 Large text':[822,710],'phone 20:9':[460,849,1],'phone 16:9':[460,640,1],'phone Large text':[416,780,1]};
 if(process.argv[2]=='check'&&!process.argv[3]){const run=require('child_process').execFile,left=Object.keys(SIZES),go=()=>{const z=left.shift();if(z)run(process.execPath,[__filename,'check',z],{maxBuffer:1e8},(e,o)=>{console.log((o+(e||'')).trim());go()})};for(let i=0;i<4;i++)go();return} // a browser per size, four at once
@@ -7,6 +7,7 @@ if(process.argv[2]=='check'&&!process.argv[3]){const run=require('child_process'
 p.on('console',m=>m.type()=='error'||m.text().startsWith('missing')?console.log(m.text()):0);p.on('pageerror',e=>console.log(e.stack));
 const root=path.resolve(__dirname,'../..'),srv=http.createServer((q,r)=>{const f=path.join(root,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(f)]||'text/plain'});r.end(d)})}).listen(0,'127.0.0.1');
 await new Promise(r=>srv.on('listening',r));await p.goto(`http://127.0.0.1:${srv.address().port}/mockups/shop-rework/index.html`);
+if(process.env.FONT)await p.evaluate(f=>{window.FONT=f},process.env.FONT);
 for(const f of['built-data.js','built.js'])await p.addScriptTag({path:path.join(__dirname,f)});
 await p.evaluate(()=>{const s=new Map(SELLS.map(x=>[x[0],x]));window.BANK2=BANK.map(b=>({it:s.get(b[0]),n:b[2],locked:!!b[4]})).filter(b=>b.it)});
 if(check){const bad=await p.evaluate(async([z,sizes])=>{const host=document.createElement('div');document.getElementById('out').replaceChildren(host);const at=await mount(host),seen={};let n=0;
