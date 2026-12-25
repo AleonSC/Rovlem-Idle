@@ -690,7 +690,7 @@ static partial class Tests
     }
 
     /// <summary>The robe tiers: one fabric each, made like leather by Crafting alone (no glyphs), and where the fabric comes from by the
-    /// level it is sewn at: woven from another skill's fibre, or a monster's drop.</summary>
+    /// level it is sewn at: woven from another skill's fibre, or a monster's drop. Levels, XP and defence sit beside the leather's.</summary>
     static void RobeTiersAndFabrics()
     {
         var tiers = new[] {
@@ -728,6 +728,24 @@ static partial class Tests
             foreach (var m in content.MonsterList)
                 Check(m.Drops.Exists(d => d.ItemId == t.Cloth) == (m.Id == t.From), m.Id + (m.Id == t.From ? " drops " : " doesn't drop ") + t.Cloth);
             if (t.From != null) Check(content.Monster(t.From).CombatLevel <= craft + 5, t.Cloth + " can be had around Crafting " + craft);
+        }
+        // Made at the leather's level for the leather's XP, tier by tier. Every piece blocks less than the leather one, and a set has
+        // this much of the plate's defence: 60% at tier 1, rising to 80% from tier 5.
+        var share = new[] { 60, 63, 65, 74, 80, 80, 80, 80, 80, 80 };
+        for (int i = 0; i < tiers.Length; i++)
+        {
+            double robes = 0, plate = 0;
+            for (int k = 0; k < 3; k++)
+            {
+                string robe = tiers[i].Set + new[] { "_hat", "_robe_bottom", "_robe_top" }[k], hide = StyleArmourTiers[0][i] + new[] { "_coif", "_chaps", "_body" }[k];
+                NodeDef a = content.Node("crafting", "craft_" + robe), b = content.Node("crafting", "craft_" + hide);
+                Check(a.LevelRequired == b.LevelRequired && a.Xp == b.Xp, robe + " is made at " + a.LevelRequired + " for " + a.Xp + " xp, " + hide + " at " + b.LevelRequired + " for " + b.Xp);
+                int def = content.Item(robe).Equip.Defence;
+                Check(def < content.Item(hide).Equip.Defence, robe + " blocks less than " + hide + ": " + def);
+                robes += def;
+                plate += content.Item(PlateTiers[i] + new[] { "_helmet", "_platelegs", "_platebody" }[k]).Equip.Defence;
+            }
+            Check(Math.Round(100 * robes / plate) == share[i], tiers[i].Set + " has " + Math.Round(100 * robes / plate) + "% of plate's defence (want " + share[i] + "%)");
         }
         foreach (var gone in new[] { "apprentice_hat", "archmage_robe_top", "void_robe_bottom" }) Check(content.Item(gone) == null, gone + " is gone");
     }

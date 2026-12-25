@@ -530,8 +530,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   at most one bite every 3 seconds, so a monster that hurts you faster than that knocks you out whatever food you carry.
   The Eat button is quicker: ready 1.5 seconds after your last bite, so eating by hand can keep you up for longer.
   At its level, with level-fitting fish: its tier's set costs a little food; one tier behind about 1.2-1.6x as much; two behind about 1.5-2.6x, and early on (Skeleton) it can kill; no armour dies within
-  minutes from the Bandit on. Leather and robes soak less than plate (from tier 5 they get extra defence: leather ×1.2,
-  robes ×1.6); with a shield they hold at the suggested tier. Robes without a shield are risky early (Bandit to Troll).
+  minutes from the Bandit on. Leather and robes soak less than plate: a leather set has 75% of its defence, 90% from tier 5;
+  robes 60% at tier 1, rising to 80% from tier 5. With a shield they hold at the suggested tier. Robes without a shield are a hard fight early (Bandit to Troll), not a deadly one.
   The Deadly tag means an hour of it will likely knock you out.
 - **Areas**: 11 areas from the Training Yard to the Astral Rift. Kills of any of an area's monsters (20-25 in total) open the next. The page shows the area you pick behind its
   list, fading from one to the next. With Settings → Graphics → Living light on, that scene and the fight's

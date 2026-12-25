@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Robes line up with leather: Crafting levels, XP and early defence
+- Decision: "yes, make both changes", on Claude's proposal: robes take the Crafting levels and XP of the leather of their tier, and early robes block more.
+- Why: "How can we bring this in line with the other styles?" Robes opened 1 to 6 Crafting levels after leather, and tiers 1 to 3 had half of plate's defence
+  where later ones have 80% (leather goes from 75% to 90%).
+- Details (Claude's choice): proposed as about 60% climbing evenly to 80%. It climbs 60, 63, 65, 74, 80%, a little slower in the middle, because at an even climb some
+  robes tied the leather piece of their tier, and robes block the least. Tiers 5 to 10 keep their defence.
+
 ## 2026-12-25: Archery and Sorcery save ammo through their skill trees
 - Decision: "Archery and sorcery should have a ammo preservation chance for the skill tree".
 - Why: counting the work of making your own ammo, Archery took about 940 hours to 99 and Sorcery 780, over the 250 to 500 the owner wants.
