@@ -11,7 +11,7 @@ namespace Lemrov.Save
             var n = s.Notify;
             var on = new List<object>();
             foreach (var k in NotifyPrefs.All) if (n.On(k)) on.Add(NotifyPrefs.Id(k));
-            d["notify"] = new Dictionary<string, object> { { "asked", n.Asked }, { "on", on } };
+            d["notify"] = new Dictionary<string, object> { { "asked", n.Asked }, { "on", on }, { "kinds", (long)NotifyPrefs.All.Length } };
         }
 
         static void ReadNotify(Dictionary<string, object> d, GameState s)
@@ -23,6 +23,8 @@ namespace Lemrov.Save
             var on = Json.GetArray(e, "on");
             if (on == null) return;
             foreach (var k in NotifyPrefs.All) n.Set(k, on.Contains(NotifyPrefs.Id(k)));
+            // Saves from before the animals' notice: whoever wants to hear of ripe crops hears of their animals too.
+            if (!e.ContainsKey("kinds")) n.Set(NotifyKind.AnimalsCare, n.On(NotifyKind.CropsRipe));
         }
     }
 }

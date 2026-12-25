@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Lemrov;
 using Lemrov.Save;
 
@@ -28,7 +29,7 @@ static partial class Tests
         Check(g.CurrentAction.Describe.Contains("Feeding") && g.CurrentAction is SkillAction, "tending is a skill action on the animal");
         g.Tick(g.TendSeconds(hen) + 1e-6);
         Check(g.State.Bank.Count(hen.Feed) == 99, "each feeding action uses one crop");
-        Check(g.AnimalNeed(0, Need.Fed) > fed + GameRules.TendAmount * 0.9 && g.AnimalNeed(0, Need.Fed) < fed + GameRules.TendAmount, "Fed rises a little an action: " + g.AnimalNeed(0, Need.Fed));
+        Check(g.AnimalNeed(0, Need.Fed) > fed + GameRules.FeedAmount * 0.9 && g.AnimalNeed(0, Need.Fed) < fed + GameRules.FeedAmount, "Fed rises a little an action: " + g.AnimalNeed(0, Need.Fed));
         Check(g.State.Skill("husbandry").Xp > xp, "tending gives xp");
         for (int t = 0; t < 600 && !g.NeedMaxed(0, Need.Fed); t++) g.Tick(1);
         Check(g.NeedMaxed(0, Need.Fed) && g.AnimalNeed(0, Need.Fed) == 100, "tended to 100, Fed is maxed");
@@ -105,10 +106,10 @@ static partial class Tests
         PenHen(out g, out hen);
         string why;
         g.PlaceAnimal(0, hen.Id, out why);
-        // Needs fall: Fed empties in 4 hours.
+        // Needs fall: Fed empties in 12 hours.
         double fed = g.AnimalNeed(0, Need.Fed);
         g.Tick(360);
-        Check(Math.Abs(fed - g.AnimalNeed(0, Need.Fed) - 360 * 100.0 / (GameRules.NeedEmptyHours[0] * 3600)) < 1e-6, "Fed falls over 4 hours");
+        Check(Math.Abs(fed - g.AnimalNeed(0, Need.Fed) - 360 * 100.0 / (GameRules.NeedEmptyHours[0] * 3600)) < 1e-6, "Fed falls over 12 hours");
         double share = g.PenProduce(0);
         long before = g.State.Bank.Count("feather");
         g.Tick(GameRules.PenHarvestSeconds - 360 + 0.001);
@@ -130,7 +131,7 @@ static partial class Tests
         var h = NewGame();
         h.DevGive(hen.Stock, 1);
         h.PlaceAnimal(0, hen.Id, out why);
-        h.Tick(9 * 3600);
+        h.Tick(19 * 3600);
         before = h.State.Bank.Count("feather");
         h.Tick(GameRules.PenHarvestSeconds);
         Check(h.PenHappiness(0) == 0 && h.State.Bank.Count("feather") == before, "neglected animals give nothing");
@@ -222,6 +223,174 @@ static partial class Tests
         d.Tick(600);
         Check(Math.Abs((n0 - c.AnimalNeed(0, Need.Fed)) - 0.75 * (d0 - d.AnimalNeed(0, Need.Fed))) < 1e-6, "gloves: needs fall 25% slower");
         Check(g.CanStartSkill(hen.SkillId, hen.Id) != null, "an animal can't be started as an action");
+    }
+
+    /// <summary>A small pen of hens, each with its needs (fed, fun, clean) at what is given.</summary>
+    static Game HenPen(NodeDef hen, params double[] needs)
+    {
+        var g = NewGame();
+        string why;
+        for (int i = 0; i < needs.Length; i++)
+        {
+            g.State.Pens[i].Open = true;
+            g.DevGive(hen.Stock, 1);
+            Check(g.PlaceAnimal(i, hen.Id, out why), "hen " + i + ": " + why);
+            for (int k = 0; k < 3; k++) g.State.Pens[i].Needs[k] = needs[i];
+        }
+        return g;
+    }
+
+    /// <summary>A round of the pens: every animal in turn, the unhappiest first, then it stops; by hand, saved, and in the queue.</summary>
+    static void PensRound()
+    {
+        var hen = content.Node("husbandry", "hen");
+        string why;
+        Check(!NewGame().StartRound(out why) && why == "No animals in your pens", "nothing to tend: " + why);
+
+        var g = HenPen(hen, 60, 20, 40);
+        g.DevGive(hen.Feed, 1000);
+        var order = new List<int>();
+        g.ActionChanged += r => { if (g.TendingSlot >= 0 && (order.Count == 0 || order[order.Count - 1] != g.TendingSlot)) order.Add(g.TendingSlot); };
+        Check(g.StartRound(out why) && g.OnRound, "start a round: " + why);
+        double t = 0;
+        while (!g.IsIdle && t < 7200) { g.Tick(1); t++; }
+        Check(order.Count >= 3 && order[0] == 1 && order[1] == 2 && order[2] == 0, "the unhappiest first: " + string.Join(",", order.ConvertAll(i => i.ToString()).ToArray()));
+        Check(g.IsIdle && g.MaxedNeeds(0) == 3 && g.MaxedNeeds(1) == 3 && g.MaxedNeeds(2) == 3, "it stops once every animal is maxed, after " + t + "s");
+        Check(!g.StartRound(out why) && why.Contains("maxed"), "nothing left to raise: " + why);
+        Check(g.CanResume && g.State.LastAction.Round, "the idle bar goes on another round");
+
+        // Offline (a minute at a time) goes round as live play does, give or take the last swing.
+        Game one = HenPen(hen, 60, 20, 40), many = HenPen(hen, 60, 20, 40);
+        foreach (var x in new[] { one, many }) { x.DevGive(hen.Feed, 1000); x.StartRound(out why); }
+        OfflineProgress.Apply(one, 420);
+        for (int i = 0; i < 420; i++) many.Tick(1);
+        Check(one.TendingSlot == many.TendingSlot && Math.Abs(one.State.Bank.Count(hen.Feed) - many.State.Bank.Count(hen.Feed)) <= 1 && Math.Abs(one.State.Stats.Get(Stat.AnimalCare) - many.State.Stats.Get(Stat.AnimalCare)) <= 1,
+            "offline goes round the same: slot " + one.TendingSlot + " vs " + many.TendingSlot + ", fed " + one.State.Bank.Count(hen.Feed) + " vs " + many.State.Bank.Count(hen.Feed)
+            + ", actions " + one.State.Stats.Get(Stat.AnimalCare) + " vs " + many.State.Stats.Get(Stat.AnimalCare));
+
+        // Without a crop it still plays with and grooms everyone, and says what was missing.
+        var n = HenPen(hen, 80, 80);
+        string stopped = null;
+        n.ActionChanged += r => { if (r != null) stopped = r; };
+        Check(n.StartRound(out why), "a round without food: " + why);
+        for (int i = 0; i < 3600 && !n.IsIdle; i++) n.Tick(1);
+        Check(n.IsIdle && n.MaxedNeeds(0) == 2 && n.MaxedNeeds(1) == 2 && stopped != null && stopped.Contains(content.ItemName(hen.Feed)), "all but the food: " + stopped);
+
+        // Saved part-way: it goes on, to the next animal if this one is gone.
+        var s = HenPen(hen, 60, 20, 40);
+        s.StartRound(out why);
+        s.Tick(10);
+        s.SyncState();
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(s.State)));
+        Check(back.OnRound && back.TendingSlot == 1 && back.State.LastAction.Round, "a round is saved");
+        back.SyncState();
+        back.State.Pens[1].AnimalId = null;
+        back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(back.State)));
+        Check(back.OnRound && back.TendingSlot == 2, "goes on with the next: " + back.TendingSlot);
+        Check(s.StartTending(0, CareKind.Play, out why) && !s.OnRound, "tending one animal is no round");
+
+        // Queued: ends by itself once everyone is maxed, then the next step.
+        var q = HenPen(hen, 90, 90);
+        q.DevGive(hen.Feed, 100);
+        Check(q.Enqueue(QueueEntry.PenRound("husbandry")) && q.Enqueue(QueueEntry.Skill("woodcutting", "tree_normal", 30)), "queued");
+        Check(q.QueueProblem(q.State.Queue[0]) == null && q.State.Queue[0].What(content) == "Husbandry: Tend every animal", "the step reads well: " + q.State.Queue[0].What(content));
+        q = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(q.State)));
+        q.StartQueue();
+        Check(q.OnRound && q.QueueRunning, "the queue goes on a round");
+        q.Tick(300);
+        var act = q.CurrentAction as SkillAction;
+        Check(q.QueueRunning && act != null && act.Node.Id == "tree_normal" && q.MaxedNeeds(0) == 3 && q.MaxedNeeds(1) == 3, "then to the trees");
+        Check(q.QueueProblem(QueueEntry.PenRound("husbandry")) == null, "maxed now is no problem for a later step");
+        Check(NewGame().QueueProblem(QueueEntry.PenRound("husbandry")) != null, "no animals is");
+
+        // A goal of N actions counts every animal's, and stops there.
+        var c = HenPen(hen, 20, 20);
+        var step = QueueEntry.PenRound("husbandry");
+        step.Limit = QueueLimit.Actions;
+        step.Amount = 100;
+        c.Enqueue(step);
+        c.StartQueue();
+        c.Tick(3600);
+        Check(c.IsIdle && c.State.Stats.Get(Stat.AnimalCare) == 100, "100 actions over both hens: " + c.State.Stats.Get(Stat.AnimalCare));
+    }
+
+    /// <summary>What the owner asked for (2026-12-25): looking in twice a day is worth it, and a farm can feed a full pen.</summary>
+    static void PensFitADay()
+    {
+        var hen = content.Node("husbandry", "hen");
+        string why;
+        foreach (int hours in new[] { 12, 24 })
+        {
+            var g = HenPen(hen, 75, 75, 75, 75);
+            g.DevGive(hen.Feed, 100000);
+            double sum = 0;
+            int n = 0;
+            for (int minute = 0; minute < 4 * 24 * 60; minute++)
+            {
+                if (minute % (hours * 60) == 0) g.StartRound(out why);
+                g.Tick(60);
+                if (minute >= 24 * 60) { sum += g.PenProduce(0); n++; }
+            }
+            double share = sum / n, least = hours == 12 ? 0.6 : 0.35;
+            Check(share >= least && share < 0.8, "a round every " + hours + " hours gives " + Math.Round(share * 100) + "% of the produce");
+        }
+        foreach (var a in content.Skill("husbandry").Nodes)
+        {
+            if (!a.Animal) continue;
+            NodeDef plot = null;
+            foreach (var p in content.Skill("farming").Nodes) if (p.Plot && p.Outputs[0].ItemId == a.Feed) plot = p;
+            double eats = 100 / GameRules.NeedEmptyHours[0] / GameRules.FeedAmount * GameRules.PenSlotsPerTier;
+            double grows = (plot.Outputs[0].Min + plot.Outputs[0].Max) / 2.0 * 3600 / plot.ActionSeconds;
+            Check(eats / grows <= GameRules.FarmPlotsPerTier, "a pen of " + a.Id + "s eats what " + Math.Round(eats / grows, 1) + " " + plot.Name + "s grow");
+        }
+    }
+
+    /// <summary>Animals that get unhappy are news once: a toast in play, a line in the Welcome back report, a notification while away.</summary>
+    static void PensUnhappyNews()
+    {
+        var hen = content.Node("husbandry", "hen");
+        string why;
+        var g = HenPen(hen, 52, 100);
+        var said = new List<string>();
+        g.AnimalsUnhappy += said.Add;
+        g.Tick(60);
+        Check(said.Count == 0 && g.UnhappyText() == null, "happy enough: no news");
+        for (int i = 0; i < 60; i++) g.Tick(60);
+        Check(said.Count == 1 && said[0] == "Your Hen is hungry", "news once, when it falls under half: " + said.Count + " " + g.UnhappyText());
+        for (int i = 0; i < 12 * 60; i++) g.Tick(60);
+        Check(said.Count == 1 && g.UnhappyText() == "Your Hen is hungry and 1 more animal needs care", "still the same news: " + said.Count + " " + g.UnhappyText());
+        g.DevGive(hen.Feed, 1000);
+        g.StartRound(out why);
+        while (!g.IsIdle) g.Tick(5);
+        Check(g.UnhappyText() == null, "tended: fine again");
+        for (int i = 0; i < 10 * 60; i++) g.Tick(60);
+        Check(said.Count == 2, "and news again the next time: " + said.Count);
+        var loaded = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        loaded.AnimalsUnhappy += said.Add;
+        loaded.Tick(60);
+        Check(said.Count == 2, "loading a profile that already was unhappy is no news");
+
+        // Welcome back: a line, but no report of its own.
+        var away = HenPen(hen, 80);
+        var r = OfflineProgress.Apply(away, 10 * 3600);
+        Check(r.Notes.Exists(x => x.Kind == OfflineNoteKind.PenCare && x.Text == "Your Hen is hungry"), "the report says so");
+        Check(!OfflineProgress.Apply(HenPen(hen, 0), 60).HasAnything, "nothing else happened: no report");
+
+        // Phone: when it happens, not when it already had, and not if turned off.
+        var p = HenPen(hen, 80);
+        p.State.Notify.Answer(true);
+        p.SyncState();
+        var plan = Notice(NotifyPlanner.Plan(content, p.State, T0, 60000), NotifyKind.AnimalsCare);
+        Check(plan != null && plan.Seconds > 4 * 3600 && plan.Seconds < 6 * 3600 && plan.Body.Contains("hungry"), "told in about 5 hours: " + (plan == null ? "none" : plan.Seconds + " " + plan.Body));
+        var sad = HenPen(hen, 10);
+        sad.State.Notify.Answer(true);
+        sad.SyncState();
+        Check(Notice(NotifyPlanner.Plan(content, sad.State, T0), NotifyKind.AnimalsCare) == null, "already unhappy: no notice");
+        p.State.Notify.Set(NotifyKind.AnimalsCare, false);
+        var json = SaveSerializer.ToJson(p.State);
+        Check(!SaveSerializer.FromJson(json).Notify.On(NotifyKind.AnimalsCare), "off stays off");
+        Check(Notice(NotifyPlanner.Plan(content, p.State, T0), NotifyKind.AnimalsCare) == null, "turned off: no notice");
+        Check(SaveSerializer.FromJson(json.Replace("\"kinds\"", "\"_gone\"")).Notify.On(NotifyKind.AnimalsCare), "a save from before follows its crops choice");
     }
 
     static void PensBreeding()

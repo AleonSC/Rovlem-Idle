@@ -111,7 +111,7 @@ namespace Lemrov
             s.Goals.Add(Goal(Stat.ItemGained("hen"), 1, "Buy a Hen", "hen", "husbandry", "hen"));
             s.Goals[0].Place = Tutorial.Shop; // the guide sends you to the Shop's Buy button
             s.Goals.Add(Goal(Stat.AnimalCare, 2, "Tend her (play or groom)", "egg", "husbandry"));
-            HandIn(s, "One hen, settled in.", "She'll lay for you now. Keep her happy and she'll keep you in eggs.", "Show him");
+            HandIn(s, "One hen, settled in.", "She'll lay for you now. But leave her a day with no care and she'll stop. Play and groom when you pass by, and once your farm grows potatoes, feed her too.", "Show him");
 
             s = TStep(t, "farewell", "Talk to Hale", "See you tomorrow", null, 400, // 150 more for finishing: 1,000 in all
                 Say(hale, "That's the work. Gather, make, fight, sell, and keep a few animals."),

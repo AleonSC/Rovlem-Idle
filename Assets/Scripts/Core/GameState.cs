@@ -31,6 +31,8 @@ namespace Lemrov
         /// <summary>Husbandry tending (a skill action on an animal): the pen slot (-1 = not tending) and the care (CareKind).</summary>
         public int PenSlot = -1;
         public int Care;
+        /// <summary>Husbandry tending: part of a round of every animal (Game.StartRound).</summary>
+        public bool Round;
         /// <summary>Skill only: seconds into each worker's own swing (hired, then temp), below zero while stunned. Null = none.</summary>
         public List<double> CrewTimers;
         /// <summary>Skill only: seconds of this unbroken stretch at a node that settles (Settling.cs).</summary>
@@ -39,7 +41,7 @@ namespace Lemrov
         /// <summary>What to go back to when it's resumed: the action without its timers.</summary>
         public ActionSave Again()
         {
-            return new ActionSave { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, PenSlot = PenSlot, Care = Care, DungeonId = DungeonId, Slayer = Slayer };
+            return new ActionSave { Kind = Kind, SkillId = SkillId, NodeId = NodeId, MonsterId = MonsterId, PenSlot = PenSlot, Care = Care, Round = Round, DungeonId = DungeonId, Slayer = Slayer };
         }
     }
 

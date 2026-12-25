@@ -512,6 +512,7 @@ namespace Lemrov.Unity.UI
         VisualElement Icon(QueueEntry e, string cls)
         {
             if (e.DungeonId != null) return Art.Sprite(Art.DungeonIcon, 0, e.What(game.Content), cls);
+            if (e.IsPenRound) return Art.Sprite(Art.Skill(e.SkillId), 0, e.What(game.Content), cls); // every animal: no page of its own
             var tex = e.IsCombat ? Art.ForWiki(game.Content, WikiKind.Monster, e.MonsterId) : Art.ForWiki(game.Content, WikiKind.Node, e.NodeId);
             var icon = Art.Sprite(tex, 0, e.What(game.Content), cls);
             return e.IsCombat ? HoverCard.Attach(icon, WikiKind.Monster, e.MonsterId) : HoverCard.Attach(icon, WikiKind.Node, e.NodeId);

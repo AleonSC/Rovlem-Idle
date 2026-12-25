@@ -106,6 +106,13 @@ namespace Lemrov.Unity.UI
             toasts.Show(game.Content.Skill(skillId).Name + " overtime is over. Book more on its panel", "toast-info", null, Art.Skill(skillId));
         }
 
+        /// <summary>An animal got unhappy while all of them were fine (Game.UnhappyText).</summary>
+        void OnAnimalsUnhappy(string text)
+        {
+            if (game.IsSimulating) return; // the welcome-back window has a line for it
+            toasts.Show(text + ". Unhappy animals give less", "toast-info", null, Art.Skill(game.PenSkill.Id), 6f);
+        }
+
         void OnTempWorkerEnded(string skillId)
         {
             if (game.IsSimulating) return;

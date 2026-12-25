@@ -50,13 +50,13 @@ namespace Lemrov
         /// <summary>Every node (and combat style) that gained proficiency while away, most gained first.</summary>
         public readonly List<ProficiencyGain> Proficiency = new List<ProficiencyGain>();
 
-        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || NodesFound.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0 || ShackFound || Notes.Count > 0; } }
+        public bool HasAnything { get { return Items.Count > 0 || Xp.Count > 0 || Proficiency.Count > 0 || Kills > 0 || Pets.Count > 0 || Achievements.Count > 0 || NodesFound.Count > 0 || ForemanTrips.Count > 0 || DailyTasks.Count > 0 || DailyCoins > 0 || StopReason != null || ReaperAwaits || ReaperMarks > 0 || ShackFound || Notes.Exists(n => n.Kind != OfflineNoteKind.PenCare); } }
 
         internal void Note(OfflineNoteKind kind, string id, string text) { Notes.Add(new OfflineNote { Kind = kind, Id = id, Text = text }); }
     }
 
     /// <summary>What an <see cref="OfflineNote"/> is about (picks its icon).</summary>
-    public enum OfflineNoteKind { Overtime, TempWorker, Blessing, Ability, RotationSlot, Quest, SoulWard }
+    public enum OfflineNoteKind { Overtime, TempWorker, Blessing, Ability, RotationSlot, Quest, SoulWard, PenCare }
 
     /// <summary>One line of small news from the time away.</summary>
     public sealed class OfflineNote
@@ -273,6 +273,8 @@ namespace Lemrov
             DiffProficiency(report, profBefore, ProficiencySnapshot(game.State));
             NoteAbilities(report, game.Content);
             foreach (var g in game.Content.GodList) NoteBlessing(report, g, tierBefore[g.Id], Devotion.Tier(game.State, g.Id));
+            string unhappy = game.UnhappyText(); // as they are now, however long they have been: no report of its own (HasAnything)
+            if (unhappy != null) report.Note(OfflineNoteKind.PenCare, game.PenSkill.Id, unhappy);
             game.SyncState();
             return report;
         }

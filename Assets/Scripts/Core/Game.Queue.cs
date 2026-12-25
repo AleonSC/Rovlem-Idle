@@ -119,6 +119,7 @@ namespace Lemrov
         {
             if (e.DungeonId != null) { var d = Content.Dungeon(e.DungeonId); return d == null ? "Unknown dungeon" : Dungeons.Locked(State, d); }
             if (e.IsCombat) { var m = Content.Monster(e.MonsterId); return m == null ? "Unknown monster" : Areas.Locked(Content, State, m); }
+            if (e.IsPenRound) return PenAnimalCount == 0 ? "No animals in your pens" : null; // happy now, they won't be by its turn
             string why = CanStartSkill(e.SkillId, e.NodeId);
             if (why == null) return null;
             var skill = Content.Skill(e.SkillId);

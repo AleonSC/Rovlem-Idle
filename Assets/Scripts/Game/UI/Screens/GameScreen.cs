@@ -568,6 +568,7 @@ namespace Lemrov.Unity.UI
                 game.RankGained -= OnRankGained;
                 game.OvertimeEnded -= OnOvertimeEnded;
                 game.TempWorkerEnded -= OnTempWorkerEnded;
+                game.AnimalsUnhappy -= OnAnimalsUnhappy;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
                 game.SlayerTaskDone -= OnSlayerTaskDone;
@@ -625,6 +626,7 @@ namespace Lemrov.Unity.UI
             game.RankGained += OnRankGained;
             game.OvertimeEnded += OnOvertimeEnded;
             game.TempWorkerEnded += OnTempWorkerEnded;
+            game.AnimalsUnhappy += OnAnimalsUnhappy;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
             game.SlayerTaskDone += OnSlayerTaskDone;

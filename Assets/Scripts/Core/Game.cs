@@ -201,6 +201,7 @@ namespace Lemrov
         public string CanStartSkill(string skillId, string nodeId)
         {
             var skill = Content.Skill(skillId);
+            if (nodeId == PenRoundId && skill != null && skill == PenSkill) return CanStartRound();
             var node = skill == null ? null : skill.Node(nodeId);
             if (node == null) return "Unknown node " + skillId + "/" + nodeId;
             if (node.QuestId != null && !Quests.NodeActive(Content, State, node)) return node.Name + " is a quest step you're not on";
@@ -219,6 +220,7 @@ namespace Lemrov
         {
             reason = CanStartSkill(skillId, nodeId);
             if (reason != null) return false;
+            if (nodeId == PenRoundId) return StartRound(out reason);
             if (!fromQueue) State.QueueActive = null; // doing something by hand pauses the queue
             var skill = Content.Skill(skillId);
             SetOutBait(skill.Node(nodeId)); // Hunter: a ticked bait goes in the trap first
@@ -291,6 +293,7 @@ namespace Lemrov
             if (a == null) { reason = "Nothing to resume yet"; return false; }
             if (a.Kind == ActionSave.KindCombat && a.Slayer && State.Slayer.Current != null) return StartSlayer(out reason);
             if (a.Kind == ActionSave.KindCombat) return a.DungeonId != null ? StartDungeon(a.DungeonId, out reason) : StartCombat(a.MonsterId, out reason);
+            if (a.Round) return StartRound(out reason);
             if (a.PenSlot >= 0)
             {
                 var animal = PenAnimal(a.PenSlot);
@@ -434,12 +437,9 @@ namespace Lemrov
             if (a == null) return;
             if (a.Kind == ActionSave.KindSkill && a.PenSlot >= 0)
             {
-                // Husbandry tending: carry on with the same animal while it's still there to tend.
-                var animal = PenAnimal(a.PenSlot);
-                var care = (CareKind)Math.Max(0, Math.Min(2, a.Care));
-                if (animal != null && animal.Id == a.NodeId && (CanTend(a.PenSlot, care) == null || NextTendCare(a.PenSlot, care) >= 0))
-                    current = new SkillAction(this, PenSkill, animal, a.Timer, a.PenSlot, CanTend(a.PenSlot, care) == null ? care : (CareKind)NextTendCare(a.PenSlot, care));
-                else State.CurrentAction = null;
+                // Husbandry tending: carry on with the same animal while it's still there to tend (a round: or the next one).
+                current = RestoreTending(a);
+                if (current == null) State.CurrentAction = null;
             }
             else if (a.Kind == ActionSave.KindSkill && CanStartSkill(a.SkillId, a.NodeId) == null)
             {
@@ -806,7 +806,7 @@ namespace Lemrov
             if (!info.Failed && current is SkillAction && ((SkillAction)current).Node.QuestId != null) QuestNodeWorked(info.NodeId);
             if (!info.Failed && current is SkillAction && Tutorial.Active(State)) TutorialNodeWorked(((SkillAction)current).Node);
             var q = State.QueueActive;
-            CountForQueue(q != null && !q.IsCombat && q.SkillId == info.SkillId && q.NodeId == info.NodeId);
+            CountForQueue(q != null && !q.IsCombat && q.SkillId == info.SkillId && (q.NodeId == info.NodeId || q.IsPenRound));
         }
         internal void RaiseFoodEaten(ItemDef food) { if (FoodEaten != null) FoodEaten(food); }
         internal void RaiseHit(CombatHitInfo info) { if (CombatHit != null) CombatHit(info); }

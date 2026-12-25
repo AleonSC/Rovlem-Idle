@@ -422,6 +422,9 @@ static partial class Tests
         Run("Husbandry: needs fall, harvests every 10 minutes at the pen's happiness, empty slots don't count", PensHarvest);
         Run("Husbandry: the part of an item a harvest leaves over goes into the next; the Golden Fleece grows over many", PensCarryOver);
         Run("Husbandry: pens are saved, offline matches online, gloves slow the fall", PensSaveAndOffline);
+        Run("Husbandry: a round tends every animal, the unhappiest first; saved, offline and in the queue", PensRound);
+        Run("Husbandry: a round twice a day keeps a pen two thirds productive, and five plots feed any pen", PensFitADay);
+        Run("Husbandry: unhappy animals are news once: a toast, the Welcome back report, a notification", PensUnhappyNews);
         Run("Husbandry: the breeding pen: a pair of one kind has a baby every 4 to 12 hours (free), now and then a rare", PensBreeding);
         Run("Husbandry: tending spends no overtime, pen time counts once, no Train daily, pen harvests get no totem bonus", PensFairShare);
         Run("Hunter: every beast has a bait and a land, new beasts every 20 levels or less, up to 99", HunterBeasts);

@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-25: Husbandry asks less and says more
+- Decision: "Build all four", after being offered: one button that tends every animal (and can be queued), needs that fall 3x
+  slower, crops that feed 3x as much, and clear warnings (Hale's line about care, an alert when animals are unhappy). The button's look
+  waits for its mockup (mockups/husbandry-tend-all).
+- Why: a friend of the owner's didn't like Husbandry, and the owner asked whether it was them "just not able to get it or if its just not fun". Measured
+  before: tended twice a day it gave 26% of its produce, twelve animals took twelve separate starts a visit, four bison
+  ate what 37 plots grow (there are 5), and nothing said that an animal was hungry.
+- Now, measured the same way: twice a day 65-67%, once a day about 40%, one start, 4.2 plots.
+
 ## 2026-12-25: Monster drops follow a curve by level
 - Decision: the owner's shape: "low tier stuff to be common at low level combat enemies and then slowly dissipate until its
   basically non existent after t60 at at t40 start introducing mid-tier items from basically non existent until 99 where its

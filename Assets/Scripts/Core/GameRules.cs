@@ -39,10 +39,17 @@ namespace Lemrov
         public static int PenTier(int slot) { return slot / PenSlotsPerTier; }
         /// <summary>Seconds between the pens' harvests (every animal gives its produce at once).</summary>
         public const double PenHarvestSeconds = 600;
-        /// <summary>Hours a need takes to fall from full to empty, by Need: fed, fun, clean.</summary>
-        public static readonly double[] NeedEmptyHours = { 4, 6, 8 };
-        /// <summary>How much one tending action (feed, play, groom: SkillAction on the animal) raises its need (out of 100).</summary>
+        /// <summary>Hours a need takes to fall from full to empty, by Need: fed, fun, clean. A pen tended twice a day gives
+        /// about two thirds of its produce, once a day over a third (owner, 2026-12-25; before, 4/6/8: a quarter and an eighth).</summary>
+        public static readonly double[] NeedEmptyHours = { 12, 18, 24 };
+        /// <summary>How much one tending action (play, groom: SkillAction on the animal) raises its need (out of 100).</summary>
         public const double TendAmount = 2;
+        /// <summary>How much one feeding (one crop) raises Fed: enough that five plots of its crop can feed a full pen.</summary>
+        public const double FeedAmount = 6;
+        /// <summary>What one action of this care raises its need by.</summary>
+        public static double CareAmount(CareKind care) { return care == CareKind.Feed ? FeedAmount : TendAmount; }
+        /// <summary>An animal under this happiness (0-100) needs care: a toast, a line in the Welcome back report and a phone notification say so.</summary>
+        public const double UnhappyBelow = 50;
         /// <summary>Seconds per tending action before speed boosts, by pen (small, medium, large).</summary>
         public static readonly double[] TendSeconds = { 3, 3.5, 4 };
         /// <summary>Each need tended to 100 is maxed: it stops falling and the animal gives this much more produce, until the next harvest.</summary>

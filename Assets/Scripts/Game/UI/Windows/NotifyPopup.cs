@@ -3,7 +3,7 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The first-launch question (per profile): "◆ WHILE YOU'RE AWAY ◆" over Notifications, the four kinds, then
+    /// The first-launch question (per profile): "◆ WHILE YOU'RE AWAY ◆" over Notifications, the kinds, then
     /// No thanks or YES, NOTIFY ME. Opened by GameScreen once nothing else is on screen. Yes turns every kind on and
     /// asks the phone for permission; no turns them off. Either way Settings → Alerts changes them later.
     /// Closing it without an answer asks again next time the profile opens.

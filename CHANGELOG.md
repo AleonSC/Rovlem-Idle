@@ -4,6 +4,12 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- Husbandry is easier to keep up with. Animals get hungry, bored and dirty three times slower: tending them twice a day now
+  gives about two thirds of their produce (was a quarter), once a day about 40%
+- Each crop feeds an animal three times as much, so a pen of bison needs about 4 starwheat plots instead of 37
+- You are told when an animal drops under half happy ("Your Hen is hungry"): a message while you play, a line in the
+  Welcome back report, and on phones a notification (Settings → Alerts; on if ripe crops were on)
+- Hale now warns you that animals need care every day, and Husbandry's How it works is rewritten in short parts
 - What monsters drop of logs, ore, fibres and fish now goes by their level, replacing the cuts made earlier today: low
   level materials are common from weak monsters and gone from level 60 up, middle ones build up from level 40, the best
   ones from level 60. Skilling is still always the faster way. Seven high monsters drop an extra ore or fish,

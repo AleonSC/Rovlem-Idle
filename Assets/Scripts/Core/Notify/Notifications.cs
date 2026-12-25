@@ -6,7 +6,7 @@ using Lemrov.Save;
 namespace Lemrov
 {
     /// <summary>Phone notifications the game can send while the player is away.</summary>
-    public enum NotifyKind { QueueDone, Death, OfflineCap, CropsRipe }
+    public enum NotifyKind { QueueDone, Death, OfflineCap, CropsRipe, AnimalsCare }
 
     /// <summary>
     /// The player's notification choices, per profile (saved as <c>"notify"</c>). Nothing is sent until the
@@ -15,7 +15,7 @@ namespace Lemrov
     /// </summary>
     public sealed class NotifyPrefs
     {
-        public static readonly NotifyKind[] All = { NotifyKind.QueueDone, NotifyKind.Death, NotifyKind.OfflineCap, NotifyKind.CropsRipe };
+        public static readonly NotifyKind[] All = { NotifyKind.QueueDone, NotifyKind.Death, NotifyKind.OfflineCap, NotifyKind.CropsRipe, NotifyKind.AnimalsCare };
 
         /// <summary>The first-launch question was answered (either way).</summary>
         public bool Asked;
@@ -40,6 +40,7 @@ namespace Lemrov
                 case NotifyKind.QueueDone: return "queue";
                 case NotifyKind.Death: return "death";
                 case NotifyKind.OfflineCap: return "offlineCap";
+                case NotifyKind.AnimalsCare: return "animals";
                 default: return "crops";
             }
         }
@@ -52,6 +53,7 @@ namespace Lemrov
                 case NotifyKind.QueueDone: return "Queue finished";
                 case NotifyKind.Death: return "Defeated in combat";
                 case NotifyKind.OfflineCap: return "Offline limit reached";
+                case NotifyKind.AnimalsCare: return "Animals need care";
                 default: return "Crops ripe";
             }
         }
@@ -64,6 +66,7 @@ namespace Lemrov
                 case NotifyKind.QueueDone: return "Your action queue has run out of steps.";
                 case NotifyKind.Death: return "A monster knocked you out and the fight stopped.";
                 case NotifyKind.OfflineCap: return "You've been away " + GameRules.OfflineCapHours + " hours: progress stops until you come back.";
+                case NotifyKind.AnimalsCare: return "One of your animals fell under " + GameRules.UnhappyBelow + "% happiness, so its pen gives less.";
                 default: return "A crop in one of your own plots is ready to harvest.";
             }
         }
@@ -110,14 +113,14 @@ namespace Lemrov
                     Body = who + " has worked " + GameRules.OfflineCapHours + " hours without you. Come back to keep the progress going.",
                 });
 
-            bool wantQueue = prefs.On(NotifyKind.QueueDone), wantDeath = prefs.On(NotifyKind.Death), wantCrops = prefs.On(NotifyKind.CropsRipe);
-            if (wantQueue || wantDeath || wantCrops) Simulate(content, state, nowUtc, debt, cap, who, wantQueue, wantDeath, wantCrops, budgetMs, list);
+            bool wantQueue = prefs.On(NotifyKind.QueueDone), wantDeath = prefs.On(NotifyKind.Death), wantCrops = prefs.On(NotifyKind.CropsRipe), wantCare = prefs.On(NotifyKind.AnimalsCare);
+            if (wantQueue || wantDeath || wantCrops || wantCare) Simulate(content, state, nowUtc, debt, cap, who, wantQueue, wantDeath, wantCrops, wantCare, budgetMs, list);
             list.Sort((a, b) => a.Seconds.CompareTo(b.Seconds));
             return list;
         }
 
         static void Simulate(GameContent content, GameState state, DateTime nowUtc, double debt, double cap, string who,
-            bool wantQueue, bool wantDeath, bool wantCrops, double budgetMs, List<PlannedNotice> list)
+            bool wantQueue, bool wantDeath, bool wantCrops, bool wantCare, double budgetMs, List<PlannedNotice> list)
         {
             var clock = Stopwatch.StartNew();
             var copy = SaveSerializer.FromJson(SaveSerializer.ToJson(state, null, false));
@@ -129,6 +132,8 @@ namespace Lemrov
             // Plots already ripe when the player leaves are no news; only those that ripen while away are.
             var wasRipe = new bool[game.PlotCount];
             for (int i = 0; i < wasRipe.Length; i++) wasRipe[i] = game.PlotRipe(i);
+            // The same for animals: only a pen that turns unhappy while away.
+            if (game.PenAnimalCount == 0 || game.UnhappyText() != null) wantCare = false;
             string killer = null;
             bool died = false;
             game.ReaperCame += v => died = true;
@@ -138,7 +143,7 @@ namespace Lemrov
                 bool queueOn = game.State.QueueActive != null;
                 var fight = game.CurrentAction as CombatAction;
                 bool crops = wantCrops && GrowingPlot(game, wasRipe);
-                if (!(wantQueue && queueOn) && !(wantDeath && (fight != null || queueOn)) && !crops) break;
+                if (!(wantQueue && queueOn) && !(wantDeath && (fight != null || queueOn)) && !crops && !wantCare) break;
                 if (fight != null) killer = fight.Monster.Name;
 
                 double step = Math.Min(ChunkSeconds, cap - at);
@@ -161,6 +166,16 @@ namespace Lemrov
                     {
                         Kind = NotifyKind.QueueDone, Seconds = debt + at, Title = "Queue finished",
                         Body = who + "'s action queue is done. Come back and plan the next steps.",
+                    });
+                }
+                string unhappy = wantCare ? game.UnhappyText() : null;
+                if (unhappy != null)
+                {
+                    wantCare = false;
+                    list.Add(new PlannedNotice
+                    {
+                        Kind = NotifyKind.AnimalsCare, Seconds = debt + at, Title = "Animals need care",
+                        Body = unhappy + ". Unhappy animals give less.",
                     });
                 }
                 if (wantCrops)
