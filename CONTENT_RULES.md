@@ -169,7 +169,7 @@ pass. Finish the content instead.
       under-75% cap (their rocks give one every swing; elsewhere they stay rare finds). **No side-rate rule at all, from
       any skill or monster, on bones, feathers (no one true source) and hides (monsters keep theirs, whatever skill gives
       them too): owner's call, `NoSideRule` in the tests.** Rates are the normal ones: what an open Star Philter adds may go
-      over (owner's call). The
+      over (owner's call), and so may the Straw Dummy's Basic Bark (owner's call). The
       `SideSourceRates` test checks (`LEMROV_SIDE_RATES=1 Tools/CoreTests/run.sh` prints every rate).
 
 - [ ] A Husbandry animal gets a row in `ContentDb.MeatRows` (Cooking's `butcher_<animal>` at its Husbandry level, its

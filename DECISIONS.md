@@ -13,7 +13,16 @@ Entry format:
 ```
 
 ## 2026-12-25: The Straw Dummy drops Basic Bark, not Logs
-- Decision: "make straw dummies drop basic bark instead of logs". The Wooden Dummy keeps its Logs.
+- Decision: "make straw dummies drop basic bark instead of logs". The Wooden Dummy keeps its Logs, but fewer: "make logs 0-2 for the wooden dummy at 25%", then "fix all monster drops similar to
+  that, where they drop 0-x of something at under 50% chance", "in terms of the basic materials". So it is 1-2 at 25%: no other
+  monster drop could be 0 (the game requires at least 1).
+- Amount: "make it x1 and 25%", after being told the side-source cap (75% of Woodcutting) would mean about 9%. At 25% it is about twice
+  a Normal Tree's Basic Bark an hour: an exception for this drop.
+- Why: not given.
+
+## 2026-12-25: Bandits drop fewer Oak Logs
+- Decision: "make bandit drop 0-1 oak logs". They already dropped 2-4 on 20% of kills, so the chance stays; the owner then asked for
+  0-x drops under 50% to be fixed, so it is 1 on 20%.
 - Why: not given.
 
 ## 2026-12-25: Armour sets get gloves and boots (mockups/gloves-boots)

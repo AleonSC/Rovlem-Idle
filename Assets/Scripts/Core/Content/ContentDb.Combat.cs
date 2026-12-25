@@ -46,7 +46,7 @@ namespace Lemrov
                 new { M = "field_cow", R = new[] { new Drop("arrow_wooden", 3, 8, 0.12) }, G = new[] { new Drop("glyph_air", 6, 18, 0.15) } },
                 new { M = "goblin", R = new[] { new Drop("arrow_bronze", 3, 6, 0.12) },
                       G = new[] { new Drop("glyph_air", 6, 15, 0.15), new Drop("glyph_water", 6, 12, 0.15) } },
-                new { M = "bandit", R = new[] { new Drop("arrow_iron", 4, 10, 0.15), new Drop("log_oak", 2, 4, 0.20) },
+                new { M = "bandit", R = new[] { new Drop("arrow_iron", 4, 10, 0.15), new Drop("log_oak", 1, 1, 0.20) },
                       G = new[] { new Drop("glyph_earth", 6, 18, 0.20), new Drop("cotton", 2, 5, 0.15) } },
                 new { M = "wild_ox", R = new[] { new Drop("arrow_iron", 4, 10, 0.12) }, G = new[] { new Drop("glyph_earth", 6, 18, 0.15) } },
                 new { M = "skeleton", R = new[] { new Drop("arrow_steel", 4, 10, 0.15), Drop.AsCargo("feather", 10, 30, 0.5746) },
