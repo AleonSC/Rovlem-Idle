@@ -6,7 +6,7 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The Skills tab's pages (mockups/shop-phone). Ready to buy: every upgrade flagged NEW, whichever its skill, the skill you're
+    // The Skills tab's pages (mockups/shop-phone). Ready to buy: every upgrade and rank flagged NEW, whichever its skill, the skill you're
     // training first and then the cheapest first. All skills: a named wooden drawer per skill with how many of those it holds.
     // Inside a drawer: what the skill has open, then what is still locked. A search shows what matches from every skill.
     // Landscape puts the goods on the cabinet's shelves as every tab does. Upright, a thing is a line (picture, what it does, a
@@ -189,7 +189,7 @@ namespace Lemrov.Unity.UI
                 if (news.For(sid) == 0) continue;
                 foreach (var g in SkillGoods(sid))
                 {
-                    if (g.Upgrade == null || !game.IsNewInShop(g.Upgrade.Id)) continue;
+                    if (g.New == null || !g.New()) continue;
                     g.Name = g.Title;
                     (sid == trained ? mine : rest).Goods.Add(g);
                 }
@@ -299,7 +299,7 @@ namespace Lemrov.Unity.UI
             root.Add(words);
             bool done = g.Done != null;
             var tag = off ? PriceTag("LOCKED", g.Level > 0 ? "lock" : null, g.Level > 0 ? "Level " + g.Level : Format.Compact(g.Cost))
-                : done ? PriceTag(g.Status, "icon_success", "") : PriceTag("BUY", null, g.Lots != null ? Format.Compact(g.Lots.ShopPrice) : Format.Compact(g.Cost));
+                : done ? PriceTag(g.Status, "icon_success", "") : PriceTag("BUY", null, g.Lots != null ? Format.Compact(g.Lots.ShopPrice) : g.Cost > 0 ? Format.Compact(g.Cost) : "Free");
             if (!off && !done) Ui.OnClick(tag, e => { e.StopPropagation(); BuyLine(g); });
             root.Add(tag);
             Ui.OnClick(root, e => OpenDetail(g));

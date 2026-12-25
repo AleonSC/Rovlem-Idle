@@ -53,7 +53,7 @@ namespace Lemrov
             Descriptions.Apply(c);
             FletchScenes(c.Skill("fletching"));
             foreach (var n in c.Skill("inscription").Nodes) n.SceneVerb = ScribeVerb(n);
-            CraftScenes(c.Skill("crafting")); // every recipe is in by now (the workplaces of other skills too)
+            CraftScenes(c.Skill("crafting")); // every recipe is in by now (other skills' too)
             foreach (var n in c.Skill("cooking").Nodes) n.SceneVerb = CookVerb(n);
             foreach (var n in c.Skill(Home.SkillId).Nodes) n.SceneVerb = BuildVerb(n);
             return c;
@@ -208,7 +208,7 @@ namespace Lemrov
         }
 
         /// <summary>
-        /// Times and pays every Smithing recipe made from bars (gear, lockpicks, nails, workplaces) off smelting those
+        /// Times and pays every Smithing recipe made from bars (gear, lockpicks, nails) off smelting those
         /// bars: it takes GameRules.ForgeTime times the time to smelt all its bars, and pays each bar's smelting XP, so every bar gives the same XP whatever it becomes. The times and XP written
         /// on these recipes are placeholders. Quest nodes keep their own.
         /// </summary>

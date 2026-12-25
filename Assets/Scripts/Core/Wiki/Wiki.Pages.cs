@@ -186,7 +186,6 @@ namespace Lemrov
                     if (gl.ItemId == it.Id)
                         uses.Add("Sorcery: " + sp.Name, gl.Count + " per cast  ·  Sorcery Lv " + sp.Level, Find(WikiKind.Skill, SkillIds.Magic),
                             st.Level(SkillIds.Magic) >= sp.Level ? 0 : ToneBad);
-            RankUses(uses, it.Id, g);
             foreach (var q in c.QuestList)
                 foreach (var step in q.Steps)
                 {
@@ -518,14 +517,13 @@ namespace Lemrov
             }
             if (s.HasRanks)
             {
-                // Careers (Ranks.cs): apprentice, practitioner, master (or the skill's own names). Claimed on the skill page with a workplace.
+                // Careers (Ranks.cs): apprentice, practitioner, master (or the skill's own names). Bought in the Shop's Skills tab.
                 int at = Ranks.Of(st, s.Id);
-                var rs = p.NewSection("Ranks (claim the next on the skill page)");
+                var rs = p.NewSection("Ranks (buy the next in the Shop)");
                 foreach (var r in s.Ranks)
                     rs.Add(r.Name + (r.Index == at ? "  (you)" : ""),
-                        (r.Index == 0 ? "where everyone starts" : "Lv " + r.Level + (r.WorkplaceId != null ? "  ·  needs a " + ItemName(r.WorkplaceId) : "")
-                            + (r.Fee > 0 ? "  ·  " + Format.Whole(r.Fee) + "g guild fee" : "")) + "  ·  " + r.About,
-                        r.WorkplaceId != null ? Find(WikiKind.Item, r.WorkplaceId) : null, r.Index <= at ? ToneGood : 0);
+                        (r.Index == 0 ? "where everyone starts" : "Lv " + r.Level + (r.Thing != null ? "  ·  " + Format.Article(r.Thing) : "")
+                            + "  ·  " + Format.Whole(r.Cost) + "g") + "  ·  " + r.About, null, r.Index <= at ? ToneGood : 0);
             }
             if (s.Nodes.Count > 0)
             {
@@ -685,20 +683,6 @@ namespace Lemrov
                 outs.Add(qty + ItemName(d.ItemId), chance, Find(WikiKind.Item, d.ItemId));
             }
             if (n.Materials.Count > 0) outs.Add("Per action", n.Makes(g.Material(n)) + "x with " + ItemName(g.Material(n).ItemId) + " (pick the material on the recipe's card)");
-            // A recipe that makes a workplace says which rank it claims, so the page answers "what is this for?".
-            var rankUses = new WikiSection("Used for");
-            foreach (var d in n.Outputs) if (d.ItemId != null) RankUses(rankUses, d.ItemId, g);
-            if (rankUses.Lines.Count > 0) p.Sections.Add(rankUses);
-        }
-
-        /// <summary>"Used for" lines for an item a rank is claimed with (a workplace): one per rank it claims.</summary>
-        void RankUses(WikiSection uses, string itemId, Game g)
-        {
-            foreach (var s in c.SkillList)
-                foreach (var r in s.Ranks)
-                    if (r.WorkplaceId == itemId)
-                        uses.Add(s.Name + ": become " + r.Name, "used up to claim the rank  ·  " + s.Name + " Lv " + r.Level + "  ·  " + r.About, Find(WikiKind.Skill, s.Id),
-                            Ranks.Of(g.State, s.Id) >= r.Index ? ToneGood : 0);
         }
 
         void MonsterPage(WikiPage p, MonsterDef m, Game g)

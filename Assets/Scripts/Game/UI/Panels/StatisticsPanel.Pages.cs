@@ -389,7 +389,7 @@ namespace Lemrov.Unity.UI
                 string name = SpentOn(key, out icon);
                 var row = BarRow(p, icon, name, () => RecordBook.PaidFor(st).Find(y => y.StatKey == key).Coins, most, paid, Format.Compact);
                 row.AddToClassList("coins");
-                if (key == null) HoverCard.Hint(row, "The shop, the Trading Post, rank fees and the Reaper's tolls");
+                if (key == null) HoverCard.Hint(row, "The shop, the Trading Post and the Reaper's tolls");
             }
             p.Add(Book.Heading("Hired help"));
             Row(p, "Overtime booked", Stat.OvertimeShifts, Hours);

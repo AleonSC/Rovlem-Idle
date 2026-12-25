@@ -61,7 +61,7 @@ namespace Lemrov
         /// <summary>Null if your Farming rank works this plot (its tier), else which rank it needs.</summary>
         public string PlotRankLock(int plot)
         {
-            return PlotRankBlocked(plot) ? Ranks.Lock(Content, FarmSkill.Ranks[PlotRankNeeded(plot)]) : null;
+            return PlotRankBlocked(plot) ? Ranks.Lock(FarmSkill.Ranks[PlotRankNeeded(plot)]) : null;
         }
 
         /// <summary>True if your Farming rank is too low for this plot (<see cref="PlotRankLock"/> isn't null).</summary>

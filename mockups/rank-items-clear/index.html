@@ -1,0 +1,153 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:#e6e9ef;background:#0e1520}
+img{image-rendering:pixelated}
+:root{--bg:#0e1520;--panel:#142031;--p2:#1a2840;--p3:#20314d;--well:#101a29;--border:#2a3a55;--bl:#3a4d6b;--gold:#d9ad55;--gb:#f3cd75;--gd:#8a6a2c;--dim:#9aa7bb;--good:#79a85a;--goodw:rgba(121,168,90,.15);--prof:#3b5b9a;--bad:#d0705a}
+.screen{width:1500px;padding:28px 40px 36px}
+h1{font-size:22px;letter-spacing:3px;color:var(--gb);text-align:center}
+.sub{color:var(--dim);font-size:13px;text-align:center;margin:6px 0 10px}
+.rowhead{display:flex;align-items:center;gap:10px;margin:26px 0 14px;font-size:13px;font-weight:700;letter-spacing:2px;color:var(--gold)}
+.rowhead i{flex:1;height:1px;background:linear-gradient(90deg,var(--bl),transparent)}
+.rowhead small{font-weight:400;letter-spacing:0;color:var(--dim);font-size:12px}
+.row{display:flex;gap:26px;align-items:flex-start}
+.col{display:flex;flex-direction:column;align-items:center}
+.lbl{font-size:12px;color:var(--gb);text-align:center;margin-top:10px;letter-spacing:1px;font-weight:700}
+.note{font-size:11.5px;color:var(--dim);text-align:center;margin-top:4px;line-height:1.45;max-width:270px}
+/* ---- node card (as in game) ---- */
+.card{width:270px;background:var(--panel);border:1px solid var(--gd);position:relative;cursor:pointer}
+.card::before{content:'';position:absolute;inset:3px;border:1px solid var(--border);pointer-events:none}
+.art{height:130px;position:relative;background:var(--well) url(bg_mining.png) center/cover;border-bottom:2px solid #7a6a5a;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.art::after{content:'';position:absolute;inset:0;background:rgba(16,26,41,.55)}
+.art>*{position:relative;z-index:1}
+.art .item{width:84px;height:84px}
+.lv{position:absolute;left:10px;top:10px;border:1px solid var(--gold);background:var(--panel);color:var(--gb);font:700 12px Inter;letter-spacing:2px;padding:1px 8px;z-index:2}
+.body{padding:10px}
+.name{text-align:center;font-size:19px;font-weight:700;margin:2px 0 8px}
+.timer{display:flex;justify-content:space-between;border:1px solid var(--bl);background:var(--well);padding:4px 10px;font-weight:700;font-size:14px}
+.timer span{display:flex;align-items:center;gap:6px}.timer img{width:16px;height:16px}
+.prof{margin-top:7px;height:20px;border:1px solid var(--border);background:#0b111b;position:relative;font:700 12px Inter;text-align:center;line-height:18px}
+.prof span{position:relative}
+/* locked: the whole card at 40% (skills.uss .node-card.locked) */
+.locked{opacity:.4}
+.locked .art .item{opacity:.6}
+.lock{position:absolute;left:0;right:0;top:92px;text-align:center;font:700 13px Inter;color:var(--gb);z-index:3;text-shadow:0 1px 2px #000}
+.lock.two{top:80px;font-size:12px;padding:0 6px;line-height:1.3}
+/* B: a rank-locked card dims its art and timer only, so the claim strip reads at full strength */
+.rlock .art .item{opacity:.45}.rlock .art::after{background:rgba(16,26,41,.72)}
+.rlock .timer,.rlock .prof,.rlock .name{opacity:.45}
+.rlock{border-color:var(--gd)}
+.plank{position:absolute;left:50%;transform:translateX(-50%);bottom:30px;z-index:3;background:url(plank_wood.png) center/100% 100%;border:1px solid #3d2a16;padding:3px 14px;font:700 11px Inter;letter-spacing:2px;color:#f5e3bb;white-space:nowrap;text-shadow:0 1px 0 #000;display:flex;align-items:center;gap:6px}
+.plank img{width:10px;height:12px}
+.claimline{position:absolute;left:0;right:0;bottom:6px;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;font:700 12px Inter;color:var(--gb);text-shadow:0 1px 2px #000}
+.claimline img{width:20px;height:20px}
+.claimline em{font-style:normal;color:var(--dim);font-weight:400}
+.seal{position:absolute;right:10px;top:10px;z-index:3;width:30px;height:30px;transform:rotate(45deg);border:2px solid var(--gold);background:var(--p3);display:flex;align-items:center;justify-content:center}
+.seal img{width:18px;height:18px;transform:rotate(-45deg)}
+.cursor{position:absolute;right:26px;bottom:36px;z-index:5;width:0;height:0;border-left:9px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent;transform:rotate(-120deg);filter:drop-shadow(0 1px 1px #000)}
+.hover{box-shadow:0 0 0 1px var(--gold),0 0 14px rgba(217,173,85,.35)}
+.tip{position:absolute;left:50%;top:-34px;transform:translateX(-50%);z-index:6;background:var(--p3);border:1px solid var(--gold);padding:5px 10px;font-size:12px;white-space:nowrap}
+/* ---- ranks popup rows ---- */
+.pop{width:640px;background:var(--panel);border:1px solid var(--gd);position:relative;padding:14px 16px 16px}
+.pop::before{content:'';position:absolute;inset:3px;border:1px solid var(--border);pointer-events:none}
+.phead{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+.phead .pl{background:url(plank_wood.png) center/100% 100%;border:1px solid #3d2a16;padding:4px 18px;font:700 13px Inter;letter-spacing:3px;color:#f5e3bb}
+.sect{display:flex;align-items:center;gap:10px;font:700 12px Inter;letter-spacing:2px;color:var(--gold);margin:4px 0 8px}
+.sect i{flex:1;height:1px;background:linear-gradient(90deg,var(--bl),transparent)}.sect small{color:var(--dim);font-weight:400;letter-spacing:0}
+.req{display:flex;align-items:center;padding:8px 10px;margin-bottom:6px;background:var(--p2);border:1px solid var(--border)}
+.req.met{border-color:var(--gd)}
+.well{width:40px;height:40px;margin-right:12px;background:var(--well);border:1px solid var(--gd);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.well img{width:32px;height:32px}
+.rc{flex:1;min-width:0}
+.rt{font:700 14px Inter}.rn{font-size:12px;color:var(--dim);margin-top:2px}
+.rn b{color:var(--bad);font-weight:700}
+.bar{height:6px;margin-top:6px;border:1px solid var(--border);background:#0b111b}.bar i{display:block;height:100%;background:var(--gold)}
+.cnt{flex-shrink:0;margin:0 12px;font:700 14px Inter;color:var(--dim)}.req.met .cnt{color:var(--good)}
+.mk{width:24px;height:24px;flex-shrink:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);background:var(--well)}
+.req.met .mk{border-color:var(--good);background:var(--goodw)}.mk img{width:9px;height:11px;opacity:.6}.req.met .mk img{width:14px;height:14px;opacity:1}
+.btn{flex-shrink:0;margin-left:8px;border:1px solid var(--bl);background:linear-gradient(#26395a,#1c2b45);color:#e6e9ef;font:700 12px Inter;padding:4px 11px;border-radius:4px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.btn img{width:16px;height:16px}
+.btn.hl{box-shadow:0 0 0 1px var(--gold)}
+.foot{display:flex;align-items:center;margin-top:10px}
+.hint{flex:1;font-size:13px;color:var(--dim)}
+.claim{width:230px;text-align:center;border:1px solid var(--bl);background:#1c2b45;color:var(--dim);font:700 13px Inter;letter-spacing:2px;padding:7px 0}
+/* jump preview */
+.jump{display:flex;align-items:center;gap:16px}
+.arrow{font:700 28px Inter;color:var(--gold)}
+.glow{box-shadow:0 0 0 2px var(--gb),0 0 24px rgba(243,205,117,.55)}
+.ri{border:2px solid var(--gold)}
+.ribbon{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);z-index:3;background:var(--gold);color:#1a1206;font:700 10px Inter;letter-spacing:2px;padding:3px 14px}
+.rplank{margin:-2px auto 8px;width:max-content;background:url(plank_wood.png) center/100% 100%;border:1px solid #3d2a16;padding:3px 12px;font:700 10.5px Inter;letter-spacing:1.5px;color:#f5e3bb}
+
+.wrap2{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+.smith .art{background-image:url(blur_smithing.png)}
+.smith .art::after{background:rgba(16,26,41,.25)}
+.need{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--well);padding:4px 10px;margin-top:7px;font-size:13px}
+.need img{width:22px;height:22px}.need b{margin-left:auto;color:var(--good)}
+.seal.red{background:#7a2420}
+.wp{margin:0 0 8px;background:url(plank_wood.png) center/100% 100%;border:1px solid #3d2a16;padding:4px 6px;font:700 11px Inter;letter-spacing:1.2px;color:#f5e3bb;text-align:center;text-shadow:0 1px 0 #000;display:flex;align-items:center;justify-content:center;gap:6px}
+.wp img{width:16px;height:16px}
+.bad{outline:2px dashed var(--bad);outline-offset:4px}
+.num{position:absolute;z-index:9;width:22px;height:22px;border-radius:11px;background:var(--bad);color:#fff;font:700 12px/22px Inter;text-align:center}
+.list{font-size:13.5px;line-height:1.5;color:#cfd6e2;max-width:640px}
+.list div{display:flex;gap:10px;margin-bottom:9px}.list .num{position:static;display:block;margin-bottom:0;flex-shrink:0;margin-top:0}
+.done{border:1px solid var(--border)!important}.done .art .item{opacity:.45}
+.okline{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--good);font:700 12px Inter;margin:0 0 8px;padding:4px 0;border:1px solid var(--border);background:var(--well)}
+.okline img{width:13px;height:13px}
+.goldbtn{margin:0 0 8px;background:linear-gradient(#f0c965,#c9973d);color:#1a1206;font:700 12px Inter;text-align:center;padding:6px 0;border:1px solid #f3cd75;display:flex;align-items:center;justify-content:center;gap:6px}
+.goldbtn img{width:16px;height:16px}
+.ph{position:relative;display:flex;justify-content:center;align-items:center;margin:0 0 4px}
+.ph .t{background:url(plank_wood.png) center/100% 100%;border:1px solid #3d2a16;padding:5px 22px;font:700 14px Inter;letter-spacing:3px;color:#f5e3bb;text-shadow:0 1px 0 #000}
+.ph .x{position:absolute;right:0;top:0;width:26px;height:26px;border:1px solid var(--bl);background:var(--p2);display:flex;align-items:center;justify-content:center}.ph .x img{width:12px;height:12px}
+.psub{text-align:center;font-size:12px;color:var(--dim);margin:6px 0 20px}
+.track{display:flex;margin-bottom:14px}
+.st{flex:1;display:flex;flex-direction:column;align-items:center}
+.pc{display:flex;align-items:center;width:100%}.pc i{flex:1;height:4px;background:var(--border)}.pc i.on{background:var(--gold)}.pc i.no{opacity:0}
+.pt{position:relative;width:72px;height:72px;border:2px solid var(--bl);background:var(--well);display:flex;align-items:center;justify-content:center}
+.pt img{width:52px;height:52px}.pt.cur{border-color:var(--gold);background:var(--p3)}.pt.lk img{opacity:.45}.pt.nx img{opacity:.85}
+.pt span{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--gold);color:var(--gb);font:700 10px Inter;letter-spacing:1px;padding:1px 6px;white-space:nowrap}
+.sn{margin-top:9px;background:url(plank_wood.png) center/100% 100%;border:1px solid #3d2a16;padding:3px 12px;font:700 11px Inter;color:#f5e3bb}
+.sa{margin-top:6px;font-size:11.5px;color:var(--dim);text-align:center;padding:0 8px;line-height:1.4}
+.gold{background:linear-gradient(#f0c965,#c9973d);color:#1a1206;border-color:#f3cd75}
+.claim{white-space:nowrap;width:auto;padding:8px 18px}
+.or{display:flex;align-items:center;gap:10px;margin:4px 0;color:var(--dim);font-size:12px}.or i{flex:1;height:1px;background:var(--border)}
+.btn .c{width:15px;height:15px}
+.big{font-size:14px}
+</style></head><body><div class="screen">
+<h1>◆ RANK ITEMS, CLEARER ◆</h1>
+<div class="sub">Example: Mining's Practitioner rank, which takes a Mine Cart made in Smithing.</div>
+<div class="rowhead">TODAY <small>(why it confuses)</small><i></i></div>
+<div class="row">
+<div class="col"><div class="card rlock" style="position:relative"><div class="art"><div class="lv">LV 40</div><img class="item" src="rock_titanium.png"><div class="plank"><img src="lock.png">PRACTITIONER RANK</div><div class="claimline">Claim with <img src="mine_cart.png"> Mine Cart <em>· Smithing 25</em></div></div><div class="body"><div class="name">Titanium Rock</div><div class="timer"><span><img src="icon_time.png">9.4s</span><span><img src="icon_xp.png">41.9 xp</span></div><div class="prof"><span>Proficiency 1</span></div></div></div><div class="lbl">ON A MINING ROCK</div><div class="note" style="max-width:270px">Plank = you <b>need</b> this rank</div></div>
+<div class="col"><div class="card ri smith" style="position:relative"><div class="art"><div class="lv">LV 25</div><img class="item" src="mine_cart.png"><div class="seal red"><img src="skill_mining.png"></div><div class="ribbon">RANK ITEM</div></div><div class="body"><div class="name">Mine Cart</div><div class="wp" id="p1">MINING PRACTITIONER · LV 40</div><div class="timer"><span><img src="icon_time.png">87.0s</span><span><img src="icon_xp.png">348 xp</span></div><div class="need"><img src="bar_iron.png">Iron Bar<b>10</b></div><div class="prof"><span>Proficiency 1</span></div></div></div><div class="lbl">ON THE MINE CART (SMITHING)</div><div class="note" style="max-width:270px">Plank = this <b>gives</b> the rank</div></div>
+<div class="list" style="margin-left:10px">
+<div><div class="num">1</div><span><b>The same plank means opposite things.</b> The Mine Cart looks like it needs Mining Practitioner at Lv 40 to make.</span></div>
+<div><div class="num">2</div><span><b>Two levels, no explanation.</b> LV 25 (Smithing, to make it) and LV 40 (Mining, to use it) sit on one card.</span></div>
+<div><div class="num">3</div><span><b>"Rank item" doesn't say what you get.</b> Nothing on the card mentions the rocks it opens.</span></div>
+<div><div class="num">4</div><span><b>It never says you're finished.</b> Once used, the card keeps its gold edge and ribbon and can be made forever, though you only need one.</span></div>
+<div><div class="num">5</div><span><b>They're filed two ways.</b> Crafting has a "Rank Items" group of 15; Smithing's 5 are mixed in with Bronze and Iron gear.</span></div>
+</div></div>
+<div class="rowhead">A · SAME CARD, PLAIN WORDS <small>(small change: still an item you make, carry and use up)</small><i></i></div>
+<div class="row">
+<div class="col"><div class="card ri smith" style="position:relative"><div class="art"><div class="lv">LV 25</div><img class="item" src="mine_cart.png"><div class="seal red"><img src="skill_mining.png"></div><div class="ribbon">FOR MINING</div></div><div class="body"><div class="name">Mine Cart</div><div class="wp">OPENS MINING LV 40+ ROCKS</div><div class="timer"><span><img src="icon_time.png">87.0s</span><span><img src="icon_xp.png">348 xp</span></div><div class="need"><img src="bar_iron.png">Iron Bar<b>10</b></div><div class="prof"><span>Proficiency 1</span></div></div></div><div class="lbl">NOT USED YET</div><div class="note" style="max-width:270px">Says who it is for and what it opens.</div></div>
+<div class="col"><div class="card ri smith" style="position:relative"><div class="art"><div class="lv">LV 25</div><img class="item" src="mine_cart.png"><div class="seal red"><img src="skill_mining.png"></div><div class="ribbon">FOR MINING</div></div><div class="body"><div class="name">Mine Cart</div><div class="goldbtn"><img src="skill_mining.png">Use it in Mining</div><div class="timer"><span><img src="icon_time.png">87.0s</span><span><img src="icon_xp.png">348 xp</span></div><div class="need"><img src="bar_iron.png">Iron Bar<b>10</b></div><div class="prof"><span>Proficiency 1</span></div></div></div><div class="lbl">READY TO USE</div><div class="note" style="max-width:270px">In your bank and Mining is 40: a button straight to the claim.</div></div>
+<div class="col"><div class="card done smith" style="position:relative"><div class="art"><div class="lv">LV 25</div><img class="item" src="mine_cart.png"></div><div class="body"><div class="name">Mine Cart</div><div class="okline"><img src="icon_success.png">Used in Mining. No more needed.</div><div class="timer"><span><img src="icon_time.png">87.0s</span><span><img src="icon_xp.png">348 xp</span></div><div class="need"><img src="bar_iron.png">Iron Bar<b>10</b></div><div class="prof"><span>Proficiency 1</span></div></div></div><div class="lbl">USED</div><div class="note" style="max-width:270px">Gold edge, ribbon and seal go. Says you are done.</div></div>
+<div class="list" style="margin-left:10px;max-width:480px"><div><span>Both skills file them in one group, <b>"For other skills"</b>, and used ones drop to the bottom.</span></div><div><span>Fixes 1 to 5, but the player still learns the loop: leave Mining, find the recipe, make it, come back, claim.</span></div></div>
+</div>
+<div class="rowhead">B · BUILD IT IN THE RANKS POPUP <small>(recommended: no item to find, carry or understand)</small><i></i></div>
+<div class="wrap2">
+<div class="col"><div class="pop"><div class="ph"><div class="t">◆ MINING RANKS ◆</div><div class="x"><img src="icon_close.png"></div></div><div class="psub">Rank 1 of 3 · Apprentice</div><div class="track"><div class="st"><div class="pc"><i class="no"></i><div class="pt cur"><img src="skill_mining.png"><span>START</span></div><i></i></div><div class="sn">Apprentice</div><div class="sa">Surface rocks, levels 1-39</div></div>
+<div class="st"><div class="pc"><i></i><div class="pt nx"><img src="mine_cart.png"><span>LV 40</span></div><i></i></div><div class="sn">Practitioner</div><div class="sa">Opens Titanium Rock and 15 more</div></div>
+<div class="st"><div class="pc"><i></i><div class="pt lk"><img src="coins.png"><span>LV 60</span></div><i class="no"></i></div><div class="sn" style="opacity:.6">Master</div><div class="sa">Hire miners and a foreman</div></div></div><div class="sect">BUILD A MINE CART <small>to become a Practitioner</small><i></i></div><div class="req met"><div class="well"><img src="skill_mining.png"></div><div class="rc"><div class="rt">Mining level 40</div><div class="rn">Reached</div></div><div class="cnt">42 / 40</div><div class="mk"><img src="icon_success.png"></div></div><div class="req met"><div class="well"><img src="skill_smithing.png"></div><div class="rc"><div class="rt">Smithing level 25</div><div class="rn">Reached</div></div><div class="cnt">31 / 25</div><div class="mk"><img src="icon_success.png"></div></div><div class="req met"><div class="well"><img src="bar_iron.png"></div><div class="rc"><div class="rt">10 Iron Bars</div><div class="rn">From your bank</div></div><div class="cnt">14 / 10</div><div class="mk"><img src="icon_success.png"></div></div><div class="foot"><div class="hint">+348 Smithing XP</div><div class="claim gold">BUILD IT</div></div></div><div class="lbl">READY</div><div class="note" style="max-width:600px">One button. Your Smithing level and iron bars still matter, so skills still feed each other.</div></div>
+<div class="col"><div class="pop"><div class="ph"><div class="t">◆ MINING RANKS ◆</div><div class="x"><img src="icon_close.png"></div></div><div class="psub">Rank 1 of 3 · Apprentice</div><div class="track"><div class="st"><div class="pc"><i class="no"></i><div class="pt cur"><img src="skill_mining.png"><span>START</span></div><i></i></div><div class="sn">Apprentice</div><div class="sa">Surface rocks, levels 1-39</div></div>
+<div class="st"><div class="pc"><i></i><div class="pt nx"><img src="mine_cart.png"><span>LV 40</span></div><i></i></div><div class="sn">Practitioner</div><div class="sa">Opens Titanium Rock and 15 more</div></div>
+<div class="st"><div class="pc"><i></i><div class="pt lk"><img src="coins.png"><span>LV 60</span></div><i class="no"></i></div><div class="sn" style="opacity:.6">Master</div><div class="sa">Hire miners and a foreman</div></div></div><div class="sect">BUILD A MINE CART <small>to become a Practitioner · 1 to go</small><i></i></div><div class="req met"><div class="well"><img src="skill_mining.png"></div><div class="rc"><div class="rt">Mining level 40</div><div class="rn">Reached</div></div><div class="cnt">42 / 40</div><div class="mk"><img src="icon_success.png"></div></div><div class="req "><div class="well"><img src="skill_smithing.png"></div><div class="rc"><div class="rt">Smithing level 25</div><div class="rn">You are 12</div><div class="bar"><i style="width:22%"></i></div></div><div class="btn"><img src="skill_smithing.png">Train Smithing</div><div class="cnt">12 / 25</div><div class="mk"><img src="lock.png"></div></div><div class="req met"><div class="well"><img src="bar_iron.png"></div><div class="rc"><div class="rt">10 Iron Bars</div><div class="rn">From your bank</div></div><div class="cnt">14 / 10</div><div class="mk"><img src="icon_success.png"></div></div><div class="foot"><div class="hint">Or skip the Smithing and pay a smith.</div><div class="btn" style="margin-right:8px;padding:8px 12px"><img src="coins.png">Buy it: 5,000</div><div class="claim">BUILD IT</div></div></div><div class="lbl">SMITHING TOO LOW</div><div class="note" style="max-width:600px">Shows what is missing. The optional Buy button is the way round for someone who only trains Mining.</div></div>
+</div>
+<div class="row" style="margin-top:22px">
+<div class="col"><div class="card rlock" style="position:relative"><div class="art"><div class="lv">LV 40</div><img class="item" src="rock_titanium.png"><div class="plank"><img src="lock.png">PRACTITIONER RANK</div><div class="claimline">Build a <img src="mine_cart.png"> Mine Cart to open</div></div><div class="body"><div class="name">Titanium Rock</div><div class="timer"><span><img src="icon_time.png">9.4s</span><span><img src="icon_xp.png">41.9 xp</span></div><div class="prof"><span>Proficiency 1</span></div></div></div><div class="lbl">THE LOCKED ROCK</div><div class="note" style="max-width:270px">A click opens the popup, as now.</div></div>
+<div class="list" style="margin-left:10px;max-width:900px;padding-top:6px">
+<div><span><b>What goes:</b> the 20 rank recipe cards leave the Crafting and Smithing lists, so nobody meets one without knowing what it's for.</span></div>
+<div><span><b>What stays:</b> the same levels, materials and XP. The Mine Cart is still the rank's picture.</span></div>
+<div><span><b>Bonus:</b> 100% proficiency no longer asks for about 35 hours of rank items in Crafting and 26 in Smithing.</span></div>
+<div><span><b>To handle:</b> rank items already in a bank would count as built, and spares would be paid out in coins.</span></div>
+</div></div>
+</div></body></html>

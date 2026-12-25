@@ -655,7 +655,7 @@ namespace Lemrov
             return sa != null && sa.DevKnockOut() ? null : "Start pickpocketing first: Stature only drops while thieving";
         }
 
-        /// <summary>Dev tool: every skill at Master rank (no workplace or fee).</summary>
+        /// <summary>Dev tool: every skill at Master rank, free.</summary>
         public void DevMasterAll()
         {
             InvalidateStats();
@@ -663,7 +663,7 @@ namespace Lemrov
                 if (sk.HasRanks && Ranks.Of(State, sk.Id) < sk.Ranks.Count - 1)
                 {
                     State.Ranks[sk.Id] = sk.Ranks.Count - 1;
-                    if (RankClaimed != null) RankClaimed(sk.Id, sk.Ranks[sk.Ranks.Count - 1]);
+                    if (RankGained != null) RankGained(sk.Id, sk.Ranks[sk.Ranks.Count - 1]);
                 }
         }
 
@@ -705,8 +705,7 @@ namespace Lemrov
 
         /// <summary>
         /// Dev tool: set a skill to a level (1 resets it, <see cref="XpTable.MaxLevel"/> maxes it) without level-up
-        /// events. The rank follows: the highest one the new level reaches (max = Master, reset = Apprentice), with no
-        /// workplace or fee. Skill points spent beyond what the new level gives are refunded; HP is kept within the new max.
+        /// events. The rank follows: the highest one the new level reaches (max = Master, reset = Apprentice), free. Skill points spent beyond what the new level gives are refunded; HP is kept within the new max.
         /// </summary>
         public void DevSetLevel(string skillId, int level)
         {
@@ -721,7 +720,7 @@ namespace Lemrov
                 foreach (var r in skill.Ranks) if (r.Level <= level) rank = Math.Max(rank, r.Index);
                 int was = Ranks.Of(State, skillId);
                 if (rank == 0) State.Ranks.Remove(skillId); else State.Ranks[skillId] = rank;
-                if (rank > was && RankClaimed != null) RankClaimed(skillId, skill.Ranks[rank]);
+                if (rank > was && RankGained != null) RankGained(skillId, skill.Ranks[rank]);
             }
             if (Talents.PointsSpent(Content, State, skillId) > Talents.PointsEarned(level))
                 foreach (var t in Content.TalentsFor(skillId)) State.Talents.Remove(t.Id);

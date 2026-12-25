@@ -182,7 +182,7 @@ namespace Lemrov
             return rank >= Ranks.Master ? GameRules.TradeSellMaster : rank >= Ranks.Practitioner ? GameRules.TradeSellPractitioner : 0;
         }
 
-        /// <summary>Your rank in a skill for the stall: claimed (Apprentice 0, Practitioner 1, Master 2), or what the
+        /// <summary>Your rank in a skill for the stall: the one you hold (Apprentice 0, Practitioner 1, Master 2), or what the
         /// level would be in a skill without ranks.</summary>
         public static int RankOf(GameContent c, GameState s, string skillId)
         {

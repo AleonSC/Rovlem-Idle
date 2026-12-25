@@ -1174,27 +1174,26 @@
     -unity-text-align: middle-center;
     font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
 }
-/* Waiting for a rank (RankClaimStrip, mockups/rank-clarity B): the card stays at full strength with its art and
-   stats dimmed, so the claim strip (plank + "Claim with ...") reads; gold edge on hover, a click opens the ranks. */
+/* Waiting for a rank (RankBuyStrip, mockups/rank-clarity B): the card stays at full strength with its art and
+   stats dimmed, so the strip (plank + "Buy a Mine Cart: 5,000") reads; gold edge on hover, a click opens the Shop. */
 .node-card.locked.rank-locked { opacity: 1; }
 .node-card.locked.rank-locked:hover { border-color: var(--gold); }
 .node-card.rank-locked .node-sprite, .node-card.rank-locked .node-scene, .node-card.rank-locked .node-soil { opacity: 0.45; }
 .node-card.rank-locked .node-body { opacity: 0.45; }
 .node-card.rank-locked .lock-text { display: none; }
-.rank-claim-strip {
+.rank-buy-strip {
     display: none; position: absolute; left: 0; right: 0; bottom: 6px; align-items: center;
 }
-.node-card.rank-locked .rank-claim-strip { display: flex; }
-.wood-plank.small.rank-claim-plank { flex-direction: row; min-width: 0; max-width: 100%; height: 22px; padding: 0 8px; }
-.wood-plank.small.rank-claim-plank .wood-plank-text { align-self: center; font-size: 11px; letter-spacing: 1px; overflow: visible; }
-.rank-claim-lock { width: 9px; height: 11px; margin-right: 6px; }
-/* Wraps onto a second row on narrow cards (long workplace names, maker level, fee). */
-.rank-claim-line { align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 4px; padding: 0 6px; }
-.rank-claim-word, .rank-claim-item { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
-.rank-claim-icon { width: 18px; height: 18px; margin: 0 3px 0 4px; }
-.rank-claim-maker { margin-left: 4px; font-size: 11px; color: var(--text-dim); }
+.node-card.rank-locked .rank-buy-strip { display: flex; }
+.wood-plank.small.rank-buy-plank { flex-direction: row; min-width: 0; max-width: 100%; height: 22px; padding: 0 8px; }
+.wood-plank.small.rank-buy-plank .wood-plank-text { align-self: center; font-size: 11px; letter-spacing: 1px; overflow: visible; }
+.rank-buy-lock { width: 9px; height: 11px; margin-right: 6px; }
+/* Wraps onto a second row on narrow cards (long names). */
+.rank-buy-line { align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 4px; padding: 0 6px; }
+.rank-buy-word { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
+.rank-buy-icon { width: 18px; height: 18px; margin: 0 3px 0 4px; }
 /* Folded: a plain locked row (the strip needs the full art). */
-.node-card.folded .rank-claim-strip { display: none; }
+.node-card.folded .rank-buy-strip { display: none; }
 .node-card.folded.locked.rank-locked { opacity: 0.4; }
 .node-card.folded.rank-locked .node-body, .node-card.folded.rank-locked .node-sprite { opacity: 1; }
 
@@ -1244,8 +1243,8 @@
 /* Ranks popup (RankBar's body, lent to a popup with the skill's framed icon and "Rank 1 of 3 · Apprentice" under the
    title). The track: each rank's portrait (level tag on top; the one you hold gold, with a ◆ over its tag; ranks out of
    reach dim, with a lock) between two arms of a line that is gold up to the rank you hold and bright gold on the leg to
-   a rank you can claim; the name on a small plank and what it does. Then the NEXT checklist (rows on --panel-2, a
-   --gold-dark edge and a green check once met), the hint and the Claim ribbon. Portrait: portrait.uss. */
+   a rank you can buy; the name on a small plank and what it does. Then the NEXT checklist (rows on --panel-2, a
+   --gold-dark edge and a green check once met), the hint and the Shop ribbon. Portrait: portrait.uss. */
 .popup.rank-popup { width: 640px; max-width: 96%; }
 .rank-subtitle.ready { color: var(--gold-bright); -unity-font-style: bold; }
 .rank-track { flex-direction: row; align-items: flex-start; padding-top: 26px; }
@@ -1289,8 +1288,6 @@
 .rank-req-bar > .bar-fill { border-radius: 0; }
 .rank-req-count { flex-shrink: 0; margin: 0 12px; font-size: 14px; -unity-font-style: bold; color: var(--text-dim); }
 .rank-req.met .rank-req-count { color: var(--good); }
-/* "Make it": go to the recipe of the rank item (RankBar). */
-.rank-make-btn { flex-shrink: 0; margin-left: 8px; }
 .rank-req-mark {
     width: 24px; height: 24px; flex-shrink: 0; align-items: center; justify-content: center;
     border-width: 1px; border-color: var(--border-light);
@@ -1635,28 +1632,6 @@
 .temp-hire-text { font-size: 11px; color: var(--text-dim); white-space: normal; flex-shrink: 1; }
 .temp-hire.open { background-color: var(--panel-2); border-width: 1px; border-color: var(--gold-dark); padding: 8px 10px; }
 .temp-hire.open .temp-hire-text { font-size: 12px; color: var(--text); }
-
-/* A recipe that makes a rank item (RankItemMark): a 2 px gold edge, a small "RANK ITEM" ribbon on the art's bottom
-   edge, a diamond seal with the claiming skill's icon at the art's right (under the fold), and a wooden plank under
-   the name. Claimed: seal and plank dim. Folded: only the gold edge stays. */
-.node-card.rank-item, .node-card.rank-item:hover, .node-card.rank-item.active { border-width: 2px; border-color: var(--gold); }
-.node-card.rank-item > .banner-card-frame { border-color: var(--gold-dark); }
-.ribbon.small.rank-item-ribbon { position: absolute; bottom: 2px; left: 45px; width: 110px; height: 24px; }
-.app .ribbon.small.rank-item-ribbon > .ribbon-face { font-size: 10px; letter-spacing: 2px; }
-.node-card.rank-item .node-status { bottom: 28px; }
-.rank-item-seal {
-    position: absolute; right: 9px; top: 40px; width: 28px; height: 28px; rotate: 45deg;
-    align-items: center; justify-content: center;
-    background-color: var(--danger-bg); border-width: 2px; border-color: var(--gold);
-}
-.rank-item-seal:hover { border-color: var(--gold-bright); background-color: var(--danger-bg-hover); }
-.rank-item-seal-icon { width: 18px; height: 18px; rotate: -45deg; }
-.wood-plank.small.rank-item-plank { align-self: stretch; min-width: 0; height: 24px; margin: 6px 0 0 0; padding: 0 6px; }
-.wood-plank.small.rank-item-plank .wood-plank-text { font-size: 11px; letter-spacing: 1.2px; }
-.node-card.rank-claimable .rank-item-plank .wood-plank-text { color: var(--gold-pale); }
-.node-card.rank-claimed .rank-item-plank, .node-card.rank-claimed .rank-item-seal { opacity: 0.55; }
-.node-card.rank-claimed .rank-item-seal { background-color: var(--panel-3); }
-.node-card.folded .rank-item-ribbon, .node-card.folded .rank-item-seal, .node-card.folded .rank-item-plank { display: none; }
 
 /* Square buttons on skill pages and the popups they open (the banner kit is square, like .combat-panel .btn). Rules
    that shape a button on purpose (.app .btn.slot-btn) are more specific and still win. */

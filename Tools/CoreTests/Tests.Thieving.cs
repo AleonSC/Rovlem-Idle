@@ -437,7 +437,7 @@ static partial class Tests
     {
         var sk = content.Skill("thieving");
         Check(sk.Ranks[0].Name == "Cutpurse" && sk.Ranks[1].Name == "Thief" && sk.Ranks[2].Name == "Gang Boss", "Cutpurse, Thief, Gang Boss");
-        Check(sk.Ranks[1].WorkplaceId == "crowbar" && content.Node("smithing", "smith_crowbar") != null, "the Thief rank takes a smithed Crowbar");
+        Check(sk.Ranks[1].Thing == "Crowbar", "the shop sells the Thief rank as a Crowbar");
         var kinds = new[] { new HashSet<TheftKind>(), new HashSet<TheftKind>(), new HashSet<TheftKind>() };
         foreach (var n in sk.Nodes)
         {
@@ -463,7 +463,7 @@ static partial class Tests
         g.DevSetLevel("thieving", 99);
         g.State.Ranks["thieving"] = Ranks.Practitioner;
         var knight = content.Node("thieving", "npc_knight");
-        Check(Ranks.NodeLock(content, g.State, knight).StartsWith("Needs Gang Boss rank: claim it with "), "knight needs Gang Boss: " + Ranks.NodeLock(content, g.State, knight));
+        Check(Ranks.NodeLock(content, g.State, knight).StartsWith("Needs Gang Boss rank: buy it in the Shop"), "knight needs Gang Boss: " + Ranks.NodeLock(content, g.State, knight));
         Check(Ranks.NodeLock(content, g.State, content.Node("thieving", "breakin_jeweller")) == null, "a Thief can break in");
         g.State.Ranks["thieving"] = Ranks.Master;
         Check(Ranks.NodeLock(content, g.State, knight) == null, "a Gang Boss can");

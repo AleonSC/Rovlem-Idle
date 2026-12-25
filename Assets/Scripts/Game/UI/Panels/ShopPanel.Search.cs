@@ -123,6 +123,8 @@ namespace Lemrov.Unity.UI
         {
             var c = game.Content;
             if (Hit(c.Skill(sid).Name)) return true;
+            var rank = Ranks.Next(c, game.State, sid);
+            if (rank != null && Hit(rank.Title, rank.Name)) return true;
             foreach (var u in c.UpgradesForSkill(sid)) if (Hit(u.Name)) return true;
             foreach (var it in HeldTools.For(c, sid)) if (Hit(it.Name)) return true;
             var worn = Outfits.For(c, sid);

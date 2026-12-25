@@ -64,11 +64,11 @@ static partial class Tests
         long before = g.State.Bank.Count("coins");
         Check(g.UnlockPlot(1, out why) && g.PlotUnlocked(1) && g.State.Bank.Count("coins") == before - GameRules.FarmPlotCosts[1], "unlock the second: " + why);
         g.State.Skill("farming").Xp = XpTable.XpForLevel(60);
-        Check(g.CanUnlockPlot(5).StartsWith("Needs Farmer rank: claim it with "), "a farmhand has no herb planters: " + g.CanUnlockPlot(5));
+        Check(g.CanUnlockPlot(5).StartsWith("Needs Farmer rank: buy a Wheelbarrow in the Shop"), "a farmhand has no herb planters: " + g.CanUnlockPlot(5));
         Check(g.CanUnlockPlot(6) != null, "nor the second before the first");
         g.State.Ranks["farming"] = Ranks.Practitioner;
         Check(g.UnlockPlot(5, out why) && g.State.Bank.Count("coins") == before - GameRules.FarmPlotCosts[1], "a Farmer opens the first planter, free: " + why);
-        Check(g.CanUnlockPlot(10).StartsWith("Needs Farm Owner rank: claim it with "), "a Farmer has no orchard: " + g.CanUnlockPlot(10));
+        Check(g.CanUnlockPlot(10).StartsWith("Needs Farm Owner rank: buy it in the Shop"), "a Farmer has no orchard: " + g.CanUnlockPlot(10));
         g.DevGive("mint_seed", 2);
         Check(!g.Plant(0, mint.Id, out why) && why.Contains("herb planter"), "herbs don't grow in a vegetable bed: " + why);
         Check(!g.Plant(5, potato.Id, out why) && why.Contains("vegetable bed"), "nor potatoes in a planter: " + why);
@@ -494,7 +494,7 @@ static partial class Tests
         {
             if (!order.Contains(n.Group)) order.Add(n.Group);
             var it = c.Item(n.Outputs[0].ItemId);
-            string want = c.IsRankWorkplace(it.Id) ? "Rank Items" : it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id.StartsWith("blank_staff_") ? "Staves" : it.Id == "thread" ? "Leather" : it.Id == "cloth" || it.Id.StartsWith("cloth_") ? "Robes"
+            string want = it.Id.StartsWith("bark_") ? "Bark" : it.Id == "bowstring" || it.Id.StartsWith("unstrung_") ? "Bows" : it.Id.StartsWith("blank_staff_") ? "Staves" : it.Id == "thread" ? "Leather" : it.Id == "cloth" || it.Id.StartsWith("cloth_") ? "Robes"
                 : it.Id == "cooking_dish" || it.Id == "molten_glass" || it.Id == ContentDb.VialId ? "Pottery & Glass"
                 : it.Totem != null ? (it.Totem.Kind == TotemKind.Combat ? "Bone Totems" : "Totems")
                 : it.Id == "gold_ring" ? "Jewellery" : it.Jewel != null ? "Skilling Jewellery"
@@ -502,7 +502,7 @@ static partial class Tests
                 : it.Equip.SkillId == SkillIds.Ranged ? "Bows" : it.Equip.SkillId == SkillIds.Magic ? "Staves" : "Jewellery";
             Check(n.Group == want, n.Id + " is under " + n.Group + ", expected " + want);
         }
-        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Skilling Jewellery,Bark,Leather,Robes,Hunting Gear,Hunting Sets,Pottery & Glass,Rank Items", "crafting header order: " + string.Join(",", order.ToArray()));
+        Check(string.Join(",", order.ToArray()) == "Bows,Staves,Totems,Bone Totems,Jewellery,Skilling Jewellery,Bark,Leather,Robes,Hunting Gear,Hunting Sets,Pottery & Glass", "crafting header order: " + string.Join(",", order.ToArray()));
 
         // A new player can craft a crude staff, or carve a crude bow (Crafting) and string it (Fletching), from plain
         // logs and fight with it straight away.

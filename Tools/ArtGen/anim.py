@@ -985,9 +985,8 @@ def target_clips(skill, node_id):
 # Cartography's Map table (ContentDb.CartographyLinks): draw_<item> shows <item> on the desk.
 MAP_TABLE = ["draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
 
-# Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
+# Smithed gear (ContentDb.SmithedGear): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody")]
-SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
 # Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
 SMITH_PICKS = ["lockpick_copper", "lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
 # Construction's nails (ContentDb.Nails), smithed from one bar: smith_<item> makes <item>.
@@ -1002,8 +1001,6 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_%s%s" % (k, w) for w in BOW_WOODS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
                + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "gloves", "boots", "chaps", "body")]
                + ["craft_" + f for f in craft_bench.FABRICS] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "gloves", "boots", "robe_bottom", "robe_top")]
-               + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
-                  "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench", "craft_hunting_blind"]
                + ["craft_" + g for g in craft_bench.HUNTING_GEAR + craft_bench.HUNTING_SETS]
                + ["craft_cooking_dish", "craft_molten_glass", "craft_vial"])
 CRAFT_SHOW = {}
@@ -1016,7 +1013,7 @@ SCENE_NODES = {
                 "spot_catfish", "spot_mirror_deeps", "spot_glimmerfin",
                 "spot_sturgeon", "spot_moonray", "spot_ferry_landing", "spot_sturgeon_falls", "spot_anglerfish",
                 "spot_leviathan_pool"],
-    "smithing": ["smelt_copper", "smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_titanium", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_starforged", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS + SMITH_NAILS],
+    "smithing": ["smelt_copper", "smelt_bronze", "smelt_iron", "smelt_silver", "smelt_steel", "smelt_titanium", "smelt_gold", "smelt_duskite", "smelt_starsteel", "smelt_starforged", "smelt_aurorite", "smelt_astralite"] + ["smith_" + g for g in GEAR + SMITH_PICKS + SMITH_NAILS],
     "cooking": ["cook_shrimp", "cook_perch", "cook_trout", "cook_mackerel", "cook_salmon", "cook_pike", "cook_sea_bass", "cook_catfish", "cook_glimmerfin",
                 "cook_sturgeon", "cook_moonray", "cook_fish_stew", "cook_anglerfish", "cook_glazed_moonray", "cook_starfeast"] + ["brew_" + t for t in artgen.TEAS]
                + ["cook_baked_potato", "cook_vegetable_soup", "cook_pumpkin_pie", "cook_ember_stew", "cook_starbread",
@@ -1047,7 +1044,7 @@ SPOT_CATCH = {"spot_shrimp": "raw_shrimp", "spot_trout": "raw_trout", "spot_salm
 RECIPE_OUTPUT = {"smelt_copper": "bar_copper", "smelt_titanium": "bar_titanium", "smelt_starforged": "bar_starforged", "smelt_bronze": "bar_bronze", "smelt_iron": "bar_iron", "smelt_steel": "bar_steel", "smelt_silver": "bar_silver", "smelt_gold": "bar_gold",
                  "smelt_duskite": "bar_duskite", "smelt_starsteel": "bar_starsteel",
                  "smelt_aurorite": "bar_aurorite", "smelt_astralite": "bar_astralite"}
-RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_WORKPLACES + SMITH_PICKS + SMITH_NAILS})
+RECIPE_OUTPUT.update({"smith_" + g: g for g in GEAR + SMITH_PICKS + SMITH_NAILS})
 
 
 # ---------------------------------------------------------------- player

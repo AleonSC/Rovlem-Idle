@@ -79,7 +79,6 @@ namespace Lemrov
             Piece("golden_statue", "Golden Statue", 99, FurnitureKind.Floor, 1, S("bar_gold", 12)),
         };
 
-        public const string ConstructionWorkplace = "carpenters_bench";
         /// <summary>Cartography level of the Abandoned Shack, where Construction is learned (Shack.cs).</summary>
         public const int ShackLevel = 5;
 
@@ -88,10 +87,6 @@ namespace Lemrov
 
         static void ConstructionSkill(GameContent c)
         {
-            // The Practitioner's workplace (Careers): Crafting builds it.
-            Recipe(c.Skill("crafting"), "craft_" + ConstructionWorkplace, Item(c, ConstructionWorkplace, "Carpenter's Bench", ItemCategory.Misc, 200).Name, 20, 10.0, 90,
-                ConstructionWorkplace, new ItemStack("log_oak", 30), new ItemStack("thread", 8)).Group = "Rank Items";
-
             var con = Skill(c, Home.SkillId, "Construction", SkillKind.Processing, "#c2804a", "#8f5424", "build", "build ", "build");
             con.HowTo = "Learn it by exploring the Abandoned Shack on the Cartography map (Cartography " + ShackLevel + ", in the fields north-west of camp): it becomes your house. "
                 + "Its first four recipes repair the shack, once each and in order (floor, walls, roof, door); furniture opens when it's fixed up. "

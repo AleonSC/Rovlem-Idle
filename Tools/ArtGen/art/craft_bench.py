@@ -30,7 +30,7 @@ WOOD, THREAD = hexc("#7a5130"), hexc("#efe8da")
 PIPE, PIPE2 = hexc("#3c3e46"), hexc("#969aa4")
 FIXED = {"wood": WOOD, "thread": THREAD, "pipe": PIPE, "pipe2": PIPE2}
 BONE = ("#8f8670", "#c2b99c", "#ebe4cc")
-PLANK, OWN_WOOD = ("#74502e", "#a37542", "#cfa268"), ("totem", "unstrung", "blank", "crude", "bark", "altar")
+PLANK, OWN_WOOD = ("#74502e", "#a37542", "#cfa268"), ("totem", "unstrung", "blank", "crude", "bark")
 DEERSKIN = ("#86532e", "#a8683a", "#d29662")  # the staghorn set's hide (its green trim would tint the colour taken from it)
 CLAY, MOLTEN = ("#6c6260", "#948884", "#b8aca6"), ("#d8641e", "#ff9c38", "#ffe08a")
 JEWEL = {"silver": ("#8890a4", "#ccd2de", "#f4f6fa"), "gold": ("#b0741c", "#e8b038", "#ffdc74")}  # a ring starts as its metal, not its stone
@@ -54,7 +54,7 @@ def kind(node_id):
         return "leather"
     if i in SEWN or i.endswith(("_hat", "_robe_top", "_robe_bottom")) or i.endswith(("_gloves", "_boots")) and i.rsplit("_", 1)[0] in ROBES:
         return "cloth"
-    if i == "bellows" or i.endswith(("_coif", "_chaps", "_body", "_gloves", "_boots")):
+    if i.endswith(("_coif", "_chaps", "_body", "_gloves", "_boots")):
         return "leather"
     if i.endswith(("_ring", "_amulet", "_band", "_pendant")):
         return "jewel"

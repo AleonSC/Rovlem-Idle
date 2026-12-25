@@ -269,7 +269,7 @@ namespace Lemrov.Unity.UI
             grid.Add(item.Root);
         }
 
-        /// <summary>The gold ◆ on a skill's nav entry, shown while a level-up's new node is unseen (".fresh") or a rank can be claimed (".rank-ready").</summary>
+        /// <summary>The gold ◆ on a skill's nav entry, shown while a level-up's new node is unseen (".fresh") or a rank can be bought (".rank-ready").</summary>
         static VisualElement NewDot()
         {
             var d = Ui.Div("nav-new-dot");

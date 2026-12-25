@@ -10,7 +10,7 @@ namespace Lemrov.Unity.UI
     /// The shop (the only place items are sold): what is for sale stands on the shelves of one wooden cabinet, each thing with
     /// a price tag pinned to the board under it; the picked one lies on the counter, and the card in front of the counter
     /// says what it does and buys or sells it (mockups/shop-rework).
-    /// Four tabs over the cabinet: Supplies (ShopPanel.Supplies.cs), Skills (each skill's tools, crew and gear, ShopPanel.Skills.cs, on pages of
+    /// Four tabs over the cabinet: Supplies (ShopPanel.Supplies.cs), Skills (each skill's next rank, tools, crew and gear, ShopPanel.Skills.cs, on pages of
     /// its own, ShopPanel.Pages.cs), Cosmetics (ShopPanel.Cosmetics.cs) and Sell items (ShopPanel.Sell.cs). Each has a strip
     /// under the cabinet's crown (which goods to show: chips, the Skills tab's pages) and a line on its base. The cabinet, the card and where they stand are
     /// ShopPanel.Cabinet.cs; the search box at the header's right filters every tab (ShopPanel.Search.cs).
@@ -167,6 +167,20 @@ namespace Lemrov.Unity.UI
             SetTab(ShopView.Supplies);
             FilterSupplies(skill);
         }
+
+        /// <summary>Show a skill's drawer with its next rank picked (a rank-locked card, the ranks popup).</summary>
+        public void OpenRank(string skill)
+        {
+            SetTab(ShopView.Upgrades);
+            if (!shopSkills.Contains(skill)) return;
+            OpenPage(SkillPage.One, skill);
+            picks[PickKey()] = askedFor = skill + "." + RankKey;
+            var next = Ranks.Next(game.Content, game.State, skill);
+            lockedOpen = next != null && game.State.Level(skill) < next.Level; // upright the locked lines are folded away
+        }
+
+        /// <summary>The thing whose card opens as soon as it is stocked (upright, where a card is a popup).</summary>
+        string askedFor;
 
         /// <summary>Show the Cosmetics tab with a cosmetic picked (Appearance's Buy in shop).</summary>
         public void OpenCosmetics(CosmeticDef c)

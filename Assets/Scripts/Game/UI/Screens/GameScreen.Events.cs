@@ -239,12 +239,12 @@ namespace Lemrov.Unity.UI
             toasts.Show("New area: " + area.Name + ", " + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town", "toast-info", null, first, 6f);
         }
 
-        void OnRankClaimed(string skillId, RankDef rank)
+        void OnRankGained(string skillId, RankDef rank)
         {
             if (game.IsSimulating) return;
             var skill = game.Content.Skill(skillId);
-            var tex = rank.WorkplaceId != null ? Art.Item(rank.WorkplaceId) : Art.Skill(skillId);
-            toasts.Show("You are now a " + rank.Name + " (" + skill.Name + ")", "toast-level", null, tex, 6f);
+            var tex = rank.ThingId != null ? Art.Item(rank.ThingId) : Art.Skill(skillId);
+            toasts.Show("You are now " + Format.Article(Ranks.FullName(skill, rank)) + ". " + Ranks.Opens(game.Content, game.State, skill, rank), "toast-level", null, tex, 6f);
         }
 
         void OnAchievement(AchievementDef a)
