@@ -62,5 +62,15 @@ namespace Lemrov.Unity.UI
             UiSound.Play(UiSounds.Close);
             UiRoot.After(Popup.AnimSeconds, () => { if (!IsOpen) Ui.Show(Root, false); });
         }
+
+        /// <summary>Hidden at once, with no motion or sound: for when nobody is looking (the app goes to the background).</summary>
+        public void CloseNow()
+        {
+            if (!IsOpen) return;
+            IsOpen = false;
+            Root.RemoveFromClassList("ui-open");
+            Root.AddToClassList("ui-closing");
+            Ui.Show(Root, false);
+        }
     }
 }

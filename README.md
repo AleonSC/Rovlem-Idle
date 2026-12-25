@@ -1085,7 +1085,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   top bar's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid, and the tab editor is one line.
-  Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; touch hover
+  Phones: the Android back button (Escape) closes the top popup, then a top-bar window, menu or sheet; those menus and sheets
+  also close when the app goes to the background (`GameScreen.CloseMenusNow`). Any window or popup still open when the in-game Welcome
+  back report comes up is hidden until it's collected (`.away-open` on the app, set by `UiRoot`). Touch hover
   cards open on a long press and stay after the finger lifts (that release is dropped, so reading a hint never acts); the next
   tap anywhere only closes the card, and holding the card opens its wiki page (`HoverCard`). Phones play in landscape; Settings → General → "Portrait mode"
   lets them also turn upright with the phone (`Device.cs`; tablets rotate freely); cursor cosmetics are hidden on phones and tablets.

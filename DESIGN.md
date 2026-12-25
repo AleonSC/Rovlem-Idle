@@ -651,7 +651,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   stopped. Then levels, xp, items and kills in total; a card for each level-up, pet, hidden place or proficiency; small cards for skills that
   only got xp; what each foreman brought; the loot (used-up items in red); and small tags for the rest: daily tasks, overtime or a temp worker
   ending, a blessing's tier, new abilities, quest steps, a Soul Ward used. If you earned achievements, a trophy button at the top left
-  has a red number: click it to see them, again to go back.
+  has a red number: click it to see them, again to go back. It always comes first: a window you left open waits behind it.
 - **Notifications** (phones and tablets): the first time a profile opens, a "Notifications" question asks whether the
   phone should tell you, while the game is closed, when your **queue finishes**, you're **defeated in combat**, the
   **24-hour offline limit** is reached, or one of your own **crops is ripe** (farmhands' plots never wait, so never
