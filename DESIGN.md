@@ -73,9 +73,24 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   sword) and pays each bar's smelting XP, so every piece of a metal gives the same XP per hour.
   Cooking and Herblore are exceptions too: every dish takes the same time for its level whatever goes in it (4.9s at
   level 1, like shrimp, up to 15.2s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
-  (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. XP per hour is kept.
+  (Moonleaf), and potions take 10s at level 1 rising evenly to 30s at 95. A dish's XP goes by its level too: 21.6K an hour
+  of cooking at 1, about 40K at 40 and 48K at 99.
   Leather and robes take 4s per hide or fabric (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
   nodes don't count when pacing a recipe (they're a bonus for exploring), unless nothing else gathers the item (mint).
+- **Hours to 99**: every skill takes 250 to 500 hours, at base speed (no upgrades, crew, pets or boosts), from nothing, with
+  every material gathered and made by you. Skills whose goods you use all the time sit near the top. With the materials
+  already in the bank it's quicker (Crafting about 125 h, Cooking 185, Smithing 270).
+
+  | Hours | Skills |
+  |---|---|
+  | 470-490 | Thieving, Farming, Husbandry (chores alone), Crafting, Smithing, Mining, Arcana |
+  | 430-460 | Fishing, Herblore, Cartography, Inscription |
+  | 390-420 | Sailing, Fletching, Foraging, Hunter, Cooking, Woodcutting |
+  | 320-350 | Construction, Devotion, Melee |
+  | 250-270 | Archery, Sorcery; Farming and Husbandry with every plot or pen full |
+
+  Combat counts the fighting alone, on the monster that pays best: 0.23 XP a damage to the style and 0.2 to Hitpoints (Slayer 0.2 per HP of a
+  poster's kill), so Hitpoints and Slayer take 295-400 h.
 - **Gathering times**: a node's time follows what its item is worth for its level, not just the level. Cheap bulk
   (clay, shrimp, normal logs, sand) is quick; valuable finds (gold, mint, mushrooms, astralite) are slow. XP per action
   scales with the time, so XP per hour is unchanged. Nodes that give several items per action keep their times.
@@ -264,8 +279,9 @@ the rest) stay landscape-only.
   dust hangs in the window's beams. Outside are fields, a cottage and a turning windmill under drifting clouds, with stars at
   night; a moth circles the lantern after dark. The cat still wanders about, and naps on its own cushion.
 - **Fletching**: strings bows, makes 8 tiers of arrows and, from a Hunter's fangs, barbed ones (60, 75, 90). The scene above the recipes is one living bowyer's workshop, open onto an archery range: each bow is strung and bent, each arrow shaved, feathered and tipped, and a rack or barrel fills over five. With Settings → Graphics → Living light on, the page's backdrop is a bowyer's workshop on a bright afternoon, whatever the game's hour, as bright as Woodcutting's places (45%): sun slants through a window onto the floor with dust drifting in it, trees sway and a robin looks about over the archery range outside, bows of five woods hang on a rack, feathers sway on a drying line (one now and then drifts down), a copper glue pot steams over glowing coals and a lantern swings from the beam.
-- **Inscription**: basic glyphs from bark, combination glyphs from two basics, top glyphs from two combinations;
-  finishes staves. Its scene, in the farm scenes' style, is one tower library for every recipe that follows the
+- **Inscription**: basic glyphs from bark (5 from Birch Bark, 10 from Inscription Bark), combination glyphs from two basics, top glyphs
+  from two combinations (2 of each and a Silverbark make 10); finishes staves. An hour of Sorcery uses glyphs that take 1 to 2 hours
+  to gather and write, about the same as an hour of Archery's arrows. Its scene, in the farm scenes' style, is one tower library for every recipe that follows the
   time of day: a star gate with a galaxy turning in it, a rune circle glowing in the floor, floating candles and crystals,
   writing flowing through the air, books that reshelve themselves and an owl. You conduct with open hands: the piece hangs
   over an altar in a magic circle of its own colour, the glyphs it uses circling it, and a quill writes on it by itself.
@@ -295,7 +311,7 @@ the rest) stay landscape-only.
   Pellwick's masks, lanterns, spinning coin and black cat; Korrath's drums, helms and streaming banners; Morvaine's
   urns, raven, cold candles and falling ash. With no patron there's ivy, rubble and a robin in a cold brazier.
   The scene above the list is your patron's living shrine at the time of day (a forgotten one in the woods before you choose). Five burns finish a rite: each lays a log and throws on the offering, which flashes in the god's colour, the fire grows, and on the fifth their sign rises from it before it burns down. Incense is made at a bench there, five to a bowl.
-- **Construction** (work in progress): mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
+- **Construction**: mostly cosmetic. **Learned at the Abandoned Shack**: until then the skill shows
   LOCKED in the sidebar ("Found on the map"), its page says where to find it (Open Cartography), and Home is
   hidden from the sidebar's Activity section until then. The shack is a Cartography point of interest on the fields
   north-west of camp (tile 7,10, Cartography 5; Hale mentions it at the end of the tutorial). Exploring it (reward:
@@ -727,5 +743,4 @@ With Settings → Graphics → Living light on, the market shows behind the page
 striped stalls, a horse and covered wagon, a windmill, hens by day, lanterns and fireflies after dark.
 
 ## Paused
-- **Exchange**: a simulated market with moving prices; its panel is off while it's reworked.
 - **Gathering yield**: more than one item per gathering action; off (×1) for now.

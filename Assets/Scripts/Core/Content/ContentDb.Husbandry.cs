@@ -29,20 +29,20 @@ namespace Lemrov
             BarnChore(hus, "carry_hay", "Carrying Hay", 8, 3.0, 10, Coins(1, 3), new Drop("feather", 1, 2, 0.1));
             BarnChore(hus, "collect_eggs", "Collecting Eggs", 15, 3.5, 15, new Drop("egg", 1, 2), new Drop("feather", 1, 2, 0.2));
             BarnChore(hus, "brush_horses", "Brushing Horses", 25, 4.0, 22, Coins(2, 5));
-            BarnChore(hus, "shear_sheep", "Shearing Sheep", 35, 4.5, 30, new Drop("wool", 1, 2));
+            BarnChore(hus, "shear_sheep", "Shearing Sheep", 35, 4.5, 33.5, new Drop("wool", 1, 2));
 
             // Small pen (Stablehand).
-            Animal(c, hus, "hen", "Hen", 0, 1, 150, "potato", 40, new Drop("feather", 20, 20), new Drop("egg", 4, 4));
-            Animal(c, hus, "duck", "Duck", 0, 10, 600, "onion", 75, new Drop("feather", 15, 15), new Drop("egg", 6, 6));
-            Animal(c, hus, "rabbit", "Rabbit", 0, 20, 1500, "cabbage", 120, new Drop("wool", 6, 6));
+            Animal(c, hus, "hen", "Hen", 0, 1, 150, "potato", 30, new Drop("feather", 20, 20), new Drop("egg", 4, 4));
+            Animal(c, hus, "duck", "Duck", 0, 10, 600, "onion", 50, new Drop("feather", 15, 15), new Drop("egg", 6, 6));
+            Animal(c, hus, "rabbit", "Rabbit", 0, 20, 1500, "cabbage", 80, new Drop("wool", 6, 6));
             // Medium pen (Herder).
-            Animal(c, hus, "goat", "Goat", 1, 40, 8000, "cabbage", 300, new Drop("milk", 8, 8));
-            Animal(c, hus, "sheep", "Sheep", 1, 46, 14000, "wheat", 380, new Drop("wool", 18, 18));
-            Animal(c, hus, "pig", "Pig", 1, 54, 25000, "pumpkin", 480, new Drop("truffle", 2, 2));
+            Animal(c, hus, "goat", "Goat", 1, 40, 8000, "cabbage", 190, new Drop("milk", 8, 8));
+            Animal(c, hus, "sheep", "Sheep", 1, 46, 14000, "wheat", 230, new Drop("wool", 18, 18));
+            Animal(c, hus, "pig", "Pig", 1, 54, 25000, "pumpkin", 280, new Drop("truffle", 2, 2));
             // Large pen (Rancher).
-            Animal(c, hus, "cow", "Cow", 2, 60, 50000, "wheat", 650, new Drop("milk", 20, 20), new Drop("hide_leather", 2, 2));
-            Animal(c, hus, "yak", "Yak", 2, 72, 90000, "pumpkin", 850, new Drop("wool", 30, 30));
-            Animal(c, hus, "bison", "Bison", 2, 85, 200000, "starwheat", 1150, new Drop("wool", 24, 24), new Drop("hide_hard", 3, 3));
+            Animal(c, hus, "cow", "Cow", 2, 60, 50000, "wheat", 350, new Drop("milk", 20, 20), new Drop("hide_leather", 2, 2));
+            Animal(c, hus, "yak", "Yak", 2, 72, 90000, "pumpkin", 440, new Drop("wool", 30, 30));
+            Animal(c, hus, "bison", "Bison", 2, 85, 200000, "starwheat", 540, new Drop("wool", 24, 24), new Drop("hide_hard", 3, 3));
 
             // Rare variants: only born in the breeding pen (a small chance from a plain pair, more with rare parents).
             // Twice the produce, half again the XP; they live in their plain kind's pen and eat the same.

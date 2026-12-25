@@ -62,7 +62,7 @@ namespace Lemrov
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0104));
             yew.Outputs.Add(new Drop("bark_silver", 1, 1, 0.05));
             yew.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
-            var star = Hide(c, Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 48, "ore_starsteel"), 7, 2, "Charted Land");
+            var star = Hide(c, Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 52.5, "ore_starsteel"), 7, 2, "Charted Land");
             star.Outputs[0] = new Drop("ore_starsteel", 1, 2);
             star.Outputs.Add(new Drop("diamond", 1, 1, 0.01));
             herbs.Forage = new ForageDef { JunkItemId = "weeds", JunkChance = 0.45 };

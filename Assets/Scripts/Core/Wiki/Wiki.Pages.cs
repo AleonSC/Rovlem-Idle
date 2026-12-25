@@ -684,7 +684,7 @@ namespace Lemrov
                 if (d.Label != null) { outs.Add(qty + d.Label, chance); continue; }
                 outs.Add(qty + ItemName(d.ItemId), chance, Find(WikiKind.Item, d.ItemId));
             }
-            if (n.Materials.Count > 0) outs.Add("Per action", g.Yield(n) + "x with " + ItemName(g.Material(n).ItemId) + " (pick the material on the recipe's card)");
+            if (n.Materials.Count > 0) outs.Add("Per action", n.Makes(g.Material(n)) + "x with " + ItemName(g.Material(n).ItemId) + " (pick the material on the recipe's card)");
             // A recipe that makes a workplace says which rank it claims, so the page answers "what is this for?".
             var rankUses = new WikiSection("Used for");
             foreach (var d in n.Outputs) if (d.ItemId != null) RankUses(rankUses, d.ItemId, g);

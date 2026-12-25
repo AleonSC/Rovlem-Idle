@@ -341,8 +341,9 @@ namespace Lemrov
             return Math.Floor(n * PlayerHealth.FoodValue(c, s, food) / lost);
         }
 
-        /// <summary>XP per point of damage dealt (HP is on the x10 scale): to the style's skill and half that to Hitpoints.</summary>
-        public const double StyleXpPerDamage = 0.4;
+        /// <summary>XP per point of damage dealt (HP is on the x10 scale): to the style's skill, and to Hitpoints. The quickest style
+        /// takes just over GameRules.HoursTo99Min hours of fighting to 99 (the HoursToNinetyNine test).</summary>
+        public const double StyleXpPerDamage = 0.23;
         public const double HitpointsXpPerDamage = 0.2;
 
         /// <summary>Total XP (style + hitpoints) for one kill, before pets, totems and talents. Damage is capped at

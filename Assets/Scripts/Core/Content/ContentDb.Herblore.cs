@@ -45,7 +45,7 @@ namespace Lemrov
 
         /// <summary>A potion's time and XP by level, before KitchenPace stretches both (Arcana's philters pay the same XP a second).</summary>
         static double BrewSeconds(int level) { return 3.0 + level / 25.0; }
-        static double BrewXp(int level) { return 8 + level * 1.2; }
+        static double BrewXp(int level) { return 9.5 + level * 1.4; }
 
         static void HerbloreSkill(GameContent c)
         {

@@ -184,12 +184,17 @@ namespace Lemrov
         /// <summary>
         /// Cooking's dishes (Fish, Meat, Meals) take GameRules.DishSeconds(level) and Herblore's potions
         /// GameRules.PotionSeconds(level), whatever their ingredients (farm and pen produce isn't gathered, so pacing off
-        /// inputs left those 3x quicker than fish). XP per action and proficiency XP scale with the time: XP per hour is kept.
+        /// inputs left those 3x quicker than fish). Proficiency XP scales with the time. A dish pays GameRules.DishXpPerHour(level),
+        /// not the XP written in its recipe; a potion keeps its written XP per hour.
         /// </summary>
         static void KitchenPace(GameContent c)
         {
             foreach (var n in c.Skill("cooking").Nodes)
-                if (n.QuestId == null && (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals")) Repace(n, GameRules.DishSeconds(n.LevelRequired));
+                if (n.QuestId == null && (n.Group == "Fish" || n.Group == "Meat" || n.Group == "Meals"))
+                {
+                    Repace(n, GameRules.DishSeconds(n.LevelRequired));
+                    n.Xp = Math.Round(GameRules.DishXpPerHour(n.LevelRequired) * n.ActionSeconds / 3600, 1);
+                }
             foreach (var n in c.Skill("herblore").Nodes)
                 if (n.QuestId == null && n.Inputs.Count > 0) Repace(n, GameRules.PotionSeconds(n.LevelRequired));
         }

@@ -793,7 +793,7 @@ static partial class Tests
         }
         Check(content.IsMaterial("bark_silver") && silver.LevelRequired == 35, "silverbark tree at Woodcutting 35");
 
-        // Tiers: basic glyphs from bark; every other glyph binds two lower glyphs with 1 Silverbark, 2 of each for 2.
+        // Tiers: basic glyphs from bark; every other glyph binds two lower glyphs with 1 Silverbark, 2 of each for 10.
         var basics = new HashSet<string> { "glyph_air", "glyph_water", "glyph_earth", "glyph_fire" };
         var combos = new HashSet<string> { "glyph_dust", "glyph_mud", "glyph_storm", "glyph_smoke", "glyph_steam", "glyph_magma" };
         var made = new HashSet<string>();
@@ -802,11 +802,12 @@ static partial class Tests
             string outId = n.Outputs[0].ItemId;
             if (n.Group == "Staves" || n.Group == "Parchment") continue; // staves: StyleWeapons; parchment: CartographyLinks
             if (basics.Contains(outId))
-                Check(n.Materials.Count == ContentDb.Barks.Length && n.Inputs.Count == 1 && n.Inputs[0].ItemId == "bark_birch", n.Id + " takes any bark");
+                Check(n.Materials.Count == ContentDb.Barks.Length && n.Inputs.Count == 1 && n.Inputs[0].ItemId == "bark_birch"
+                    && n.Outputs[0].Min == 5 && n.Makes(n.Materials[0]) == 5 && n.Makes(n.Materials[1]) == 10, n.Id + " takes any bark: 5 glyphs from birch, 10 from inscription bark");
             else
             {
                 var lower = combos.Contains(outId) ? basics : combos;
-                Check(n.Materials.Count == 0 && n.Inputs.Count == 3 && n.Inputs[0].ItemId == "bark_silver" && n.Outputs[0].Min == 2
+                Check(n.Materials.Count == 0 && n.Inputs.Count == 3 && n.Inputs[0].ItemId == "bark_silver" && n.Outputs[0].Min == 10
                     && lower.Contains(n.Inputs[1].ItemId) && lower.Contains(n.Inputs[2].ItemId) && n.Inputs[1].ItemId != n.Inputs[2].ItemId
                     && made.Contains(n.Inputs[1].ItemId) && made.Contains(n.Inputs[2].ItemId), n.Id + " binds two lower glyphs, unlocked before it");
             }
@@ -814,7 +815,7 @@ static partial class Tests
         }
         Check(made.Count == 12 && made.IsSupersetOf(combos) && made.Contains("glyph_void") && made.Contains("glyph_soul"), "4 basic, 6 combination, 2 top glyphs");
 
-        // Inscription bark makes 2 Fire Glyphs per action, birch 1; the pick is saved.
+        // Inscription bark makes 10 Fire Glyphs per action, birch 5; the pick is saved.
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 }); AllMasters(g); // no doubles or keeps
         g.State.Skill("inscription").Xp = XpTable.XpForLevel(50);
         g.State.Bank.Add("bark_birch", 1);
@@ -827,7 +828,7 @@ static partial class Tests
         Check(g.SetMaterial("inscription", "inscribe_fire", "bark_inscription") && g.Yield(fire) == 2, "pick inscription bark");
         Check(g.StartSkill("inscription", "inscribe_fire", out why), "start: " + why);
         g.Tick(fire.ActionSeconds * 2 + 0.01);
-        Check(g.State.Bank.Count("glyph_fire") == 4 && g.State.Bank.Count("bark_inscription") == 0 && g.State.Bank.Count("bark_birch") == 1, "2 glyphs per inscription bark");
+        Check(g.State.Bank.Count("glyph_fire") == 20 && g.State.Bank.Count("bark_inscription") == 0 && g.State.Bank.Count("bark_birch") == 1, "10 glyphs per inscription bark");
         var saved = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         string pick;
         Check(saved.NodeMaterials.TryGetValue("inscribe_fire", out pick) && pick == "bark_inscription", "the pick is saved");
@@ -837,13 +838,14 @@ static partial class Tests
         Check(Dailies.MissingMaterials(g, t) == "Inscription Bark", "daily hint names the picked bark: " + Dailies.MissingMaterials(g, t));
         Check(g.SetMaterial("inscription", "inscribe_fire", "bark_birch") && !g.State.NodeMaterials.ContainsKey("inscribe_fire"), "the default needs no save entry");
 
-        // Steam: 1 silverbark + 2 water + 2 fire make 2 steam.
+        // Steam: 1 silverbark + 2 water + 2 fire make 10 steam.
         g.State.Bank.Add("bark_silver", 1); g.State.Bank.Add("glyph_water", 2);
+        long fires = g.State.Bank.Count("glyph_fire");
         Check(g.StartSkill("inscription", "inscribe_steam", out why), "bind steam: " + why);
         var steam = content.Node("inscription", "inscribe_steam");
         g.Tick(steam.ActionSeconds + 0.01);
-        Check(g.State.Bank.Count("glyph_steam") == 2 && g.State.Bank.Count("glyph_fire") == 2 && g.State.Bank.Count("glyph_water") == 0
-            && g.State.Bank.Count("bark_silver") == 0 && g.IsIdle, "2 steam from silverbark, water and fire");
+        Check(g.State.Bank.Count("glyph_steam") == 10 && g.State.Bank.Count("glyph_fire") == fires - 2 && g.State.Bank.Count("glyph_water") == 0
+            && g.State.Bank.Count("bark_silver") == 0 && g.IsIdle, "10 steam from silverbark, water and fire");
 
         // v7 saves: Frost glyphs, the Frost recipe and Frost Blast move to Storm.
         var v7 = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("p", "T", T0)));

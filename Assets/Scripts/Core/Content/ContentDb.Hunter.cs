@@ -84,9 +84,9 @@ namespace Lemrov
             var bowstring = new ItemStack("bowstring", 1);
             int stringValue = c.Item("bowstring").SellValue;
             foreach (var t in new[] {
-                new { Id = "horn", N = "Horn", Wear = 30, Horn = 60, Bar = "", Craft = 42, Mult = 3.4, Free = 0.10, Sec = 90.0, Xp = 40.0 },
-                new { Id = "titanhorn", N = "Titanhorn", Wear = 50, Horn = 150, Bar = "bar_titanium", Craft = 58, Mult = 4.75, Free = 0.15, Sec = 105.0, Xp = 58.0 },
-                new { Id = "starhorn", N = "Starhorn", Wear = 70, Horn = 300, Bar = "bar_starforged", Craft = 73, Mult = 6.25, Free = 0.20, Sec = 120.0, Xp = 78.0 } })
+                new { Id = "horn", N = "Horn", Wear = 30, Horn = 60, Bar = "", Craft = 42, Mult = 3.4, Free = 0.10, Sec = 90.0, Xp = 21.0 },
+                new { Id = "titanhorn", N = "Titanhorn", Wear = 50, Horn = 150, Bar = "bar_titanium", Craft = 58, Mult = 4.75, Free = 0.15, Sec = 105.0, Xp = 26.0 },
+                new { Id = "starhorn", N = "Starhorn", Wear = 70, Horn = 300, Bar = "bar_starforged", Craft = 73, Mult = 6.25, Free = 0.20, Sec = 120.0, Xp = 30.0 } })
                 foreach (var k in new[] {
                     new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Acc = 10, Str = 3, Later = 0, G = "Bows" },
                     new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Acc = 6, Str = 5, Later = 3, G = "Staves" } })

@@ -315,6 +315,9 @@ namespace Lemrov
             ActionSeconds = 3;
         }
 
+        /// <summary>How many of its main item one action makes with a material (the picker's "×5").</summary>
+        public int Makes(MaterialOption m) { return m.Yield * (Outputs.Count > 0 ? Outputs[0].Min : 1); }
+
         public double ProficiencyXpPerAction { get { return ProficiencyXp > 0 ? ProficiencyXp : Math.Max(1, ActionSeconds * GameRules.ProficiencyXpPerSecond); } }
     }
 

@@ -2,6 +2,17 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-25
+
+- Sorcery is far cheaper to keep up. Inscription writes 5 times the glyphs from the same bark: 5 from Birch Bark, 10 from Inscription Bark, and 10 (was 2) from every binding. An hour of casting now takes 1 to 2 hours of gathering and writing at most levels, about the same as Archery's arrows; it was up to 40. Monsters drop 3 to 4 times as many glyphs. Each glyph sells for less, so a sheet of bark is worth about the same (glyphs already in your bank sell for less too, and so do philters and staves)
+- Every skill now takes 250 to 500 hours to 99, gathering and making all your own materials. The skills whose goods you use most sit near the top
+- Crafting was by far the quickest skill (90 hours) and now takes about 475: bows, staves, totems, rings, amulets and skilling jewellery give less XP. Totems are still its best XP late on
+- Cooking (263 hours, now about 400) and Fletching (241, now about 410) give less XP, most of all at higher levels. The XP of a dish now goes by its level, and the first few dishes give a little more
+- Archery, Sorcery and Melee levels come slower: 0.23 XP a damage, was 0.4. Hitpoints and Slayer XP are the same
+- Farming and Husbandry: crops, trees and animals give 25 to 60% less XP, and Picking Vegetables and Shearing Sheep 12% more. With every plot or pen full they took 162 and 208 hours, now about 260. What they produce hasn't changed
+- Herblore potions and Arcana's philters give about 17% more XP, and Mining's rocks from Starsteel up (Ruby and Diamond too) 9%
+- Daily tasks that ask for arrows or glyphs ask for more of them, since a craft makes several
+
 ## 2026-12-24
 
 - Combat: the Eat button is ready again 1.5 seconds after your last bite (was 4), so eating by hand can save you in a hard fight. Auto-eat and Steady Breath now wait 3 seconds (was 4)

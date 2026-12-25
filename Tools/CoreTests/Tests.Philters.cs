@@ -28,12 +28,12 @@ static partial class Tests
     {
         var want = new[]
         {
-            new { Id = "storm_philter", Level = 57, Xp = 317.0, Sells = 299, Doses = 300, Kind = PotionKind.Combat, Words = "Leftover damage from a kill strikes the next monster, for 300 attacks" },
-            new { Id = "mist_philter", Level = 64, Xp = 357.0, Sells = 187, Doses = 300, Kind = PotionKind.Combat, Words = "1 in 8 enemy attacks passes through you, for 300 attacks" },
-            new { Id = "mirror_philter", Level = 70, Xp = 392.0, Sells = 291, Doses = 200, Kind = PotionKind.Skilling, Words = "Your reflection does every 12th action free, for 200 actions" },
-            new { Id = "midas_philter", Level = 77, Xp = 433.0, Sells = 453, Doses = 200, Kind = PotionKind.Skilling, Words = "What you gather also pays 20% of its price in coins, for 200 actions" },
-            new { Id = "void_philter", Level = 84, Xp = 474.0, Sells = 666, Doses = 400, Kind = PotionKind.Combat, Words = "Monsters fall at 10% HP, for 400 attacks" },
-            new { Id = "star_philter", Level = 92, Xp = 521.0, Sells = 741, Doses = 300, Kind = PotionKind.Skilling, Words = "Pets, wish orbs and rare drops are 25% likelier, for 300 actions" },
+            new { Id = "storm_philter", Level = 57, Xp = 370.0, Sells = 189, Doses = 300, Kind = PotionKind.Combat, Words = "Leftover damage from a kill strikes the next monster, for 300 attacks" },
+            new { Id = "mist_philter", Level = 64, Xp = 417.0, Sells = 57, Doses = 300, Kind = PotionKind.Combat, Words = "1 in 8 enemy attacks passes through you, for 300 attacks" },
+            new { Id = "mirror_philter", Level = 70, Xp = 458.0, Sells = 141, Doses = 200, Kind = PotionKind.Skilling, Words = "Your reflection does every 12th action free, for 200 actions" },
+            new { Id = "midas_philter", Level = 77, Xp = 505.0, Sells = 272, Doses = 200, Kind = PotionKind.Skilling, Words = "What you gather also pays 20% of its price in coins, for 200 actions" },
+            new { Id = "void_philter", Level = 84, Xp = 554.0, Sells = 366, Doses = 400, Kind = PotionKind.Combat, Words = "Monsters fall at 10% HP, for 400 attacks" },
+            new { Id = "star_philter", Level = 92, Xp = 609.0, Sells = 381, Doses = 300, Kind = PotionKind.Skilling, Words = "Pets, wish orbs and rare drops are 25% likelier, for 300 actions" },
         };
         int n = 0;
         foreach (var it in content.ItemList) if (it.Potion != null && it.Potion.Philter) n++;
