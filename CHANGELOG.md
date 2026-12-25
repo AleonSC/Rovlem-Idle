@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- What monsters drop of logs, ore, fibres and fish now goes by their level, replacing the cuts made earlier today: low
+  level materials are common from weak monsters and gone from level 60 up, middle ones build up from level 40, the best
+  ones from level 60. Skilling is still always the faster way. Seven high monsters drop an extra ore or fish,
+  the Wild Ox some Iron Ore, and the Troll no longer drops pike
 - The Straw Dummy now drops Basic Bark instead of Logs: 1, on a quarter of kills
 - The Wooden Dummy drops fewer Logs: 1 or 2 on a quarter of kills (was 2 to 4 on most)
 - Bandits drop fewer Oak Logs: 1 on a fifth of kills (was 2 to 4)

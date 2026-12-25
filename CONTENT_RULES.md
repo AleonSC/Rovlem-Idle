@@ -76,7 +76,7 @@ pass. Finish the content instead.
       The one exception is training armour (`ContentDb.Training.cs`): shop-only (`ShopPrice` > 0), level 1, no tier,
       bonuses under tier 1's (the `TrainingSupplies` test checks).
 - [ ] **Basic gear comes from skilling, and combat only adds to it** (owner's rule, 2026-12-25): a basic set's material is gathered by a skill around the level the set is worn
-      at, and a monster around that level drops it too, slower (a fibre on at most a quarter of kills, a hide at a quarter to a half of the skill's rate). Never a material only monsters give:
+      at, and a monster around that level drops it too, slower (a fibre on the monster drop curve below, a hide at a quarter to a half of the skill's rate). Never a material only monsters give:
       a drop only one monster has is for gear with effects.
 - [ ] A leather tier goes in `ContentDb.LeatherTiers` (its hide is added with it; give it a Hunter beast and a monster, and add them to the
       `LeatherTiersAndHides` test), a robe
@@ -84,7 +84,7 @@ pass. Finish the content instead.
       `RobeTiersAndFabrics` test; robes take no glyphs, and share the Crafting level and XP of the leather of their tier). Add the tier to `LEATHER`/`ROBES` in
       `Tools/ArtGen/art/style_armour.py`; `CRAFT_NODES` in `anim.py` picks them up. Their icons: leather in `art/item_icons/cloth.py`, its hide in `materials.py`, a robe and its fabric (folded cloth: `square`) in `robes.py`, its fibre in `farm.py` or `materials.py`.
 - [ ] A basic bow or staff is a row in `ContentDb.WoodWeapons` (one of each per wood, a wood every ten levels; its log needs a tree around that level and a monster that drops
-      a little of it (at most a quarter of kills), and a row in the `WoodWeaponTiers` test). Its art: the wood in `BOW_WOODS` (`Tools/ArtGen/anim.py`; it feeds `CRAFT_NODES` and the scenes), colours in `WEAPON_WOOD`
+      some of it on the monster drop curve, and a row in the `WoodWeaponTiers` test). Its art: the wood in `BOW_WOODS` (`Tools/ArtGen/anim.py`; it feeds `CRAFT_NODES` and the scenes), colours in `WEAPON_WOOD`
       (`art/crafting.py`; a totem wood is in `TOTEM_WOOD`), its stone in `STAFF_GEMS` (`art/ranged_magic.py`), icons in `BOWS`, `STAVES` and `LOGS` (`art/item_icons/weapons.py`,
       `materials.py`), held shapes in `BOW` and `STAFF` (`art/worn/held.py`): an outline no other tier has. A bow is two recipes: Crafting carves `unstrung_<bow>` and Fletching strings it (`fletch_<bow>`, in `SCENE_NODES["fletching"]`).
       A staff is two recipes too: Crafting carves `blank_<staff>`, and Inscription writes
@@ -469,10 +469,14 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       class and its `AREAS` line in `living_areas.py` (wide, and tall round `cx`). The art test checks.
 - [ ] Drops coins and at least one material (`Loop: every product feeds something` test).
 - [ ] Another skill's material in its drops (ore, logs, fish, gems, bark; not bones, feathers or hides) is `Drop.AsCargo` (a scouting report
-      doesn't roll it again) and stays under 75% of that skill's rate at the monster's combat level. Coins carry the value a change moves (not the
-      2026-12-25 cut to basic materials: owner's call).
-- [ ] Logs, ore, fibres and fish drop on at most a quarter of kills, in small stacks (owner, 2026-12-25): skilling is the
-      source and combat a top-up. The `CombatSideRates` test checks (kills an hour: melee gear of the level).
+      doesn't roll it again). Coins carry the value a change moves (not the 2026-12-25 changes to basic materials: owner's
+      call).
+- [ ] **The drop curve** (owner, 2026-12-25): logs, ore, fibres and fish come at a share of what skilling them gives an hour,
+      set by the monster's combat level L and the level the material is gathered at. Low (1-39): 50% x (60 - L) / 59, so
+      none from 60. Mid (40-59): 50% x (L - 40) / 59. High (60+): 25% x (L - 60) / 39. A mid or high material on a monster
+      up to 5 levels under its start is a 2% trace. A monster only drops materials around its own level or lower. Any
+      other skill's material (gems, eggs, meat) stays under 75% of that skill's rate. The `CombatSideRates` test checks
+      each drop against the curve (kills an hour: melee gear of the level).
 - Automatic: combat list (with your hit odds), queue, wiki and hover card, completion log, statistics. Add a row to `Combat()` in
   `Tools/Balance/Balance.cs` to see its rates.
 
