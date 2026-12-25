@@ -261,6 +261,8 @@ namespace Lemrov.Save
                 // v31 -> v32: every basic set is made from something you gather: seven sets are replaced, and Wool and the new Thistledown
                 // take tiers 3 and 4.
                 [31] = SetsFromSkilling,
+                // v32 -> v33: the Crocskin set has boots of its own, so Hunter's pair is the Mirecroc Boots.
+                [32] = MirecrocBoots,
             };
 
         /// <summary>v29 -> v30: every piece of leather becomes the piece worn at the same level now (Studded is Hard Leather, Hard
@@ -342,6 +344,12 @@ namespace Lemrov.Save
                     moves["craft_" + t.From + piece] = "craft_" + t.To + piece;
                 }
             MoveIds(d, moves, "craft_wool_");
+        }
+
+        /// <summary>v32 -> v33: Hunter's Crocskin Boots are the Mirecroc Boots, wherever the save names them, and so is their recipe.</summary>
+        static void MirecrocBoots(Dictionary<string, object> d)
+        {
+            MoveIds(d, new Dictionary<string, string> { { "crocskin_boots", "mirecroc_boots" }, { "craft_crocskin_boots", "craft_mirecroc_boots" } });
         }
 
         /// <summary>v28 -> v29: six nodes became hidden finds on one map tile each (NodeDef.HiddenTile). Charting enough of

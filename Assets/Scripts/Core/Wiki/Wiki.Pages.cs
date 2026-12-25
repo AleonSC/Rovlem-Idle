@@ -75,8 +75,8 @@ namespace Lemrov
                     foreach (var p in e.Set.Pieces) if (p != it.Id) o.Add("Set piece", c.Item(p).Name + (Gear.Worn(st, c.Item(p).Equip.Slot) == p ? "  ·  you're wearing it" : ""), Find(WikiKind.Item, p));
                 }
                 if (e.ArmourTier > 0)
-                    o.Add("Armour tier", e.ArmourTier + ": your helmet, body and legs tiers, averaged, against the tier a monster suggests (yours: "
-                        + ArmourTiers.Of(c, st) + ")");
+                    o.Add("Armour tier", e.ArmourTier + (ArmourTiers.Counts(e.Slot) ? ": your helmet, body and legs tiers, averaged, against the tier a monster suggests (yours: "
+                        + ArmourTiers.Of(c, st) + ")" : ": of its set. Only your helmet, body and legs count towards the tier a monster suggests"));
                 string armourStyle = Gear.ArmourStyle(e);
                 if (armourStyle != null) o.Add("Made for", (c.Skill(armourStyle) != null ? c.Skill(armourStyle).Name : armourStyle) + ": its accuracy and max hit only count with that style; its defence always does", Find(WikiKind.Skill, armourStyle));
                 if (e.Slot == EquipSlot.Weapon && c.Skill(e.SkillId) != null)

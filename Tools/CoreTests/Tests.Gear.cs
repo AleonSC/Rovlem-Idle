@@ -546,8 +546,8 @@ static partial class Tests
             bare.State.Skill(sk).Xp = XpTable.XpForLevel(25);
             geared.State.Skill(sk).Xp = XpTable.XpForLevel(25);
         }
-        foreach (var p in new[] { "sword", "helmet", "shield", "platelegs", "platebody" }) { geared.State.Bank.Add("iron_" + p, 1); }
-        Check(geared.EquipBest() == 5, "full iron worn");
+        foreach (var p in new[] { "sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody" }) { geared.State.Bank.Add("iron_" + p, 1); }
+        Check(geared.EquipBest() == 7, "full iron worn");
         var sk2 = content.Monster("skeleton");
         Check(CombatFormulas.PlayerMaxHit(content, geared.State) == CombatFormulas.PlayerMaxHit(content, bare.State) + content.Item("iron_sword").Equip.Strength
             + content.Item("iron_helmet").Equip.Strength + content.Item("iron_platelegs").Equip.Strength + content.Item("iron_platebody").Equip.Strength, "sword and plate add max hit");
@@ -566,7 +566,7 @@ static partial class Tests
     static void GearContent()
     {
         // Every metal makes every piece, from its own bars, and the piece is better than the metal before it.
-        foreach (var piece in new[] { "sword", "helmet", "shield", "platelegs", "platebody" })
+        foreach (var piece in new[] { "sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody" })
         {
             int prev = 0;
             foreach (var metal in GearMetals)
@@ -675,14 +675,15 @@ static partial class Tests
         for (int i = 0; i < tiers.Length; i++)
         {
             var t = tiers[i];
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < 5; k++)
             {
-                var id = t.Set + new[] { "_coif", "_chaps", "_body" }[k];
+                var id = t.Set + new[] { "_coif", "_chaps", "_body", "_gloves", "_boots" }[k];
+                int hides = k < 3 ? k + 1 : 1;
                 var e = content.Item(id).Equip;
                 Check(e.ArmourTier == i + 1 && e.Level == Math.Max(1, i * 10), id + " is tier " + (i + 1) + ", worn at " + e.Level);
                 var n = content.Node("crafting", "craft_" + id);
-                Check(n.Inputs.Count == 2 && n.Inputs.Exists(x => x.ItemId == "thread" && x.Count == 1) && n.Inputs.Exists(x => x.ItemId == t.Hide && x.Count == k + 1),
-                    id + ": " + (k + 1) + " " + t.Hide + " and one thread");
+                Check(n.Inputs.Count == 2 && n.Inputs.Exists(x => x.ItemId == "thread" && x.Count == 1) && n.Inputs.Exists(x => x.ItemId == t.Hide && x.Count == hides),
+                    id + ": " + hides + " " + t.Hide + " and one thread");
                 Check(content.Item(id).SellValue > last || k > 0, id + " sells for more than the tier before's");
                 if (k == 0) last = content.Item(id).SellValue;
             }
@@ -717,14 +718,15 @@ static partial class Tests
         for (int i = 0; i < tiers.Length; i++)
         {
             var t = tiers[i];
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < 5; k++)
             {
-                var id = t.Set + new[] { "_hat", "_robe_bottom", "_robe_top" }[k];
+                var id = t.Set + new[] { "_hat", "_robe_bottom", "_robe_top", "_gloves", "_boots" }[k];
+                int cloth = k < 3 ? k + 1 : 1;
                 var e = content.Item(id).Equip;
                 Check(e.ArmourTier == i + 1 && e.Level == Math.Max(1, i * 10), id + " is tier " + (i + 1) + ", worn at " + e.Level);
                 var n = content.Node("crafting", "craft_" + id);
-                Check(n.Inputs.Count == 2 && n.Inputs[0].ItemId == t.Cloth && n.Inputs[0].Count == k + 1 && n.Inputs[1].ItemId == "thread" && n.Inputs[1].Count == 1,
-                    id + " takes " + (k + 1) + " " + t.Cloth + " and one thread, nothing else");
+                Check(n.Inputs.Count == 2 && n.Inputs[0].ItemId == t.Cloth && n.Inputs[0].Count == cloth && n.Inputs[1].ItemId == "thread" && n.Inputs[1].Count == 1,
+                    id + " takes " + cloth + " " + t.Cloth + " and one thread, nothing else");
                 if (k == 0) Check(content.Item(id).SellValue > last, id + " sells for more than the tier before's");
                 if (k == 0) last = content.Item(id).SellValue;
             }
@@ -740,25 +742,64 @@ static partial class Tests
         // Tier 10 opens by level alone in every skill that feeds it.
         foreach (var top in new[] { content.Node("mining", "rock_rift_vein"), content.Node("hunter", "beast_bison"), content.Node("foraging", "rift_cocoons") })
             Check(top.LevelRequired == 90 && top.RequiresQuest == null, top.Id + " opens at 90, no quest");
-        // Made at the leather's level for the leather's XP, tier by tier. Every piece blocks less than the leather one, and a set has
+        // Made at the leather's level for the leather's XP, tier by tier. No piece blocks more than the leather one, and a set has
         // this much of the plate's defence: 60% at tier 1, rising to 80% from tier 5.
-        var share = new[] { 60, 63, 65, 74, 80, 80, 80, 80, 80, 80 };
+        var share = new[] { 60, 61, 64, 72, 80, 79, 80, 81, 80, 80 };
         for (int i = 0; i < tiers.Length; i++)
         {
-            double robes = 0, plate = 0;
-            for (int k = 0; k < 3; k++)
+            double robes = 0, plate = 0, leather = 0;
+            for (int k = 0; k < 5; k++)
             {
-                string robe = tiers[i].Set + new[] { "_hat", "_robe_bottom", "_robe_top" }[k], hide = StyleArmourTiers[0][i] + new[] { "_coif", "_chaps", "_body" }[k];
+                string robe = tiers[i].Set + new[] { "_hat", "_robe_bottom", "_robe_top", "_gloves", "_boots" }[k], hide = StyleArmourTiers[0][i] + new[] { "_coif", "_chaps", "_body", "_gloves", "_boots" }[k];
                 NodeDef a = content.Node("crafting", "craft_" + robe), b = content.Node("crafting", "craft_" + hide);
                 Check(a.LevelRequired == b.LevelRequired && a.Xp == b.Xp, robe + " is made at " + a.LevelRequired + " for " + a.Xp + " xp, " + hide + " at " + b.LevelRequired + " for " + b.Xp);
                 int def = content.Item(robe).Equip.Defence;
-                Check(def < content.Item(hide).Equip.Defence, robe + " blocks less than " + hide + ": " + def);
+                Check(k < 3 ? def < content.Item(hide).Equip.Defence || i == 0 && k == 0 : def <= content.Item(hide).Equip.Defence, robe + " blocks no more than " + hide + ": " + def);
                 robes += def;
-                plate += content.Item(PlateTiers[i] + new[] { "_helmet", "_platelegs", "_platebody" }[k]).Equip.Defence;
+                leather += content.Item(hide).Equip.Defence;
+                plate += content.Item(PlateTiers[i] + new[] { "_helmet", "_platelegs", "_platebody", "_gauntlets", "_boots" }[k]).Equip.Defence;
             }
+            Check(robes < leather && leather < plate, tiers[i].Set + " blocks less than the leather, and that less than the plate: " + robes + ", " + leather + ", " + plate);
             Check(Math.Round(100 * robes / plate) == share[i], tiers[i].Set + " has " + Math.Round(100 * robes / plate) + "% of plate's defence (want " + share[i] + "%)");
         }
         foreach (var gone in new[] { "apprentice_hat", "archmage_robe_top", "void_robe_bottom" }) Check(content.Item(gone) == null, gone + " is gone");
+    }
+
+    /// <summary>Every armour set has gloves and boots (owner, 2026-12-25): one bar, hide or fabric each, defence and nothing else, made and worn with the
+    /// rest of the set. A full set still blocks what its three pieces did before, give or take a point.</summary>
+    static void SetsHaveGlovesAndBoots()
+    {
+        // What the helmet, body and legs of each tier came to while they were the whole set.
+        var was = new[] {
+            new[] { 20, 35, 55, 68, 80, 95, 110, 125, 140, 190 }, new[] { 15, 26, 41, 56, 72, 85, 99, 112, 126, 171 }, new[] { 12, 22, 36, 50, 64, 76, 88, 100, 112, 152 } };
+        var pieces = new[] { new[] { "_helmet", "_platebody", "_platelegs", "_gauntlets", "_boots" }, new[] { "_coif", "_body", "_chaps", "_gloves", "_boots" }, new[] { "_hat", "_robe_top", "_robe_bottom", "_gloves", "_boots" } };
+        var slots = new[] { EquipSlot.Head, EquipSlot.Body, EquipSlot.Legs, EquipSlot.Gloves, EquipSlot.Boots };
+        for (int k = 0; k < 3; k++)
+            for (int t = 0; t < ArmourTiers.Max; t++)
+            {
+                string set = k == 0 ? PlateTiers[t] : StyleArmourTiers[k - 1][t];
+                var first = content.Item(set + pieces[k][0]).Equip;
+                int total = 0;
+                for (int i = 0; i < slots.Length; i++)
+                {
+                    var it = content.Item(set + pieces[k][i]);
+                    Check(it != null && it.Equip != null && it.Equip.Slot == slots[i], set + pieces[k][i] + " is a set's " + slots[i]);
+                    if (it == null || it.Equip == null) continue;
+                    var e = it.Equip;
+                    total += e.Defence;
+                    Check(e.SkillId == first.SkillId && e.Level == first.Level && e.ArmourTier == t + 1, it.Id + " is worn with the rest of its set");
+                    if (i < 3) continue;
+                    Check(e.Defence > 0 && e.Defence <= first.Defence && e.Accuracy == 0 && e.Strength == 0 && e.Effect == GearEffect.None, it.Id + " has defence alone, no more than the helmet: " + e.Defence);
+                    var n = content.Node(k == 0 ? "smithing" : "crafting", (k == 0 ? "smith_" : "craft_") + it.Id);
+                    var body = content.Node(k == 0 ? "smithing" : "crafting", (k == 0 ? "smith_" : "craft_") + set + pieces[k][1]);
+                    Check(n != null && n.Inputs[0].Count == 1 && n.Inputs[0].ItemId == body.Inputs[0].ItemId && n.LevelRequired < body.LevelRequired, it.Id + " takes one of what the body takes, before it");
+                }
+                Check(Math.Abs(total - was[k][t]) <= 1, set + " blocks " + total + " in five pieces, " + was[k][t] + " in three before");
+            }
+        // Hunter's own pairs and the skill gloves do something else: no defence.
+        foreach (var it in content.ItemList)
+            if (it.Equip != null && (it.Equip.Slot == EquipSlot.Gloves || it.Equip.Slot == EquipSlot.Boots) && it.Equip.Defence > 0)
+                Check(it.Equip.Effect == GearEffect.None && it.Equip.ArmourTier > 0, it.Id + ": defence or an effect, not both");
     }
 
     /// <summary>The Astral Rift: the endgame area past Drake's Spire, and the gear worn at 90 in every style.</summary>
@@ -809,7 +850,7 @@ static partial class Tests
             {
                 var g = NewGame();
                 foreach (var id in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(id, m.CombatLevel);
-                foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "shield" }) g.State.Bank.Add(metal + "_" + piece, 1);
+                foreach (var piece in new[] { "sword", "helmet", "platebody", "platelegs", "gauntlets", "boots", "shield" }) g.State.Bank.Add(metal + "_" + piece, 1);
                 g.EquipBest();
                 double lost = CombatFormulas.HpLostPerKill(c, g.State, m);
                 Check(lost < last && CombatFormulas.ThreatOf(c, g.State, m) != Threat.Deadly, mid + " in " + metal + ": " + Math.Round(lost) + " HP a kill, not Deadly");

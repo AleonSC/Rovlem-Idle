@@ -132,7 +132,7 @@ namespace Lemrov
                     From = new[] { new ItemStack("hide_fox", 150), new ItemStack("hide_leather", 60) } },
                 new { Id = "boartusk_gloves", N = "Boar-Tusk Gloves", Slot = EquipSlot.Gloves, Wear = 20, Craft = 29, Sec = 75.0, Xp = 5.5, E = GearEffect.Ambush, V = 0.5,
                     From = new[] { new ItemStack("hide_pig", 150), new ItemStack("hide_fox", 50) } },
-                new { Id = "crocskin_boots", N = "Crocskin Boots", Slot = EquipSlot.Boots, Wear = 40, Craft = 48, Sec = 90.0, Xp = 9.0, E = GearEffect.Shelter, V = 0.04,
+                new { Id = "mirecroc_boots", N = "Mirecroc Boots", Slot = EquipSlot.Boots, Wear = 40, Craft = 48, Sec = 90.0, Xp = 9.0, E = GearEffect.Shelter, V = 0.04,
                     From = new[] { new ItemStack("hide_bog", 200), new ItemStack("fang", 15) } },
                 new { Id = "ramhorn_gloves", N = "Ramhorn Gloves", Slot = EquipSlot.Gloves, Wear = 40, Craft = 49, Sec = 90.0, Xp = 9.0, E = GearEffect.Crit, V = 0.02,
                     From = new[] { new ItemStack("horn", 250), new ItemStack("hide_pig", 100), new ItemStack("bar_titanium", 10) } },

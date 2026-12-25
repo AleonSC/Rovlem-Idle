@@ -741,6 +741,24 @@ static partial class Tests
         Check(prof["craft_wool_hat"] == 10 && prof["craft_thistledown_hat"] == 20 && prof["craft_cloth_wool"] == 30 && s.Stats.Get(Stat.ItemGained("emberweave_robe_top")) == 3, "proficiency and statistics follow the tier");
     }
 
+    static void MigrateV32Mirecroc()
+    {
+        // The Crocskin set has boots of its own: Hunter's pair, and what you were making of it, is the Mirecroc Boots now.
+        var d = Json.ParseObject(SaveSerializer.ToJson(GameState.CreateNew("old", "Old", T0)));
+        d["version"] = 32L;
+        d["bank"] = new List<object> { new Dictionary<string, object> { { "id", "crocskin_boots" }, { "n", 2L } }, new Dictionary<string, object> { { "id", "crocskin_body" }, { "n", 1L } } };
+        d["equipment"] = new Dictionary<string, object> { { "Boots", "crocskin_boots" }, { "Head", "crocskin_coif" } };
+        d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "crafting" }, { "node", "craft_crocskin_boots" }, { "timer", 0.5 } };
+        Json.GetObject(d, "skills")["crafting"] = new Dictionary<string, object> { { "xp", 500000.0 }, { "proficiency", new Dictionary<string, object> { { "craft_crocskin_boots", 10.0 } } } };
+        Json.GetObject(d, "stats")["item.gained.crocskin_boots"] = 3.0;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.Bank.Count("mirecroc_boots") == 2 && s.Bank.Count("crocskin_boots") == 0 && s.Bank.Count("crocskin_body") == 1, "bank: the boots alone are renamed");
+        Check(Gear.Worn(s, EquipSlot.Boots) == "mirecroc_boots" && Gear.Worn(s, EquipSlot.Head) == "crocskin_coif", "worn: too");
+        Check(content.Item("mirecroc_boots").Equip.Effect == GearEffect.Shelter && content.Item("crocskin_boots").Equip.Effect == GearEffect.None, "and it still does what it did");
+        Check(s.CurrentAction != null && s.CurrentAction.NodeId == "craft_mirecroc_boots", "the work goes on");
+        Check(s.Skill("crafting").ProficiencyXp["craft_mirecroc_boots"] == 10 && s.Stats.Get(Stat.ItemGained("mirecroc_boots")) == 3, "proficiency and statistics follow");
+    }
+
     static void MigrateV20Nails()
     {
         // Nails are smithed now: an action, queue step or daily task on a Construction nail recipe follows it to Smithing,

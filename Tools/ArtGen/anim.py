@@ -983,7 +983,7 @@ def target_clips(skill, node_id):
 MAP_TABLE = ["draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
 
 # Smithed gear (ContentDb.SmithedGear) and workplaces (ContentDb.Workplaces): recipe smith_<item> makes <item>.
-GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "helmet", "shield", "platelegs", "platebody")]
+GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody")]
 SMITH_WORKPLACES = ["tool_chest", "mine_cart", "iron_stove", "wheelbarrow", "crowbar"]
 # Thieving's lockpicks (ContentDb.Lockpicks): smith_<item> makes <item>; the bronze tier keeps the id "lockpicks".
 SMITH_PICKS = ["lockpick_copper", "lockpicks", "lockpick_iron", "lockpick_steel", "lockpick_duskite", "lockpick_starsteel"]
@@ -997,8 +997,8 @@ CRAFT_NODES = (["craft_bowstring", "craft_unstrung_crude_bow", "craft_crude_staf
                + ["craft_%s_amulet" % m for m in ("bronze", "iron", "steel", "duskite", "starsteel", "aurorite")] + ["craft_gold_ring"] + ["craft_%s_ring" % g for g in artgen.GEMS]
                + ["craft_%s_%s_%s" % (m, g, k) for g in artgen.JEWEL_GEMS for m in artgen.JEWEL_METALS for k in ("band", "pendant")]
                + ["craft_%s%s" % (k, w) for w in BOW_WOODS for k in ("unstrung_bow_", "blank_staff_")] + ["craft_bark_inscription"]
-               + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "chaps", "body")]
-               + ["craft_" + f for f in craft_bench.FABRICS] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "robe_bottom", "robe_top")]
+               + ["craft_thread"] + ["craft_%s_%s" % (t, p) for t in artgen.LEATHER for p in ("coif", "gloves", "boots", "chaps", "body")]
+               + ["craft_" + f for f in craft_bench.FABRICS] + ["craft_%s_%s" % (t, p) for t in artgen.ROBES for p in ("hat", "gloves", "boots", "robe_bottom", "robe_top")]
                + ["craft_logging_camp", "craft_rowboat", "craft_foragers_basket", "craft_bellows", "craft_scribes_desk", "craft_fletchers_bench",
                   "craft_skiff", "craft_ship", "craft_raft", "craft_altar", "craft_apothecary_table", "craft_arcane_lectern", "craft_hay_rack", "craft_carpenters_bench", "craft_hunting_blind"]
                + ["craft_" + g for g in craft_bench.HUNTING_GEAR + craft_bench.HUNTING_SETS]
@@ -1700,17 +1700,17 @@ def fight_kit(kit):
 PREVIEW_KITS = [
     (),
     ("bronze_sword",),
-    ("iron_sword", "iron_helmet", "iron_platebody", "iron_platelegs", "iron_shield"),
-    ("astralite_sword", "astralite_helmet", "astralite_platebody", "astralite_platelegs", "starward_aegis"),
+    ("iron_sword", "iron_helmet", "iron_platebody", "iron_platelegs", "iron_shield", "iron_gauntlets", "iron_boots"),
+    ("astralite_sword", "astralite_helmet", "astralite_platebody", "astralite_platelegs", "starward_aegis", "astralite_gauntlets", "astralite_boots"),
     ("drakefang", "bone_helmet", "frostplate", "aurorite_platelegs", "wyvern_shield"),
     ("troll_club", "golem_helm", "starsteel_platebody", "duskite_platelegs", "lamplighter_lantern"),
-    ("wraith_blade", "steel_helmet", "steel_platebody", "steel_platelegs", "steel_shield"),
+    ("wraith_blade", "steel_helmet", "steel_platebody", "steel_platelegs", "steel_shield", "steel_gauntlets", "steel_boots"),
     ("crude_bow", "leather_coif", "leather_body", "leather_chaps"),
-    ("bow_yew", "stonehide_coif", "stonehide_body", "stonehide_chaps"),
-    ("bow_astral", "rifthide_coif", "rifthide_body", "rifthide_chaps"),
+    ("bow_yew", "stonehide_coif", "stonehide_body", "stonehide_chaps", "stonehide_gloves", "stonehide_boots"),
+    ("bow_astral", "rifthide_coif", "rifthide_body", "rifthide_chaps", "rifthide_gloves", "rifthide_boots"),
     ("crude_staff", "linen_hat", "linen_robe_top", "linen_robe_bottom"),
-    ("staff_maple", "lotus_hat", "lotus_robe_top", "lotus_robe_bottom"),
-    ("staff_astral", "astral_hat", "astral_robe_top", "astral_robe_bottom"),
+    ("staff_maple", "lotus_hat", "lotus_robe_top", "lotus_robe_bottom", "lotus_gloves", "lotus_boots"),
+    ("staff_astral", "astral_hat", "astral_robe_top", "astral_robe_bottom", "astral_gloves", "astral_boots"),
 ]
 
 

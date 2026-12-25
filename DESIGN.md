@@ -75,7 +75,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   level 1, like shrimp, up to 15.2s at 99, rising fastest early), teas take 2s (Nettle) rising each tier to 4.4s
   (Starbloom), and potions take 10s at level 1 rising evenly to 30s at 95. A dish's XP goes by its level too: 21.6K an hour
   of cooking at 1, about 40K at 40 and 48K at 99.
-  Leather and robes take 4s per hide or fabric (coif or hat 4s, chaps or bottom 8s, body or top 12s). Charted-land
+  Leather and robes take 4s per hide or fabric (coif or hat, gloves and boots 4s, chaps or bottom 8s, body or top 12s). Charted-land
   nodes don't count when pacing a recipe (they're a bonus for exploring), unless nothing else gathers the item (mint).
 - **Hours to 99**: every skill takes 250 to 500 hours, at base speed (no upgrades, crew, pets or boosts), from nothing, with
   every material gathered and made by you. Skills whose goods you use all the time sit near the top. With the materials
@@ -398,14 +398,14 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   own look: a quilted padded cap, jacket and trousers (Melee), a headband, target vest and leg wraps (Archery), and a
   novice's floppy cap, patched smock and baggy trousers (Sorcery). Gear starts at ×1, other supplies at ×10 (any amount can be picked).
 - **Gear**: 11 slots (weapon, shield, head, body, legs, gloves, boots, cape, amulet, ring, ammo), plus 2 pockets for totems and pocket items. Plate, swords, leather and robes come in a tier every 10 levels (1 to
-  90); bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95) and, made of Hunter's horn, at 30/50/70, with the same bonuses
+  90), each armour set in five pieces: head, body, legs, gloves (plate's are gauntlets) and boots; bows and staves at 1/10/20/40/60/80/90 (the Astral Bow and Staff at 95) and, made of Hunter's horn, at 30/50/70, with the same bonuses
   as the plate worn at that level. Style armour adds attack only for its style; defence always counts and
   soaks a share of each hit. Each skill keeps its own gear in 3 loadouts, put on when you start it (the top-bar Gear button opens on the shown skill's
   loadouts, else on the last skill you visited or put gear into); combat has 3 per
   style (Melee, Archery, Sorcery), and a style's loadouts only take that style's weapons. In the bank, Equip opens on the gear's own style set (a bow or leather on
   Archery, a sword or plate on Melee, a staff or robes on Sorcery). The Combat panel, top to bottom:
   a header like a skill page's for the style you fight with (its level, XP bar and proficiency), the fight scene (you wear
-  your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; with a sword you stand on guard,
+  your equipped weapon, helmet, body, legs, shield, cape, boots and gloves, your outfit hidden under them, and every tier has its own shape; in armour without its gloves or boots your hands are bare and your shoes plain brown; with a sword you stand on guard,
   blade up and shield out front, raise it over your head and chop down, the shield swinging back as you turn and up to block when hit; your
   the enemy is drawn to its size, from a chicken or a goblin about as tall as you to giants and titans twice your height, with its own wind-up, blow,
   flinch and death; the drake's fire and the Hollow Star's beam reach you from where they stand; your
@@ -435,7 +435,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | 10 | Harefoot Boots | 18 | 120 Leather Hide | the next monster comes 1s sooner |
   | 20 | Foxtail Cape | 28 | 150 Fox Pelt, 60 Leather Hide | 3% double loot |
   | 20 | Boar-Tusk Gloves | 29 | 150 Pigskin, 50 Fox Pelt | your first hit on each monster does +50% |
-  | 40 | Crocskin Boots | 48 | 200 Croc Hide, 15 Fang | 4% less damage taken |
+  | 40 | Mirecroc Boots | 48 | 200 Croc Hide, 15 Fang | 4% less damage taken |
   | 40 | Ramhorn Gloves | 49 | 250 Horn, 100 Pigskin, 10 Titanium Bars | +2% critical chance |
   | 60 | Golden Fleece Mantle | 68 | 1,000 Fur, 1 Golden Fleece | 8% double loot |
   | 70 | Frostpaw Boots | 78 | 200 Frost Pelt, 300 Fur, 10 Starforged Bars, 1 Ghost Pelt | monsters attack 6% slower (not in Cautious) |
@@ -485,16 +485,19 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | Wolfpelt | Archery | 75 Fang, 100 Fur | 150 Fang, 200 Fur | 225 Fang, 300 Fur, 1 Dire Pelt | +3% critical chance |
   | Staghorn | Sorcery | 100 Horn, 20 Musk, 50 Fur | 200 Horn, 40 Musk, 100 Fur | 300 Horn, 60 Musk, 150 Fur, 1 Crowned Antler | 15% of casts use no glyphs |
 
-  The number by each piece is its Crafting level. The bonus adds to gear that does the same: 12% less damage with Crocskin Boots, 35% free casts with the best
-  horn staff.
+  The number by each piece is its Crafting level. The bonus adds to gear that does the same: 12% less damage with Mirecroc Boots, 35% free casts with the best
+  horn staff. A Hunter's set stays three pieces: wear Starsteel, Stonehide or Mothsilk gloves and boots with it for a full set's defence, or a Hunter's pair for its effect.
+- **Gloves and boots**: one pair of each in every plate, leather and robe set, for 1 bar, hide or fabric each (and 1 thread, but for plate). They have defence and nothing else.
+  A set's defence is split over its five pieces at about 3 head, 8 body, 5 legs, 2 gloves, 2 boots, and comes to what the first three alone gave before, so three pieces have
+  about 80% of it. Hunter's gloves and boots are the other choice for those two slots: an effect and no defence.
 - **Armour tiers**: every helmet, body and legs piece has an armour tier, 1 to 10 (one every 10 levels), shown on the
   item: copper, leather and linen robes are tier 1 (worn at 1), then bronze/hard leather/cotton 2 (10), iron/snakeskin/wool
   3 (20), steel/pigskin/thistledown 4 (30), titanium/crocskin/lotus 5 (40), duskite/frostfur/sea silk 6
   (50), starsteel/stonehide/mothsilk and Hunter's three sets 7 (60), starforged/shadowhide/nightbloom 8 (70), aurorite/mammoth/emberweave 9 (80),
-  astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3, Golem Helm 5, Frostplate 7). From the Goblin
+  astralite/rifthide/astral 10 (90). Rare pieces carry their own (Bone Helmet 3 with 10 defence, Golem Helm 5 with 18, Frostplate 7 with 51). From the Goblin
   (tier 1) on, each monster suggests a tier (a label only); tier 4 is the Giant Spider's and the Troll Cave's, 6 the Snow Wolf's and the Harpy's, 7 the Gem Moth's too, 8 the Will-o'-Wisp's, 9 the Phoenix's too. Your tier is the
-  average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0).
-- **Leather, tier by tier** (Archery; coif 1 hide, chaps 2, body 3, and 1 thread each): one animal a tier. Hunter catches it; monsters around that level drop it too, slower.
+  average of your helmet, body and legs, rounded down (an empty slot, a skilling outfit or thieving gear counts as 0). Gloves and boots don't count, so a pair with an effect never lowers it.
+- **Leather, tier by tier** (Archery; coif, gloves and boots 1 hide each, chaps 2, body 3, and 1 thread each): one animal a tier. Hunter catches it; monsters around that level drop it too, slower.
 
   | Tier (worn at) | Set | Made from | Hunter's beast | Monsters |
   |---|---|---|---|---|
@@ -510,7 +513,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | 10 (90) | Rifthide | Rift Hide | Rift Bison 90 | Rift Stalker (93) |
 
   Fox Pelt (Red Fox) is Hunter's alone, for its own gear. Troll, Wyvern and Drake Hides still drop: burnt as offerings, and the last two go in potions.
-- **Robes, tier by tier** (Sorcery; hat 1 fabric, bottom 2, top 3, and 1 thread each, all by Crafting): one fabric a tier, no glyphs. Crafting weaves every fabric from
+- **Robes, tier by tier** (Sorcery; hat, gloves and boots 1 fabric each, bottom 2, top 3, and 1 thread each, all by Crafting): one fabric a tier, no glyphs. Crafting weaves every fabric from
   a fibre another skill gathers (2 of flax or cotton, 3 of the others); monsters around that level drop the fibre too, at about 62% of that skill's rate.
 
   | Tier (worn at) | Set | Woven from (Crafting) | Skill | Monster |

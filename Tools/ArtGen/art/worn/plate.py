@@ -1,7 +1,7 @@
 """The ten plate sets as pixel rows, side view (columns from x 6 of the 48 px fight frame, like outfit_art.SIDE).
 1 2 3 4 the metal light to dark; the rest: pixels.FIXED and each set's own letters."""
 
-HEAD, BODY, LEGS = {}, {}, {}
+HEAD, BODY, LEGS, BOOTS = {}, {}, {}, {}
 
 # ---- helmets
 HEAD["copper"] = (11, """
@@ -325,7 +325,7 @@ BODY["astralite"] = (23, """
 ...55555z6555556 6
 ...z5.z5.5z.5z.5z""")
 
-# ---- legs (y 37-45: thigh, knee, greave, foot)
+# ---- legs (y 37-45: thigh, knee, greave), in plain shoes: the set's own feet are its BOOTS
 LEGS["copper"] = (37, """
 ....TTTt.Tttt
 ....TTTt.Tttt
@@ -342,7 +342,7 @@ LEGS["bronze"] = (37, """
 ....1223.2233
 ....1223.2233
 ....1223.2233
-....2233.2333
+....kkkK.kkKK
 ....kkkkKkkkkK""")
 LEGS["iron"] = (37, """
 ....3434.4343
@@ -351,8 +351,8 @@ LEGS["iron"] = (37, """
 ....3333.3333
 ....1223.2233
 ....1223.2233
-....2233.2333
-...2223332222 33""")
+....kkkK.kkKK
+....kkkkKkkkkK""")
 LEGS["steel"] = (37, """
 ....1223.2233
 ....1223.2233
@@ -360,8 +360,8 @@ LEGS["steel"] = (37, """
 ...GGGGG.GGGGG
 ....1223.2233
 ....1223.2233
-....1223.2233
-...22223332222 33""")
+....kkkK.kkKK
+....kkkkKkkkkK""")
 LEGS["titanium"] = (37, """
 ....1223.2233
 ....3333.3333
@@ -369,8 +369,8 @@ LEGS["titanium"] = (37, """
 ....3333.3333
 ....1223.2233
 ....3333.3333
-....1223.2233
-...12222312222 33""")
+....kkkK.kkKK
+....kkkkKkkkkK""")
 LEGS["duskite"] = (37, """
 ....2233.2333
 ....2233.2333
@@ -378,8 +378,8 @@ LEGS["duskite"] = (37, """
 ...4zz4.4zz44
 ....2233.2333
 ....2333.2333
-....2233.2333
-...22333322233 44""")
+....kkkK.kkKK
+....kkkkKkkkkK""")
 LEGS["starsteel"] = (37, """
 ....1223.2233
 ....1223.2233
@@ -387,8 +387,8 @@ LEGS["starsteel"] = (37, """
 ..wWGGGwWGGG
 ....1223.2233
 ....1223.2233
-....1223.2233
-...22223332222 33""")
+....kkkK.kkKK
+....kkkkKkkkkK""")
 LEGS["starforged"] = (37, """
 ....1223.2233
 ....1223.2233
@@ -396,8 +396,8 @@ LEGS["starforged"] = (37, """
 ...G2z2G.G2z2G
 ....1z23.2z33
 ....1z23.2z33
-....1223.2233
-...GGGG33GGGG33""")
+....kkkK.kkKK
+....kkkkKkkkkK""")
 LEGS["aurorite"] = (37, """
 ....1223.2233
 ....1223.2233
@@ -405,19 +405,91 @@ LEGS["aurorite"] = (37, """
 ....GGG..GGG
 ....1223.2233
 ....1G23.2G33
-....1223.2233
-...1222G31222G3""")
+....kkkK.kkKK
+....kkkkKkkkkK""")
 LEGS["astralite"] = (37, """
 ....1223.2233
 ....1223.2233
 ...AAAAA.AAAAA
 ...A1Z2A.A1Z2A
 ....1223.2233
-....1z23.2z33
 ....1223.2233
-...AAA233AAA233""")
+....kkkK.kkKK
+....kkkkKkkkkK""")
 
-# Each set's own letters (its cloth, crystals and glow); the glove (hand, rim) the fist wears.
+# ---- boots (to y 44, over the legs: high ones reach the shin)
+BOOTS["copper"] = (41, """
+...12222.12223
+....kkkK.kkKK
+....k122.k1223
+....k22223k2223""")
+BOOTS["bronze"] = (40, """
+...RrRrR.RrRrR
+...GGGGG.GGGGG
+....1223.2233
+....1223.2233
+...1222312222 3""")
+BOOTS["iron"] = (39, """
+...34343.43434
+...43434.34343
+....1223.2233
+....KKYK.KKYK
+....2233.2333
+...2223332222 33""")
+BOOTS["steel"] = (39, """
+...55556.55566
+...GGGGG.GGGGG
+....1223.2233
+....1223.2233
+....GGGG.GGGG
+...12223312223 33""")
+BOOTS["titanium"] = (39, """
+...55556.55566
+...12223.12233
+....3333.3333
+....1223.2233
+....3333.3333
+...1222231222 23""")
+BOOTS["duskite"] = (38, """
+...4...4.4...4
+...24.43.24.43
+...12z33.12z33
+....2233.2333
+....2z33.2z33
+....2233.2333
+...22333422333 44""")
+BOOTS["starsteel"] = (39, """
+...WwWwW.WwWwW
+...GGGGG.GGGGG
+....1223.2233
+....1Z23.2Z33
+....1223.2233
+...GG2233GG2233""")
+BOOTS["starforged"] = (39, """
+...GGGGG.GGGGG
+...G2z2G.G2z2G
+....1z23.2z33
+....1z23.2z33
+....GGGG.GGGG
+...12zz3312zz33""")
+BOOTS["aurorite"] = (38, """
+...G...G.G...G
+...GG.GG.GG.GG
+...1GYG3.1GYG3
+....1G23.2G33
+....1223.2233
+....1223.2233
+...1222G31222G3""")
+BOOTS["astralite"] = (38, """
+A
+AA..AAAA.AAAA
+.AA.1223.1223
+.AAA1z23.1z33
+..AA1Z23.1Z33
+....1223.1223
+...AAA223AAA223""")
+
+# Each set's own letters (its cloth, crystals and glow).
 OWN = {
     "copper": {}, "bronze": {}, "iron": {},
     "steel": {"5": "#3d62a8", "6": "#2a4478"},
@@ -428,3 +500,6 @@ OWN = {
     "aurorite": {"z": "#f4ffb8", "Z": "#ffffff", "Y": "#fff3a8"},
     "astralite": {"A": "#e8d9a0", "z": "#ffe9a8", "Z": "#ffffff", "5": "#2a2660", "6": "#1c1944"},
 }
+# The gauntlets: the letters of (hand, rim).
+GLOVES = {"copper": ("2", "K"), "bronze": ("2", "G"), "iron": ("2", "3"), "steel": ("2", "G"), "titanium": ("2", "5"), "duskite": ("2", "4"),
+          "starsteel": ("2", "G"), "starforged": ("2", "G"), "aurorite": ("2", "G"), "astralite": ("2", "A")}

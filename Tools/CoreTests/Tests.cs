@@ -273,6 +273,7 @@ static partial class Tests
         Run("Gear ladder: plate, leather and robes every 10 levels, bows and staves at 1/10/20/40/60/80/90, the same bonus steps", GearLadder);
         Run("Gear: the leather tiers, their hides and who drops them", LeatherTiersAndHides);
         Run("Gear: the robe tiers, their fabrics and where each comes from", RobeTiersAndFabrics);
+        Run("Gear: every armour set has gloves and boots, its defence split five ways", SetsHaveGlovesAndBoots);
         Run("Food: fish ladder from Fishing through Cooking", FoodLadder);
         Run("Late monsters: beatable with the matching gear and food", LateMonsters);
         Run("Totems: pockets, bonus, charges, stack, swap, placeholder, save", TotemRules);
@@ -294,6 +295,7 @@ static partial class Tests
         Run("Saves: v29 moves each leather piece to its tier's new set; hides stay", MigrateV29Leather);
         Run("Saves: v30 renames each robe to its tier's new set", MigrateV30Robes);
         Run("Saves: v31 moves each replaced set and its material to its tier's new one", MigrateV31Sets);
+        Run("Saves: v32 renames Hunter's Crocskin Boots to Mirecroc Boots", MigrateV32Mirecroc);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
         Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
         Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);

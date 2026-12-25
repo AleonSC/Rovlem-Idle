@@ -356,7 +356,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     Training Yard (Straw, Wooden and Armoured Dummy: barely hit back, low XP; 20 dummy kills open) → Town
     Outskirts (Chicken, Cow, Goblin) → Forest Road (Bandit, Wild Ox) → Old Barrow (Skeleton, Barrow Viper) → Troll Hills (Troll, Giant Spider) → Wyvern Crags
     (Wyvern, Snow Wolf, Harpy) → Deep Quarry (Stone Golem, Gem Moth) → Hollow Marsh (Wraith, Will-o'-Wisp) → Frostreach (Frost Giant) → Drake's Spire (Elder
-    Drake, Phoenix) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-10; your tier is the average of helmet, body and legs): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
+    Drake, Phoenix) → Astral Rift (Rift Stalker, Astral Titan; combat 93/98); 25 kills each after the yard. From the Goblin on each monster suggests an armour tier (`MonsterDef.ArmourTier`, `ArmourTiers.cs`, 1-10; your tier is the average of helmet, body and legs, never gloves and boots): a label only, shown as "TIER N" on the portrait; gear stats and the eat cap decide the fight.
     The Rift (and Mining's Rift Vein at 90) gives astralite ore, rift hides (Hunter's Rift Bison too) and rift cocoons (Foraging's too), for the gear worn at 90, and drops a Riftwalker's Ring and a Titan's Heart (jewellery worn at 90).
     `Game.StartCombat` refuses a locked area (the queue warns and skips it; daily kill tasks only pick open areas).
     Open areas are saved as `"areas"` (additive); on load, any area you have a kill in or beyond opens, so old saves
@@ -384,7 +384,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `CombatLoadout` carries it into the fight. The forecasts (time per kill, damage taken) count all but Leech, as they leave out the lifesteal talent.
   - **Armour sets** (`Core/Combat/ArmourSets.cs`, `EquipStats.Set`, `GameContent.ArmourSetList`): a helmet, body and legs that do one gear effect together, on top of
     their stats. The bonus counts while you wear all three and fight with their style (`ArmourSet.Full`; `GearEffects.Of` adds it). Hunter's three (`HunterSets`, worn at
-    60, the stats of Starsteel, Wyvern Hide and Arcane): Bearhide `Shelter` 8%, Wolfpelt `Crit` 3%, Staghorn `Thrift` 15% (casts that use no glyphs, added to a horn
+    60, the stats of Starsteel, Stonehide and Mothsilk): Bearhide `Shelter` 8%, Wolfpelt `Crit` 3%, Staghorn `Thrift` 15% (casts that use no glyphs, added to a horn
     staff's). Hovers and the wiki say the bonus and how many of the three you wear. Of two pieces with the same stats, "Equip best" takes the one from a set.
     (Not `GearSets`, the loadouts you save.)
   - **Armour soaks damage**: gear defence D cuts a monster's hits by D / (D + 2 × its combat level)
@@ -398,19 +398,21 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     `CombatFormulas.OutpacesFood` (Deadly tag) is true when food can't keep up on average, or when its hits between two
     bites take you from the eat line to 0 too often (`BurstMargin` standard deviations); `IsDangerous` still warns when
     one hit can finish you from the eat line. `AnHourAtItsTier` fights every monster for an hour to check.
-  - Smithing makes a sword, helmet, shield, platelegs and platebody in copper, bronze, iron, steel, titanium,
+  - **An armour set is five pieces** (`ContentDb.SetDef` 3, 8, 5, 2, 2: head, body, legs, gloves, boots; the `SetsHaveGlovesAndBoots` test). Gloves and boots take 1 bar, hide or
+    fabric and have defence alone. They carry their set's `ArmourTier` (`ArmourTiers.HasTier`), but only head, body and legs count towards yours (`ArmourTiers.Counts`).
+  - Smithing makes a sword, gauntlets, helmet, boots, shield, platelegs and platebody in copper, bronze, iron, steel, titanium,
     duskite, starsteel, starforged, aurorite and astralite (armour tiers 1-10, worn at 1, 10, 20 ... 90; Smithing from
     wear + 2, astralite 95-99 from the Astral Rift's ore). Leather and robes match the plate worn at their level. Rare monster-only pieces: Bone Helmet (Skeleton), Troll Club (Troll), Wyvern Scale Shield (Wyvern),
     Golem Helm (Stone Golem), Wraith Blade (Wraith), Frostplate Body (Frost Giant), Drakefang (Elder Drake).
-  - Crafting makes **leather** (Archery: coif 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
+  - Crafting makes **leather** (Archery: coif, gloves and boots 1 hide, chaps 2, body 3, + 1 Thread from flax) in Leather, Hard Leather,
     Snakeskin, Pigskin, Crocskin, Frostfur, Stonehide, Shadowhide, Mammoth and Rifthide (wear 1, 10 ... 90;
     Crafting 6-96). **Basic gear comes from skilling, and combat only adds to it** (the owner's rule): one animal a tier, a Hunter beast that opens around the wear level and a
-    monster that drops the same hide slower (`ContentDb.LeatherTiers`; the `LeatherTiersAndHides` test). Drops only one monster has are kept for later gear with effects. And **robes** (Sorcery: hat 1 fabric, bottom 2, top 3,
+    monster that drops the same hide slower (`ContentDb.LeatherTiers`; the `LeatherTiersAndHides` test). Drops only one monster has are kept for later gear with effects. And **robes** (Sorcery: hat, gloves and boots 1 fabric, bottom 2, top 3,
     + 1 Thread, no glyphs) in Linen, Cotton, Wool, Thistledown, Lotus, Sea Silk, Mothsilk, Nightbloom, Emberweave and Astral, worn at 1, 10 ... 90, made at the leather's
     Crafting level and XP of the same tier (6-96), with 60% of plate's defence at tier 1 rising to 80% from tier 5.
     One fabric a tier, all woven by Crafting from a fibre (`RobeTier.Fibre`; the `RobeTiersAndFabrics` test): Foraging's flax, cotton, thistledown, lotus stems, moth
     cocoons, nightbloom and rift cocoons, Husbandry's wool, Fishing's clam beards and Farming's ember cotton. A monster around the wear level drops each fibre at about 62% of
-    that skill's rate. Saves before v32 had Troll Hide, Wyvern, Drakehide, Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix sets: each became the new set of its tier (`SetsFromSkilling`).
+    that skill's rate. Saves before v32 had Troll Hide, Wyvern, Drakehide, Shroud, Spider Silk, Harpy Feather, Wispweave and Phoenix sets: each became the new set of its tier (`SetsFromSkilling`). Before v33 Hunter's Mirecroc Boots were Crocskin Boots, now that set's own (`MirecrocBoots`).
   - Bows take two skills: Crafting carves an unstrung bow (8 logs + feathers), Fletching strings it with a bowstring.
     Staves too: Crafting carves a blank staff (8 logs + bones), Inscription writes glyphs on it. One of each per log: wear at Archery / Sorcery 1/10/20/40/60/80/90. The
     Astral Bow and Staff (worn at 95, above every other piece) are elderwood + 3 astralite bars (Crafting 97/98, then Fletching 97 or Inscription 98 with 12 soul glyphs). Before
@@ -1451,7 +1453,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     anim.py `fighter_layers`): the cape, `player_fight_body[_<covered>]` (the outfit left out where a worn helmet, body or legs
     hides it: `h`, `b`, `l`, in that order, anim.py `COVERS`), the worn legs, boots, body, head, shield and weapon
     (`gear_<item>`), and your hands on top: `glove_<item>` of the worn gloves, else of the worn body, else
-    `player_fight_<style>_arm`. A skilling outfit is one layer. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0)
+    `player_fight_<style>_arm`. A set's body has bare hands and its legs plain shoes; its own gloves and boots cover them (`BOOTS` and `GLOVES` in each style's module; robes' boots
+    go under the hem, `tucked`). A skilling outfit is one layer. Two frame layouts: body (5: idle 0-1, hurt 2-4; attacking shows 0)
     and arm (12: attack 0-6, same meaning as the work verbs; idle 7-8; hurt 9-11; a `glove_` strip has it once per style). Body and
     arm are player art (recoloured and dressed in your outfit's parts by `PlayerLook`); gear keeps its own colours but for the skin showing in
     it. Jewellery, ammo and pocket items aren't drawn. The art is a module per kind in `art/worn/` (pixel rows on a 48 px frame),
