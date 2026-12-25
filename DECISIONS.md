@@ -19,6 +19,7 @@ Entry format:
 - Claude's call, not the owner's: the Goblin's coins went from 4-15 to 6-22 (same chance) so its loot is still worth more
   than a Cow's.
 - Coins: "Leave coins as they are". The loot value this takes away is not made up in coins; the Goblin's raise stays.
+- Rejected: 0 as the lowest roll of those drops. Raised ("i wanted 0 as a base for those"), then "Keep current drops".
 - Why: not given.
 
 ## 2026-12-25: The Straw Dummy drops Basic Bark, not Logs
