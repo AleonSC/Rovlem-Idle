@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lemrov resource tree</title>
+<meta name="claude:search" content="Node tree of every Lemrov skill and the resources it brings in, with the level of the tree, rock, recipe or monster each comes from. Sort by level, filter to materials that several skills give or use, and pick an item to see all its sources and uses.">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky controls over one of three views (tree per skill, level ladder, shared matrix); item details slide in. */
+:root {
+  --bg: #dfe0da; --card: #f4f4ef; --slot: #cfd0c8; --ink: #1d2126; --muted: #565d68;
+  --gold: #805c10; --line: #a9ab9f; --hit: #ffe9a8;
+  --display: "Alegreya SC", Georgia, serif; --body: "Alegreya Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14161a; --card: #1e2127; --slot: #2e333c; --ink: #e9e5d9; --muted: #9ea4af;
+    --gold: #e2b75a; --line: #434955; --hit: #54431a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14161a; --card: #1e2127; --slot: #2e333c; --ink: #e9e5d9; --muted: #9ea4af;
+  --gold: #e2b75a; --line: #434955; --hit: #54431a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.35 var(--body); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; text-align: left; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+header { padding: 14px 16px 0; }
+h1 { margin: 0; font: 700 26px/1.1 var(--display); color: var(--gold); }
+#count { margin: 2px 0 0; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 2px solid var(--gold); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters { padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.group { display: flex; flex-wrap: wrap; gap: 0; align-items: center; }
+.group > b { margin-right: 6px; font-weight: 700; color: var(--muted); }
+.seg, .chip { padding: 4px 10px; border: 1px solid var(--line); background: var(--card); }
+.seg + .seg { border-left: 0; }
+.chip { margin-right: 4px; }
+[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 700; }
+input[type="search"], select { background: var(--card); border: 1px solid var(--line); padding: 4px 8px; min-width: 0; }
+input[type="search"] { flex: 1 1 130px; max-width: 280px; }
+#skillpick { padding: 0 16px 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+#skillpick[hidden] { display: none; }
+#skillpick .chip { display: flex; align-items: center; gap: 6px; margin: 0; }
+
+.sp, .mini { display: inline-block; flex: none; image-rendering: pixelated; background-image: url(sprites.png); }
+.sp { width: 32px; height: 32px; }
+.mini { width: 16px; height: 16px; }
+
+main { padding: 4px 16px 60vh; }
+.empty { color: var(--muted); }
+
+/* ---- tree ---- */
+.forest { columns: 320px; column-gap: 14px; }
+.tree { break-inside: avoid; margin: 0 0 14px; background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--skill); }
+.trunk { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px; }
+.trunk h2 { margin: 0; font: 700 18px var(--display); }
+.trunk small { margin-left: auto; color: var(--muted); text-align: right; }
+.tree ul { list-style: none; margin: 0; padding: 0; }
+.branches { padding: 0 8px 8px 20px !important; }
+.branches li { position: relative; padding-left: 16px; }
+/* connectors: a vertical stem with an elbow to each child */
+.branches li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px solid var(--line); }
+.branches li::after { content: ""; position: absolute; left: 0; top: 12px; width: 12px; border-top: 2px solid var(--line); }
+.branches li:last-child::before { bottom: auto; height: 14px; }
+.leaves li::after { top: 18px; }
+.leaves li:last-child::before { height: 20px; }
+.node { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; font-weight: 700; }
+.lv { flex: none; min-width: 42px; padding: 0 4px; border: 1px solid var(--gold); color: var(--gold); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+.node small { font-weight: 400; color: var(--muted); }
+.leaf { display: flex; align-items: center; gap: 8px; width: 100%; padding: 2px 4px 2px 0; }
+.leaf:hover, .cell-item:hover { background: var(--slot); }
+.leaf .sp, .cell-item .sp { background-color: var(--slot); }
+.meta { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.also { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px; max-width: 110px; }
+.picked { background: var(--hit) !important; }
+
+/* ---- by level ---- */
+.band h2 { margin: 16px 0 6px; font: 700 18px var(--display); color: var(--gold); border-bottom: 1px solid var(--line); }
+.cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; }
+.cell-item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--skill); min-width: 0; }
+.cell-item > span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; }
+
+/* ---- shared matrix ---- */
+.matrix { overflow: auto; max-height: 82vh; border: 1px solid var(--line); background: var(--card); }
+table { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+th, td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 2px 4px; text-align: center; }
+thead th { position: sticky; top: 0; background: var(--card); z-index: 2; vertical-align: bottom; font-weight: 500; }
+thead th span.v { display: block; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 auto 4px; }
+tbody th, thead th:first-child { position: sticky; left: 0; background: var(--card); z-index: 1; text-align: left; font-weight: 400; min-width: 180px; }
+thead th:first-child { z-index: 3; }
+td { min-width: 34px; }
+td.on { background: color-mix(in srgb, var(--skill) 34%, transparent); font-weight: 700; }
+
+/* ---- details ---- */
+#detail { position: fixed; z-index: 10; right: 0; top: 0; bottom: 0; width: min(420px, 100%); overflow: auto; background: var(--card); border-left: 3px solid var(--gold); padding: 14px 16px 24px; }
+#detail[hidden] { display: none; }
+#detail h2 { margin: 0; font: 700 22px var(--display); }
+#detail h3 { margin: 16px 0 4px; font: 700 16px var(--display); color: var(--gold); }
+.head { display: flex; gap: 10px; align-items: center; }
+.head button { margin-left: auto; padding: 4px 10px; border: 1px solid var(--line); }
+.row { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 640px) {
+  #detail { top: auto; height: 65vh; width: 100%; border-left: 0; border-top: 3px solid var(--gold); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>◆ Lemrov resource tree</h1>
+  <p id="count"></p>
+</header>
+<div class="bar">
+  <div class="group" role="group" aria-label="View">
+    <button class="seg" data-set="view" data-val="tree">Tree</button>
+    <button class="seg" data-set="view" data-val="level">By level</button>
+    <button class="seg" data-set="view" data-val="shared">Shared map</button>
+  </div>
+  <select id="sort" aria-label="Sort">
+    <option value="asc">Level: low to high</option>
+    <option value="desc">Level: high to low</option>
+    <option value="name">Name A–Z</option>
+    <option value="most">Most sources first</option>
+  </select>
+  <input id="q" type="search" placeholder="Find an item or node" aria-label="Find an item or node">
+</div>
+<div class="filters">
+  <div class="group" role="group" aria-label="Which materials">
+    <b>Show</b>
+    <button class="seg" data-set="show" data-val="all">All</button>
+    <button class="seg" data-set="show" data-val="shared">From 2+ skills</button>
+    <button class="seg" data-set="show" data-val="uses">Used by 2+ skills</button>
+    <button class="seg" data-set="show" data-val="unused">Unused</button>
+  </div>
+  <div class="group" role="group" aria-label="Item types">
+    <b>Types</b>
+    <button class="chip" data-type="material">Materials</button>
+    <button class="chip" data-type="food">Food</button>
+    <button class="chip" data-type="gear">Gear</button>
+    <button class="chip" data-type="boost">Boosts</button>
+    <button class="chip" data-type="home">Home</button>
+  </div>
+  <div class="group" role="group" aria-label="Sources">
+    <b>Count</b>
+    <button class="chip" data-flag="monsters">Monsters</button>
+    <button class="chip" data-flag="finds">Nest and map finds</button>
+    <button class="chip" data-flag="once">One-time rewards</button>
+  </div>
+  <div class="group">
+    <button class="chip" id="skillbtn" aria-expanded="false">Skills: all</button>
+    <button class="chip" id="fold">Collapse all</button>
+  </div>
+</div>
+<div id="skillpick" hidden></div>
+<main id="main"></main>
+<aside id="detail" hidden aria-label="Item details"></aside>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const D = window.DATA;
+  const SKILL = new Map(D.skills.map(s => [s.id, s]));
+  const ORDER = new Map(D.skills.map((s, i) => [s.id, i]));
+  const bySrc = {}, byUse = {};
+  for (const r of D.sources) (bySrc[r.i] = bySrc[r.i] || []).push(r);
+  for (const u of D.uses) (byUse[u.i] = byUse[u.i] || []).push(u);
+
+  const KEY = "lemrov-resource-tree";
+  const state = {
+    view: "tree", sort: "asc", show: "all", q: "", skills: [], closed: [], pick: null,
+    types: { material: true, food: true, gear: false, boost: false, home: false },
+    monsters: true, finds: true, once: false,
+  };
+  const restore = saved => {
+    if (!saved) return;
+    for (const k of Object.keys(state)) if (k in saved) state[k] = saved[k];
+  };
+  try { restore(JSON.parse(localStorage.getItem(KEY))); } catch (e) { /* no storage: defaults */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } };
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const at = (x, size) => x === undefined ? "" :
+    `background-position:${-(x % D.atlas.cols) * size}px ${-Math.floor(x / D.atlas.cols) * size}px`;
+  const sprite = x => `<i class="sp" style="${at(x, 32)}"></i>`;
+  const mini = id => {
+    const s = SKILL.get(id);
+    return `<i class="mini" role="img" aria-label="${esc(s.name)}" title="${esc(s.name)}" style="${at(s.x, 16)};background-size:${D.atlas.cols * 16}px ${D.atlas.rows * 16}px"></i>`;
+  };
+
+  // ---- what counts under the current switches ----
+  const counts = r => (state.monsters || r.s !== "combat") && (state.finds || r.k !== "search") && (state.once || !r.once);
+  const uniq = list => [...new Set(list)].sort((a, b) => ORDER.get(a) - ORDER.get(b));
+  const sourceSkills = id => uniq((bySrc[id] || []).filter(counts).map(r => r.s));
+  const useSkills = id => uniq((byUse[id] || []).map(u => u.s).filter(s => s));
+  const passes = id => {
+    if (!state.types[D.items[id].t]) return false;
+    if (state.show === "shared") return sourceSkills(id).length > 1;
+    if (state.show === "uses") return useSkills(id).length > 1;
+    if (state.show === "unused") return !byUse[id];
+    return true;
+  };
+  const found = r => !state.q || (D.items[r.i].n + " " + r.f).toLowerCase().includes(state.q.toLowerCase());
+  const picked = skill => state.skills.length === 0 || state.skills.includes(skill);
+  const visible = () => D.sources.filter(r => counts(r) && passes(r.i) && found(r));
+
+  const lvText = l => l ? "Lv " + l : "—";
+  const pct = c => {
+    if (c < 0) return "varies";
+    if (c >= 1) return "";
+    const v = c * 100;
+    return (v >= 10 ? Math.round(v) : v >= 1 ? +v.toFixed(1) : +v.toFixed(2)) + "%";
+  };
+  const qty = r => r.a === r.b ? (r.a === 1 ? "" : "×" + r.a) : `×${r.a}–${r.b}`;
+  const odds = r => [pct(r.c), qty(r)].filter(Boolean).join(" · ");
+
+  // Level order; things with no level always go last.
+  const byLevel = (a, b) => {
+    if (!a.lv !== !b.lv) return a.lv ? -1 : 1;
+    const d = (a.lv - b.lv) * (state.sort === "desc" ? -1 : 1);
+    return d || (a.kind === "search") - (b.kind === "search") || a.name.localeCompare(b.name);
+  };
+  const order = (a, b) => state.sort === "name" ? a.name.localeCompare(b.name)
+    : state.sort === "most" ? (b.n - a.n) || byLevel(a, b) : byLevel(a, b);
+
+  // ---- views ----
+  function tree(rows) {
+    const out = [];
+    for (const skill of D.skills) {
+      if (!picked(skill.id)) continue;
+      const nodes = new Map();
+      for (const r of rows) {
+        if (r.s !== skill.id) continue;
+        const key = r.k + "|" + r.l + "|" + r.f;
+        if (!nodes.has(key)) nodes.set(key, { name: r.f, lv: r.l, kind: r.k, leaves: new Map(), n: 0 });
+        const node = nodes.get(key);
+        if (!node.leaves.has(r.i)) node.leaves.set(r.i, r);
+        node.n = Math.max(node.n, sourceSkills(r.i).length);
+      }
+      if (!nodes.size) continue;
+      const items = new Set();
+      for (const node of nodes.values()) for (const id of node.leaves.keys()) items.add(id);
+      const shared = [...items].filter(id => sourceSkills(id).length > 1).length;
+      const open = !state.closed.includes(skill.id) || !!state.q;
+      let html = `<section class="tree" style="--skill:${skill.color}"><button class="trunk" data-fold="${skill.id}" aria-expanded="${open}">${sprite(skill.x)}<h2>${esc(skill.name)}</h2><small>${items.size} item${items.size === 1 ? "" : "s"}<br>${shared} shared</small></button>`;
+      if (open) {
+        html += `<ul class="branches">`;
+        for (const node of [...nodes.values()].sort(order)) {
+          const combat = node.kind === "monster" || node.kind === "chest";
+          html += `<li><div class="node"><span class="lv">${lvText(node.lv)}</span><span>${esc(node.name)}${combat && skill.id === "combat" ? " <small>combat level</small>" : ""}</span></div><ul class="leaves">`;
+          const leaves = [...node.leaves.values()].sort((a, b) => b.c - a.c || D.items[a.i].n.localeCompare(D.items[b.i].n));
+          for (const r of leaves) {
+            const item = D.items[r.i];
+            const others = sourceSkills(r.i).filter(s => s !== skill.id);
+            html += `<li><button class="leaf${state.pick === r.i ? " picked" : ""}" data-item="${r.i}" title="${esc(r.note || "")}">${sprite(item.x)}<span>${esc(item.n)} <span class="meta">${odds(r)}</span></span><span class="also">${others.map(mini).join("")}</span></button></li>`;
+          }
+          html += `</ul></li>`;
+        }
+        html += `</ul>`;
+      }
+      out.push(html + `</section>`);
+    }
+    return out.length ? `<div class="forest">${out.join("")}</div>` : "";
+  }
+
+  // One entry per item: the lowest level a picked skill gives it at.
+  function firsts(rows) {
+    const map = new Map();
+    for (const r of rows) {
+      if (!picked(r.s)) continue;
+      const old = map.get(r.i);
+      if (!old || (r.l || 999) < (old.l || 999)) map.set(r.i, r);
+    }
+    return [...map.values()].map(r => ({ r, lv: r.l, name: D.items[r.i].n, n: sourceSkills(r.i).length }));
+  }
+
+  function levels(rows) {
+    const list = firsts(rows).sort(order);
+    const bands = new Map();
+    for (const e of list) {
+      const lo = Math.floor(e.lv / 10) * 10;
+      const title = state.sort === "name" ? "A–Z" : state.sort === "most" ? "Most sources first"
+        : !e.lv ? "No level" : `Level ${lo || 1}–${lo + 9}`;
+      if (!bands.has(title)) bands.set(title, []);
+      bands.get(title).push(e);
+    }
+    return [...bands].map(([title, entries]) => `<section class="band"><h2>${title}</h2><div class="cells">` + entries.map(({ r }) => {
+      const skill = SKILL.get(r.s), item = D.items[r.i];
+      const others = sourceSkills(r.i).filter(s => s !== r.s);
+      return `<button class="cell-item${state.pick === r.i ? " picked" : ""}" data-item="${r.i}" style="--skill:${skill.color}">${sprite(item.x)}<span><span>${esc(item.n)}</span><span class="meta">${lvText(r.l)} · ${esc(skill.name)} · ${esc(r.f)}</span></span><span class="also">${others.map(mini).join("")}</span></button>`;
+    }).join("") + `</div></section>`).join("");
+  }
+
+  function shared(rows) {
+    const list = firsts(rows).filter(e => e.n > 1);
+    // Level here is the lowest from any skill, not just the picked ones.
+    const cell = new Map();
+    for (const r of rows) {
+      const key = r.i + "|" + r.s;
+      if (!cell.has(key) || (r.l || 999) < (cell.get(key) || 999)) cell.set(key, r.l);
+    }
+    list.sort(order);
+    if (!list.length) return "";
+    const cols = uniq(list.flatMap(e => sourceSkills(e.r.i)));
+    const head = cols.map(id => {
+      const s = SKILL.get(id);
+      return `<th scope="col"><span class="v">${esc(s.name)}</span>${mini(id)}</th>`;
+    }).join("");
+    const body = list.map(e => {
+      const item = D.items[e.r.i];
+      return `<tr><th scope="row"><button class="leaf${state.pick === e.r.i ? " picked" : ""}" data-item="${e.r.i}">${sprite(item.x)}<span>${esc(item.n)}</span><span class="also">${e.n}</span></button></th>` + cols.map(id => {
+        const l = cell.get(e.r.i + "|" + id);
+        return l === undefined ? "<td></td>" : `<td class="on" style="--skill:${SKILL.get(id).color}">${l || "•"}</td>`;
+      }).join("") + `</tr>`;
+    }).join("");
+    return `<p class="meta">Numbers are the lowest level each skill gives the item at (monsters: combat level).</p><div class="matrix"><table><thead><tr><th scope="col">Item · skills</th>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+  }
+
+  // ---- details ----
+  function detail() {
+    const box = $("detail"), id = state.pick, item = id && D.items[id];
+    box.hidden = !item;
+    if (!item) return;
+    const from = (bySrc[id] || []).slice().sort((a, b) => (a.l || 999) - (b.l || 999));
+    const uses = new Map();
+    for (const u of byUse[id] || []) {
+      if (!uses.has(u.s)) uses.set(u.s, []);
+      uses.get(u.s).push(u);
+    }
+    const n = sourceSkills(id).length;
+    box.innerHTML = `<div class="head">${sprite(item.x)}<h2>${esc(item.n)}</h2><button id="close">Close</button></div>` +
+      `<div class="meta">From ${n} skill${n === 1 ? "" : "s"} · used by ${useSkills(id).length}${item.shop ? " · also sold in the shop" : ""}</div>` +
+      `<h3>Where it comes from</h3>` + from.map(r => {
+        const s = SKILL.get(r.s);
+        const extra = [odds(r), r.note, r.once ? "one time" : ""].filter(Boolean).join(" · ");
+        return `<div class="row"><span class="lv">${lvText(r.l)}</span>${mini(r.s)}<span><b>${esc(s.name)}</b> · ${esc(r.f)}<div class="meta">${esc(extra)}</div></span></div>`;
+      }).join("") +
+      `<h3>What uses it</h3>` + (uses.size ? [...uses].map(([sid, list]) => {
+        const s = SKILL.get(sid);
+        list.sort((a, b) => a.l - b.l);
+        return `<div class="row">${s ? mini(sid) : ""}<span><b>${esc(s ? s.name : "Outside skills")}</b><div class="meta">${list.map(u => esc(u.f) + (u.l ? " (" + u.l + ")" : "")).join(", ")}</div></span></div>`;
+      }).join("") : `<p class="empty">Nothing uses it yet.</p>`);
+  }
+
+  function render() {
+    for (const b of document.querySelectorAll("[data-set]")) b.setAttribute("aria-pressed", state[b.dataset.set] === b.dataset.val);
+    for (const b of document.querySelectorAll("[data-type]")) b.setAttribute("aria-pressed", state.types[b.dataset.type]);
+    for (const b of document.querySelectorAll("[data-flag]")) b.setAttribute("aria-pressed", state[b.dataset.flag]);
+    for (const b of document.querySelectorAll("[data-skill]")) b.setAttribute("aria-pressed", state.skills.includes(b.dataset.skill));
+    $("sort").value = state.sort;
+    $("q").value = state.q;
+    $("skillbtn").textContent = "Skills: " + (state.skills.length === 0 ? "all" : state.skills.length + " picked");
+    $("fold").hidden = state.view !== "tree";
+    $("fold").textContent = state.closed.length ? "Expand all" : "Collapse all";
+    const rows = visible();
+    const ids = new Set(rows.filter(r => picked(r.s)).map(r => r.i));
+    const many = [...ids].filter(id => sourceSkills(id).length > 1).length;
+    $("count").textContent = `${ids.size} items shown · ${many} come from 2 or more skills (small icons = the other skills). Pick an item for all its sources and uses.`;
+    const html = state.view === "tree" ? tree(rows) : state.view === "level" ? levels(rows) : shared(rows);
+    $("main").innerHTML = html || `<p class="empty">Nothing matches these filters. Turn on more types or clear the search.</p>`;
+    detail();
+    save();
+  }
+
+  $("skillpick").innerHTML = `<button class="chip" id="allskills">All skills</button>` +
+    D.skills.filter(s => D.sources.some(r => r.s === s.id))
+      .map(s => `<button class="chip" data-skill="${s.id}">${mini(s.id)}${esc(s.name)}</button>`).join("");
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const d = b.dataset;
+    if (d.set) state[d.set] = d.val;
+    else if (d.type) state.types[d.type] = !state.types[d.type];
+    else if (d.flag) state[d.flag] = !state[d.flag];
+    else if (d.skill) state.skills = state.skills.includes(d.skill) ? state.skills.filter(s => s !== d.skill) : [...state.skills, d.skill];
+    else if (d.fold) state.closed = state.closed.includes(d.fold) ? state.closed.filter(s => s !== d.fold) : [...state.closed, d.fold];
+    else if (d.item) state.pick = d.item;
+    else if (b.id === "close") state.pick = null;
+    else if (b.id === "allskills") state.skills = [];
+    else if (b.id === "fold") state.closed = state.closed.length ? [] : D.skills.map(s => s.id);
+    else if (b.id === "skillbtn") {
+      $("skillpick").hidden = !$("skillpick").hidden;
+      b.setAttribute("aria-expanded", !$("skillpick").hidden);
+      return;
+    }
+    render();
+  });
+  $("sort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+  $("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && state.pick) { state.pick = null; render(); } });
+
+  window.claude?.hot?.snapshot(() => state);
+  const start = data => { restore(data); render(); };
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data);
+})();
+</script>
+</body>
+</html>
