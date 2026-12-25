@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 from . import arms
 from .core import hexc, shade
 from .craft_strip import INK, TAU, box, c3, mul
-from .crafting import TOTEM_WOOD
+from .crafting import TOTEM_WOOD, WEAPON_WOOD
 from .ranged_magic import ARROWS, FANG, HORNS
 
 HANDS, TURNS, WIDE = 26, 24, 64
@@ -25,7 +25,7 @@ ST = 22  # where the target's 48 px frame stands in the lane
 VERBS = ["fletch_bow", "fletch_arrow"]
 TIERED = ("fletch_arrow",)
 ASTRAL = (36, 42, 92)
-BOWS = dict({"bow_" + w: c3(c) for w, c in dict(TOTEM_WOOD, **HORNS).items()}, crude_bow=(164, 124, 66), bow_astral=ASTRAL)
+BOWS = dict({"bow_" + w: c3(c) for w, c in dict(TOTEM_WOOD, **WEAPON_WOOD, **HORNS).items()}, crude_bow=(164, 124, 66), bow_astral=ASTRAL)
 
 
 def recipe(node_id):

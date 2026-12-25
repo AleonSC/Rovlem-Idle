@@ -42,11 +42,15 @@ namespace Lemrov
             Node(wc, "tree_normal", "Normal Tree", 1, 3.25, 11.6, "log_normal").Outputs.Add(new Drop("bird_nest", 1, 1, 0.005));
             Node(wc, "tree_birch", "Birch Tree", 5, 5.4, 18.7, "bark_birch"); // only birch bark: the low tier for Inscription
             Node(wc, "tree_oak", "Oak Tree", 15, 6.15, 24.6, "log_oak");
-            Node(wc, "tree_willow", "Willow Tree", 30, 7.6, 37.6, "log_willow");
+            Node(wc, "tree_willow", "Willow Tree", 24, 7.0, 31.9, "log_willow");
+            // Hickory, mahogany and ebony: bows and staves for the tiers between the older woods (worn at 30, 50 and 70), and nothing else.
+            Node(wc, "tree_hickory", "Hickory Tree", 34, 7.85, 41.0, "log_hickory");
             Node(wc, "tree_silverbark", "Silverbark Tree", 35, 7.95, 41.9, "bark_silver"); // only silverbark: for combination glyphs
             Node(wc, "tree_maple", "Maple Tree", 45, 8.3, 49.1, "log_maple");
+            Node(wc, "tree_mahogany", "Mahogany Tree", 52, 9.0, 58.2, "log_mahogany");
             var yew = Node(wc, "tree_yew", "Yew Tree", 60, 9.75, 69.3, "log_yew");
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.01));
+            Node(wc, "tree_ebony", "Ebony Tree", 70, 10.2, 82.2, "log_ebony");
             Node(wc, "tree_ironwood", "Ironwood Tree", 75, 10.45, 89.4, "log_ironwood");
             var elder = Node(wc, "tree_elderwood", "Elderwood Tree", 90, 11.2, 112.7, "log_elderwood");
             elder.Outputs.Add(new Drop("bird_nest", 1, 1, 0.02));
@@ -607,13 +611,13 @@ namespace Lemrov
             // wood's gem (none for plain wood). Better wood: bigger bonus (+5% to +20%) and more charges (500 to 2,000).
             // Ids from Totems.ItemId (totem_oak, bone_totem_oak); the old tiers II-V (totem_oak_3) load as these.
             var logs = new[] {
-                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 500, Xp = 10.0, TotemXp = 6.0, Extra = 5, Gem = (string)null },
-                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.075, Charges = 750, Xp = 14.0, TotemXp = 9.0, Extra = 6, Gem = "amethyst" },
-                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.10, Charges = 1000, Xp = 18.0, TotemXp = 9.5, Extra = 8, Gem = "amethyst" },
-                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.125, Charges = 1250, Xp = 23.0, TotemXp = 10.0, Extra = 10, Gem = "sapphire" },
-                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.15, Charges = 1500, Xp = 28.0, TotemXp = 10.4, Extra = 12, Gem = "emerald" },
-                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.175, Charges = 1750, Xp = 31.0, TotemXp = 10.8, Extra = 15, Gem = "ruby" },
-                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.20, Charges = 2000, Xp = 33.0, TotemXp = 11.2, Extra = 20, Gem = "diamond" } };
+                new { Log = "log_normal", Id = "normal", N = "Wooden", Lvl = 1, Bonus = 0.05, Charges = 500, TotemXp = 6.0, Extra = 5, Gem = (string)null },
+                new { Log = "log_oak", Id = "oak", N = "Oak", Lvl = 15, Bonus = 0.075, Charges = 750, TotemXp = 9.0, Extra = 6, Gem = "amethyst" },
+                new { Log = "log_willow", Id = "willow", N = "Willow", Lvl = 30, Bonus = 0.10, Charges = 1000, TotemXp = 9.5, Extra = 8, Gem = "amethyst" },
+                new { Log = "log_maple", Id = "maple", N = "Maple", Lvl = 45, Bonus = 0.125, Charges = 1250, TotemXp = 10.0, Extra = 10, Gem = "sapphire" },
+                new { Log = "log_yew", Id = "yew", N = "Yew", Lvl = 60, Bonus = 0.15, Charges = 1500, TotemXp = 10.4, Extra = 12, Gem = "emerald" },
+                new { Log = "log_ironwood", Id = "ironwood", N = "Ironwood", Lvl = 75, Bonus = 0.175, Charges = 1750, TotemXp = 10.8, Extra = 15, Gem = "ruby" },
+                new { Log = "log_elderwood", Id = "elderwood", N = "Elderwood", Lvl = 90, Bonus = 0.20, Charges = 2000, TotemXp = 11.2, Extra = 20, Gem = "diamond" } };
             for (int w = 0; w < logs.Length; w++)
             {
                 var t = logs[w];
@@ -637,57 +641,8 @@ namespace Lemrov
                 }
             }
 
-            // Archery and Sorcery weapons: 8 logs + feathers (bow) or bones (staff), one of each per log. Bows are made at the
-            // level that fells the wood, staves 2 later. Bows are accurate,
-            // staves hit hard. Bonuses are the wooden one's times the tier's Mult, and each wood is worn at a metal's
-            // level with that metal's Mult (1/10/20/40/60/80/90: copper, bronze, iron, titanium, starsteel, aurorite, astralite).
-            var woods = new[] {
-                new { Wear = 1, Mult = 1.0 }, new { Wear = 10, Mult = 1.75 }, new { Wear = 20, Mult = 2.75 }, new { Wear = 40, Mult = 4.0 },
-                new { Wear = 60, Mult = 5.5 }, new { Wear = 80, Mult = 7.0 }, new { Wear = 90, Mult = 9.5 } };
-            for (int i = 0; i < logs.Length; i++)
-            {
-                var t = logs[i];
-                var w = woods[i];
-                foreach (var k in new[] {
-                    new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = Math.Max(5, t.Lvl), G = "Bows" },
-                    new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = Math.Max(7, t.Lvl + 2), G = "Staves" } })
-                {
-                    bool isBow = k.Skill == SkillIds.Ranged;
-                    int value = (int)Math.Round((8 * c.Item(t.Log).SellValue + t.Extra * c.Item(k.Extra).SellValue) * 1.2);
-                    var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, isBow ? StrungValue(value, stringValue) : value), EquipSlot.Weapon,
-                        (int)Math.Round(k.Acc * w.Mult), (int)Math.Round(k.Str * w.Mult), 0, k.Skill, w.Wear);
-                    var wood = new[] { new ItemStack(t.Log, 8), new ItemStack(k.Extra, t.Extra) };
-                    if (!isBow)
-                    {
-                        // A staff: Crafting carves it blank (most of the XP), Inscription writes its glyphs (StaffInscriptions).
-                        var blank = Item(c, "blank_" + it.Id, "Blank " + it.Name, ItemCategory.Misc, value);
-                        Recipe(crafting, "craft_" + blank.Id, blank.Name, k.Lvl, 4.0, t.Xp * 1.5, blank.Id, wood).Group = k.G;
-                        continue;
-                    }
-                    // A bow: Crafting carves it unstrung (most of the XP), Fletching strings it.
-                    var unstrung = Item(c, "unstrung_" + it.Id, "Unstrung " + it.Name, ItemCategory.Misc, value);
-                    Recipe(crafting, "craft_" + unstrung.Id, unstrung.Name, k.Lvl, 3.0, t.Xp, unstrung.Id, wood).Group = k.G;
-                    Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, t.Xp * 0.75, it.Id, new ItemStack(unstrung.Id, 1), bowstring).Group = k.G;
-                }
-            }
-            // The Astral Bow and Staff (worn at 95, above every other piece): elderwood carved around astralite bars from the Astral Rift, then
-            // strung (Fletching) or inscribed with soul glyphs (Inscription, StaffInscriptions) like the others.
-            const double astralMult = 10.75, astralXp = 35;
-            foreach (var k in new[] {
-                new { Id = "bow_astral", N = "Astral Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = 97, G = "Bows" },
-                new { Id = "staff_astral", N = "Astral Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = 98, G = "Staves" } })
-            {
-                bool isBow = k.Skill == SkillIds.Ranged;
-                var wood = new[] { new ItemStack("log_elderwood", 8), new ItemStack("bar_astralite", 3), new ItemStack(k.Extra, 20) };
-                int value = (int)Math.Round((8 * c.Item("log_elderwood").SellValue + 3 * c.Item("bar_astralite").SellValue + 20 * c.Item(k.Extra).SellValue) * 1.2);
-                var it = Wear(Item(c, k.Id, k.N, ItemCategory.Equipment, isBow ? StrungValue(value, stringValue) : value), EquipSlot.Weapon,
-                    (int)Math.Round(k.Acc * astralMult), (int)Math.Round(k.Str * astralMult), 0, k.Skill, 95);
-                var part = Item(c, (isBow ? "unstrung_" : "blank_") + k.Id, (isBow ? "Unstrung " : "Blank ") + k.N, ItemCategory.Misc, value);
-                Recipe(crafting, "craft_" + part.Id, part.Name, k.Lvl, isBow ? 3.0 : 4.0, isBow ? astralXp : astralXp * 1.5, part.Id, wood).Group = k.G;
-                if (isBow) Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, astralXp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;
-            }
-
-            // Hunter's horn bows and staves, worn at 30, 50 and 70.
+            // Bows and staves: a wood for every tier, the Astral pair above them, and Hunter's horn ones.
+            WoodWeapons(c, crafting, fletching);
             HornWeapons(c, crafting, fletching);
 
             // Every piece of jewellery: one bar (or a gold ring) + one gem, 4s. Amulets: the gem of the metal's tier, made once both can be had, worn in the Amulet slot (combat level of the metal's gear).
@@ -752,6 +707,69 @@ namespace Lemrov
                         (int)Math.Round(ArmourAcc[p.P] * t.Mult), (int)Math.Round(ArmourStr[p.P] * t.Mult), (int)Math.Round(SetDef[p.P] * LeatherDef * t.Mult * t.DefMult), SkillIds.Ranged, t.Wear, t.Tier);
                     Recipe(crafting, "craft_" + it.Id, it.Name, t.Craft + p.Up, LeatherSecondsPer * p.Hides, t.Xp * p.Hides, it.Id, from.ToArray()).Group = "Leather";
                 }
+        }
+
+        /// <summary>
+        /// Archery and Sorcery weapons: 8 logs + feathers (bow) or bones (staff), one of each per wood and a wood for every ten levels, so the
+        /// basic range is all skilling (the owner's rule). Bows are made at the level that fells the wood, staves 2 later. Bows are accurate, staves
+        /// hit hard. Bonuses are the wooden one's times the tier's Mult: a metal sword's at 1, 10, 20, 40, 60, 80 and 90, and at 30, 50 and 70 that of
+        /// Hunter's horn weapons (<see cref="HornWeapons"/>), which cost far more work and save ammo on top.
+        /// </summary>
+        static void WoodWeapons(GameContent c, SkillDef crafting, SkillDef fletching)
+        {
+            var bowstring = new ItemStack("bowstring", 1);
+            int stringValue = c.Item("bowstring").SellValue;
+            foreach (var t in new[] {
+                new { Id = "normal", N = "Wooden", Lvl = 1, Wear = 1, Mult = 1.0, Xp = 10.0, Extra = 5 },
+                new { Id = "oak", N = "Oak", Lvl = 15, Wear = 10, Mult = 1.75, Xp = 14.0, Extra = 6 },
+                new { Id = "willow", N = "Willow", Lvl = 24, Wear = 20, Mult = 2.75, Xp = 16.0, Extra = 8 },
+                new { Id = "hickory", N = "Hickory", Lvl = 34, Wear = 30, Mult = 3.4, Xp = 19.5, Extra = 9 },
+                new { Id = "maple", N = "Maple", Lvl = 45, Wear = 40, Mult = 4.0, Xp = 23.0, Extra = 10 },
+                new { Id = "mahogany", N = "Mahogany", Lvl = 52, Wear = 50, Mult = 4.75, Xp = 25.5, Extra = 11 },
+                new { Id = "yew", N = "Yew", Lvl = 60, Wear = 60, Mult = 5.5, Xp = 28.0, Extra = 12 },
+                new { Id = "ebony", N = "Ebony", Lvl = 70, Wear = 70, Mult = 6.25, Xp = 30.0, Extra = 14 },
+                new { Id = "ironwood", N = "Ironwood", Lvl = 75, Wear = 80, Mult = 7.0, Xp = 31.0, Extra = 15 },
+                new { Id = "elderwood", N = "Elderwood", Lvl = 90, Wear = 90, Mult = 9.5, Xp = 33.0, Extra = 20 } })
+            {
+                string log = "log_" + t.Id;
+                foreach (var k in new[] {
+                    new { Id = "bow_", N = " Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = Math.Max(5, t.Lvl), G = "Bows" },
+                    new { Id = "staff_", N = " Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = Math.Max(7, t.Lvl + 2), G = "Staves" } })
+                {
+                    bool isBow = k.Skill == SkillIds.Ranged;
+                    int value = (int)Math.Round((8 * c.Item(log).SellValue + t.Extra * c.Item(k.Extra).SellValue) * 1.2);
+                    var it = Wear(Item(c, k.Id + t.Id, t.N + k.N, ItemCategory.Equipment, isBow ? StrungValue(value, stringValue) : value), EquipSlot.Weapon,
+                        (int)Math.Round(k.Acc * t.Mult), (int)Math.Round(k.Str * t.Mult), 0, k.Skill, t.Wear);
+                    var wood = new[] { new ItemStack(log, 8), new ItemStack(k.Extra, t.Extra) };
+                    if (!isBow)
+                    {
+                        // A staff: Crafting carves it blank (most of the XP), Inscription writes its glyphs (StaffInscriptions).
+                        var blank = Item(c, "blank_" + it.Id, "Blank " + it.Name, ItemCategory.Misc, value);
+                        Recipe(crafting, "craft_" + blank.Id, blank.Name, k.Lvl, 4.0, t.Xp * 1.5, blank.Id, wood).Group = k.G;
+                        continue;
+                    }
+                    // A bow: Crafting carves it unstrung (most of the XP), Fletching strings it.
+                    var unstrung = Item(c, "unstrung_" + it.Id, "Unstrung " + it.Name, ItemCategory.Misc, value);
+                    Recipe(crafting, "craft_" + unstrung.Id, unstrung.Name, k.Lvl, 3.0, t.Xp, unstrung.Id, wood).Group = k.G;
+                    Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, t.Xp * 0.75, it.Id, new ItemStack(unstrung.Id, 1), bowstring).Group = k.G;
+                }
+            }
+            // The Astral Bow and Staff (worn at 95, above every other piece): elderwood carved around astralite bars from the Astral Rift, then
+            // strung (Fletching) or inscribed with soul glyphs (Inscription, StaffInscriptions) like the others.
+            const double astralMult = 10.75, astralXp = 35;
+            foreach (var k in new[] {
+                new { Id = "bow_astral", N = "Astral Bow", Skill = SkillIds.Ranged, Extra = "feather", Acc = 10, Str = 3, Lvl = 97, G = "Bows" },
+                new { Id = "staff_astral", N = "Astral Staff", Skill = SkillIds.Magic, Extra = "bones", Acc = 6, Str = 5, Lvl = 98, G = "Staves" } })
+            {
+                bool isBow = k.Skill == SkillIds.Ranged;
+                var wood = new[] { new ItemStack("log_elderwood", 8), new ItemStack("bar_astralite", 3), new ItemStack(k.Extra, 20) };
+                int value = (int)Math.Round((8 * c.Item("log_elderwood").SellValue + 3 * c.Item("bar_astralite").SellValue + 20 * c.Item(k.Extra).SellValue) * 1.2);
+                var it = Wear(Item(c, k.Id, k.N, ItemCategory.Equipment, isBow ? StrungValue(value, stringValue) : value), EquipSlot.Weapon,
+                    (int)Math.Round(k.Acc * astralMult), (int)Math.Round(k.Str * astralMult), 0, k.Skill, 95);
+                var part = Item(c, (isBow ? "unstrung_" : "blank_") + k.Id, (isBow ? "Unstrung " : "Blank ") + k.N, ItemCategory.Misc, value);
+                Recipe(crafting, "craft_" + part.Id, part.Name, k.Lvl, isBow ? 3.0 : 4.0, isBow ? astralXp : astralXp * 1.5, part.Id, wood).Group = k.G;
+                if (isBow) Recipe(fletching, "fletch_" + it.Id, it.Name, k.Lvl, 2.5, astralXp * 0.75, it.Id, new ItemStack(part.Id, 1), bowstring).Group = k.G;
+            }
         }
 
         /// <summary>
@@ -923,9 +941,12 @@ namespace Lemrov
             foreach (var s in new[] {
                 new { W = "normal", Glyph = "air", N = 10, Xp = 10.0 },
                 new { W = "oak", Glyph = "earth", N = 10, Xp = 20.0 },
-                new { W = "willow", Glyph = "fire", N = 10, Xp = 32.0 },
+                new { W = "willow", Glyph = "fire", N = 10, Xp = 27.0 },
+                new { W = "hickory", Glyph = "mud", N = 10, Xp = 37.0 },
                 new { W = "maple", Glyph = "storm", N = 10, Xp = 48.0 },
+                new { W = "mahogany", Glyph = "smoke", N = 10, Xp = 57.0 },
                 new { W = "yew", Glyph = "magma", N = 10, Xp = 68.0 },
+                new { W = "ebony", Glyph = "magma", N = 14, Xp = 80.0 },
                 new { W = "ironwood", Glyph = "void", N = 8, Xp = 90.0 },
                 new { W = "elderwood", Glyph = "soul", N = 8, Xp = 120.0 },
                 new { W = "astral", Glyph = "soul", N = 12, Xp = 150.0 },
@@ -1235,7 +1256,7 @@ namespace Lemrov
         static void NodeGroups(GameContent c)
         {
             SetGroups(c, "woodcutting",
-                "Logs", "tree_normal tree_oak tree_willow tree_maple tree_yew tree_ironwood tree_elderwood",
+                "Logs", "tree_normal tree_oak tree_willow tree_hickory tree_maple tree_mahogany tree_yew tree_ebony tree_ironwood tree_elderwood",
                 "Bark", "tree_birch tree_silverbark");
             SetGroups(c, "foraging",
                 "Fibres", "flax_patch cotton_bush thistle_patch lotus_pond flax_field moth_cocoons nightbloom_dell rift_cocoons",

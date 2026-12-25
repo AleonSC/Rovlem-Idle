@@ -1,4 +1,6 @@
 """Swords, bows, staves, arrows and the rare weapons, in the icon standard. Every tier keeps the shape it has in your hand (art/worn/held.py)."""
+import math
+
 from ..beasts.clay import ramp
 from ..plain import CREAM, EMBER, GLASS, GOLD, GREY, HIDE, INK, LEAF, METAL, PALE, PLUM, RED, SACK, SEA, STONE, WHITE, WOOD, flat, plain, slant
 from .kit import BONE, CYAN, MAIL, NIGHT, ORDER, PINK, TEAL, VIOLET, gem, star, METALS as M
@@ -155,18 +157,19 @@ ARC = ((-3.4, -15.4, 1.1), (1.6, -11, 2), (5.2, -4.6, 2.4), (6, 0, 2.5), (5.2, 4
 RECURVE = ((2.2, -17, 1.2), (-1.6, -14.4, 1.6), (1.4, -10, 2.1), (5, -5, 2.4), (6, 0, 2.5), (5, 5, 2.4), (1.4, 10, 2.1), (-1.6, 14.4, 1.6), (2.2, 17, 1.2))
 
 
-def bow(col, arc=ARC, string=CREAM, grip=None, more=None, fat=1.0):
+def bow(col, arc=ARC, string=CREAM, grip=None, more=None, fat=1.0, at=6, nock=None):
+    """at: how far out the grip sits; nock: the arc's point the string ties to (a recurve's second)."""
     def draw(c, strung=True):
         P = slant(1.6, 14.4)
         if strung:
-            k = 1 if arc is RECURVE else 0
+            k = nock if nock is not None else 1 if arc is RECURVE else 0
             a, b = arc[k], arc[-1 - k]
             c.limb([P(a[0], a[1]) + (.75,), P(b[0], b[1]) + (.75,)], string)
         c.curve([P(a, b) + (r * fat,) for a, b, r in arc], col)
         if more:
             more(c, P)
         if grip:
-            c.limb([P(6, -2.6) + (2.8,), P(6, 2.6) + (2.8,)], grip)
+            c.limb([P(at, -2.6) + (2.8,), P(at, 2.6) + (2.8,)], grip)
     return draw
 
 
@@ -209,10 +212,27 @@ def curls(col, band=None):
     return more
 
 
+def ears(c, P):
+    for s in (-1, 1):
+        c.limb([P(-2.4, s * 11.2) + (2.3,), P(-2, s * 12.2) + (2.3,)], TEAL)
+
+
+def points(c, P):
+    for s in (-1, 1):
+        c.limb([P(.2, s * 13.4) + (2.1,), P(-4.4, s * 15.8) + (1,)], SILVER)
+
+
+# Hickory: flat limbs and a narrow grip; mahogany: long tips curled away; ebony: a cupid's bow.
+FLAT = ((-3.6, -16, 1.1), (-.6, -12.4, 2.2), (3, -8.6, 3.3), (5.4, -5, 3), (6, -2.4, 1.6), (6, 2.4, 1.6), (5.4, 5, 3), (3, 8.6, 3.3), (-.6, 12.4, 2.2), (-3.6, 16, 1.1))
+EARS = ((3.4, -17.2, 1.5), (-1, -14.4, 1.7), (-2.4, -11.4, 2), (1.4, -7.6, 2.6), (5.4, -3.6, 2.6), (6.2, 0, 2.4), (5.4, 3.6, 2.6), (1.4, 7.6, 2.6), (-2.4, 11.4, 2), (-1, 14.4, 1.7), (3.4, 17.2, 1.5))
+CUPID = ((-4, -15.6, 1), (.6, -13.2, 1.9), (5.8, -9, 2.7), (6, -5.4, 2.5), (2.4, -2, 2), (1.8, 0, 2), (2.4, 2, 2), (6, 5.4, 2.5), (5.8, 9, 2.7), (.6, 13.2, 1.9), (-4, 15.6, 1))
 SHORT = ((-1.4, -11, 1.8), (3.4, -6.6, 2.2), (5.6, 0, 2.6), (3.4, 6.6, 2.2), (-1.4, 11, 1.8))
+SILVER = ramp("#485064", "#8c98ac", "#ccd4e0", "#f0f4fa", "#ffffff")
 WOODS = {"normal": WOOD, "oak": ramp("#2c180e", "#5c3820", "#8c5c38", "#b48458", "#dcb48c"), "willow": ramp("#2a2c10", "#5a5c24", "#8c8c40", "#b8b868", "#e4e4a4"),
          "maple": ramp("#401808", "#84381c", "#bc5c30", "#e08c58", "#ffc49c"), "yew": ramp("#24100c", "#54281c", "#844834", "#b07458", "#dcac90"),
-         "ironwood": ramp("#1c2430", "#445064", "#6c7c94", "#9cacc0", "#d4dce8"), "elderwood": ramp("#1c1034", "#442c64", "#6c4c98", "#9c7ccc", "#d4bcf4")}
+         "ironwood": ramp("#1c2430", "#445064", "#6c7c94", "#9cacc0", "#d4dce8"), "elderwood": ramp("#1c1034", "#442c64", "#6c4c98", "#9c7ccc", "#d4bcf4"),
+         "hickory": ramp("#3c2a14", "#7c5e34", "#b88f56", "#dcbc88", "#fcecc8"), "mahogany": ramp("#2c0a0c", "#641c1c", "#983430", "#cc6050", "#f8ac94"),
+         "ebony": ramp("#16141e", "#37333f", "#5a5566", "#8e889c", "#d0cadc")}
 HORN = ramp("#4c3420", "#957248", "#d4ac74", "#f4d8a8", "#fff4dc")
 TITAN = ramp("#2c241e", "#665648", "#9c8874", "#c8b8a4", "#f0e6d8")
 STARHORN = ramp("#1a1236", "#40306c", "#6854a0", "#9888d0", "#d4ccf8")
@@ -222,6 +242,8 @@ BOWS = {"bow_normal": bow(WOOD), "bow_oak": bow(WOODS["oak"], more=leafy, fat=1.
         "bow_elderwood": bow(WOODS["elderwood"], RECURVE, PLUM, GOLD, thorns), "bow_astral": bow(CREAM, more=stars, string=GOLD, fat=1.05),
         "bow_horn": bow(HORN, SHORT, more=curls(HORN), grip=HIDE), "bow_titanhorn": bow(TITAN, SHORT, more=curls(TITAN, BONE), grip=GOLD, fat=1.15),
         "bow_starhorn": bow(STARHORN, SHORT, CYAN, GOLD, curls(STARHORN, CYAN), 1.1),
+        "bow_hickory": bow(WOODS["hickory"], FLAT, grip=HIDE), "bow_mahogany": bow(WOODS["mahogany"], EARS, more=ears, grip=TEAL, nock=2),
+        "bow_ebony": bow(WOODS["ebony"], CUPID, WHITE, SILVER, points, at=2, nock=0),
         "crude_bow": bow(PALE, ((-2.4, -14.4, 1.4), (3, -7, 2.4), (3.4, 0, 1.9), (4, 7, 2.5), (-2, 14.4, 1.3)), SACK, SACK)}
 
 
@@ -300,11 +322,33 @@ def tuft(c, P):
     c.limb([P(-3, -3) + (1.5,), P(3, -3) + (1.5,)], SACK)
 
 
+def knot(c, P):
+    c.limb([P(-5, 3) + (2.4,), P(-9.6, 4.4) + (1.1,)], WOODS["hickory"])
+    c.ball(*P(0, 2), 7.8, 7.8, WOODS["hickory"])
+
+
+def fan(c, P):
+    for deg in (-64, 64, -33, 33, 0):
+        a = math.radians(deg)
+        u, v = math.sin(a), math.cos(a)
+        at = lambda t, s: P(u * t + v * s, -4 + v * t - u * s)
+        c.plate([at(2, -1), at(9, -2.7), at(11.8, 0), at(9, 2.7), at(2, 1)], WOODS["mahogany"], bevel=1.2)
+        c.ball(*at(10.8, 0), 1.7, 1.7, GOLD)
+
+
+def cage(c, P):
+    for s in (-1, 1):
+        c.curve([P(0, -6) + (1.8,), P(s * 6.6, -1) + (2.1,), P(s * 5.6, 5) + (2,), P(0, 12) + (1.6,)], WOODS["ebony"])
+    c.plate([P(-2.6, 9.6), P(0, 15), P(2.6, 9.6), P(0, 8)], SILVER, bevel=1)
+
+
 STAVES = {"staff_normal": staff(WOOD, fork(WOOD), CYAN), "staff_oak": staff(WOODS["oak"], leaves, LEAF, at=(0, 2)),
           "staff_willow": staff(WOODS["willow"], crook(WOODS["willow"]), GOLD, GOLD, (.2, 3.2), 3.6), "staff_maple": staff(WOODS["maple"], flame, EMBER, GOLD, (0, 2), 4.4),
           "staff_yew": staff(WOODS["yew"], wings, RED, GOLD, (0, 2), 4.4), "staff_ironwood": staff(WOODS["ironwood"], crystal, None, METAL["steel"]),
           "staff_elderwood": staff(WOODS["elderwood"], fork(WOODS["elderwood"], 6.6, 7.6, 2.3), PLUM, GOLD, (0, 3), 4.8), "staff_astral": staff(NIGHT, halo, None, GOLD),
           "staff_horn": staff(HORN, crook(HORN), EMBER, HIDE, (.2, 3.2), 3.6), "staff_titanhorn": staff(TITAN, antlers(TITAN, BONE), GLASS, BONE, (0, 2.6)),
+          "staff_hickory": staff(WOODS["hickory"], knot, SEA, HIDE, (0, 2), 4.6), "staff_mahogany": staff(WOODS["mahogany"], fan, VIOLET, GOLD, (0, -1), 4.2),
+          "staff_ebony": staff(WOODS["ebony"], cage, WHITE, SILVER, (0, 2.4), 3.6),
           "staff_starhorn": staff(STARHORN, antlers(STARHORN, CYAN), EMBER, GOLD, (0, 2.6)), "crude_staff": staff(PALE, tuft, STONE, None, (0, 3), 5)}
 
 

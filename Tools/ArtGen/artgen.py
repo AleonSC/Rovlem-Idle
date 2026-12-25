@@ -25,7 +25,7 @@ import sys
 
 from art.core import ART, Canvas, OUT, OUTLINE, STYLES, Style, hexc, render, shade  # noqa: F401 (used by anim.py)
 from art.cartography import TERRAINS as SURVEYS  # noqa: F401 (used by anim.py)
-from art.crafting import GEMS, JEWEL_GEMS, JEWEL_METALS, totem_id  # noqa: F401 (used by anim.py)
+from art.crafting import GEMS, JEWEL_GEMS, JEWEL_METALS, WEAPON_WOOD as _WEAPON_WOOD, totem_id  # noqa: F401 (used by anim.py)
 from art.husbandry import ANIMALS, BARN_CHORES, RARE_ANIMALS  # noqa: F401 (used by anim.py)
 from art.item_icons.food import MEAT_DISHES  # noqa: F401 (used by anim.py)
 from art.sailing import DOCK_CHORES  # noqa: F401 (used by anim.py)
@@ -48,6 +48,7 @@ from art.hall_pieces import hall_pieces
 from art.sheets import build, sample_sheet
 
 HORNS = list(_HORNS)  # used by anim.py
+WEAPON_WOODS = list(_WEAPON_WOOD)  # used by anim.py
 
 
 if __name__ == "__main__":

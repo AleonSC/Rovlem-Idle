@@ -22,7 +22,10 @@ Entry format:
   - Bows are made at the tree's level and staves 2 later. Stats are the horn weapons' of that level, without the ammo saving; horn stays as the effect option.
   - Skyshard Ore, the one basic metal no monster dropped, comes from the Frost Giant too, in place of part of its Starsteel Ore.
   - The new woods are for bows and staves only: no totems, pyres or planks. The monster-only weapons (Troll Club, Wraith Blade, Drakefang, Reaper's Scythe) stay as extras.
-- The looks (`mockups/basic-weapons`) are waiting for the owner; the build comes after.
+- The looks: "Build it", on `mockups/basic-weapons` (six bows and staves, each with an outline no other tier has), and the whole list was built the same day.
+- Claude chose while building: the new trees' times and XP sit on the curve of the trees around them; Hickory staves take 10 Mud glyphs, Mahogany 10 Smoke, Ebony 14 Magma. Each monster
+  drops its wood at about 62% of Woodcutting's rate, and the Skeleton's coins came down so the logs don't make it pay far better than its neighbours. The trees' places: an archers'
+  green (Hickory), a jungle temple (Mahogany), a waterhole at sundown (Ebony).
 
 ## 2026-12-25: Armour sets get gloves and boots (mockups/gloves-boots)
 - Decision: every plate, leather and robe set gets gloves and boots, five pieces in all. The owner said yes to a mockup of tiers 1, 5 and 10 first, made after the new

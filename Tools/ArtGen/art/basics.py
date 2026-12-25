@@ -27,7 +27,7 @@ def tree(leaf, trunk="#6b4426", shape="round", marks=None, sparkle=None):
 
 
 def _crown(c, leaf, shape):
-    """Leaves for tree(): pine tiers, willow fronds, or round/oak blobs."""
+    """Leaves for tree(): pine tiers, willow fronds, flat tables, or round/oak/tall/high blobs."""
     if shape == "pine":  # tall conifer: stacked tiers
         for y0, w in ((0.62, 0.34), (0.44, 0.28), (0.26, 0.20)):
             c.poly([(0.50 - w, y0), (0.50, y0 - 0.26), (0.50 + w, y0)], shade(leaf, 0.75))
@@ -46,6 +46,18 @@ def _crown(c, leaf, shape):
     blobs = [(0.32, 0.46, 0.17), (0.68, 0.46, 0.17), (0.50, 0.30, 0.21), (0.36, 0.28, 0.14), (0.64, 0.28, 0.14), (0.50, 0.50, 0.16)]
     if shape == "oak":
         blobs = [(0.26, 0.44, 0.17), (0.74, 0.44, 0.17), (0.50, 0.28, 0.22), (0.32, 0.26, 0.16), (0.68, 0.26, 0.16), (0.50, 0.50, 0.18)]
+    if shape == "tall":  # hickory: an upright oval
+        blobs = [(0.36, 0.48, 0.15), (0.64, 0.47, 0.15), (0.50, 0.32, 0.19), (0.38, 0.27, 0.13), (0.61, 0.24, 0.13), (0.50, 0.50, 0.15), (0.50, 0.14, 0.12)]
+    if shape == "high":  # mahogany: a broad crown high on a bare red trunk
+        blobs = [(0.24, 0.34, 0.14), (0.76, 0.34, 0.14), (0.50, 0.22, 0.17), (0.35, 0.21, 0.15), (0.65, 0.21, 0.15), (0.50, 0.38, 0.14)]
+    if shape == "flat":  # ebony: flat tables of leaves over black boughs
+        for x0, y0, x1, y1 in ((0.50, 0.62, 0.24, 0.42), (0.50, 0.60, 0.76, 0.38), (0.50, 0.62, 0.50, 0.30)):
+            c.line([(x0, y0), (x1, y1)], hexc("#3a3340"), 0.05)
+        for x, y, w in ((0.24, 0.42, 0.20), (0.77, 0.37, 0.20), (0.50, 0.22, 0.32)):
+            c.ellipse(x - w, y - 0.07, x + w, y + 0.11, shade(leaf, 0.70))
+            c.ellipse(x - w * 0.96, y - 0.08, x + w * 0.96, y + 0.06, leaf)
+            c.ellipse(x - w * 0.7, y - 0.075, x + w * 0.2, y - 0.01, shade(leaf, 1.25))
+        return
     for x, y, r in blobs:
         c.circle(x, y + 0.03, r, shade(leaf, 0.70))
     for x, y, r in blobs:

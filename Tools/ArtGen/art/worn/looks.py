@@ -14,7 +14,7 @@ from PIL import Image
 from . import extras, held, hunting, leather, plate, practice, robes
 from .pixels import F, SKIN, fist, layer, mix, over, palette, stamp, turned
 from ..core import OUTLINE, ground as shadow_under, hexc, shade
-from ..crafting import TOTEM_WOOD
+from ..crafting import TOTEM_WOOD, WEAPON_WOOD
 from ..farming import SKILL_GLOVES
 from ..gear import GEAR_METALS
 from ..outfits import OUTFITS
@@ -320,7 +320,7 @@ def _looks():
         L[t + "_hat"], L[t + "_robe_bottom"] = Look("head", robes.HEAD[t], p), Look("legs", robes.LEGS[t], p)
         L[t + "_robe_top"] = Look("body", robes.BODY[t], p, glove=(SKIN, p["D"]), robe=True)
         L[t + "_boots"] = Look("boots", robes.BOOTS[t], p, tucked=True)
-    for w, col in dict(TOTEM_WOOD, crude="#9a7a4a", astral="#3a4070", **HORNS).items():
+    for w, col in dict(TOTEM_WOOD, crude="#9a7a4a", astral="#3a4070", **WEAPON_WOOD, **HORNS).items():
         rows, at, own = held.BOW[w]
         L["crude_bow" if w == "crude" else "bow_" + w] = Look("ranged", rows, palette(col, own), at, string=held.STRING.get(w, "#e8e0c8"))
         gem, (rows, own) = dict(STAFF_GEMS, crude="#9aa0a6", astral="#fff0c4")[w], held.STAFF[w]

@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-25
 
+- Every basic bow and staff, one every 10 levels up to 90, can now be made from skilling alone. New for the levels that only had Hunter's horn weapons: **Hickory** (worn at 30), **Mahogany** (50) and **Ebony** (70). They hit as hard as the horn ones, which still save arrows and glyphs
+- Woodcutting: three new trees, each in a place of its own: Hickory (34) on an archers' green, Mahogany (52) by a jungle temple, Ebony (70) at a waterhole at sundown. Their logs are for bows and staves only
+- The Willow Tree opens at Woodcutting 24 (was 30), and its bow and staff at Crafting 24 and 26 (were 30 and 32), closer to the level they are worn at. It takes a little less time and gives a little less XP. Willow totems, pyres and planks stay at 30
+- Monsters drop the logs too, slower: the Skeleton Willow (and fewer coins), the Troll Hickory in place of Willow, the Harpy Mahogany and the Will-o'-Wisp Ebony. The Frost Giant drops Skyshard Ore, in place of some of its Starsteel Ore
 - Every plate, leather and robe set now has gloves and boots, 60 new pieces in all: Gauntlets and Boots from Smithing, Gloves and Boots from Crafting. Each takes 1 bar, hide or fabric, and each set's pair has its own look on you
 - A set's defence is now spread over five pieces, and a full set blocks the same as before. Armour you already own blocks about 20% less until you make its gloves and boots. The Bone Helmet (10 defence, was 14), Golem Helm (18, was 24) and Frostplate (51, was 64) follow, so they don't outdo the sets. So do Hunter's three sets, which take the gloves and boots of another set
 - Without gloves or boots, armour shows your bare hands and plain brown shoes. Gloves and boots don't count towards your armour tier, so wearing Hunter's pairs for their effect never lowers it

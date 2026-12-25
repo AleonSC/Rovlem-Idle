@@ -1,0 +1,15 @@
+# Made by Tools/ArtGen/art/backdrop_fx.py: ambient animations on Backdrops/farmstrip_tree_hickory_living_dawn.
+scene 960 72
+loop farmstrip_tree_hickory_dawn 0 0 6 1 1
+loop farmstrip_tree_hickory_dawn_gust 0 3 2 8 2
+loop farmstrip_tree_hickory_dawn_0 86 8 6 24 24
+loop farmstrip_tree_hickory_dawn_1 302 8 6 24 24
+loop farmstrip_tree_hickory_dawn_2 360 35 6 24 24
+loop farmstrip_tree_hickory_dawn_3 496 26 6 24 24
+loop farmstrip_tree_hickory_dawn_4 552 35 6 24 24
+loop farmstrip_tree_hickory_dawn_5 686 8 6 24 24
+loop farmstrip_tree_hickory_dawn_6 902 8 6 24 24
+loop farmstrip_tree_hickory_dawn_leaves 0 4 12 48 8
+loop farmstrip_tree_hickory_dawn_leaves 240 4 12 48 8
+loop farmstrip_tree_hickory_dawn_leaves 480 4 12 48 8
+loop farmstrip_tree_hickory_dawn_leaves 720 4 12 48 8

@@ -13,8 +13,11 @@ namespace Lemrov
             Item(c, "log_normal", "Logs", ItemCategory.Resource, 1);
             Item(c, "log_oak", "Oak Logs", ItemCategory.Resource, 5);
             Item(c, "log_willow", "Willow Logs", ItemCategory.Resource, 10);
+            Item(c, "log_hickory", "Hickory Logs", ItemCategory.Resource, 14);
             Item(c, "log_maple", "Maple Logs", ItemCategory.Resource, 20);
+            Item(c, "log_mahogany", "Mahogany Logs", ItemCategory.Resource, 28);
             Item(c, "log_yew", "Yew Logs", ItemCategory.Resource, 40);
+            Item(c, "log_ebony", "Ebony Logs", ItemCategory.Resource, 45);
             Item(c, "log_ironwood", "Ironwood Logs", ItemCategory.Resource, 50);
             Item(c, "log_elderwood", "Elderwood Logs", ItemCategory.Resource, 70);
             // Searched from the bank: feathers always, sometimes a gem or a ring (the steady source of jewellery gems), or seeds.

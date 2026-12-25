@@ -49,6 +49,9 @@ TREES = {
     "tree_ironwood": T("34485c 4c667c 70909f a8c4d0", "343840 565e6a 808a98", "66806c", "iron", flower="d8dce4 a8aeb8", soil=(.72, .78, .86), wood=(196, 206, 216)),
     "tree_elderwood": T("50307c 7448a8 9c70cc d0a8f0", "30243c 50405c 786080", "5c5488", "elder", mist=.3, fly=(228, 200, 255),
                                                            flower="e0c8ff c890f0", soil=(.72, .62, 1.0), wood=(226, 200, 240)),
+    "tree_hickory": T("8c5c1c c08a28 e8b83c fce078", OAKB, "8ca040", "hickory", fall=[(240, 192, 64), (216, 144, 40), (255, 224, 120)], flower="fff4d8 f08848"),
+    "tree_mahogany": T("1c5030 2c7038 50983c 94cc54", "581e18 8c3828 c06040", "4c8c3c", "mahogany", mist=.2, flower="ff6c88 ffb840", wood=(226, 134, 104)),
+    "tree_ebony": T("2c3418 465024 6c7434 a09848", "1c1822 342c38 5c5060", "b08c40", "ebony", flower="ffe0a0 e8a050", soil=(1.12, .86, .70), wood=(222, 204, 172)),
     "tree_driftwood_cove": T("7a6448 a08866 ccb890 f0e4c8", "76685a a8987e d8ccb0", "dec48c", "drift", flower="fff4e4 f4b0a0", soil=(1.42, 1.72, 1.8),
                              wood=(240, 206, 150)),
 }
@@ -64,6 +67,9 @@ CLUMPS = {
     "birch": [(.10, .46, .075), (-.10, .54, .09), (.11, .62, .10), (-.09, .70, .11), (.07, .78, .11), (-.02, .88, .10)],
     "maple": [(-.27, .56, .11), (.27, .56, .11), (0, .54, .14), (-.20, .70, .14), (.20, .70, .14), (0, .74, .16), (0, .88, .11)],
     "willow": [(-.24, .66, .13), (.24, .66, .13), (0, .66, .16), (-.12, .81, .15), (.13, .81, .15)],
+    "hickory": [(-.15, .52, .10), (.16, .55, .10), (0, .56, .13), (-.14, .69, .12), (.14, .72, .12), (0, .74, .14), (-.03, .88, .11)],
+    "mahogany": [(-.28, .68, .10), (.29, .71, .10), (0, .69, .12), (-.17, .80, .12), (.17, .82, .12), (0, .88, .11)],
+    "ebony": [(-.33, .66, .11), (.34, .70, .11), (-.14, .72, .10), (.14, .75, .10), (-.18, .84, .12), (.18, .87, .11), (0, .90, .12)],
     "elder": [(-.34, .70, .10), (.36, .74, .10), (-.18, .78, .12), (.18, .81, .12), (0, .86, .13), (0, .70, .10)],
 }
 
@@ -98,9 +104,10 @@ def tree(tid, h, seed, tw, wide=1):
             limb(half + 1, base - h * .54, half + x * h, base - h * y, tw * .5, 1)
     else:
         limb(half, base, half, base - h * top, tw, max(1, tw * (.75 if shape == "conifer" else .6)))
-        if shape in ("oak", "maple", "round", "willow") and tw > 3:
+        if shape in ("oak", "maple", "round", "willow", "hickory", "mahogany", "ebony") and tw > 3:
+            up = .12 if shape in ("mahogany", "ebony") else 0  # these two keep their crowns high
             for x in (-.22, .2):
-                limb(half, base - h * .36, half + x * h, base - h * .56, tw * .4, 1)
+                limb(half, base - h * (.36 + up), half + x * h, base - h * (.56 + up), tw * .4, 1)
     if tw > 3:  # root flare, bark marks
         for j, (dx, c) in enumerate(((-1, 1), (-2, 1), (tw, 0), (tw + 1, 0))):
             x = round(half - tw / 2) + dx
@@ -169,7 +176,7 @@ def tree(tid, h, seed, tw, wide=1):
                 put(half + tw * .18, base - 3 - i, t["bark"][0])
     else:
         for x, y, q in CLUMPS[shape]:
-            blob(half + x * h + r.uniform(-.02, .02) * h, base - y * h, max(1.5, q * h), .72 if shape == "elder" else .86)
+            blob(half + x * h + r.uniform(-.02, .02) * h, base - y * h, max(1.5, q * h), {"elder": .72, "mahogany": .66, "ebony": .42}.get(shape, .86))
         if shape == "willow":
             for x in range(int(-.36 * h), int(.36 * h) + 1):
                 e = (1 - (x / (.40 * h)) ** 2) ** .5
@@ -319,6 +326,106 @@ def cove(d, t):
             d.point((X + q, 53), fill=(150, 54, 44))
 
 
+def butt(d, x, b, r, arrows=()):
+    """A straw target on its easel, today's arrows in it (their feathers to the left, each quivering by its last number)."""
+    for q in (-1, 1):
+        d.line((x + q * r * .4, b - r, x + q * r * .9, b), fill=(120, 80, 48), width=2)
+    y = b - r - 3
+    for k, c in ((1, (214, 170, 84)), (.82, (250, 244, 228)), (.62, (78, 122, 186)), (.42, (214, 72, 54)), (.2, (255, 214, 76))):
+        d.ellipse((x - r * k, y - r * k, x + r * k, y + r * k), fill=c)
+    d.arc((x - r, y - r, x + r, y + r), 170, 290, fill=(244, 212, 132))
+    for a, e, w in arrows:
+        d.line((x + a - 7, y + e - 2 + w, x + a, y + e), fill=(112, 74, 44))
+        d.line((x + a - 8, y + e - 4 + w, x + a - 5, y + e - 2 + w), fill=(248, 244, 234))
+        d.line((x + a - 8, y + e - 1 + w, x + a - 5, y + e - 2 + w), fill=(214, 72, 54))
+
+
+def green(d, t):
+    """Hickory: the archers' green, a striped tent behind the targets, an arrow coming in."""
+    for x in spread(CX - 184, CX + 200):
+        for i in range(-20, 21):
+            red = (i + 20) // 5 % 2
+            c = (190, 62, 54) if red else (244, 232, 208)
+            d.line((x + i, 34, x + i, 51), fill=c if i < 9 else shade(c, .8))
+            d.line((x + i * .08, 17, x + i * 1.15, 34), fill=shade(c, 1.06) if i < 7 else shade(c, .86))
+        d.polygon([(x - 4, 51), (x - 1, 37), (x + 3, 37), (x + 6, 51)], fill=(66, 46, 48))
+        d.line((x, 9, x, 17), fill=(110, 74, 46))
+        for i in range(9):
+            q = round(math.sin(TAU * t * 2 - i * .6) * i / 8)
+            d.line((x + 1 + i, 9 + q, x + 1 + i, 9 + q + 4 - i // 3), fill=(255, 208, 76))
+    for x in spread(CX + 92, CX - 100):
+        u = (t - .15) / .16  # it flies, sticks, and is pulled before the next
+        hit = [(4, 5, round(2 * math.sin(u * 9) / max(1, u)))] if 1 <= u and t < .95 else []
+        butt(d, x, 52, 13, [(-3, -4, 0), (5, -1, 0)] + hit)
+        if 0 < u < 1:
+            X, Y = x - 74 + 70 * u, 34 - 7 * math.sin(u * math.pi) + 7 * u
+            d.line((X - 8, Y - 1 - u, X, Y), fill=(112, 74, 44))
+            d.line((X - 9, Y - 3 - u, X - 7, Y - u), fill=(248, 244, 234))
+    for x in spread(CX + 64, CX - 128):
+        butt(d, x, 49, 8, [(1, 1, 0)])
+
+
+def ruin(d, t):
+    """Mahogany: an old stepped temple with a river let out through its door."""
+    for x in spread(CX - 226, CX + 148):
+        c = (166, 158, 128)
+        for i in range(3):
+            w, y = 44 - i * 10, 50 - i * 9
+            d.rectangle((x - w, y - 9, x + w, y), fill=c)
+            d.line((x - w, y - 9, x + w, y - 9), fill=shade(c, 1.28))
+            d.rectangle((x + w * .55, y - 8, x + w, y), fill=shade(c, .8))
+            for q in range(-w + i % 2 * 4, w, 8):
+                d.line((x + q, y - 8, x + q, y - 1), fill=shade(c, .84))
+            for j, q in enumerate(range(-w + 2, w, 5)):  # creepers
+                if abs(q) > 7 and (j * 7 + i * 3) % 5 < 3:
+                    d.line((x + q, y - 9, x + q, y - 6 + (j * 5) % 5), fill=[(70, 128, 62), (108, 164, 72)][j % 2])
+        d.rectangle((x - 13, 10, x + 13, 23), fill=c)
+        d.rectangle((x + 8, 11, x + 13, 23), fill=shade(c, .8))
+        d.rectangle((x - 16, 8, x + 16, 10), fill=shade(c, 1.2))
+        for q in range(-14, 15, 7):
+            d.rectangle((x + q - 1, 5, x + q + 1, 8), fill=shade(c, 1.1))
+        d.rectangle((x - 6, 13, x + 6, 23), fill=(44, 56, 50))
+        for y in range(22, 52):  # the water, over every step
+            w = 5 + (y - 22) // 8
+            for q in range(-w, w + 1):
+                v = math.sin(q * 1.9) + math.sin((y * 6 / 30 - t * 4 + q * .17) * TAU)
+                d.point((x + q, y), fill=(240, 254, 250) if (50 - y) % 9 == 0 or v > 1 else (150, 226, 222) if v > -.2 else (96, 188, 194))
+        for i in range(10):
+            u = (t * 3 + i * .31) % 1
+            d.point((x + (i * 7 % 23) - 11, 51 - 6 * math.sin(u * math.pi)), fill=(240, 254, 250))
+
+
+def elephant(d, x, b, k, t, e=1, drink=True):
+    """An elephant k times 24 px long, facing e, its trunk down to drink and its ears going."""
+    c = (134, 116, 116)
+    X, Y = lambda v: x + e * v * k, lambda v: b - v * k
+    box = lambda a, y0, q, y1, col: d.ellipse((min(X(a), X(q)), Y(y0), max(X(a), X(q)), Y(y1)), fill=col)
+    for q, s in ((-6, .66), (4, .66), (-9, .9), (6.5, .9)):
+        d.rectangle((min(X(q), X(q + 3.6)), Y(9), max(X(q), X(q + 3.6)), b), fill=shade(c, s))
+    box(-11, 22, 9, 7, c)
+    box(-9, 21.6, 6, 14, shade(c, 1.14))
+    nod = .8 * math.sin(TAU * t) if drink else 0
+    box(6, 23 - nod, 15, 12 - nod, shade(c, 1.08))
+    sw = .9 * math.sin(TAU * t * 2)
+    d.line((X(14), Y(16 - nod), X(16.4), Y(9), X(15.4 + sw), Y(1.4 if drink else 5)), fill=shade(c, 1.02), width=max(2, round(2.6 * k)))
+    d.line((X(13.6), Y(13 - nod), X(18), Y(11 - nod)), fill=(250, 240, 218))
+    f = 1.2 * (.5 + .5 * math.sin(TAU * t * 2 + 1))
+    d.polygon([(X(9), Y(22 - nod)), (X(4.4 - f), Y(20.6 - nod)), (X(3.6 - f), Y(14 - nod)), (X(8), Y(11.4 - nod))], fill=shade(c, .78))
+    d.point((X(12), Y(18 - nod)), fill=(36, 26, 32))
+    d.line((X(-11), Y(16), X(-12.4), Y(9)), fill=shade(c, .7))
+
+
+def waterhole(d, t):
+    """Ebony: where the elephants come down to drink."""
+    for x in spread(CX - 250, CX + 82):
+        pond(d, x, x + 130, t, (96, 132, 150), (168, 188, 178), False)
+        for q in (3, 9, 118, 124, 129):
+            d.line((x + q, 51, x + q + (1 if math.sin(t * TAU + q) > 0 else 0), 40 + q % 5), fill=(150, 128, 66))
+        elephant(d, x + 10, 47, 1.05, t, 1)
+        elephant(d, x + 118, 48, 1.15, t + .4, -1)
+        elephant(d, x + 88, 46, .6, t + .2, -1, False)
+
+
 def spread(*xs):
     return [x + s for s in (-600, 0, 600) for x in xs if -80 < x + s < W + 10]
 
@@ -453,8 +560,8 @@ def place(tid, d, t, r):
             rock(d, x + 34, 52, 24, 12, (98, 108, 120), r)
             d.line((x + 14, 40, x + 20, 44), fill=(206, 134, 84))  # rust in the seams
             d.line((x + 20, 44, x + 21, 47), fill=(206, 134, 84))
-    elif tid == "tree_driftwood_cove":
-        cove(d, t)
+    elif tid in OWN:
+        OWN[tid](d, t)
     else:  # elderwood
         for x in spread(CX - 230, CX - 30, CX + 130, CX + 270):  # rune stones, breathing light
             g = .5 + .5 * math.sin(t * TAU + x)
@@ -465,8 +572,10 @@ def place(tid, d, t, r):
                 d.line((x + p[0][0], p[0][1], x + p[1][0], p[1][1]), fill=c)
 
 
+OWN = {"tree_driftwood_cove": cove, "tree_hickory": green, "tree_mahogany": ruin, "tree_ebony": waterhole}
 NO_TREE = {  # how close to CX the big trees may not stand: the place shows there
     "tree_normal": [(80, 150)], "tree_royal_oak": [(170, 230), (-182, -120)], "tree_maple": [(50, 104), (-230, -180)],
+    "tree_hickory": [(-218, -150), (56, 128), (176, 226)], "tree_mahogany": [(-282, -170), (92, 204)], "tree_ebony": [(-274, -96), (58, 236)],
     "tree_yew": [(172, 236), (-200, -136)], "tree_willow": [(50, 210), (-270, -110)], "tree_silverbark": [(-66, -20), (214, 262)]}
 
 
