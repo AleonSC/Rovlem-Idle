@@ -6,22 +6,21 @@ namespace Lemrov
     {
         /// <summary>
         /// What ties Cartography to the other skills, after every skill exists (ContentDb.CreateDefault).
-        /// In: Inscription writes parchment from bark; Cartography's Map table draws it with glyphs into maps.
+        /// In: Cartography's Map table presses bark into parchment, then draws maps on it.
         /// Out: treasure maps (opened from the bank), sea charts (Sailing's voyages use one for a second cargo roll,
         /// NodeDef.Supply) and scouting reports (a kill uses one for a second drop roll, CombatAction). Six
         /// map tiles hide a richer node of another skill (NodeDef.HiddenTile).
         /// </summary>
         static void CartographyLinks(GameContent c)
         {
-            // ---- Parchment: Inscription, from any bark (Inscription Bark makes twice as much) ----
+            // ---- Map table: parchment from any bark (Inscription Bark makes twice as much), then maps from parchment alone ----
+            // Parchment opens with the first map: nothing else uses it.
+            var carto = c.Skill(Cartography.SkillId);
             Item(c, "parchment", "Parchment", ItemCategory.Resource, 3);
-            var parchment = Recipe(c.Skill("inscription"), "inscribe_parchment", "Parchment", 10, 2.5, 9, "parchment", new ItemStack(Barks[0].ItemId, 1));
+            var parchment = Recipe(carto, "draw_parchment", "Parchment", 25, 2.5, 9, "parchment", new ItemStack(Barks[0].ItemId, 1));
             parchment.Outputs[0] = new Drop("parchment", 2, 2);
             parchment.Materials.AddRange(Barks);
-            parchment.Group = "Parchment";
-
-            // ---- Map table: Cartography draws maps from parchment and glyph ink ----
-            var carto = c.Skill(Cartography.SkillId);
+            parchment.Group = "Map table";
             // Other skills' finds stay under 75% of their rate at Cartography 25, drawing maps nonstop (ContainerSideRates).
             Item(c, "treasure_map", "Treasure Map", ItemCategory.Misc, 15).Contents = new List<Drop> {
                 Coins(11, 41), new Drop("ore_gold", 1, 2, 0.175), new Drop("amethyst", 1, 1, 0.06), new Drop("sapphire", 1, 1, 0.02),
@@ -30,13 +29,13 @@ namespace Lemrov
             Item(c, ItemIds.ScoutingReport, "Scouting Report", ItemCategory.Misc, 7);
             Item(c, "sea_chart", "Sea Chart", ItemCategory.Misc, 19);
             Recipe(carto, "draw_treasure_map", "Treasure Map", 25, 10.0, 30, "treasure_map",
-                new ItemStack("parchment", 2), new ItemStack("glyph_earth", 1)).Group = "Map table";
+                new ItemStack("parchment", 2)).Group = "Map table";
             var report = Recipe(carto, "draw_scouting_report", "Scouting Report", 30, 6.0, 26, ItemIds.ScoutingReport,
-                new ItemStack("parchment", 1), new ItemStack("glyph_air", 2));
+                new ItemStack("parchment", 1));
             report.Outputs[0] = new Drop(ItemIds.ScoutingReport, 2, 2);
             report.Group = "Map table";
             Recipe(carto, "draw_sea_chart", "Sea Chart", 40, 7.0, 34, "sea_chart",
-                new ItemStack("parchment", 2), new ItemStack("glyph_water", 2)).Group = "Map table";
+                new ItemStack("parchment", 2)).Group = "Map table";
             // Your own boat's voyages (Skipper and Captain) carry a sea chart when you have one; a shiphand's don't.
             foreach (var n in c.Skill("sailing").Nodes)
                 if (n.Rank > 0 && n.Survey == null) n.Supply = "sea_chart";

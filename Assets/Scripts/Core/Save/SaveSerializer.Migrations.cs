@@ -265,7 +265,51 @@ namespace Lemrov.Save
                 [32] = MirecrocBoots,
                 // v33 -> v34: ranks are bought in the Shop, so the things they were claimed with are no items any more.
                 [33] = RankThingsSold,
+                // v34 -> v35: parchment is made at Cartography's Map table, not by Inscription.
+                [34] = ParchmentToCartography,
             };
+
+        /// <summary>v34 -> v35: Inscription's inscribe_parchment is Cartography's draw_parchment, from level 25. Its proficiency, picked
+        /// bark and statistics follow it, and so does work on it (running or queued) if Cartography is that far; if not, the work
+        /// is dropped. Inscription XP earned from it stays. (No daily task ever asked for it.)</summary>
+        static void ParchmentToCartography(Dictionary<string, object> d)
+        {
+            const string from = "inscribe_parchment", to = "draw_parchment", skillId = "cartography";
+            var skills = Json.GetObject(d, "skills");
+            var carto = skills != null ? Json.GetObject(skills, skillId) : null;
+            bool open = XpTable.LevelForXp(carto != null ? Json.GetDouble(carto, "xp") : 0) >= 25;
+            // True when it was work on parchment that can't go on.
+            Predicate<object> drop = o =>
+            {
+                var e = o as Dictionary<string, object>;
+                if (e == null || Json.GetString(e, "node") != from) return false;
+                e["node"] = to;
+                e["skill"] = skillId;
+                return !open;
+            };
+            foreach (var key in new[] { "action", "lastAction", "queueActive" })
+                if (drop(Json.GetObject(d, key))) d.Remove(key);
+            var queue = Json.GetArray(d, "queue");
+            if (queue != null) queue.RemoveAll(drop);
+
+            var inscription = skills != null ? Json.GetObject(skills, "inscription") : null;
+            var proficiency = inscription != null ? Json.GetObject(inscription, "proficiency") : null;
+            if (proficiency != null && proficiency.ContainsKey(from))
+            {
+                if (carto == null) skills[skillId] = carto = new Dictionary<string, object> { { "xp", 0.0 } };
+                var into = Json.GetObject(carto, "proficiency");
+                if (into == null) carto["proficiency"] = into = new Dictionary<string, object>();
+                into[to] = proficiency[from];
+                proficiency.Remove(from);
+            }
+            var mats = Json.GetObject(d, "materials");
+            if (mats != null && mats.ContainsKey(from)) { mats[to] = mats[from]; mats.Remove(from); }
+            var stats = Json.GetObject(d, "stats");
+            if (stats != null)
+                foreach (var key in new List<string>(stats.Keys))
+                    if (key.StartsWith("node.", StringComparison.Ordinal) && key.EndsWith("." + from, StringComparison.Ordinal))
+                        AddInto(stats, key, key.Substring(0, key.Length - from.Length) + to);
+        }
 
         /// <summary>A thing a rank was claimed with up to v33: whose rank it was, and what the bank paid for one.</summary>
         sealed class OldRankThing

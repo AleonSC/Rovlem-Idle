@@ -2,6 +2,13 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-26
+
+- Parchment is made in Cartography now, at the Map table, not in Inscription. It opens at Cartography 25 (was Inscription 10), together with the Treasure Map, the first thing that uses it
+- Maps no longer need glyphs: a Treasure Map or a Sea Chart takes 2 parchment, and 1 parchment makes 2 Scouting Reports
+- Your save: parchment you have stays, and its proficiency moves to Cartography. If you were making it or had it queued, that goes on from Cartography 25 and stops below it
+- The Trading Post's Inscription stall sold and bought only parchment, so it is Cartography's stall now. It pays more as you rank up in Cartography
+
 ## 2026-12-25
 
 - What monsters drop of logs, ore, fibres and fish now goes by their level, replacing the cuts made earlier today: low

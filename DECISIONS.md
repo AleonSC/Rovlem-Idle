@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-26: Parchment belongs to Cartography, and maps take no glyphs
+- Decision: parchment is made at Cartography's Map table (level 25, still 1 bark) instead of in Inscription, and the three maps cost
+  parchment alone. "yes build it without ink".
+- Why: the owner asked what parchment was for, and as only Cartography uses it: "I don't think parchment belongs in inscription then?",
+  "I don't think maps should even have glyphs tbh".
+- Rejected: ink in place of the glyphs (another item with a single use, and Fixative Ink is already an upgrade); parchment in Crafting
+  beside Inscription Bark.
+- Level 25 was Claude's suggestion, in the plan the owner approved: with the first map, so it never opens with nothing to use it on. If maps turn out too cheap, raise their parchment.
+
 ## 2026-12-25: Monster drops follow a curve by level
 - Decision: the owner's shape: "low tier stuff to be common at low level combat enemies and then slowly dissipate until its
   basically non existent after t60 at at t40 start introducing mid-tier items from basically non existent until 99 where its
