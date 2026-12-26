@@ -195,6 +195,7 @@ static partial class Tests
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Cartography: the tile queue", CartographyQueue);
+        Run("Cartography: \"click this tile\" shows until the first click", CartographyMapHint);
         Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
         Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
         Run("Cartography: hidden nodes turn up on one tile each", CartographyHidden);
@@ -297,6 +298,7 @@ static partial class Tests
         Run("Saves: v31 moves each replaced set and its material to its tier's new one", MigrateV31Sets);
         Run("Saves: v32 renames Hunter's Crocskin Boots to Mirecroc Boots", MigrateV32Mirecroc);
         Run("Saves: v33 rank items claim their rank, or make it free; spares pay out; their recipes go", MigrateV33RankItems);
+        Run("Saves: v34 parchment moves from Inscription to Cartography", MigrateV34Parchment);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
         Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
         Run("Saves: v20 moves the nail recipes to Smithing", MigrateV20Nails);

@@ -100,7 +100,7 @@ namespace Lemrov
             { "draw_treasure_map", "Old rumours and new surveys, inked into a map worth digging for." },
             { "draw_scouting_report", "Sketch the lairs you've seen so hunters know where to look." },
             { "draw_sea_chart", "Mark the coast's hidden dangers so captains can sail it safely." },
-            { "inscribe_parchment", "Scrape and press bark into sheets that hold ink." },
+            { "draw_parchment", "Scrape and press bark into sheets that hold ink." },
             { "raw_pike", "A long, toothy hunter that lurks in the reeds waiting for smaller fish." },
             { "pike", "Firm white pike, bony but worth the picking." },
             { "raw_sea_bass", "A silver-sided brawler from the surf around the rocks." },

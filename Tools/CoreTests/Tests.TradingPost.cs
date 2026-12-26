@@ -16,7 +16,8 @@ static partial class Tests
         Check(poi != null && WorldMap.At(poi.Tile) == 'G' && poi.Level <= 5, "its point of interest is on grassland, early");
         Check(g.Stall("woodcutting") != null && g.Stall("mining") != null && g.Stall("fishing") != null && g.Stall("smithing") != null,
             "gathering and processing skills get stalls");
-        Check(g.Stall(SkillIds.Melee) == null && g.Stall(Cartography.SkillId) == null, "combat and Cartography (coins only) don't");
+        Check(g.Stall(SkillIds.Melee) == null && g.Stall("inscription") == null, "combat and Inscription (glyphs and staves aren't materials) don't");
+        Check(g.StallSkill("parchment") == Cartography.SkillId, "parchment is at Cartography's stall");
         var logs = g.StallGood("log_normal");
         Check(g.StallSkill("log_normal") == "woodcutting" && logs.Price == 2 && logs.Stock >= 100, "logs: woodcutting's, 2g, a stock: " + logs.Stock);
         Check(g.StallGood("log_willow") != null && g.StallGood("log_willow").Price > 0, "every tier is traded, willow (tier 3) too");

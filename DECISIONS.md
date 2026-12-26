@@ -12,6 +12,24 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-26: Parchment belongs to Cartography, and maps take no glyphs
+- Decision: parchment is made at Cartography's Map table (level 25, still 1 bark) instead of in Inscription, and the three maps cost
+  parchment alone. "yes build it without ink".
+- Why: the owner asked what parchment was for, and as only Cartography uses it: "I don't think parchment belongs in inscription then?",
+  "I don't think maps should even have glyphs tbh".
+- Rejected: ink in place of the glyphs (another item with a single use, and Fixative Ink is already an upgrade); parchment in Crafting
+  beside Inscription Bark.
+- Level 25 was Claude's suggestion, in the plan the owner approved: with the first map, so it never opens with nothing to use it on. If maps turn out too cheap, raise their parchment.
+
+## 2026-12-26: The Cartography map points at a tile instead of explaining itself
+- Decision: the "Click a gold-edged tile" text goes. A tile is highlighted with hover text saying to click it, across
+  sessions, until the player does; then it never comes back. The auto explore and queue controls are compact and in the top
+  left; the zoom buttons line up.
+- Why: not given (asked for from a phone screenshot, where the text ran into the zoom buttons).
+- Claude chose while building: any tile that can be surveyed or explored counts as the click, not only the highlighted one;
+  saves from before this see it once too; the text about what's being surveyed stays, as it says something new; Start and
+  Clear show only with tiles queued.
+
 ## 2026-12-25: Husbandry asks less and says more
 - Decision: "Build all four", after being offered: one button that tends every animal (and can be queued), needs that fall 3x
   slower, crops that feed 3x as much, and clear warnings (Hale's line about care, an alert when animals are unhappy). The button's look

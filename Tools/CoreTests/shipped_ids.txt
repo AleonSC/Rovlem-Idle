@@ -1493,6 +1493,7 @@ node dock_load_ship
 node dock_scrub_deck
 node dock_tar_hull
 node dock_top_off_kegs
+node draw_parchment
 node draw_scouting_report
 node draw_sea_chart
 node draw_treasure_map
@@ -1545,7 +1546,6 @@ node inscribe_earth
 node inscribe_fire
 node inscribe_magma
 node inscribe_mud
-node inscribe_parchment
 node inscribe_smoke
 node inscribe_soul
 node inscribe_staff_astral

@@ -942,7 +942,7 @@ def target_clips(skill, node_id):
         return dict(bench_clips(node_id[len("fletch_"):]), **fletch_bench.node_clips(node_id))  # small (the fallback), and the work scene's
     if skill == "inscription":
         made = node_id[len("inscribe_"):]
-        small = desk_clips(made if made.startswith("staff_") or made == "parchment" else "glyph_" + made)  # the fallback
+        small = desk_clips(made if made.startswith("staff_") else "glyph_" + made)  # the fallback
         return dict(small, **scribe_altar.clips(made, item_small))  # and the work scene's
     if skill == "thieving":  # small (the fallback), and the work scene's
         small = npc_clips(node_id)
@@ -983,7 +983,7 @@ def target_clips(skill, node_id):
 
 
 # Cartography's Map table (ContentDb.CartographyLinks): draw_<item> shows <item> on the desk.
-MAP_TABLE = ["draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
+MAP_TABLE = ["draw_parchment", "draw_treasure_map", "draw_scouting_report", "draw_sea_chart"]
 
 # Smithed gear (ContentDb.SmithedGear): recipe smith_<item> makes <item>.
 GEAR = ["%s_%s" % (m, p) for m in ("copper", "bronze", "iron", "steel", "titanium", "duskite", "starsteel", "starforged", "aurorite", "astralite") for p in ("sword", "gauntlets", "helmet", "boots", "shield", "platelegs", "platebody")]
@@ -1020,7 +1020,7 @@ SCENE_NODES = {
                   "cook_omelette", "cook_custard", "cook_cheese", "cook_fish_pie", "cook_truffle_pie"]
                + ["butcher_" + a for a in artgen.ANIMALS] + ["cook_" + d for d in artgen.MEAT_DISHES],
     "crafting": CRAFT_NODES,
-    "inscription": ["inscribe_parchment"] + ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in BOW_WOODS],
+    "inscription": ["inscribe_" + g for g in artgen.GLYPHS] + ["inscribe_staff_%s" % w for w in BOW_WOODS],
     "fletching": ["fletch_crude_bow"] + ["fletch_bow_%s" % w for w in BOW_WOODS] + ["fletch_arrow_%s" % t for t in artgen.ARROWS],
     "foraging": list(PLANTS) + quest_work.of("foraging"),
     "hunter": list(hunt_poses.NODES),

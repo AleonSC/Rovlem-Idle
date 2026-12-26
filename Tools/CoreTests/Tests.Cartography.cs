@@ -447,8 +447,8 @@ static partial class Tests
         Check(Cartography.Known(SaveSerializer.FromJson(SaveSerializer.ToJson(s)), oak), "kept after another save");
     }
 
-    /// <summary>Survey costs climb with the land; the Map table turns Inscription's parchment into maps that
-    /// Sailing and Combat use up for an extra roll.</summary>
+    /// <summary>Survey costs climb with the land; the Map table turns bark into parchment and parchment into maps
+    /// that Sailing and Combat use up for an extra roll.</summary>
     static void CartographyLinks()
     {
         // Higher land takes more surveys per tile, so the map (and what it opens) keeps pace with the level curve.
@@ -464,15 +464,28 @@ static partial class Tests
 
         var g = NewGame();
         string why;
-        // Parchment from bark (Inscription), then maps from parchment and glyphs (Cartography's Map table).
-        g.State.Skill("inscription").Xp = XpTable.XpForLevel(10);
+        // The Map table: parchment from bark, then maps from parchment and nothing else. Parchment opens with the first map.
+        var carto = content.Skill(Cartography.SkillId);
+        var press = carto.Node("draw_parchment");
+        int first = 99;
+        foreach (var n in carto.Nodes)
+            if (n.Group == "Map table" && n != press)
+            {
+                first = Math.Min(first, n.LevelRequired);
+                Check(n.Inputs.Count == 1 && n.Inputs[0].ItemId == "parchment", n.Id + " takes parchment alone");
+            }
+        Check(press.Group == "Map table" && press.LevelRequired == first && first == 25, "parchment opens with the first map: " + press.LevelRequired);
+        Check(carto.Nodes.IndexOf(press) < carto.Nodes.IndexOf(carto.Node("draw_treasure_map")), "and is listed before it");
+        Check(press.Makes(press.Materials[0]) == 2 && press.Makes(press.Materials[1]) == 4, "2 from Birch Bark, 4 from Inscription Bark");
+        foreach (var n in content.Skill("inscription").Nodes) Check(n.Outputs[0].ItemId != "parchment", n.Id + ": Inscription makes no parchment");
+        g.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(25);
         g.DevGive("bark_birch", 1);
-        Check(g.StartSkill("inscription", "inscribe_parchment", out why), "write parchment: " + why);
-        g.Tick(g.ActionSeconds(content.Node("inscription", "inscribe_parchment")) + 0.01);
+        Check(g.StartSkill(Cartography.SkillId, press.Id, out why), "make parchment: " + why);
+        g.Tick(g.ActionSeconds(press) + 0.01);
         Check(g.State.Bank.Count("parchment") >= 2, "bark makes parchment: " + g.State.Bank.Count("parchment"));
         g.StopAction();
         g.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(40);
-        g.DevGive("parchment", 2); g.DevGive("glyph_water", 2);
+        g.DevGive("parchment", 2);
         var draw = content.Node(Cartography.SkillId, "draw_sea_chart");
         Check(g.StartSkill(Cartography.SkillId, draw.Id, out why), "draw a sea chart: " + why);
         g.Tick(g.ActionSeconds(draw) + 0.01);
@@ -620,6 +633,26 @@ static partial class Tests
 
 static partial class Tests
 {
+    /// <summary>The map points at a tile to click until one is clicked, across sessions, then never again.</summary>
+    static void CartographyMapHint()
+    {
+        var g = NewGame();
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        int t = g.MapHintTile();
+        Check(t == g.SurveyTarget(grass) && Cartography.InReach(content, g.State, t), "a new player: the first land's next tile");
+        // Surveying without a click on the map (the action queue, say) doesn't end it: it moves on with the survey.
+        string why;
+        Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start grassland: " + why);
+        for (int i = Cartography.SurveysNeeded(content, g.State, t); i > 0; i--) OneAction(g, grass);
+        Check(Cartography.Charted(g.State, t) && g.MapHintTile() != t && Cartography.InReach(content, g.State, g.MapHintTile()), "charted: another tile in reach");
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(back.MapHintTile() == g.MapHintTile(), "not clicked yet: still there next session");
+        back.MapTileClicked();
+        Check(back.MapHintTile() == Cartography.NoTile, "clicked: gone");
+        back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(back.State)));
+        Check(back.MapHintTile() == Cartography.NoTile, "and never back");
+    }
+
     static void CartographySpyglass()
     {
         var g = NewGame();

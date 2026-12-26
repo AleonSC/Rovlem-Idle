@@ -534,8 +534,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   node while its step is on, open in a popup from the header's MAP TABLE button; the all-land and points-of-interest
   chips sit in the header). A click picks a tile (and aims its node there) and opens the drawer on the right
   (`MapScene.Info.cs`, banner look: the node, the hidden node found there once it's charted, the main action as a big ribbon); a second
-  click surveys it. An Off / On seg toggles Auto explore. **Tile queue** (`Game.MapQueue.cs`, `State.MapQueue`, UI
-  `MapScene.Queue.cs`): QUEUE mode makes clicks line tiles up (up to 40); START surveys them in order, switching
+  click surveys it. Until the player first clicks a tile they can work, `TutorialGuide` points at one ("CLICK THIS TILE":
+  `Game.MapHintTile`, `MapTileClicked`; `Tips.MapTile` in the saved `TipsSeen`, so it never returns). One row across the top
+  (`.map-top`): a small plate with AUTO (Auto explore) and QUEUE, the caption (what's being surveyed; hidden with nothing to
+  say; under the plate in portrait), the zoom buttons. **Tile queue** (`Game.MapQueue.cs`, `State.MapQueue`, UI
+  `MapScene.Queue.cs`): QUEUE mode makes clicks line tiles up (up to 40); START (shown with tiles queued) surveys them in order, switching
   survey node when the land changes (`MapMoveOn`, after each chart or explore); once the queue is empty, Auto explore
   decides as before. A queued tile that can't be worked stops the survey with the reason. The camera, fog and minimap
   (`MapScene.View.cs`): drag, wheel or pinch; it opens fitted to Homeland; tile overlays are made as the fog lifts; the
@@ -559,9 +562,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     screen, `GameScreen.OnNodeFound`) and `OfflineReport.NodesFound`. A hidden node isn't part of a skill's 100%
     proficiency; working one adds its share on top, up to 100 (`Proficiency.CountingNodes`). Saves before v29 opened these
     by charting enough of a land: the ones a save had open stay open (`State.HiddenKept`).
-  - **Map table** (Cartography's recipes; with Farming's Sift Weeds, the only gathering nodes with inputs): Inscription writes Parchment from any
-    bark (10). Cartography draws Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
-    (30) and Sea Charts (40) from parchment and glyphs. Your own boat's voyages (Skipper and Captain) use a sea chart
+  - **Map table** (Cartography's recipes; with Farming's Sift Weeds, the only gathering nodes with inputs): Parchment from any
+    bark (25; `ContentDb.Barks`, 2 or 4 a bark), then Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
+    (30) and Sea Charts (40) from parchment alone. Saves before v35 had parchment in Inscription (`inscribe_parchment`). Your own boat's voyages (Skipper and Captain) use a sea chart
     each when you have one, for a second roll of the coins and rare finds; cargo (`Drop.Cargo`) isn't rolled again
     (`NodeDef.Supply`). A kill uses a scouting report for a second drop roll (cargo again excepted: monsters' ores,
     logs, fish, feathers and gems are `Drop.AsCargo`) unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
@@ -1324,7 +1327,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     loop of the hands for each of 5 parts. Per recipe, from the item's own sprite: `_work` (one frame a part; clay, glass and paint 12), `_rest`, and `_find` and `_creel` (the pile, rack or
     hand cart, 0-5; left out for everyone when the lanes don't all fit with one, `BuildRoom`), or for a shack repair only `_burst`. `_idle`, `_hit` and `player_build` are the fallback.
     Inscription: Crafting's way (`WorkScene.IsCraft`), every recipe in one library (`art/scribe_strip.py`, "farmstrip_library", opaque; `FarmStripSky.LibraryTints`).
-    `art/scribe_altar.py`: three kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`, `scribe_sheet`; open hands, no tool tiers). Per recipe, from the
+    `art/scribe_altar.py`: two kinds of work (`ContentDb.ScribeVerb`: `scribe_glyph`, `scribe_staff`; open hands, no tool tiers). Per recipe, from the
     item's own sprite: `<recipe>_work` (magic circle, altar and piece, 5 parts of 12 frames), `_spell` (the same frames over the scribe: quill, sparks, the glyphs used up),
     `_find` (it floats into the case) and `_creel` (the case, 0-5 pieces). All but the case and the scribe are untinted by the hour. `_idle`, `_hit`, `player_inscribe` and `bg_inscription` are the fallback.
     Devotion: strip mode too, as close up, at the patron god's shrine whatever is burned (`art/shrine_strip.py` on `thief_strip.py`'s kit, "farmstrip_shrine_<god>",
