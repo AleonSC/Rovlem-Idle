@@ -12,7 +12,7 @@ namespace Lemrov
     /// their <see cref="NodeDef.Stock"/> item and put in an empty slot of their pen (<see cref="PlaceAnimal"/>; back to
     /// the bank with <see cref="RemoveAnimal"/>). An animal's three needs (<see cref="Need"/>) fall over time; tending
     /// (<see cref="StartTending"/>: the player works the animal like a node; feed uses one of its <see cref="NodeDef.Feed"/>
-    /// crop an action, play, groom) slowly raises one. A need tended to 100 is maxed: it stays full and adds
+    /// crop an action, play, groom) slowly raises one; a round (<see cref="StartRound"/>) tends every animal in turn. A need tended to 100 is maxed: it stays full and adds
     /// <see cref="GameRules.MaxedBonus"/> produce until the next harvest. Its happiness
     /// is the average of its needs, and a pen's happiness the average of its animals'. Every
     /// <see cref="GameRules.PenHarvestSeconds"/> every animal gives its outputs' Min and its XP times its pen's happiness
@@ -205,6 +205,7 @@ namespace Lemrov
             State.Bank.TryRemove(node.Stock, 1);
             var p = State.Pens[slot];
             p.AnimalId = node.Id;
+            unhappyKnown = false; // one put back unhappy is no news: you can see it
             for (int i = 0; i < p.Needs.Length; i++) 
             {
                 p.Needs[i] = kept != null ? kept.Needs[i] : GameRules.NewAnimalNeed;
@@ -269,7 +270,7 @@ namespace Lemrov
 
         /// <summary>
         /// Tend the animal in the slot: the player works it like any node (a <see cref="SkillAction"/> on the animal),
-        /// each action raising one need by <see cref="GameRules.TendAmount"/> (feed uses one of its crop) for a little XP.
+        /// each action raising one need by <see cref="GameRules.CareAmount"/> (feed uses one of its crop) for a little XP.
         /// At 100 the need is maxed and tending moves on to its next need that isn't.
         /// </summary>
         public bool StartTending(int slot, CareKind care, out string reason)
@@ -280,6 +281,152 @@ namespace Lemrov
             var node = PenAnimal(slot);
             SetAction(new SkillAction(this, PenSkill, node, 0, slot, care));
             return true;
+        }
+
+        /// <summary>Stands for a round of the pens (<see cref="StartRound"/>) where a node's id goes: a queue step's node.</summary>
+        public const string PenRoundId = "tend_all";
+
+        /// <summary>The player is on a round of the pens (<see cref="StartRound"/>).</summary>
+        public bool OnRound { get { var a = current as SkillAction; return a != null && a.Round; } }
+
+        /// <summary>Null if a round has something to do now, else why not.</summary>
+        public string CanStartRound()
+        {
+            if (PenAnimalCount == 0) return "No animals in your pens";
+            if (NextOnRound() >= 0) return null;
+            for (int i = 0; i < PenSlotCount; i++)
+                if (PenAnimal(i) != null && MaxedNeeds(i) < 3) return CanTend(i, CareKind.Feed) ?? "Nothing to tend";
+            return "Every animal is maxed until the next harvest";
+        }
+
+        /// <summary>You have animals, and every need of every one is maxed until the next harvest.</summary>
+        public bool EveryAnimalMaxed
+        {
+            get
+            {
+                for (int i = 0; i < PenSlotCount; i++) if (PenAnimal(i) != null && MaxedNeeds(i) < 3) return false;
+                return PenAnimalCount > 0;
+            }
+        }
+
+        /// <summary>
+        /// Tend every animal, in every pen: the unhappiest first, each until all its needs are maxed (or only feeding is
+        /// left and its crop is out), then the next. Stops when nothing is left to raise.
+        /// </summary>
+        public bool StartRound(out string reason)
+        {
+            reason = CanStartRound();
+            if (reason != null) return false;
+            if (!fromQueue) State.QueueActive = null;
+            GoOnRound();
+            return true;
+        }
+
+        /// <summary>On a round: go to the next animal; false when nothing is left to raise.</summary>
+        internal bool GoOnRound()
+        {
+            int slot = NextOnRound();
+            if (slot < 0) return false;
+            SetAction(new SkillAction(this, PenSkill, PenAnimal(slot), 0, slot, LowestCare(slot).Value) { Round = true });
+            return true;
+        }
+
+        /// <summary>The unhappiest animal with a need that can be raised now, or -1.</summary>
+        int NextOnRound()
+        {
+            int next = -1;
+            for (int i = 0; i < PenSlotCount; i++)
+                if (LowestCare(i) != null && (next < 0 || AnimalHappiness(i) < AnimalHappiness(next) - 1e-9)) next = i;
+            return next;
+        }
+
+        /// <summary>Animals still to visit on a round: the one being tended, and each with a need you could raise by more than
+        /// <see cref="GameRules.RoundTopUp"/>.</summary>
+        public int RoundLeft
+        {
+            get
+            {
+                int n = 0, at = OnRound ? TendingSlot : -1;
+                for (int i = 0; i < PenSlotCount; i++)
+                {
+                    var low = LowestCare(i);
+                    if (i == at || low != null && AnimalNeed(i, CareNeed(low.Value)) < 100 - GameRules.RoundTopUp) n++;
+                }
+                return n;
+            }
+        }
+
+        /// <summary>The care for the animal's lowest need that can be raised now, or null.</summary>
+        CareKind? LowestCare(int slot)
+        {
+            CareKind? low = null;
+            for (int k = 0; k < 3; k++)
+                if (CanTend(slot, (CareKind)k) == null && (low == null || AnimalNeed(slot, (Need)k) < AnimalNeed(slot, (Need)(int)low.Value))) low = (CareKind)k;
+            return low;
+        }
+
+        /// <summary>The tending a save was in the middle of, or null if there is nothing left of it to do.</summary>
+        SkillAction RestoreTending(ActionSave a)
+        {
+            var animal = PenAnimal(a.PenSlot);
+            int care = Math.Max(0, Math.Min(2, a.Care));
+            if (animal != null && animal.Id == a.NodeId)
+            {
+                if (CanTend(a.PenSlot, (CareKind)care) != null) care = NextTendCare(a.PenSlot, (CareKind)care);
+                if (care >= 0) return new SkillAction(this, PenSkill, animal, a.Timer, a.PenSlot, (CareKind)care) { Round = a.Round };
+            }
+            int next = a.Round ? NextOnRound() : -1;
+            return next < 0 ? null : new SkillAction(this, PenSkill, PenAnimal(next), 0, next, LowestCare(next).Value) { Round = true };
+        }
+
+        /// <summary>Animals living in all the pens.</summary>
+        public int PenAnimalCount
+        {
+            get
+            {
+                int n = 0;
+                for (int i = 0; i < PenSlotCount; i++) if (PenAnimal(i) != null) n++;
+                return n;
+            }
+        }
+
+        /// <summary>Animals under <see cref="GameRules.UnhappyBelow"/> happiness, and the unhappiest one's slot (-1: none).</summary>
+        public int UnhappyAnimals(out int worst)
+        {
+            int n = 0;
+            worst = -1;
+            for (int i = 0; i < PenSlotCount; i++)
+            {
+                if (PenAnimal(i) == null || AnimalHappiness(i) >= GameRules.UnhappyBelow) continue;
+                n++;
+                if (worst < 0 || AnimalHappiness(i) < AnimalHappiness(worst) - 1e-9) worst = i;
+            }
+            return n;
+        }
+
+        /// <summary>"Your Hen is hungry", "Your Hen is hungry and 2 more animals need care"; null while every animal is happy enough.</summary>
+        public string UnhappyText()
+        {
+            int worst, n = UnhappyAnimals(out worst);
+            if (n == 0) return null;
+            int low = 0;
+            for (int k = 1; k < 3; k++) if (AnimalNeed(worst, (Need)k) < AnimalNeed(worst, (Need)low)) low = k;
+            return "Your " + PenAnimal(worst).Name + " is " + (low == (int)Need.Fed ? "hungry" : low == (int)Need.Fun ? "bored" : "dirty")
+                + (n == 1 ? "" : " and " + (n - 1) + (n == 2 ? " more animal needs care" : " more animals need care"));
+        }
+
+        /// <summary>An animal fell under <see cref="GameRules.UnhappyBelow"/> while none was; the text is <see cref="UnhappyText"/>.</summary>
+        public event Action<string> AnimalsUnhappy;
+        bool anyUnhappy, unhappyKnown;
+
+        void WatchHappiness()
+        {
+            int worst;
+            bool any = UnhappyAnimals(out worst) > 0;
+            bool news = any && !anyUnhappy && unhappyKnown;
+            anyUnhappy = any;
+            unhappyKnown = true;
+            if (news && AnimalsUnhappy != null) AnimalsUnhappy(UnhappyText());
         }
 
         /// <summary>The pen slot the player is tending, or -1.</summary>
@@ -303,7 +450,7 @@ namespace Lemrov
             if (care == CareKind.Feed && !info.Mirrored) State.Bank.TryRemove(node.Feed, 1);
             var p = State.Pens[slot];
             int k = (int)CareNeed(care);
-            p.Needs[k] = Math.Min(100, p.Needs[k] + GameRules.TendAmount);
+            p.Needs[k] = Math.Min(100, p.Needs[k] + GameRules.CareAmount(care));
             if (p.Needs[k] >= 100 - 1e-9) { p.Needs[k] = 100; p.Maxed[k] = true; }
             info.Xp = node.Xp * GameRules.TendXpShare;
             AddXp(node.SkillId, info.Xp, info.Mirrored ? XpCharges.None : XpCharges.Both);
@@ -379,6 +526,7 @@ namespace Lemrov
                     HarvestPens();
                 }
             }
+            WatchHappiness();
         }
 
         /// <summary>The plain animal of a kind: itself, or the animal a rare is a variant of.</summary>

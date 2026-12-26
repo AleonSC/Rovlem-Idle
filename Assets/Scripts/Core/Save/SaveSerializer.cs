@@ -74,7 +74,7 @@ namespace Lemrov.Save
                     { "monster", a.MonsterId }, { "timer", a.Timer }, { "monsterHp", a.MonsterHp },
                     { "monsterTimer", a.MonsterTimer }, { "respawn", a.RespawnTimer },
                 };
-                if (a.PenSlot >= 0) { ((Dictionary<string, object>)d["action"])["pen"] = (long)a.PenSlot; ((Dictionary<string, object>)d["action"])["care"] = (long)a.Care; }
+                if (a.PenSlot >= 0) { ((Dictionary<string, object>)d["action"])["pen"] = (long)a.PenSlot; ((Dictionary<string, object>)d["action"])["care"] = (long)a.Care; if (a.Round) ((Dictionary<string, object>)d["action"])["round"] = true; }
                 if (a.DungeonId != null) { ((Dictionary<string, object>)d["action"])["dungeon"] = a.DungeonId; ((Dictionary<string, object>)d["action"])["fight"] = (long)a.Fight; }
                 if (a.Slayer) ((Dictionary<string, object>)d["action"])["slayer"] = true;
                 if (a.Spill > 0) ((Dictionary<string, object>)d["action"])["spill"] = (long)a.Spill;
@@ -91,7 +91,7 @@ namespace Lemrov.Save
             {
                 var l = s.LastAction;
                 var last = new Dictionary<string, object> { { "kind", l.Kind }, { "skill", l.SkillId }, { "node", l.NodeId }, { "monster", l.MonsterId } };
-                if (l.PenSlot >= 0) { last["pen"] = (long)l.PenSlot; last["care"] = (long)l.Care; }
+                if (l.PenSlot >= 0) { last["pen"] = (long)l.PenSlot; last["care"] = (long)l.Care; if (l.Round) last["round"] = true; }
                 if (l.DungeonId != null) last["dungeon"] = l.DungeonId;
                 if (l.Slayer) last["slayer"] = true;
                 d["lastAction"] = last;
@@ -506,6 +506,7 @@ namespace Lemrov.Save
                     MonsterId = Json.GetString(la, "monster"),
                     PenSlot = (int)Json.GetDouble(la, "pen", -1),
                     Care = (int)Json.GetDouble(la, "care", 0),
+                    Round = Json.GetBool(la, "round"),
                     DungeonId = Json.GetString(la, "dungeon"),
                     Slayer = Json.GetBool(la, "slayer"),
                 };
@@ -526,6 +527,7 @@ namespace Lemrov.Save
                     // Additive: Husbandry tending (a pen slot and a care); older saves weren't tending.
                     PenSlot = (int)Json.GetDouble(a, "pen", -1),
                     Care = (int)Json.GetDouble(a, "care", 0),
+                    Round = Json.GetBool(a, "round"),
                     // Additive: a dungeon run (which fight of it) and a hunt started from the Slayer page.
                     DungeonId = Json.GetString(a, "dungeon"),
                     Fight = Json.GetInt(a, "fight"),

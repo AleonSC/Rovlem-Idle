@@ -12,6 +12,12 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-26: Tend All looks as in its mockup
+- Decision: "Build Tend All": the gold ribbon in the YOUR PENS bar with + QUEUE beside it and a red "3 NEED CARE" tag
+  (mockups/husbandry-tend-all). It covers every pen at once, the breeding pen too.
+- Why: not given beyond the entry of 2026-12-25 below ("Husbandry asks less and says more").
+- Claude chose while building: on 4:3 screens and phones the "Harvest in" tag makes room for the buttons (the pen's own bar has it).
+
 ## 2026-12-26: Parchment belongs to Cartography, and maps take no glyphs
 - Decision: parchment is made at Cartography's Map table (level 25, still 1 bark) instead of in Inscription, and the three maps cost
   parchment alone. "yes build it without ink".
@@ -29,6 +35,15 @@ Entry format:
 - Claude chose while building: any tile that can be surveyed or explored counts as the click, not only the highlighted one;
   saves from before this see it once too; the text about what's being surveyed stays, as it says something new; Start and
   Clear show only with tiles queued.
+
+## 2026-12-25: Husbandry asks less and says more
+- Decision: "Build all four", after being offered: one button that tends every animal (and can be queued), needs that fall 3x
+  slower, crops that feed 3x as much, and clear warnings (Hale's line about care, an alert when animals are unhappy). The button's look
+  waited for its mockup (approved 2026-12-26).
+- Why: a friend of the owner's didn't like Husbandry, and the owner asked whether it was them "just not able to get it or if its just not fun". Measured
+  before: tended twice a day it gave 26% of its produce, twelve animals took twelve separate starts a visit, four bison
+  ate what 37 plots grow (there are 5), and nothing said that an animal was hungry.
+- Now, measured the same way: twice a day 65-67%, once a day about 40%, one start, 4.2 plots.
 
 ## 2026-12-25: Monster drops follow a curve by level
 - Decision: the owner's shape: "low tier stuff to be common at low level combat enemies and then slowly dissipate until its

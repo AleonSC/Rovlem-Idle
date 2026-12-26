@@ -95,6 +95,12 @@ namespace Lemrov
         /// <summary>"+ Queue" from a node card: 1 hour (processing also stops when out of materials).</summary>
         public static QueueEntry DefaultFor(NodeDef node) { return Skill(node.SkillId, node.Id, 60); }
 
+        /// <summary>"+ Queue" for a round of Husbandry's pens (Game.StartRound): ends by itself once every animal is maxed.</summary>
+        public static QueueEntry PenRound(string skillId) { return Skill(skillId, Game.PenRoundId, 60); }
+
+        /// <summary>A round of the pens, not a node.</summary>
+        public bool IsPenRound { get { return !IsCombat && NodeId == Game.PenRoundId; } }
+
         /// <summary>"+ Queue" from a monster card: 1 hour or 50 kills.</summary>
         public static QueueEntry DefaultFor(MonsterDef monster) { return Combat(monster.Id, 60, QueueLimit.Actions, 50); }
 
@@ -149,6 +155,7 @@ namespace Lemrov
             if (DungeonId != null) { var d = c.Dungeon(DungeonId); return "Clear the " + (d != null ? d.Name : DungeonId); }
             if (IsCombat) { var m = c.Monster(MonsterId); return "Fight " + (m != null ? m.Name : MonsterId); }
             var s = c.Skill(SkillId);
+            if (IsPenRound) return (s != null ? s.Name : SkillId) + ": Tend every animal";
             var n = s != null ? s.Node(NodeId) : null;
             return (s != null ? s.Name : SkillId) + ": " + (n != null ? n.Name : NodeId);
         }

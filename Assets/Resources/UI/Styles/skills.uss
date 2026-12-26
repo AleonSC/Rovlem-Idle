@@ -941,6 +941,11 @@
 /* Farm scene: an empty plot you have the seed for wears a green "+" (FarmScene.cs; the bed itself is the untilled clip). */
 /* Husbandry's pens (PenField): Farming's field and plot cards, plus the pen bar, need bars and the Care menu. */
 .pen-timer-tag { margin-left: 10px; border-color: var(--gold-dark); color: var(--gold); }
+.pen-care-tag { margin-left: 10px; border-color: var(--danger-bright); color: var(--danger-bright); }
+/* + QUEUE (it looks like Farming's PLANT ALL) and the TEND ALL ribbon, at the head's right end. */
+.pen-acts { align-items: center; flex-shrink: 0; }
+.pen-tend-ribbon { flex-shrink: 0; }
+.narrow .pen-timer-tag { display: none; } /* 4:3: no room beside the buttons, and the pen's bar has it */
 .pen-bar { align-items: center; margin: 0 14px 12px 0; padding: 6px 10px; }
 .pen-bar-stat { font-size: 12px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--gold); }
 .pen-bar-gem { margin: 0 10px; }

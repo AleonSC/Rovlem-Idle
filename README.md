@@ -715,11 +715,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   rest unlock in order for a level and coins (`Game.UnlockPenSlot`). **Animals** are nodes with `NodeDef.Animal` (their
   `PenTier`, `Stock` item bought in the Shop, `Feed` crop): `Game.PlaceAnimal(slot, id)` takes one from the bank,
   `RemoveAnimal` puts it back, its needs waiting as they were in `State.Stocked` (saved as "stocked" in "pens") for the next
-  one of its kind put in a pen. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 4/6/8 h,
-  `GameRules.NeedEmptyHours`; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **tending**
+  one of its kind put in a pen. Each animal has three needs (Fed, Fun, Clean, 0-100; they fall to empty in 12/18/24 h,
+  `GameRules.NeedEmptyHours`, so tending twice a day keeps about two thirds of the produce; slower with the Herdsman's Gloves, `GlovePerk.Calm`), raised by **tending**
   (`Game.StartTending(slot, Feed|Play|Groom)`: a `SkillAction` on the animal, `PenSlot` set; each action adds
-  `GameRules.TendAmount` to one need, feed uses one of its crop, a little XP). A need tended to 100 is **maxed**: it stops
-  falling and adds `MaxedBonus` (+10%) produce until the next harvest, and tending moves on to the next need (stops when all are). Its **happiness** is their average; a
+  `GameRules.TendAmount` (2) to one need, or `FeedAmount` (6) for one of its crop, and gives a little XP: five plots at most
+  feed a pen of four, tested in `PensFitADay`). A need tended to 100 is **maxed**: it stops
+  falling and adds `MaxedBonus` (+10%) produce until the next harvest, and tending moves on to the next need (stops when all are). A **round** (`Game.StartRound`,
+  `SkillAction.Round`, saved as "round" on the action) tends every animal in every pen, the unhappiest first, each until it is maxed or
+  only its crop is missing, then stops; `StartSkill` takes it as the node `Game.PenRoundId`, and the queue as `QueueEntry.PenRound`.
+  The pens' head has it as the TEND ALL ribbon and + QUEUE (`PenField.RefreshTendAll`: "5 TO GO" on one is `Game.RoundLeft`, "ALL HAPPY" `EveryAnimalMaxed`), with a red tag for the unhappy ones.
+  An animal under `GameRules.UnhappyBelow` (50) is news once (`Game.AnimalsUnhappy`, a toast; `UnhappyText` in the Welcome back
+  report; `NotifyKind.AnimalsCare`). Its **happiness** is their average; a
   pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,
   `TickPens`, so offline too) each animal gives produce × its pen's happiness in whole items (the part of one left over waits in
   `PenSlot.Grown` for the next harvest, saved as "grown"; a `Drop.Grown` output, the Golden Fleece, takes 18 harvests at full happiness), XP and
@@ -938,10 +944,10 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   through Unity's Mobile Notifications package (`com.unity.mobile.notifications`; the Game asmdef's version define
   sets `LEMROV_NOTIFY`, and the code only runs on Android and iOS builds). Per profile: `NotifyPrefs` (`State.Notify`,
   saved as `"notify"`, additive: an old save hasn't been asked) holds whether the first-launch question was answered
-  and which `NotifyKind`s are on. `GameRunner` calls `Notifier.Schedule` after saving on pause, quit and leaving for
+  and which `NotifyKind`s are on ("kinds" lists those the save knew: one from before the animals' kind copies its crops choice). `GameRunner` calls `Notifier.Schedule` after saving on pause, quit and leaving for
   the profile picker, and `CancelAll` on load and resume. `NotifyPlanner.Plan` runs a copy of the saved state
   (save JSON round trip) through `Game.Tick` in the offline path's 60 s chunks, up to the offline cap, and notes the
-  first queue end (`QueueActive` goes null), Reaper visit and ripe own plot (not a farmhand's, not ripe at the start);
+  first queue end (`QueueActive` goes null), Reaper visit, ripe own plot (not a farmhand's, not ripe at the start) and animal turning unhappy (not if one already was);
   the offline limit is the cap plus `ClockDebtSeconds`. It stops once nothing more can happen or after a time budget
   (1.5 s; a 24 h fight takes ~0.3 s on a desktop). `GameScreen` opens `NotifyPopup` once per visit while unanswered
   (after the tutorial offer and Hale's dialog, before tips); Settings → Alerts sets each kind. A new kind: add it

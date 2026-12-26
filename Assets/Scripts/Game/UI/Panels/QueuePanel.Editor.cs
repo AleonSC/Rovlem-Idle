@@ -66,7 +66,7 @@ namespace Lemrov.Unity.UI
             if (!e.IsCombat) seg.Add(SegBtn("Level", e.Limit == QueueLimit.Level, () => game.SetQueuedGoal(i, QueueLimit.Level)));
             bool counting = e.Limit == QueueLimit.Actions || e.Limit == QueueLimit.Gained || e.Limit == QueueLimit.Used;
             seg.Add(SegBtn("Count", counting, () => { if (!counting) game.SetQueuedGoal(i, QueueLimit.Actions); }));
-            seg.Add(SegBtn("Until found", e.Limit == QueueLimit.Found, () => { if (e.Limit != QueueLimit.Found) game.SetQueuedGoal(i, QueueLimit.Found); }));
+            if (!e.IsPenRound) seg.Add(SegBtn("Until found", e.Limit == QueueLimit.Found, () => { if (e.Limit != QueueLimit.Found) game.SetQueuedGoal(i, QueueLimit.Found); }));
             return seg;
         }
 

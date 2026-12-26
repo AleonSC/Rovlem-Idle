@@ -10,7 +10,7 @@ namespace Lemrov.Unity
     /// Phone notifications through Unity's Mobile Notifications package (com.unity.mobile.notifications; its
     /// <c>LEMROV_NOTIFY</c> define is set by the Game asmdef's version define). When the app goes to the background or
     /// closes, <see cref="Schedule"/> asks <see cref="NotifyPlanner"/> when the profile's queue ends, a fight is lost,
-    /// a crop ripens and the offline limit is hit, and books those the player wants. Coming back cancels them all.
+    /// a crop ripens, an animal needs care and the offline limit is hit, and books those the player wants. Coming back cancels them all.
     /// Elsewhere (desktop, the editor) every call does nothing.
     /// </summary>
     public static class Notifier
@@ -41,7 +41,7 @@ namespace Lemrov.Unity
             var args = NotificationCenterArgs.Default;
             args.AndroidChannelId = "progress";
             args.AndroidChannelName = "Progress";
-            args.AndroidChannelDescription = "Your queue, fights, crops and the offline limit while you're away";
+            args.AndroidChannelDescription = "Your queue, fights, crops, animals and the offline limit while you're away";
             NotificationCenter.Initialize(args);
         }
 #endif

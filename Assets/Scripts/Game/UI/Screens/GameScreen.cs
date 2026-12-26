@@ -108,6 +108,7 @@ namespace Lemrov.Unity.UI
         LootFlight lootFlight;
         RareFindFx rareFindFx;
         GameAction shownAction;
+        int shownCare = -1;
         TextField topSearch;
         string lastTopSearch = "";
 
@@ -568,6 +569,7 @@ namespace Lemrov.Unity.UI
                 game.RankGained -= OnRankGained;
                 game.OvertimeEnded -= OnOvertimeEnded;
                 game.TempWorkerEnded -= OnTempWorkerEnded;
+                game.AnimalsUnhappy -= OnAnimalsUnhappy;
                 game.QueueMessage -= OnQueueMessage;
                 game.AchievementUnlocked -= OnAchievement;
                 game.SlayerTaskDone -= OnSlayerTaskDone;
@@ -625,6 +627,7 @@ namespace Lemrov.Unity.UI
             game.RankGained += OnRankGained;
             game.OvertimeEnded += OnOvertimeEnded;
             game.TempWorkerEnded += OnTempWorkerEnded;
+            game.AnimalsUnhappy += OnAnimalsUnhappy;
             game.QueueMessage += OnQueueMessage;
             game.AchievementUnlocked += OnAchievement;
             game.SlayerTaskDone += OnSlayerTaskDone;
@@ -862,7 +865,9 @@ namespace Lemrov.Unity.UI
             }
             else
             {
-                if (action != shownAction) Ui.SetText(actionText, action.Describe);
+                int care = game.TendingSlot >= 0 ? (int)game.TendingCare : -1; // tending moves on to the next need by itself
+                if (action != shownAction || care != shownCare) Ui.SetText(actionText, action.Describe);
+                shownCare = care;
                 actionBar.Set(action.Progress01);
                 var sa = action as SkillAction;
                 var ca = action as CombatAction;

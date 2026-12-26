@@ -11,6 +11,8 @@ namespace Lemrov
         /// being done to it (moves on by itself once its need is maxed).</summary>
         public readonly int PenSlot = -1;
         public CareKind Care { get; private set; }
+        /// <summary>Part of a round of the pens (Game.StartRound): once this animal is done, on to the next.</summary>
+        public bool Round { get; internal set; }
 
         /// <summary>
         /// Seconds into each crew member's own swing: [0] is you, then each hired worker and a temp worker. Each works
@@ -478,12 +480,12 @@ namespace Lemrov
 
         /// <summary>
         /// One tending action (Husbandry): its need rises (Game.TendOnce). Once maxed, tending moves on to the animal's next
-        /// need that isn't, and stops when all are (or feeding runs out of crops).
+        /// need that isn't, and stops when all are (or feeding runs out of crops); on a round it goes on to the next animal.
         /// </summary>
         void CompleteTend(bool fromClick)
         {
             string why = Game.CanTend(PenSlot, Care);
-            if (why != null && !Switch()) { Game.StopAction(why); return; }
+            if (why != null && !Switch()) { Finish(why); return; }
             var info = new ActionCompletedInfo { SkillId = Skill.Id, NodeId = Node.Id, FromClick = fromClick };
             double star = Star;
             bool reflect = Potions.ReflectionDue(Game.Content, Game.State);
@@ -496,8 +498,16 @@ namespace Lemrov
                 Game.TendOnce(PenSlot, Care, again);
                 Game.RaiseCompleted(again);
             }
+            if (Game.CurrentAction != this) return; // a queue step's goal was reached
             if (Game.CanTend(PenSlot, Care) != null && !Switch())
-                Game.StopAction(Game.MaxedNeeds(PenSlot) == 3 ? Node.Name + " is maxed out until the next harvest" : Game.CanTend(PenSlot, Care));
+                Finish(Game.MaxedNeeds(PenSlot) == 3 ? Node.Name + " is maxed out until the next harvest" : Game.CanTend(PenSlot, Care));
+        }
+
+        /// <summary>Nothing left to raise on this animal: stop, or on a round go on to the next one.</summary>
+        void Finish(string why)
+        {
+            if (!Round) Game.StopAction(why);
+            else if (!Game.GoOnRound()) Game.StopAction(Game.CanStartRound());
         }
 
         /// <summary>Move on to the animal's next need that can be tended; false if there is none.</summary>
@@ -513,7 +523,7 @@ namespace Lemrov
 
         public override ActionSave Capture()
         {
-            return new ActionSave { Kind = ActionSave.KindSkill, SkillId = Skill.Id, NodeId = Node.Id, Timer = timers[0], PenSlot = PenSlot, Care = (int)Care,
+            return new ActionSave { Kind = ActionSave.KindSkill, SkillId = Skill.Id, NodeId = Node.Id, Timer = timers[0], PenSlot = PenSlot, Care = (int)Care, Round = Round,
                 CrewTimers = timers.Count > 1 ? timers.GetRange(1, timers.Count - 1) : null, Stayed = Stayed };
         }
     }

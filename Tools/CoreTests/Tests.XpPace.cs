@@ -146,8 +146,8 @@ static partial class Tests
             sum += best * (s.HasPens ? GameRules.PenSlotsPerTier : GameRules.FarmPlotsPerTier);
             if (!s.HasPens) continue;
             double tends = 0; // an hour, for this pen
-            foreach (var empty in GameRules.NeedEmptyHours)
-                tends += GameRules.PenSlotsPerTier * 3600 / GameRules.PenHarvestSeconds * Math.Ceiling(100 * GameRules.PenHarvestSeconds / 3600 / empty / GameRules.TendAmount);
+            for (int k = 0; k < 3; k++)
+                tends += GameRules.PenSlotsPerTier * 3600 / GameRules.PenHarvestSeconds * Math.Ceiling(100 * GameRules.PenHarvestSeconds / 3600 / GameRules.NeedEmptyHours[k] / GameRules.CareAmount((CareKind)k));
             double tendXp = best * GameRules.PenHarvestSeconds / 3600 * GameRules.TendXpShare;
             sum += Math.Max(0, tends * (tendXp - chore * GameRules.TendSeconds[tier] / 3600));
         }

@@ -6,7 +6,8 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// Husbandry's pens at the top of its skill panel (Game.Pens.cs): a tab per pen (small, medium, large: one per rank),
+    /// Husbandry's pens at the top of its skill panel (Game.Pens.cs): the head with + Queue and the Tend all ribbon (a round
+    /// of every pen: Game.StartRound), a tab per pen (small, medium, large: one per rank),
     /// the pen's bar (happiness, produce multiplier, a bar to the next harvest), then a card per slot. An animal's card
     /// shows its needs (Fed, Fun, Clean), its happiness, what it gives at the next harvest, a Care menu (Feed costs one
     /// of its crop) and Back to stock. An empty slot has one Choose an animal box: a popup of the pen's animals in your bank
@@ -28,10 +29,13 @@ namespace Lemrov.Unity.UI
         readonly Carousel[] strips = new Carousel[Areas];
         readonly VisualElement[] stacks = new VisualElement[Areas];
         bool portrait;
-        readonly Label countNums, timerTag, happyText, produceText, clockText;
+        readonly Label countNums, timerTag, careTag, happyText, produceText, clockText;
+        readonly Button tendAll, queueAll;
+        readonly VisualElement tendRibbon;
+        Throttle tendCheck;
         readonly VisualElement countFill;
         readonly Bar clockBar;
-        long summaryStamp, penStamp;
+        long summaryStamp, penStamp, tendStamp;
         int shown = -1, tendedLast = -1;
 
         /// <summary>The banner strip at the top; SkillPanel puts the scene's blur behind it, as behind the node groups' heads.</summary>
@@ -43,7 +47,7 @@ namespace Lemrov.Unity.UI
             this.skill = skill;
             this.toasts = toasts;
             // The head, like Farming's field: chevron, framed first animal, YOUR PENS, "▬ 2 / 12 SLOTS OPEN", the
-            // next-harvest tag and a fading rule. It folds the pens (saved).
+            // next-harvest tag, "3 NEED CARE" in red, a fading rule, then + Queue and the Tend all ribbon. It folds the pens (saved).
             Root = Ui.Div("node-group", "farm-field", "pen-field");
             var head = Head = Banner.DimCard("row", "node-group-head", "farm-field-bar");
             head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
@@ -62,7 +66,24 @@ namespace Lemrov.Unity.UI
             timerTag = Banner.Tag("", "small", "pen-timer-tag");
             HoverCard.Hint(timerTag, "Every pen is harvested every " + Format.Duration(GameRules.PenHarvestSeconds) + ", straight to your bank");
             head.Add(timerTag);
+            careTag = Banner.Tag("", "small", "pen-care-tag");
+            HoverCard.Hint(careTag, "Animals under " + GameRules.UnhappyBelow + "% happy, in all your pens");
+            head.Add(careTag);
             head.Add(Ui.Div("node-group-rule"));
+            var acts = Ui.Div("row", "pen-acts");
+            acts.RegisterCallback<ClickEvent>(e => e.StopPropagation()); // not the fold
+            queueAll = Ui.Btn("+ QUEUE", () => toasts.Enqueue(game, QueueEntry.PenRound(skill.Id)), "btn-small", "farm-plant-all", "pen-queue");
+            HoverCard.Hint(queueAll, "Add tending every animal to your queue");
+            acts.Add(queueAll);
+            tendAll = Ui.Btn("TEND ALL", () =>
+            {
+                string why;
+                if (!game.StartRound(out why)) Show(why);
+                tendCheck.Reset();
+            }, "btn-primary");
+            tendRibbon = Banner.Ribbon(tendAll, "small", "pen-tend-ribbon"); // its hint is on the ribbon: a disabled button gets no pointer events
+            acts.Add(tendRibbon);
+            head.Add(acts);
             Root.Add(head);
 
             var body = Ui.Div("node-group-grid", "farm-field-body");
@@ -224,6 +245,7 @@ namespace Lemrov.Unity.UI
                 if (tended >= 0 && GameRules.PenTier(tended) != shown) Select(GameRules.PenTier(tended));
             }
             foreach (var t in tabs) t.Refresh();
+            if (tendCheck.Due(0.2f)) RefreshTendAll();
 
             double happy = game.PenHappiness(shown);
             bool any = game.PenAnimals(shown) > 0;
@@ -243,6 +265,28 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(clockText, pair ? "Next baby " + percent + "%" : "Next harvest in " + Format.Duration(secs));
             }
             foreach (var c in cards) if (GameRules.PenTier(c.Index) == shown) c.Refresh();
+        }
+
+        /// <summary>The head's red tag and its ribbon: gold TEND ALL while a round has something to do; dark "5 TO GO" on one;
+        /// dark ALL HAPPY with every animal maxed; else dark, the hint saying what's missing.</summary>
+        void RefreshTendAll()
+        {
+            int worst, unhappy = game.UnhappyAnimals(out worst), animals = game.PenAnimalCount;
+            bool round = game.OnRound;
+            int left = round ? game.RoundLeft : 0;
+            string why = round ? null : game.CanStartRound();
+            if (!new Stamp().Add(unhappy).Add(animals).Add(round).Add(left).Add(why == null ? 0 : why.GetHashCode()).Changed(ref tendStamp)) return;
+            Ui.SetText(careTag, unhappy + (unhappy == 1 ? " NEEDS CARE" : " NEED CARE"));
+            Ui.Show(careTag, unhappy > 0);
+            queueAll.SetEnabled(animals > 0);
+            bool ready = !round && why == null;
+            Ui.SetText(tendAll, round ? left + " TO GO" : game.EveryAnimalMaxed ? "ALL HAPPY" : "TEND ALL");
+            tendAll.SetEnabled(ready);
+            tendAll.EnableInClassList("btn-primary", ready);
+            tendAll.EnableInClassList("btn-secondary", !ready);
+            tendRibbon.EnableInClassList("off", !ready);
+            HoverCard.Hint(tendRibbon, ready ? "Feed, play with and groom every animal in every pen, the unhappiest first"
+                : round ? "Tending every animal, the unhappiest first. Stop is in the bar at the top" : why);
         }
 
         /// <summary>Why something couldn't be done, as a toast (null: nothing).</summary>
