@@ -25,6 +25,7 @@ namespace Lemrov.Unity.UI
         const int TilePx = 10; // map units a tile (the camera's; the rim, sky and pennant art are 1:1, world_map.png has 32 px a tile)
         const int DrawerWidth = 354, CardPad = 5; // USS: .map-drawer width, the card's inner line
         const float PortraitDrawer = 0.55f; // USS: .portrait .map-drawer height
+        const float GuideRoom = 110; // px over a tile the guide's label needs, clear of the row at the top
 
         readonly Game game;
         readonly SkillDef skill;
@@ -38,7 +39,7 @@ namespace Lemrov.Unity.UI
         readonly Texture2D poiArt;
         readonly string[] hints = new string[WorldMap.Tiles];
         readonly Label caption;
-        readonly Button autoOff, autoOn;
+        readonly VisualElement captionPlate;
         readonly VisualElement legend;
 
         /// <summary>True when the map art is there (the panel shows the work scene otherwise).</summary>
@@ -79,30 +80,23 @@ namespace Lemrov.Unity.UI
             canvas.Insert(0, sites);
             BuildAreas(); // combat's areas: the trail and the names (MapScene.Areas.cs)
             foreach (var p in game.Content.PoiList) AddSite(p);
+            view.Add(guide.Root); // "click this tile", until the player does (RefreshGuide)
 
-            // The hint: a dark plate at the top of the map.
-            var capRow = Ui.Div("row", "map-caption");
-            Ui.NoPicking(capRow);
-            capRow.Add(Banner.Gem("map-caption-gem"));
+            // Across the top: Auto explore and the tile queue (MapScene.Queue.cs), what's going on, the zoom buttons.
+            var top = Ui.Div("map-top");
+            top.pickingMode = PickingMode.Ignore; // the map between them still drags
+            top.Add(BuildControls());
+            var mid = Ui.Div("map-top-mid");
+            captionPlate = Ui.Div("row", "map-caption");
+            captionPlate.Add(Banner.Gem("map-caption-gem"));
             caption = Ui.Text("", "map-caption-text");
-            capRow.Add(caption);
-            capRow.Add(Banner.Gem("map-caption-gem"));
-            Root.Add(capRow);
-            // Auto explore: an Off / On seg on the map, bottom left.
-            var auto = Ui.Div("row", "map-auto");
-            auto.Add(Ui.Text("AUTO EXPLORE", "map-auto-label"));
-            var seg = Banner.Seg("map-auto-seg");
-            autoOff = Ui.Btn("Off", () => SetAuto(false), "seg-btn");
-            autoOn = Ui.Btn("On", () => SetAuto(true), "seg-btn");
-            seg.Add(autoOff);
-            seg.Add(autoOn);
-            auto.Add(seg);
-            HoverCard.Hint(auto, "On: after charting a tile (and once the queue is done), go on to the next tile of the same land. Off: stop there.");
-            // Bottom left: Auto explore, then the tile queue (MapScene.Queue.cs).
-            var controls = Ui.Div("row", "map-controls");
-            controls.Add(auto);
-            controls.Add(BuildQueue());
-            Root.Add(controls);
+            captionPlate.Add(caption);
+            captionPlate.Add(Banner.Gem("map-caption-gem"));
+            mid.Add(captionPlate);
+            Ui.NoPicking(mid);
+            top.Add(mid);
+            top.Add(zoom);
+            Root.Add(top);
             // The legend: bottom right, while the drawer is shut.
             legend = BuildLegend();
             Root.Add(legend);
@@ -187,12 +181,6 @@ namespace Lemrov.Unity.UI
         {
             this.portrait = portrait;
             Layout();
-        }
-
-        void SetAuto(bool on)
-        {
-            if (game.State.MapAutoExplore != on) game.SetAutoExplore(on);
-            autoStamp = 0;
         }
 
         /// <summary>Opens or shuts the drawer (open while a tile is picked); the map refits to the room left.</summary>
@@ -319,6 +307,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Point the node at the tile; on a second click, survey it too.</summary>
         void Aim(NodeDef n, int tile, bool again)
         {
+            game.MapTileClicked();
             if (again) { Survey(n, tile); return; }
             game.SetSurveyTarget(n.Id, tile);
         }
@@ -415,11 +404,8 @@ namespace Lemrov.Unity.UI
             RefreshCaption(target);
             RefreshProgress();
             RefreshQueue();
-            if (new Stamp().Add(st.MapAutoExplore).Changed(ref autoStamp))
-            {
-                autoOn.EnableInClassList("selected", st.MapAutoExplore);
-                autoOff.EnableInClassList("selected", !st.MapAutoExplore);
-            }
+            RefreshGuide();
+            if (new Stamp().Add(st.MapAutoExplore).Changed(ref autoStamp)) autoBtn.EnableInClassList("selected", st.MapAutoExplore);
             if (drawerOpen && edgePick != EdgeSite.None) RefreshEdgeInfo();
             else if (drawerOpen)
             {
@@ -473,6 +459,7 @@ namespace Lemrov.Unity.UI
             marker.style.left = Length.Percent(100f * (WorldMap.Col(at) + (place ? 0.1f : 0.5f)) / WorldMap.Cols);
             marker.style.top = Length.Percent(100f * (WorldMap.Row(at) + 0.6f) / WorldMap.Rows);
             marker.EnableInClassList("idle", target == Cartography.NoTile);
+            guideTile = game.MapHintTile();
             RedrawEdge(); // the pennant goes to the rim while the wall or the sky is picked or tried
         }
 
@@ -499,8 +486,31 @@ namespace Lemrov.Unity.UI
             }
         }
 
+        readonly TutorialGuide guide = new TutorialGuide();
+        int guideTile = Cartography.NoTile; // found with each redraw of the tiles
+        VisualElement guided;
+
+        /// <summary>Until the player first clicks a tile they can work: a glow round one, "click this tile" beside it.</summary>
+        void RefreshGuide()
+        {
+            var el = guideTile != Cartography.NoTile && !queueMode ? tiles[guideTile] : null;
+            // Dragged out of the view: nothing to point at.
+            var at = el != null ? view.WorldToLocal(el.worldBound.center) : Vector2.zero;
+            if (el != null && !view.contentRect.Contains(at)) el = null;
+            if (el != guided)
+            {
+                if (guided != null) guided.RemoveFromClassList("guided");
+                if (el != null) el.AddToClassList("guided");
+                guided = el;
+            }
+            guide.Point(el, "CLICK THIS TILE", at.y < GuideRoom ? TutorialGuide.Side.Below : TutorialGuide.Side.Above);
+            guide.Update();
+        }
+
         long captionStamp;
 
+        /// <summary>The plate at the top: what's being surveyed, the picked tile, or how the queue works. Hidden with
+        /// nothing to say.</summary>
         void RefreshCaption(int target)
         {
             var active = Active();
@@ -511,7 +521,7 @@ namespace Lemrov.Unity.UI
             if (!new Stamp().Add(active).Add(target).Add(done).Add(picked).Add(queueMode).Add((long)(edge != null ? edge.GetHashCode() : 0)).Changed(ref captionStamp)) return;
             string text;
             if (queueMode)
-                text = "Click tiles to queue them, in order · click a queued tile to take it out";
+                text = "Click tiles to add or remove them";
             else if (edge != null)
                 text = edge;
             else if (active != null && exploring != null)
@@ -523,8 +533,9 @@ namespace Lemrov.Unity.UI
             else if (active != null)
                 text = "Patrolling the " + active.Name + ": nothing left in reach to chart";
             else
-                text = picked != Cartography.NoTile ? PlaceName(picked) + " · tile " + Coord(picked) : "Click a gold-edged tile · drag to move, scroll to zoom";
+                text = picked != Cartography.NoTile ? PlaceName(picked) + " · tile " + Coord(picked) : "";
             Ui.SetText(caption, text);
+            Ui.Show(captionPlate, text != "");
         }
     }
 }

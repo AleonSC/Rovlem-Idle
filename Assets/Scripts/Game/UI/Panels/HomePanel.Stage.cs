@@ -82,7 +82,7 @@ namespace Lemrov.Unity.UI
             var zoomBox = Ui.Div("map-zoom");
             zoomBox.Add(Ui.IconBtn("icon_plus", () => ZoomStep(1, viewW / 2, viewH / 2), "Closer", "map-zoom-btn"));
             zoomBox.Add(Ui.IconBtn("icon_minus", () => ZoomStep(-1, viewW / 2, viewH / 2), "Further out", "map-zoom-btn"));
-            zoomBox.Add(Ui.IconBtn(Art.Skill("home"), FitRoom, "The whole room", "map-zoom-btn"));
+            zoomBox.Add(Ui.IconBtn(Art.Skill("home"), FitRoom, "The whole room", "map-zoom-btn", "map-zoom-art"));
             stage.Add(zoomBox);
             BuildPlan();
             stage.Add(BuildDrawerFrame());

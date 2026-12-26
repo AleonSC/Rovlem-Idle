@@ -633,6 +633,26 @@ static partial class Tests
 
 static partial class Tests
 {
+    /// <summary>The map points at a tile to click until one is clicked, across sessions, then never again.</summary>
+    static void CartographyMapHint()
+    {
+        var g = NewGame();
+        var grass = content.Node(Cartography.SkillId, "survey_grassland");
+        int t = g.MapHintTile();
+        Check(t == g.SurveyTarget(grass) && Cartography.InReach(content, g.State, t), "a new player: the first land's next tile");
+        // Surveying without a click on the map (the action queue, say) doesn't end it: it moves on with the survey.
+        string why;
+        Check(g.StartSkill(Cartography.SkillId, grass.Id, out why), "start grassland: " + why);
+        for (int i = Cartography.SurveysNeeded(content, g.State, t); i > 0; i--) OneAction(g, grass);
+        Check(Cartography.Charted(g.State, t) && g.MapHintTile() != t && Cartography.InReach(content, g.State, g.MapHintTile()), "charted: another tile in reach");
+        var back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
+        Check(back.MapHintTile() == g.MapHintTile(), "not clicked yet: still there next session");
+        back.MapTileClicked();
+        Check(back.MapHintTile() == Cartography.NoTile, "clicked: gone");
+        back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(back.State)));
+        Check(back.MapHintTile() == Cartography.NoTile, "and never back");
+    }
+
     static void CartographySpyglass()
     {
         var g = NewGame();

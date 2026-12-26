@@ -234,11 +234,13 @@ the rest) stay landscape-only.
   continent). Once an area is open in Combat, its name stands by it and a dotted trail leads there from the one before (gold on
   land, white over water). The map never opens an area or starts a fight.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, any
-  hidden place found there and a big Survey / Explore button; click it again to survey. While that tile is being surveyed, a click
+  hidden place found there and a big Survey / Explore button; click it again to survey. Until you first click a tile you can
+  survey, one glows with "Click this tile" over it; after that it never shows again. While that tile is being surveyed, a click
   anywhere on the drawer works faster. The Map table (parchment from bark,
   2 from Birch Bark or 4 from Inscription Bark, at level 25; then treasure maps (25, 2 parchment), scouting reports (30, 1 parchment
   makes 2) and sea charts (40, 2 parchment), no glyphs) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
-  across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop).
+  across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop). Both are small
+  buttons in the map's top left corner, AUTO and QUEUE.
   **Shop**: the Spyglass is gear, not a tool upgrade: five tiers (Bronze 10, Iron 20, Steel 40, Duskite 60, Starsteel
   80; the tools' coins and bars), sold on the shop's Gear shelf and worn in the weapon slot of the Cartography gear set.
   Only the worn one counts: Bronze +10% speed and 3% fewer surveys to chart a tile, up to Starsteel +50% and 15%

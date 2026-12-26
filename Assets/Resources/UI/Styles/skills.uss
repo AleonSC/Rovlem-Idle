@@ -166,6 +166,7 @@
 .map-tile.fog:hover, .map-tile.reach-locked:hover { border-color: var(--text-faint); }
 .map-tile.target { background-color: var(--map-target); border-color: var(--gold-bright); border-width: 2px; }
 .map-tile.picked { border-color: var(--text); border-width: 2px; }
+.map-tile.guided { background-color: var(--map-guided); border-color: var(--gold-pale); border-width: 2px; } /* "click this tile" (RefreshGuide) */
 .map-tile-flash { background-color: var(--gold-bright); transition-property: background-color; transition-duration: 0.5s; }
 .map-bar { display: none; position: absolute; left: 12%; right: 12%; bottom: 8%; height: 4px; background-color: var(--scrim-panel); border-width: 1px; border-color: var(--gold-dark); }
 .map-tile.surveyed .map-bar { display: flex; }
@@ -198,14 +199,21 @@
 .map-tile.sea.reach-locked { background-color: rgba(0, 0, 0, 0); border-color: var(--map-sea-edge-dim); }
 .map-tile.sea.reach:hover { background-color: var(--shine); }
 .map-tile.sea .map-bar-fill { background-color: var(--map-sea-edge); }
-.map-zoom { position: absolute; right: 12px; top: 12px; }
+/* The row across the top: Auto explore and the queue left, the caption in the middle, the zoom buttons right. */
+.map-top { position: absolute; left: 12px; right: 12px; top: 12px; flex-direction: row; align-items: flex-start; }
+.map-scene.drawer-open .map-top { right: 366px; }
+.map-top-mid { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 8px; align-items: center; overflow: hidden; }
+/* Alone on the Home stage; in the map's top row (.map-top) they're placed by it. */
+.map-zoom { position: absolute; right: 12px; top: 12px; flex-shrink: 0; }
 .map-scene.drawer-open .map-zoom { right: 366px; }
+.map-scene .map-top > .map-zoom { position: relative; right: 0; top: 0; }
 .app .btn.map-zoom-btn {
     width: 30px; height: 30px; min-width: 30px; margin: 0 0 -1px 0; padding: 0; border-radius: 0;
-    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark); color: var(--gold-bright);
-    font-size: 16px; -unity-font-style: bold;
+    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
 }
-.app .btn.map-zoom-btn .btn-icon-img { width: 18px; height: 18px; }
+.app .btn.map-zoom-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.app .btn.map-zoom-btn .btn-icon-img { width: 15px; height: 15px; -unity-background-image-tint-color: var(--gold-bright); }
+.app .btn.map-zoom-btn.map-zoom-art .btn-icon-img { width: 20px; height: 20px; -unity-background-image-tint-color: rgb(255, 255, 255); }
 .map-mini {
     position: absolute; right: 12px; bottom: 52px; width: 180px; height: 135px; overflow: hidden;
     background-color: var(--map-sea); border-width: 1px; border-color: var(--gold);
@@ -235,24 +243,21 @@
     background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
 }
 .map-scene.drawer-open .map-caption { left: 40%; }
+.map-scene .map-top .map-caption { position: relative; top: 0; left: 0; translate: 0 0; max-width: 100%; }
+.map-top .map-caption-text { flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
 .map-caption-text { font-size: 12px; color: var(--gold-bright); -unity-font-style: bold; padding: 0; margin: 0 8px; white-space: nowrap; }
 .map-scene.queue-mode .map-caption { border-color: var(--gold-bright); }
-/* Bottom left: Auto explore and the tile queue, each on a dark plate. */
-.map-controls { position: absolute; left: 12px; bottom: 12px; align-items: flex-end; }
-.map-auto {
-    padding-left: 10px; align-items: center; margin-right: 8px;
-    background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
+/* Top left: AUTO and QUEUE (lit while on) on one dark plate, as tall as a zoom button; Start and Clear with tiles queued. */
+.map-controls {
+    height: 30px; flex-shrink: 0; align-items: center; background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
 }
-.map-auto-label { font-size: 10px; letter-spacing: 1.5px; -unity-font-style: bold; color: var(--gold); margin-right: 8px; }
-.map-auto-seg { border-width: 0; }
-.map-auto-seg > .seg-btn { min-width: 36px; height: 22px; font-size: 11px; }
-.map-queue {
-    align-items: center; padding: 3px; background-color: var(--map-plate); border-width: 1px; border-color: var(--gold-dark);
+.app .map-controls > .btn.map-tool {
+    height: 28px; min-height: 0; margin: 0; padding: 0 10px; flex-grow: 0; border-radius: 0;
+    font-size: 10px; letter-spacing: 1.5px; color: var(--gold);
 }
-.map-queue > .seg-btn.map-queue-edit { height: 22px; padding: 0 10px; border-radius: 0; font-size: 10px; letter-spacing: 1.5px; color: var(--gold); }
-.map-queue > .seg-btn.map-queue-edit.selected { color: var(--on-gold-dark); }
-.map-queue-count { font-size: 11px; color: var(--text-dim); margin: 0 8px; min-width: 44px; }
-.app .map-queue .btn.map-queue-btn { height: 22px; margin: 0 0 0 4px; border-radius: 0; }
+.app .map-controls > .btn.map-tool.selected { color: var(--on-gold-dark); }
+.map-tool-rule { width: 1px; align-self: stretch; background-color: var(--gold-dark); }
+.app .map-controls .btn.map-queue-btn { height: 22px; min-height: 0; min-width: 0; padding: 0 8px; margin: 0 4px 0 0; border-radius: 0; }
 .map-queue-num {
     position: absolute; left: 1px; top: 1px; min-width: 14px; height: 14px; padding: 0 2px; margin: 0;
     font-size: 10px; -unity-font-style: bold; -unity-text-align: middle-center;
@@ -272,7 +277,8 @@
 .map-legend-reach { background-color: var(--map-reach-fog); border-color: var(--gold-bright); }
 .map-legend-locked { background-color: var(--map-fog); border-color: var(--text-dim); }
 .map-legend-poi { background-image: resource("Art/Ui/map_poi"); -unity-background-scale-mode: stretch-to-fill; border-width: 0; }
-.map-scene .overtime-corner { left: 12px; top: 12px; bottom: auto; }
+/* Overtime: over the wells' icons, bottom left. */
+.skill-panel > .map-scene > .overtime-corner { left: 10px; bottom: 58px; }
 
 /* The drawer about the picked tile: a banner card on the right (MapScene.DrawerWidth = its width). */
 .map-drawer {
@@ -347,7 +353,18 @@
 .portrait .map-info-text { font-size: 11px; margin-bottom: 4px; }
 .portrait .ribbon.map-info-ribbon { height: 46px; }
 .portrait .ribbon.map-info-ribbon > .btn { font-size: 15px; }
-.portrait .map-legend, .portrait .map-progress, .portrait .map-auto-label, .portrait .map-scene.drawer-open .map-controls { display: none; }
+.portrait .map-legend, .portrait .map-progress, .portrait .map-scene.drawer-open .map-controls { display: none; }
+.portrait .map-scene.drawer-open .map-top { right: 12px; }
+.portrait .map-scene.drawer-open > .overtime-corner, .portrait .map-scene.drawer-open > .well-slots { display: none; } /* the drawer is there */
+/* Touch-sized; the caption goes under the controls, clear of the zoom buttons. */
+.app.portrait .map-zoom .btn.map-zoom-btn { width: 36px; height: 36px; min-width: 36px; padding: 0; }
+.portrait .map-controls { height: 36px; }
+.app.portrait .map-controls > .btn.map-tool { height: 34px; min-height: 0; font-size: 11px; }
+.app.portrait .map-controls .btn.map-queue-btn { height: 28px; min-height: 0; min-width: 0; padding: 0 9px; }
+.portrait .map-top-mid { position: absolute; left: 44px; right: 44px; top: 42px; margin: 0; }
+.portrait .map-scene.drawer-open .map-top-mid { top: 0; }
+.portrait .map-top > .map-zoom { margin-left: auto; }
+.portrait .map-mini { bottom: 12px; } /* no legend under it */
 .portrait .map-caption-text { font-size: 11px; }
 .app.portrait .skill-header .btn.header-map-table-btn { height: 36px; padding: 0 6px; margin-left: 6px; }
 .portrait .header-map-table-text { display: none; }
