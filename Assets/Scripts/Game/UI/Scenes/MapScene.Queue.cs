@@ -5,30 +5,33 @@ using Lemrov.Util;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// The tile queue on the map (rules: Game.MapQueue.cs). A plate next to Auto explore: QUEUE (on: clicking a tile adds
-    /// it to the end of the line, or takes a queued one out, in place of picking it), the count, START and CLEAR. Queued
-    /// tiles wear their place in the line; the drawer has an add / remove button for the picked tile.
+    /// Auto explore and the tile queue (rules: Game.MapQueue.cs) on one small plate, top left of the map: AUTO (lit while
+    /// on) and QUEUE (on: clicking a tile adds it to the end of the line, or takes a queued one out, in place of picking
+    /// it). With tiles queued it says how many, and START and CLEAR show beside it. Queued tiles wear their place in the
+    /// line; the drawer has an add / remove button for the picked tile.
     /// </summary>
     public sealed partial class MapScene
     {
         bool queueMode;
-        Button queueEdit, queueStart, queueClear, drawerQueue;
-        Label queueCount;
+        Button autoBtn, queueEdit, drawerQueue;
+        VisualElement queueTools;
         readonly Label[] queueNums = new Label[WorldMap.Tiles];
         long queueStamp;
 
-        VisualElement BuildQueue()
+        VisualElement BuildControls()
         {
-            var plate = Ui.Div("row", "map-queue");
-            queueEdit = Ui.Btn("QUEUE", () => SetQueueMode(!queueMode), "seg-btn", "map-queue-edit");
+            var plate = Ui.Div("row", "map-controls");
+            autoBtn = Ui.Btn("AUTO", () => { game.SetAutoExplore(!game.State.MapAutoExplore); autoStamp = 0; }, "seg-btn", "map-tool");
+            HoverCard.Hint(autoBtn, "Auto explore. On: after charting a tile (and once the queue is done), go on to the next tile of the same land. Off: stop there.");
+            plate.Add(autoBtn);
+            plate.Add(Ui.Div("map-tool-rule"));
+            queueEdit = Ui.Btn("QUEUE", () => SetQueueMode(!queueMode), "seg-btn", "map-tool");
             HoverCard.Hint(queueEdit, "On: click tiles to line them up, in order (click a queued one to take it out). The survey works through them, whatever the land; then Auto explore takes over.");
             plate.Add(queueEdit);
-            queueCount = Ui.Text("", "map-queue-count");
-            plate.Add(queueCount);
-            queueStart = Ui.Btn("Start", StartQueue, "btn-small", "btn-primary", "map-queue-btn");
-            plate.Add(queueStart);
-            queueClear = Ui.Btn("Clear", () => { game.ClearMapQueue(); queueStamp = 0; mapStamp = 0; }, "btn-small", "btn-ghost", "map-queue-btn");
-            plate.Add(queueClear);
+            queueTools = Ui.Div("row"); // only with tiles in the queue
+            queueTools.Add(Ui.Btn("Start", StartQueue, "btn-small", "btn-primary", "map-queue-btn"));
+            queueTools.Add(Ui.Btn("Clear", () => { game.ClearMapQueue(); queueStamp = 0; mapStamp = 0; }, "btn-small", "btn-ghost", "map-queue-btn"));
+            plate.Add(queueTools);
             return plate;
         }
 
@@ -96,11 +99,8 @@ namespace Lemrov.Unity.UI
             }
             for (int t = 0; t < WorldMap.Tiles; t++)
                 if (queueNums[t] != null && !shown.Contains(t)) Ui.Show(queueNums[t], false);
-            Ui.SetText(queueCount, place == 0 ? "empty" : place == 1 ? "1 tile" : place + " tiles");
-            queueStart.SetEnabled(place > 0);
-            queueStart.EnableInClassList("btn-primary", place > 0);
-            queueStart.EnableInClassList("btn-secondary", place == 0);
-            queueClear.SetEnabled(place > 0);
+            Ui.SetText(queueEdit, place == 0 ? "QUEUE" : "QUEUE " + place);
+            Ui.Show(queueTools, place > 0);
             if (drawerQueue != null && picked != Cartography.NoTile)
             {
                 bool queued = shown.Contains(picked);

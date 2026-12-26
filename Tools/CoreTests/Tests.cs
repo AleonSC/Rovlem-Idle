@@ -195,6 +195,7 @@ static partial class Tests
         Run("Cartography: map survives a save, offline matches live", CartographySaveOffline);
         Run("Cartography: points of interest", CartographyPois);
         Run("Cartography: the tile queue", CartographyQueue);
+        Run("Cartography: \"click this tile\" shows until the first click", CartographyMapHint);
         Run("Cartography: the spyglass is gear (weapon slot)", CartographySpyglass);
         Run("Cartography: signal flags, drafting table, fixative ink", CartographyShopUpgrades);
         Run("Cartography: hidden nodes turn up on one tile each", CartographyHidden);

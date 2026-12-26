@@ -100,6 +100,7 @@
     --map-fog: rgba(40, 38, 36, 0.6);
     --map-reach-fog: rgba(52, 48, 44, 0.32);
     --map-target: rgba(243, 205, 117, 0.28);
+    --map-guided: rgba(243, 205, 117, 0.6); /* the one tile a new player is asked to click */
     --map-sea: #16324c;
     --map-sea-edge: #5fc0dc; /* sea Sailing can chart (in reach) */
     --map-sea-edge-dim: rgba(95, 192, 220, 0.35); /* the deep sea (a ship) */

@@ -21,7 +21,7 @@ namespace Lemrov.Unity.UI
         const int SkyStep = 4, MaxSky = 40; // tiles of sky past the rim: grown in steps, up to this a side
         const float DragSlop = 6f; // px a press may move and still be a click
 
-        VisualElement sky, fog, mini, miniFog, miniView;
+        VisualElement sky, fog, zoom, mini, miniFog, miniView;
         Texture2D fogTex, skyArt;
         int skyX, skyY; // tiles of sky and fog past the rim, left and right, top and bottom (GrowSky)
         bool[] revealed;
@@ -55,11 +55,11 @@ namespace Lemrov.Unity.UI
                 e.StopPropagation();
             });
 
-            var zoom = Ui.Div("map-zoom");
-            zoom.Add(Ui.Btn("+", () => ZoomAt(1.5f, ViewCentre()), "map-zoom-btn"));
-            zoom.Add(Ui.Btn("-", () => ZoomAt(1 / 1.5f, ViewCentre()), "map-zoom-btn"));
-            zoom.Add(Ui.IconBtn(Art.Skill(Cartography.SkillId), FitHome, "Back to Homeland", "map-zoom-btn"));
-            Root.Add(zoom);
+            // Three alike, one under the other (the constructor puts them at the right of the top row).
+            zoom = Ui.Div("map-zoom");
+            zoom.Add(Ui.IconBtn("icon_plus", () => ZoomAt(1.5f, ViewCentre()), "Closer", "map-zoom-btn"));
+            zoom.Add(Ui.IconBtn("icon_minus", () => ZoomAt(1 / 1.5f, ViewCentre()), "Further out", "map-zoom-btn"));
+            zoom.Add(Ui.IconBtn(Art.Skill(Cartography.SkillId), FitHome, "Back to Homeland", "map-zoom-btn", "map-zoom-art"));
 
             mini = Ui.Div("map-mini");
             var miniMap = Ui.Div("map-mini-map");
