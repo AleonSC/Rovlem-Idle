@@ -21,6 +21,23 @@ namespace Lemrov
             return true;
         }
 
+        /// <summary>The tile the map asks a new player to click: the first open land's next tile. NoTile once they have
+        /// clicked one (<see cref="MapTileClicked"/>; kept in the save), or with nothing left to chart.</summary>
+        public int MapHintTile()
+        {
+            if (State.Tutorial.TipsSeen.Contains(Tips.MapTile)) return Cartography.NoTile;
+            foreach (var n in Content.Skill(Cartography.SkillId).Nodes)
+            {
+                if (n.Survey == null || NodeLocked(n)) continue;
+                int t = SurveyTarget(n);
+                if (Cartography.InReach(Content, State, t)) return t;
+            }
+            return Cartography.NoTile;
+        }
+
+        /// <summary>The player clicked a tile they can work: the map never asks again.</summary>
+        public void MapTileClicked() { Tips.MarkSeen(State, Tips.MapTile); }
+
         /// <summary>One survey done by the player (SkillAction): count it on the target tile and chart it when it's due.</summary>
         internal void Survey(NodeDef node, ActionCompletedInfo info)
         {

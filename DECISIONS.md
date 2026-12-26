@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-26: The Cartography map points at a tile instead of explaining itself
+- Decision: the "Click a gold-edged tile" text goes. A tile is highlighted with hover text saying to click it, across
+  sessions, until the player does; then it never comes back. The auto explore and queue controls are compact and in the top
+  left; the zoom buttons line up.
+- Why: not given (asked for from a phone screenshot, where the text ran into the zoom buttons).
+- Claude chose while building: any tile that can be surveyed or explored counts as the click, not only the highlighted one;
+  saves from before this see it once too; the text about what's being surveyed stays, as it says something new; Start and
+  Clear show only with tiles queued.
+
 ## 2026-12-25: Monster drops follow a curve by level
 - Decision: the owner's shape: "low tier stuff to be common at low level combat enemies and then slowly dissipate until its
   basically non existent after t60 at at t40 start introducing mid-tier items from basically non existent until 99 where its

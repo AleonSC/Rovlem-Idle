@@ -2,6 +2,12 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-26
+
+- Cartography's map: the "Click a gold-edged tile" text at the top is gone. One tile glows instead, with "Click this tile" over it, until you click a tile you can survey. After that it never comes back
+- Auto explore and the tile queue are now one small plate, top left of the map: AUTO and QUEUE, lit while on. Start and Clear only show with tiles queued
+- The map's zoom buttons are all the same size and lined up, and nothing covers them any more. On phones the text about what you're surveying sits under the new plate
+
 ## 2026-12-25
 
 - What monsters drop of logs, ore, fibres and fish now goes by their level, replacing the cuts made earlier today: low

@@ -26,6 +26,10 @@ namespace Lemrov
         public const string Quests = "quests";
         public const string ClickSpeed = "click_speed";
 
+        /// <summary>Not a popup (so not in <see cref="All"/>): the glowing "click this tile" on Cartography's map, seen once
+        /// a tile that can be worked is clicked (<see cref="Game.MapHintTile"/>).</summary>
+        public const string MapTile = "map_tile";
+
         /// <summary>Proficiency level a node must reach before its tip shows (the first unlock).</summary>
         public const int ProficiencyAt = 5;
 
