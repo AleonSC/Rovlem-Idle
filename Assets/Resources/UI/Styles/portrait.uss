@@ -106,6 +106,12 @@
 .portrait .farm-field-bar > .farm-ripe-tag { margin-left: 8px; }
 .app.portrait .skill-panel .btn.farm-plant-all { margin: 8px 12px 0 0; }
 .portrait .farm-harvest-ribbon { margin-top: 8px; }
+/* The pens' head: + QUEUE and the TEND ALL ribbon get a line of their own, sized to tap. The pen's bar has the harvest time. */
+.portrait .pen-timer-tag { display: none; }
+.portrait .pen-care-tag { margin-left: 8px; }
+.portrait .pen-acts { width: 100%; margin-top: 8px; }
+.app.portrait .skill-panel .btn.pen-queue { flex-grow: 1; height: 36px; margin: 0 16px 0 4px; }
+.portrait .ribbon.small.pen-tend-ribbon { width: 230px; height: 40px; margin-right: 4px; }
 .app.portrait .skill-panel .btn.tab.farm-tab { flex-direction: column; height: 46px; padding: 4px 2px; }
 .portrait .farm-tab-title { font-size: 12px; }
 .portrait .farm-tab-info { margin: 3px 0 0 0; }

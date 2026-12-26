@@ -723,6 +723,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   falling and adds `MaxedBonus` (+10%) produce until the next harvest, and tending moves on to the next need (stops when all are). A **round** (`Game.StartRound`,
   `SkillAction.Round`, saved as "round" on the action) tends every animal in every pen, the unhappiest first, each until it is maxed or
   only its crop is missing, then stops; `StartSkill` takes it as the node `Game.PenRoundId`, and the queue as `QueueEntry.PenRound`.
+  The pens' head has it as the TEND ALL ribbon and + QUEUE (`PenField.RefreshTendAll`: "5 TO GO" on one is `Game.RoundLeft`, "ALL HAPPY" `EveryAnimalMaxed`), with a red tag for the unhappy ones.
   An animal under `GameRules.UnhappyBelow` (50) is news once (`Game.AnimalsUnhappy`, a toast; `UnhappyText` in the Welcome back
   report; `NotifyKind.AnimalsCare`). Its **happiness** is their average; a
   pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,

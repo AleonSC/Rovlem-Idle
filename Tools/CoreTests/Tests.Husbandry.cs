@@ -259,6 +259,17 @@ static partial class Tests
         Check(!g.StartRound(out why) && why.Contains("maxed"), "nothing left to raise: " + why);
         Check(g.CanResume && g.State.LastAction.Round, "the idle bar goes on another round");
 
+        // The button's count: every animal, down to the last, though a harvest passes.
+        var left = HenPen(hen, 60, 20, 40, 95);
+        left.DevGive(hen.Feed, 1000);
+        Check(left.RoundLeft == 3 && !left.EveryAnimalMaxed, "three to visit, the one at 95 counts as done: " + left.RoundLeft);
+        left.StartRound(out why);
+        int most = left.RoundLeft, last = most;
+        bool up = false;
+        while (!left.IsIdle) { left.Tick(1); if (left.OnRound) { up |= left.RoundLeft > last; last = left.RoundLeft; } }
+        Check(most == 3 && last == 1 && !up && left.RoundLeft == 0 && left.EveryAnimalMaxed, "counts 3 down to 1, then all happy: " + most + " to " + last + (up ? ", went up" : ""));
+        Check(!NewGame().EveryAnimalMaxed && NewGame().RoundLeft == 0, "no animals: neither");
+
         // Offline (a minute at a time) goes round as live play does, give or take the last swing.
         Game one = HenPen(hen, 60, 20, 40), many = HenPen(hen, 60, 20, 40);
         foreach (var x in new[] { one, many }) { x.DevGive(hen.Feed, 1000); x.StartRound(out why); }
@@ -302,6 +313,18 @@ static partial class Tests
         Check(q.QueueRunning && act != null && act.Node.Id == "tree_normal" && q.MaxedNeeds(0) == 3 && q.MaxedNeeds(1) == 3, "then to the trees");
         Check(q.QueueProblem(QueueEntry.PenRound("husbandry")) == null, "maxed now is no problem for a later step");
         Check(NewGame().QueueProblem(QueueEntry.PenRound("husbandry")) != null, "no animals is");
+
+        // The queue panel's estimates know no node for it, and say nothing.
+        foreach (QueueLimit limit in Enum.GetValues(typeof(QueueLimit)))
+        {
+            var e = QueueEntry.PenRound("husbandry");
+            Check(q.Enqueue(e), "queue it again");
+            int at = q.State.Queue.Count - 1;
+            q.SetQueuedGoal(at, limit);
+            Check(q.QueueStopWarning(e) == null || limit == QueueLimit.Found, "no estimate for " + limit + ": " + q.QueueStopWarning(e));
+            q.QueueStopSeconds(e); q.QueueFindOdds(e, 60); q.QueueAllMaterials(e); q.QueueInputs(e); q.QueueDrops(e);
+            q.RemoveQueued(at);
+        }
 
         // A goal of N actions counts every animal's, and stops there.
         var c = HenPen(hen, 20, 20);

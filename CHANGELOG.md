@@ -4,6 +4,8 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-26
 
+- Husbandry: a **Tend All** button over your pens. One click tends every animal in every pen, the unhappiest first, and counts
+  down as you go. + Queue beside it adds the same to your queue, and a red tag shows how many animals need care
 - Parchment is made in Cartography now, at the Map table, not in Inscription. It opens at Cartography 25 (was Inscription 10), together with the Treasure Map, the first thing that uses it
 - Maps no longer need glyphs: a Treasure Map or a Sea Chart takes 2 parchment, and 1 parchment makes 2 Scouting Reports
 - Your save: parchment you have stays, and its proficiency moves to Cartography. If you were making it or had it queued, that goes on from Cartography 25 and stops below it

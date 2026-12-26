@@ -299,6 +299,16 @@ namespace Lemrov
             return "Every animal is maxed until the next harvest";
         }
 
+        /// <summary>You have animals, and every need of every one is maxed until the next harvest.</summary>
+        public bool EveryAnimalMaxed
+        {
+            get
+            {
+                for (int i = 0; i < PenSlotCount; i++) if (PenAnimal(i) != null && MaxedNeeds(i) < 3) return false;
+                return PenAnimalCount > 0;
+            }
+        }
+
         /// <summary>
         /// Tend every animal, in every pen: the unhappiest first, each until all its needs are maxed (or only feeding is
         /// left and its crop is out), then the next. Stops when nothing is left to raise.
@@ -328,6 +338,22 @@ namespace Lemrov
             for (int i = 0; i < PenSlotCount; i++)
                 if (LowestCare(i) != null && (next < 0 || AnimalHappiness(i) < AnimalHappiness(next) - 1e-9)) next = i;
             return next;
+        }
+
+        /// <summary>Animals still to visit on a round: the one being tended, and each with a need you could raise by more than
+        /// <see cref="GameRules.RoundTopUp"/>.</summary>
+        public int RoundLeft
+        {
+            get
+            {
+                int n = 0, at = OnRound ? TendingSlot : -1;
+                for (int i = 0; i < PenSlotCount; i++)
+                {
+                    var low = LowestCare(i);
+                    if (i == at || low != null && AnimalNeed(i, CareNeed(low.Value)) < 100 - GameRules.RoundTopUp) n++;
+                }
+                return n;
+            }
         }
 
         /// <summary>The care for the animal's lowest need that can be raised now, or null.</summary>

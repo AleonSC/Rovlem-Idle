@@ -1,6 +1,6 @@
 # Husbandry: TEND ALL (mockup)
 
-**Waiting for the owner's yes.** The rules behind it are built (`Game.StartRound`, `QueueEntry.PenRound`); this is only its look.
+**Approved and built** on 2026-12-26 (`PenField`, `Game.StartRound`, `QueueEntry.PenRound`).
 
 One gold ribbon in the YOUR PENS bar, as Farming has HARVEST ALL. One click tends every animal in every pen, the breeding
 pen too: the unhappiest first, each until its needs are maxed, then on to the next.

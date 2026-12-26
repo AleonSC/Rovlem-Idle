@@ -48,6 +48,9 @@ namespace Lemrov
         public const double FeedAmount = 6;
         /// <summary>What one action of this care raises its need by.</summary>
         public static double CareAmount(CareKind care) { return care == CareKind.Feed ? FeedAmount : TendAmount; }
+        /// <summary>On a round of the pens, an animal whose needs are all this close to full counts as done (they fall a little while
+        /// you go round), though the round still tops it up at the end.</summary>
+        public const double RoundTopUp = 10;
         /// <summary>An animal under this happiness (0-100) needs care: a toast, a line in the Welcome back report and a phone notification say so.</summary>
         public const double UnhappyBelow = 50;
         /// <summary>Seconds per tending action before speed boosts, by pen (small, medium, large).</summary>
