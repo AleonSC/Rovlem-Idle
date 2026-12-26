@@ -2,8 +2,8 @@
 in light over a stone altar and a quill writes by itself. The room behind is scribe_strip.py; the small desk (anim.py desk_clips),
 "player_inscribe" and "bg_inscription" are the fallback, and Cartography's map table.
 
-Three kinds of work (kind(); NodeDef.SceneVerb from ContentDb.ScribeVerb says the same): "scribe_glyph" (the sign burns into its slab),
-"scribe_staff" (runes climb it, its stone lights last), "scribe_sheet" (bark bleached into parchment). The hands loop over STEPS
+Two kinds of work (kind(); NodeDef.SceneVerb from ContentDb.ScribeVerb says the same): "scribe_glyph" (the sign burns into its slab),
+"scribe_staff" (runes climb it, its stone lights last). The hands loop over STEPS
 frames by the clock, as Crafting's (craft_bench.py), no tool in them so no tiers. Per recipe, "inscribe_<made>_...", all from the
 item's own sprite:
   "work"   the magic circle, the altar and the piece over it: PARTS parts of the progress, STEPS frames each
@@ -30,10 +30,10 @@ from .scribe_strip import mixc, rune
 
 STEPS, PARTS, FIND, FIND_PX, TAU = 12, 5, 7, 80, math.tau  # WorkScene.cs CraftSteps, CraftParts
 BX, TOP, ST, CASE = 23, 37, 22, 64  # the altar's middle and top in its frame, and where that and the case start in the scribe's
-VERBS = ["scribe_glyph", "scribe_staff", "scribe_sheet"]
+VERBS = ["scribe_glyph", "scribe_staff"]
 LIGHT = {  # what's made: the light it's made in
     "air": "#8fc4f4", "water": "#4f9fe8", "earth": "#8ac850", "fire": "#ff7a30", "dust": "#a48ac0", "mud": "#c8904c", "storm": "#f8dc50",
-    "smoke": "#a8b0c8", "steam": "#a8ecf4", "magma": "#ff5430", "void": "#a868f0", "soul": "#ff7ab0", "parchment": "#8fa4f0",
+    "smoke": "#a8b0c8", "steam": "#a8ecf4", "magma": "#ff5430", "void": "#a868f0", "soul": "#ff7ab0",
     "staff_normal": "#8fc4f4", "staff_oak": "#7ad860", "staff_willow": "#ff8a40", "staff_maple": "#f8dc50", "staff_yew": "#ff5a38",
     "staff_ironwood": "#a868f0", "staff_elderwood": "#c088ff", "staff_astral": "#ff8ac8",
     "staff_horn": "#d8b468", "staff_titanhorn": "#a8ecf4", "staff_starhorn": "#ff7a40",
@@ -50,16 +50,15 @@ SPRITE = [None]  # anim.item_small, set by clips()
 
 
 def kind(rid):
-    return "staff" if rid.startswith("staff_") else "sheet" if rid == "parchment" else "glyph"
+    return "staff" if rid.startswith("staff_") else "glyph"
 
 
 # both hands conduct, open: near x, y, far x, y, body dip (worker frame px)
 STROKE = {
     "glyph": [(0, 29, 17, 33, 31, 0), (3, 34, 20, 30, 28, 0), (6, 33, 27, 29, 20, 1), (9, 28, 25, 33, 25, 0)],
     "staff": [(0, 30, 30, 31, 22, 1), (4, 32, 22, 32, 28, 0), (7, 30, 13, 31, 32, 0), (9, 29, 20, 31, 27, 0)],
-    "sheet": [(0, 28, 20, 28, 28, 0), (4, 35, 19, 34, 29, 0), (6, 35, 22, 34, 27, 1), (9, 30, 22, 29, 28, 0)],
 }
-LIFT = {"glyph": 4, "staff": 1, "sheet": 4}
+LIFT = {"glyph": 4, "staff": 1}
 
 
 def lift(k, f):
@@ -195,7 +194,7 @@ def piece(rid, s):
                     e = min((abs(x - u) + abs(y - v) for u, v in done), default=9)
                     if e < 4:
                         px[x, y] = mixc(px[x, y][:3], mixc(c, (255, 255, 255), .3), (.75, .75, .5, .25)[e]) + (255,)
-    elif k3 == "staff":
+    else:
         blank = sprite("blank_" + rid)
         out = Image.new("RGBA", (48, 48))
         out.alpha_composite(blank, (BX - blank.width // 2, max(0, TOP - blank.height)))
@@ -209,18 +208,6 @@ def piece(rid, s):
                 px[q, y] = mixc(c, (255, 255, 255), .5 if y - cut < 5 else .1) + (255,)
                 if y % 4 == 3 and px[q - 1, y][3]:
                     px[q - 1, y] = c + (255,)
-    else:  # bark bleached into a sheet, side to side
-        x0, _, x1, _ = fin.getbbox()
-        r = random.Random(4)
-        for y in range(48):
-            e = x0 + (x1 - x0) * s / 5 + r.randint(-1, 1)
-            for x in range(48):
-                p = px[x, y]
-                if p[3] and sum(p[:3]) > 300 and x > e:
-                    k = .72 if (y * 3 + x // 5) % 7 == 0 else 1
-                    px[x, y] = mul((184, 128, 78), k * (1.12 if y % 5 == 0 else 1)) + (255,)
-                elif p[3] and sum(p[:3]) > 300 and s and e - x < 2:
-                    px[x, y] = (206, 218, 255, 255)
     return out
 
 
@@ -235,11 +222,9 @@ def nib(rid, s, f):
         x, y = pts[min(len(pts) - 1, int(len(pts) * (s + f / STEPS) / 5))]
         near = [q for q in pts if abs(sum(q) - x - y) < 2]
         x, y = near[int((w + 1) / 2.01 * len(near))]
-    elif k3 == "staff":
+    else:
         k = (s + f / STEPS) / 5
         x, y = b[0] + 4 + (b[2] - b[0] - 10) * k + 1.5 * w, b[3] - 3 - (b[3] - b[1] - 9) * k
-    else:
-        x, y = b[0] + (b[2] - b[0] - 3) * (s + f / STEPS) / 5, (b[1] + b[3]) / 2 + 8 * w
     return round(x), round(y) - up
 
 
@@ -355,7 +340,7 @@ def _find(rid, i):
 
 
 def clips(rid, small):
-    """A recipe's clips for the strip, by what it makes ("air", "staff_oak", "parchment"). small: anim.item_small."""
+    """A recipe's clips for the strip, by what it makes ("air", "staff_oak"). small: anim.item_small."""
     SPRITE[0] = small
     return {"work": [_work(rid, s, f) for s in range(PARTS) for f in range(STEPS)],
             "spell": [spell(rid, s, f) for s in range(PARTS) for f in range(STEPS)],

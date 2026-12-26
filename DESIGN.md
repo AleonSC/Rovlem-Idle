@@ -227,7 +227,8 @@ the rest) stay landscape-only.
   heist that pays close to the Royal Treasury's rate, but being caught costs a full minute's stun and hits up to 310). Points of
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
   camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
-  with a small gold sign in the corner until it's explored. Draws treasure maps, scouting reports and sea charts.
+  with a small gold sign in the corner until it's explored. Makes parchment from bark and draws treasure
+  maps, scouting reports and sea charts on it.
   **Combat's areas** are on the map too, for looks only: a landmark each, further out as they get harder (the Training Yard
   beside town, the Deep Quarry and Hollow Marsh in the far west, Frostreach, Drake's Spire and the Astral Rift on the northern
   continent). Once an area is open in Combat, its name stands by it and a dotted trail leads there from the one before (gold on
@@ -235,8 +236,9 @@ the rest) stay landscape-only.
   The map is the whole page (no list of lands): click a tile and a drawer on the right shows its land, any
   hidden place found there and a big Survey / Explore button; click it again to survey. Until you first click a tile you can
   survey, one glows with "Click this tile" over it; after that it never shows again. While that tile is being surveyed, a click
-  anywhere on the drawer works faster. The Map table (treasure maps, scouting
-  reports, sea charts) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
+  anywhere on the drawer works faster. The Map table (parchment from bark,
+  2 from Birch Bark or 4 from Inscription Bark, at level 25; then treasure maps (25, 2 parchment), scouting reports (30, 1 parchment
+  makes 2) and sea charts (40, 2 parchment), no glyphs) opens from a MAP TABLE button in the header. A tile queue lines up tiles to chart in order,
   across lands (up to 40); once it's done, Auto explore carries on as usual (on: the nearest tile; off: stop). Both are small
   buttons in the map's top left corner, AUTO and QUEUE.
   **Shop**: the Spyglass is gear, not a tool upgrade: five tiers (Bronze 10, Iron 20, Steel 40, Duskite 60, Starsteel

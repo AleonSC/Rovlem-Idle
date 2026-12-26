@@ -801,7 +801,7 @@ static partial class Tests
         foreach (var n in content.Skill("inscription").Nodes)
         {
             string outId = n.Outputs[0].ItemId;
-            if (n.Group == "Staves" || n.Group == "Parchment") continue; // staves: StyleWeapons; parchment: CartographyLinks
+            if (n.Group == "Staves") continue; // StyleWeapons
             if (basics.Contains(outId))
                 Check(n.Materials.Count == ContentDb.Barks.Length && n.Inputs.Count == 1 && n.Inputs[0].ItemId == "bark_birch"
                     && n.Outputs[0].Min == 5 && n.Makes(n.Materials[0]) == 5 && n.Makes(n.Materials[1]) == 10, n.Id + " takes any bark: 5 glyphs from birch, 10 from inscription bark");

@@ -4,6 +4,10 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-26
 
+- Parchment is made in Cartography now, at the Map table, not in Inscription. It opens at Cartography 25 (was Inscription 10), together with the Treasure Map, the first thing that uses it
+- Maps no longer need glyphs: a Treasure Map or a Sea Chart takes 2 parchment, and 1 parchment makes 2 Scouting Reports
+- Your save: parchment you have stays, and its proficiency moves to Cartography. If you were making it or had it queued, that goes on from Cartography 25 and stops below it
+- The Trading Post's Inscription stall sold and bought only parchment, so it is Cartography's stall now. It pays more as you rank up in Cartography
 - Cartography's map: the "Click a gold-edged tile" text at the top is gone. One tile glows instead, with "Click this tile" over it, until you click a tile you can survey. After that it never comes back
 - Auto explore and the tile queue are now one small plate, top left of the map: AUTO and QUEUE, lit while on. Start and Clear only show with tiles queued
 - The map's zoom buttons are all the same size and lined up, and nothing covers them any more. On phones the text about what you're surveying sits under the new plate

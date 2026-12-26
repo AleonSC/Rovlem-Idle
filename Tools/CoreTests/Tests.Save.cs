@@ -759,6 +759,46 @@ static partial class Tests
         Check(s.Skill("crafting").ProficiencyXp["craft_mirecroc_boots"] == 10 && s.Stats.Get(Stat.ItemGained("mirecroc_boots")) == 3, "proficiency and statistics follow");
     }
 
+    static void MigrateV34Parchment()
+    {
+        // Parchment is Cartography's now: proficiency, the picked bark and statistics follow it. Work on it goes on from Cartography
+        // 25; below that it's dropped, and everything else in the queue stays.
+        const string from = "inscribe_parchment", to = "draw_parchment";
+        foreach (int level in new[] { 24, 25 })
+        {
+            var st = GameState.CreateNew("old", "Old", T0);
+            st.Skill("inscription").Xp = XpTable.XpForLevel(27);
+            st.Skill("cartography").Xp = XpTable.XpForLevel(level);
+            st.Bank.Add("parchment", 12);
+            var d = Json.ParseObject(SaveSerializer.ToJson(st));
+            d["version"] = 34L;
+            Func<string, Dictionary<string, object>> step = node => new Dictionary<string, object> {
+                { "kind", "skill" }, { "skill", "inscription" }, { "node", node }, { "limit", "UntilStops" }, { "amount", 0L }, { "done", 0.0 }, { "minutes", 60L }, { "elapsed", 0.0 } };
+            d["action"] = new Dictionary<string, object> { { "kind", "skill" }, { "skill", "inscription" }, { "node", from }, { "timer", 0.5 } };
+            d["queueActive"] = step(from);
+            d["queue"] = new List<object> { step(from), step("inscribe_fire") };
+            Json.GetObject(Json.GetObject(d, "skills"), "inscription")["proficiency"] = new Dictionary<string, object> { { from, 40.0 }, { "inscribe_fire", 50.0 } };
+            d["materials"] = new Dictionary<string, object> { { from, "bark_inscription" }, { "inscribe_fire", "bark_inscription" } };
+            var stats = Json.GetObject(d, "stats");
+            stats[Stat.NodeActions(from)] = 7.0;
+            stats[Stat.NodeActions("inscribe_fire")] = 3.0;
+
+            var s = SaveSerializer.FromJson(Json.Write(d));
+            string at = "Cartography " + level + ": ";
+            Check(s.Bank.Count("parchment") == 12 && XpTable.LevelForXp(s.Skill("inscription").Xp) == 27, at + "the parchment and the XP stay");
+            Check(s.Skill("cartography").ProficiencyXp[to] == 40 && !s.Skill("inscription").ProficiencyXp.ContainsKey(from), at + "its proficiency moves");
+            Check(s.Skill("inscription").ProficiencyXp["inscribe_fire"] == 50 && s.NodeMaterials["inscribe_fire"] == "bark_inscription", at + "the other recipes keep theirs");
+            Check(s.NodeMaterials[to] == "bark_inscription" && !s.NodeMaterials.ContainsKey(from), at + "the picked bark moves");
+            Check(s.Stats.Get(Stat.NodeActions(to)) == 7 && s.Stats.Get(Stat.NodeActions(from)) == 0 && s.Stats.Get(Stat.NodeActions("inscribe_fire")) == 3, at + "its statistics move");
+            bool open = level >= 25;
+            Check(open ? s.CurrentAction != null && s.CurrentAction.SkillId == "cartography" && s.CurrentAction.NodeId == to : s.CurrentAction == null, at + "the work on it " + (open ? "goes on" : "stops"));
+            Check(s.Queue.Count == (open ? 2 : 1) && s.Queue[s.Queue.Count - 1].NodeId == "inscribe_fire", at + "its queue steps too: " + s.Queue.Count);
+            Check(!open || s.Queue[0].SkillId == "cartography" && s.Queue[0].NodeId == to, at + "a step on it is Cartography's");
+            var g = new Game(content, s, new SystemRng(1));
+            g.Tick(1);
+        }
+    }
+
     static void MigrateV33RankItems()
     {
         // Ranks are bought now. Ranks held stay; a rank item in the bank claims its rank if the level is reached, else the rank

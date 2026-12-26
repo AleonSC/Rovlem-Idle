@@ -294,8 +294,6 @@ clip player_scribe_glyph 48 s,0:3:0,0:0,0:0,0*5 s,0:3:0,0:1,0:1,0*3 s,0:3:0,0:0,
 clip player_scribe_glyph_idle 48 s,0:3:0,0:0,0:0,0 s,0:3:0,0:1,0:1,0
 clip player_scribe_staff 48 s,0:3:0,0:1,0:1,0*2 s,0:3:0,0:0,0:0,0*9 s,0:3:0,0:1,0:1,0
 clip player_scribe_staff_idle 48 s,0:3:0,0:0,0:0,0 s,0:3:0,0:1,0:1,0
-clip player_scribe_sheet 48 s,0:3:0,0:0,0:0,0*6 s,0:3:0,0:1,0:1,0*2 s,0:3:0,0:0,0:0,0*4
-clip player_scribe_sheet_idle 48 s,0:3:0,0:0,0:0,0 s,0:3:0,0:1,0:1,0
 clip player_fletch 48 s,0:7:0,0:0,0:0,0 s,0:7:0,0:1,0:1,0*2 s,0:7:0,0:0,0:0,0*2 s,0:7:0,0:1,0:1,0 s,0:7:0,0:0,0:0,0
 clip player_fletch_idle 48 s,0:7:0,0:0,0:0,0 s,0:7:0,0:1,0:1,0
 clip player_fletch_bronze 48 s,0:7:0,0:0,0:0,0 s,0:7:0,0:1,0:1,0*2 s,0:7:0,0:0,0:0,0*2 s,0:7:0,0:1,0:1,0 s,0:7:0,0:0,0:0,0

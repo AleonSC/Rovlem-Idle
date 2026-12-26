@@ -134,7 +134,7 @@ static partial class Tests
     }
 
     /// <summary>Scene verbs done by hand (Farming's chores, art/chore_poses.py; Crafting's needle, wheel and blowpipe, art/craft_bench.py TIERED; Fletching's bowstring, art/fletch_bench.py; Cooking's kettle, art/cook_station.py TIERED; Inscription's open hands, art/scribe_altar.py; Devotion's incense, art/rite_poses.py; Construction's clay, glass and paint, art/build_bench.py TIERED): one clip per worker, no tool tiers.</summary>
-    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow", "cook_tea", "scribe_glyph", "scribe_staff", "scribe_sheet", "incense", "build_mould", "build_glass", "build_paint" };
+    static readonly HashSet<string> HandVerbs = new HashSet<string> { "weed", "sift", "haul", "sow", "pluck", "craft_cloth", "craft_clay", "craft_glass", "fletch_bow", "cook_tea", "scribe_glyph", "scribe_staff", "incense", "build_mould", "build_glass", "build_paint" };
 
     /// <summary>A PNG's width, from its header.</summary>
     /// <summary>The Reaper's Hall: his room (living_crypt.py) is the size, and has its counter where, ReaperHallPanel lays the page out;
@@ -636,7 +636,7 @@ static partial class Tests
         foreach (var n in content.Skill("inscription").Nodes)
         {
             Check(n.SceneVerb != null && n.SceneVerb.StartsWith("scribe_"), n.Id + ": worked over the library's altar (ContentDb.ScribeVerb)");
-            Check((n.SceneVerb == "scribe_staff") == (n.Group == "Staves") && (n.SceneVerb == "scribe_sheet") == (n.Outputs[0].ItemId == "parchment"), n.Id + ": the right kind of writing: " + n.SceneVerb);
+            Check((n.SceneVerb == "scribe_staff") == (n.Group == "Staves"), n.Id + ": the right kind of writing: " + n.SceneVerb);
             foreach (var need in new[] { n.Id + "_work", n.Id + "_spell", n.Id + "_find", n.Id + "_creel" })
                 if (!File.Exists(art + "Anim/" + need + ".png")) missing.Add("Anim/" + need);
             foreach (var clip in new[] { n.Id + "_work", n.Id + "_spell" })
