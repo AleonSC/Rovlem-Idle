@@ -4,6 +4,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-27
 
+- Achievements pay fewer coins, above all early on: total level 50 pays 500 (was 5,000), a skill's level 50 pays 2,500 (was 10,000) and its level 99 pays 100,000 (was 250,000). Action counts pay a quarter, Trader and Big spender 1% (was 10%). Pets, completion, kills and quests pay the same, and coins you already got stay yours
 - Skill ranks are gone. There is no Practitioner or Master to buy any more: everything in a skill opens at its own level, and after that you only need the materials
 - Workers and foremen can be hired from level 60, a temp worker from 40. Farm plots, pens and the deep sea open at their levels too (herb planters and the medium pen at 40, fruit trees, the large pen and the deep sea at 60)
 - Trading Post stalls pay +25% from level 40 in their skill and +50% from 60, with nothing to buy first

@@ -37,7 +37,12 @@ namespace Lemrov
     {
         static readonly int[] Levels = { 10, 25, 50, 75, 99 };
         static readonly string[] LevelTitles = { "Apprentice", "Adept", "Expert", "Master", "Legend" };
-        static readonly long[] LevelRewards = { 100, 1000, 10000, 50000, 250000 };
+        static readonly long[] LevelRewards = { 50, 250, 2500, 15000, 100000 };
+        /// <summary>Total level comes fast while many skills are new, so its first steps pay little.</summary>
+        static readonly int[] TotalLevels = { 50, 100, 250, 500, 1000 };
+        static readonly long[] TotalLevelRewards = { 500, 1000, 5000, 20000, 100000 };
+        /// <summary>Selling and spending pay 1 coin back per this many.</summary>
+        const long WealthRewardDivisor = 100;
 
         public static void AddDefaults(GameContent c)
         {
@@ -54,7 +59,7 @@ namespace Lemrov
                 if (s.Kind == SkillKind.Combat || s.Kind == SkillKind.Quest) continue;
                 foreach (var n in new[] { 100, 1000, 10000 })
                     Count(ladder, "action", Format.Short(n), Format.Whole(n) + " actions", Add(c, "act_" + s.Id + "_" + n, s.Name + ": " + Format.Compact(n) + " actions", "Do " + Format.Whole(n) + " " + s.Name + " actions", "Skills", s.Id, null,
-                        n, st => st.Stats.Get(Stat.SkillActions(skill.Id)), n));
+                        n, st => st.Stats.Get(Stat.SkillActions(skill.Id)), n / 4));
             }
             foreach (var q in c.QuestList)
             {
@@ -63,9 +68,12 @@ namespace Lemrov
                     1, st => Quests.IsDone(st, quest.Id) ? 1 : 0, 1000);
             }
             var total = Ladder(c, "total", "Total level", "Skills", null, "statistics");
-            foreach (var t in new[] { 50, 100, 250, 500, 1000 })
+            for (int i = 0; i < TotalLevels.Length; i++)
+            {
+                int t = TotalLevels[i];
                 Step(total, "level", Format.Short(t), null, Add(c, "total_" + t, "Total level " + t, "Reach a total level of " + t, "Skills", null, "statistics",
-                    t, st => TotalLevel(c, st), t * 100L));
+                    t, st => TotalLevel(c, st), TotalLevelRewards[i]));
+            }
             Add(c, "proficiency_50", "Getting good", "Reach proficiency 50 on any node", "Skills", null, "proficiency", 50, st => BestProficiency(c, st), 5000).Unit = "level";
             Add(c, "proficiency_99", "Perfectionist", "Reach proficiency 99 on any node", "Skills", null, "proficiency", 99, st => BestProficiency(c, st), 100000).Unit = "level";
 
@@ -105,11 +113,11 @@ namespace Lemrov
             var sales = Ladder(c, "sales", "Trader", "Wealth", null, "trading");
             foreach (var n in new[] { 1000L, 100000L, 10000000L })
                 Step(sales, "coin", Format.Short(n), null, Add(c, "sales_" + n, "Trader: " + Format.Compact(n), "Earn " + Format.Compact(n) + " coins from selling", "Wealth", null, "shop",
-                    n, st => st.Stats.Get(Stat.CoinsFromSales), n / 10));
+                    n, st => st.Stats.Get(Stat.CoinsFromSales), n / WealthRewardDivisor));
             var spent = Ladder(c, "spent", "Big spender", "Wealth", null, "shop");
             foreach (var n in new[] { 10000L, 1000000L })
                 Step(spent, "coin", Format.Short(n), null, Add(c, "spent_" + n, "Big spender: " + Format.Compact(n), "Spend " + Format.Compact(n) + " coins in the shop", "Wealth", null, "shop",
-                    n, st => st.Stats.Get(Stat.CoinsSpent), n / 10));
+                    n, st => st.Stats.Get(Stat.CoinsSpent), n / WealthRewardDivisor));
             Add(c, "workers_1", "Management", "Hire a worker", "Wealth", null, "shop", 1, st => HiredWorkers(c, st), 5000);
             Add(c, "foreman_1000", "Hands-off", "Have your foremen make " + Format.Whole(1000) + " trips", "Wealth", null, "shop",
                 1000, st => st.Stats.Get(Stat.ForemanTripsTotal), 25000).Unit = "trip";
