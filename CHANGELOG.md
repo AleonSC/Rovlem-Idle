@@ -10,6 +10,7 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 - Sailing's list is sorted by boat: dock chores, crew jobs, your skiff, your ship
 - The Ranks button on skill pages, the gold ◆ in the sidebar and the rank at the top of each Shop drawer are gone
 - Your save: everything you had open stays open, and so do your workers. Coins spent on ranks don't come back; a rank item an old save still kept for later pays out in coins
+- Art: the 17 pictures ranks were sold as (Mine Cart, Rowboat, Crowbar...) are deleted, with the code that drew them. The altar, skiff and ship stay, as they are still shown
 
 ## 2026-12-26
 

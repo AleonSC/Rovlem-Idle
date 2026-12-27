@@ -29,7 +29,6 @@ from PIL import Image, ImageChops, ImageDraw
 
 import artgen
 from art import arcana, arcana_poses, arms, barn_poses, beasts, brew_poses, build_bench, care_poses, chore_poses, cook_station, craft_bench, craft_poses, fish_poses, fletch_bench, forage_bars, forage_plants, forage_pose, forge, forge_bench, jobs, hunt_poses, library, look_weapons, mine_walls, mix_parts, outfit_art, pantry, pen_strip, quest_work, rite_poses, sail_poses, scribe_altar, stiff_poses, stun, thief_poses, tree_scenes, wardrobe, wood_strip
-from art.item_icons.places import ASHORE
 from art.worn import at_work, looks
 from artgen import hexc, shade, render, STYLES, OUTLINE
 
@@ -936,7 +935,7 @@ def target_clips(skill, node_id):
         return dict(pantry.range_clips(frame), **cook_station.node_clips(node_id, item_drawn))
     if skill == "crafting":
         item = CRAFT_SHOW.get(node_id, node_id[len("craft_"):])
-        made = render(ASHORE.get(item) or artgen.SUBJECTS[item][1], STYLES["pixel"])
+        made = render(artgen.SUBJECTS[item][1], STYLES["pixel"])
         return dict(bench_clips(item), **craft_bench.node_clips(node_id, made))  # small (the fallback), and the work scene's
     if skill == "fletching":
         return dict(bench_clips(node_id[len("fletch_"):]), **fletch_bench.node_clips(node_id))  # small (the fallback), and the work scene's

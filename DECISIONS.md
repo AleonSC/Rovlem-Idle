@@ -19,6 +19,7 @@ Entry format:
 - Replaces: "Rank items are bought in the Shop, not made" (2026-12-25), and the rank parts of every older entry (rank cards, the Ranks popup, the sidebar ◆, career names).
 - Claude chose while building: a temp worker opens at 40, and Trading Post stalls pay +25% from 40 and +50% from 60, where the ranks were. Sailing's groups are named by
   boat (Dock chores, Crew jobs, Your skiff, Your ship). Coins already paid for ranks aren't refunded.
+- The 17 pictures nothing used any more were deleted with their drawing code ("Delete"). The altar, skiff and ship are still shown, so they stay.
 
 ## 2026-12-26: Tend All looks as in its mockup
 - Decision: "Build Tend All": the gold ribbon in the YOUR PENS bar with + QUEUE beside it and a red "3 NEED CARE" tag
