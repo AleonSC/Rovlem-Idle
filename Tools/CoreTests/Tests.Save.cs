@@ -801,13 +801,11 @@ static partial class Tests
 
     static void MigrateV33RankItems()
     {
-        // Ranks are bought now. Ranks held stay; a rank item in the bank claims its rank if the level is reached, else the rank
-        // is free later; the rest pay out what they sold for; work on their recipes is dropped.
+        // The 20 things a rank was claimed with are no items any more: they pay out what they sold for, and work on their
+        // recipes is dropped. The ranks themselves go too (v36).
         var st = GameState.CreateNew("old", "Old", T0);
         foreach (var x in new[] { new { S = "mining", L = 45 }, new { S = "fishing", L = 12 }, new { S = "cooking", L = 50 }, new { S = "sailing", L = 61 }, new { S = "thieving", L = 70 }, new { S = "farming", L = 65 } })
             st.Skill(x.S).Xp = XpTable.XpForLevel(x.L);
-        st.Ranks["cooking"] = 1;
-        st.Ranks["farming"] = 2;
         st.Bank.Add(ItemIds.Coins, 100);
         var d = Json.ParseObject(SaveSerializer.ToJson(st));
         d["version"] = 33L;
@@ -831,11 +829,9 @@ static partial class Tests
         stats["node.actions.craft_thread"] = 7.0;
 
         var s = SaveSerializer.FromJson(Json.Write(d));
-        Check(Ranks.Of(s, "mining") == 1 && Ranks.Of(s, "sailing") == 2, "a cart at level 45 makes a Practitioner; a skiff and a ship at 61 a Captain");
-        Check(Ranks.Of(s, "cooking") == 1 && Ranks.Of(s, "farming") == 2, "ranks held stay");
-        Check(Ranks.Of(s, "fishing") == 0 && Ranks.Of(s, "thieving") == 0, "no rank without its level, or its item");
-        // Two spare carts (200), a spare rowboat (200), the stove (160) and two wheelbarrows (140) of ranks already held.
-        Check(s.Coins == 100 + 400 + 200 + 160 + 280, "spares pay out: " + s.Coins);
+        // Three carts (200), two rowboats (200), the stove (160), the skiff (400), the ship (2,500) and two wheelbarrows (140).
+        Check(s.Coins == 100 + 600 + 400 + 160 + 400 + 2500 + 280, "they pay out: " + s.Coins);
+        Check(!SaveSerializer.ToJson(s).Contains("\"ranks\""), "no ranks are kept");
         foreach (var id in new[] { "mine_cart", "rowboat", "iron_stove", "skiff", "ship", "wheelbarrow" }) Check(s.Bank.Count(id) == 0, id + " is out of the bank");
         Check(s.Bank.Count("log_oak") == 9 && s.LockedItems.Contains("log_oak") && s.LockedItems.Count == 1, "the rest stays, locks too");
         Check(string.Join(",", s.BankOrder.ToArray()) == "log_oak" && !s.BankSeen.Contains("skiff"), "bank order and marks");
@@ -844,16 +840,33 @@ static partial class Tests
         Check(s.Daily.Tasks.Count == 0, "and a daily task for one");
         Check(!s.Skill("crafting").ProficiencyXp.ContainsKey("craft_rowboat") && s.Skill("crafting").ProficiencyXp.ContainsKey("craft_thread") && s.Skill("crafting").Xp == 5000, "proficiency goes, XP stays");
         Check(s.Stats.Get(Stat.ItemGained("mine_cart")) == 0 && s.Stats.Get(Stat.NodeActions("smith_mine_cart")) == 0 && s.Stats.Get(Stat.NodeActions("craft_thread")) == 7, "statistics");
+    }
 
-        // The rowboat waits for Fishing 40: the rank costs nothing then, once, also after another save and load.
-        var g = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(s)), new SystemRng(1));
-        var fisher = content.Skill("fishing").Ranks[1];
-        Check(Ranks.Price(g.State, fisher) == 0 && !Ranks.Buyable(content, g.State, "fishing"), "free, but not before its level");
-        g.State.Skill("fishing").Xp = XpTable.XpForLevel(40);
-        long coins = g.State.Coins;
+    static void MigrateV35Ranks()
+    {
+        // Ranks are gone. Every node they locked needs its level anyway: what was open stays open, a rank not bought yet stops
+        // mattering, hired workers and open plots stay. A thing kept for a rank not reached yet (since v34) pays out.
+        var st = GameState.CreateNew("old", "Old", T0);
+        foreach (var x in new[] { new { S = "mining", L = 45 }, new { S = "woodcutting", L = 62 }, new { S = "farming", L = 41 }, new { S = "fishing", L = 12 } })
+            st.Skill(x.S).Xp = XpTable.XpForLevel(x.L);
+        st.Upgrades["woodcutting_worker2"] = 1;
+        st.FarmPlots[5].Open = true;
+        st.Bank.Add(ItemIds.Coins, 100);
+        var d = Json.ParseObject(SaveSerializer.ToJson(st));
+        d["version"] = 35L;
+        d["ranks"] = new Dictionary<string, object> { { "woodcutting", 2L }, { "farming", 1L } };
+        d["rankThings"] = new List<object> { "rowboat", "hunting_blind", "log_oak" };
+        d["seedRanks"] = true;
+        var s = SaveSerializer.FromJson(Json.Write(d));
+        Check(s.Coins == 100 + 200 + 180, "the rowboat and the hunting blind pay out, nothing else: " + s.Coins);
+        var json = SaveSerializer.ToJson(s);
+        foreach (var key in new[] { "ranks", "rankThings", "seedRanks" }) Check(!json.Contains("\"" + key + "\""), key + " is gone from the save");
+        Check(SaveSerializer.FromJson(json).Coins == s.Coins, "paid once");
+        var g = new Game(content, s, new SystemRng(1));
+        Check(g.NodeLockReason(content.Node("mining", "rock_titanium")) == null, "Mining 45 without its rank: open now");
+        Check(g.Boosts("woodcutting").Hired == 1 && g.PlotUnlocked(5), "the worker and the herb planter stay");
         string why;
-        Check(Ranks.Buyable(content, g.State, "fishing") && g.BuyRank("fishing", out why) && g.State.Coins == coins && g.Rank("fishing") == 1, "taken for nothing");
-        Check(g.State.RankThings.Count == 0 && Ranks.Price(g.State, content.Skill("thieving").Ranks[1]) == 5000, "used up; the others cost what they cost");
+        Check(g.StartSkill("woodcutting", "tree_maple", out why), "maples as before: " + why);
     }
 
     static void MigrateV20Nails()

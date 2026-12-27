@@ -386,12 +386,6 @@ static class Balance
                         earned += g.SellItem(it.Id, g.State.Bank.Count(it.Id) - KeepStock);
                         g.SetLocked(it.Id, true);
                     }
-                // Buy each rank as soon as the level and coins allow.
-                foreach (var sk in c.SkillList)
-                {
-                    string rw;
-                    g.BuyRank(sk.Id, out rw);
-                }
                 foreach (var u in c.UpgradeList.OrderBy(x => x.CostAt(g.State.UpgradeLevel(x.Id))))
                 {
                     if (specialist && Array.IndexOf(buySkills, u.SkillId) < 0) continue;

@@ -59,7 +59,7 @@ namespace Lemrov
             if (node == null) return "Unknown node";
             if (!HasForeman(skillId)) return "Hire a " + skill.ForemanWord + " first";
             if (!ForemanCanWork(node)) return "A " + skill.ForemanWord + " can't work this";
-            return Ranks.NodeLock(Content, State, node);
+            return NodeLocks.Lock(Content, State, node);
         }
 
         /// <summary>Send the skill's foreman to a node (a new node starts a fresh trip). nodeId null sends them home.</summary>
@@ -88,7 +88,7 @@ namespace Lemrov
         {
             if (!HasForeman(skillId)) return null;
             var node = ForemanNode(skillId);
-            return ForemanCanWork(node) && Ranks.NodeOpen(Content, State, node) ? node : null;
+            return ForemanCanWork(node) && NodeLocks.Open(Content, State, node) ? node : null;
         }
 
         /// <summary>The skill being trained right now, or null (idle, combat).</summary>
@@ -179,7 +179,7 @@ namespace Lemrov
         }
 
         /// <summary>Every foreman with a job, in skill order (the order they work in). Built once per Tick and again
-        /// whenever <see cref="StatVersion"/> moves (a level, rank, upgrade or assignment can change a job), instead of
+        /// whenever <see cref="StatVersion"/> moves (a level, upgrade or assignment can change a job), instead of
         /// asking each foreman for their job at every step of a tick.</summary>
         readonly List<ForemanJobInfo> foremanJobs = new List<ForemanJobInfo>();
         int foremanJobsVersion;

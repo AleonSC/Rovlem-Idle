@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// How many things the Skills tab flags NEW (<see cref="Game.IsNewInShop"/>, and a rank that can be bought), per skill and in all: counted at most
+    /// How many things the Skills tab flags NEW (<see cref="Game.IsNewInShop"/>), per skill and in all: counted at most
     /// twice a second (or right after <see cref="Recount"/>), and shared by the sidebar's "N new" and the shop's tab,
     /// first page and drawers so the shop isn't walked twice.
     /// </summary>
@@ -45,8 +45,6 @@ namespace Lemrov.Unity.UI
             which = 17;
             foreach (var u in game.Content.UpgradeList)
                 if (game.IsNewInShop(u.Id)) Count(u.SkillId, u.Id);
-            foreach (var s in game.Content.SkillList)
-                if (Ranks.Buyable(game.Content, game.State, s.Id)) Count(s.Id, s.Id + ".rank" + game.Rank(s.Id));
             Version++;
         }
 

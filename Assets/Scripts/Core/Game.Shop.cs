@@ -259,7 +259,6 @@ namespace Lemrov
                 if (State.UpgradeLevel(req.Id) < req.MaxLevel) { if (explain) reason = "Requires " + req.Name + " level " + req.MaxLevel; return false; }
             }
             if (State.Level(u.SkillId) < u.LevelRequired) { if (explain) reason = "Requires " + Content.Skill(u.SkillId).Name + " level " + u.LevelRequired; return false; }
-            if (!Ranks.HireOpen(Content, State, u)) { if (explain) reason = Ranks.HireLock(Content, State, u); return false; }
             return true;
         }
 

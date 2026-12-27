@@ -629,12 +629,12 @@ namespace Lemrov
                     if (n.Plot) need(Item(n.Seed) != null && Completion.Sources(this, n.Seed).Count > 0,
                         n.Id + ": a plot needs a Seed item that something drops (a monster, a pickpocket target, a bird nest)");
                     else need(n.Seed == null, n.Id + ": only plots have a Seed");
-                    // Each rank has its tier of plots (GameRules.FarmPlotTier): a crop grows in one tier and needs its rank.
-                    if (n.Plot) need(n.PlotTier >= 0 && n.PlotTier < GameRules.FarmTiers && n.Rank >= n.PlotTier,
-                        n.Id + ": a plot's PlotTier is 0.." + (GameRules.FarmTiers - 1) + " and it needs at least that rank");
+                    // A crop grows in one tier of plots (GameRules.FarmPlotTier), whose first plot must be open by the crop's level.
+                    if (n.Plot) need(n.PlotTier >= 0 && n.PlotTier < GameRules.FarmTiers && n.LevelRequired >= GameRules.FarmPlotLevels[n.PlotTier * GameRules.FarmPlotsPerTier],
+                        n.Id + ": a plot's PlotTier is 0.." + (GameRules.FarmTiers - 1) + " and it needs at least the level its first plot opens at");
                     else need(n.PlotTier == 0 && !n.Perennial, n.Id + ": only plots have a PlotTier or are Perennial");
                     // Husbandry animals (Game.Pens.cs): a plain gathering node bought as its Stock item (a shop supply),
-                    // fed a crop, living in one pen (its PenTier, at least that rank), giving sure produce at each harvest.
+                    // fed a crop, living in one pen (its PenTier, whose first slot must be open by its level), giving sure produce at each harvest.
                     if (n.Animal)
                     {
                         need(s.Kind == SkillKind.Gathering && !n.Plot && n.Theft == null && n.Forage == null && n.SceneVerb == null && n.Inputs.Count == 0,
@@ -646,8 +646,8 @@ namespace Lemrov
                                 n.Id + ": a rare animal names its plain animal (which names it back), shares its pen and isn't sold");
                         else need(stock != null && stock.ShopPrice > 0 && stock.ShopSkill == s.Id, n.Id + ": an animal needs a Stock item the skill's shop page sells");
                         need(Item(n.Feed) != null && Completion.Sources(this, n.Feed).Count > 0, n.Id + ": an animal needs a Feed item something gives");
-                        need(n.PenTier >= 0 && n.PenTier < GameRules.PenTiers && n.Rank >= n.PenTier,
-                            n.Id + ": an animal's PenTier is 0.." + (GameRules.PenTiers - 1) + " and it needs at least that rank");
+                        need(n.PenTier >= 0 && n.PenTier < GameRules.PenTiers && n.LevelRequired >= GameRules.PenSlotLevels[n.PenTier * GameRules.PenSlotsPerTier],
+                            n.Id + ": an animal's PenTier is 0.." + (GameRules.PenTiers - 1) + " and it needs at least the level its first slot opens at");
                         foreach (var d in n.Outputs)
                             need(d.Chance >= 1 && d.OneOf == null && d.Min == d.Max && d.Min > 0, n.Id + ": an animal's produce is a sure amount (Min = Max)");
                         need(n.Outputs.Count <= PenSlot.MaxOutputs, n.Id + ": an animal gives at most " + PenSlot.MaxOutputs + " kinds of produce (PenSlot.Grown)");
@@ -665,7 +665,6 @@ namespace Lemrov
                     foreach (var o in n.Outputs) CheckDrop(need, n.Id, o);
                 }
                 need(startable, s.Id + ": no level 1 node, so the skill can't be started");
-                ValidateRanks(s, need);
             }
             foreach (var s in SkillList)
                 foreach (var n in s.QuestNodes)
@@ -702,8 +701,8 @@ namespace Lemrov
                         n.Id + ": a survey node needs its own terrain letter that is on WorldMap");
                     var sv = n.Survey;
                     var reach = sv.NeedsSkill == null ? null : Skill(sv.NeedsSkill);
-                    need(sv.NeedsSkill == null || reach != null && sv.NeedsRank > 0 && sv.NeedsRank < reach.Ranks.Count && !string.IsNullOrEmpty(sv.NeedsWhat),
-                        n.Id + ": NeedsSkill must name a skill with that rank, and NeedsWhat what it takes");
+                    need(sv.NeedsSkill == null || reach != null && sv.NeedsLevel > 1 && sv.NeedsLevel <= XpTable.MaxLevel && !string.IsNullOrEmpty(sv.NeedsWhat),
+                        n.Id + ": NeedsSkill must name a skill and its NeedsLevel, and NeedsWhat what it takes");
                     bool byFoot = false;
                     foreach (int t in WorldMap.TilesOf(sv.Terrain)) if (WorldMap.Distance[t] != WorldMap.Unreachable) byFoot = true;
                     need(sea || byFoot || sv.NeedsSkill != null, n.Id + ": land you can't walk to needs NeedsSkill (how you get there)");
@@ -1177,39 +1176,6 @@ namespace Lemrov
         {
             foreach (var a in AchievementList) if (a.Id == id) return true;
             return false;
-        }
-
-        /// <summary>Careers (Ranks.cs, CONTENT_RULES "Ranks"): Apprentice, Practitioner, Master in every non-combat skill.</summary>
-        void ValidateRanks(SkillDef s, Action<bool, string> need)
-        {
-            foreach (var n in s.Nodes)
-                need(n.Rank >= 0 && n.Rank < Math.Max(1, s.Ranks.Count), n.Id + ": Rank must be an index into " + s.Id + "'s ranks (0 without ranks)");
-            need(s.Ranks.Count == Ranks.Names.Length, s.Id + ": every gathering and processing skill has a career of three ranks (ContentDb.Career)");
-            for (int i = 0; i < s.Ranks.Count; i++)
-            {
-                var r = s.Ranks[i];
-                need(!string.IsNullOrEmpty(r.Name), s.Id + " rank " + i + ": needs a Name");
-                for (int j = 0; j < i; j++) need(s.Ranks[j].Name != r.Name, s.Id + " rank " + i + ": rank names must differ (" + r.Name + ")");
-                need(!string.IsNullOrEmpty(r.About), s.Id + " rank " + r.Name + ": needs About text");
-                if (i == 0)
-                {
-                    need(r.Level == 1 && r.Thing == null && r.Cost == 0, s.Id + ": the first rank is where everyone starts (level 1, nothing to buy)");
-                    need(Ranks.NodesAt(s, 0).Count > 0, s.Id + ": an apprentice needs nodes to learn on");
-                    continue;
-                }
-                need(r.Level > s.Ranks[i - 1].Level && r.Level <= XpTable.MaxLevel, s.Id + " rank " + r.Name + ": Level must be above the rank before");
-                need(r.Cost > s.Ranks[i - 1].Cost, s.Id + " rank " + r.Name + ": the Shop sells it, for more than the rank before (Cost)");
-                if (i == Ranks.Practitioner) need(r.Thing != null && Ranks.NodesAt(s, i).Count > 0, s.Id + " rank " + r.Name + ": a practitioner buys a Thing of their own and opens nodes");
-                foreach (var n in Ranks.NodesAt(s, i))
-                    need(n.LevelRequired >= r.Level, n.Id + ": a node of rank " + r.Name + " can't need a lower level than the rank (" + r.Level + ")");
-                need((r.Thing == null) == (r.ThingId == null), s.Id + " rank " + r.Name + ": Thing and ThingId go together");
-                if (r.ThingId == null) continue;
-                // What the shelf shows, not an item: nothing in the bank could be mistaken for it.
-                string story = Descriptions.For(r.ThingId);
-                need(IsSnakeCase(r.ThingId) && Item(r.ThingId) == null, s.Id + " rank " + r.Name + ": " + r.ThingId + " is a picture's name, not an item's id");
-                need(!string.IsNullOrEmpty(story) && story.Length <= Descriptions.MaxLength, r.ThingId + ": needs a description of at most " + Descriptions.MaxLength + " characters (Descriptions.cs)");
-                foreach (var o in SkillList) foreach (var x in o.Ranks) need(x == r || x.ThingId != r.ThingId, s.Id + " rank " + r.Name + ": " + r.ThingId + " is already another rank's");
-            }
         }
 
         static bool IsSnakeCase(string id)

@@ -24,7 +24,7 @@ namespace Lemrov.Unity.UI
                 toasts.Show("New " + skill.Name + " skill point: open " + skill.Name + " in the skill bar", "toast-info", null, Art.Skill(skillId));
         }
 
-        /// <summary>This level opened one of the skill's nodes (its level requirement met, and no rank still in the way).</summary>
+        /// <summary>This level opened one of the skill's nodes (its level requirement met, and nothing else in the way).</summary>
         bool UnlocksNode(string skillId, int level)
         {
             var skill = game.Content.Skill(skillId);
@@ -244,14 +244,6 @@ namespace Lemrov.Unity.UI
             if (game.IsSimulating || !Settings.AreaToasts) return; // the route map shows it when you look
             var first = area.MonsterIds.Count > 0 ? Art.Monster(area.MonsterIds[0]) : null;
             toasts.Show("New area: " + area.Name + ", " + area.Leagues + " league" + (area.Leagues == 1 ? "" : "s") + " from town", "toast-info", null, first, 6f);
-        }
-
-        void OnRankGained(string skillId, RankDef rank)
-        {
-            if (game.IsSimulating) return;
-            var skill = game.Content.Skill(skillId);
-            var tex = rank.ThingId != null ? Art.Item(rank.ThingId) : Art.Skill(skillId);
-            toasts.Show("You are now " + Format.Article(Ranks.FullName(skill, rank)) + ". " + Ranks.Opens(game.Content, game.State, skill, rank), "toast-level", null, tex, 6f);
         }
 
         void OnAchievement(AchievementDef a)

@@ -188,12 +188,8 @@ namespace Lemrov.Unity.UI
                 var shown = DetailOpen ? goods.Find(g => g.Key == picks[PickKey()]) : null;
                 if (shown == null) CloseDetail();
                 ShowPick(shown);
-                var asked = askedFor != null ? goods.Find(g => g.Key == askedFor) : null;
-                askedFor = null;
-                if (asked != null) OpenDetail(asked);
                 return;
             }
-            askedFor = null; // on the counter: it is the pick
             foreach (var b in bays) goods.AddRange(b.Goods);
             var rows = Arrange(bays);
             foreach (var r in rows) shelfRows.Add(MakeRow(r));

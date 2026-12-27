@@ -65,7 +65,6 @@ namespace Lemrov.Unity.UI
         ForemanBar foreman;
         /// <summary>The worker button in the scene's bottom-left corner that opens the Overtime window (null without a scene).</summary>
         OvertimeWindow overtime;
-        RankBar ranks;
         /// <summary>The About window (the About icon): what the skill is, its links and your bonuses.</summary>
         SkillAbout aboutWindow;
         /// <summary>The skill's overall proficiency (Core Proficiency.SkillPercent) under the xp bar, its line and the button
@@ -96,10 +95,8 @@ namespace Lemrov.Unity.UI
         VisualElement nodeArea;
         /// <summary>The header row: name and XP, then the About and Proficiency icon buttons (their folds stay hidden).</summary>
         VisualElement header;
-        /// <summary>Icon buttons at the end of the bars: About, the career ranks (skills with ranks) and the proficiency unlocks.</summary>
-        Button aboutBtn, rankBtn;
-        VisualElement rankIcon;
-        int rankIconRank = -1;
+        /// <summary>Icon buttons at the end of the bars: About and the proficiency unlocks.</summary>
+        Button aboutBtn;
         long xpStamp, statsStamp;
         /// <summary>The header's skill badge (a framed portrait edged in the skill's colour, the level tag on top).</summary>
         VisualElement badge;
@@ -224,13 +221,13 @@ namespace Lemrov.Unity.UI
             game.ActionCompleted += onCompleted;
         }
 
-        /// <summary>The header: badge, xp and proficiency bars and lines, the About window, and the About, Ranks and Proficiency icon buttons.</summary>
+        /// <summary>The header: badge, xp and proficiency bars and lines, the About window, and the About and Proficiency icon buttons.</summary>
         void BuildHeader(bool style)
         {
             var color = Theme.Skill(skill.Id);
 
-            // Header: the badge (level on top, name below), then the xp line, the xp and proficiency bars with the About,
-            // Ranks and Proficiency icon buttons at their end, and the proficiency line.
+            // Header: the badge (level on top, name below), then the xp line, the xp and proficiency bars with the About
+            // and Proficiency icon buttons at their end, and the proficiency line.
             header = Ui.Div("panel-header", "skill-header");
             var main = headerMain = Ui.Div("row", "skill-header-main", "min-body");
             header.Add(main);
@@ -244,7 +241,7 @@ namespace Lemrov.Unity.UI
             mini.Add(miniXpBar);
             header.Add(mini);
             // The badge: the skill's art in a square frame edged in the skill's colour, its level on a gold tag on top and
-            // its name on one across the bottom (the tier shows in the ranks window, not here).
+            // its name on one across the bottom.
             badge = Banner.Portrait(Art.Sprite(Art.Skill(skill.Id), 0, skill.Name), "", out levelText, "skill-badge");
             badge.style.borderTopColor = color;
             badge.style.borderRightColor = color;
@@ -319,13 +316,10 @@ namespace Lemrov.Unity.UI
             Halo(xpBar, "tier-halo-bar", 16, true);
             Root.Add(header);
 
-            // Skills with a career (Sailing): the ranks and what the next one takes.
-            ranks = new RankBar(game, skill, SeeRankInShop);
-            if (ranks.Available) { ranks.Root.AddToClassList("min-body"); header.Add(ranks.Root); }
             header.Add(HeaderFoldButton(header, "min.skill.header/" + skill.Id));
             aboutWindow = new SkillAbout(game, skill);
 
-            // At the end of the bars: About, Ranks and Proficiency as square icon boxes.
+            // At the end of the bars: About and Proficiency as square icon boxes.
             var icons = Ui.Div("skill-header-icons");
             if (mapFirst)
             {
@@ -342,19 +336,6 @@ namespace Lemrov.Unity.UI
             aboutBtn.Add(Art.Sprite(Art.Load("Ui", "icon_about"), 0, "About", "header-icon"));
             HoverCard.Hint(aboutBtn, "About " + skill.Name);
             icons.Add(aboutBtn);
-            if (ranks.Available)
-            {
-                rankBtn = Ui.Btn("", () => OpenRanks(rankBtn), "btn-ghost", "header-icon-btn", "header-rank-btn");
-                // The next rank can be bought: the box glows gold and wears a "!" (USS, ".ready").
-                var glow = Ui.Div("header-ready-glow");
-                glow.pickingMode = PickingMode.Ignore;
-                rankBtn.Add(glow);
-                rankIcon = Art.Sprite(RankBar.Picture(skill, skill.Ranks[0]), 0, "Ranks", "header-icon", "header-rank-icon");
-                rankBtn.Add(rankIcon);
-                rankBtn.Add(Ui.Text("!", "header-ready-mark"));
-                HoverCard.Hint(rankBtn, skill.Name + " ranks: your rank and what the next one takes");
-                icons.Add(rankBtn);
-            }
             if (styleProf)
             {
                 Button sBtn = null;
@@ -786,7 +767,7 @@ namespace Lemrov.Unity.UI
             return pair;
         }
 
-        /// <summary>Shows a fold's contents (live: the rank bar keeps refreshing it) in a popup, and puts them
+        /// <summary>Shows a fold's contents (live: the page keeps refreshing them) in a popup, and puts them
         /// back in their fold when the popup closes.</summary>
         static void Lend(VisualElement from, string title, VisualElement body, UnityEngine.Texture2D icon = null, Label subtitle = null, string extraClass = null)
         {
@@ -1339,10 +1320,10 @@ namespace Lemrov.Unity.UI
                 Ui.SetText(xpToText, max ? "max level" : Format.Whole(XpTable.XpForLevel(lvl + 1) - ss.Xp) + " to");
                 Ui.SetText(xpNextText, max ? "" : "LV " + (lvl + 1));
             }
-            // Levels, upgrades, ranks, overtime and anything else behind StatVersion change the speed and locks shown on
+            // Levels, upgrades, overtime and anything else behind StatVersion change the speed and locks shown on
             // the cards: only then are their texts redone (not on every XP gain).
             bool statsChanged = new Stamp().Add((long)game.StatVersion).Add(lvl).Add(st.Upgrades.Count).Add(UpgradeLevels())
-                .Add(game.Rank(skill.Id)).Add(st.OvertimeLeft(skill.Id) > 0).Add(st.TempWorkerLeft(skill.Id) > 0).Changed(ref statsStamp);
+                .Add(st.OvertimeLeft(skill.Id) > 0).Add(st.TempWorkerLeft(skill.Id) > 0).Changed(ref statsStamp);
             if (statsChanged)
             {
                 if (profBar != null && !styleProf) RefreshProficiency();
@@ -1386,14 +1367,7 @@ namespace Lemrov.Unity.UI
             if (ownField) { try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             if (overtime != null) { try { overtime.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
-            try { ranks.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             if (opening > 0) opening--;
-            if (rankBtn != null)
-            {
-                rankBtn.EnableInClassList("ready", ranks.Ready);
-                int rank = game.Rank(skill.Id);
-                if (rank != rankIconRank) { rankIconRank = rank; Art.Set(rankIcon, RankBar.Picture(skill, skill.Ranks[rank])); }
-            }
         }
 
         /// <summary>A glow for the Master tier (hidden otherwise): "tier-glow-ring" around a box, "tier-halo" behind one.</summary>
@@ -1505,24 +1479,6 @@ namespace Lemrov.Unity.UI
             return game.Plant(plot, crop.Id, out reason);
         }
 
-        /// <summary>The ranks popup (the header's Ranks icon).</summary>
-        void OpenRanks(VisualElement from)
-        {
-            if (!ranks.Available) return;
-            Lend(from, skill.Name + " ranks", ranks.Body, Art.Skill(skill.Id), ranks.Subtitle, "rank-popup");
-        }
-
-        /// <summary>Opens the Shop with a skill's next rank picked (GameScreen).</summary>
-        public static Action<string> OpenRankShop;
-
-        /// <summary>The ranks popup's button: close it and go to the rank in the Shop.</summary>
-        void SeeRankInShop(VisualElement from)
-        {
-            for (var e = from; e != null; e = e.parent)
-                if (e.ClassListContains("popup-layer")) { Popup.Dismiss(e); break; }
-            if (OpenRankShop != null) OpenRankShop(skill.Id);
-        }
-
         /// <summary>Refreshes left of the page opening (GameScreen.SwapPage: both unseen): its scenes go straight to what
         /// you're doing now instead of cross-fading from what they last showed.</summary>
         int opening;
@@ -1537,8 +1493,6 @@ namespace Lemrov.Unity.UI
         {
             var n = card.Node;
             string reason;
-            // Waiting for a rank: the Shop, with it picked, instead of a red toast.
-            if (card.RankLocked && OpenRankShop != null) { OpenRankShop(skill.Id); return; }
             if (n.Plot) // a crop: a click plants it in the first empty plot (Game.Farm.cs)
             {
                 if (!PlantInFirstEmpty(n, out reason)) toasts.Show(reason, "toast-danger");
@@ -1577,14 +1531,12 @@ namespace Lemrov.Unity.UI
                 // The header is a dim banner strip: chevron, framed icon, TITLE, the count box, a fading rule, the fold pair.
                 var head = Head = Banner.DimCard("row", "node-group-head");
                 head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
-                // The icon is what the group's first node makes: for a metal, its bar. A group named after a rank
-                // (Sailing) shows what the Shop sells the rank as: the skiff, the ship. (Other groups that merely start at a rank's level,
-                // like Smithing's Titanium, keep their bar.)
-                var rank = Ranks.Needed(panel.game.Content, first);
+                // The icon is what the group's first node makes: for a metal, its bar. Sailing's own boats show the boat.
+                string boat = Name == ContentDb.SkiffVoyages ? "skiff" : Name == ContentDb.ShipVoyages ? "ship" : null;
                 if (first.Outputs.Count > 0)
                 {
                     string id = first.Outputs[0].ItemId;
-                    head.Add(Banner.Frame(rank != null && rank.ThingId != null && rank.Name == Name ? Art.Sprite(Art.Item(rank.ThingId), 0, rank.Thing, "icon-small")
+                    head.Add(Banner.Frame(boat != null ? Art.Sprite(Art.Item(boat), 0, Name, "icon-small")
                         : ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"), "node-group-frame"));
                 }
                 // CORE ORES: the title in big gold caps.
@@ -1653,13 +1605,9 @@ namespace Lemrov.Unity.UI
                 unlockedCount = unlocked;
                 Root.EnableInClassList("locked", unlocked == 0);
                 Root.EnableInClassList("tutorial-hidden", (unlocked == 0 && Tutorial.Active(game.State)) || !anyShown);
-                // A rank's group (Sailing: "Skipper") waits for the rank as well as the level.
-                var rank = cards.Count > 0 ? Ranks.Needed(game.Content, cards[0].Node) : null;
-                bool rankLocked = rank != null && game.Rank(cards[0].Node.SkillId) < rank.Index;
                 Ui.Show(countNums, unlocked > 0);
                 Ui.SetText(countNums, unlocked + " / " + known);
-                Ui.SetText(countWord, unlocked == 0 ? ((rankLocked ? "needs " + rank.Name + " rank · " : "") + "from level " + lowest).ToUpperInvariant()
-                    : "UNLOCKED");
+                Ui.SetText(countWord, unlocked == 0 ? "FROM LEVEL " + lowest : "UNLOCKED");
                 countFill.style.width = Length.Percent(known == 0 ? 0 : 100f * unlocked / known);
             }
         }
@@ -1700,10 +1648,8 @@ namespace Lemrov.Unity.UI
             readonly QuestDef quest;
             long proficiencyStamp, haveStamp, statusStamp;
             readonly string foldKey;
-            string lockReason; // null = unlocked (Game.NodeLockReason: level, and rank for skills with ranks)
+            string lockReason; // null = unlocked (Game.NodeLockReason)
             bool lockKnown;
-            /// <summary>Locked only by the skill's rank (the level is reached): a click opens the Shop with it picked.</summary>
-            public bool RankLocked { get; private set; }
 
             public NodeCard(SkillPanel panel, NodeDef node)
             {
@@ -1739,7 +1685,6 @@ namespace Lemrov.Unity.UI
                 status = Ui.Text("", "node-status-text");
                 statusBox.Add(status);
                 art.Add(statusBox);
-                RankBuyStrip.For(panel.game, node, art); // shown while the card is "rank-locked" (USS)
                 Root.Add(art);
 
                 var body = Ui.Div("node-body");
@@ -2009,13 +1954,13 @@ namespace Lemrov.Unity.UI
             public void Refresh(SkillState ss, bool statsChanged, SkillAction sa, NodeDef foremanAt)
             {
                 var game = panel.game;
-                // Level or rank only change with statsChanged: work the lock out then, not every frame.
+                // The level only changes with statsChanged: work the lock out then, not every frame.
                 if (statsChanged || !lockKnown)
                 {
                     bool wasLocked = lockKnown && lockReason != null;
                     lockKnown = true;
                     lockReason = game.NodeLockReason(Node);
-                    // Just opened (a level-up, or a rank): the card glows and bounces once, so the new thing is seen.
+                    // Just opened (a level-up): the card glows and bounces once, so the new thing is seen.
                     if (wasLocked && lockReason == null && !game.IsSimulating)
                     {
                         Root.AddToClassList("just-unlocked");
@@ -2023,10 +1968,6 @@ namespace Lemrov.Unity.UI
                         var r = Root;
                         UiRoot.After(2.5f, () => r.RemoveFromClassList("just-unlocked"));
                     }
-                    var needRank = Ranks.Needed(game.Content, Node);
-                    RankLocked = lockReason != null && needRank != null && lockReason == Ranks.Lock(needRank);
-                    // A rank lock shows what to buy (RankBuyStrip) in place of the lock text.
-                    Root.EnableInClassList("rank-locked", RankLocked);
                     if (lockReason != null) Ui.SetText(lockText, lockReason.Replace("Requires " + game.Content.Skill(Node.SkillId).Name + " level", "Requires level"));
                 }
                 bool locked = lockReason != null;

@@ -231,7 +231,7 @@ namespace Lemrov.Unity.UI
                 : working ? (wall ? "Survey faster" : "Sail faster") : wall ? "Survey anyway" : "Sail into it";
             string hint = working ? "Click anywhere here to work faster"
                 : !canAct && left > 0 ? (left == 1 ? "1 level to go" : left + " levels to go")
-                : wall ? "It will not chart. You can try." : "Needs a Captain's ship (Sailing " + n.LevelRequired + ")";
+                : wall ? "It will not chart. You can try." : "Needs a ship (Sailing " + n.LevelRequired + ")";
             info.EnableInClassList("working", working);
             Ui.SetText(infoAct, act.ToUpperInvariant());
             infoAct.SetEnabled(canAct);

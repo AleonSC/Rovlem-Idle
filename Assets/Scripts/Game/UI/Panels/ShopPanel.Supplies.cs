@@ -49,14 +49,14 @@ namespace Lemrov.Unity.UI
             if (view == ShopView.Supplies) Restock(true);
         }
 
-        /// <summary>The Husbandry level and rank open its animals.</summary>
+        /// <summary>The Husbandry level opens its animals.</summary>
         Stamp SupplySig(Stamp sig)
         {
             sig = sig.Add(supplyFilter ?? "");
             foreach (var it in supplyItems)
             {
                 var pet = Supplies.Animal(game.Content, it);
-                if (pet != null) sig = sig.Add(Ranks.NodeOpen(game.Content, game.State, pet));
+                if (pet != null) sig = sig.Add(NodeLocks.Open(game.Content, game.State, pet));
             }
             return sig;
         }

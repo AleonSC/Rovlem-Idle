@@ -359,7 +359,6 @@ static partial class Tests
     {
         var g = new Game(content, GameState.CreateNew("p1", "Test", T0), rng);
         g.DevOpenAllAreas();
-        AllMasters(g);
         g.State.Skill(skill).Xp = XpTable.XpForLevel(99);
         var gl = Gloves.For(content, skill);
         g.State.Bank.Add(ItemIds.Coins, gl.Glove.Cost);
@@ -941,8 +940,6 @@ static partial class Tests
         g.State.Skill("mining").Xp = XpTable.XpForLevel(82);
         g.State.Skill("smithing").Xp = XpTable.XpForLevel(96);
         g.State.Skill(SkillIds.Melee).Xp = XpTable.XpForLevel(80);
-        g.State.Ranks["mining"] = Ranks.Practitioner;
-        g.State.Ranks["smithing"] = Ranks.Practitioner;
         string why;
         Check(g.StartSkill("mining", "rock_aurorite", out why), "mine aurorite: " + why);
         g.Tick(90);

@@ -234,9 +234,9 @@ Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/i
   - `SCENE_NODES[skill]` lists its nodes.
   - A pose for the verb in `VERB_POSES` and `VERB_IDLE`.
   - Worker clips: `<who>_<verb>[_idle][_<material>]` for the player and every worker (worker2-worker5).
-  - A node whose scene differs from its skill's can set `NodeDef.SceneVerb` (Sailing's Skipper voyages: "steer");
+  - A node whose scene differs from its skill's can set `NodeDef.SceneVerb` (Sailing's skiff voyages: "steer");
     add it to `NODE_VERBS` in `anim.py`, which builds its worker clips too (the `ContentArt` test checks).
-    A Captain voyage ("ship") needs a row in `NODE_BACKGROUNDS` in `anim.py` instead.
+    A ship voyage ("ship") needs a row in `NODE_BACKGROUNDS` in `anim.py` instead.
   - A Sailing node's work scene: its sea, deck or quay in `SEAS`, `far()` and `on()` (`art/sail_strip.py`; `QUAYS` or `DECKS` for a job
     ashore or on someone's deck). Then in `art/sail_poses.py`: a voyage's colours in `SKIFFS` or `SHIPS` (its cargo from `VOYAGES` in
     `anim.py`), or a job in `JOBS` with its width, `HOLD` (the worker), `WORK` (what stays put) and `PUFF` (the `ContentArt` test checks).
@@ -250,22 +250,13 @@ Kit: `Tools/ArtGen/art/plain.py`; examples to match: `art/shop_goods.py`, `art/i
 - Needs new code only if it works differently from gather/process. Put the rule in Core, behind a flag on
   `NodeDef` like `Theft`, and add tests.
 
-## Ranks (every trade's career: Apprentice, Practitioner, Master)
-Every gathering and processing skill is a career (`Core/Skills/Ranks.cs`): **Apprentice** (learn: levels 1-39),
-**Practitioner** (do: level 40 + 5,000 coins), **Master** (direct: level 60 + 25K; hires workers and the
-foreman). The Shop sells them in the skill's drawer; nothing you make or carry is ever part of a rank (owner, 2026-12-25). Combat skills have none. A skill that isn't a trade can pass its own three names (`names`, e.g. Thieving's
-Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, never the default names.
-- [ ] A new skill calls `ContentDb.Career(c, skill, thingId, thing, learn, do, direct[, masterThingId, masterThing, names])`
-      in `Careers(...)`. The thing is what the Shop calls the Practitioner rank: a tool or place of the trade ("mine_cart", "Mine Cart").
-      It is **not** an item (`Validate()` checks): only a picture, a name and a line in `Descriptions.cs` under its id.
-- [ ] A new node of level 40+ gets `Rank = 1` automatically when added before `Careers(...)`; a node added later
-      must set it. Give a node a higher rank (`Rank = 2`, Group = rank name) only for a master's work (Sailing).
-- [ ] Workers and the foreman need the Master rank (`Ranks.HireLock`); check a node with `Game.NodeLockReason` /
-      `Ranks.NodeLock`, never `LevelRequired` alone.
-- [ ] Add the thing's icon (`art/item_icons/places.py`).
-- Automatic: its place in the Shop, the Ranks popup (`RankBar`), node locks, shop locks, wiki (skill, node and upgrade
-  pages), toast, saves (`"ranks"`; saves before v9 are seeded: level 20+ → Practitioner, any worker
-  or foreman → Master).
+## What gates a skill: levels
+A node opens at its `LevelRequired` and nothing else has to be bought or claimed first (owner, 2026-12-27); its materials are the only other
+gate. Don't add ranks, licences or anything like them.
+- [ ] A skill's nodes are spread over its levels, so there is something new to reach all the way up (Sailing's groups: dock chores, crew jobs, your skiff
+      from 40, your ship from 60).
+- [ ] Workers and the foreman start at level 60 (`GameRules.WorkerLevel`; the `LevelsOpenEverything` test checks).
+- [ ] Check a node with `Game.NodeLockReason` / `NodeLocks.Lock`, never `LevelRequired` alone: quests, the shack and the map lock some too.
 
 ## Combat skill
 - [ ] `ContentDb.Skill(c, id, name, SkillKind.Combat, color, ink)` with `About`, `Flavor` and `HowTo` set (see above). No nodes, verb or sound.
@@ -370,25 +361,24 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       `GameRules.ForageCleanProficiency`). Gathering nodes only, chance between 0 and 100% (`Validate()` checks). Show
       loot through `ForageDef.Loot(node, proficiency)` so the chances include the junk. The junk item counts as a source
       for the wiki and completion log.
-- [ ] Farming crops: use `Plot(...)` with a tier (sets `NodeDef.Plot`, `Seed`, `PlotTier`, `Rank` = tier and the tier's
-      Group). Each rank has its tier of plots (`GameRules.FarmPlotTier`: 0 vegetable beds, Farmhand; 1 herb planters,
-      Farmer; 2 fruit trees, Farm Owner), and a crop grows only in its tier (`Validate()` checks the tier and that its
-      Rank is at least the tier). The player plants a crop in one of its tier's plots (`Game.Plant(plot, crop)`: its
-      level and rank, one seed from the bank); it grows on its own over `ActionSeconds` (the grow time) in `Game.Tick`,
+- [ ] Farming crops: use `Plot(...)` with a tier (sets `NodeDef.Plot`, `Seed`, `PlotTier` and the tier's
+      Group). Plots come in tiers (`GameRules.FarmPlotTier`: 0 vegetable beds, 1 herb planters from 40,
+      2 fruit trees from 60), and a crop grows only in its tier (`Validate()` checks the tier and that its
+      level is at least the one the tier's first plot opens at). The player plants a crop in one of its tier's plots (`Game.Plant(plot, crop)`: its
+      level, one seed from the bank); it grows on its own over `ActionSeconds` (the grow time) in `Game.Tick`,
       waits ripe, and is harvested with `Game.Harvest(plot)` (never `StartSkill`). A tree sets `Perennial`: it regrows
       after each harvest. Its seed is a new item (`<crop>_seed`, or `<fruit>_sapling` for a tree) that is **loot**: give
-      monsters or pickpocket targets the drop (`Validate()` checks it has a source). Its level is the planting level, so
-      it may sit below the rank's. A Farmhand's chore is a plain node from `Chore(...)`, with its place in `art/farm_chores.py` `PLACES` and its motion and target in `art/chore_poses.py` (its drops: a wage and a small
+      monsters or pickpocket targets the drop (`Validate()` checks it has a source). A chore is a plain node from `Chore(...)`, with its place in `art/farm_chores.py` `PLACES` and its motion and target in `art/chore_poses.py` (its drops: a wage and a small
       seed chance), with art from `CHORES` in `art/farming.py` (node icon and the colours its clips throw). The skill's
       workers are its farmhands (they work the last plots); no foreman, overtime or dailies. Art: the ripe plot as
       `Nodes/<id>`, and `Anim/<id>_grow` (4 stages), `_idle`, `_hit` and `_untilled` (nothing planted) (`anim.py`
       `plot_clips`, `FARM_CROPS`): a vegetable's head in `FARM_PLOTS` and seed in `SEEDS`, a herb in `HERBS`, a tree in
       `FRUIT_TREES` and its fruit in `FRUITS`.
-- [ ] Husbandry animals: use `Animal(...)` in `ContentDb.Husbandry` (sets `NodeDef.Animal`, `PenTier`, `Rank` = tier, the
+- [ ] Husbandry animals: use `Animal(...)` in `ContentDb.Husbandry` (sets `NodeDef.Animal`, `PenTier`, the
       pen's Group, `Stock` = a Misc item with the node's id sold in the Husbandry shop, and `Feed` = a crop). Its outputs
       are sure amounts (Min == Max), at most 3 kinds: a harvest gives Min × the pen's happiness in whole items, and what is left over goes into
       the next. Something worth a lot grows over several harvests: `Drop.Grown(item, harvests)`. `Validate()` checks the stock is
-      sold in the skill's shop, the feed has a source, and the tier. Art: its icon in `art/item_icons/animals.py` (saved to both
+      sold in the skill's shop, the feed has a source, and that its level is at least its pen's first slot's. Art: its icon in `art/item_icons/animals.py` (saved to both
       `Items/<id>` and `Nodes/<id>`), its produce's colours in `ANIMALS` in `art/husbandry.py`, and itself in the pen strip (`art/pen_strip.py`). A new feed crop needs its mash colour in
       `MASH` (`art/pen_strip.py`). Barn chores are plain nodes with art from `BARN_CHORES`; their work
       scene needs a place in `PLACES` (`art/barn_strip.py`), and in `art/barn_poses.py` an entry in `NODES`, what the worker holds (`hold`),
@@ -399,8 +389,8 @@ Cutpurse, Thief, Gang Boss); they must differ. Write text with `rank.Name`, neve
       plain one in another coat, with one thing of its own) and a row in `RARES` in `art/husbandry.py`.
 - [ ] Cartography survey nodes (`NodeDef.Survey`, rules in `Skills/Cartography.cs`): one per terrain letter on
       `WorldMap`, in the `cartography` skill only (the sea, `W`/`I`, is Sailing's `sail_chart_waters`: the one exception). A new terrain is a new letter in the grid plus its survey node; land
-      you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsRank`/`NeedsWhat` (`Validate()` checks). Map locks
-      go through `Ranks.NodeLock`, so the queue, foreman and dailies respect them. Art: a row in `TERRAINS` in
+      you can't walk to (an island) sets `SurveyDef.NeedsSkill`/`NeedsLevel`/`NeedsWhat` (`Validate()` checks). Map locks
+      go through `NodeLocks.Lock`, so the queue, foreman and dailies respect them. Art: a row in `TERRAINS` in
       `art/cartography.py` (sprite and scene clips).
 - [ ] Cartography points of interest (`PoiDef` in `CartographySkill`): a unique id and tile on chartable land (one per
       tile), `Level` at least its terrain node's, a `Verb`, `Description`, `Xp` and a reward of existing items

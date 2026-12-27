@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 namespace Lemrov.Unity.UI
 {
     /// <summary>
-    /// A boat of your own in Sailing's strip (<see cref="WorkScene"/>, <see cref="MenuScene"/>; Tools/ArtGen art/sail_poses.py): the
-    /// Skipper's skiff or the Captain's ship. She rocks on the swell, her sails fill as the trip goes on, and when one lands a gust
+    /// A boat of your own in Sailing's strip (<see cref="WorkScene"/>, <see cref="MenuScene"/>; Tools/ArtGen art/sail_poses.py): your
+    /// skiff (level 40+) or your ship (60+). She rocks on the swell, her sails fill as the trip goes on, and when one lands a gust
     /// lifts her bow, a wave breaks on it and the cargo flies aboard (five to a load, then a fresh one). Lying still, her sails hang
     /// slack and only the water laps at her. The sailors are drawn over her, cut off at the rail, and move with the deck
     /// (<see cref="HeaveAt"/>). Display only, on UI time.

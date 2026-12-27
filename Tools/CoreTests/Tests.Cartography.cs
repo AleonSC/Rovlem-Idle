@@ -87,25 +87,26 @@ static partial class Tests
 
     static void CartographyLocks()
     {
-        var g = NewGame(1, false);
+        var g = NewGame();
         g.DevChartMap();
-        g.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
+        g.DevSetLevel(Cartography.SkillId, 39);
         string lake = g.CanStartSkill(Cartography.SkillId, "survey_lake");
-        Check(lake != null && lake.Contains("Surveyor"), "the lake needs the Surveyor rank (a raft): " + lake);
-        Check(lake.Contains("buy a Raft in the Shop"), "the shop sells the Surveyor rank as a raft: " + lake);
-        g.State.Ranks[Cartography.SkillId] = Ranks.Master;
-        Check(g.CanStartSkill(Cartography.SkillId, "survey_lake") == null, "with the rank, the lake opens");
+        Check(lake == "Requires Cartography level 40", "the lake waits for 40: " + lake);
+        g.DevSetLevel(Cartography.SkillId, 40);
+        Check(g.CanStartSkill(Cartography.SkillId, "survey_lake") == null, "and opens there");
+        g.DevSetLevel(Cartography.SkillId, 99);
         string isle = g.CanStartSkill(Cartography.SkillId, "survey_tower_isle");
-        Check(isle != null && isle.Contains("ship"), "the tower isle needs a ship: " + isle);
-        g.State.Ranks["sailing"] = Ranks.Master;
-        Check(g.CanStartSkill(Cartography.SkillId, "survey_tower_isle") == null, "a Captain reaches it");
+        Check(isle != null && isle == "Needs a ship: requires Sailing level 60", "the tower isle needs a ship: " + isle);
+        g.DevSetLevel("sailing", 60);
+        Check(g.CanStartSkill(Cartography.SkillId, "survey_tower_isle") == null, "Sailing 60 reaches it");
         // By sea, the isle is in reach without charted land next to it.
         var h = NewGame();
         h.State.Skill(Cartography.SkillId).Xp = XpTable.XpForLevel(99);
+        h.DevSetLevel("sailing", 60);
         Check(h.CanStartSkill(Cartography.SkillId, "survey_tower_isle") == null, "a ship reaches the isle from the start");
         Check(Cartography.InReach(content, h.State, WorldMap.TilesOf('Z')[0]), "isle tile in reach by sea");
-        // Foremen and dailies use the same lock (Ranks.NodeLock).
-        Check(Ranks.NodeLock(content, h.State, content.Node(Cartography.SkillId, "survey_marsh")) != null, "NodeLock has the map lock");
+        // Foremen and dailies use the same lock (NodeLocks.Lock).
+        Check(NodeLocks.Lock(content, h.State, content.Node(Cartography.SkillId, "survey_marsh")) != null, "NodeLock has the map lock");
     }
 
     /// <summary>The survey target is the uncharted tile in reach nearest town (ties: map order), whatever is charted.</summary>
@@ -117,7 +118,7 @@ static partial class Tests
         {
             var g = NewGame();
             g.DevSetAllLevels(round % 3 == 0 ? 45 : 99);
-            if (round % 2 == 1) AllMasters(g);
+            if (round % 2 == 1)
             for (int t = 0; t < WorldMap.Tiles; t++)
             {
                 if (rnd.NextDouble() >= round / 11.0) continue;
@@ -253,7 +254,7 @@ static partial class Tests
         foreach (int t in WorldMap.TilesOf('F')) if (t != oak.HiddenTile) g.State.MapCharted.Add(t);
         g.InvalidateStats();
         string why;
-        Check(!Cartography.Known(g.State, oak) && Ranks.NodeLock(content, g.State, oak) == "Not found yet", "not found by charting other tiles");
+        Check(!Cartography.Known(g.State, oak) && NodeLocks.Lock(content, g.State, oak) == "Not found yet", "not found by charting other tiles");
         Check(!g.StartSkill("woodcutting", oak.Id, out why), "can't be worked before that");
         // Nothing the player can read names it: the wiki's lists, search, skill page and item pages, and the completion log.
         var w = new Wiki(content);
@@ -297,7 +298,6 @@ static partial class Tests
     {
         var g = rng == null ? NewGame() : new Game(content, GameState.CreateNew("p", "T", T0), rng);
         g.State.Skill(n.SkillId).Xp = XpTable.XpForLevel(n.LevelRequired);
-        if (n.Rank > 0) g.State.Ranks[n.SkillId] = n.Rank;
         g.State.MapCharted.Add(n.HiddenTile);
         g.InvalidateStats();
         return g;
@@ -387,7 +387,7 @@ static partial class Tests
 
         // The Dragon's Hoard: waking the drake is a full minute's stun, and a knockout there is never shorter.
         var hoard = content.Node("thieving", "heist_dragons_hoard");
-        Check(hoard.Rank == Ranks.Master && hoard.Theft.StunSeconds == 60, "a Gang Boss's heist, 60s out cold");
+        Check(hoard.Theft.Kind == TheftKind.Heist && hoard.Theft.StunSeconds == 60, "a heist, 60s out cold");
         foreach (bool low in new[] { false, true })
         {
             g = Found(hoard, new FixedRng { Value = 0.999 }); // over the chance at level 88
@@ -495,7 +495,7 @@ static partial class Tests
 
         // Sea charts: your own boat's voyages use one per trip for a second cargo roll; without, the voyage still sails.
         // (Not the firmament, WorldEdge: nothing out there to roll again.)
-        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.Rank > 0 && n.Survey == null && n.Edge == EdgeSite.None), n.Id + ": sea charts on your own boat's voyages");
+        foreach (var n in content.Skill("sailing").Nodes) Check((n.Supply == "sea_chart") == (n.LevelRequired >= 40 && n.Survey == null && n.Edge == EdgeSite.None), n.Id + ": sea charts on your own boat's voyages");
         var v = NewGame(2);
         var trade = content.Node("sailing", "sail_trade_route");
         v.State.Skill("sailing").Xp = XpTable.XpForLevel(trade.LevelRequired);
@@ -513,7 +513,6 @@ static partial class Tests
         route.Outputs.Add(Drop.AsCargo("raw_salmon", 1, 1, 1));
         route.Outputs.Add(new Drop("sapphire", 1, 1, 1));
         var cg = new Game(c2, GameState.CreateNew("p2", "Test", T0), new Lemrov.Util.SystemRng(4));
-        AllMasters(cg);
         cg.State.Skill("sailing").Xp = XpTable.XpForLevel(route.LevelRequired);
         cg.DevGive("sea_chart", 5);
         Check(cg.StartSkill("sailing", route.Id, out why), "sail with charts: " + why);

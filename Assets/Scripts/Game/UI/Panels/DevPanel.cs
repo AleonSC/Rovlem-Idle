@@ -31,8 +31,8 @@ namespace Lemrov.Unity.UI
         Button addSeg, removeSeg, infOff, infOn;
         readonly Button[] tabs = new Button[4];
         readonly VisualElement[] views = new VisualElement[4];
-        /// <summary>Each skill's level tag and rank line, rebuilt when its level or rank changes.</summary>
-        sealed class LevelRow { public string SkillId; public Label Level, Rank; public long Stamp; }
+        /// <summary>Each skill's level tag and XP line, rebuilt when they change.</summary>
+        sealed class LevelRow { public string SkillId; public Label Level, Xp; public long Stamp; }
         readonly List<LevelRow> levelRows = new List<LevelRow>();
         /// <summary>The item tiles' count tags, updated in place when the bank changes.</summary>
         sealed class TileCount { public string Id; public bool Pet; public Label Count; public VisualElement Tile; }
@@ -221,7 +221,6 @@ namespace Lemrov.Unity.UI
 
             var prog = Group("Progress", "unlocks", false);
             prog.Add(Shortcut(Art.Skill("cartography"), "Open all areas", "Every map region and node.", "Open", () => game.DevOpenAllAreas()));
-            prog.Add(Shortcut(Art.Skill("statistics"), "Master every skill", "Top level and rank in all.", "Master", () => game.DevMasterAll()));
             prog.Add(Shortcut(Art.Skill("hall"), "Open the Reaper's Hall", "Skips Beyond the Tear.", "Open", () => game.DevOpenHall()));
             prog.Add(Shortcut(Art.Skill("trading"), "Open the Trading Post", "Charts and explores its site on the map (no reward).", "Open", () => game.DevOpenTradingPost()));
             prog.Add(Shortcut(Art.Skill("home"), "Claim the shack", "Explores the Abandoned Shack and does its repairs (no reward).", "Claim", () => { game.State.MapCharted.Add(game.Content.Poi(Shack.PoiId).Tile); game.DevClaimShack(); }));
@@ -327,10 +326,10 @@ namespace Lemrov.Unity.UI
                 row.Add(Banner.Well(Art.Sprite(Art.Skill(id), Art.Px1, sk.Name), "dev-row-well"));
                 var text = Ui.Div("dev-row-text");
                 text.Add(Ui.Text(sk.Name, "dev-row-title"));
-                var rank = Ui.Text("", "dim", "small");
-                text.Add(rank);
+                var xp = Ui.Text("", "dim", "small");
+                text.Add(xp);
                 row.Add(text);
-                var lr = new LevelRow { SkillId = id, Rank = rank };
+                var lr = new LevelRow { SkillId = id, Xp = xp };
                 var step = Ui.Div("row", "dev-stepper");
                 step.Add(Ui.IconBtn("icon_minus", () => Step(id, -1), "One level down"));
                 lr.Level = Banner.Tag("", "dev-level");
@@ -353,20 +352,7 @@ namespace Lemrov.Unity.UI
         void SetLevel(string skillId, int level)
         {
             game.DevSetLevel(skillId, level);
-            toasts.Show(game.Content.Skill(skillId).Name + " → level " + game.State.Level(skillId) + RankSuffix(skillId), "toast-dev", null, Art.Skill(skillId), 1.5f);
-        }
-
-        /// <summary>The skill's career rank ("Master"), or null for a skill without one.</summary>
-        string RankName(string skillId)
-        {
-            var sk = game.Content.Skill(skillId);
-            return sk != null && sk.HasRanks ? Ranks.Current(game.Content, game.State, skillId).Name : null;
-        }
-
-        string RankSuffix(string skillId)
-        {
-            var r = RankName(skillId);
-            return r != null ? " · " + r : "";
+            toasts.Show(game.Content.Skill(skillId).Name + " → level " + game.State.Level(skillId), "toast-dev", null, Art.Skill(skillId), 1.5f);
         }
 
         void SetAll(int level)
@@ -424,10 +410,10 @@ namespace Lemrov.Unity.UI
             if (tab == 1)
             {
                 foreach (var r in levelRows)
-                    if (new Stamp().Add((long)game.State.Level(r.SkillId)).Add((long)Ranks.Of(game.State, r.SkillId)).Changed(ref r.Stamp))
+                    if (new Stamp().Add((long)game.State.Level(r.SkillId)).Add((long)game.State.Skill(r.SkillId).Xp).Changed(ref r.Stamp))
                     {
                         Ui.SetText(r.Level, "LV " + game.State.Level(r.SkillId));
-                        Ui.SetText(r.Rank, RankName(r.SkillId) ?? "No career");
+                        Ui.SetText(r.Xp, Format.Whole(game.State.Skill(r.SkillId).Xp) + " xp");
                     }
                 return;
             }

@@ -45,19 +45,11 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Hunting Sets, Pottery & Glass).
   Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
-- **Ranks** (`Core/Skills/Ranks.cs`, `Game.Ranks.cs`, `RankBar`): every gathering and processing skill is a career of
-  three ranks: **Apprentice** (learn, levels 1-39), **Practitioner** (do: level 40 + 5,000 coins; opens nodes of level 40+),
-  **Master** (direct: level 60 + 25,000 coins; hires workers and the foreman). A skill can name its ranks its own way
-  (`Career(..., names)`): Thieving is Cutpurse, Thief, Gang Boss; Sailing is Deckhand, Skipper, Captain; Hunter is Trapper, Tracker, Huntmaster.
-  The **Shop sells the next one** in the skill's drawer (`ShopPanel.RankLine`: first on its shelf, from level 1, locked until its level; counted NEW and on
-  Ready to buy once `Ranks.Buyable`), the Practitioner's as a thing of the trade (`RankDef.Thing`/`ThingId`: a Mine Cart; its picture is in `Art/Items` and its line in
-  `Descriptions`, but it is no item and never in the bank). `Game.BuyRank` gives the rank at once. A node locked by rank says what to buy (`Ranks.Lock`: "Needs Practitioner
-  rank: buy a Mine Cart in the Shop for 5,000 coins"); its card shows `RankBuyStrip` ("Buy a Mine Cart: 5,000") and a click opens the Shop with it
-  picked (`SkillPanel.OpenRankShop`, `ShopPanel.OpenRank`), as does the skill page's Ranks popup (`RankBar`: the ranks as a track of portraits, then a
-  checklist of what the next one needs; a ladder in portrait). A skill whose rank can be bought wears the gold ◆ in the sidebar. Saved as `"ranks"` (the index,
-  so renames are safe); v8 saves are seeded on load (level 20+ → Practitioner, owning a worker or foreman → Master),
-  so nobody loses their crew. Ranks held before they moved to 40/60 stay. Until v33 other skills made these things ("rank items", used up to claim the rank): the
-  migration (`RankThingsSold`) claims the rank for one in the bank, or keeps it free for when its level is reached (`GameState.RankThings`, saved as `"rankThings"`), and pays out the spares.
+- **Levels gate skills** (`Core/Skills/NodeLocks.cs`): a node opens at its own level with nothing to buy or claim first (owner, 2026-12-27);
+  after that only its materials hold you back. A few nodes also wait for a quest, the shack's repairs or the map (`NodeLocks.Lock` says which). What else a skill
+  opens goes by level too: workers and the foreman from 60 (`GameRules.WorkerLevel`), a temp worker from 40 (`TempWorkerLevel`), farm plots and pen
+  slots at theirs (`FarmPlotLevels`, `PenSlotLevels`), better Trading Post prices at 40 and 60. Up to v35 skills had ranks bought with coins at 40 and 60; the
+  migration `RanksGone` drops them (every node they locked needed that level anyway) and pays out things kept for one.
 - **Proficiency**: per node. Proficiency 25/50/75: −5% action time each (−20% at 99). Gathering nodes: extra resource chance
   (+0.1% a level, +9.8% at 99, see "Extra resources"); recipes: keep inputs from proficiency 50 (+0.1% a level, 5% at 99).
   The medal icon next to a node card's proficiency level opens its proficiency tree (`ProficiencyTree.cs`, a `Popup`):
@@ -140,9 +132,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 
 ### Economy
 - **Money & shop**: coins come from selling items (Shop → Sell items only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter is in the
-  top bar only. Shop → Skills sells, per skill (combat skills: Training and their training gear), the skill's next rank, then three groups: **Upgrades**
+  top bar only. Shop → Skills sells, per skill (combat skills: Training and their training gear), three groups: **Upgrades**
   (tools, encyclopedia, thrift, surplus; Training for combat), **Crew** (workers, foreman) and **Gear** (outfit, gloves, training gear). Supplies holds only consumables (things used up); gear always sits with its skill:
-  - **Workers**: 2nd (level 60, the Master rank, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
+  - **Workers**: 2nd (level 60, 50K), 3rd (level 70, 100K), 4th (level 80, 150K) and 5th (level 90, 200K). Each extra
     worker adds 1x progress, so 5 workers is 5x speed, but **workers add items, not XP**: only your own actions
     (`SkillAction` member 0) give XP and proficiency XP, all of it, so XP per hour is what you'd earn alone (they alone spend
     totem and potion charges too). `Game.XpShare` (1 / `SkillBoosts.WorkerPower`) is the average over the crew's actions. Each one appears in the work scene with their own target
@@ -171,15 +163,15 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     that skill's workers cost to hire (1.5K with only the 2nd, 15K with all four). It only runs down while that
     skill is trained, offline too (`SkillAction.Tick` splits the tick where it runs out). Saved as `"overtime"`
     (additive). Tuning in `GameRules.Overtime*`.
-  - **Temp worker** (`Game.TempWorker.cs`, `TempWorkerWindow.cs`): the same corner button shows from the Practitioner
-    rank (level 40 in a skill without ranks) while nobody is hired, and opens the Temp Worker popup instead of
+  - **Temp worker** (`Game.TempWorker.cs`, `TempWorkerWindow.cs`): the same corner button shows from
+    level 40 (`GameRules.TempWorkerLevel`) while nobody is hired, and opens the Temp Worker popup instead of
     Overtime. Booked in 1 h steps up to 8 h like overtime; an hour costs `GameRules.TempWorkerCostPerLevel` (15) ×
     skill level. `SkillBoosts.Temp` adds one worker to `WorkerPower` and a lane to the scene (`SkillBoosts.Crew`), but
     `Hired` stays 0 (farmhands, the foreman and overtime ignore it). Runs down while the skill is trained, not on
     plots or pens (`Game.CrewTimeLeft` / `SpendCrewTime`). Hiring the first worker (`Game.Buy`) ends it and refunds
     the coins its time left cost (`GameState.TempWorkersPaid`, shrunk as the time is used). Saved as `"tempWorkers"`
     (`left`, `paid`; additive).
-  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Hunter, Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60 (Master),
+  - **Foreman** (gathering skills with a node a foreman can work: Woodcutting, Mining, Fishing, Foraging, Hunter, Sailing (First Mate), Cartography (Head Scout); not Thieving, Farming or Husbandry; level 60,
     50K, after the 2nd worker; `Game.Foreman.cs`): buy it in the Shop, then pick a node on the foreman bar under the skill's work scene (`ForemanBar`) and the crew
     keeps gathering there whenever you're not training that skill (idle, other skills, combat, offline). Fixed 25% of
     your speed on that node (`GameRules.ForemanRate`, workers/tools/encyclopedia/overtime counted), items only: no XP,
@@ -219,14 +211,13 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   seeded random third of its goods (`TradeOfferShare`, at least `TradeOfferMin` = 3), the same for everyone. Each offered
   good has a stock of what its node makes in `TradeStockMinutes` (30) at base speed, rounded to tens, reset with the
   pick and never backwards (`TradeState.Window`); bought goods go straight to the bank (no `ItemGained` stat, no
-  queue counting). Selling to a stall pays `SellPrice` (the coin blessing included) +`TradeSellPractitioner` (25%) or
-  +`TradeSellMaster` (50%) by your rank in its skill (`TradingPost.RankOf`: the rank you hold, or the level in a skill without
-  ranks). `TradeSellAll` sells a stall everything it buys that `SellsWithAll` allows (not locked items, combat food, tea). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (restock window and
+  queue counting). Selling to a stall pays `SellPrice` (the coin blessing included) +`TradeSellGood` (25%) from
+  level 40 in its skill and +`TradeSellBest` (50%) from 60 (`TradingPost.StandingOf`). `TradeSellAll` sells a stall everything it buys that `SellsWithAll` allows (not locked items, combat food, tea). Test `TradingPostNoProfitLoop` keeps every buy price above the best sell-back. Saved as `"trading"` (restock window and
   bought counts; additive; an old `"day"` save loads with full stock). Stats: `trade.bought`, `trade.coinsSpent`, `trade.bonusCoins`. Dev panel (F1), Progress: "Open the Trading Post"
   (`Game.DevOpenTradingPost`: charts and explores its site, no reward).
   The page: a hanging sign per stall (its tag: what it pays you over the shop) over a market stall in the skill's colour, art `Tools/ArtGen/art/stall.py`
   (`Art/Ui/stall_*`). `TradingPostPanel.Stall.cs`: goods for sale in crates (three, two or one of it as the stock falls, then SOLD OUT) and
-  your items on the shelf under them, on name tags with what they pay for all of it; the shelves scroll as one list, sliding under the awning; your rank is on the counter. How many fit a
+  your items on the shelf under them, on name tags with what they pay for all of it; the shelves scroll as one list, sliding under the awning; your level in the skill is on the counter. How many fit a
   row follows the width; big crates only when six or fewer fit one row. `TradingPostPanel.Deal.cs`: the picked good's card in the Shop's Skills card
   look, five amounts as piles (selling: 10, 100, Half, Keep 1, All) or Custom, kept from good to good. When the pick sells out the next one is picked.
   `TradingPostPanel.Booth.cs`: the merchant at his counter over that card (the counter's front), the pick beside him: a loop per look in two shapes (wide, `_slim` on 4:3
@@ -493,14 +484,14 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   Homeland a tile needs `Cartography.TileLevel` = 40 + 2 per step from its edge (`HomeDistance`), at least its node's,
   and the surveys for that level; `InReach` checks it (`TileLock` says why). Tiles next to charted sea count as in reach
   too (islands). Fog: `Cartography.Revealed` (Homeland, and 3 tiles around anything charted). **The sea**
-  (`Cartography.SeaTerrain`, `W` and `I` tiles) is charted by Sailing's `sail_chart_waters` (Skipper; the one survey
+  (`Cartography.SeaTerrain`, `W` and `I` tiles) is charted by Sailing's `sail_chart_waters` (Sailing 40; the one survey
   node outside Cartography) into `State.SeaCharted` (saved as "map.sea"); near waters (`WorldMap.NearWaters` = 2 of
-  land) by skiff, deep sea (`DeepSea`) needs Captain and Sailing 60. Charting water beside a landmass nothing charted
+  land) by skiff, deep sea (`DeepSea`) needs Sailing 60 (`DeepSeaLevel`). Charting water beside a landmass nothing charted
   touched (`WorldMap.Landmass`) is a landfall (`ActionCompletedInfo.Landfall`, a toast in `GameScreen.Events`). **The edge of the world**
   (`Core/Skills/WorldEdge.cs`, `MapScene.Edge.cs`, mockups/edge-of-world): the ice wall rings the map (rim places are
   map columns and rows past the grid, `WorldEdge.SiteAt`), the firmament lies past it, and The Crack (east, rows
   `CrackFrom`-`CrackTo`) is open sea into the sky. Two nodes with `NodeDef.Edge`: Cartography's `survey_ice_wall`
-  (worked from the map; hidden from the Map table) and Sailing's Captain voyage `sail_firmament`; `Cartography.CheckLock`
+  (worked from the map; hidden from the Map table) and Sailing's ship voyage `sail_firmament`; `Cartography.CheckLock`
   keeps them shut until `WorldEdge.Reached` (charted border / charted sea at The Crack). `Game.EdgeTry` gives each of
   your own tries a remark (`ActionCompletedInfo.Remark`, never the same twice running) and the first try its item
   (`EdgeFirst`). The map draws `Ui/world_rim` (`worldmap.py world_rim`, `WorldEdge.Rim` = 4 tiles a side) off the
@@ -515,8 +506,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   open the tiles around it. Charting a tile stops the survey unless auto explore is on (`State.MapAutoExplore`,
   `Game.SetAutoExplore`): then the node goes on to its next tile.
   Every survey pays a few coins (more on higher land). Some tiles turn up coins or a bird nest when charted (fixed per tile, `Cartography.Find`). A node with nothing in reach
-  is locked (`Ranks.NodeLock`); with everything charted it still trains (patrol). Career: Wanderer, Surveyor (40, a
-  Raft: the lake and beyond), Cartographer. The Tower Isle is out at sea: Sailing's Captain rank. The
+  is locked (`NodeLocks.Lock`); with everything charted it still trains (patrol). The lake opens at 40.
+  The Tower Isle is out at sea: Sailing 60. The
   head scout (foreman) patrols for coins but charts nothing. Pet: Compass the Tortoise; Explorer's
   Gloves (25% chance a survey counts twice). Its tool is gear, not an upgrade: **held tools** (`Items/HeldTools.cs`,
   `ItemDef.HeldTool`, `ContentDb.Spyglasses`): spyglass_<metal>, worn in the Cartography set's weapon slot
@@ -564,7 +555,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     by charting enough of a land: the ones a save had open stay open (`State.HiddenKept`).
   - **Map table** (Cartography's recipes; with Farming's Sift Weeds, the only gathering nodes with inputs): Parchment from any
     bark (25; `ContentDb.Barks`, 2 or 4 a bark), then Treasure Maps (25, searched from the bank for coins, gems and nests), Scouting Reports
-    (30) and Sea Charts (40) from parchment alone. Saves before v35 had parchment in Inscription (`inscribe_parchment`). Your own boat's voyages (Skipper and Captain) use a sea chart
+    (30) and Sea Charts (40) from parchment alone. Saves before v35 had parchment in Inscription (`inscribe_parchment`). Your own boats' voyages (skiff and ship) use a sea chart
     each when you have one, for a second roll of the coins and rare finds; cargo (`Drop.Cargo`) isn't rolled again
     (`NodeDef.Supply`). A kill uses a scouting report for a second drop roll (cargo again excepted: monsters' ores,
     logs, fish, feathers and gems are `Drop.AsCargo`) unless switched to Keep in the Combat panel (`State.ScoutingReportsOff`, `Game.SetScoutingReports`).
@@ -631,17 +622,17 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     dedications add time up to `RiteMaxSeconds` (12h); one for another god replaces it. `TickRite` runs it down,
     offline too. Saved as "devotion"/"rite" (additive). UI: `Widgets/AltarBar.cs` (Rite banner, animal cards, Dedicate
     popup).
-- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a career in three ranks, each with its own **tier
+- **Farming** (gathering, `ContentDb.Farming`, `Core/Game.Farm.cs`): a field in three **tiers
   of 5 plots** (`GameRules.FarmPlotTier`, `FarmTiers`/`FarmPlotsPerTier`; `State.FarmPlots`, 15 in all, each with an
-  `Open` flag, saved as "farm"). **Farmhand** (1-39): **chores** on other people's farms, plain timed nodes in the "Farm
+  `Open` flag, saved as "farm"). From the start: **chores** on other people's farms, plain timed nodes in the "Farm
   chores" group (Pulling Weeds 1: weeds; Sift Weeds 3: see below; Tilling Soil 5 (also bones), Gathering Water 12, Planting Seeds 20, Mending Fences 30: a coin
-  wage; each with a ~5% seed; Picking Vegetables 35: one random vegetable) and **vegetable beds** (tier 0). **Farmer** (40, a Wheelbarrow): **herb planters**
-  (tier 1). **Farm Owner** (60): **fruit trees** (tier 2) and hired farmhands (`Game.PlotRankLock`). The first
+  wage; each with a ~5% seed; Picking Vegetables 35: one random vegetable) and **vegetable beds** (tier 0). From 40: **herb planters**
+  (tier 1). From 60: **fruit trees** (tier 2) and hired farmhands. The first
   bed is open; the rest unlock in order within their tier for a Farming level and coins (`Game.UnlockPlot`;
   `GameRules.FarmPlotLevels`/`FarmPlotCosts`; the first plot of the herb and tree tiers is free). The skill's plot nodes
-  are **crops** (`NodeDef.Plot`), each growing only in its tier's plots (`NodeDef.PlotTier`; its Rank is at least the
-  tier; groups Vegetables / Herbs / Fruit trees, `ContentDb.FarmTierGroups`): you choose which seed to plant in an empty
-  plot (`Game.Plant(plot, crop)`), which needs the crop's Farming level (and rank) and uses one of its seed
+  are **crops** (`NodeDef.Plot`), each growing only in its tier's plots (`NodeDef.PlotTier`; its level is at least the
+  tier's first plot's; groups Vegetables / Herbs / Fruit trees, `ContentDb.FarmTierGroups`): you choose which seed to plant in an empty
+  plot (`Game.Plant(plot, crop)`), which needs the crop's Farming level and uses one of its seed
   (`NodeDef.Seed`). **Seeds are loot**: monster drops, pickpocket targets, bird nests, chores and Sift Weeds; tree **saplings** are
   rare drops from Wyvern up. A planted plot grows on its own, whatever you're doing and offline, over the crop's grow
   time (`ActionSeconds`: proficiency, tools and encyclopedia shorten it, workers don't). A ripe plot waits until you harvest it
@@ -675,7 +666,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     chances at your proficiency (`ForageDef.Loot`): e.g. Flax 70% / Weeds 30% at proficiency 1, Flax 100% / Weeds 0% at 50.
     Forager's Gloves (`GlovePerk.NoJunk`) remove junk entirely. Counted as `skill.junk.*` (Statistics → Work).
 - **Fletching** (processing, `ContentDb.ArrowRecipes`; bows in `CraftingRecipes`): strings Crafting's unstrung bows
-  (Bows) and makes the arrows Archery shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Its practitioners buy a Fletcher's Bench. Saves before v11
+  (Bows) and makes the arrows Archery shoots (Arrows, see Combat styles), Wooden (Lv 1) to Elderwood (90). Saves before v11
   had bows and arrows in Crafting (`craft_bow_*`, `craft_crude_bow`, `craft_arrow_*`); the migration moves actions,
   queue steps, daily tasks, proficiency and node statistics to `fletch_*`.
 - **Foraging** (gathering, `ContentDb` after Fishing): pick plants by hand. Flax Patch (1, flax), Berry Bush (10,
@@ -695,8 +686,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   yours (`SpendPotion` in `CombatAction`/`SkillAction`, so offline too). An untouched potion that's replaced or cleared
   goes back to the bank; a started one is used up. With Auto-drink on, the next one of the same potion is drunk from
   the bank when one runs out (or as soon as one is back, `RefillPotion`); the choice is per slot and holds while the slot is empty. Sell all keeps belt potions (`Game.OnBelt`).
-  Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Career: Apprentice, Practitioner (an
-  Apothecary Table), Master. Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
+  Herbalist's Gloves: 25% chance a brew gives back its vial (`GlovePerk.Spare`). Saved as "potions" (additive). UI: `Windows/PotionWindow.cs` (top-bar flask; a
   More tile in portrait; each slot's Choose opens an icon picker of that kind's potions, philters in a row of their own), the effect line on brew cards, the shop's Supplies tab.
 - **Arcana** (processing, `ContentDb.Arcana.cs`, `Core/Skills/Wells.cs`, `Core/Game.Wells.cs`, UI `Widgets/WellSlot.cs`,
   art `art/arcana.py`): utility magic paid in glyphs. **Wells** (`NodeDef.Well`: store id, the skill it serves, what it
@@ -708,9 +698,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   `PotionEffect`) bends a rule: Storm (`CombatAction.Spill`, saved with the action as "spill"), Mist (`MonsterHitChance`), Void (`Potions.FellAt`,
   `CombatAction.Fell`), Mirror (`Potions.ReflectionDue`, counted from the open bottle's doses; `SkillAction.Reflect`, `ActionCompletedInfo.Mirrored`),
   Midas (`SkillAction.PayMidas`) and Star (`SkillAction.Star`: longer `RollFinds`, `Gloves.Likelier` for drops under 5%). Gloves:
-  `GlovePerk.Wellspring`. The Practitioner's thing: Arcane Lectern.
+  `GlovePerk.Wellspring`.
 - **Husbandry** (gathering, `ContentDb.Husbandry`, `Core/Game.Pens.cs`, UI `Widgets/PenField.cs`): three **pens**
-  (small / medium / large; one per rank: Stablehand, Herder at 40, Rancher at 60), each with **4 slots**
+  (small / medium / large, from levels 1, 40 and 60), each with **4 slots**
   (`GameRules.PenTier`, `PenSlotLevels`/`PenSlotCosts`; `State.Pens`, saved as "pens"). The first small slot is open; the
   rest unlock in order for a level and coins (`Game.UnlockPenSlot`). **Animals** are nodes with `NodeDef.Animal` (their
   `PenTier`, `Stock` item bought in the Shop, `Feed` crop): `Game.PlaceAnimal(slot, id)` takes one from the bank,
@@ -729,8 +719,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   pen's happiness is the average of its animals (empty slots don't count). Every 10 minutes (`PenHarvestSeconds`,
   `TickPens`, so offline too) each animal gives produce × its pen's happiness in whole items (the part of one left over waits in
   `PenSlot.Grown` for the next harvest, saved as "grown"; a `Drop.Grown` output, the Golden Fleece, takes 18 harvests at full happiness), XP and
-  proficiency the same way, straight to the bank. The Stablehand also does plain timed **barn chores**. No foreman.
-  The **breeding pen** (`GameRules.BreedTier`, the last `BreedSlots` = 2 slots, level 30 and coins, any rank) holds a pair
+  proficiency the same way, straight to the bank. There are also plain timed **barn chores**. No foreman.
+  The **breeding pen** (`GameRules.BreedTier`, the last `BreedSlots` = 2 slots, level 30 and coins) holds a pair
   of any one kind (an animal and its rare count as one). It gives no produce; instead each harvest brings the pair
   nearer a baby (`State.BreedProgress`, saved as "breed" in "pens"; `GameRules.BreedHours` = 12 hours when neglected, faster
   by `BreedHappySpeed` with happiness and `MaxedBonus` per maxed need, 4 at best; taking a parent out starts over), free, to
@@ -751,12 +741,12 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - The pick is a general recipe feature: `NodeDef.Materials` lists the options and their `Yield`, `Inputs[0]` is the
     slot. `Game.Material/SetMaterial/Input(s)/HasInputs/Yield` resolve it, so actions, offline, the queue, dailies and
     the wiki all use the picked material. Saved per node as `"materials"` (additive; no entry = first option).
-- **Sailing** (gathering, `ContentDb.Sailing`): **Deckhand**: dock chores on the quay first (group `ContentDb.DockChores`:
+- **Sailing** (gathering, `ContentDb.Sailing`): work for others first: dock chores on the quay (group `ContentDb.DockChores`:
   Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4, Loading the Ship 6, Tarring the Hull 8: coins; the
   backdrop keeps `SailingBackdrop.ChoreVessel` moored with the busy quay and a deckhand looping the chore, Art/Voyage
   `quay` and `chore_<node>_<f>` from `art/dock_quay.py`; the bar shows the chore like a farm chore), then crew other people's ships for a wage (Harbour
-  Ferry 10, Fishing Boat 15, Merchant Ship 25: coins, a little cargo). **Skipper** (Sailing 40, a Skiff): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
-  maple, coal, silver ore). **Captain** (Sailing 60, a Ship):
+  Ferry 10, Fishing Boat 15, Merchant Ship 25: coins, a little cargo; group `CrewJobs`). **Your skiff** (`SkiffVoyages`, from 40): Coastal Run 40, Island Hop 45, River Trade 50 bring cargo (fish, cotton, feathers, sunfruit,
+  maple, coal, silver ore). **Your ship** (`ShipVoyages`, from 60):
   Trade Route 60, Far Isles 70, Edge of the Map 85 (salmon, gold ore, duskite, glimmerfin, starsteel, moonray, gems), and
   hires sailors and a First Mate (its foreman). Cargo rule: each material comes in at 50-75% (aimed at ~62%) of the
   rate of its own skill's best node at the voyage's level, so a sailor gets what they need without training it, but
@@ -766,9 +756,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **Thieving**: four kinds of job (`TheftKind`), each under its own header in the skill panel (`TheftDef.Group`):
   **Pickpockets** (`npc_*`), **Chests** (`chest_*`: each attempt uses up one lockpick, caught or not; item-heavy loot),
   **Break-ins** (`breakin_*`: 8-12 s, the hidden stash aside; harder hits, materials and gems) and **Heists** (`heist_*`: 30-60 s, the biggest
-  hits and payout). Ranks: **Cutpurse** (1-39: Farmer, Fisherman, Guard, Merchant; Farmhouse Chest, Tackle Box,
-  Guardhouse Chest), **Thief** (level 40, a Crowbar: Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
-  Banker; Merchant's Strongbox, Noble's Coffer), **Gang Boss** (level 60, `Rank = Master`: Bank Vault,
+  hits and payout). Below 40 (Farmer, Fisherman, Guard, Merchant; Farmhouse Chest, Tackle Box,
+  Guardhouse Chest), from 40 (Townhouse, Warehouse, Jeweller's Shop; Courier, Noble,
+  Banker; Merchant's Strongbox, Noble's Coffer), from 60 (Bank Vault,
   Archmage's Tower, Royal Treasury; Knight, Archmage, Royal Treasurer; Barracks Armoury, Noble Estate; Knight's
   Footlocker, Royal Strongbox; hires pickpockets). Lockpicks (`ContentDb.Lockpicks`) are smithed five from a bar, one tier
   per metal (bronze keeps the old id `lockpicks`). Tuned so that at 100% success each mark earns about twice the best gathering
@@ -843,7 +833,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   coins (`Decor.All`), then set per room (`DecorState`, saved as `homeDecor`); drawn as two layers over the room art
   (`Art/Home/decor_<id>`, from `construction.py`'s `DECOR`).
   The Abandoned Shack (`Core/Home/Shack.cs`, `HomePanel.Shack.cs`): Construction is learned by exploring its point of
-  interest (`Shack.PoiId`; `Shack.Learned`). `Shack.CheckLock` (called from `Ranks.CheckNode`) locks every Construction
+  interest (`Shack.PoiId`; `Shack.Learned`). `Shack.CheckLock` (called from `NodeLocks`) locks every Construction
   recipe before that, the repairs out of order or once done, and furniture until `Shack.Repaired`. Repairs are nodes
   with `NodeDef.Repair` 1..4 and no outputs; `SkillAction` calls `Game.RepairShack`, which moves `GameState.ShackRepairs`
   (saved as `shackRepairs`) and stops the action. The Hall shows `Art/Home/room_shack_<repairs>` until repaired.
@@ -1092,7 +1082,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   holds Appearance, Settings / Achievements, Pets, Completion and the profile buttons (`GameScreen.SetPortrait` moves those elements). The sidebar becomes
   five bottom tabs (Skills, Combat, Bank, Shop, More); Skills and More open a sheet of tiles. A new sidebar entry
   needs a tile in `BuildSidebar` too. Skill panels fold the foreman bar to one line,
-  and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`); ranks are a popup from the header's Ranks icon. The
+  and the foreman and tea box scroll with the node list (`SkillPanel.SetPortrait`). The
   top bar's coin counter is compact (12.3K) in portrait. Layout USS can't do inside a panel goes in `Panel.SetPortrait`, which `GameScreen` calls on every
   panel. Bank in portrait: tabs and sort chips scroll sideways on one line each, the item detail is a closable sheet
   over the bottom of the grid, and the tab editor is one line.
@@ -1376,7 +1366,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
     clip `<who>_<node>_sailor` in rows of 20 (`SceneKit.WorkerClip`; scrubbing, coiling and tarring have a set of hands per go, `WorkScene.PerGo`).
     A voyage has a boat (`Boat.cs`, sizes must match `sail_poses.py`): she rocks, her sails fill over the trip (`<node>_skiff`, `_ship`, 8 steps), a
     landed trip is a gust, a wave on the bow and `<node>_cargo` flying onto the load (`_hold`, 0-5). People are cut off at the rail and drawn over her.
-    Skipper (`SceneVerb` "steer"): everyone in their own skiff (`steer_strip`). Captain ("ship"): one ship, you at the wheel (`ship_strip`), the hired
+    A skiff voyage (`SceneVerb` "steer"): everyone in their own skiff (`steer_strip`). A ship voyage ("ship"): one ship, you at the wheel (`ship_strip`), the hired
     sailors in order at `WorkScene.Stations` (hauling, stowing, swabbing, lookout), each landing their own trips; phones and the title screen get
     a shorter ship (`_shipsmall`). The First Mate takes your place (`foreman_steer_strip`, `foreman_ship_strip`). The small `_idle`, `_hit`,
     `bg_<node>`, `player_steer` and `player_sail` are the profile's and a fallback.

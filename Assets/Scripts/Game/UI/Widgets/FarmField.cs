@@ -7,10 +7,10 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Farming's field at the top of its skill panel (Game.Farm.cs): Harvest all / Plant all, then a section per tier
-    /// of plots (vegetable beds, herb planters, fruit trees: one per rank) with one card per plot. An empty plot has one
+    /// of plots (vegetable beds, herb planters, fruit trees) with one card per plot. An empty plot has one
     /// Choose a seed box: a popup of its tier's seeds in your bank (locked with their level while yours is too low); a
     /// click plants it. A growing plot shows its crop, a bar and the time left, and Harvest once
-    /// ripe; a tree can be uprooted. A locked plot shows the rank, level and coins it needs and Unlock.
+    /// ripe; a tree can be uprooted. A locked plot shows the level and coins it needs and Unlock.
     /// </summary>
     public sealed class FarmField
     {
@@ -150,7 +150,7 @@ namespace Lemrov.Unity.UI
             return null;
         }
 
-        /// <summary>A tab over the plots: the tier's name and how it's doing (ripe, open, or the rank it needs).</summary>
+        /// <summary>A tab over the plots: the tier's name and how it's doing (ripe, open, or the level it needs).</summary>
         sealed class TierTab
         {
             public readonly Button Root;
@@ -163,7 +163,7 @@ namespace Lemrov.Unity.UI
             {
                 this.field = field;
                 Tier = tier;
-                // A square tab: the tier's name and a small tag ("1 RIPE", "3 / 5 OPEN", "FARMER RANK"); the picked one
+                // A square tab: the tier's name and a small tag ("1 RIPE", "3 / 5 OPEN", "LEVEL 40"); the picked one
                 // wears a gold edge and the ◆ on its top edge (Banner.Diamond shows on "picked").
                 Root = Ui.Btn("", () => field.Select(tier), "tab", "farm-tab");
                 Root.Add(Banner.Diamond());
@@ -181,12 +181,13 @@ namespace Lemrov.Unity.UI
                     if (game.PlotUnlocked(i)) open++;
                     if (game.PlotRipe(i) && game.FarmhandAt(i) < 0) ripe++;
                 }
-                bool rankLock = game.PlotRankBlocked(first);
-                if (!new Stamp().Add(rankLock).Add(ripe).Add(open).Changed(ref stamp)) return;
-                Root.EnableInClassList("locked", rankLock);
+                int need = GameRules.FarmPlotLevels[first];
+                bool locked = open == 0 && game.State.Level(field.skill.Id) < need;
+                if (!new Stamp().Add(locked).Add(ripe).Add(open).Changed(ref stamp)) return;
+                Root.EnableInClassList("locked", locked);
                 Root.EnableInClassList("ripe", ripe > 0);
                 info.EnableInClassList("off", ripe == 0);
-                Ui.SetText(info, (rankLock ? field.skill.Ranks[Tier].Name + " rank"
+                Ui.SetText(info, (locked ? "level " + need
                     : ripe > 0 ? ripe + " ripe" : open + " / " + GameRules.FarmPlotsPerTier + " open").ToUpperInvariant());
             }
         }
@@ -438,7 +439,7 @@ namespace Lemrov.Unity.UI
                 bar.Set(game.PlotProgress01(index));
                 long secs = planted && !ripe ? (long)Math.Ceiling(game.PlotSecondsLeft(index)) : -1;
                 var s = new Stamp().Add(open ? 1 : 0).Add(planted ? 1 : 0).Add(ripe ? 1 : 0).Add(hand ? 1 : 0).Add(crop != null ? crop.Id : "")
-                    .Add(secs).Add(level).Add(game.PlotsOpen).Add(game.Rank(field.skill.Id)).Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.FarmPlotCosts[index] ? 1 : 0);
+                    .Add(secs).Add(level).Add(game.PlotsOpen).Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.FarmPlotCosts[index] ? 1 : 0);
                 s = s.Add(game.PlotComposted(index)).Add(game.State.AutoCompost).Add(game.State.Bank.Count(Composting.ItemId));
                 if (open && !planted) foreach (var c in kinds) s = s.Add(game.State.Bank.Count(c.Seed));
                 if (!s.Changed(ref stamp)) return;
@@ -496,8 +497,7 @@ namespace Lemrov.Unity.UI
                     int need = GameRules.FarmPlotLevels[index];
                     long cost = GameRules.FarmPlotCosts[index];
                     bool next = index % GameRules.FarmPlotsPerTier == 0 || game.PlotUnlocked(index - 1);
-                    var rankLock = game.PlotRankLock(index);
-                    Ui.SetText(lockInfo, (rankLock != null ? rankLock + "\n" : next ? "" : "Unlock the plot before first\n") + "Needs " + field.skill.Name + " level " + need
+                    Ui.SetText(lockInfo, (next ? "" : "Unlock the plot before first\n") + "Needs " + field.skill.Name + " level " + need
                         + "\n" + (cost > 0 ? "Costs " + Format.Whole(cost) + " coins" : "Free"));
                     bool can = game.CanUnlockPlot(index) == null;
                     unlock.SetEnabled(can);

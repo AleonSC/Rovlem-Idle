@@ -5,7 +5,7 @@ namespace Lemrov
 {
     /// <summary>
     /// Farming's Sift Weeds (a Farm chores card, <see cref="NodeDef.SiftsSeeds"/>): each sift uses its weeds and has
-    /// <see cref="GameRules.SiftSeedChance"/> of a seed for a crop you can plant now (level and rank; never a tree
+    /// <see cref="GameRules.SiftSeedChance"/> of a seed for a crop you have the level to plant (never a tree
     /// sapling). Higher crops are rarer: the i-th open crop, lowest first, weighs 1 / (i + <see cref="WeightOffset"/>).
     /// The node's own Outputs list every seed it can ever give (for the completion log and the wiki's sources).
     /// </summary>

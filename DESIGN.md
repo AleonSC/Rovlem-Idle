@@ -53,15 +53,10 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   Questing's comes from quests instead: each one you finish adds a fixed amount by its length and requirements (The Hen
   Thief 2%, Beyond the Tear 3%, The Lantern in the Reeds 4%, The Hollow Star 6%), and every unlock is Questing XP (+2% at
   5%, +3% at 25%, +5% at 40, 50 and 75%, +10% at 100%).
-- **Ranks**: a career of three ranks.
-  - Apprentice (1-39): the basic nodes.
-  - Practitioner (40): 5,000 coins. Opens nodes of 40+. The Shop sells it as a thing of the trade: a Mine Cart, a Rowboat, an Altar.
-  - Master (60): 25K coins (Sailing: a Ship). Hire workers and a foreman (Thieving has no foreman).
-  - The next rank is first on its skill's shelf in the Shop, from level 1: locked with its level, so a new player sees that ranks exist. Its card says what it
-    makes you and opens, and shows the three ranks. Buying it gives the rank at once; the next one takes its place.
-  - Telling the player: a card waiting for a rank keeps its strength (only its art and stats dim) and shows a
-    strip on its art: a plank "🔒 PRACTITIONER RANK" over "Buy a [icon] Mine Cart: 5,000"; clicking it opens the Shop with that picked, and so does the button in the
-    skill's Ranks popup. A skill whose next rank can be bought has a gold ◆ in the sidebar, and it counts as new in the Shop.
+- **What opens when**: levels only. Every node opens at its own level, and after that its materials are the only gate: you mine ore
+  to smelt bars. Nothing has to be bought or claimed first. Workers and a foreman can be hired from 60 (Thieving has no foreman), a temp worker
+  from 40, farm plots and pens open at their own levels, and Sailing's skiff and ship voyages at 40 and 60. A few places also wait for a quest or
+  the map.
 - **Shop speed**: tools (5 metal tiers, +10% each, cost coins and bars), Encyclopedia (+5% per level, 20 levels),
   Thrift and Surplus for processing skills. Cartography's tool is a Spyglass you wear instead (see Cartography).
 - **Late game (no level cap)**: once a line is finished, an endless one opens to spend late coins on. Treatise
@@ -72,7 +67,7 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
   gets caught is stunned alone and loses their own hidden Stature, not yours; at 0 they're knocked out alone), overtime shifts (+50% worker speed), and a foreman who
   keeps gathering at 25% speed on one node while you do something else (wells and skilling potions don't help a foreman: a trip uses none). On a phone held upright the scene shows
   you and one worker (Hunter: you alone), and a "+3 WORKERS" tag counts the rest (they still work).
-- **Temp worker**: from Practitioner until your first hire, rent one worker by the hour (+1× items, no XP) for
+- **Temp worker**: from level 40 until your first hire, rent one worker by the hour (+1× items, no XP) for
   15 coins × skill level an hour (675 at 45), up to 8 h booked. Like overtime, it only runs down while you train that
   skill. Hiring a worker for good replaces it and refunds what its time left cost.
 - **Pace**: a recipe takes 1.25× the time needed to gather its inputs, so an hour of gathering feeds 1.25 hours of
@@ -155,12 +150,12 @@ the rest) stay landscape-only.
   - **Rare finds**: six beasts can give one, a gold line on the card. At base speed about one every 3 hours: Crowned Antler (Musk Deer, 1 in 540 catches),
     Dire Pelt (Dire Wolf, 450), Great Claw (Great Bear, 432), Ghost Pelt (Snow Leopard, 348); every 4 hours Sabre Tooth (Sabrecat, 554); every 5 hours
     Moonlit Antler (White Stag, 643). Each goes into one piece: the first three into the bodies of the three armour sets.
-  - Ranks: Trapper, Tracker (40, a Hunting Blind), Huntmaster (60: hired trappers and a foreman). Pet: Tuft the Lynx.
+  - Hired trappers and a foreman from 60. Pet: Tuft the Lynx.
     Gloves: Trapper's Gloves (what a beast only sometimes gives comes 25% more often). Solenne's blessing (more items) covers Hunter.
   - The scene, close up like the others: you kneel behind a bush with the trap's rope while the beast creeps up to the bait; the jaws snap, it's gone in
     a puff and its hide lands in your pack, five to a pack. Each land has its own place (meadow, bear den, high crags, marsh, snowfield, the crystal lands under the rift) that follows the
     time of day, and the page behind the cards shows that land too (45%).
-- **Farming**: plots in three tiers (vegetables, herbs, fruit trees), one per rank. Plant a seed, it grows by itself,
+- **Farming**: plots in three tiers: vegetables, herbs from 40, fruit trees from 60. Plant a seed, it grows by itself,
   harvest when ripe (an empty plot's Choose a seed box lists the seeds you hold; ones above your level show locked).
   Seeds come from chores, Sift Weeds and monster drops. From the start: one free vegetable bed, plus chores on
   other farms (weeds, a wage or vegetables). The scene above shows the tier's five plots, close up, on a farm that follows the time of day
@@ -189,7 +184,7 @@ the rest) stay landscape-only.
   lofts, the big door open on the yard (a dirt path, trees) and a ginger cat that dozes on one loft, crosses the shelf
   over the door to its bowl on the other (looks around, eats, licks a paw) and goes back; a swallow darts under the
   rafters. It follows the time of day: the sky in the door and windows, the light through them, the lanterns lit at night. With Settings → Graphics → Living light on, the same barn is redrawn in as much detail as Woodcutting's places and as bright (45%): grained boards and beams, straw bales, red doors on strap hinges, tools with their shadows, the yard with hills, trees, a fenced path and drifting clouds. It is lit by the doorway, by window shafts that pool on the straw and by swinging lanterns from dusk to dawn, blending dawn, day, dusk and night with the hour. Cows chew at the rack, a pig roots at the trough while a piglet trots, sheep graze, hens peck and wander, with flies, dust and moths in the light. The cat stretches when it wakes, walks, leaps, eats and washes on the same round (about 77 seconds); held upright, the barn has the cat dozing on the loft instead.
-- **Sailing**: start on the quay with dock chores for a wage (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4 (now and then a tip), Loading the Ship 6, Tarring the Hull 8; behind the list a merchant ship stays moored at a busy pier, a gangplank up to its deck, kegs and crates stacked, while a deckhand in a red cap does the chore: scrubbing on deck, coiling rope by a bollard, pouring ale into a keg, hauling a crate up on the yard's tackle, brushing tar along the hull), then crew other ships for a wage (Harbour Ferry 10, Fishing Boat 15, Merchant Ship 25), then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland, a cat on the planks). Start a voyage and it casts off, unfurls its sails and heads out; the harbour slides out as that voyage's own sea slides in (a village shore for the ferry, bird cliffs and a fishing fleet, a sea lane under a customs fort, white cliffs with an arch, unmapped mountains with a whale, a volcano isle with dolphins, a river mill and bridge, a white trade city with its great light, misty isles with pagodas and floating lanterns, a storm with tentacles and a wreck at the Edge of the Map, the star dome with its glowing crack at The Firmament) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the one above the list both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster). With Settings → Graphics → Living light on, all of it moves: the swell and everything mirrored in it, the mill wheel, waterfalls, animals, mist, rain and lightning; off, the same places are held still. Either way the land and vessels are lit from the side the sun or moon is on, the sun, moon and clouds move across the sky on the day/night cycle with a glittering path on the water under them, and windows and lamps shimmer on the water after dark. Portrait shows the harbour or the place and vessel of the voyage you're on. The scene above the list is close up, each job in its own living place, and every job fills or finishes over five goes. On the quay you scrub grimy boards bright, coil rope into a stack, pour ale into kegs, hoist crates or tar a hull plank by plank. On someone else's deck you row the ferry past its passengers, haul nets into a crate or hoist a square sail. On a Skipper voyage you sit at the tiller of your own skiff and hired workers sail theirs beside you; on a Captain voyage you stand at your ship's wheel while hired sailors haul, stow, swab and keep lookout. The sails fill over the trip; when it lands a gust lifts the bow, spray flies and the real cargo piles up aboard (sea charts when charting). The shore slides past: harbour town, white cliffs, unmapped land with a whale, palm islets with dolphins, a river mill, a trade port with galleons, temple isles, a storm with tentacles, the star dome with its crack.
+- **Sailing**: start on the quay with dock chores for a wage (Scrubbing the Deck 1, Coiling Rope 2, Topping Off the Kegs 4 (now and then a tip), Loading the Ship 6, Tarring the Hull 8; behind the list a merchant ship stays moored at a busy pier, a gangplank up to its deck, kegs and crates stacked, while a deckhand in a red cap does the chore: scrubbing on deck, coiling rope by a bollard, pouring ale into a keg, hauling a crate up on the yard's tackle, brushing tar along the hull), then crew other ships for a wage (Harbour Ferry 10, Fishing Boat 15, Merchant Ship 25), then sail your own boat for cargo from other skills. Behind the voyage list is the vessel you're working, seen from afar: idle it is moored at the harbour pier (sails furled; a town on the hill, a lighthouse on the headland, a cat on the planks). Start a voyage and it casts off, unfurls its sails and heads out; the harbour slides out as that voyage's own sea slides in (a village shore for the ferry, bird cliffs and a fishing fleet, a sea lane under a customs fort, white cliffs with an arch, unmapped mountains with a whale, a volcano isle with dolphins, a river mill and bridge, a white trade city with its great light, misty isles with pagodas and floating lanterns, a storm with tentacles and a wreck at the Edge of the Map, the star dome with its glowing crack at The Firmament) and it keeps sailing, bobbing on the swell with a wake behind it. Each voyage shows its own vessel (the ferry, fishing boat, merchant ship, your skiff or your ship). The scene and the one above the list both follow the time of day like Woodcutting's: sky, stars, the sun or moon, lanterns (the vessel's and the pier's flickering), windows and the lighthouse lit at night, its beam sweeping to and fro; gulls drift over by day, and the clouds drift slowly across (the storm's faster). With Settings → Graphics → Living light on, all of it moves: the swell and everything mirrored in it, the mill wheel, waterfalls, animals, mist, rain and lightning; off, the same places are held still. Either way the land and vessels are lit from the side the sun or moon is on, the sun, moon and clouds move across the sky on the day/night cycle with a glittering path on the water under them, and windows and lamps shimmer on the water after dark. Portrait shows the harbour or the place and vessel of the voyage you're on. The scene above the list is close up, each job in its own living place, and every job fills or finishes over five goes. On the quay you scrub grimy boards bright, coil rope into a stack, pour ale into kegs, hoist crates or tar a hull plank by plank. On someone else's deck you row the ferry past its passengers, haul nets into a crate or hoist a square sail. On a skiff voyage you sit at the tiller of your own skiff and hired workers sail theirs beside you; on a ship voyage you stand at your ship's wheel while hired sailors haul, stow, swab and keep lookout. The sails fill over the trip; when it lands a gust lifts the bow, spray flies and the real cargo piles up aboard (sea charts when charting). The shore slides past: harbour town, white cliffs, unmapped land with a whale, palm islets with dolphins, a river mill, a trade port with galleons, temple isles, a storm with tentacles, the star dome with its crack.
 - **Thieving**: pickpockets, chests, break-ins, heists. With Settings → Graphics → Living light on, the alley
   behind the job list is redrawn at night in full detail and comes alive: washing and a purse sign sway, a lantern swings, a cat
   pads along the eaves, a hooded lookout waits on the roof with a rope down to an open window, eyes look out of a door's
@@ -228,7 +223,7 @@ the rest) stay landscape-only.
   around it. Five of them have a twist: the **Wild Hive** (Foraging 22: honeycomb, a food; its bees calm down, so it gets 5% faster
   every minute you stay, up to 25%, and leaving starts that over), the **Smuggler's Stash** (Thieving 45: a break-in nobody guards, so
   you're never caught, but it pays about half; stealth adds nothing), **Driftwood Cove** (Woodcutting 62: every tide brings 1-2 logs of
-  any kind up to Yew), the **Crystal Geode** (Mining 62: any of the five gems) and **the Dragon's Hoard** (Thieving 88, Gang Boss: a
+  any kind up to Yew), the **Crystal Geode** (Mining 62: any of the five gems) and **the Dragon's Hoard** (Thieving 88: a
   heist that pays close to the Royal Treasury's rate, but being caught costs a full minute's stun and hits up to 310). Points of
   interest give one-time rewards (the Abandoned Shack teaches Construction; the Old Barn is in the forest east of
   camp, Homeland tile 12,11, Cartography 10). Each is drawn on the map as a place of its own once its tile is charted,
@@ -253,18 +248,18 @@ the rest) stay landscape-only.
   points of interest need 8% fewer surveys a level), Drafting Table (25, 10 levels, from 6K ×1.6: +2.5% a level that
   a Map table draw makes two) and Fixative Ink (25, 10 levels, from 5K ×1.6: +2% a level to keep a draw's materials).
   XP per survey and per draw is unchanged.
-  **The sea** is charted by Sailing (Chart the Waters, from Skipper, Sailing 40: 5s, 27 XP, 3-8 coins, no cargo): sea
+  **The sea** is charted by Sailing (Chart the Waters, Sailing 40: 5s, 27 XP, 3-8 coins, no cargo): sea
   next to charted land or water gets a blue edge on the map; click it to set sail. A skiff works the near waters (2 tiles
-  of land); the deep sea needs a Captain's ship and Sailing 60. Reaching land you can't walk to is a **landfall** ("Land
+  of land); the deep sea needs a ship, Sailing 60. Reaching land you can't walk to is a **landfall** ("Land
   sighted to the south!"): Cartography can then survey that island.
   **The edge of the world** (a flat-earth joke): an ice wall rings the whole map, just outside it, and past it lies the
   firmament, a starry glass dome. Fog hides both until the map's border near them is charted; the camera can pan out
   over them, and zoomed right out they fill the screen to its edges. Click the wall: the drawer shows The Ice Wall (THE EDGE, LV ?, SURVEYS 0 / ?) and SURVEY ANYWAY tries it
-  (Cartography 70, Surveyor; open once anything on the map's border is charted; 8s, 64 XP, 10-18 coins). It never
+  (Cartography 70; open once anything on the map's border is charted; 8s, 64 XP, 10-18 coins). It never
   charts. Each try you say something in a speech bubble over the pennant (a new line each time, never the same twice
   running; a toast when the map isn't on screen). The first try gives a Suspiciously Flat Pebble and the Edge of the
   World achievement. One gap, The Crack (east wall, rows 20-23), lets the sea run through into the sky: once the sea
-  there is charted, a Captain's ship can sail into The Firmament (Sailing 60, a Captain voyage that also shows in
+  there is charted, your ship can sail into The Firmament (Sailing 60, a voyage that also shows in
   Sailing's list; 8s, 60 XP, 8-18 coins, no cargo or sea charts). The first voyage gives a Chip of Firmament and the
   Solid, Rude achievement. Either item also turns up now and then (1 in 200) on later tries.
 
@@ -364,8 +359,7 @@ the rest) stay landscape-only.
   or take it down (back to the bank, free). Missing pieces are built from there too: it starts Construction, which
   carries on until stopped. A locked room shows the door it needs. Displays give effects: a **Ribbon Board** (25, 3 pegs;
   Grand Ribbon Board 60, 6 pegs) holds monster ribbons. Every monster drops its own ribbon (1 in 500 kills, once);
-  hung at home it gives +5% damage against that monster (the Carpenter's Gloves raise it by half). The Practitioner's thing:
-  a Carpenter's Bench. **Decor** (tabs in the same side window): wallpapers (Whitewash 5,000, Green Stripes
+  hung at home it gives +5% damage against that monster (the Carpenter's Gloves raise it by half). **Decor** (tabs in the same side window): wallpapers (Whitewash 5,000, Green Stripes
   15,000, Red Damask 40,000, Oak Panelling 80,000, Marble 200,000, Gilded 500,000) and floors (Flagstones 5,000,
   Checker Tiles 20,000, Parquet 60,000, Marble 150,000, Royal Carpet 300,000), bought once with coins, then used in any
   room for free (or the room's own put back). Looks only.
@@ -395,8 +389,7 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   | Midas | 77 | skilling | Moonleaf Fortune + 5 Magma | what you and your workers gather also pays 20% of its price in coins | 200 |
   | Void | 84 | combat | Glowcap Fury + 4 Void | monsters fall at 10% HP (a kill gives the same XP) | 400 |
   | Star | 92 | skilling | Starfruit Swiftness + 4 Soul | pets, wish orbs and drops under 5% are 25% likelier while you work | 300 |
-- Pet: Glimmer the Moon Moth. Outfit: Arcanist. Gloves: Arcanist's Gloves (each cast fills 25% more). The Practitioner's thing: an
-  Arcane Lectern.
+- Pet: Glimmer the Moon Moth. Outfit: Arcanist. Gloves: Arcanist's Gloves (each cast fills 25% more).
 
 ## Combat
 - **Idle fights**: pick a monster; you attack, it attacks, food is eaten below 40% HP.
@@ -745,11 +738,11 @@ Your character's outfit, weapon and colours change nothing but how you look (App
 
 ## Money
 Coins come from selling (Shop → Sell, or the Trading Post), Thieving, combat, wages, dailies and achievements. They go to tools,
-encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, skill ranks, outfits, gloves, farm plots, pen slots, potion vials, compost,
+encyclopedias, treatises, workers, crew drills, abundance, temp workers, overtime, outfits, gloves, farm plots, pen slots, potion vials, compost,
 training supplies (rations, training ammo and gear), cosmetics, pet training, action queue hours, home decor and Trading Post goods.
 The shop has four tabs: Supplies, Skills, Cosmetics (every frame, background, cursor, character outfit and look weapon sold for coins;
 Appearance only equips them; character colours are free, and so are the Adventurer outfit, the sword and shield and empty hands) and Sell items. All four look alike: a wooden cabinet whose goods stand on shelves with a price tag each, and a card with the picked one in full and its Buy or Sell button. Tags have a gold edge when you can buy that upgrade or gear now, are grey with a lock and the level needed when you can't yet, and have a green tick when it's yours. The buttons over the shelves pick a skill (Supplies), a kind of cosmetic, or how to sort what you sell. An upgrade's card shows your speed now and with it.
-The Skills tab has two pages. **Ready to buy** (it opens here when there is something new): every upgrade and rank you can buy now, from every skill, the one you're training first, then the cheapest. **All skills**: a named wooden drawer per skill, lit and with a number while it holds new things; inside, the skill's next rank first, then what's unlocked, then what's still locked.
+The Skills tab has two pages. **Ready to buy** (it opens here when there is something new): every upgrade you can buy now, from every skill, the one you're training first, then the cheapest. **All skills**: a named wooden drawer per skill, lit and with a number while it holds new things; inside, what's unlocked first, then what's still locked.
 On upright phones the Skills tab is a list: a line per thing (picture, what it does, a price tag that buys it), a tap on the line opens the whole card, and locked things are folded into one line. The other tabs keep the shelves with a short card under them. There is no shopkeeper on upright phones. A background is a full scene behind every page, eight of the 12 moving; while one is on, the pages' own backdrops (a skill's forest or forge, the Combat, Daily tasks and Quests scenes, the Bank, Shop, Trading Post and Reaper's Hall) are off, and Plain stone brings them back. One search box at the top right filters all four by name.
 
 ## Buying by the amount
@@ -765,12 +758,12 @@ belongs to the skill whose lowest-level node makes it):
   goods (at least 3), the same pick for everyone. Each good in the pick has a stock (what its node makes in 30 minutes
   at base speed: 800 normal logs, 650 copper ore). Over a few days every good comes round. Bought goods give no XP and
   don't count as gathered.
-- **Sell**: a stall pays the shop's price for its skill's goods, +25% once you're a Practitioner in that skill, +50% as
-  a Master. Always below the buy price, so nothing can be bought and sold back at a profit.
+- **Sell**: a stall pays the shop's price for its skill's goods, +25% from level 40 in that skill, +50% from
+  level 60. Always below the buy price, so nothing can be bought and sold back at a profit.
 
 Every stall is a hanging sign, tagged +25% or +50% once it pays you more; the one you pick is a market stall with an awning in the skill's
 colour. What's for sale stands in crates with a paper price tag, fuller or emptier as the stock runs down. Your own items stand on the
-shelf under them, each with how many you have and a hanging tag with its name and what the stall pays for all of it. Your rank in the
+shelf under them, each with how many you have and a hanging tag with its name and what the stall pays for all of it. Your level in the
 skill and what it earns you are on the counter. Beside the stall, top right, the merchant stands behind a counter of his own (a parrot on his
 strongbox, an arch looking out on the bazaar at the hour it is). Pick anything and it lies on the counter beside him, with its card as the
 counter's front: five amounts drawn as growing piles (×1 to ×500; selling: 10, 100, Half, Keep 1, All) or, on wide screens, any amount you type, then Buy or Sell.

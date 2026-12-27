@@ -4,8 +4,8 @@ using System.Collections.Generic;
 namespace Lemrov
 {
     /// <summary>
-    /// Husbandry: a career in three ranks, each with a pen of its own (<see cref="GameRules.PenTier"/>): a Stablehand
-    /// does barn chores (plain gathering nodes) and keeps a small pen, a Herder adds a medium pen, a Rancher a large one.
+    /// Husbandry: barn chores (plain gathering nodes) and three pens (<see cref="GameRules.PenTier"/>): small, medium and
+    /// large, each opening at a level.
     /// Each pen has <see cref="GameRules.PenSlotsPerTier"/> slots (<see cref="GameState.Pens"/>); the first small slot
     /// is open and the rest are unlocked in order within their pen at a Husbandry level for coins
     /// (<see cref="UnlockPenSlot"/>). The skill's animal nodes (<see cref="NodeDef.Animal"/>) are bought in the shop as
@@ -59,33 +59,12 @@ namespace Lemrov
             return n;
         }
 
-        /// <summary>True if your Husbandry rank is too low for this slot's pen.</summary>
-        public bool PenRankBlocked(int slot)
-        {
-            var skill = PenSkill;
-            if (!InPens(slot) || skill == null || !skill.HasRanks) return false;
-            return Ranks.Of(State, skill.Id) < PenRankNeeded(slot);
-        }
-
-        /// <summary>Null if your Husbandry rank works this slot's pen, else which rank it needs.</summary>
-        public string PenRankLock(int slot)
-        {
-            return PenRankBlocked(slot) ? Ranks.Lock(PenSkill.Ranks[PenRankNeeded(slot)]) : null;
-        }
-
-        int PenRankNeeded(int slot)
-        {
-            return GameRules.IsBreedSlot(slot) ? 0 : Math.Min(GameRules.PenTier(slot), PenSkill.Ranks.Count - 1); // breeding: any rank, a level
-        }
-
-        /// <summary>Null if you can unlock the slot now (the one before it in its pen open, your rank and level, the coins), else why not.</summary>
+        /// <summary>Null if you can unlock the slot now (the one before it in its pen open, your level, the coins), else why not.</summary>
         public string CanUnlockPenSlot(int slot)
         {
             if (!InPens(slot)) return "No such slot";
             if (PenSlotUnlocked(slot)) return "Already unlocked";
             if (slot % GameRules.PenSlotsPerTier != 0 && !PenSlotUnlocked(slot - 1)) return "Unlock the slot before it first";
-            var rank = PenRankLock(slot);
-            if (rank != null) return rank;
             var skill = PenSkill;
             int level = GameRules.PenSlotLevels[slot];
             if (skill != null && State.Level(skill.Id) < level) return "Requires " + skill.Name + " level " + level;
@@ -173,12 +152,11 @@ namespace Lemrov
             return animal != null && animal.Stock != null ? State.Bank.Count(animal.Stock) : 0;
         }
 
-        /// <summary>Null if you can put this animal in the slot now (open and empty, its pen, level and rank, one in stock), else why not.</summary>
+        /// <summary>Null if you can put this animal in the slot now (open and empty, its pen, level reached, one in stock), else why not.</summary>
         public string CanPlaceAnimal(int slot, string animalId)
         {
             if (!PenSlotUnlocked(slot)) return "That slot is locked";
             if (PenAnimal(slot) != null) return "An animal already lives there";
-            if (PenRankBlocked(slot)) return PenRankLock(slot);
             var node = PenSkill != null && animalId != null ? PenSkill.Node(animalId) : null;
             if (node == null || !node.Animal) return "That isn't an animal";
             if (GameRules.IsBreedSlot(slot))
@@ -188,7 +166,7 @@ namespace Lemrov
                 if (other != null && Kind(other) != Kind(node)) return "A pair must be one kind: " + PenSkill.Node(Kind(other)).Name + "s";
             }
             else if (node.PenTier != GameRules.PenTier(slot)) return node.Name + " lives in " + PenName(node.PenTier);
-            var why = Ranks.NodeLock(Content, State, node);
+            var why = NodeLocks.Lock(Content, State, node);
             if (why != null) return why;
             if (AnimalsInStock(node) <= 0) return "No " + Content.ItemName(node.Stock) + ": buy one in the shop";
             return null;

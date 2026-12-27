@@ -127,7 +127,7 @@ namespace Lemrov.Unity.UI
         /// <summary>A living place's scale the figure was last sized for.</summary>
         float grid;
         Color tintShown = Color.white;
-        // The worker clip's frame size and where the node stands in from its left (units): a Captain's ship is bigger,
+        // The worker clip's frame size and where the node stands in from its left (units): your ship is bigger,
         // its bow spray at the right end, as in WorkScene's lanes.
         int units = Frame, targetAt = Frame - NodeOffset;
 
@@ -225,7 +225,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Loads the scene for the profile's activity, picked as <see cref="WorkScene"/> picks it: the node's own
-        /// place, the care kind's or node's verb, the tool's metal, a Captain's ship. False (and clears it) when there's none
+        /// place, the care kind's or node's verb, the tool's metal, your ship. False (and clears it) when there's none
         /// or no art: then it's the keep's hall.</summary>
         public bool Set(GameContent content, ProfileSummary p)
         {

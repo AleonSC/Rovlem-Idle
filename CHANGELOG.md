@@ -2,6 +2,15 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-27
+
+- Skill ranks are gone. There is no Practitioner or Master to buy any more: everything in a skill opens at its own level, and after that you only need the materials
+- Workers and foremen can be hired from level 60, a temp worker from 40. Farm plots, pens and the deep sea open at their levels too (herb planters and the medium pen at 40, fruit trees, the large pen and the deep sea at 60)
+- Trading Post stalls pay +25% from level 40 in their skill and +50% from 60, with nothing to buy first
+- Sailing's list is sorted by boat: dock chores, crew jobs, your skiff, your ship
+- The Ranks button on skill pages, the gold ◆ in the sidebar and the rank at the top of each Shop drawer are gone
+- Your save: everything you had open stays open, and so do your workers. Coins spent on ranks don't come back; a rank item an old save still kept for later pays out in coins
+
 ## 2026-12-26
 
 - Husbandry: a **Tend All** button over your pens. One click tends every animal in every pen, the unhappiest first, and counts

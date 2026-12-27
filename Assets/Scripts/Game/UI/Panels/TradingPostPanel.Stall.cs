@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
 {
     // The stall (art: Tools/ArtGen stall.py): an awning in the skill's colour over two shelves. For sale, in crates (the fuller the stock,
     // the fuller the crate) with a price on paper; your items, standing on the shelf with a name tag hung from its board. The shelves
-    // scroll when they don't fit. In front, the counter with your rank and what it earns you here.
+    // scroll when they don't fit. In front, the counter with your level and what it earns you here.
     public sealed partial class TradingPostPanel
     {
         sealed class Crate { public StallGood Good; public VisualElement Root; public Label Left; public long Shown = -1; }
@@ -23,9 +23,9 @@ namespace Lemrov.Unity.UI
         readonly List<Item> items = new List<Item>();
         readonly List<VisualElement> glows = new List<VisualElement>();
         Carousel goods;
-        VisualElement stall, back, saleRows, itemRows, awningDye, pennantDye, rankIcon;
-        Label stallName, itemsNote, rankName, rankLevel, rankPays, rankNext;
-        Bar rankBar;
+        VisualElement stall, back, saleRows, itemRows, awningDye, pennantDye, levelIcon;
+        Label stallName, itemsNote, levelSkill, levelNow, levelPays, levelNext;
+        Bar levelBar;
         Button sellAll;
         float goodsWidth;
         /// <summary>Until when a second click sells it all, and to which stall.</summary>
@@ -92,7 +92,7 @@ namespace Lemrov.Unity.UI
             return e;
         }
 
-        /// <summary>The counter, with your rank in the stall's skill: what it pays you, and the next rank's bonus with a bar toward it.</summary>
+        /// <summary>The counter, with your level in the stall's skill: what it pays you, and the next bonus with a bar toward it.</summary>
         VisualElement BuildCounter()
         {
             var counter = Ui.Div("trade-counter");
@@ -101,32 +101,27 @@ namespace Lemrov.Unity.UI
             var pennant = Scenery(counter, "trade-pennant");
             pennantDye = Scenery(pennant, "trade-pennant-dye");
             Scenery(pennant, "trade-pennant-trim");
-            var plate = Banner.DimCard("trade-rank");
-            rankIcon = Art.Slot(0);
-            plate.Add(Banner.Frame(rankIcon, "trade-rank-icon"));
-            var col = Ui.Div("trade-rank-col");
-            var line = Ui.Div("row", "trade-rank-line");
-            rankName = Ui.Text("", "trade-rank-name");
-            line.Add(rankName);
-            rankLevel = Ui.Text("", "trade-rank-level");
-            line.Add(rankLevel);
-            rankPays = Ui.Text("", "trade-rank-pays");
-            line.Add(rankPays);
+            var plate = Banner.DimCard("trade-level");
+            levelIcon = Art.Slot(0);
+            plate.Add(Banner.Frame(levelIcon, "trade-level-icon"));
+            var col = Ui.Div("trade-level-col");
+            var line = Ui.Div("row", "trade-level-line");
+            levelSkill = Ui.Text("", "trade-level-name");
+            line.Add(levelSkill);
+            levelNow = Ui.Text("", "trade-level-now");
+            line.Add(levelNow);
+            levelPays = Ui.Text("", "trade-level-pays");
+            line.Add(levelPays);
             col.Add(line);
-            rankBar = new Bar("bar-thin", "trade-rank-bar");
-            col.Add(rankBar);
-            rankNext = Ui.Text("", "trade-rank-next");
-            col.Add(rankNext);
+            levelBar = new Bar("bar-thin", "trade-level-bar");
+            col.Add(levelBar);
+            levelNext = Ui.Text("", "trade-level-next");
+            col.Add(levelNext);
             plate.Add(col);
-            HoverCard.Hint(plate, "A stall pays you more for its skill's goods as you rank up: +" + Format.Percent(GameRules.TradeSellPractitioner) + " at level "
-                + Ranks.PractitionerLevel + ", +" + Format.Percent(GameRules.TradeSellMaster) + " at level " + Ranks.MasterLevel + ". The Shop sells a skill's ranks, if it has them.");
+            HoverCard.Hint(plate, "A stall pays you more for its skill's goods as you level it: +" + Format.Percent(GameRules.TradeSellGood) + " at level "
+                + GameRules.TradeGoodLevel + ", +" + Format.Percent(GameRules.TradeSellBest) + " at level " + GameRules.TradeBestLevel + ".");
             counter.Add(plate);
             return counter;
-        }
-
-        static string RankName(SkillDef sk, int rank)
-        {
-            return sk.HasRanks ? sk.Ranks[Math.Min(rank, sk.Ranks.Count - 1)].Name : Ranks.Names[rank];
         }
 
         // ---------------- Filling it ----------------
@@ -140,15 +135,15 @@ namespace Lemrov.Unity.UI
             pennantDye.style.unityBackgroundImageTintColor = colour;
             Ui.SetText(stallName, (portrait ? sk.Name : sk.Name + " stall").ToUpperInvariant());
 
-            int rank = TradingPost.RankOf(game.Content, game.State, stallId);
-            double bonus = TradingPost.SellBonusAt(rank);
-            Art.Set(rankIcon, Art.Skill(stallId));
-            Ui.SetText(rankName, RankName(sk, rank));
-            Ui.SetText(rankPays, bonus > 0 ? "pays you +" + Format.Percent(bonus) : "pays the shop's price");
-            rankPays.EnableInClassList("good", bonus > 0);
-            rankBar.SetColor(colour);
-            Ui.SetText(rankNext, rank >= Ranks.Master ? "The best price there is"
-                : "+" + Format.Percent(TradingPost.SellBonusAt(rank + 1)) + " as " + RankName(sk, rank + 1) + " (level " + NextRankLevel(rank) + ")");
+            int standing = TradingPost.StandingOf(game.State, stallId);
+            double bonus = TradingPost.SellBonusAt(standing);
+            Art.Set(levelIcon, Art.Skill(stallId));
+            Ui.SetText(levelSkill, sk.Name);
+            Ui.SetText(levelPays, bonus > 0 ? "pays you +" + Format.Percent(bonus) : "pays the shop's price");
+            levelPays.EnableInClassList("good", bonus > 0);
+            levelBar.SetColor(colour);
+            Ui.SetText(levelNext, standing >= TradingPost.TopStanding ? "The best price there is"
+                : "+" + Format.Percent(TradingPost.SellBonusAt(standing + 1)) + " at level " + NextBonusLevel(standing));
             shownLevel = -1;
             Ui.SetText(itemsNote, bonus > 0 ? "they pay " + Format.Percent(bonus) + " over the shop" : "they pay the shop's price");
             itemsNote.EnableInClassList("good", bonus > 0);
@@ -173,7 +168,7 @@ namespace Lemrov.Unity.UI
             MarkPick();
         }
 
-        static int NextRankLevel(int rank) { return rank >= Ranks.Practitioner ? Ranks.MasterLevel : Ranks.PractitionerLevel; }
+        static int NextBonusLevel(int standing) { return standing >= 1 ? GameRules.TradeBestLevel : GameRules.TradeGoodLevel; }
 
         /// <summary>Boards with <paramref name="perRow"/> things on each. Crates share out the row's width (a last row that isn't
         /// full keeps the others' columns), as items do in portrait; else items stand side by side from the left.</summary>
@@ -284,10 +279,10 @@ namespace Lemrov.Unity.UI
             if (level != shownLevel)
             {
                 shownLevel = level;
-                int rank = TradingPost.RankOf(game.Content, game.State, stallId);
-                int from = rank >= Ranks.Practitioner ? Ranks.PractitionerLevel : 0, to = NextRankLevel(rank);
-                Ui.SetText(rankLevel, "Lv " + level);
-                rankBar.Set(rank >= Ranks.Master ? 1 : Math.Max(0, Math.Min(1, (level - from) / (double)(to - from))));
+                int standing = TradingPost.StandingOf(game.State, stallId);
+                int from = standing >= 1 ? GameRules.TradeGoodLevel : 0, to = NextBonusLevel(standing);
+                Ui.SetText(levelNow, "Lv " + level);
+                levelBar.Set(standing >= TradingPost.TopStanding ? 1 : Math.Max(0, Math.Min(1, (level - from) / (double)(to - from))));
             }
             RefreshSellAll();
         }

@@ -19,7 +19,7 @@ namespace Lemrov.Save
     /// </summary>
     public static partial class SaveSerializer
     {
-        public const int CurrentVersion = 35;
+        public const int CurrentVersion = 36;
 
         public static string ToJson(GameState s) { return ToJson(s, null); }
 
@@ -333,7 +333,7 @@ namespace Lemrov.Save
             d["reaper"] = reaper;
         }
 
-        /// <summary>Overtime, the farm, foremen, quests, ranks and the exchange.</summary>
+        /// <summary>Overtime, the farm, foremen, quests and the exchange.</summary>
         static void WriteSystems(GameState s, Dictionary<string, object> d)
         {
             // Additive: saves without it load with no overtime.
@@ -402,12 +402,6 @@ namespace Lemrov.Save
                 quests[kv.Key] = e;
             }
             d["quests"] = quests;
-            // Additive: saves without it load at every skill's first rank.
-            var ranks = new Dictionary<string, object>();
-            foreach (var kv in s.Ranks) if (kv.Value > 0) ranks[kv.Key] = (long)kv.Value;
-            d["ranks"] = ranks;
-            if (s.RankThings.Count > 0) d["rankThings"] = new List<object>(s.RankThings); // only from v33 and older saves
-            if (s.SeedRanks) d["seedRanks"] = true; // loaded from an old save but not seeded yet (no Game made)
             // Additive: saves without it load with no pressure on Exchange prices.
             var pressure = new Dictionary<string, object>();
             foreach (var kv in s.ExchangePressure) if (kv.Value != 0) pressure[kv.Key] = kv.Value;
@@ -450,7 +444,6 @@ namespace Lemrov.Save
                 PlayTimeSeconds = Json.GetDouble(d, "playTimeSeconds"),
             };
             if (string.IsNullOrEmpty(s.ProfileId)) throw new FormatException("Save has no profileId");
-            s.SeedRanks = Json.GetBool(d, "seedRanks");
             // Additive: older saves start the high-water mark at their last save.
             var high = Json.GetString(d, "clockHighUtc");
             s.ClockHighUtc = high != null ? ParseTime(high) : s.LastSavedUtc;
@@ -915,7 +908,7 @@ namespace Lemrov.Save
                 }
         }
 
-        /// <summary>The Reaper, overtime, the farm, the exchange, ranks, foremen and quests.</summary>
+        /// <summary>The Reaper, overtime, the farm, the exchange, foremen and quests.</summary>
         static void ReadSystems(Dictionary<string, object> d, GameState s)
         {
             ReadTutorial(d, s);
@@ -1051,15 +1044,6 @@ namespace Lemrov.Save
                     double t = Math.Min(Exchange.StockCap, Json.GetDouble(exTaken, kv.Key));
                     if (t > 0) s.ExchangeTaken[kv.Key] = t;
                 }
-            var rk = Json.GetObject(d, "ranks");
-            if (rk != null)
-                foreach (var kv in rk)
-                {
-                    int r = Json.GetInt(rk, kv.Key);
-                    if (r > 0) s.Ranks[kv.Key] = r;
-                }
-            var things = Json.GetArray(d, "rankThings");
-            if (things != null) foreach (var o in things) if (o is string) s.RankThings.Add((string)o);
             var fm = Json.GetObject(d, "foremen");
             if (fm != null)
                 foreach (var kv in fm)

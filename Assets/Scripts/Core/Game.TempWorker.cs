@@ -4,7 +4,7 @@ using Lemrov.Util;
 namespace Lemrov
 {
     /// <summary>
-    /// Temp worker: a worker rented by the hour from the Practitioner rank until the skill's first hire (Master). Adds
+    /// Temp worker: a worker rented by the hour from level 40 (GameRules.TempWorkerLevel) until the skill's first hire. Adds
     /// one worker's items (no XP, like any worker). Booked in hours like overtime; the time only runs down while the skill
     /// is trained (SkillAction.Tick), so offline too. Hiring a worker for good ends it and refunds what the time left cost.
     /// </summary>
@@ -20,13 +20,11 @@ namespace Lemrov
             return false;
         }
 
-        /// <summary>True once temp workers can be booked: the Practitioner rank (level Ranks.PractitionerLevel in a
-        /// skill without ranks), the skill hires workers, and nobody is hired yet.</summary>
+        /// <summary>True once temp workers can be booked: level GameRules.TempWorkerLevel, the skill hires workers, and
+        /// nobody is hired yet.</summary>
         public bool TempWorkerOpen(string skillId)
         {
-            if (!TempWorkerSkill(skillId) || Boosts(skillId).Hired > 0) return false;
-            var sk = Content.Skill(skillId);
-            return sk.HasRanks ? Ranks.Of(State, skillId) >= Ranks.Practitioner : State.Level(skillId) >= Ranks.PractitionerLevel;
+            return TempWorkerSkill(skillId) && Boosts(skillId).Hired <= 0 && State.Level(skillId) >= GameRules.TempWorkerLevel;
         }
 
         /// <summary>Coins for one hour of a temp worker: GameRules.TempWorkerCostPerLevel per skill level.</summary>
@@ -45,11 +43,7 @@ namespace Lemrov
             if (Boosts(skillId).Hired > 0) { if (explain) reason = "You have hired workers"; return false; }
             if (!TempWorkerOpen(skillId))
             {
-                if (explain)
-                {
-                    var sk = Content.Skill(skillId);
-                    reason = sk.HasRanks ? Ranks.Lock(sk.Ranks[Ranks.Practitioner]) : "Requires " + sk.Name + " level " + Ranks.PractitionerLevel;
-                }
+                if (explain) reason = "Requires " + Content.Skill(skillId).Name + " level " + GameRules.TempWorkerLevel;
                 return false;
             }
             if (State.TempWorkerLeft(skillId) + GameRules.OvertimeShiftSeconds > GameRules.OvertimeMaxSeconds + 1e-6)

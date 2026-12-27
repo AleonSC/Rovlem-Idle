@@ -24,7 +24,7 @@ namespace Lemrov
         /// <summary>What a locked Construction recipe says before the shack is found.</summary>
         public const string NotLearned = "Explore the Abandoned Shack on the Cartography map to learn Construction";
 
-        /// <summary>The Construction rules behind <see cref="Ranks.NodeLock"/>: true when open. explain false leaves reason null.</summary>
+        /// <summary>The Construction rules behind <see cref="NodeLocks.Lock"/>: true when open. explain false leaves reason null.</summary>
         internal static bool CheckLock(GameContent c, GameState s, NodeDef node, bool explain, out string reason)
         {
             reason = null;

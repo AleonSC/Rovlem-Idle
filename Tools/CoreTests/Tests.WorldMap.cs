@@ -46,12 +46,12 @@ static partial class Tests
         Check(v[edge - Cartography.SightRange] && !v[edge - Cartography.SightRange - 1], "charting lifts the fog " + Cartography.SightRange + " tiles around");
     }
 
-    /// <summary>Sailing charts the sea from Skipper: near waters by skiff, the deep sea by ship; reaching land is a landfall.</summary>
+    /// <summary>Sailing charts the sea from 40: near waters by skiff, the deep sea by ship; reaching land is a landfall.</summary>
     static void WorldMapSea()
     {
         var sea = content.Node(Cartography.SeaSkillId, Cartography.SeaNodeId);
-        Check(sea != null && sea.Survey != null && sea.Survey.Terrain == Cartography.SeaTerrain && sea.Rank == Ranks.Practitioner && sea.LevelRequired == 40,
-            "Chart the Waters: a Skipper's node at Sailing 40");
+        Check(sea != null && sea.Survey != null && sea.Survey.Terrain == Cartography.SeaTerrain && sea.Group == ContentDb.SkiffVoyages && sea.LevelRequired == 40,
+            "Chart the Waters: a skiff's node at Sailing 40");
         Check(Cartography.NodeFor(content, WorldMap.Sea) == sea && Cartography.NodeFor(content, WorldMap.Isles) == sea, "the sea's node");
         // Near water by Homeland's south coast.
         int coast = Cartography.NoTile, deep = Cartography.NoTile;
@@ -68,10 +68,9 @@ static partial class Tests
         foreach (int n in WorldMap.Neighbours(coast)) if (Cartography.Charted(g.State, n)) touchesLand = true;
         Check(touchesLand, "the coast tile touches charted land");
         string why;
-        Check(!g.StartSkill(Cartography.SeaSkillId, sea.Id, out why), "a deckhand can't chart the sea: " + why);
+        Check(!g.StartSkill(Cartography.SeaSkillId, sea.Id, out why), "no charting the sea at level 1: " + why);
         g.DevSetLevel(Cartography.SeaSkillId, 40);
-        g.State.Ranks[Cartography.SeaSkillId] = Ranks.Practitioner;
-        Check(Cartography.InReach(content, g.State, coast), "Skipper: near water next to charted land is in reach");
+        Check(Cartography.InReach(content, g.State, coast), "near water next to charted land is in reach at 40");
         Check(g.SetSurveyTarget(sea.Id, coast) && g.SurveyTarget(sea) == coast, "aim the sea node at it");
         Check(!g.SetSurveyTarget(sea.Id, WorldMap.Home(9, 11)), "the sea node can't aim at land");
         Check(g.StartSkill(Cartography.SeaSkillId, sea.Id, out why), "set sail: " + why);
@@ -82,14 +81,13 @@ static partial class Tests
         Check(done.Count > 0 && done[done.Count - 1].Charted && done[0].SkillId == Cartography.SeaSkillId, "Sailing actions chart it");
         Check(g.State.Stats.Get(Stat.TilesCharted) == 0, "sea doesn't count as land charted");
 
-        // The deep sea: a ship (Captain) and Sailing 60.
+        // The deep sea: from Sailing 60, by ship.
         var d = NewGame();
         foreach (int n in WorldMap.Neighbours(deep)) if (WorldMap.IsSea(n)) d.State.SeaCharted.Add(n);
+        d.DevSetLevel(Cartography.SeaSkillId, 59);
+        Check(!Cartography.InReach(content, d.State, deep) && Cartography.TileLock(content, d.State, deep) == "Needs Sailing level 60", "not at 59: " + Cartography.TileLock(content, d.State, deep));
         d.DevSetLevel(Cartography.SeaSkillId, 60);
-        d.State.Ranks[Cartography.SeaSkillId] = Ranks.Practitioner;
-        Check(!Cartography.InReach(content, d.State, deep) && Cartography.TileLock(content, d.State, deep).Contains("ship"), "deep sea needs a ship");
-        d.State.Ranks[Cartography.SeaSkillId] = Ranks.Master;
-        Check(Cartography.InReach(content, d.State, deep) && Cartography.TileLevel(content, deep) == Cartography.DeepSeaLevel, "a Captain sails it at 60");
+        Check(Cartography.InReach(content, d.State, deep) && Cartography.TileLevel(content, deep) == Cartography.DeepSeaLevel, "the deep sea at 60");
 
         // Landfall: charting water next to land you can't walk to, that nothing charted touched before.
         int island = Cartography.NoTile, shore = Cartography.NoTile;
@@ -157,12 +155,11 @@ static partial class Tests
         var wall = content.Node(Cartography.SkillId, WorldEdge.WallNodeId);
         var sky = content.Node(Cartography.SeaSkillId, WorldEdge.SkyNodeId);
         Check(wall != null && wall.Edge == EdgeSite.Wall && wall.Survey == null, "the wall: a Cartography node");
-        Check(sky != null && sky.Edge == EdgeSite.Sky && sky.Rank == Ranks.Master && sky.SceneVerb == "ship", "the firmament: a Captain's voyage");
+        Check(sky != null && sky.Edge == EdgeSite.Sky && sky.LevelRequired >= 60 && sky.SceneVerb == "ship", "the firmament: a ship's voyage");
 
         // The wall: locked until something on the map's border is charted.
         var g = NewGame();
         g.DevSetLevel(Cartography.SkillId, 70);
-        g.State.Ranks[Cartography.SkillId] = Ranks.Practitioner;
         Check(g.NodeLocked(wall) && g.NodeLockReason(wall) == WorldEdge.Lock(g.State, EdgeSite.Wall), "the wall is out of reach: " + g.NodeLockReason(wall));
         g.State.MapCharted.Add(WorldMap.Tile(25, 0));
         Check(WorldEdge.WallReached(g.State) && !g.NodeLocked(wall), "charted land on the border reaches the wall");
@@ -187,10 +184,9 @@ static partial class Tests
         g.CheckAchievements();
         Check(g.State.Achievements.ContainsKey("edge_of_world"), "Edge of the World achievement");
 
-        // The firmament: a Captain's voyage, once the sea at The Crack is charted.
+        // The firmament: a ship's voyage, once the sea at The Crack is charted.
         var h = NewGame();
         h.DevSetLevel(Cartography.SeaSkillId, 60);
-        h.State.Ranks[Cartography.SeaSkillId] = Ranks.Master;
         Check(h.NodeLocked(sky), "the firmament is out of reach before The Crack");
         h.State.SeaCharted.Add(WorldMap.Tile(WorldMap.Cols - 2, 22));
         Check(h.NodeLocked(sky), "sea near The Crack isn't enough");

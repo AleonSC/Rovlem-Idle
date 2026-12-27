@@ -17,8 +17,8 @@ namespace Lemrov
             HunterSkill(c);
             ThievingSkill(c);
 
-            // ---- Sailing: a career in three ranks (Ranks.cs). Crew other people's ships for a wage, then sail a skiff
-            // of your own (Crafting) and keep the cargo, then captain a ship: only a captain hires a crew. ----
+            // ---- Sailing: crew other people's ships for a wage, then sail a skiff of your own (40) and keep the cargo,
+            // then captain a ship with a crew (60). ----
             Sailing(c);
 
             // ---- Cartography: chart the world map tile by tile (Cartography.cs). After Sailing: the tower isle needs a ship. ----
@@ -205,14 +205,13 @@ namespace Lemrov
             // The coin skill: at 100% success each pickpocket earns about twice the best gathering node of its level
             // (Tools/Balance). XP per hour is in line with the other skills.
             var thieving = Skill(c, "thieving", "Thieving", SkillKind.Gathering, "#9a72c4", "#8748c0", "steal", "pickpocket the ", "pickpocket");
-            thieving.HowTo = "Pickpocket townsfolk, pick chests (each try uses a lockpick from Smithing), break into buildings and, as Gang Boss, pull heists. The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Your stealth (level, proficiency of the mark, stealth gear you find and wear) against its perception sets the odds.";
+            thieving.HowTo = "Pickpocket townsfolk, pick chests (each try uses a lockpick from Smithing), break into buildings (from level 40) and pull heists (from 60). The coin skill. Getting caught stuns you and costs Stature; at 0 you're knocked out for a while, so bring tea. Your stealth (level, proficiency of the mark, stealth gear you find and wear) against its perception sets the odds.";
             // Loot rolls only on success. Rarity comes from the chance (see Rarity.Of).
-            // Four kinds of job (TheftKind), each under its own header. Cutpurse (1-39): pickpockets and chests;
-            // Thief (40-59): break-ins too; Gang Boss (60+, Rank = Master): heists and the top job of every kind.
+            // Four kinds of job (TheftKind), each under its own header: pickpockets and chests from the start,
+            // break-ins from level 40, heists from 60.
             // A chest uses up a lockpick (Smithing, one tier per metal) per attempt, caught or not, and pays in items.
             // A break-in takes longer and hits harder: materials and gems. A heist is a long job with the biggest
             // hits, for the biggest payout. XP per second follows the marks' curve (about 2.4 + 0.12 per level).
-            var gangBoss = Ranks.Master;
             Mark(thieving, "npc_farmer", "Farmer", 1, 2.5, 6, 2, 10, 3, Coins(1, 1),
                 new Drop("bread", 1, 1, 0.25), new Drop("feather", 2, 5, 0.3046), new Drop("log_normal", 1, 3, 0.235),
                 new Drop("bird_nest", 1, 1, 0.0036), new Drop("potato_seed", 1, 3, 0.12), new Drop("onion_seed", 1, 2, 0.06),
@@ -268,41 +267,41 @@ namespace Lemrov
                 new Drop("bread", 2, 3, 0.25), new Drop("sapphire", 1, 1, 0.034), new Drop("moonmelon_seed", 1, 2, 0.05),
                 new Drop("gold_ring", 1, 1, 0.02));
             Job(thieving, TheftKind.Heist, "heist_bank_vault", "Bank Vault", 62, 30.0, 295, 40, 200, 10, Coins(278, 555),
-                new Drop("gold_ring", 1, 1, 0.10), new Drop("emerald", 1, 2, 0.14), new Drop("ruby", 1, 1, 0.02)).Rank = gangBoss;
+                new Drop("gold_ring", 1, 1, 0.10), new Drop("emerald", 1, 2, 0.14), new Drop("ruby", 1, 1, 0.02));
             Mark(thieving, "npc_knight", "Knight", 65, 4.5, 45, 18, 90, 5, Coins(20, 46),
                 new Drop("salmon", 1, 2, 0.25), new Drop("bar_steel", 1, 3, 0.038), new Drop("bar_duskite", 1, 2, 0.025),
                 new Drop("sapphire", 1, 1, 0.041), new Drop("gold_ring", 1, 1, 0.01), new Drop("emberpepper_seed", 1, 1, 0.04),
-                new Drop("ore_iron", 1, 3, 0.242), new Drop("ore_duskite", 1, 3, 0.194)).Rank = gangBoss;
+                new Drop("ore_iron", 1, 3, 0.242), new Drop("ore_duskite", 1, 3, 0.194));
             Job(thieving, TheftKind.BreakIn, "breakin_barracks", "Barracks Armoury", 68, 10.0, 106, 30, 130, 6, Coins(73, 135),
                 new Drop("bar_steel", 2, 4, 0.075), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emberpepper_seed", 1, 2, 0.05),
                 new Drop("steel_sword", 1, 1, 0.04), new Drop("duskite_helmet", 1, 1, 0.01),
-                new Drop("ore_iron", 1, 3, 0.536), new Drop("ore_duskite", 1, 3, 0.429)).Rank = gangBoss;
+                new Drop("ore_iron", 1, 3, 0.536), new Drop("ore_duskite", 1, 3, 0.429));
             Chest(thieving, "chest_footlocker", "Knight's Footlocker", 70, 4.5, 49, 20, 100, 5, "lockpick_duskite", Coins(28, 65),
                 new Drop("salmon", 1, 3, 0.25), new Drop("bar_duskite", 1, 2, 0.038), new Drop("emerald", 1, 1, 0.031),
                 new Drop("emberpepper_seed", 1, 2, 0.06), new Drop("gold_ring", 1, 1, 0.02),
-                new Drop("ore_duskite", 1, 3, 0.194)).Rank = gangBoss;
+                new Drop("ore_duskite", 1, 3, 0.194));
             Job(thieving, TheftKind.Heist, "heist_wizard_tower", "Archmage's Tower", 78, 40.0, 470, 60, 260, 12, Coins(626, 1152),
                 new Drop("sapphire", 2, 4, 0.12), new Drop("bar_starsteel", 1, 2, 0.038), new Drop("ruby", 1, 1, 0.25),
                 new Drop("starwheat_seed", 1, 3, 0.10), new Drop("ember_cotton_seed", 1, 3, 0.10), new Drop("diamond", 1, 1, 0.033),
-                new Drop("ore_starsteel", 4, 10, 0.709)).Rank = gangBoss;
+                new Drop("ore_starsteel", 4, 10, 0.709));
             Mark(thieving, "npc_archmage", "Archmage", 80, 5.0, 58, 24, 120, 6, Coins(30, 70),
                 new Drop("glimmerfin", 1, 2, 0.20), new Drop("sapphire", 1, 2, 0.030), new Drop("bar_starsteel", 1, 1, 0.012),
                 new Drop("gold_ring", 1, 1, 0.02), new Drop("starwheat_seed", 1, 1, 0.04),
-                new Drop("ore_starsteel", 1, 3, 0.31)).Rank = gangBoss;
+                new Drop("ore_starsteel", 1, 3, 0.31));
             Job(thieving, TheftKind.BreakIn, "breakin_estate", "Noble Estate", 85, 12.0, 151, 40, 170, 7, Coins(96, 192),
                 new Drop("emerald", 1, 2, 0.056), new Drop("ruby", 1, 1, 0.08), new Drop("starwheat_seed", 1, 2, 0.08), new Drop("ember_cotton_seed", 1, 2, 0.08),
-                new Drop("gold_ring", 1, 1, 0.06), new Drop("diamond", 1, 2, 0.039)).Rank = gangBoss;
+                new Drop("gold_ring", 1, 1, 0.06), new Drop("diamond", 1, 2, 0.039));
             Mark(thieving, "npc_treasurer", "Royal Treasurer", 90, 5.5, 72, 28, 140, 6, Coins(67, 132),
                 new Drop("sapphire", 1, 3, 0.025), new Drop("gold_ring", 1, 1, 0.05), new Drop("bar_starsteel", 1, 2, 0.01),
                 new Drop("moonray", 1, 1, 0.15), new Drop("starwheat_seed", 1, 2, 0.04),
-                new Drop("ore_starsteel", 1, 3, 0.341)).Rank = gangBoss;
+                new Drop("ore_starsteel", 1, 3, 0.341));
             Chest(thieving, "chest_royal_strongbox", "Royal Strongbox", 92, 5.5, 74, 30, 150, 6, "lockpick_starsteel", Coins(92, 183),
                 new Drop("ruby", 1, 1, 0.034), new Drop("bar_starsteel", 1, 2, 0.025), new Drop("gold_ring", 1, 1, 0.05),
                 new Drop("diamond", 1, 1, 0.026),
-                new Drop("ore_starsteel", 1, 3, 0.341)).Rank = gangBoss;
+                new Drop("ore_starsteel", 1, 3, 0.341));
             Job(thieving, TheftKind.Heist, "heist_royal_treasury", "Royal Treasury", 95, 60.0, 828, 80, 350, 15, Coins(1930, 3474),
                 new Drop("gold_ring", 2, 4, 0.30), new Drop("ruby", 1, 2, 0.25), new Drop("diamond", 1, 1, 0.29),
-                new Drop("starwheat_seed", 2, 4, 0.10), new Drop("moonray", 2, 4, 0.04)).Rank = gangBoss;
+                new Drop("starwheat_seed", 2, 4, 0.10), new Drop("moonray", 2, 4, 0.04));
 
             StealthItems(c, thieving);
         }
@@ -424,8 +423,8 @@ namespace Lemrov
 
         /// <summary>
         /// Cartography: one survey node per terrain on the world map (WorldMap). A survey works the nearest tile of its
-        /// terrain in reach (or the one the player picks); Cartography.SurveysAt(level) chart it (20 on Grassland) and open the land around it. A Surveyor's raft
-        /// (Crafting) opens the lake; only a ship (Sailing's Captain rank) reaches the tower isle.
+        /// terrain in reach (or the one the player picks); Cartography.SurveysAt(level) chart it (20 on Grassland) and open the land around it. Only a ship
+        /// (Sailing 60) reaches the tower isle.
         /// </summary>
         static void CartographySkill(GameContent c)
         {
@@ -454,7 +453,7 @@ namespace Lemrov
                 n.Survey = new SurveyDef { Terrain = t.T, Surveys = Cartography.SurveysAt(t.Lvl) };
             }
             // The tower isle is out at sea: only a ship gets you there.
-            s.Node("survey_tower_isle").Survey = new SurveyDef { Terrain = 'Z', Surveys = Cartography.SurveysAt(85), NeedsSkill = "sailing", NeedsRank = Ranks.Master, NeedsWhat = "a ship" };
+            s.Node("survey_tower_isle").Survey = new SurveyDef { Terrain = 'Z', Surveys = Cartography.SurveysAt(85), NeedsSkill = "sailing", NeedsLevel = Cartography.DeepSeaLevel, NeedsWhat = "a ship" };
             // Points of interest: a site on one tile, found by charting it, explored once by that terrain's node.
             // Bonus XP is ten of that node's surveys.
             foreach (var p in new[] {
@@ -498,10 +497,6 @@ namespace Lemrov
                 poi.Reward.AddRange(p.Rw);
                 c.PoiList.Add(poi);
             }
-            // Surveyor (40): your own raft, for the lake and everything past it.
-            Career(c, s, "raft", "Raft", "Walk the open country around Lemrov on foot.",
-                "Pole your own raft out onto the lake, and range further afield.", "Hire scouts and a head scout to chart for you.",
-                null, null, new[] { "Wanderer", "Surveyor", "Cartographer" });
         }
 
         static Drop Cargo(Drop d) { d.Cargo = true; return d; }
@@ -510,20 +505,13 @@ namespace Lemrov
         {
             var s = Skill(c, "sailing", "Sailing", SkillKind.Gathering, "#3f8fa8", "#23708a", "sail", "sail the ", "sail");
             s.ForemanTitle = "First Mate"; // the foreman at sea: sails a voyage you pick while you're ashore
-            s.HowTo = "Start on the quay: dock chores (scrubbing, coiling rope, topping off the kegs, loading, tarring) pay a small wage until a ship takes you on at level 10. Then crew other people's boats for a wage as a deckhand, buy a skiff (the Shop, level 40) to sail your own coastal runs, then a ship to captain long voyages and hire a crew. From Skipper, chart the sea on the Cartography map (Chart the Waters) and find new land.";
-            Career(c, s, "skiff", "Skiff", "Crew other people's boats for a wage. The cargo isn't yours.",
-                "Sail your own skiff on short runs and keep the cargo.",
-                "Captain a ship on long voyages, and hire sailors and a First Mate (Shop).", "ship", "Ship",
-                new[] { "Deckhand", "Skipper", "Captain" });
-            var deck = s.Ranks[Ranks.Apprentice];
-            var skip = s.Ranks[Ranks.Practitioner];
-            var capt = s.Ranks[Ranks.Master];
+            s.HowTo = "Start on the quay: dock chores (scrubbing, coiling rope, topping off the kegs, loading, tarring) pay a small wage until a ship takes you on at level 10. Then crew other people's boats for a wage. From level 40 you sail your own skiff and keep the cargo, and from 60 a ship, for long voyages with a hired crew. From level 40, also chart the sea on the Cartography map (Chart the Waters) and find new land.";
 
-            Func<RankDef, string, string, int, double, double, Drop, NodeDef> voyage = (rank, id, name, lvl, sec, xp, pay) =>
+            Func<string, string, string, int, double, double, Drop, NodeDef> voyage = (group, id, name, lvl, sec, xp, pay) =>
             {
-                var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = lvl, ActionSeconds = sec, Xp = xp, Rank = rank.Index, Group = rank.Name });
-                if (rank == skip) n.SceneVerb = "steer"; // the scene shows you at the tiller of your skiff
-                if (rank == capt) n.SceneVerb = "ship"; // ...and your ship, its hired crew at their stations
+                var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = lvl, ActionSeconds = sec, Xp = xp, Group = group });
+                if (group == SkiffVoyages) n.SceneVerb = "steer"; // the scene shows you at the tiller of your skiff
+                if (group == ShipVoyages) n.SceneVerb = "ship"; // ...and your ship, its hired crew at their stations
                 n.Outputs.Add(pay);
                 return n;
             };
@@ -531,7 +519,7 @@ namespace Lemrov
             // in at 50-75% of the rate of its own skill's best node at the voyage's level (aimed at ~62%, at full speed,
             // no upgrades), so sailing feeds the other skills without replacing them. A sea chart rolls only the coins
             // and rare finds again, never the cargo. The SideSourceRates test holds the 75% ceiling.
-            // Apprentice, first: dock chores (mockups/sailing-dock-chores). Menial work on the quay for a wage, before any
+            // First, dock chores (mockups/sailing-dock-chores). Menial work on the quay for a wage, before any
             // ship takes you on; now and then something turns up (side-source rule as the voyages).
             DockChore(s, "dock_scrub_deck", "Scrubbing the Deck", 1, 2.5, 6, Coins(1, 2));
             DockChore(s, "dock_coil_rope", "Coiling Rope", 2, 2.6, 7, Coins(1, 2));
@@ -539,44 +527,44 @@ namespace Lemrov
             DockChore(s, "dock_load_ship", "Loading the Ship", 6, 3.0, 10, Coins(1, 3));
             DockChore(s, "dock_tar_hull", "Tarring the Hull", 8, 3.2, 12, Coins(2, 3));
             // Then crew for a wage, and a share of the hold.
-            voyage(deck, "crew_ferry", "Harbour Ferry Shiphand", 10, 3.5, 13, Coins(2, 4));
+            voyage(CrewJobs, "crew_ferry", "Harbour Ferry Shiphand", 10, 3.5, 13, Coins(2, 4));
             // A share of the catch: the small fish a boat brings in at Fishing 15, together ~62% of a fisher's rate there.
-            voyage(deck, "crew_fishing_boat", "Fishing Boat Shiphand", 15, 3.8, 16, Coins(2, 4))
+            voyage(CrewJobs, "crew_fishing_boat", "Fishing Boat Shiphand", 15, 3.8, 16, Coins(2, 4))
                 .Outputs.Add(Cargo(Drop.Random("Random fish", 1, 1, 0.78, "raw_shrimp", "raw_perch")));
             // A crate from the hold: one or two of a basic material, together ~62% of a copper-seam miner's rate there.
-            voyage(deck, "crew_merchant_ship", "Merchant Ship Shiphand", 25, 4.0, 18, Coins(3, 6))
+            voyage(CrewJobs, "crew_merchant_ship", "Merchant Ship Shiphand", 25, 4.0, 18, Coins(3, 6))
                 .Outputs.Add(Cargo(Drop.Random(null, 1, 2, 0.83, "log_normal", "ore_copper", "ore_tin", "flax")));
-            // Practitioner (your skiff): your own cargo, worth more than the wage.
-            var coast = voyage(skip, "sail_coastal_run", "Coastal Run", 40, 4.5, 24, Drop.AsCargo("raw_trout", 1, 3, 0.194));
+            // Your skiff (40+): your own cargo, worth more than the wage.
+            var coast = voyage(SkiffVoyages, "sail_coastal_run", "Coastal Run", 40, 4.5, 24, Drop.AsCargo("raw_trout", 1, 3, 0.194));
             coast.Outputs.Add(Drop.AsCargo("cotton", 2, 4, 0.2562));
             coast.Outputs.Add(Coins(2, 6));
-            var islands = voyage(skip, "sail_island_hop", "Island Hop", 45, 5.0, 30, Drop.AsCargo("feather", 4, 10, 0.3462));
+            var islands = voyage(SkiffVoyages, "sail_island_hop", "Island Hop", 45, 5.0, 30, Drop.AsCargo("feather", 4, 10, 0.3462));
             islands.Outputs.Add(Drop.AsCargo("sunfruit", 1, 2, 0.1869));
             islands.Outputs.Add(Coins(3, 8));
             islands.Outputs.Add(new Drop("sapphire", 1, 1, 0.02));
             islands.Outputs.Add(new Drop("mint_seed", 1, 1, 0.02));
-            var river = voyage(skip, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.215));
+            var river = voyage(SkiffVoyages, "sail_river_trade", "River Trade", 50, 5.5, 37, Drop.AsCargo("log_maple", 1, 3, 0.215));
             river.Outputs.Add(Drop.AsCargo("coal", 2, 5, 0.367));
             river.Outputs.Add(Drop.AsCargo("ore_silver", 1, 3, 0.298));
             river.Outputs.Add(Coins(3, 8));
             river.Outputs.Add(Drop.AsCargo("bar_iron", 1, 2, 0.08));
-            // Skipper: chart the sea on the Cartography map (Cartography.SeaTerrain), sounding a tile at a time like a survey.
-            // Near waters by skiff; the deep sea needs a Captain's ship (Cartography.InReach). Reaching land across the
+            // By skiff too: chart the sea on the Cartography map (Cartography.SeaTerrain), sounding a tile at a time like a survey.
+            // Near waters by skiff; the deep sea needs a ship (Cartography.DeepSeaLevel). Reaching land across the
             // water is a landfall: Cartography can then survey it. Pays a wage of coins, no cargo.
-            var chart = voyage(skip, Cartography.SeaNodeId, "Chart the Waters", 40, 5.0, 27, Coins(3, 8));
+            var chart = voyage(SkiffVoyages, Cartography.SeaNodeId, "Chart the Waters", 40, 5.0, 27, Coins(3, 8));
             chart.Survey = new SurveyDef { Terrain = Cartography.SeaTerrain, Surveys = Cartography.SurveysAt(40) };
-            // Master (your ship): long voyages for late materials, and seeds from far-off gardens.
-            var trade = voyage(capt, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.215));
+            // Your ship (60+): long voyages for late materials, and seeds from far-off gardens.
+            var trade = voyage(ShipVoyages, "sail_trade_route", "Trade Route", 60, 6.0, 45, Drop.AsCargo("raw_salmon", 1, 3, 0.215));
             trade.Outputs.Add(Drop.AsCargo("ore_gold", 1, 3, 0.291));
             trade.Outputs.Add(Coins(8, 18));
             trade.Outputs.Add(new Drop("sapphire", 1, 1, 0.027));
             trade.Outputs.Add(new Drop("sage_seed", 1, 1, 0.015));
-            var isles = voyage(capt, "sail_far_isles", "Far Isles", 70, 7.0, 58, Drop.AsCargo("ore_duskite", 1, 3, 0.324));
+            var isles = voyage(ShipVoyages, "sail_far_isles", "Far Isles", 70, 7.0, 58, Drop.AsCargo("ore_duskite", 1, 3, 0.324));
             isles.Outputs.Add(Drop.AsCargo("raw_glimmerfin", 1, 3, 0.298));
             isles.Outputs.Add(Coins(15, 35));
             isles.Outputs.Add(new Drop("gold_ring", 1, 1, 0.02));
             isles.Outputs.Add(new Drop("thyme_seed", 1, 1, 0.015));
-            var edge = voyage(capt, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, Drop.AsCargo("ore_starsteel", 1, 3, 0.5));
+            var edge = voyage(ShipVoyages, "sail_edge_of_map", "Edge of the Map", 85, 8.0, 72, Drop.AsCargo("ore_starsteel", 1, 3, 0.5));
             edge.Outputs.Add(Drop.AsCargo("raw_moonray", 1, 2, 0.284));
             edge.Outputs.Add(Coins(25, 55));
             edge.Outputs.Add(new Drop("sapphire", 1, 2, 0.024));
@@ -985,7 +973,7 @@ namespace Lemrov
 
         /// <summary>
         /// Thieving's lockpicks: one tier per metal, five from a bar. A chest (TheftKind.Chest) uses up one per attempt,
-        /// caught or not. The bronze tier keeps the id "lockpicks" (it was once what the Thief rank took).
+        /// caught or not. The bronze tier keeps the id "lockpicks" (there was one kind at first).
         /// </summary>
         static void Lockpicks(GameContent c, SkillDef smithing)
         {
@@ -1004,14 +992,8 @@ namespace Lemrov
             }        }
 
         /// <summary>
-        /// Sailing's voyages. An apprentice crews other people's boats for a wage (coins, a little cargo); a
-        /// practitioner sails a skiff of their own and a master a ship, bringing back cargo for other skills. Each
-        /// rank's nodes share its name as their Group. Both later ranks are boats: the Skiff, then the Ship.
-        /// </summary>
-        /// <summary>
-        /// Farming (Game.Farm.cs): a field in three tiers of plots, one per rank (GameRules.FarmPlotTier): a Farmhand
-        /// works vegetable beds (and does chores, plain nodes, for a wage and now and then a seed), a Farmer adds herb
-        /// planters, a Farm Owner fruit trees. Each crop grows in its own tier's plots (NodeDef.PlotTier) over its time
+        /// Farming (Game.Farm.cs): chores (plain nodes, for a wage and now and then a seed) and a field in three tiers of
+        /// plots (GameRules.FarmPlotTier): vegetable beds, herb planters from level 40 and fruit trees from 60. Each crop grows in its own tier's plots (NodeDef.PlotTier) over its time
         /// (ActionSeconds) on its own and waits ripe for a harvest, which gives a whole grow time's worth of XP at once.
         /// Vegetables feed Cooking (FarmDishes), herbs its teas (Teas), and fruit is eaten raw; a tree keeps fruiting.
         /// </summary>
@@ -1062,7 +1044,7 @@ namespace Lemrov
             Item(c, "plum_sapling", "Plum Sapling", ItemCategory.Resource, 400);
             Item(c, "cherry_sapling", "Cherry Sapling", ItemCategory.Resource, 600);
             Item(c, "starfruit_sapling", "Starfruit Sapling", ItemCategory.Resource, 1000);
-            // Farmhand (rank 0): chores on someone else's farm for a wage, now and then pocketing a seed.
+            // Chores on someone else's farm for a wage, now and then pocketing a seed.
             Chore(farming, "pull_weeds", "Pulling Weeds", 1, 2.5, 6, new Drop("weeds", 1, 2), new Drop("potato_seed", 1, 1, 0.05));
             // Old bones turn up in the furrows: ~190 an hour, ~62% of what a low-level fighter collects (bone totems and
             // staves without fighting).
@@ -1080,7 +1062,7 @@ namespace Lemrov
                 var parts = v.Split(':');
                 farming.Node(parts[0]).SceneVerb = parts[1];
             }
-            // Vegetable beds (tier 0, from Farmhand). Their level is the planting level; 40+ needs the Farmer rank too.
+            // Vegetable beds (tier 0). Their level is the planting level.
             Plot(farming, "potato_patch", "Potato Patch", 0, 1, 600, 120, "potato", "potato_seed", 4, 6);
             CharcoalPatch(c, farming);
             Plot(farming, "onion_patch", "Onion Patch", 0, 8, 900, 200, "onion", "onion_seed", 4, 6);
@@ -1097,7 +1079,7 @@ namespace Lemrov
             Plot(farming, "thyme_planter", "Thyme Planter", 1, 48, 3000, 1180, "thyme", "thyme_seed", 3, 5);
             Plot(farming, "lavender_planter", "Lavender Planter", 1, 52, 3900, 1600, "lavender", "lavender_seed", 3, 5);
             Plot(farming, "moonleaf_planter", "Moonleaf Planter", 1, 56, 4800, 2100, "moonleaf", "moonleaf_seed", 2, 4);
-            // Fruit trees (tier 2, Farm Owner): planted once from a sapling, they fruit again after every harvest.
+            // Fruit trees (tier 2): planted once from a sapling, they fruit again after every harvest.
             Plot(farming, "apple_tree", "Apple Tree", 2, 60, 7200, 3000, "apple", "apple_sapling", 4, 7).Perennial = true;
             Plot(farming, "pear_tree", "Pear Tree", 2, 66, 9000, 3900, "pear", "pear_sapling", 4, 7).Perennial = true;
             Plot(farming, "plum_tree", "Plum Tree", 2, 72, 10800, 4800, "plum", "plum_sapling", 4, 7).Perennial = true;
@@ -1123,7 +1105,7 @@ namespace Lemrov
         public static readonly string[] FarmTierGroups = { "Vegetables", "Herbs", "Fruit trees" };
 
         /// <summary>A farming plot (NodeDef.Plot): planted with one seed in a plot of its tier, grows over growSeconds,
-        /// then gives min..max of its crop per harvest. Its tier is also the rank it needs.</summary>
+        /// then gives min..max of its crop per harvest.</summary>
         static NodeDef Plot(SkillDef s, string id, string name, int tier, int level, double growSeconds, double xp, string crop, string seed, int min, int max)
         {
             var n = Node(s, id, name, level, growSeconds, xp, crop);
@@ -1131,7 +1113,6 @@ namespace Lemrov
             n.Plot = true;
             n.Seed = seed;
             n.PlotTier = tier;
-            n.Rank = tier; // vegetables from Farmhand (40+ get Farmer in Careers), herbs Farmer, trees Farm Owner
             n.Group = FarmTierGroups[tier];
             return n;
         }
@@ -1139,16 +1120,19 @@ namespace Lemrov
         /// <summary>The group Sailing's dock chores are filed under: worked on the quay, so the scene stays moored.</summary>
         public const string DockChores = "Dock chores";
 
-        /// <summary>A deckhand's dock chore (Sailing rank 0): menial work on the quay, for the drops given.</summary>
+        /// <summary>Sailing's voyages: a wage on someone else's boat, your own skiff (level 40+), your ship (60+).</summary>
+        public const string CrewJobs = "Crew jobs", SkiffVoyages = "Your skiff", ShipVoyages = "Your ship";
+
+        /// <summary>A dock chore: menial work on the quay, for the drops given.</summary>
         static NodeDef DockChore(SkillDef s, string id, string name, int level, double seconds, double xp, params Drop[] drops)
         {
-            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp, Rank = Ranks.Apprentice });
+            var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
             n.Outputs.AddRange(drops);
             n.Group = DockChores;
             return n;
         }
 
-        /// <summary>A farmhand's chore (Farming rank 0): work on someone else's farm, for the drops given.</summary>
+        /// <summary>A farm chore: work on someone else's farm, for the drops given.</summary>
         static NodeDef Chore(SkillDef s, string id, string name, int level, double seconds, double xp, params Drop[] drops)
         {
             var n = s.AddNode(new NodeDef { Id = id, Name = name, LevelRequired = level, ActionSeconds = seconds, Xp = xp });
@@ -1159,7 +1143,7 @@ namespace Lemrov
 
         /// <summary>
         /// Sift Weeds (Sifting.cs): 5 Weeds a sift for a chance at a seed you can plant. Runs after every crop exists, as its
-        /// Outputs list every seed it can give (what you actually get follows your level and rank).
+        /// Outputs list every seed it can give (what you actually get follows your level).
         /// </summary>
         static void SiftWeeds(SkillDef farming)
         {

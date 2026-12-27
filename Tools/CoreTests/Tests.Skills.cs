@@ -17,23 +17,22 @@ static partial class Tests
         double grow = g.ActionSeconds(potato);
         Check(g.PlotCount == 15 && g.PlotUnlocked(0) && !g.PlotUnlocked(1) && g.PlotsOpen == 1, "fifteen plots, the first bed open");
         Check(g.PlotEmpty(0) && g.PlotCrop(0) == null, "it starts empty");
-        // Each rank has its tier of plots, and each crop grows in one tier.
+        // Three tiers of plots; each crop grows in one, and needs at least the level its first plot opens at.
         for (int i = 0; i < g.PlotCount; i++) Check(GameRules.FarmPlotTier(i) == i / 5, "plot " + i + " is in tier " + i / 5);
         foreach (var n in content.Skill("farming").Nodes)
-            if (n.Plot) Check(n.Rank >= n.PlotTier && n.Group == ContentDb.FarmTierGroups[n.PlotTier], n.Name + ": its tier's rank and group");
-            else Check(n.Rank == 0 && n.Group == "Farm chores", n.Name + " is a farmhand's chore");
+            if (n.Plot) Check(n.LevelRequired >= GameRules.FarmPlotLevels[n.PlotTier * GameRules.FarmPlotsPerTier] && n.Group == ContentDb.FarmTierGroups[n.PlotTier], n.Name + ": its tier's level and group");
+            else Check(n.Group == "Farm chores", n.Name + " is a farm chore");
         Check(potato.PlotTier == 0 && mint.PlotTier == 1 && apple.PlotTier == 2 && apple.Perennial && !mint.Perennial, "beds, planters, trees");
         string why;
-        g.State.Ranks["farming"] = Ranks.Apprentice; // NewGame starts every skill at its top rank
         g.DevGive("potato_seed", 2);
-        Check(g.CanStartSkill("farming", "pull_weeds") == null, "a farmhand does chores");
+        Check(g.CanStartSkill("farming", "pull_weeds") == null, "chores need no plot");
         g.State.Bank.TryRemove("potato_seed", 2);
         Check(!g.Plant(0, potato.Id, out why) && why.Contains("Potato Seed"), "no seed, no planting: " + why);
         g.DevGive("potato_seed", 2);
         g.DevGive("onion_seed", 1);
         Check(!g.Plant(0, onion.Id, out why) && why.Contains("level " + onion.LevelRequired), "your Farming level decides which seeds you can plant: " + why);
         Check(!g.Plant(1, potato.Id, out why), "not in a locked plot");
-        Check(g.Plant(0, potato.Id, out why) && g.State.Bank.Count("potato_seed") == 1, "a farmhand plants their own bed: " + why);
+        Check(g.Plant(0, potato.Id, out why) && g.State.Bank.Count("potato_seed") == 1, "plant the first bed: " + why);
         Check(!g.Plant(0, potato.Id, out why), "can't plant twice: " + why);
         g.Tick(grow / 2);
         Check(Math.Abs(g.PlotProgress01(0) - 0.5) < 1e-6 && !g.PlotRipe(0), "half grown: " + g.PlotProgress01(0));
@@ -54,7 +53,7 @@ static partial class Tests
         Check(g.PlotEmpty(0), "an empty plot isn't planted by itself");
         Check(!g.StartSkill("farming", potato.Id, out why), "crops aren't started like nodes: " + why);
 
-        // Unlocking: in order within a tier, at a level, for coins; the herb planters need a Farmer, the trees a Farm Owner.
+        // Unlocking: in order within a tier, at a level, for coins; the herb planters from 40, the trees from 60.
         Check(g.CanUnlockPlot(2) != null, "plots open in order");
         Check(g.CanUnlockPlot(1).Contains("level 5"), "the second bed needs Farming 5: " + g.CanUnlockPlot(1));
         g.State.Skill("farming").Xp = XpTable.XpForLevel(5);
@@ -63,12 +62,12 @@ static partial class Tests
         g.DevGive("coins", 10000000);
         long before = g.State.Bank.Count("coins");
         Check(g.UnlockPlot(1, out why) && g.PlotUnlocked(1) && g.State.Bank.Count("coins") == before - GameRules.FarmPlotCosts[1], "unlock the second: " + why);
-        g.State.Skill("farming").Xp = XpTable.XpForLevel(60);
-        Check(g.CanUnlockPlot(5).StartsWith("Needs Farmer rank: buy a Wheelbarrow in the Shop"), "a farmhand has no herb planters: " + g.CanUnlockPlot(5));
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(39);
+        Check(g.CanUnlockPlot(5).Contains("level 40"), "no herb planters at 39: " + g.CanUnlockPlot(5));
         Check(g.CanUnlockPlot(6) != null, "nor the second before the first");
-        g.State.Ranks["farming"] = Ranks.Practitioner;
-        Check(g.UnlockPlot(5, out why) && g.State.Bank.Count("coins") == before - GameRules.FarmPlotCosts[1], "a Farmer opens the first planter, free: " + why);
-        Check(g.CanUnlockPlot(10).StartsWith("Needs Farm Owner rank: buy it in the Shop"), "a Farmer has no orchard: " + g.CanUnlockPlot(10));
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(40);
+        Check(g.UnlockPlot(5, out why) && g.State.Bank.Count("coins") == before - GameRules.FarmPlotCosts[1], "the first planter at 40, free: " + why);
+        Check(g.CanUnlockPlot(10).Contains("level 60"), "no orchard yet: " + g.CanUnlockPlot(10));
         g.DevGive("mint_seed", 2);
         Check(!g.Plant(0, mint.Id, out why) && why.Contains("herb planter"), "herbs don't grow in a vegetable bed: " + why);
         Check(!g.Plant(5, potato.Id, out why) && why.Contains("vegetable bed"), "nor potatoes in a planter: " + why);
@@ -86,9 +85,9 @@ static partial class Tests
         Check(g.HarvestAll() == 3, "harvest all takes every ripe plot");
         Check(g.State.Bank.Count("mint") >= 3, "mint for the teas");
 
-        // A Farm Owner plants a tree once; it fruits again after each harvest, with no new sapling, until uprooted.
-        g.State.Ranks["farming"] = Ranks.Master;
-        Check(g.UnlockPlot(10, out why), "a Farm Owner opens the orchard: " + why);
+        // From 60 you plant a tree once; it fruits again after each harvest, with no new sapling, until uprooted.
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(60);
+        Check(g.UnlockPlot(10, out why), "the orchard at 60: " + why);
         g.DevGive("apple_sapling", 1);
         Check(g.Plant(10, apple.Id, out why) && g.State.Bank.Count("apple_sapling") == 0, "plant the sapling: " + why);
         for (int k = 0; k < 3; k++)
@@ -123,7 +122,7 @@ static partial class Tests
     {
         var g = NewGame();
         var potato = content.Node("farming", "potato_patch");
-        g.State.Skill("farming").Xp = XpTable.XpForLevel(Ranks.PractitionerLevel);
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(40);
         g.DevGive("potato_seed", 10);
         string why;
         g.Plant(0, potato.Id, out why);
@@ -135,7 +134,6 @@ static partial class Tests
         g.UnlockPlot(1, out why);
         g.HarvestAll();
         back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
-        g.State.Ranks["farming"] = Ranks.Practitioner;
         g.UnlockPlot(5, out why);
         back = new Game(content, SaveSerializer.FromJson(SaveSerializer.ToJson(g.State)));
         Check(back.PlotUnlocked(1) && !back.PlotUnlocked(2) && back.PlotUnlocked(5) && back.PlotsOpen == 3, "unlocked plots are saved");
@@ -169,16 +167,15 @@ static partial class Tests
             "v13 save: five growing crops fill the field");
         Check(m.State.Bank.Count("moonmelon_seed") == 1, "the sixth gives its seed back");
 
-        // v14 saves: the field needs the Farmer rank now. One that worked its field keeps it; a fresh one starts as a Farmhand.
-        foreach (var worked in new[] { true, false })
+        // v14 saves: a crop growing keeps growing.
         {
             var e = Json.Parse(SaveSerializer.ToJson(g.State)) as Dictionary<string, object>;
             e["version"] = 14L;
             e["ranks"] = new Dictionary<string, object>();
             e["farm"] = new Dictionary<string, object> { { "open", 1L }, { "plots", new List<object> {
-                new Dictionary<string, object> { { "crop", "potato_patch" }, { "planted", worked }, { "grown", 10.0 } } } } };
+                new Dictionary<string, object> { { "crop", "potato_patch" }, { "planted", true }, { "grown", 10.0 } } } } };
             var v = new Game(content, SaveSerializer.FromJson(Json.Write(e)));
-            Check(v.Rank("farming") == (worked ? Ranks.Practitioner : Ranks.Apprentice), "v14 save " + (worked ? "with" : "without") + " a crop growing: rank " + v.Rank("farming"));
+            Check(v.PlotPlanted(0) && v.PlotCrop(0).Id == "potato_patch" && v.PlotGrown(0) == 10, "v14 save: the crop keeps growing");
         }
 
         // v15 saves: a count of open plots becomes a flag on each, and the farmhand's picking jobs become chores.
@@ -204,9 +201,8 @@ static partial class Tests
         var potato = content.Node("farming", "potato_patch");
         double grow = g.ActionSeconds(potato);
         var f = NewGame();
-        f.State.Ranks["farming"] = 2;
         f.State.Upgrades["farming_worker2"] = 1;
-        f.State.Skill("farming").Xp = XpTable.XpForLevel(Ranks.MasterLevel);
+        f.State.Skill("farming").Xp = XpTable.XpForLevel(GameRules.WorkerLevel);
         Check(f.FarmhandAt(0) == 0, "the farmhand works the only plot");
         f.DevGive("potato_seed", 4);
         string why;
@@ -656,7 +652,7 @@ static partial class Tests
             prev = f.Totem.XpBonus;
         }
         // Searching nests from the bank (no skill or level) gives feathers and sometimes gems (lucky rng: every chance hits).
-        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng()); AllMasters(g);
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new LuckyRng());
         g.State.Bank.Add("bird_nest", 3);
         Check(content.Item("bird_nest").Contents != null && g.CanSearchItem("bird_nest") == null, "nests are searched from the bank at level 1");
         foreach (var sk in content.SkillList) foreach (var n in sk.Nodes) Check(n.Inputs.TrueForAll(i => i.ItemId != "bird_nest"), "no skill node uses nests: " + n.Id);
@@ -817,7 +813,7 @@ static partial class Tests
         Check(made.Count == 12 && made.IsSupersetOf(combos) && made.Contains("glyph_void") && made.Contains("glyph_soul"), "4 basic, 6 combination, 2 top glyphs");
 
         // Inscription bark makes 10 Fire Glyphs per action, birch 5; the pick is saved.
-        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 }); AllMasters(g); // no doubles or keeps
+        var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.99 }); // no doubles or keeps
         g.State.Skill("inscription").Xp = XpTable.XpForLevel(50);
         g.State.Bank.Add("bark_birch", 1);
         g.State.Bank.Add("bark_inscription", 2);
@@ -944,22 +940,20 @@ static partial class Tests
         // For you: only the crops you can plant now, 25% in all, higher crops rarer.
         var g = NewGame(7);
         g.State.Skill("farming").Xp = XpTable.XpForLevel(20);
-        g.State.Ranks["farming"] = Ranks.Apprentice;
         var loot = Sifting.Loot(g);
         Check(loot.Count == 3 && loot[0].ItemId == "potato_seed" && loot[2].ItemId == "cabbage_seed", "level 20: potato, onion, cabbage");
         double total = 0;
         foreach (var d in loot) total += d.Chance;
         Check(Math.Abs(total - GameRules.SiftSeedChance) < 1e-9, "25% in all: " + total);
         Check(loot[0].Chance > loot[1].Chance && loot[1].Chance > loot[2].Chance, "higher crops are rarer");
+        g.State.Skill("farming").Xp = XpTable.XpForLevel(39);
+        Check(!Sifting.Loot(g).Exists(d => d.ItemId == "mint_seed"), "no herbs below 40");
         g.State.Skill("farming").Xp = XpTable.XpForLevel(44);
-        Check(!Sifting.Loot(g).Exists(d => d.ItemId == "mint_seed"), "herbs need the Farmer rank");
-        g.State.Ranks["farming"] = 1;
-        Check(Sifting.Loot(g).Exists(d => d.ItemId == "sage_seed") && !Sifting.Loot(g).Exists(d => d.ItemId == "thyme_seed"), "Farmer at 44: up to sage");
+        Check(Sifting.Loot(g).Exists(d => d.ItemId == "sage_seed") && !Sifting.Loot(g).Exists(d => d.ItemId == "thyme_seed"), "at 44: up to sage");
 
         // In play: 5 weeds a sift; over many sifts about a quarter give a seed, only open ones.
         var h = NewGame(11);
         h.State.Skill("farming").Xp = XpTable.XpForLevel(20);
-        h.State.Ranks["farming"] = Ranks.Apprentice;
         h.State.Bank.Add("weeds", 5 * 4000);
         string why;
         Check(h.StartSkill("farming", sift.Id, out why), "start sifting: " + why);

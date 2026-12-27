@@ -122,7 +122,7 @@ static partial class Tests
     static void ArcanaContent()
     {
         var arc = content.Skill(Wells.SkillId);
-        Check(arc != null && arc.Kind == SkillKind.Processing && arc.HasRanks, "Arcana is a processing career");
+        Check(arc != null && arc.Kind == SkillKind.Processing, "Arcana is a processing skill");
         int wells = 0, alchemy = 0, philters = 0;
         foreach (var n in arc.Nodes)
         {

@@ -254,7 +254,7 @@ namespace Lemrov.Unity.UI
             // At the edge of what's known but asking more of the tile (a level past Homeland, a ship for the deep sea).
             bool edge = Cartography.NextToCharted(st, t) && Cartography.TileLock(game.Content, st, t) != null;
             if (WorldMap.IsSea(t))
-                return edge && n != null && !game.NodeLocked(n) ? TileState.ReachLocked : TileState.Plain; // before Skipper, just water
+                return edge && n != null && !game.NodeLocked(n) ? TileState.ReachLocked : TileState.Plain; // before your skiff, just water
             return edge ? TileState.ReachLocked : TileState.Fog;
         }
 
@@ -388,7 +388,7 @@ namespace Lemrov.Unity.UI
             foreach (var kv in st.MapSurveys) surveyed += kv.Value * (kv.Key + 1);
             foreach (var kv in st.PoiProgress) surveyed += kv.Value * 7;
             surveyed += st.PoisExplored.Count * 1000;
-            // Which nodes are open moves only with levels, ranks and quests (Game.StatVersion).
+            // Which nodes are open moves only with levels and quests (Game.StatVersion).
             if (game.StatVersion != openVersion || !openKnown)
             {
                 openKnown = true;

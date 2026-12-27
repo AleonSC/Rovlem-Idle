@@ -247,8 +247,8 @@ namespace Lemrov.Unity.UI
             Ui.OnClick(fold, e => { foldOpen = !foldOpen; });
             counter.Add(fold);
             foldTip = Banner.DimCard("trade-fold");
-            foldTip.Add(Ui.Text("Stalls pay more as you rank up in their skill: +" + Format.Percent(GameRules.TradeSellPractitioner) + ", then +"
-                + Format.Percent(GameRules.TradeSellMaster), "trade-fold-who"));
+            foldTip.Add(Ui.Text("Stalls pay more as you level their skill: +" + Format.Percent(GameRules.TradeSellGood) + " at " + GameRules.TradeGoodLevel + ", +"
+                + Format.Percent(GameRules.TradeSellBest) + " at " + GameRules.TradeBestLevel, "trade-fold-who"));
             counter.Add(foldTip);
             wall.Add(counter);
             return wall;

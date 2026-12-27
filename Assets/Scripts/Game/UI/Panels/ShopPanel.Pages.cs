@@ -6,7 +6,7 @@ using Lemrov.Util;
 
 namespace Lemrov.Unity.UI
 {
-    // The Skills tab's pages (mockups/shop-phone). Ready to buy: every upgrade and rank flagged NEW, whichever its skill, the skill you're
+    // The Skills tab's pages (mockups/shop-phone). Ready to buy: every upgrade flagged NEW, whichever its skill, the skill you're
     // training first and then the cheapest first. All skills: a named wooden drawer per skill with how many of those it holds.
     // Inside a drawer: what the skill has open, then what is still locked. A search shows what matches from every skill.
     // Landscape puts the goods on the cabinet's shelves as every tab does. Upright, a thing is a line (picture, what it does, a

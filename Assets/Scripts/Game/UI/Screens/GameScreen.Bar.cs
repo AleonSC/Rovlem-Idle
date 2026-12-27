@@ -71,7 +71,7 @@ namespace Lemrov.Unity.UI
                 bool news = false, active = false;
                 foreach (var n in s.Items)
                 {
-                    news |= n.Root.ClassListContains("fresh") || n.Root.ClassListContains("rank-ready") || n.Root.ClassListContains("has-new");
+                    news |= n.Root.ClassListContains("fresh") || n.Root.ClassListContains("has-new");
                     active |= n.Root.ClassListContains("active");
                 }
                 s.Tab.EnableInClassList("fresh", news);

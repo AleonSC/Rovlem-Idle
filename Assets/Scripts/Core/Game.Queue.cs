@@ -124,7 +124,7 @@ namespace Lemrov
             if (why == null) return null;
             var skill = Content.Skill(e.SkillId);
             var node = skill == null ? null : skill.Node(e.NodeId);
-            if (node != null && State.Level(e.SkillId) < node.LevelRequired && Ranks.NodeLock(Content, State, node) == why
+            if (node != null && State.Level(e.SkillId) < node.LevelRequired && NodeLocks.Lock(Content, State, node) == why
                 && QueuePlannedLevel(e) >= node.LevelRequired) return null;
             return why;
         }

@@ -39,8 +39,6 @@ namespace Lemrov
             c.AddPet(new PetDef { Id = ReaperHall.Shade, Name = "Lantern Shade", AllCombat = true, Flavour = "Lights the way to the Hall. Never says where it got the lantern." });
 
             // ---- Shop upgrades for every gathering/processing skill ----
-            // ---- Careers: Apprentice, Practitioner (own workplace, Lv 40), Master (hires, Lv 60) in every non-combat skill ----
-            Careers(c);
 
             Upgrades(c, "woodcutting", "Axe", "woodcutter");
             Upgrades(c, "mining", "Pickaxe", "miner");
@@ -177,9 +175,8 @@ namespace Lemrov
             kh.Description = "+" + Format.Percent(kh.Value) + " " + skill.Name + " speed per level";
 
             prev = null;
-            // Hiring needs the Master rank (level Ranks.MasterLevel), so the first hire opens there.
             foreach (var w in new[] {
-                new { N = 2, Name = "Second", Lvl = Ranks.MasterLevel, Cost = 50000L },
+                new { N = 2, Name = "Second", Lvl = GameRules.WorkerLevel, Cost = 50000L },
                 new { N = 3, Name = "Third", Lvl = 70, Cost = 100000L },
                 new { N = 4, Name = "Fourth", Lvl = 80, Cost = 150000L },
                 new { N = 5, Name = "Fifth", Lvl = 90, Cost = 200000L } })
@@ -362,79 +359,6 @@ namespace Lemrov
                 LevelRequired = 25, BaseCost = 5000, CostGrowth = 1.6, MaxLevel = 10, Value = 0.02,
             });
             ink.Description = "+" + Format.Percent(ink.Value) + " chance per level to keep a Map table draw's materials";
-        }
-
-        /// <summary>
-        /// Every gathering and processing skill's career (Ranks.cs): Apprentice (learn: the nodes below level 40),
-        /// Practitioner (do: sold in the Shop from 40 as a workplace of your own; opens the rest) and Master (direct:
-        /// from 60; hires workers and a foreman). Sailing sets its own first. Thieving, Sailing and Hunter name
-        /// their ranks their own way.
-        /// </summary>
-        static void Careers(GameContent c)
-        {
-            Career(c, c.Skill("woodcutting"), "logging_camp", "Logging Camp", "Fell the small trees in the woods anyone may cut.",
-                "Run your own logging camp and work the big timber.", "Hire woodcutters and a foreman to fell for you.");
-            Career(c, c.Skill("mining"), "mine_cart", "Mine Cart", "Dig the surface rocks with a borrowed pick.",
-                "Open your own claim, with a cart to haul the deep ore out.", "Hire miners and a foreman to work your claim.");
-            Career(c, c.Skill("fishing"), "rowboat", "Rowboat", "Fish the shallows from the shore.",
-                "Row your own boat out to the streams and runs.", "Hire fishers and a foreman to work the water.");
-            Career(c, c.Skill("foraging"), "foragers_basket", "Forager's Basket", "Pick the patches by the road.",
-                "Carry a proper basket to the far hedges and glades.", "Hire foragers and a foreman to pick for you.");
-            Career(c, c.Skill(Bait.SkillId), "hunting_blind", "Hunting Blind", "Set snares in the meadow for pigeons, hares and foxes.",
-                "Hide in a blind of your own: beavers and deer, and later wolves and bears.", "Lead the hunt: hire trappers and a foreman to work your traps.",
-                null, null, new[] { "Trapper", "Tracker", "Huntmaster" });
-            Career(c, c.Skill("thieving"), "crowbar", "Crowbar", "Lift purses in town and pick the locks of small chests.",
-                "With a crowbar of your own, break into townhouses and shops, and rob couriers, nobles and bankers.",
-                "Run a gang: pull heists, take on the richest marks and hire pickpockets to steal for you.",
-                null, null, new[] { "Cutpurse", "Thief", "Gang Boss" });
-            Career(c, c.Skill("smithing"), "bellows", "Bellows", "Smelt and hammer bronze at someone else's forge.",
-                "Fire your own forge with a bellows: iron and better.", "Hire smiths to work your forge.");
-            Career(c, c.Skill("cooking"), "iron_stove", "Iron Stove", "Cook shrimp at the inn's hearth.",
-                "Cook the better fish on a stove of your own.", "Hire cooks to run your kitchen.");
-            Career(c, c.Skill("crafting"), "tool_chest", "Tool Chest", "Carve the simple pieces at a shared bench.",
-                "Work from your own tool chest: the finer gear, totems and boats.", "Hire crafters to work your benches.");
-            Career(c, c.Skill("inscription"), "scribes_desk", "Scribe's Desk", "Copy the basic glyphs in the scriptorium.",
-                "Write at your own desk: the stronger glyphs.", "Hire scribes to copy for you.");
-            Career(c, c.Skill("fletching"), "fletchers_bench", "Fletcher's Bench", "String simple bows and fletch plain arrows at the bowyer's.",
-                "Work at your own bench: the finer bows, steel heads and better.", "Hire fletchers to fill your quivers.");
-            Career(c, c.Skill("farming"), "wheelbarrow", "Wheelbarrow", "Do chores on other people's farms and grow vegetables in beds of your own.",
-                "Farm in earnest, with a barrow to haul the harvest: herb planters for the teas.",
-                "Run your own farm: plant fruit trees, and hire farmhands to harvest the plots for you.",
-                null, null, new[] { "Farmhand", "Farmer", "Farm Owner" });
-            Career(c, c.Skill("husbandry"), "hay_rack", "Hay Rack", "Do chores in other people's barns and keep a few hens in a small pen of your own.",
-                "Keep a herd, with a hay rack to feed it: a medium pen for goats, sheep and pigs.",
-                "Run your own ranch: a large pen for cattle, and hire stablehands to work the barn for you.",
-                null, null, new[] { "Stablehand", "Herder", "Rancher" });
-            Career(c, c.Skill(Devotion.SkillId), "altar", "Altar", "Tend the temple's kindling pyres for the priests.",
-                "Raise an altar of your own and burn the great pyres.", "Lead a temple: acolytes keep your pyres burning.",
-                null, null, new[] { "Acolyte", "Priest", "High Priest" });
-            Career(c, c.Skill("herblore"), "apothecary_table", "Apothecary Table", "Grind weeds and berries for the village apothecary.",
-                "Set up an apothecary table of your own and brew the strong potions.", "Run an apothecary: hire herbalists to keep the cauldrons bubbling.");
-            Career(c, c.Skill(Wells.SkillId), "arcane_lectern", "Arcane Lectern", "Cast the simple spells for the village wise woman.",
-                "Study at an arcane lectern of your own: the stronger wells, transmutations and philters.", "Run a circle of your own: hire adepts to keep the spells going.");
-            Career(c, c.Skill(Home.SkillId), "carpenters_bench", "Carpenter's Bench", "Knock together stools and shelves in a borrowed yard.",
-                "Work at a carpenter's bench of your own: the finer furniture, beds and staircases.",
-                "Run a building firm: hire builders to keep the saws going.", null, null, new[] { "Apprentice", "Carpenter", "Master Builder" });
-        }
-
-        /// <summary>
-        /// Gives a skill the three ranks (once) and files its level 40+ nodes under Practitioner. thingId and thing: what the
-        /// Shop sells the Practitioner rank as (its picture in Art/Items, its line in Descriptions.cs, its name), and
-        /// masterId and masterThing the Master rank, where it isn't just the rank. names: the skill's own three rank names
-        /// (null for Apprentice, Practitioner, Master).
-        /// </summary>
-        static void Career(GameContent c, SkillDef s, string thingId, string thing, string learn, string doText, string direct,
-            string masterId = null, string masterThing = null, string[] names = null)
-        {
-            if (!s.HasRanks)
-            {
-                var nm = names ?? Ranks.Names;
-                s.AddRank(new RankDef { Name = nm[0], About = "Learn: " + learn });
-                s.AddRank(new RankDef { Name = nm[1], Level = Ranks.PractitionerLevel, ThingId = thingId, Thing = thing, Cost = Ranks.PractitionerCost, About = "Do: " + doText });
-                s.AddRank(new RankDef { Name = nm[2], Level = Ranks.MasterLevel, ThingId = masterId, Thing = masterThing, Cost = Ranks.MasterCost, About = "Direct: " + direct });
-            }
-            foreach (var n in s.Nodes)
-                if (n.Rank == 0 && n.LevelRequired >= Ranks.PractitionerLevel) n.Rank = Ranks.Practitioner;
         }
     }
 }

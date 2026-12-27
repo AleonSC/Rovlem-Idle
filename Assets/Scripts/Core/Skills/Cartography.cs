@@ -14,9 +14,9 @@ namespace Lemrov
         /// <summary>Surveys to chart one tile of this terrain (and to explore a point of interest on it): more for
         /// higher land (<see cref="Cartography.SurveysAt"/>), so charting keeps pace with the level curve.</summary>
         public int Surveys = Cartography.BaseSurveys;
-        /// <summary>Land you can't walk to (an island at sea): reached only with this skill at <see cref="NeedsRank"/>. Null for none.</summary>
+        /// <summary>Land you can't walk to (an island at sea): reached only with this skill at <see cref="NeedsLevel"/>. Null for none.</summary>
         public string NeedsSkill;
-        public int NeedsRank;
+        public int NeedsLevel;
         /// <summary>What reaching it takes, for the lock text ("a ship").</summary>
         public string NeedsWhat;
     }
@@ -267,8 +267,8 @@ namespace Lemrov
     public static class Cartography
     {
         public const string SkillId = "cartography";
-        /// <summary>The sea: charted by Sailing's survey node (its <see cref="SurveyDef.Terrain"/>), from its Skipper rank.
-        /// Near waters (<see cref="WorldMap.NearWaters"/> of land) take a skiff; the deep sea a Captain's ship.</summary>
+        /// <summary>The sea: charted by Sailing's survey node (its <see cref="SurveyDef.Terrain"/>).
+        /// Near waters (<see cref="WorldMap.NearWaters"/> of land) take a skiff; the deep sea a ship (<see cref="DeepSeaLevel"/>).</summary>
         public const char SeaTerrain = WorldMap.Sea;
         public const string SeaSkillId = "sailing", SeaNodeId = "sail_chart_waters";
         /// <summary>Past Homeland, land needs this level plus <see cref="LevelPerStep"/> per step from its edge (and at
@@ -383,7 +383,7 @@ namespace Lemrov
         /// <summary>Can the player get to this kind of land at all (a ship for the tower isle)?</summary>
         public static bool CanReach(GameState s, SurveyDef survey)
         {
-            return survey.NeedsSkill == null || Ranks.Of(s, survey.NeedsSkill) >= survey.NeedsRank;
+            return survey.NeedsSkill == null || s.Level(survey.NeedsSkill) >= survey.NeedsLevel;
         }
 
         /// <summary>Not charted yet, and a survey could start on it now.</summary>
@@ -396,14 +396,13 @@ namespace Lemrov
             if (!near && WorldMap.Distance[tile] != WorldMap.Unreachable) return false;
             var node = NodeFor(c, WorldMap.At(tile));
             if (node == null || !CanReach(s, node.Survey)) return false;
-            // Past Homeland and out on the deep sea a tile needs more than its node: a higher level, and a ship.
+            // Past Homeland and out on the deep sea a tile needs a higher level than its node.
             int lvl = TileLevel(c, tile);
             if (lvl > node.LevelRequired && s.Level(node.SkillId) < lvl) return false;
-            if (WorldMap.DeepSea(tile) && Ranks.Of(s, SeaSkillId) < Ranks.Master) return false;
             return near || node.Survey.NeedsSkill != null; // not next to charted land: only by sea
         }
 
-        /// <summary>Why a survey node can't run (on top of level and rank), or null. Normal nodes: always null.</summary>
+        /// <summary>Why a survey node can't run (on top of its level), or null. Normal nodes: always null.</summary>
         public static string Lock(GameContent c, GameState s, NodeDef node)
         {
             string why;
@@ -428,8 +427,7 @@ namespace Lemrov
                 if (explain)
                 {
                     var sk = c.Skill(sv.NeedsSkill);
-                    string rank = sk != null && sv.NeedsRank < sk.Ranks.Count ? sk.Ranks[sv.NeedsRank].Name : "rank " + sv.NeedsRank;
-                    reason = "Needs " + sv.NeedsWhat + ": requires " + (sk != null ? sk.Name : sv.NeedsSkill) + "'s " + rank + " rank";
+                    reason = "Needs " + sv.NeedsWhat + ": requires " + (sk != null ? sk.Name : sv.NeedsSkill) + " level " + sv.NeedsLevel;
                 }
                 return false;
             }
@@ -465,13 +463,12 @@ namespace Lemrov
             return false;
         }
 
-        /// <summary>Why this tile can't be worked though its node may be open: past Homeland's level, or the deep sea
-        /// without a ship. Null when the tile itself asks nothing more.</summary>
+        /// <summary>Why this tile can't be worked though its node may be open: past Homeland's level, or the deep sea's.
+        /// Null when the tile itself asks nothing more.</summary>
         public static string TileLock(GameContent c, GameState s, int tile)
         {
             var node = WorldMap.InRange(tile) ? NodeFor(c, WorldMap.At(tile)) : null;
             if (node == null) return null;
-            if (WorldMap.DeepSea(tile) && Ranks.Of(s, SeaSkillId) < Ranks.Master) return "The deep sea needs a ship: Sailing's Captain rank";
             int lvl = TileLevel(c, tile);
             var sk = c.Skill(node.SkillId);
             if (lvl > node.LevelRequired && s.Level(node.SkillId) < lvl) return "Needs " + (sk != null ? sk.Name : node.SkillId) + " level " + lvl;

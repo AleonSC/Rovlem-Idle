@@ -159,7 +159,7 @@ static partial class Tests
         Run("Dev tool: give and take pets", DevPets);
         Run("Dev tool: finish, step and reset quests", DevQuests);
         Run("Dev tool: infinite resources", DevInfinite);
-        Run("Dev tool: max and reset skill levels and ranks", DevLevels);
+        Run("Dev tool: max and reset skill levels", DevLevels);
         Run("Cartography: map, reach, targets", CartographyMap);
         Run("Cartography: surveys chart tiles and open the land around", CartographyCharting);
         Run("Cartography: raft and ship locks", CartographyLocks);
@@ -215,7 +215,7 @@ static partial class Tests
         Run("Thieving: hit range leans low with proficiency", TheftHitRange);
         Run("Thieving offline", TheftOffline);
         Run("Thieving: Stature and teas", StatureTeas);
-        Run("Thieving: ranks and kinds of job", TheftKinds);
+        Run("Thieving: kinds of job and the levels they start at", TheftKinds);
         Run("Thieving: a lockpick per chest attempt", ChestPicks);
         Run("Queue: steps run in order", QueueSteps);
         Run("Queue: step count and progress of a run", QueueRunCount);
@@ -282,7 +282,7 @@ static partial class Tests
         Run("Totems: one per wood, logs + feathers/bones + the wood's gem, better wood better totem", TotemWoodRules);
         Run("Saves: v21 tiered totems become their wood's one totem", MigrateV21Totems);
         Run("Overtime: needs workers, cost, speed, runs down only while training, cap, save", OvertimeRules);
-        Run("Temp worker: from Practitioner, cost, x2 items not XP, runs down while training, cap, save, ticks, hire refunds", TempWorkerRules);
+        Run("Temp worker: from level 40, cost, x2 items not XP, runs down while training, cap, save, ticks, hire refunds", TempWorkerRules);
         Run("Foreman: shop, assign, 25% rate, no XP, rests while you train, overtime, ticks, save, offline", ForemanRules);
         Run("Crafting: every sell-only item now has a use; jewellery slots", CraftingUses);
         Run("Gems: a rock, a ring and a use each", GemRules);
@@ -297,7 +297,8 @@ static partial class Tests
         Run("Saves: v30 renames each robe to its tier's new set", MigrateV30Robes);
         Run("Saves: v31 moves each replaced set and its material to its tier's new one", MigrateV31Sets);
         Run("Saves: v32 renames Hunter's Crocskin Boots to Mirecroc Boots", MigrateV32Mirecroc);
-        Run("Saves: v33 rank items claim their rank, or make it free; spares pay out; their recipes go", MigrateV33RankItems);
+        Run("Saves: v33 rank items pay out; their recipes go", MigrateV33RankItems);
+        Run("Saves: v35 ranks go: nothing closes, workers stay, things kept for a rank pay out", MigrateV35Ranks);
         Run("Saves: v34 parchment moves from Inscription to Cartography", MigrateV34Parchment);
         Run("Saves: v19 turns bought Golden Rams into Bison, Cloud Sheep into Golden Rams", MigrateV19Rams);
         Run("Save: v22 Cartography tools become spyglasses", MigrateV22Spyglass);
@@ -343,10 +344,9 @@ static partial class Tests
         Run("Tutorial: the guide points at the next open goal, one at a time", TutorialGuide);
         Run("UI tour: offered once when First Day ends, finished or skipped", UiTourOffer);
         Run("ItemGained fires for gains, not moves", ItemGainedEvent);
-        Run("Ranks: Sailing's career, apprentice to master; only a master hires; save", SailingRanks);
-        Run("Ranks: every trade has a career; bought at 40 and 60; old saves seeded", Careers);
-        Run("Ranks: Validate catches a broken career", RanksValidate);
-        Run("Ranks: the shop says what each rank does; what it sells is no item", RankShelf);
+        Run("Sailing: dock chores, crew jobs, your skiff from 40, your ship from 60", SailingGroups);
+        Run("Levels: a node opens at its level with nothing to buy; hires from 60, a temp worker from 40", LevelsOpenEverything);
+        Run("Levels: Validate catches a crop or animal below its first plot or slot", PlotLevelsValidate);
         Run("Exchange: buying then selling back never makes coins; big trades move their own price", ExchangeNoArbitrage);
         Run("Exchange: turning the clock back can't bring back an old price", ExchangeClockBack);
         Run("Offline: idle time still restocks the Exchange and fades pressure", OfflineIdleExchange);
@@ -403,7 +403,7 @@ static partial class Tests
         Run("Trading Post: nothing can be bought and sold back at a profit", TradingPostNoProfitLoop);
         Run("Trading Post: buying this restock's stock; restocks 4 hours on; saved", TradingPostBuy);
         Run("Trading Post: every 4 hours each stall offers a new third of its goods", TradingPostRotation);
-        Run("Trading Post: stalls pay +25% at Practitioner, +50% at Master", TradingPostSell);
+        Run("Trading Post: stalls pay +25% from level 40, +50% from 60", TradingPostSell);
         Run("Trading Post: Sell all sells a stall's goods, but not locked items or your combat food", TradingPostSellAll);
         Run("Trading Post: exploring its point of interest on the map opens it", TradingPostFoundOnTheMap);
         Run("Trading Post: the dev tool opens it", TradingPostDev);
@@ -414,7 +414,7 @@ static partial class Tests
         Run("Quests: each finished quest adds its Questing proficiency, which unlocks Questing XP", QuestProficiency);
         Run("Skills: overall proficiency unlocks add xp, speed and extra resource", SkillProficiencyUnlocks);
         Run("Cooking: dishes up to 99, each heals more, and uses every ingredient", CookingReaches99);
-        Run("Farming: a tier of plots per rank; choose a crop your level allows, plant its seed, harvest by hand; unlock plots; trees regrow", FarmPlotsGrow);
+        Run("Farming: three tiers of plots, each from its own level; choose a crop your level allows, plant its seed, harvest by hand; unlock plots; trees regrow", FarmPlotsGrow);
         Run("Farming: time trained counts once while you do a chore and crops grow", FarmTimeCountsOnce);
         Run("Farming: farmhands harvest from the far end, offline the same as online", FarmFarmhands);
         Run("Farming: saves, gloves, and no foreman, overtime or dailies", FarmExtras);
@@ -469,14 +469,12 @@ static partial class Tests
 
     static GameContent content = ContentDb.CreateDefault();
 
-    static Game NewGame(int seed = 1, bool masters = true)
+    static Game NewGame(int seed = 1)
     {
-        // Every area open and every skill at Master rank, so tests can fight, train and hire anything;
-        // AreasOpenInOrder and the Ranks tests cover the locks (pass masters: false).
+        // Every area open, so tests can fight anywhere; AreasOpenInOrder covers the locks.
         var g = new Game(content, GameState.CreateNew("p1", "Test", T0), new SystemRng(seed));
         g.DevOpenAllAreas();
         g.DevClaimShack(); // Construction learned and the house repaired; the Shack tests cover the locks
-        if (masters) AllMasters(g);
         return g;
     }
 
@@ -488,11 +486,6 @@ static partial class Tests
         g.DevOpenDungeons();
         if (m.Id == d.BossId) g.DevSetLevel(SkillIds.Slayer, Math.Max(g.State.Level(SkillIds.Slayer), d.BossSlayerLevel));
         return g.StartDungeon(d.Id, out why);
-    }
-
-    static void AllMasters(Game g)
-    {
-        foreach (var sk in g.Content.SkillList) if (sk.HasRanks) g.State.Ranks[sk.Id] = sk.Ranks.Count - 1;
     }
 
     // ---------------------------------------------------------------
