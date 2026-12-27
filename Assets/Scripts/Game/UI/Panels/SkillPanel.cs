@@ -904,7 +904,7 @@ namespace Lemrov.Unity.UI
 
         /// <summary>The art folder of a skill's drawn node scenes (the blurs are in "&lt;folder&gt;Blur" with "Backdrops"
         /// shortened to "Backdrop"), or null for Fishing's water and skills without node scenes.</summary>
-        static string ArtScenes(string skillId)
+        internal static string ArtScenes(string skillId)
         {
             if (skillId == "woodcutting") return "TreeBackdrops";
             if (skillId == "foraging") return "ForageBackdrops";
@@ -916,7 +916,7 @@ namespace Lemrov.Unity.UI
         static string SceneFile(NodeDef n) { return n.SkillId == Bait.SkillId && n.QuestId == null ? n.Group.ToLowerInvariant() : n.Id; }
 
         /// <summary>A node's own scene, or null when it has none (then the skill's own backdrop shows).</summary>
-        static UnityEngine.Texture2D NodeScene(NodeDef n)
+        internal static UnityEngine.Texture2D NodeScene(NodeDef n)
         {
             string dir = SceneFolder(n);
             if (dir == null && n.SkillId != "fishing") return null; // living light only (LivingNodeScenes)

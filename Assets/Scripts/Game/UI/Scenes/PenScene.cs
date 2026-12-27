@@ -73,6 +73,27 @@ namespace Lemrov.Unity.UI
         /// <summary>The pens below: whose tab is open, and the Choose popup (set by SkillPanel once built).</summary>
         public PenField Field;
 
+        /// <summary>The Queue page's strip (QueueStrip): it shows the pen of the animal you tend, and a click only speeds you up.</summary>
+        internal bool Follow;
+        /// <summary>You're not on stage (walking between two scenes).</summary>
+        internal bool Away;
+        /// <summary>The hour's light on the sprites.</summary>
+        internal Color Light { get { return sky.Tint; } }
+
+        /// <summary>Where you stand beside the animal you tend (the first paddock before that), as <see cref="WorkScene.FindYou"/>.</summary>
+        internal bool FindYou(out Vector2 foot, out float size)
+        {
+            size = Frame48;
+            foot = Vector2.zero;
+            if (paddocks.Count == 0 || slotW <= 0) return false;
+            var p = At(game.TendingSlot) ?? paddocks[0];
+            foot = new Vector2(CentreOf(p) - slotW / 2f + YouAt, FrameTop + Frame48);
+            return true;
+        }
+
+        /// <summary>Your frame's left in the paddock.</summary>
+        float YouAt { get { return Mathf.Round(slotW / 2f) + (narrow ? 4 - Body - 17 : -Body - 22) * Scale; } }
+
         /// <summary>True when the skill has pens and their art.</summary>
         public readonly bool Available;
 
@@ -154,7 +175,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Rebuilds the row when another pen's tab is opened or a slot unlocks.</summary>
         void SyncRow()
         {
-            int want = Field != null && Field.Shown >= 0 ? Field.Shown : 0;
+            int want = Follow ? (game.TendingSlot >= 0 ? GameRules.PenTier(game.TendingSlot) : Math.Max(0, tier)) : Field != null && Field.Shown >= 0 ? Field.Shown : 0;
             if (!new Stamp().Add(want).Add(game.PenSlotsOpen(want)).Changed(ref rowStamp)) return;
             if (tier != want) { babyLeft = 0; popLeft = 0; }
             tier = want;
@@ -228,7 +249,7 @@ namespace Lemrov.Unity.UI
         /// <summary>An empty paddock opens its Choose popup; an animal gets the care it needs most.</summary>
         void Clicked(Paddock p, ClickEvent e)
         {
-            if (game.TendingSlot == p.Slot) return; // the scene's own click speeds it up
+            if (Follow || game.TendingSlot == p.Slot) return; // the scene's own click speeds it up
             e.StopPropagation();
             if (game.PenAnimal(p.Slot) == null) { if (Field != null) Field.OpenPicker(p.Slot); return; }
             int care = LowestNeed(p.Slot);
@@ -457,7 +478,7 @@ namespace Lemrov.Unity.UI
                 if (game.TendingSlot == p.Slot) tended = p;
                 Live(p, animal, night, step);
             }
-            Tend(tended);
+            Tend(Away ? null : tended);
             if (tier == GameRules.BreedTier) TickNest();
             SyncCaption();
         }
@@ -588,7 +609,7 @@ namespace Lemrov.Unity.UI
             if (player.parent != p.Root) p.Root.Insert(p.Root.IndexOf(p.Animal), player); // behind the animal
             var clip = careClips[(int)game.TendingCare];
             player.Show(clip, WorkScene.Pose(clip, sinceImpact, Progress));
-            SceneKit.Move(player, Mathf.Round(slotW / 2f) + (narrow ? 4 - Body - 17 : -Body - 22) * Scale, FrameTop);
+            SceneKit.Move(player, YouAt, FrameTop);
             SceneKit.Tint(player, sky.Tint);
         }
 

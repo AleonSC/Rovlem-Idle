@@ -47,10 +47,22 @@
 .queue-legend-text { margin: 0; padding: 0; font-size: 11px; color: var(--text-dim); }
 
 /* Running step: a gold banner card. */
-.queue-running { padding: 14px 16px; margin-bottom: 14px; flex-shrink: 0; }
+.queue-running { padding: 5px; margin-bottom: 14px; flex-shrink: 0; }
+.queue-running-body { padding: 10px 11px 9px 11px; }
+/* You at the running step's place (QueueStrip.cs): the skill pages' scene, 5 px in as there. Two places slide by, side by side, with a
+   gold seam between them. */
+.queue-strip { height: 144px; flex-shrink: 0; overflow: hidden; background-color: var(--bg-deep); }
+.queue-place { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.queue-place > .work-scene { margin: 0; border-width: 0; border-radius: 0; }
+.queue-place-plain { background-size: cover; background-position-x: center; background-position-y: bottom; background-repeat: no-repeat; overflow: hidden; }
+.queue-place-you { position: absolute; left: 40%; bottom: 0; }
+.queue-walker { position: absolute; left: 0; bottom: 0; transform-origin: left bottom; }
+.queue-strip-seam { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background-color: var(--gold); border-left-width: 1px; border-right-width: 1px; border-color: var(--bg-deep); }
+/* The step's place behind the page (QueueBackdrop.cs), from edge to edge. */
+.queue-backdrop { position: absolute; left: -24px; right: -24px; top: -20px; bottom: 0; overflow: hidden; }
+.portrait .queue-backdrop { left: -10px; right: -10px; top: -12px; }
+.queue-backdrop > .node-backdrop, .queue-backdrop > .node-backdrop-tall { bottom: 0; }
 .queue-now-row { flex-direction: row; align-items: center; }
-.queue-now-frame { width: 64px; height: 64px; margin-right: 14px; }
-.queue-now-frame > .queue-now-icon { width: 48px; height: 48px; }
 .queue-now-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
 .queue-now-kicker { flex-direction: row; align-items: center; }
 .queue-now-gem { width: 7px; height: 7px; margin: 0 8px 0 1px; }
@@ -79,7 +91,7 @@
 .queue-box-bar.cap-bar > .bar-fill { background-color: var(--border-light); }
 
 /* Nothing running: centred, the queue's art in a well, a title and a hint (also "Paused"). */
-.queue-running.idle { padding: 26px; }
+.queue-running.idle > .queue-running-body { padding: 21px; }
 .queue-running.idle > .queue-running-body { align-items: center; }
 .queue-idle-well { width: 56px; height: 56px; margin-bottom: 10px; }
 .queue-idle-well > .queue-idle-icon { width: 40px; height: 40px; }
@@ -204,10 +216,8 @@
 .portrait .queue-now-row { flex-wrap: wrap; }
 /* The name keeps most of the row, so the "UNTIL ..." tag drops to its own line instead of squeezing the name. */
 .portrait .queue-now-col { min-width: 60%; }
-.portrait .queue-now-frame { width: 52px; height: 52px; margin-right: 12px; }
-.portrait .queue-now-frame > .queue-now-icon { width: 40px; height: 40px; }
 .portrait .queue-now-name { font-size: 18px; }
-.portrait .queue-now-stop { margin: 8px 0 0 64px; }
+.portrait .queue-now-stop { margin: 8px 0 0 0; }
 .portrait .queue-boxes { flex-direction: column; }
 .portrait .queue-box { flex-grow: 0; flex-shrink: 0; flex-basis: auto; } /* stacked: basis 0 collapsed them to no height */
 .portrait .queue-box.goal { margin: 0 0 8px 0; }

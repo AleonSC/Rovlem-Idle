@@ -1,6 +1,6 @@
 # The action queue as a living strip (mockup)
 
-Not built. The running step's card on the Queue page gets the skill pages' animation strip, and the page takes the step's backdrop.
+**Built** with "slide across" (`QueueStrip.cs`, `QueueBackdrop.cs`; see DECISIONS.md, 2026-12-27). The running step's card on the Queue page gets the skill pages' animation strip, and the page takes the step's backdrop.
 
 - **The strip** shows you at the running step's own place (the game's scenes, 3x).
 - **When the queue pops** you put the tool away, walk off the right edge and into the next place, then start work there. About 6 seconds.

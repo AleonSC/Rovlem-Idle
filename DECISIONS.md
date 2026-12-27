@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-27: The queue page shows you at work, walking from step to step (mockups/queue-scene)
+- Decision: the running step's card gets the animation strip, you walk to the edge and into the next place when a step pops, and the page
+  takes the node's background (its skill's when it has none). Scene change: "Build slide across".
+- Why: "this could make for fun afk visuals".
+- Rejected: fading to black between places.
+- Claude chose while building: the strip is the skill pages' and Combat's own scenes (workers, pet, gear in fights, day and night, loot), so
+  its tags with the step's name and the next one are left out: the card under it says both. The step's icon is gone from the card. The
+  timeline and card scroll with the list, or a small screen had no room left for the steps. Boats slide without a walk, as you're aboard. Reduced motion, or a step that
+  changed while the page was closed, cuts straight to the new place.
+
 ## 2026-12-27: Skill page headers are a row of tiles, one open at a time (mockups/group-tabs)
 - Decision: option A: every group of a skill is a small tile with its picture, name and unlocked count, side by side. "clicking on opens
   up that header but you can only have one open at a time".

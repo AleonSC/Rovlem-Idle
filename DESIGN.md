@@ -654,7 +654,8 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   (older saves) keep their time; nothing new fits until they run down. Each step has a time cap and a goal, and ends at whichever comes
   first: time only, a level, a count (actions or kills, N of any item collected, N of an item used up), or until an
   item drops (or any gear piece; "only if new to me"; a stealth gear piece you own is skipped). The panel shows a
-  24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step's goal and
+  24-hour timeline (solid to each goal's expected finish, faded for the rest of its cap), the running step with you at work in its scene (when the next one starts you walk off the right edge into its place, about
+  6 seconds, only for show), with the page wearing that place's background (the skill's if the node has none), its goal and
   cap, and estimates: time to the goal, or for a find the chance per action and within the cap.
 - **Active play**: clicking the node (or the animal you are tending in a pen) or the action bar advances your own swing by 15%, at most 1 second, so a 2-minute craft takes about 120 clicks, not 7 (the icon square at the bar's left instead opens the skill being trained, or Combat); hired and temp workers keep their own pace. When idle, the bar reads "Idle: Click to resume last activity" and clicking it starts the last action again. In the work scene each worker
   stands over a thin bar of their own swing (red while stunned, purple while knocked out). A one-time tip says so once

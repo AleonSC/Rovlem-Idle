@@ -8,8 +8,9 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// The action queue (mockups/queue-rework): a 24-hour timeline (one segment per step with its art, solid up to the
-    /// expected finish, faded for the rest of its time cap), the running step with its goal and time cap side by side, then
-    /// the waiting steps, one line each (goal chip, cap chip, estimate). Edit opens a step's editor inline
+    /// expected finish, faded for the rest of its time cap), the running step with you at work on it (<see cref="QueueStrip"/>: you
+    /// walk on to the next one's place as it starts) over its goal and time cap side by side, the page wearing that place's
+    /// backdrop (<see cref="QueueBackdrop"/>), then the waiting steps, one line each (goal chip, cap chip, estimate). Edit opens a step's editor inline
     /// (QueuePanel.Editor.cs): its goal (time only, level, a count, until found) and time cap. Runs offline too.
     /// </summary>
     public sealed partial class QueuePanel : Panel
@@ -17,6 +18,8 @@ namespace Lemrov.Unity.UI
         readonly Game game;
         readonly VisualElement runningBox, runningBody;
         readonly VisualElement list;
+        readonly QueueStrip strip;
+        readonly QueueBackdrop backdrop;
         readonly Button startBtn, pauseBtn, clearBtn;
         readonly VisualElement track;
         readonly Label planTime, planFree, planEnd, intro;
@@ -95,24 +98,39 @@ namespace Lemrov.Unity.UI
             legend.Add(Ui.Div("queue-legend-faded"));
             legend.Add(Ui.Text("rest of the time cap (only if the goal runs long)", "queue-legend-text"));
             plan.Add(legend);
-            Root.Add(plan);
+            var scroll = new Carousel("panel-scroll"); // everything under the head: the scene leaves a small screen no room for a list of its own
+            Root.Add(scroll);
+            scroll.Add(plan);
 
             runningBox = Banner.Card("queue-running");
+            strip = new QueueStrip(game);
+            runningBox.Add(strip.Root);
             runningBody = Ui.Div("queue-running-body");
             runningBox.Add(runningBody);
-            Root.Add(runningBox);
-            var scroll = new Carousel("panel-scroll");
+            scroll.Add(runningBox);
             list = Ui.Div("queue-list");
             scroll.Add(list);
-            Root.Add(scroll);
+            backdrop = new QueueBackdrop(game, Root);
         }
 
         public override void OnShow() { dirty = true; }
-        public override void Unbind() { game.QueueChanged -= onQueueChanged; }
+        public override void Unbind()
+        {
+            game.QueueChanged -= onQueueChanged;
+            strip.Unbind();
+        }
+
+        public override void SetPortrait(bool portrait)
+        {
+            strip.SetPortrait(portrait);
+            backdrop.SetPortrait(portrait);
+        }
 
         public override void Refresh()
         {
             if (dirty) { dirty = false; Build(); }
+            strip.Refresh(game.State.QueueActive);
+            backdrop.Refresh(strip.Shown, Time.unscaledDeltaTime);
             int hours = game.QueueHours;
             if (hours != ticksFor) BuildTicks(hours);
             if (hourCheck.Due(1f)) SetHourButton();
@@ -201,7 +219,6 @@ namespace Lemrov.Unity.UI
                 return;
             }
             var row = Ui.Div("queue-now-row");
-            row.Add(Banner.Frame(Icon(q, "queue-now-icon"), "queue-now-frame"));
             var c = Ui.Div("queue-now-col");
             var kick = Ui.Div("queue-now-kicker");
             kick.Add(Banner.Gem("queue-now-gem"));

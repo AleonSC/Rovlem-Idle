@@ -129,6 +129,8 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   (`FitQueuedTime`) and warnings such as "Level 99 needs about 6d 2h; this step ends after 3h" use it. Steps that
   can't start are skipped with a message. Stop or starting something by hand pauses the queue. It runs offline and
   is saved (`item`, `onlyNew` on each step).
+  The page shows the running step's scene (`QueueStrip`: a `WorkScene`, `PenScene` or `CombatScene` held to that step by `Only`,
+  `Follow` or `Pinned`; you walk between two of them while `Away` from both) and its backdrop (`QueueBackdrop`).
 
 ### Economy
 - **Money & shop**: coins come from selling items (Shop → Sell items only: pick an item tile, then set the amount on its sell card and press Sell; the bank has no sell buttons). The coin counter is in the

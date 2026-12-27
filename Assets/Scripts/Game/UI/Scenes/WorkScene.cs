@@ -411,7 +411,7 @@ namespace Lemrov.Unity.UI
         }
 
         /// <summary>Whether the node has scene art (cached: asked every frame).</summary>
-        bool HasArt(NodeDef n)
+        internal bool HasArt(NodeDef n)
         {
             bool has;
             if (!hasArt.TryGetValue(n, out has)) hasArt[n] = has = Clip.Load(n.Id + "_idle") != null;
@@ -504,9 +504,48 @@ namespace Lemrov.Unity.UI
             return null;
         }
 
+        /// <summary>The Queue page's strip (QueueStrip): the one node this scene shows, whatever else you do (null: the skill's
+        /// usual scene). A click on it only ever speeds up your work, it never starts any.</summary>
+        internal NodeDef Only;
+        /// <summary>You're not on stage (walking between two scenes): nobody works, and you and your pet aren't drawn.</summary>
+        internal bool Away;
+
+        /// <summary>You stand on the ground here, so you can walk in and out (not aboard a boat).</summary>
+        internal bool OnFoot { get { return boatKind == null; } }
+        /// <summary>The hour's light on the sprites.</summary>
+        internal Color Light { get { return tintShown; } }
+
+        /// <summary>Where you stand, in the scene's own px: your 48-unit frame's left and bottom, and its size. False before
+        /// layout.</summary>
+        internal bool FindYou(out Vector2 foot, out float size)
+        {
+            foot = Vector2.zero;
+            size = 0f;
+            if (lanes.Count == 0) return false;
+            var l = lanes[0];
+            var at = l.Worker.worldBound;
+            if (float.IsNaN(at.width) || at.width <= 0 || l.Units <= 0) return false;
+            Vector2 a = Root.WorldToLocal(new Vector2(at.xMin, at.yMax)), b = Root.WorldToLocal(new Vector2(at.xMax, at.yMax));
+            foot = a;
+            size = (b.x - a.x) * 48f / l.Units;
+            return true;
+        }
+
+        bool awayShown;
+
+        void SyncAway()
+        {
+            if (Away == awayShown || lanes.Count == 0) return;
+            awayShown = Away;
+            lanes[0].Worker.style.visibility = Away ? Visibility.Hidden : Visibility.Visible; // keeps its room, so the target stays put
+            if (Plant && lanes[0].Creel != null) lanes[0].Creel.style.visibility = Away ? Visibility.Hidden : Visibility.Visible; // the basket on your back
+            if (petSprite != null) petSprite.style.visibility = Away ? Visibility.Hidden : Visibility.Visible;
+        }
+
         NodeDef ActiveNode()
         {
             var sa = game.CurrentAction as SkillAction;
+            if (Away || Only != null && (sa == null || sa.Node != Only)) return null;
             return sa != null && sa.Skill == skill ? sa.Node : null;
         }
 
@@ -1049,7 +1088,7 @@ namespace Lemrov.Unity.UI
 
         void OnCompleted(ActionCompletedInfo info)
         {
-            if (game.IsSimulating || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
+            if (game.IsSimulating || Away || info.SkillId != skill.Id || node == null || info.NodeId != node.Id || Root.panel == null || lanes.Count == 0) return;
             // Each lane is one crew member (SkillAction's crew: you first).
             var lane = lanes[Math.Min(info.Member, lanes.Count - 1)];
             if (info.Mirrored) { Mirrored(lane, info); return; }
@@ -1101,7 +1140,7 @@ namespace Lemrov.Unity.UI
 
         void OnLevelUp(string skillId, int level)
         {
-            if (game.IsSimulating || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
+            if (game.IsSimulating || Away || skillId != skill.Id || Root.panel == null || lanes.Count == 0) return;
             var layer = lanes[0].Popups;
 
             var flash = Ui.Div("level-flash");
@@ -1357,6 +1396,7 @@ namespace Lemrov.Unity.UI
             if (active == null)
             {
                 // Clicking an idle scene starts working the target shown.
+                if (Only != null) return;
                 string reason;
                 if (node != null) game.StartSkill(skill.Id, node.Id, out reason);
                 return;
@@ -1448,13 +1488,13 @@ namespace Lemrov.Unity.UI
             var active = ActiveNode();
             var boosts = game.Boosts(skill.Id);
             // The foreman runs the crew while you're elsewhere (needs a hired worker to swing and the clips).
-            var fnode = active == null && game.ForemanWorking(skill.Id) ? game.ForemanNode(skill.Id) : null;
+            var fnode = Only == null && active == null && game.ForemanWorking(skill.Id) ? game.ForemanNode(skill.Id) : null;
             bool fm = fnode != null && HasArt(fnode) && foremanIdle != null && boosts.Workers > 1; // a lane per worker (SyncLanes)
             if (fm && fnode != node) foremanMode = false; // a new node: start the crew's turns afresh
             SetForemanMode(fm);
 
             // Show the active tree (or the foreman's), else keep the last one (or the first tree with art).
-            var want = active != null && HasArt(active) ? active : fm ? fnode : (usual ?? FirstNodeWithArt());
+            var want = Only ?? (active != null && HasArt(active) ? active : fm ? fnode : (usual ?? FirstNodeWithArt()));
             if (want != null && want.QuestId == null) usual = want;
             if (want != node)
             {
@@ -1489,6 +1529,7 @@ namespace Lemrov.Unity.UI
             }
             SyncLanes(boosts); // workers, tool tier, the node (its scene verb, a ship) or the foreman pick the clips
             SyncPet();
+            SyncAway();
             TickPet(dt);
 
             int n = lanes.Count;

@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-27
 
+- Queue page: you can watch yourself work. The running step shows its scene, and when the next step starts you walk off the edge and into the next place. The new step starts at once; the walk is only for show
+- The Queue page's background is the running step's own place (its tree, water, hunting land, sea or combat area), or its skill's if it has none
+- The Queue page's timeline and running step now scroll together with the steps under them
 - Skill pages: the headers (Copper, Bronze, Iron...) are a row of small tiles now, all in view at once. Click one to see what's in it; only one is open at a time, and clicking it again closes it. A tile shows how much of it you've unlocked, or the level it opens at, and the one you're working in wears the skill's icon
 - A skill page opens at what you're working on, else where you left it
 - The two arrow buttons beside the list fold or unfold the open group's cards

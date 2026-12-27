@@ -64,6 +64,35 @@ namespace Lemrov.Unity.UI
         /// <summary>What to show when not fighting: the picked area or dungeon and its first monster (ids).</summary>
         public string IdlePlace, IdleMonster;
 
+        /// <summary>The Queue page's strip (QueueStrip): it only ever shows <see cref="IdlePlace"/> and its foe, whatever else you fight.</summary>
+        internal bool Pinned;
+        /// <summary>You're not on stage (walking between two scenes): the foe waits, and you aren't drawn.</summary>
+        internal bool Away;
+        bool awayShown;
+
+        /// <summary>The fight this scene shows: the current one, unless it's somewhere else than a pinned scene's or you're away.</summary>
+        CombatAction Fight()
+        {
+            var ca = game.CurrentAction as CombatAction;
+            if (ca == null || Away) return null;
+            if (Pinned && (ca.Dungeon != null ? ca.Dungeon.Id != IdlePlace : ca.Monster.Id != IdleMonster)) return null;
+            return ca;
+        }
+
+        /// <summary>What happens in the fight isn't in this scene.</summary>
+        bool Elsewhere { get { return Away || Pinned && Fight() == null; } }
+
+        /// <summary>The scene's light on you.</summary>
+        internal Color Light { get { return youLit; } }
+
+        /// <summary>Where you stand, as <see cref="WorkScene.FindYou"/>.</summary>
+        internal bool FindYou(out Vector2 foot, out float size)
+        {
+            size = FramePx;
+            foot = new Vector2(PlayerX() - PlayerBody, Root.resolvedStyle.height - 2f); // combat.uss .combat-fighter-you
+            return stage.resolvedStyle.width > 0;
+        }
+
         string shownPlace;
         bool shownBg, shownLiving;
         /// <summary>The area in living light, in place of the still strip while the setting is on; it lights the fighters.</summary>
@@ -204,7 +233,7 @@ namespace Lemrov.Unity.UI
 
         void OnHit(CombatHitInfo h)
         {
-            if (game.IsSimulating || Root.panel == null) return;
+            if (game.IsSimulating || Root.panel == null || Elsewhere) return;
             // A bleed tick or a stunned turn: only a splat, no swing.
             if (h.Bleed) { monsterSplatPops.Splat(h.Damage.ToString(), h.StyleId == SkillIds.Magic ? "splat-burn" : "splat-bleed", false, 30 + (float)rand.NextDouble() * 30, 0.9f); return; }
             // A philter's: the last kill's leftover (Storm) on the monster that just came; what fell away (Void) as the blow lands.
@@ -266,7 +295,7 @@ namespace Lemrov.Unity.UI
 
         void OnKilled(string killed)
         {
-            if (game.IsSimulating || Root.panel == null) return;
+            if (game.IsSimulating || Root.panel == null || Elsewhere) return;
             // Only the kill's own drops pop (not coins from a sale or a nest search during the fight).
             gained.Clear();
             var ca = game.CurrentAction as CombatAction;
@@ -320,14 +349,14 @@ namespace Lemrov.Unity.UI
 
         void ClickScene()
         {
-            if (!(game.CurrentAction is CombatAction)) return;
+            if (Fight() == null) return;
             game.ActiveClick();
         }
 
         /// <summary>Pulse on every active click, wherever it came from (scene, action bar).</summary>
         void OnActiveClicked()
         {
-            if (game.IsSimulating || Root.panel == null || !(game.CurrentAction is CombatAction)) return;
+            if (game.IsSimulating || Root.panel == null || Fight() == null) return;
             Ui.Pulse(monster, "pulse");
         }
 
@@ -422,7 +451,17 @@ namespace Lemrov.Unity.UI
             pAtk += dt; mAtk += dt; pKnock += dt; mKnock += dt; pHurt += dt; shotT += dt;
 
             var c = game.Content;
-            var ca = game.CurrentAction as CombatAction;
+            var ca = Fight();
+            if (Away != awayShown)
+            {
+                awayShown = Away;
+                player.style.visibility = Away ? Visibility.Hidden : Visibility.Visible;
+            }
+            if (Pinned)
+            {
+                Ui.Show(caption, ca != null);
+                Ui.Show(MonsterPlate, ca != null && !portrait); // a phone's strip has no room for it over the foe
+            }
             var area = ca != null && ca.Dungeon == null ? c.AreaOf(ca.Monster.Id) : null;
             ShowPlace(ca != null && ca.Dungeon != null ? ca.Dungeon.Id : area != null ? area.Id : IdlePlace);
             light.Tick(Time.unscaledDeltaTime); // runs on through a crit's freeze
@@ -461,7 +500,7 @@ namespace Lemrov.Unity.UI
             beast.Sprite.Tick(dt);
             float mOff = -Lunge(mAtk, itsReach) + Knock(mKnock, 12f);
             Motion.Move(monster, mx - MonsterBody + mOff, 0);
-            monster.style.opacity = ca == null ? 0.35f
+            monster.style.opacity = ca == null ? (Pinned ? 1f : 0.35f)
                 : mState == MonsterState.Gone && !alive ? Smooth(((float)ca.Respawn01 - 0.6f) / 0.4f) * 0.6f : 1f;
 
             // Projectile: from the bow or staff to the monster's body (down to the small ones, up to the tall ones).
