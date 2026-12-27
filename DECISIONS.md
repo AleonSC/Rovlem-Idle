@@ -12,6 +12,15 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-27: The wiki and Settings open over the page, and wiki sources go to their node
+- Decision: "make it so the settings and wiki arent their own individual tabs, but rather open up a tab sized window that can be
+  closed", and in the wiki "click on the nodes that the items come from to immediately go to that skill and node".
+- Why: "so the player doesnt lose the spot they were in".
+- Claude chose while building: both keep their buttons (sidebar, top bar, search), and pressing one again closes its window. The
+  dimmed page shows round the edge. GO is only on nodes: monsters, shops and quests still open their wiki page, and so does a node
+  you can't get to yet (the tutorial, Construction before the shack). The node's own wiki page is still there through search.
+  (mockups/page-windows)
+
 ## 2026-12-27: Achievements pay fewer coins
 - Decision: "use the suggested numbers". Skill levels 10 / 25 / 50 / 75 / 99 pay 50 / 250 / 2.5K / 15K / 100K (was 100 / 1K / 10K / 50K / 250K); 100 / 1K / 10K actions
   pay 25 / 250 / 2.5K (was the count itself); total level 50 / 100 / 250 / 500 / 1000 pays 500 / 1K / 5K / 20K / 100K (was 5K / 10K / 25K / 50K / 100K); Trader and Big

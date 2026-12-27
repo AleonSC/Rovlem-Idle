@@ -104,6 +104,21 @@ namespace Lemrov.Unity.UI
             if (again) EdgeAct();
         }
 
+        /// <summary>From a wiki page (GameScreen.GoToNode): picks the first of the wall the fog has lifted off, without trying it.</summary>
+        void ShowEdge(EdgeSite site)
+        {
+            edgePick = EdgeSite.None; // so it's a first click, which only picks
+            for (int r = -1; r <= WorldMap.Rows; r++)
+                for (int c = -1; c <= WorldMap.Cols; c++)
+                {
+                    if (WorldEdge.SiteAt(c, r) != site) continue;
+                    PickEdge(c, r);
+                    if (edgePick == EdgeSite.None) continue;
+                    LookAt(c, r);
+                    return;
+                }
+        }
+
         /// <summary>The ribbon: try the picked site, or work faster at it.</summary>
         void EdgeAct()
         {

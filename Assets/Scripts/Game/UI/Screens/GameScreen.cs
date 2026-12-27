@@ -201,8 +201,7 @@ namespace Lemrov.Unity.UI
                 if (game == null) return;
                 menuWindow.Close();
                 moreSheet.Close();
-                Select(WikiKey);
-                ((WikiPanel)panels[WikiKey]).FocusSearch("");
+                ((WikiPanel)OpenPageWindow(WikiKey)).FocusSearch("");
             });
             top.Add(searchButton);
 
@@ -454,11 +453,11 @@ namespace Lemrov.Unity.UI
             moreSheet.Close();
             skillsSheet.Close();
             var st = game.State;
-            string context = "Profile: " + st.ProfileName + " · total level " + st.TotalLevel(game.Content) + " · page: " + shownKey;
+            string context = "Profile: " + st.ProfileName + " · total level " + st.TotalLevel(game.Content) + " · page: " + shownKey + (overKey != null ? " under " + overKey : "");
             FeedbackWindow.Open(Root, toasts, context);
         }
 
-        /// <summary>A top-bar icon that opens a panel (Appearance, Settings, Statistics) instead of a window; lit while shown.</summary>
+        /// <summary>A top-bar icon that opens a page (Appearance, Statistics) or Settings over the page; lit while shown.</summary>
         void PanelIcon(VisualElement row, string key, string title)
         {
             panelIcons[key] = TopIcon(row, Art.Skill(key.Substring(1)), title, () =>
@@ -481,11 +480,12 @@ namespace Lemrov.Unity.UI
             return b;
         }
 
-        /// <summary>Android back: close an open top-bar window, menu or sheet. False if none was open.</summary>
+        /// <summary>Android back: close an open top-bar window, menu or sheet, else the wiki or Settings over the page. False if none was open.</summary>
         public bool CloseWindow()
         {
             foreach (var w in new Window[] { potionWindow, gearWindow, menuWindow, skillsSheet, moreSheet })
                 if (w != null && w.IsOpen) { w.Close(); return true; }
+            if (PageWindowUp) { if (!over.Back()) ClosePageWindow(); return true; }
             return shown != null && shown.Back();
         }
 
@@ -599,6 +599,7 @@ namespace Lemrov.Unity.UI
             dev.Bind(g);
             gainFeed.Bind(g);
             gainFeed.Dock(null); // before the panels holding its lane are thrown away
+            DropPageWindow();
             foreach (var p in panels.Values) p.Unbind();
             panels.Clear();
             shown = leaving = null;
@@ -677,11 +678,10 @@ namespace Lemrov.Unity.UI
         /// <summary>F1: show or hide the dev tools (only while a profile is loaded).</summary>
         public void ToggleDev() { dev.Toggle(); }
 
-        /// <summary>Open a wiki page from anywhere (e.g. the bank's "Open in wiki").</summary>
+        /// <summary>Open a wiki page from anywhere (e.g. the bank's "Open in wiki"), over the page you're on.</summary>
         public void OpenWiki(WikiKind kind, string id)
         {
-            Select(WikiKey);
-            ((WikiPanel)panels[WikiKey]).Open(kind, id);
+            ((WikiPanel)OpenPageWindow(WikiKey)).Open(kind, id);
         }
 
         void RefreshTotems(GameState st)
@@ -840,7 +840,7 @@ namespace Lemrov.Unity.UI
             if (q != lastTopSearch)
             {
                 lastTopSearch = q;
-                if (q.Length > 0) { Select(WikiKey); ((WikiPanel)panels[WikiKey]).SetQuery(q); }
+                if (q.Length > 0) ((WikiPanel)OpenPageWindow(WikiKey)).SetQuery(q);
             }
 
             var action = game.CurrentAction;
@@ -935,6 +935,7 @@ namespace Lemrov.Unity.UI
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);
 
             if (shown != null) { try { shown.Refresh(); } finally { StepSwap(); } } // a page that throws must not stay unseen
+            RefreshPageWindow();
             toasts.Refresh();
             topToasts.Refresh();
             gainFeed.Refresh();

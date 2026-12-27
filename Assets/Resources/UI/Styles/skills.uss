@@ -637,7 +637,7 @@
     background-image: resource("Art/Ui/slot_fill"); -unity-background-scale-mode: stretch-to-fill;
     -unity-background-image-tint-color: var(--panel-3);
 }
-.node-card:hover, .node-card.active, .node-card.just-unlocked, .plot-card:hover { -unity-background-image-tint-color: var(--border); }
+.node-card:hover, .node-card.active, .node-card.just-unlocked, .node-card.found, .plot-card:hover, .plot-card.found { -unity-background-image-tint-color: var(--border); }
 .node-card {
     width: 212px; margin: 0 5px 12px 5px; padding: 0;
     overflow: hidden; border-color: var(--gold-dark); background-color: var(--panel);
@@ -654,6 +654,9 @@
 /* Just unlocked (SkillPanel.NodeCard.Refresh): glows for a few seconds after a bounce. */
 .node-card.just-unlocked { border-color: var(--gold-bright); background-color: var(--panel-active); }
 .node-card.unlock-bounce { scale: 1.06 1.06; }
+/* Come to from its row on a wiki page (SkillPanel.ShowNode): the same glow, on plots and pen slots too. */
+.node-card.found, .plot-card.found { border-color: var(--gold-bright); background-color: var(--panel-active); }
+.node-card.locked.found { opacity: 0.8; }
 /* The tutorial hides what isn't open yet (SkillPanel): locked cards, and a group with none open. */
 .node-card.tutorial-hidden, .node-group.tutorial-hidden { display: none; }
 .node-card.foreman { border-color: var(--gold-dark); }

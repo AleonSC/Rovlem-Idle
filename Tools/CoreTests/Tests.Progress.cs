@@ -647,6 +647,67 @@ static partial class Tests
         Check(TipText(w.Page(w.Find(WikiKind.Node, crops[0].Id), g)).Contains("With compost"), "plot: with compost");
     }
 
+    // A "Where to get it" row for a node takes the player there, when they can get there (Wiki.CanVisit).
+    static void WikiVisit()
+    {
+        var w = new Wiki(content);
+        var g = NewGame();
+        Func<Game, string, string, WikiLine> row = (game, item, label) =>
+        {
+            foreach (var s in w.Page(w.Find(WikiKind.Item, item), game).Sections)
+                foreach (var l in s.Lines) if (l.Label == label) return l;
+            return null;
+        };
+        var copper = row(g, "ore_copper", "Mining: Copper Rock");
+        Check(copper != null && copper.Visit && copper.Link.SkillId == "mining" && copper.Link.Id == "rock_copper", "copper ore: go to the rock");
+        var star = content.Node("mining", "rock_starsteel");
+        Check(g.NodeLocked(star) && row(g, "ore_starsteel", "Mining: " + star.Name).Visit, "one you're too low for still shows on its page");
+        var sift = row(g, Sifting.Crops(content)[0].Seed, "Farming: Sift Weeds");
+        Check(sift == null || sift.Visit, "sifted seeds: go to Sift Weeds");
+
+        // Construction is a locked door until the shack is found.
+        NodeDef saw = null;
+        foreach (var n in content.Skill(Home.SkillId).Nodes) if (saw == null && n.Repair == 0) saw = n;
+        g.State.PoisExplored.Remove(Shack.PoiId); // NewGame has claimed it
+        Check(!Wiki.CanVisit(g, saw), "not before Construction is learned");
+        g.State.PoisExplored.Add(Shack.PoiId);
+        Check(Wiki.CanVisit(g, saw), "then yes");
+        // A hidden node only once it's found; a quest step's own node never (it shows only on its step).
+        foreach (var n in content.HiddenNodes)
+        {
+            Check(!Wiki.CanVisit(g, n), n.Name + ": not found yet");
+            g.State.MapCharted.Add(n.HiddenTile);
+            Check(Wiki.CanVisit(g, n), n.Name + ": found");
+        }
+        foreach (var s in content.SkillList) foreach (var n in s.QuestNodes) Check(!Wiki.CanVisit(g, n), n.Id + ": a quest step");
+
+        // With all that open every node source goes to its node, on the page of the skill that has it, and nothing else does.
+        int go = 0;
+        foreach (var it in content.ItemList)
+            foreach (var s in w.Page(w.Find(WikiKind.Item, it.Id), g).Sections)
+                foreach (var l in s.Lines)
+                {
+                    bool source = s.Title == "Where to get it" && l.Link != null && l.Link.Kind == WikiKind.Node;
+                    Check(l.Visit == source, it.Id + ": " + s.Title + " / " + l.Label);
+                    if (!l.Visit) continue;
+                    go++;
+                    Check(content.Skill(l.Link.SkillId).Nodes.Contains(content.Node(l.Link.SkillId, l.Link.Id)), it.Id + ": " + l.Label + " is on its skill's page");
+                }
+        Check(go > 100, "rows that go to a node: " + go);
+
+        // The tutorial keeps skills, and nodes too high for now, out of sight: those rows open the wiki page as before.
+        var t = NewGame();
+        Tutorial.Begin(content, t.State);
+        Check(!Wiki.CanVisit(t, star), "tutorial: too high, not shown");
+        t.State.Tutorial.Revealed.Remove("mining");
+        var rock = content.Node("mining", "rock_copper");
+        Check(!Wiki.CanVisit(t, rock) && !row(t, "ore_copper", "Mining: Copper Rock").Visit, "tutorial: Mining not opened yet");
+        t.State.Tutorial.Revealed.Add("mining");
+        Check(Wiki.CanVisit(t, rock) && !Wiki.CanVisit(t, content.Node("mining", "rock_tin")), "tutorial: Mining shows only its copper");
+        t.State.Tutorial.Done = true;
+        Check(Wiki.CanVisit(t, content.Node("mining", "rock_tin")), "after it, everything");
+    }
+
     static string DropText(Drop d)
     {
         var r = Rarity.Of(d);

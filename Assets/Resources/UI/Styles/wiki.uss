@@ -44,6 +44,12 @@
 .wiki-chip-link > .book-chip-text { color: var(--book-red); }
 .wiki-chip-link:hover { background-color: var(--book-light); }
 .wiki-summary { margin: 10px 0 0 0; font-size: 13px; color: var(--book-ink-soft); white-space: normal; }
+/* "GO" at the end of a "Where to get it" row that takes you to the node, where other rows have their chevron. */
+.wiki-go {
+    flex-shrink: 0; height: 22px; margin-left: 10px; padding: 0 7px; background-color: var(--book-red); color: var(--book-paper);
+    font-size: 11px; -unity-font-style: bold; letter-spacing: 1px; -unity-text-align: middle-center;
+}
+.wiki-link:hover > .wiki-go { background-color: var(--book-ink); }
 
 /* Upright phones. */
 .portrait .wiki-result { height: 46px; }

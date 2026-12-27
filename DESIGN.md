@@ -701,6 +701,12 @@ Non-combat magic; Sorcery is the combat one. Spells cost glyphs. Three groups:
   keep's hall, castle stone with two tall windows whose light falls across the wall and floor and changes with the hour). Their card shows that place, their level, name and what they were doing; the others show their place, skill and level. Up to 5
   adventurers.
 
+## The wiki and Settings open over your page
+Both are windows the size of a page, not pages of their own: what you were doing stays where it was behind them, and is
+there again when you close them (the X, the back button, a click beside them, or their own button).
+On an item's wiki page, each node under "Where to get it" says GO: one click takes you to that node on its skill's page,
+scrolled into view and lit up for a moment. Nodes too high for you show too; ones you haven't found yet don't.
+
 ## Settings
 Six tabs, each row saying what it does. The title screen's gear opens them too, without what needs an open profile.
 A search box in the header finds settings by any word (name, what they do, their choices or tab) and shows every tab's

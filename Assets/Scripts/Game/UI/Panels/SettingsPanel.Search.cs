@@ -32,7 +32,9 @@ namespace Lemrov.Unity.UI
 
         public override void SetPortrait(bool portrait)
         {
-            if (!title) (portrait ? searchUnder : searchRight).Add(searchBox);
+            if (title) return;
+            if (portrait) searchUnder.Add(searchBox);
+            else searchRight.Insert(0, searchBox); // left of the close box
         }
 
         /// <summary>More words that find a row (or the one row <see cref="Choice"/> and the like give back).</summary>

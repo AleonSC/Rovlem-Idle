@@ -252,14 +252,24 @@
 .card.window, .card.popup { border-radius: 0; border-width: 1px; border-color: var(--gold); background-color: var(--panel); }
 .card.window .carousel-fade, .card.popup .carousel-fade { -unity-background-image-tint-color: var(--panel); }
 /* Close: a square box with the pixel x (Ui.CloseBtn). */
-.window-plank-head .btn.window-close {
+.window-plank-head .btn.window-close, .page-window .btn.window-close {
     width: 32px; height: 32px; min-width: 32px; margin: 0 0 0 8px; padding: 0; align-self: center;
     border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel-2);
 }
-.window-plank-head .btn.window-close:hover { border-color: var(--gold); background-color: var(--panel-3); }
-.window-plank-head .btn.window-close .btn-icon-img { width: 16px; height: 16px; }
+.window-plank-head .btn.window-close:hover, .page-window .btn.window-close:hover { border-color: var(--gold); background-color: var(--panel-3); }
+.window-plank-head .btn.window-close .btn-icon-img, .page-window .btn.window-close .btn-icon-img { width: 16px; height: 16px; }
 /* Body scrolls (Carousel sized to its content) once the window hits max-height. */
 .window-scroll { flex-grow: 0; flex-shrink: 1; min-height: 0; }
+/* Page windows (GameScreen.PageWindow): the wiki and Settings, as big as a page, over the page you're on, which shows
+   dimmed round them. The frame's margins are the page area's padding (.content, skills.uss and portrait.uss). */
+.page-window { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: var(--scrim); }
+.page-window-frame { flex-grow: 1; flex-basis: 0; margin: 20px 24px 0 24px; }
+.page-window-frame.banner-card { margin-bottom: 14px; padding: 16px 20px 6px 20px; }
+.page-window .carousel-fade { -unity-background-image-tint-color: var(--panel); }
+/* The book has no head: its close box sits at the window's top right corner, on the cover. */
+.page-window .btn.page-window-close { position: absolute; right: 0; top: 0; margin: 0; }
+.portrait .page-window-frame { margin: 12px 10px 0 10px; }
+.portrait .page-window-frame.banner-card { margin-bottom: 10px; padding: 12px 12px 4px 12px; }
 /* Dropdowns (portrait menu and sheets, GameScreen.Nav) have no head: no rule or inner frame either. */
 .card.window.dropdown { border-color: var(--gold-dark); }
 .dropdown > .banner-card-frame { display: none; }

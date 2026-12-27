@@ -89,7 +89,7 @@ namespace Lemrov.Unity.UI
         /// <summary>Cartography with its map art: the map is the whole panel (no node list; MapScene), its non-survey
         /// nodes (the Map table, and a quest node while its quest is on) open in a popup from the header's MAP TABLE button.</summary>
         readonly bool mapFirst;
-        VisualElement mapTableBody, headerMain;
+        VisualElement mapTableBody, mapTableHome, headerMain;
         Button mapTableBtn;
         /// <summary>The node list with the "unfold all" / "fold all" buttons in a strip on its right.</summary>
         VisualElement nodeArea;
@@ -324,8 +324,7 @@ namespace Lemrov.Unity.UI
             if (mapFirst)
             {
                 // Cartography: MAP TABLE (treasure map art) opens the Map table's cards in a popup.
-                Button tBtn = null;
-                tBtn = mapTableBtn = Ui.Btn("", () => Lend(tBtn, "Map table", mapTableBody, Art.Item("treasure_map"), null, "map-table-popup"), "header-map-table-btn");
+                var tBtn = mapTableBtn = Ui.Btn("", OpenMapTable, "header-map-table-btn");
                 tBtn.Add(Art.Sprite(Art.Item("treasure_map"), 0, "Map table", "header-map-table-icon"));
                 tBtn.Add(Ui.Text("MAP TABLE", "header-map-table-text"));
                 HoverCard.Hint(tBtn, "Map table: draw treasure maps, scouting reports and sea charts");
@@ -486,10 +485,10 @@ namespace Lemrov.Unity.UI
             VisualElement tableGrid = null;
             if (mapFirst)
             {
-                var holder = Ui.Div("hidden");
+                mapTableHome = Ui.Div("hidden");
                 mapTableBody = Ui.Div("map-table-body");
-                holder.Add(mapTableBody);
-                Root.Add(holder);
+                mapTableHome.Add(mapTableBody);
+                Root.Add(mapTableHome);
                 if (questSection != null) { questSection.RemoveFromHierarchy(); mapTableBody.Add(questSection); }
                 tableGrid = FillGrid(Ui.Div("card-grid", "map-table-grid"));
                 mapTableBody.Add(tableGrid);

@@ -161,6 +161,17 @@ namespace Lemrov.Unity.UI
             return true;
         }
 
+        /// <summary>Scroll so <paramref name="child"/> sits in the middle of the view (its start, if it's bigger than that).
+        /// Returns false, doing nothing, until the child has been laid out.</summary>
+        public bool CentreChild(VisualElement child)
+        {
+            if (!ScrollToChild(child)) return false;
+            float size = horizontal ? child.worldBound.width : child.worldBound.height;
+            float view = horizontal ? layout.width : layout.height;
+            if (!float.IsNaN(view) && view > size) target = Mathf.Max(0, target - (view - size) / 2);
+            return true;
+        }
+
         // ---------------- Input ----------------
 
         void OnWheel(WheelEvent e)

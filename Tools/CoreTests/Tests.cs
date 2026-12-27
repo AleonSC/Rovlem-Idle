@@ -155,6 +155,7 @@ static partial class Tests
         Run("Wiki: flavour, rules and picture place", WikiBookPages);
         Run("Wiki: node page chips, current and base rows", WikiNodeLayout);
         Run("Wiki: compost, offerings, burnt food and sift sources", WikiNewSources);
+        Run("Wiki: a source row goes to its node", WikiVisit);
         Run("Dev tool: spawn items", DevSpawn);
         Run("Dev tool: give and take pets", DevPets);
         Run("Dev tool: finish, step and reset quests", DevQuests);
