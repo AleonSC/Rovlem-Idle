@@ -162,7 +162,7 @@ static partial class Tests
         Run("Dev tool: max and reset skill levels", DevLevels);
         Run("Cartography: map, reach, targets", CartographyMap);
         Run("Cartography: surveys chart tiles and open the land around", CartographyCharting);
-        Run("Cartography: raft and ship locks", CartographyLocks);
+        Run("Cartography: level and ship locks", CartographyLocks);
         Run("Devotion: patrons unlock by level", DevotionPatron);
         Run("Devotion: pyres burn a log and an offering for favor", DevotionBurn);
         Run("Devotion: blessings by tier, patron only, relic boost", DevotionBlessings);

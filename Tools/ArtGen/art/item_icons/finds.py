@@ -133,15 +133,6 @@ def wrench(c, col):
 
 # ---------------- Thieving's finds ----------------
 
-def crowbar(c):
-    p, col = slant(-7, 8), METALS["iron"]
-    c.curve([p(0, -2) + (2.2,), p(0, 8) + (2.2,), p(0, 17) + (2.2,), p(1.4, 21.4) + (2.2,), p(6, 22.4) + (2,), p(8.4, 18.6) + (1.6,)], col)
-    c.plate([p(-3.4, -6), p(3.4, -6), p(2.4, 0), p(-2.4, 0)], col, bevel=1, lift=1)
-    c.plate([p(-3, 3), p(3, 3), p(3, 13), p(-3, 13)], RED, bevel=1.4)
-    for q in (6, 10):
-        c.carve([p(-3, q), p(3, q)])
-
-
 def decoy_purse(c):
     """Tied up like a full one, and split: pebbles."""
     c.plate([(-6, 22), (-9, 28.4), (-3, 27), (0, 29.6), (3, 27), (9, 28.4), (6, 22)], HIDE, bevel=1.4)
@@ -175,4 +166,4 @@ def smoke_pellets(c):
 PICKS = {"lockpick_copper": pick(COPPER, bent), "lockpicks": pick(METALS["bronze"], hook), "lockpick_iron": pick(METALS["iron"], teeth), "lockpick_steel": pick(METALS["steel"], hook, wrench),
          "lockpick_duskite": pick(METALS["duskite"], snake, wrench, 14), "lockpick_starsteel": pick(METALS["starsteel"], starred, wrench)}
 ICONS = dict({totem_id(w, bone): totem(w, bone) for bone in (False, True) for w in BEASTS}, **PICKS,
-             **{f.__name__: plain(f) for f in (crowbar, decoy_purse, shadow_key, smoke_pellets)})
+             **{f.__name__: plain(f) for f in (decoy_purse, shadow_key, smoke_pellets)})
