@@ -710,13 +710,20 @@ static partial class Tests
         long coins = g.State.Coins;
         g.Tick(1);
         Check(got.Contains("lvl_mining_10") && got.Contains("lvl_mining_25") && !got.Contains("lvl_mining_50"), "level achievements: " + string.Join(",", got.ToArray()));
-        Check(g.State.Coins == coins + 100 + 1000, "rewards paid: " + (g.State.Coins - coins));
+        Check(g.State.Coins == coins + 50 + 250, "rewards paid: " + (g.State.Coins - coins));
         int n = got.Count;
         g.Tick(5);
         Check(got.Count == n, "never twice");
         var s = SaveSerializer.FromJson(SaveSerializer.ToJson(g.State));
         Check(s.Achievements.ContainsKey("lvl_mining_25") && s.Achievements["lvl_mining_25"] == T0, "saved with date");
         foreach (var a in content.AchievementList) Check(a.Target > 0 && a.Value(g.State) >= 0, a.Id + " evaluates");
+        // The owner's rewards (DECISIONS.md, 2026-12-27): small early on, so they don't drown what selling earns.
+        Action<string, long> pays = (id, want) => Check(content.Achievement(id).RewardCoins == want, id + " pays " + content.Achievement(id).RewardCoins + ", want " + want);
+        pays("lvl_mining_10", 50); pays("lvl_mining_25", 250); pays("lvl_mining_50", 2500); pays("lvl_mining_75", 15000); pays("lvl_mining_99", 100000);
+        pays("act_mining_100", 25); pays("act_mining_1000", 250); pays("act_mining_10000", 2500);
+        pays("total_50", 500); pays("total_100", 1000); pays("total_250", 5000); pays("total_500", 20000); pays("total_1000", 100000);
+        pays("sales_1000", 10); pays("sales_100000", 1000); pays("sales_10000000", 100000);
+        pays("spent_10000", 100); pays("spent_1000000", 10000);
     }
 
     static void AchievementsBoard()

@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-27: Achievements pay fewer coins
+- Decision: "use the suggested numbers". Skill levels 10 / 25 / 50 / 75 / 99 pay 50 / 250 / 2.5K / 15K / 100K (was 100 / 1K / 10K / 50K / 250K); 100 / 1K / 10K actions
+  pay 25 / 250 / 2.5K (was the count itself); total level 50 / 100 / 250 / 500 / 1000 pays 500 / 1K / 5K / 20K / 100K (was 5K / 10K / 25K / 50K / 100K); Trader and Big
+  spender pay 1% (was 10%). Pets, completion, kills, quests and the rest are unchanged. Coins already paid stay.
+- Why: "Gold coins seem too abundant from achievements."
+- Rejected: only fixing total level, Trader and Big spender; also removing the level 99 coins.
+
 ## 2026-12-27: No skill ranks: levels only
 - Decision: Apprentice, Practitioner and Master are gone from every skill, Mining and Smithing included. "Levels only": each thing opens at its own level, and
   materials are the only other gate (you mine ore to smelt bars). Workers open at 60, the third farm plots and pens at 60, the deep sea at Sailing 60. Nothing to buy first.
