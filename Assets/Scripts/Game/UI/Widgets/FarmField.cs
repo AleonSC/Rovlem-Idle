@@ -25,7 +25,8 @@ namespace Lemrov.Unity.UI
         readonly VisualElement[] stacks = new VisualElement[GameRules.FarmTiers]; // portrait: plots full width, one per row
         bool portrait;
         readonly Button harvestAll, plantAll;
-        readonly VisualElement harvestRibbon;
+        readonly VisualElement harvestRibbon, body;
+        readonly string foldKey;
         readonly Label countNums, ripeTag;
         readonly VisualElement countFill;
         readonly CompostBar compost;
@@ -78,7 +79,7 @@ namespace Lemrov.Unity.UI
             }
             Root.Add(head);
 
-            var body = Ui.Div("node-group-grid", "farm-field-body");
+            body = Ui.Div("node-group-grid", "farm-field-body");
             // The compost bin icon (CompostBar): SkillPanel moves it onto the scene; it stays here if there's no scene.
             compost = new CompostBar(game, toasts);
             body.Add(compost.Root);
@@ -112,7 +113,7 @@ namespace Lemrov.Unity.UI
                 body.Add(holder);
             }
             Root.Add(body);
-            FoldMotion.Bind(Root, head, body, "fold." + skill.Id + "/field", true);
+            FoldMotion.Bind(Root, head, body, foldKey = "fold." + skill.Id + "/field", true);
         }
 
         /// <summary>Portrait stacks each tier's plots down the column; landscape puts them back in a sideways row.</summary>
@@ -141,6 +142,24 @@ namespace Lemrov.Unity.UI
                 t.Root.EnableInClassList("selected", t.Tier == tier);
                 t.Root.EnableInClassList("picked", t.Tier == tier); // the ◆ on its top edge
             }
+        }
+
+        /// <summary>Opens the field at a crop's plots and gives back the card to show for it: where it grows, else the first
+        /// empty plot, else the first of its tier (GameScreen.GoToNode).</summary>
+        public VisualElement Reveal(NodeDef crop)
+        {
+            FoldMotion.Set(Root, body, true);
+            Settings.SetOpen(foldKey, true);
+            Select(crop.PlotTier);
+            VisualElement first = null, empty = null;
+            foreach (var c in cards)
+            {
+                if (GameRules.FarmPlotTier(c.Index) != crop.PlotTier) continue;
+                if (game.PlotPlanted(c.Index) && game.PlotCrop(c.Index) == crop) return c.Root;
+                if (first == null) first = c.Root;
+                if (empty == null && game.PlotEmpty(c.Index)) empty = c.Root;
+            }
+            return empty ?? first ?? Head;
         }
 
         /// <summary>The skill's first crop (its field icon); null without plots.</summary>

@@ -10,6 +10,7 @@ namespace Lemrov.Unity.UI
     /// In-game wiki as an open book: the search and a list you page through on the left page, the picked entry with every
     /// fact from <see cref="Wiki"/> on the right one, a bookmark tab per kind down the side. Results update as you type.
     /// Upright phones show one page at a time (class "reading": the entry's). Look in wiki.uss, the book itself in <see cref="Book"/>.
+    /// It opens over the page you're on (GameScreen.PageWindow, which adds the close box).
     /// </summary>
     public sealed class WikiPanel : Panel
     {
@@ -40,9 +41,13 @@ namespace Lemrov.Unity.UI
         /// <summary>The value label of every line on the page, in order, so live numbers update in place.</summary>
         readonly List<Label> pageValues = new List<Label>();
 
-        public WikiPanel(Game game) : base("panel", "wiki-panel")
+        /// <summary>Takes the player to a node (skill id, node id): a "Where to get it" row they can visit.</summary>
+        readonly Action<string, string> goTo;
+
+        public WikiPanel(Game game, Action<string, string> goTo) : base("panel", "wiki-panel")
         {
             this.game = game;
+            this.goTo = goTo;
             wiki = new Wiki(game.Content);
 
             book = Ui.Div("book");
@@ -296,7 +301,7 @@ namespace Lemrov.Unity.UI
             foreach (var s in p.Sections)
             {
                 sig = sig.Add((long)(s.Title ?? "").GetHashCode()).Add((long)s.Lines.Count);
-                foreach (var l in s.Lines) sig = sig.Add((long)(l.Label ?? "").GetHashCode()).Add(l.Link).Add((long)(l.Base ?? "").GetHashCode());
+                foreach (var l in s.Lines) sig = sig.Add((long)(l.Label ?? "").GetHashCode()).Add(l.Link).Add(l.Visit).Add((long)(l.Base ?? "").GetHashCode());
             }
             foreach (var ch in p.Chips) sig = sig.Add((long)(ch.Text ?? "").GetHashCode()).Add((long)ch.Tone);
             if (!sig.Changed(ref pageStamp))
@@ -337,13 +342,19 @@ namespace Lemrov.Unity.UI
                     tiles = null;
                     var row = Ui.Div("book-line", "wiki-link");
                     row.Add(Icon(l.Link, Art.Px1));
-                    Ui.OnClick(row, ev => { UiSound.OnPress(UiSounds.Page); Show(line.Link, true); });
+                    if (l.Visit)
+                    {
+                        // Where to get it: straight to the node on its skill page. Its card on hover, held for its wiki page.
+                        HoverCard.Attach(row, WikiKind.Node, l.Link.Id);
+                        Ui.OnClick(row, ev => goTo(line.Link.SkillId, line.Link.Id));
+                    }
+                    else Ui.OnClick(row, ev => { UiSound.OnPress(UiSounds.Page); Show(line.Link, true); });
                     row.Add(Ui.Text(l.Label, "book-line-name"));
                     var v = Ui.Text("", "book-line-note");
                     SetValue(v, l);
                     pageValues.Add(v);
                     row.Add(v);
-                    row.Add(Book.Chevron());
+                    row.Add(l.Visit ? Ui.Text("GO", "wiki-go") : Book.Chevron());
                     page.Add(row);
                 }
             }

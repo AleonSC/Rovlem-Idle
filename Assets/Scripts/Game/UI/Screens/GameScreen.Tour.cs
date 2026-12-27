@@ -29,6 +29,7 @@ namespace Lemrov.Unity.UI
             if (game == null || (tour != null && tour.IsOpen)) return;
             string key = TourSkill();
             if (key == null) return;
+            ClosePageWindow(); // started from Settings, over the page
             if (shownKey != key) Select(key);
             tour = new UiTourOverlay(game, TourTargets, TourEntered, () => tour = null);
             var host = Root;

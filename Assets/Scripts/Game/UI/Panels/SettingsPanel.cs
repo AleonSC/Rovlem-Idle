@@ -29,6 +29,8 @@ namespace Lemrov.Unity.UI
         VisualElement skipTutorial, uiTour;
         /// <summary>Settings → Help → UI tour: GameScreen starts the tour (UiTourOverlay).</summary>
         public Action TakeTour;
+        /// <summary>The close box in the head: GameScreen shows this over the page you're on (GameScreen.PageWindow).</summary>
+        public Action Close;
 
         /// <summary>The title screen: the search box over the line of tabs, for the popup's head. (In a page the search is in
         /// the header and the tabs under it.)</summary>
@@ -64,6 +66,7 @@ namespace Lemrov.Unity.UI
             {
                 Root.Add(Banner.Head(Art.Sprite(Art.Skill("settings"), 0, "Settings"), "Settings", out searchRight, out searchUnder));
                 searchRight.Add(searchBox); // SetPortrait moves it
+                searchRight.Add(Ui.CloseBtn(() => { if (Close != null) Close(); }, "Close", "window-close"));
                 Root.Add(tabRow);
                 scroll = new Carousel("panel-scroll", "set-scroll");
                 Root.Add(scroll);

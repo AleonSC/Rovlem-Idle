@@ -304,6 +304,24 @@ namespace Lemrov.Unity.UI
             Aim(n, tile, again);
         }
 
+        /// <summary>From a wiki page (GameScreen.GoToNode): picks the tile this survey works next and brings it to the middle, without
+        /// starting anything. Nothing left on that land: the map as it was.</summary>
+        public void ShowNode(NodeDef node)
+        {
+            if (!Available) return;
+            if (node.Edge != EdgeSite.None) { ShowEdge(node.Edge); return; }
+            int tile = game.SurveyTarget(node);
+            if (tile == Cartography.NoTile) return;
+            Pick(tile, false);
+            LookAt(WorldMap.Col(tile), WorldMap.Row(tile));
+        }
+
+        /// <summary>Brings a place on the map to the middle, once the drawer opening beside it has been laid out.</summary>
+        void LookAt(int col, int row)
+        {
+            UiRoot.After(0.1f, () => { if (viewSet) CentreOn((col + 0.5f) * TilePx, (row + 0.5f) * TilePx); });
+        }
+
         /// <summary>Point the node at the tile; on a second click, survey it too.</summary>
         void Aim(NodeDef n, int tile, bool again)
         {

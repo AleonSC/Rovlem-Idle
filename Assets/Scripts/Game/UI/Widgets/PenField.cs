@@ -31,7 +31,8 @@ namespace Lemrov.Unity.UI
         bool portrait;
         readonly Label countNums, timerTag, careTag, happyText, produceText, clockText;
         readonly Button tendAll, queueAll;
-        readonly VisualElement tendRibbon;
+        readonly VisualElement tendRibbon, body;
+        readonly string foldKey;
         Throttle tendCheck;
         readonly VisualElement countFill;
         readonly Bar clockBar;
@@ -86,7 +87,7 @@ namespace Lemrov.Unity.UI
             head.Add(acts);
             Root.Add(head);
 
-            var body = Ui.Div("node-group-grid", "farm-field-body");
+            body = Ui.Div("node-group-grid", "farm-field-body");
             var tabRow = Ui.Div("row", "farm-tabs");
             for (int tier = 0; tier < Areas; tier++)
             {
@@ -137,7 +138,7 @@ namespace Lemrov.Unity.UI
                 body.Add(holder);
             }
             Root.Add(body);
-            FoldMotion.Bind(Root, head, body, "fold." + skill.Id + "/pens", true);
+            FoldMotion.Bind(Root, head, body, foldKey = "fold." + skill.Id + "/pens", true);
         }
 
         public void SetPortrait(bool p)
@@ -175,6 +176,25 @@ namespace Lemrov.Unity.UI
                 t.Root.EnableInClassList("selected", t.Tier == tier);
                 t.Root.EnableInClassList("picked", t.Tier == tier);
             }
+        }
+
+        /// <summary>Opens the pen an animal lives in and gives back the card to show for it: its own, else the first empty
+        /// slot, else the pen's first (GameScreen.GoToNode).</summary>
+        public VisualElement Reveal(NodeDef animal)
+        {
+            FoldMotion.Set(Root, body, true);
+            Settings.SetOpen(foldKey, true);
+            Select(animal.PenTier);
+            VisualElement first = null, empty = null;
+            foreach (var c in cards)
+            {
+                if (GameRules.PenTier(c.Index) != animal.PenTier) continue;
+                var there = game.PenAnimal(c.Index);
+                if (there == animal) return c.Root;
+                if (first == null) first = c.Root;
+                if (empty == null && there == null && game.PenSlotUnlocked(c.Index)) empty = c.Root;
+            }
+            return empty ?? first ?? Head;
         }
 
         static readonly string[] TierNames = { "Small pen", "Medium pen", "Large pen", "Breeding pen" };

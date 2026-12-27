@@ -358,34 +358,19 @@ namespace Lemrov.Unity.UI
             section.Items.Add(item);
         }
 
+        /// <summary>Goes to a page. The wiki and Settings aren't pages: they open over the one you're on, or close if open
+        /// (GameScreen.PageWindow).</summary>
         void Select(string key)
         {
+            if (IsPageWindow(key)) { TogglePageWindow(key); return; }
+            if (PageWindowUp)
+            {
+                ClosePageWindow();
+                if (key == shownKey) return; // the page under it, just as it was
+            }
             // Construction before the Abandoned Shack opens on a page that says where to learn it: a dull pat, not a page.
             UiSound.OnPress(key == Home.SkillId && !Shack.Learned(game.State) ? UiSounds.Locked : UiSounds.Nav);
-            Panel p;
-            if (!panels.TryGetValue(key, out p))
-            {
-                if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id), OpenGearSet);
-                else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(game.CombatSet, sl); }, Select);
-                else if (key == ShopKey) p = new ShopPanel(game, toasts, shopNews);
-                else if (key == PetsKey) p = new PetsPanel(game);
-                else if (key == HallKey) p = new ReaperHallPanel(game, toasts);
-                else if (key == TradingKey) p = new TradingPostPanel(game, toasts);
-                else if (key == CompletionKey) p = new CompletionPanel(game);
-                else if (key == StatsKey) p = new StatisticsPanel(game);
-                else if (key == WikiKey) p = new WikiPanel(game);
-                else if (key == QueueKey) p = new QueuePanel(game);
-                else if (key == AchievementsKey) p = new AchievementsPanel(game);
-                else if (key == SettingsKey) p = new SettingsPanel(runner, toasts) { TakeTour = StartTour };
-                else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
-                else if (key == DailyKey) p = new DailyPanel(game, toasts);
-                else if (key == HomeKey) p = new HomePanel(game, toasts, Select);
-                else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
-                else if (key == SkillIds.Slayer) p = new SlayerPanel(game, toasts, () => Select(CombatKey));
-                else p = new SkillPanel(game, game.Content.Skill(key), toasts) { Open = Select };
-                panels[key] = p;
-                p.SetPortrait(portrait);
-            }
+            var p = PanelFor(key);
             freshUnlocks.Remove(key); // its new nodes are seen now
             var old = shown;
             if (old != null && old != p) old.OnHide();
@@ -393,14 +378,48 @@ namespace Lemrov.Unity.UI
             shownKey = key;
             if (GearSetOf(key) != null) game.NoteGearSet(key == CombatKey ? game.CombatSet : key); // any combat set opens as the current style's
             SwapPage(old, p);
-            foreach (var n in navItems) n.SetSelected(n.Key == key);
             var section = SectionOf(key);
             if (section != null) PickSection(section, navByKey[key]); // a bottom skill bar shows the open page's section
-            queueButton.EnableInClassList("selected", key == QueueKey);
-            foreach (var kv in panelIcons) kv.Value.EnableInClassList("selected", kv.Key == key);
             // The Skills tab shows the last skill opened.
             if (game.Content.Skill(key) != null) Art.Set(skillsTabIcon, Art.Skill(key));
-            foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(key));
+            MarkSelected();
+        }
+
+        /// <summary>Lights the entries, icons and tab of the page on show, and of the wiki or Settings while open over it.</summary>
+        void MarkSelected()
+        {
+            foreach (var n in navItems) n.SetSelected(n.Key == shownKey || n.Key == overKey);
+            queueButton.EnableInClassList("selected", shownKey == QueueKey);
+            foreach (var kv in panelIcons) kv.Value.EnableInClassList("selected", kv.Key == shownKey || kv.Key == overKey);
+            foreach (var t in tabs) t.Value.EnableInClassList("selected", t.Key == TabOf(shownKey));
+        }
+
+        /// <summary>The panel behind a sidebar key, made the first time it's asked for.</summary>
+        Panel PanelFor(string key)
+        {
+            Panel p;
+            if (panels.TryGetValue(key, out p)) return p;
+            if (key == BankKey) p = new BankPanel(game, toasts, id => OpenWiki(WikiKind.Item, id), OpenGearSet);
+            else if (key == CombatKey) p = new CombatPanel(game, toasts, sl => { if (gearWindow == null) return; OpenOnly(gearWindow); gearWindow.Show(game.CombatSet, sl); }, Select);
+            else if (key == ShopKey) p = new ShopPanel(game, toasts, shopNews);
+            else if (key == PetsKey) p = new PetsPanel(game);
+            else if (key == HallKey) p = new ReaperHallPanel(game, toasts);
+            else if (key == TradingKey) p = new TradingPostPanel(game, toasts);
+            else if (key == CompletionKey) p = new CompletionPanel(game);
+            else if (key == StatsKey) p = new StatisticsPanel(game);
+            else if (key == WikiKey) p = new WikiPanel(game, GoToNode);
+            else if (key == QueueKey) p = new QueuePanel(game);
+            else if (key == AchievementsKey) p = new AchievementsPanel(game);
+            else if (key == SettingsKey) p = new SettingsPanel(runner, toasts) { TakeTour = StartTour, Close = ClosePageWindow };
+            else if (key == AppearanceKey) p = new AppearancePanel(game, toasts);
+            else if (key == DailyKey) p = new DailyPanel(game, toasts);
+            else if (key == HomeKey) p = new HomePanel(game, toasts, Select);
+            else if (key == SkillIds.Questing) p = new QuestsPanel(game, toasts, Select, () => Select(CombatKey));
+            else if (key == SkillIds.Slayer) p = new SlayerPanel(game, toasts, () => Select(CombatKey));
+            else p = new SkillPanel(game, game.Content.Skill(key), toasts) { Open = Select };
+            panels[key] = p;
+            p.SetPortrait(portrait);
+            return p;
         }
 
         // A page switch: the page still on screen while the new one gets ready unseen over it (null: none under way).

@@ -227,6 +227,25 @@ namespace Lemrov
             }
         }
 
+        /// <summary>The node's skill page is open to the player and shows the node (locked by level counts: its card says what it
+        /// needs), so a "Where to get it" row can go straight there. Not while the tutorial keeps either out of sight, nor
+        /// Construction before it's learned, nor a hidden node before it's found.</summary>
+        public static bool CanVisit(Game g, NodeDef n)
+        {
+            var c = g.Content;
+            var st = g.State;
+            if (n == null || n.QuestId != null || !Tutorial.Reached(c, st, n.SkillId) || !Cartography.Known(st, n)) return false;
+            if (n.SkillId == Home.SkillId && !Shack.Learned(st)) return false;
+            return !Tutorial.Active(st) || (!g.NodeLocked(n) && !Tutorial.HidesNode(c, st, n.Id));
+        }
+
+        /// <summary>A "Where to get it" row for a node: its skill and name, linked, and whether the player can go there.</summary>
+        void NodeSource(WikiSection from, SkillDef s, NodeDef n, string value, int tone, Game g)
+        {
+            from.Add(s.Name + ": " + n.Name, value, Find(WikiKind.Node, n.Id), tone);
+            from.Lines[from.Lines.Count - 1].Visit = CanVisit(g, n);
+        }
+
         // "Where to get it" on an item page.
         void SourcesSection(WikiPage p, ItemDef it, Game g)
         {
@@ -253,8 +272,8 @@ namespace Lemrov
                     var loot = n.Burns ? Burning.Loot(n, n.Outputs, Burning.Chance(st, n)) : ForageDef.Loot(n, st.Skill(s.Id).ProficiencyLevel(n.Id));
                     foreach (var d in loot)
                         if (d.ItemId == it.Id && d.Label == null) // a labelled random drop ("Random fish") isn't a source of its icon item
-                            from.Add(s.Name + ": " + n.Name, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null || n.Burns ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
-                                Find(WikiKind.Node, n.Id), st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad);
+                            NodeSource(from, s, n, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + (n.Forage != null || n.Burns ? " for you" : "") + "  ·  " + Format.Seconds(n.ActionSeconds),
+                                st.Level(s.Id) >= n.LevelRequired ? 0 : ToneBad, g);
                 }
             foreach (var m in c.MonsterList)
                 foreach (var d in m.Drops)
@@ -306,16 +325,15 @@ namespace Lemrov
             NodeDef crop = null;
             foreach (var cn in Sifting.Crops(g.Content)) if (cn.Seed == it.Id) crop = cn;
             if (crop == null) return;
-            string head = s.Name + ": " + n.Name, tail = "  ·  " + Format.Seconds(n.ActionSeconds);
-            var link = Find(WikiKind.Node, n.Id);
+            string tail = "  ·  " + Format.Seconds(n.ActionSeconds);
             bool canSift = g.State.Level(s.Id) >= n.LevelRequired;
             foreach (var d in Sifting.Loot(g))
                 if (d.ItemId == it.Id)
                 {
-                    from.Add(head, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + " for you" + tail, link, canSift ? 0 : ToneBad);
+                    NodeSource(from, s, n, "Lv " + n.LevelRequired + "  ·  " + DropText(d) + " for you" + tail, canSift ? 0 : ToneBad, g);
                     return;
                 }
-            from.Add(head, "Lv " + n.LevelRequired + "  ·  once you can plant " + crop.Name + tail, link, ToneBad);
+            NodeSource(from, s, n, "Lv " + n.LevelRequired + "  ·  once you can plant " + crop.Name + tail, ToneBad, g);
         }
 
         // ---------------- Topics ----------------

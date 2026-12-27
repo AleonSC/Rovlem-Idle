@@ -33,6 +33,9 @@ namespace Lemrov
         public int Tone;
         /// <summary>The same stat with no bonuses (level, proficiency or shop), shown under a "Current …" row for comparison; or null.</summary>
         public string Base;
+        /// <summary>A "Where to get it" row for a node the player can go to now (<see cref="Wiki.CanVisit"/>): clicking it
+        /// goes to that node on its skill page instead of opening its wiki page.</summary>
+        public bool Visit;
         public WikiLine(string label, string value, WikiEntry link = null, int tone = 0) { Label = label; Value = value; Link = link; Tone = tone; }
     }
 
