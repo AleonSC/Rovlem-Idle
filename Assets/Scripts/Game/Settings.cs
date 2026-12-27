@@ -124,7 +124,7 @@ namespace Lemrov.Unity
         public static float SfxVolume { get { return sfxVolume; } set { sfxVolume = Mathf.Clamp01(value); SetF("sfxVolume", sfxVolume); } }
 
         /// <summary>
-        /// Folding sections (skill node groups, About and Needs boxes), by a stable key such as "fold.smithing/Bronze".
+        /// Folding sections (node cards, About and Needs boxes, the farm field), by a stable key.
         /// <paramref name="defaultOpen"/> until the player toggles one; their choice is kept from then on, per profile
         /// (see <see cref="UseProfile"/>), so a new profile starts with every section at its default.
         /// </summary>
@@ -150,6 +150,20 @@ namespace Lemrov.Unity
 
         /// <summary>Writes fold states set with <see cref="SetOpenUnsaved"/>.</summary>
         public static void SaveFolds() { PlayerPrefs.Save(); }
+
+        /// <summary>The group of nodes left open on a skill's page (SkillPanel.Groups.cs), per profile: "" for none, null before
+        /// the player has picked one.</summary>
+        public static string OpenGroup(string skillId)
+        {
+            string key = OpenGroupKey(skillId);
+            return PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key, "") : null;
+        }
+        public static void SetOpenGroup(string skillId, string group)
+        {
+            PlayerPrefs.SetString(OpenGroupKey(skillId), group);
+            PlayerPrefs.Save();
+        }
+        static string OpenGroupKey(string skillId) { return Key((foldProfile == null ? "" : foldProfile + "/") + "openGroup." + skillId); }
 
         /// <summary>Skills whose node list the eye hid to show the scene. Never saved: every list is back after a restart or
         /// on entering a profile (<see cref="UseProfile"/>), so nobody comes back to an empty page.</summary>

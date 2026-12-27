@@ -9,7 +9,7 @@ namespace Lemrov.Unity.UI
         /// <summary>How long the lists follow the card, while a fold opens over it and a fresh page is laid out; when it glows, and for how long.</summary>
         const float SeekSeconds = 0.5f, GlowAt = 0.3f, GlowSeconds = 3f;
 
-        /// <summary>Brings this node of the skill into view and lights it up: its card with its group unfolded, the plot or
+        /// <summary>Brings this node of the skill into view and lights it up: its card with its group open, the plot or
         /// pen slot a crop or animal goes in, the map's next tile for a survey, or the Map table for what's made there.
         /// Nothing is started.</summary>
         public void ShowNode(NodeDef node)
@@ -30,7 +30,7 @@ namespace Lemrov.Unity.UI
             }
             if (card != null)
             {
-                foreach (var g in groups) if (g.Has(node)) g.SetOpen(true, true);
+                foreach (var g in groups) if (g.Has(node)) OpenGroup(g, true);
             }
             else if (farmField != null && node.Plot) card = farmField.Reveal(node);
             else if (penField != null && node.Animal) card = penField.Reveal(node);

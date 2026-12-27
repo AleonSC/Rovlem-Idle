@@ -41,6 +41,9 @@ and, at 99, gloves with a perk of their own. Level 99 in any skill also unlocks 
 
 ## Progression in a skill
 - **Nodes**: each skill has nodes (a tree, a rock, a recipe) that open at a level.
+  They come in groups (Smithing's are metals), shown as a row of small tiles over the list: picture, name, and how many you've
+  unlocked or the level the first opens at. A click shows that group's nodes; one is open at a time. The page opens at the group
+  you're working in, which wears the skill's icon.
 - **Proficiency**: each node levels up on its own (1-99), from the time you spend working it: 99 takes 100 hours of
   work on that node (at base speed; the same on every node, quick actions or slow). Its curve is gentler than a
   skill's: 10 takes about 3 hours, 25 about 12, 50 about 35, 75 about 66 and 92 about 90. It makes that node faster (up to −20%) and gives extra

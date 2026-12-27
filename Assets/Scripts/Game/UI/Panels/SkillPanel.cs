@@ -493,10 +493,10 @@ namespace Lemrov.Unity.UI
                 tableGrid = FillGrid(Ui.Div("card-grid", "map-table-grid"));
                 mapTableBody.Add(tableGrid);
             }
-            // Every node has a Group (smithing: the metal) and goes under a header per group that folds (a node without one
-            // would share a plain grid).
+            // Every node has a Group (smithing: the metal): a tile in the row, its cards under it (SkillPanel.Groups.cs). A node
+            // without one would share a plain grid.
             VisualElement grid = null;
-            // Headers in the order their first node appears; inside a header, the list's order (stable sort).
+            // Groups in the order their first node appears; inside one, the list's order (stable sort).
             var shown = new List<NodeDef>(skill.Nodes);
             var groupRank = new Dictionary<string, int>();
             foreach (var n in shown) if (n.Group != null && !groupRank.ContainsKey(n.Group)) groupRank[n.Group] = groupRank.Count;
@@ -524,10 +524,7 @@ namespace Lemrov.Unity.UI
                     grid.Add(card.Root);
                     continue;
                 }
-                NodeGroup g = null;
-                foreach (var x in groups) if (x.Name == n.Group) g = x;
-                if (g == null) { g = new NodeGroup(this, n); groups.Add(g); scroll.Add(g.Root); }
-                g.Add(card);
+                GroupFor(n, scroll).Add(card);
             }
             // Devotion: the Altar under the pyres (it opens later, at Devotion level 20).
             if (skill.Id == Devotion.SkillId)
@@ -549,25 +546,23 @@ namespace Lemrov.Unity.UI
         /// <summary>UI tour: the node group being worked (else the first group), or null for a plain list.</summary>
         NodeGroup TourGroup()
         {
-            var sa = game.CurrentAction as SkillAction;
-            foreach (var g in groups) if (sa != null && g.Has(sa.Node)) return g;
-            return groups.Count > 0 ? groups[0] : null;
+            return WorkedGroup() ?? (groups.Count > 0 ? groups[0] : null);
         }
 
-        /// <summary>UI tour, when its nodes stop begins: unfold that group (not saved: the player's folds stay as they were).</summary>
+        /// <summary>UI tour, when its nodes stop begins: open that group (not saved: the player's own pick stays).</summary>
         public void TourOpenNodes()
         {
             var g = TourGroup();
-            if (g != null) g.SetOpen(true, false);
+            if (g != null) OpenGroup(g, false);
         }
 
-        /// <summary>UI tour, each frame of a nodes stop: keep the group at the top of the list; its cards.</summary>
+        /// <summary>UI tour, each frame of a nodes stop: keep the row of groups at the top of the list; the open group's cards.</summary>
         public List<VisualElement> TourCards()
         {
             var g = TourGroup();
             var list = new List<VisualElement>();
             foreach (var c in cards) if (g == null || g.Has(c.Node)) list.Add(c.Root);
-            if (nodeScroll != null && list.Count > 0) nodeScroll.ScrollToChild(g != null ? g.Root : list[0]);
+            if (nodeScroll != null && list.Count > 0) nodeScroll.ScrollToChild(g != null ? groupTabs : list[0]);
             return list;
         }
 
@@ -677,7 +672,6 @@ namespace Lemrov.Unity.UI
                 {
                     blurTex.filterMode = UnityEngine.FilterMode.Bilinear; // a soft blur, not pixel art
                     foreach (var c in cards) AddBlur(c.Root, blurTex);
-                    foreach (var g in groups) AddBlur(g.Head, blurTex);
                     if (questHead != null) AddBlur(questHead, blurTex);
                     if (farmField != null) AddBlur(farmField.Head, blurTex);
                     if (penField != null) AddBlur(penField.Head, blurTex);
@@ -687,8 +681,7 @@ namespace Lemrov.Unity.UI
             }
             BuildBubbles(); // Fishing: tap the water for bubbles (SkillPanel.Bubbles.cs)
             nodeArea.Add(scroll);
-            // Groups have their own fold buttons in their headers; a plain list keeps the strip on the right.
-            if (groups.Count == 0 && cards.Count > 0) nodeArea.Add(FoldAllStrip());
+            if (cards.Count > 0) nodeArea.Add(FoldAllStrip());
             if (backdrop != null && !mapFirst) header.Add(eyeBtn = EyeButton()); // the map has no list to hide
             Root.Add(nodeArea);
         }
@@ -719,8 +712,8 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>Two buttons right of the node list: unfold every group and card, or fold them all (saved like a
-        /// click on each).</summary>
+        /// <summary>Two buttons right of the node list: unfold every card of the open group (or of a plain list), or fold
+        /// them all (saved like a click on each).</summary>
         VisualElement FoldAllStrip()
         {
             var strip = Ui.Div("fold-all-strip");
@@ -735,9 +728,12 @@ namespace Lemrov.Unity.UI
         {
             var btn = Ui.Btn("", () =>
             {
-                foreach (var g in groups) g.SetOpen(!folded, false);
-                foreach (var c in cards) c.SetFolded(folded, false);
-                Settings.SaveFolds(); // once, not per card
+                if (groups.Count > 0) { if (openGroup != null) openGroup.FoldCards(folded); }
+                else
+                {
+                    foreach (var c in cards) c.SetFolded(folded, false);
+                    Settings.SaveFolds(); // once, not per card
+                }
                 UiSound.Fold(!folded);
             }, "btn-ghost", "fold-all-btn", "square-fold-btn");
             // Two chevrons stacked: "all" rather than one card's fold.
@@ -745,25 +741,6 @@ namespace Lemrov.Unity.UI
             btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
             HoverCard.Hint(btn, hint);
             return btn;
-        }
-
-        /// <summary>A group's own "unfold all" / "fold all" pair, at the right of its header: unfolding opens the
-        /// group too. Clicks stop here so they don't also fold the group.</summary>
-        static VisualElement GroupFoldButtons(Action<bool> fold)
-        {
-            var pair = Ui.Div("row", "group-fold-btns");
-            foreach (var folded in new[] { false, true })
-            {
-                bool f = folded;
-                string chevron = f ? "chevron_up" : "chevron_down", hint = f ? "Fold every card here" : "Unfold every card here";
-                var btn = Ui.Btn("", () => { fold(f); UiSound.Fold(!f); }, "btn-ghost", "group-fold-btn", "square-fold-btn");
-                btn.RegisterCallback<ClickEvent>(e => e.StopPropagation());
-                btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
-                btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "group-fold-icon"));
-                HoverCard.Hint(btn, hint);
-                pair.Add(btn);
-            }
-            return pair;
         }
 
         /// <summary>Shows a fold's contents (live: the page keeps refreshing them) in a popup, and puts them
@@ -1486,6 +1463,7 @@ namespace Lemrov.Unity.UI
         {
             base.OnShow();
             opening = 2;
+            OpenFirstGroup();
         }
 
         void OnCardClicked(NodeCard card)
@@ -1506,109 +1484,6 @@ namespace Lemrov.Unity.UI
                 return;
             }
             if (!game.StartSkill(skill.Id, n.Id, out reason)) toasts.Show(reason, "toast-danger");
-        }
-
-        /// <summary>A folding header ("[bar] Bronze · 6 recipes ▸") over the cards of one NodeDef.Group.</summary>
-        sealed class NodeGroup
-        {
-            int unlockedCount = -1; // nodes open in the group (-1 before the first count)
-            public readonly string Name;
-            public readonly VisualElement Root;
-            readonly VisualElement grid;
-            readonly Label countNums, countWord;
-            readonly VisualElement countFill;
-            readonly List<NodeCard> cards = new List<NodeCard>();
-            readonly Game game;
-            readonly string foldKey;
-            /// <summary>The folding header (the panel puts a blurred backdrop behind it).</summary>
-            public readonly VisualElement Head;
-            public NodeGroup(SkillPanel panel, NodeDef first)
-            {
-                Name = first.Group;
-                game = panel.game;
-                Root = Ui.Div("node-group");
-                // The header is a dim banner strip: chevron, framed icon, TITLE, the count box, a fading rule, the fold pair.
-                var head = Head = Banner.DimCard("row", "node-group-head");
-                head.Add(Art.Sprite(Art.Load("Ui", "chevron_right"), 0, ">", "node-group-caret"));
-                // The icon is what the group's first node makes: for a metal, its bar. Sailing's own boats show the boat.
-                string boat = Name == ContentDb.SkiffVoyages ? "skiff" : Name == ContentDb.ShipVoyages ? "ship" : null;
-                if (first.Outputs.Count > 0)
-                {
-                    string id = first.Outputs[0].ItemId;
-                    head.Add(Banner.Frame(boat != null ? Art.Sprite(Art.Item(boat), 0, Name, "icon-small")
-                        : ItemIcon.Plain(panel.game.Content.Item(id), id, "icon-small"), "node-group-frame"));
-                }
-                // CORE ORES: the title in big gold caps.
-                head.Add(Ui.Text(Name.ToUpperInvariant(), "node-group-title"));
-                // "▬▬ 1 / 8 UNLOCKED" in a dark square box: a thin gold bar, the count and the word in spaced capitals
-                // (locked: "FROM LEVEL 40").
-                var count = Ui.Div("row", "node-group-count");
-                var bar = Ui.Div("node-group-count-bar");
-                countFill = Ui.Div("node-group-count-fill");
-                bar.Add(countFill);
-                count.Add(bar);
-                countNums = Ui.Text("", "node-group-count-nums");
-                count.Add(countNums);
-                countWord = Ui.Text("", "node-group-count-word");
-                count.Add(countWord);
-                head.Add(count);
-                // A gold rule fading out toward the fold buttons.
-                head.Add(Ui.Div("node-group-rule"));
-                head.Add(GroupFoldButtons(folded =>
-                {
-                    if (!folded) SetOpen(true, false);
-                    foreach (var c in cards) c.SetFolded(folded, false);
-                    Settings.SaveFolds(); // once, not per card
-                }));
-                Root.Add(head);
-                grid = FillGrid(Ui.Div("card-grid", "node-group-grid"));
-                Root.Add(grid);
-                foldKey = "fold." + first.SkillId + "/" + Name;
-                FoldMotion.Bind(Root, head, grid, foldKey);
-            }
-
-            public void Add(NodeCard card) { cards.Add(card); grid.Add(card.Root); }
-
-            public bool Has(NodeDef n) { foreach (var c in cards) if (c.Node == n) return true; return false; }
-
-            /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
-            public void SetOpen(bool open, bool save)
-            {
-                FoldMotion.Set(Root, grid, open);
-                if (save) Settings.SetOpen(foldKey, open);
-                else Settings.SetOpenUnsaved(foldKey, open);
-            }
-
-            public void Refresh(bool statsChanged, SkillAction sa)
-            {
-                // Lit while the current action is one of its cards, so a folded group still shows where the work is.
-                bool active = false;
-                foreach (var c in cards) if (sa != null && sa.Node == c.Node) active = true;
-                Root.EnableInClassList("active", active);
-                bool anyShown = false; // the tutorial hides a few nodes (Tutorial.HidesNode), and hidden ones wait to be found: a group of only those hides too
-                foreach (var c in cards) if (!Tutorial.HidesNode(game.Content, game.State, c.Node.Id) && Cartography.Known(game.State, c.Node)) anyShown = true;
-                Root.EnableInClassList("tutorial-hidden", (unlockedCount == 0 && Tutorial.Active(game.State)) || !anyShown); // nothing open yet
-                // The tutorial's node is in here and the group is folded: the guide points at the header to open it.
-                bool guided = false;
-                if (!Root.ClassListContains("open")) foreach (var c in cards) if (Tutorial.Guides(game.Content, game.State, c.Node.Id, null)) guided = true;
-                TutorialGuide.Mark(Head, guided, guided ? "OPEN " + Name.ToUpperInvariant() : null);
-                if (!statsChanged && unlockedCount >= 0) return;
-                int unlocked = 0, known = 0, lowest = int.MaxValue;
-                foreach (var c in cards)
-                {
-                    if (!Cartography.Known(game.State, c.Node)) continue; // not found yet: the count doesn't give it away
-                    known++;
-                    if (!game.NodeLocked(c.Node)) unlocked++;
-                    lowest = Math.Min(lowest, c.Node.LevelRequired);
-                }
-                unlockedCount = unlocked;
-                Root.EnableInClassList("locked", unlocked == 0);
-                Root.EnableInClassList("tutorial-hidden", (unlocked == 0 && Tutorial.Active(game.State)) || !anyShown);
-                Ui.Show(countNums, unlocked > 0);
-                Ui.SetText(countNums, unlocked + " / " + known);
-                Ui.SetText(countWord, unlocked == 0 ? "FROM LEVEL " + lowest : "UNLOCKED");
-                countFill.style.width = Length.Percent(known == 0 ? 0 : 100f * unlocked / known);
-            }
         }
 
         sealed class NodeCard
@@ -1988,7 +1863,7 @@ namespace Lemrov.Unity.UI
                 Root.EnableInClassList("short", !locked && !canAfford);
                 bool wanted = Tutorial.Wants(game.Content, game.State, Node.Id, null);
                 Root.EnableInClassList("tutorial-target", wanted);
-                // GameScreen's guide glows it; in a folded group it glows the group's header first (NodeGroup.Refresh).
+                // GameScreen's guide glows it; in a shut group it glows the group's tile first (NodeGroup.Refresh).
                 var group = Root.parent != null ? Root.parent.parent : null;
                 bool shut = group != null && group.ClassListContains("node-group") && !group.ClassListContains("open");
                 Root.EnableInClassList("tutorial-guide", !shut && Tutorial.Guides(game.Content, game.State, Node.Id, null));

@@ -4,6 +4,9 @@ What changed in Lemrov, newest first. Each change adds a line under its date whe
 
 ## 2026-12-27
 
+- Skill pages: the headers (Copper, Bronze, Iron...) are a row of small tiles now, all in view at once. Click one to see what's in it; only one is open at a time, and clicking it again closes it. A tile shows how much of it you've unlocked, or the level it opens at, and the one you're working in wears the skill's icon
+- A skill page opens at what you're working on, else where you left it
+- The two arrow buttons beside the list fold or unfold the open group's cards
 - The wiki and Settings open as a window over the page you're on, and close with an X. Your page stays exactly where you left it
 - Wiki: on an item's page, the nodes under "Where to get it" say GO. One click takes you straight to that node on its skill's page, which lights up for a moment
 - Achievements pay fewer coins, above all early on: total level 50 pays 500 (was 5,000), a skill's level 50 pays 2,500 (was 10,000) and its level 99 pays 100,000 (was 250,000). Action counts pay a quarter, Trader and Big spender 1% (was 10%). Pets, completion, kills and quests pay the same, and coins you already got stay yours

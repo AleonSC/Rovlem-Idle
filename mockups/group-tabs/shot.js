@@ -1,6 +1,6 @@
 // node shot.js [scale] [only]: the pictures, and anything cut off on other page sizes.
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
-const S={'0-today':{look:'today'},'1-option-a':{look:'a',open:'Steel'},'2-option-a-another-open':{look:'a',open:'Starforged'},'3-option-b':{look:'b',open:'Steel'},'4-other-skills':{others:1},'5-phone':{look:'a',open:'Steel',phone:1}};
+const S={'0-today':{look:'today'},'1-option-a':{look:'a',open:'Steel'},'2-option-a-another-open':{look:'a',open:'Starforged'},'3-option-b':{look:'b',open:'Steel'},'4-other-skills':{others:1},'6-built':{look:'a',open:'Starforged'},'7-built-phone':{look:'a',open:'Steel',phone:1},'5-phone':{look:'a',open:'Steel',phone:1}};
 (async()=>{const b=await chromium.launch(),root=path.resolve(__dirname,'../..'),srv=http.createServer((q,r)=>{fs.readFile(path.join(root,decodeURIComponent(q.url.split('?')[0])),(e,d)=>{r.writeHead(e?404:200,{'Content-Type':{'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png'}[path.extname(q.url)]||'text/plain'});r.end(d)})}).listen(0,'127.0.0.1');
 await new Promise(r=>srv.on('listening',r));const only=process.argv[3],open=async scale=>{const p=await b.newPage({viewport:{width:1600,height:900},deviceScaleFactor:scale});p.on('response',r=>r.status()>399&&console.log(r.status(),r.url()));p.on('pageerror',e=>console.log(e.message));p.on('console',m=>console.log(m.text()));
  await p.goto(`http://127.0.0.1:${srv.address().port}/mockups/group-tabs/index.html`);return p};

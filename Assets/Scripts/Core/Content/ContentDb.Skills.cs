@@ -1121,6 +1121,8 @@ namespace Lemrov
         public const string DockChores = "Dock chores";
 
         /// <summary>Sailing's voyages: a wage on someone else's boat, your own skiff (level 40+), your ship (60+).</summary>
+        /// <summary>The group of nodes hidden on the map until you chart their tile (ContentDb.Cartography.cs).</summary>
+        public const string ChartedLand = "Charted Land";
         public const string CrewJobs = "Crew jobs", SkiffVoyages = "Your skiff", ShipVoyages = "Your ship";
 
         /// <summary>A dock chore: menial work on the quay, for the drops given.</summary>

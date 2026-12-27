@@ -35,7 +35,7 @@ const count=(g,lv)=>g.lv.filter(l=>l<=lv).length,low=g=>Math.min(...g.lv);
 const head=(g,lv,open,on)=>{const n=count(g,lv);return el(`node-group ${open?'open':''} ${on?'active':''} ${n?'':'locked'}`,card('muted row node-group-head',pic('Ui/chevron_right','node-group-caret'),frame('Items/'+g.icon,'node-group-frame'),tx(g.n.toUpperCase(),'node-group-title'),
  el('row node-group-count',el('node-group-count-bar',st(el('node-group-count-fill'),{width:n/g.lv.length*100+'%'})),n?tx(`${n} / ${g.lv.length}`,'node-group-count-nums'):null,tx(n?'UNLOCKED':'FROM LEVEL '+low(g),'node-group-count-word')),el('node-group-rule'),foldPair()))};
 /** The new row. small (B): the picture alone. */
-const tiles=(gs,lv,sel,work,small)=>el('group-tabs '+(small?'small':''),gs.map(g=>{const n=count(g,lv);return el(`group-tab ${g.n==sel?'selected':''} ${n?'':'locked'} ${g.n==work?'working':''}`,g.n==sel&&gem('group-tab-gem'),
+const tiles=(gs,lv,sel,work,small)=>el('row group-tabs '+(small?'small':''),gs.map(g=>{const n=count(g,lv);return el(`group-tab ${g.n==sel?'selected':''} ${n?'':'locked'} ${g.n==work?'working':''}`,g.n==sel&&gem('group-tab-gem'),
  g.n==work&&el('row group-tab-work',pic('Skills/smithing','group-tab-work-icon')),
  pic(g.n=='Charted Land'?'Skills/cartography':'Items/'+g.icon,'group-tab-icon'),!small&&tx(g.n,'group-tab-name'),!small&&tx(n?`${n} / ${g.lv.length}`:'LV '+low(g),'group-tab-count'),
  el('group-tab-bar',st(el('group-tab-fill'),{width:n/g.lv.length*100+'%'})))}));
