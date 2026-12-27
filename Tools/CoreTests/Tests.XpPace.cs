@@ -159,7 +159,7 @@ static partial class Tests
     /// <summary>Someone of a level in a style, with Hitpoints to match and the best gear, arrows and spell made or dropped by then.</summary>
     static Game Fighter(string style, int level, Dictionary<string, Work> items)
     {
-        var g = NewGame(1, false);
+        var g = NewGame();
         g.State.Skill(style).Xp = XpTable.XpForLevel(level);
         g.State.Skill(SkillIds.Hitpoints).Xp = XpTable.XpForLevel(Math.Max(10, level));
         g.State.CombatStyle = style;

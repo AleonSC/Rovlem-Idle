@@ -4,19 +4,19 @@ namespace Lemrov
     public static class GameRules
     {
         /// <summary>
-        /// Farming's field (Game.Farm.cs): three tiers of five plots, one tier per rank: vegetable beds (Farmhand), herb
-        /// planters (Farmer), fruit trees (Farm Owner). A crop grows only in its tier's plots (NodeDef.PlotTier). Plots
+        /// Farming's field (Game.Farm.cs): three tiers of five plots: vegetable beds (from level 1), herb
+        /// planters (40), fruit trees (60). A crop grows only in its tier's plots (NodeDef.PlotTier). Plots
         /// open in order within their tier, at a Farming level, for coins; the first bed is open from the start.
         /// </summary>
         public const int FarmTiers = 3, FarmPlotsPerTier = 5, FarmPlotCount = FarmTiers * FarmPlotsPerTier;
         public static readonly int[] FarmPlotLevels = { 1, 5, 12, 20, 25, 40, 43, 47, 52, 58, 60, 65, 72, 80, 90 };
         public static readonly long[] FarmPlotCosts = { 0, 300, 1500, 5000, 12000, 0, 10000, 25000, 50000, 90000, 0, 100000, 200000, 350000, 600000 };
-        /// <summary>The tier (and Farming rank) of a plot.</summary>
+        /// <summary>The tier of a plot.</summary>
         public static int FarmPlotTier(int plot) { return plot / FarmPlotsPerTier; }
 
         /// <summary>
-        /// Husbandry's pens (Game.Pens.cs): three pens of four slots, one pen per rank: small (Stablehand), medium
-        /// (Herder), large (Rancher). An animal lives only in its pen (NodeDef.PenTier). Slots open in order within
+        /// Husbandry's pens (Game.Pens.cs): three pens of four slots: small (from level 1), medium
+        /// (40), large (60). An animal lives only in its pen (NodeDef.PenTier). Slots open in order within
         /// their pen, at a Husbandry level, for coins; the first small slot is open from the start.
         /// </summary>
         /// After them, the breeding pen (<see cref="BreedTier"/>): <see cref="BreedSlots"/> slots for a pair of any kind.
@@ -35,7 +35,7 @@ namespace Lemrov
         public const double BreedHours = 12, BreedHappySpeed = 1.4;
         /// <summary>The chance a baby is its kind's rare variant: from a plain pair, with one rare parent, with two.</summary>
         public const double RareBirthChance = 0.15, RareBirthOneParent = 0.25, RareBirthTwoParents = 1;
-        /// <summary>The pen (and Husbandry rank) of a slot; <see cref="BreedTier"/> for the breeding pen.</summary>
+        /// <summary>The pen of a slot; <see cref="BreedTier"/> for the breeding pen.</summary>
         public static int PenTier(int slot) { return slot / PenSlotsPerTier; }
         /// <summary>Seconds between the pens' harvests (every animal gives its produce at once).</summary>
         public const double PenHarvestSeconds = 600;
@@ -125,7 +125,7 @@ namespace Lemrov
         public const double ReaperMarkSeconds = 600;
 
         // The Trading Post (TradingPost.cs): a stall per skill, opened by a Cartography point of interest.
-        /// <summary>A stall asks this many times an item's value. Keep it above 1 + TradeSellMaster (plus any coin
+        /// <summary>A stall asks this many times an item's value. Keep it above 1 + TradeSellBest (plus any coin
         /// blessing), so nothing can be bought and sold back at a profit (test: TradingPostNoProfitLoop).</summary>
         public const double TradeBuyMarkup = 2.0;
         /// <summary>Stalls restock every this many hours (local time, from midnight: 0:00, 4:00, 8:00...), each time with a
@@ -137,8 +137,10 @@ namespace Lemrov
         public const int TradeOfferMin = 3;
         /// <summary>A restock's stock of an item: what its node makes in this many minutes at base speed.</summary>
         public const double TradeStockMinutes = 30;
-        /// <summary>What a stall adds to the shop's price for its skill's goods at Practitioner and at Master.</summary>
-        public const double TradeSellPractitioner = 0.25, TradeSellMaster = 0.50;
+        /// <summary>What a stall adds to the shop's price for its skill's goods from <see cref="TradeGoodLevel"/> in the
+        /// skill, and from <see cref="TradeBestLevel"/>.</summary>
+        public const double TradeSellGood = 0.25, TradeSellBest = 0.50;
+        public const int TradeGoodLevel = 40, TradeBestLevel = 60;
 
         // Slayer (Slayer.cs)
         /// <summary>Slayer XP per hitpoint of a kill your poster wants.</summary>
@@ -365,7 +367,11 @@ namespace Lemrov
         /// <summary>A shift costs this share of what the skill's hired workers cost to hire (all four: ~158K).</summary>
         public const double OvertimeCostShare = 0.03;
 
-        // Temp worker (Game.TempWorker.cs): a worker rented by the hour from the Practitioner rank until the first hire.
+        /// <summary>The level a skill's first worker (and its foreman) can be hired from.</summary>
+        public const int WorkerLevel = 60;
+
+        // Temp worker (Game.TempWorker.cs): a worker rented by the hour from TempWorkerLevel until the first hire.
+        public const int TempWorkerLevel = 40;
         /// <summary>An hour of a temp worker costs this many coins per level of its skill (675 at 45, 900 at 60).
         /// Booked in OvertimeShiftSeconds, up to OvertimeMaxSeconds, like overtime.</summary>
         public const long TempWorkerCostPerLevel = 15;
@@ -375,7 +381,7 @@ namespace Lemrov
         /// counted). Overtime runs down at the same share while only the foreman uses it.</summary>
         public const double ForemanRate = 0.25;
         public const long ForemanCost = 50000;
-        public const int ForemanLevel = Ranks.MasterLevel;
+        public const int ForemanLevel = WorkerLevel;
 
         // Action queue hours (Game.Queue.cs): the queue holds QueueBaseHours, and each hour bought adds one, up to
         // QueueMaxHours (the offline limit).

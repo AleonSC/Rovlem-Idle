@@ -126,9 +126,9 @@ namespace Lemrov.Unity.UI
             }
             if (InMarket) { RefreshMarket(); return; }
             KeepPick();
-            // Structure: the stall, its stock, every rank (the signs' tags), which of its goods you have or keep locked, the room.
+            // Structure: the stall, its stock, what each stall adds (the signs' tags), which of its goods you have or keep locked, the room.
             var s = new Stamp().Add(stallId).Add(game.TradeWindow()).Add(portrait).Add(slim).Add((long)goodsWidth);
-            foreach (var sl in game.Stalls) s = s.Add(TradingPost.RankOf(game.Content, st, sl.SkillId));
+            foreach (var sl in game.Stalls) s = s.Add(TradingPost.StandingOf(st, sl.SkillId));
             foreach (var g in game.Stall(stallId).Goods) s = s.Add(st.Bank.Count(g.ItemId) > 0).Add(st.LockedItems.Contains(g.ItemId));
             if (s.Changed(ref stamp)) { MarkSigns(); FillStall(); }
             RefreshStall();

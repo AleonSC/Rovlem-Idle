@@ -44,7 +44,7 @@ namespace Lemrov.Unity.UI
             Root.Add(left);
         }
 
-        /// <summary>Shown with a hired worker or from the Practitioner rank (temp worker); gold with the time left beside it
+        /// <summary>Shown with a hired worker or from GameRules.TempWorkerLevel (temp worker); gold with the time left beside it
         /// while overtime or a temp worker runs.</summary>
         public void Refresh()
         {

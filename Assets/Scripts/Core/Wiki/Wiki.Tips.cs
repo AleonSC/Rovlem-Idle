@@ -26,7 +26,7 @@ namespace Lemrov
         /// <summary>
         /// The short version of a page for hover cards. Key numbers become <see cref="WikiPage.Chips"/> (sell price,
         /// bank count, proficiency, kills, cost) and <see cref="WikiSection.Stats"/> boxes (bonuses, heals, action time,
-        /// xp, monster stats, pickpocket odds); requirements, found / owned and rank become the one-line
+        /// xp, monster stats, pickpocket odds); requirements and found / owned become the one-line
         /// <see cref="WikiPage.Notice"/>. Lists (sources, uses, needs, gives, drops, nodes) keep at most
         /// <paramref name="perSection"/> rows as bare names (the hover card scrolls them), with a "+N more" row past
         /// that. Subtitle: category (and slot) / skill and role / "Monster" / "Pet · skill" / upgrade type + skill. No
@@ -97,17 +97,12 @@ namespace Lemrov
                     ? new WikiStat(Format.Compact(XpTable.XpForLevel(ss.Level + 1) - ss.Xp), "xp to next")
                     : new WikiStat(Format.Compact(ss.Xp), "xp"));
                 top.Stats.Add(new WikiStat(Format.Duration(st.Stats.Get(Stat.SkillSeconds(skill.Id))), "trained"));
-                if (skill.HasRanks)
-                {
-                    var next = Ranks.Next(c, st, skill.Id);
-                    tip.Notice = new WikiLine("Rank: " + Ranks.Current(c, st, skill.Id).Name, next != null ? "next: " + next.Name : "");
-                }
             }
             if (upgrade != null) UpgradeTip(tip, upgrade, game);
 
             foreach (var sec in full.Sections)
             {
-                if (sec.Title == "Overview" || sec.Title == "Stats" || sec.Title.StartsWith("Ranks", StringComparison.Ordinal)) continue;
+                if (sec.Title == "Overview" || sec.Title == "Stats") continue;
                 var keep = new WikiSection(sec.Title.StartsWith("Loot", StringComparison.Ordinal) ? "Loot" : sec.Title);
                 if (node != null && (sec.Title == "Thieving" || sec.Title == "Picking" || sec.Title == "Burning"))
                 {
@@ -143,9 +138,8 @@ namespace Lemrov
             top.Stats.Add(new WikiStat(n.Plot ? Format.Duration(game.ActionSeconds(n)) : n.Animal ? Format.Duration(GameRules.PenHarvestSeconds) : Format.Seconds(game.CrewSeconds(n)), n.Plot ? "to grow" : n.Animal ? "per harvest" : "per action", ToneGood));
             top.Stats.Add(new WikiStat("+" + Format.Whole(game.XpPerAction(n)), n.Animal ? "xp at full happiness" : "xp", ToneGood)); // your share: workers add items, not XP
             top.Stats.Add(new WikiStat("+" + Format.Compact(n.ProficiencyXpPerAction * game.XpShare(n)), "proficiency xp", ToneGood));
-            var rank = Ranks.Needed(c, n);
-            tip.Notice = new WikiLine("Requires " + (s != null ? s.Name : n.SkillId) + " " + n.LevelRequired + (rank != null ? " · " + rank.Name + " rank" : ""), "", null,
-                Ranks.NodeOpen(c, st, n) ? ToneGood : ToneBad);
+            tip.Notice = new WikiLine("Requires " + (s != null ? s.Name : n.SkillId) + " " + n.LevelRequired, "", null,
+                NodeLocks.Open(c, st, n) ? ToneGood : ToneBad);
         }
 
         /// <summary>A pickpocket's, a forage node's or a dish's odds as stat boxes.</summary>
@@ -186,12 +180,6 @@ namespace Lemrov
             var need = new List<string>();
             bool met = true;
             if (s != null) { need.Add(s.Name + " " + u.LevelRequired); met &= st.Level(s.Id) >= u.LevelRequired; }
-            var master = Ranks.Top(s);
-            if (master != null && (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman))
-            {
-                need.Add(master.Name + " rank");
-                met &= Ranks.Of(st, s.Id) >= master.Index;
-            }
             var req = u.Requires != null ? c.Upgrade(u.Requires) : null;
             if (req != null)
             {

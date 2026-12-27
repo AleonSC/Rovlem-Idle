@@ -34,14 +34,14 @@ static partial class Tests
 
     static void TradingPostNoProfitLoop()
     {
-        // Buying from a stall and selling back at the best rank, with the best coin blessing, never pays.
+        // Buying from a stall and selling back at the best level, with the best coin blessing, never pays.
         double blessing = 0;
         foreach (var god in content.GodList) blessing = Math.Max(blessing, Devotion.SecondaryAt(god, 99, true));
         var g = NewGame(42);
         foreach (var st in g.Stalls)
             foreach (var gd in st.Goods)
             {
-                double back = content.Item(gd.ItemId).SellValue * (1 + blessing) * (1 + GameRules.TradeSellMaster);
+                double back = content.Item(gd.ItemId).SellValue * (1 + blessing) * (1 + GameRules.TradeSellBest);
                 Check(gd.Price > back, gd.ItemId + ": bought for " + gd.Price + ", sells back for at most " + back);
             }
     }
@@ -159,17 +159,19 @@ static partial class Tests
 
     static void TradingPostSell()
     {
-        var g = NewGame(44, masters: false);
+        var g = NewGame(44);
         OpenTradingPost(g);
         g.State.Bank.Add("log_normal", 1000);
         g.State.Bank.Add("log_oak", 100);
         long shop = g.SellPrice("log_normal", 1000);
-        Check(g.TradeSellPrice("log_normal", 1000) == shop, "an apprentice gets the shop's price");
-        g.State.Ranks["woodcutting"] = Ranks.Practitioner;
-        Check(g.TradeSellPrice("log_normal", 1000) == (long)Math.Floor(shop * 1.25 + 1e-6), "+25% at Practitioner");
-        g.State.Ranks["woodcutting"] = Ranks.Master;
-        Check(g.TradeSellPrice("log_normal", 1000) == (long)Math.Floor(shop * 1.5 + 1e-6), "+50% at Master");
-        Check(g.TradeSellPrice("ore_copper", 10) == g.SellPrice("ore_copper", 10), "another stall's goods: by your rank there");
+        Check(g.TradeSellPrice("log_normal", 1000) == shop, "the shop's price to start with");
+        g.DevSetLevel("woodcutting", 39);
+        Check(g.TradeSellPrice("log_normal", 1000) == shop, "and still at 39");
+        g.DevSetLevel("woodcutting", 40);
+        Check(g.TradeSellPrice("log_normal", 1000) == (long)Math.Floor(shop * 1.25 + 1e-6), "+25% from 40");
+        g.DevSetLevel("woodcutting", 60);
+        Check(g.TradeSellPrice("log_normal", 1000) == (long)Math.Floor(shop * 1.5 + 1e-6), "+50% from 60");
+        Check(g.TradeSellPrice("ore_copper", 10) == g.SellPrice("ore_copper", 10), "another stall's goods: by your level there");
         g.SetLocked("log_oak", true);
         Check(g.TradeSell("log_oak", 100) == 0 && g.State.Bank.Count("log_oak") == 100, "locked items stay");
         long coins = g.State.Coins, price = g.TradeSellPrice("log_normal", 400);
@@ -181,14 +183,14 @@ static partial class Tests
 
     static void TradingPostSellAll()
     {
-        var g = NewGame(47, masters: false);
+        var g = NewGame(47);
         g.State.Bank.Add("shrimp", 40);
         g.State.Bank.Add("perch", 30);
         g.State.Bank.Add("roast_chicken", 20);
         g.State.Bank.Add("log_oak", 10);
         Check(g.ValueOfTradeSellAll("cooking") == 0 && g.TradeSellAll("cooking") == 0 && g.State.Bank.Count("shrimp") == 40, "shut until the Trading Post is found");
         OpenTradingPost(g);
-        g.State.Ranks["cooking"] = Ranks.Practitioner;
+        g.DevSetLevel("cooking", 40);
         g.SetLocked("perch", true);
         g.State.FoodItemId = "roast_chicken";
         long value = g.ValueOfTradeSellAll("cooking"), coins = g.State.Coins;

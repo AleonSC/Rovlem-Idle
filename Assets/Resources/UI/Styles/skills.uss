@@ -378,12 +378,11 @@
 .card-grid { flex-direction: row; flex-wrap: wrap; padding-bottom: 20px; }
 
 /* Skill page header (banner style): the badge (a framed portrait edged in the skill's colour, "LV 42" on top, the name
-   on a gold tag across the bottom), then the xp line, the xp and proficiency bars stacked with the About, Ranks and
-   Proficiency icon boxes at their end, and the proficiency line. About and Ranks open their folds in popups
-   (SkillPanel.Lend; the folds stay hidden), Proficiency its unlocks (SkillProficiencyWindow). */
+   on a gold tag across the bottom), then the xp line, the xp and proficiency bars stacked with the About and
+   Proficiency icon boxes at their end, and the proficiency line. About opens its fold in a popup
+   (SkillPanel.Lend; the fold stays hidden), Proficiency its unlocks (SkillProficiencyWindow). */
 .skill-header { align-items: stretch; margin-bottom: 14px; }
 .skill-header-main { align-items: center; flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.skill-header > .rank-bar { display: none; } /* holds the Ranks popup's body while it is shut */
 /* Minimize (SkillPanel.HeaderFoldButton, top right; a square fold box like the group headers'): the header shrinks
    to the skill name, level and xp bar. */
 .app .skill-panel .skill-header > .btn.header-fold-btn { position: absolute; top: 0; right: 0; width: 30px; height: 22px; margin: 0; }
@@ -501,28 +500,14 @@
 .tier-gold .tier-glow { display: flex; }
 .tier-gold.tier-glow-dim .tier-glow { opacity: 0.75; }
 /* About and Proficiency: square icon boxes (42x42, --gold-dark edge on --panel-2). High specificity so button skins
-   (cosmetics.uss) leave them square. Proficiency with a claim ready: a gold edge, a soft gold glow and a "!" mark. */
+   (cosmetics.uss) leave them square. */
 .app .skill-header .btn.header-icon-btn {
     width: 42px; height: 42px; min-width: 0; padding: 0; margin: 0 0 0 10px; align-items: center; justify-content: center;
     border-width: 1px; border-radius: 0; border-color: var(--gold-dark); background-color: var(--panel-2); background-image: none;
 }
 .app .skill-header .btn.header-icon-btn:hover { border-color: var(--gold); background-color: var(--panel-3); }
 .header-icon { width: 22px; height: 18px; }
-.header-rank-icon { width: 28px; height: 28px; }
 .header-prof-icon { width: 26px; height: 26px; }
-.app .skill-header .btn.header-rank-btn.ready { border-color: var(--gold); }
-.header-ready-glow {
-    display: none; position: absolute; left: -14px; top: -14px; right: -14px; bottom: -14px;
-    background-image: resource("Art/Ui/glow_tight");
-    -unity-slice-left: 24; -unity-slice-right: 24; -unity-slice-top: 24; -unity-slice-bottom: 24;
-    -unity-background-image-tint-color: var(--tier-gold-glow);
-}
-.header-ready-mark {
-    display: none; position: absolute; top: -7px; right: -7px; width: 16px; height: 16px; padding: 0; margin: 0;
-    -unity-text-align: middle-center; font-size: 11px; -unity-font-style: bold; color: var(--on-gold);
-    background-color: var(--gold); border-width: 1px; border-color: var(--bg-deep);
-}
-.header-rank-btn.ready > .header-ready-glow, .header-rank-btn.ready > .header-ready-mark { display: flex; }
 /* A fold's contents lent to a popup (SkillPanel.Lend): always shown, the popup title replaces the fold's. */
 
 /* The About window (Widgets/SkillAbout.cs): the skill in broad strokes, its Uses / Feeds into chips, then
@@ -1196,29 +1181,6 @@
     -unity-text-align: middle-center;
     font-size: 13px; -unity-font-style: bold; color: var(--gold-bright);
 }
-/* Waiting for a rank (RankBuyStrip, mockups/rank-clarity B): the card stays at full strength with its art and
-   stats dimmed, so the strip (plank + "Buy a Mine Cart: 5,000") reads; gold edge on hover, a click opens the Shop. */
-.node-card.locked.rank-locked { opacity: 1; }
-.node-card.locked.rank-locked:hover { border-color: var(--gold); }
-.node-card.rank-locked .node-sprite, .node-card.rank-locked .node-scene, .node-card.rank-locked .node-soil { opacity: 0.45; }
-.node-card.rank-locked .node-body { opacity: 0.45; }
-.node-card.rank-locked .lock-text { display: none; }
-.rank-buy-strip {
-    display: none; position: absolute; left: 0; right: 0; bottom: 6px; align-items: center;
-}
-.node-card.rank-locked .rank-buy-strip { display: flex; }
-.wood-plank.small.rank-buy-plank { flex-direction: row; min-width: 0; max-width: 100%; height: 22px; padding: 0 8px; }
-.wood-plank.small.rank-buy-plank .wood-plank-text { align-self: center; font-size: 11px; letter-spacing: 1px; overflow: visible; }
-.rank-buy-lock { width: 9px; height: 11px; margin-right: 6px; }
-/* Wraps onto a second row on narrow cards (long names). */
-.rank-buy-line { align-items: center; justify-content: center; flex-wrap: wrap; margin-top: 4px; padding: 0 6px; }
-.rank-buy-word { font-size: 11px; -unity-font-style: bold; color: var(--gold-bright); }
-.rank-buy-icon { width: 18px; height: 18px; margin: 0 3px 0 4px; }
-/* Folded: a plain locked row (the strip needs the full art). */
-.node-card.folded .rank-buy-strip { display: none; }
-.node-card.folded.locked.rank-locked { opacity: 0.4; }
-.node-card.folded.rank-locked .node-body, .node-card.folded.rank-locked .node-sprite { opacity: 1; }
-
 /* Scene particles (SceneParticles.cs moves them): what flies off when the tool lands. One class per colour. */
 .scene-particle { position: absolute; left: 0; top: 0; width: 8px; height: 8px; }
 .pt-wood { background-color: var(--pt-wood); }
@@ -1245,8 +1207,8 @@
 .pt-dust { background-color: var(--pt-dust); opacity: 0.8; }
 .pt-dust-dark { background-color: var(--pt-dust-dark); opacity: 0.8; }
 
-/* ---- Skill panel, banner restyle: the foreman strip, the Proficiency popup (RankBar), the skill-tree card and the portrait
-   header. The foreman and rank rules out-rank the older ones in exchange.uss / portrait.uss (both load after this). ---- */
+/* ---- Skill panel, banner restyle: the foreman strip, the skill-tree card and the portrait
+   header. The foreman rules out-rank the older ones in exchange.uss / portrait.uss (both load after this). ---- */
 /* Foreman (ForemanBar): a dim banner strip; chevron, the foreman in a small well, "Foreman", the status dim. */
 .skill-panel .foreman-bar { padding: 8px 12px; margin: 0 0 14px 0; }
 .skill-panel .foreman-bar .foreman-caret { width: 8px; height: 12px; margin: 0 14px 0 2px; -unity-background-image-tint-color: var(--gold); }
@@ -1261,68 +1223,6 @@
 .portrait .skill-panel .foreman-bar { margin-bottom: 10px; }
 .portrait .skill-panel .foreman-bar .foreman-title { font-size: 14px; }
 .portrait .skill-panel .foreman-bar .foreman-status { font-size: 12px; }
-
-/* Ranks popup (RankBar's body, lent to a popup with the skill's framed icon and "Rank 1 of 3 · Apprentice" under the
-   title). The track: each rank's portrait (level tag on top; the one you hold gold, with a ◆ over its tag; ranks out of
-   reach dim, with a lock) between two arms of a line that is gold up to the rank you hold and bright gold on the leg to
-   a rank you can buy; the name on a small plank and what it does. Then the NEXT checklist (rows on --panel-2, a
-   --gold-dark edge and a green check once met), the hint and the Shop ribbon. Portrait: portrait.uss. */
-.popup.rank-popup { width: 640px; max-width: 96%; }
-.rank-subtitle.ready { color: var(--gold-bright); -unity-font-style: bold; }
-.rank-track { flex-direction: row; align-items: flex-start; padding-top: 26px; }
-.rank-step-wrap { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; }
-.rank-link { display: none; background-color: var(--border); }
-.rank-tile { align-items: center; }
-.rank-port-col { flex-direction: row; align-items: center; align-self: stretch; }
-.rank-arm { flex-grow: 1; height: 4px; background-color: var(--border); }
-.rank-arm.lit, .rank-link.lit { background-color: var(--gold); }
-.rank-arm.ready, .rank-link.ready { background-color: var(--gold-bright); }
-.rank-arm.none { opacity: 0; }
-.rank-portrait { width: 84px; height: 84px; border-color: var(--border-light); }
-.rank-portrait > .framed-portrait-sprite { width: 64px; height: 64px; }
-.rank-portrait > .framed-portrait-tag-row { top: -10px; }
-.rank-portrait > .rank-diamond { top: -24px; }
-.rank-tile.reached .rank-portrait { border-color: var(--gold-dark); }
-.rank-tile.current .rank-portrait { border-color: var(--gold); background-color: var(--panel-3); }
-.rank-tile.locked .framed-portrait-sprite { opacity: 0.4; }
-.rank-tile.next .framed-portrait-sprite { opacity: 0.85; }
-.rank-lock {
-    display: none; position: absolute; right: -7px; bottom: -7px; width: 22px; height: 24px;
-    align-items: center; justify-content: center; background-color: var(--panel); border-width: 1px; border-color: var(--border-light);
-}
-.rank-tile.locked .rank-lock { display: flex; }
-.rank-lock-img { width: 9px; height: 11px; }
-.rank-info { align-items: center; margin-top: 12px; padding: 0 6px; }
-.rank-tile.locked .rank-plank { opacity: 0.6; }
-.rank-about { margin-top: 8px; font-size: 12px; color: var(--text-dim); white-space: normal; -unity-text-align: upper-center; }
-.rank-tile.current .rank-about { color: var(--text); }
-.rank-section { margin: 18px 0 8px 0; }
-.rank-req {
-    align-items: center; padding: 8px 10px; margin-bottom: 6px;
-    background-color: var(--panel-2); border-width: 1px; border-color: var(--border);
-}
-.rank-req.met { border-color: var(--gold-dark); }
-.rank-req-well { width: 40px; height: 40px; margin-right: 12px; }
-.rank-req-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.rank-req-title { font-size: 14px; -unity-font-style: bold; color: var(--text); white-space: normal; }
-.rank-req-note { margin-top: 2px; font-size: 12px; color: var(--text-dim); white-space: normal; }
-.rank-req-bar { height: 6px; margin-top: 6px; border-radius: 0; border-width: 1px; border-color: var(--border); }
-.rank-req-bar > .bar-fill { border-radius: 0; }
-.rank-req-count { flex-shrink: 0; margin: 0 12px; font-size: 14px; -unity-font-style: bold; color: var(--text-dim); }
-.rank-req.met .rank-req-count { color: var(--good); }
-.rank-req-mark {
-    width: 24px; height: 24px; flex-shrink: 0; align-items: center; justify-content: center;
-    border-width: 1px; border-color: var(--border-light);
-}
-.rank-req.met .rank-req-mark { border-color: var(--good); background-color: var(--good-wash); }
-.rank-mark-ok { display: none; width: 14px; height: 14px; }
-.rank-mark-no { width: 9px; height: 11px; opacity: 0.6; }
-.rank-req.met .rank-mark-ok { display: flex; }
-.rank-req.met .rank-mark-no { display: none; }
-.rank-foot { align-items: center; margin-top: 10px; }
-.rank-hint { flex-grow: 1; flex-shrink: 1; margin-right: 12px; font-size: 13px; color: var(--text-dim); white-space: normal; }
-.rank-hint.ready { color: var(--gold-bright); -unity-font-style: bold; }
-.rank-ribbon.ribbon.small { width: 230px; }
 
 /* Combat styles' skill tree: a banner card with a section title. */
 
@@ -1345,7 +1245,7 @@
 .portrait .skill-panel .node-group.locked .node-group-count-bar { display: none; }
 .portrait .skill-panel .node-group-count-nums { margin-right: 0; }
 .portrait .skill-panel .node-group.locked .node-group-count-nums { margin-right: 8px; }
-/* A long lock note ("NEEDS GANG BOSS RANK · FROM LEVEL 62") shrinks and wraps so the fold buttons stay on the row. */
+/* A long lock note shrinks and wraps so the fold buttons stay on the row. */
 .portrait .skill-panel .node-group-title { flex-shrink: 0; }
 .portrait .skill-panel .node-group-count { margin-left: 8px; padding: 3px 6px; flex-shrink: 1; min-width: 0; }
 .portrait .skill-panel .node-group-count-word { white-space: normal; flex-shrink: 1; min-width: 0; -unity-text-align: middle-center; letter-spacing: 1px; }
@@ -1659,5 +1559,5 @@
    that shape a button on purpose (.app .btn.slot-btn) are more specific and still win. */
 .skill-panel .btn,
 .overtime-popup .btn, .compost-popup .btn, .choose-popup .btn, .censer-popup .btn, .tea-popup .btn, .well-popup .btn,
-.devotion-popup .btn, .skilltree-popup .btn, .about-popup .btn, .rank-popup .btn, .skill-prof-popup .btn,
+.devotion-popup .btn, .skilltree-popup .btn, .about-popup .btn, .skill-prof-popup .btn,
 .node-prof-popup .btn, .food-popup .btn, .fold-popup .btn { border-radius: 0; }

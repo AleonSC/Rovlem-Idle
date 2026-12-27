@@ -155,7 +155,7 @@ namespace Lemrov.Unity.UI
             /// <summary>Strip mode and Mining: where the pointer finds the target (its frame can be far bigger than what's drawn in it).</summary>
             public VisualElement Hover;
             public int BarShown = -1;
-            /// <summary>A Skipper voyage: their skiff, behind them (null elsewhere); and how far down the swell has them, px.</summary>
+            /// <summary>A voyage in your skiff: the boat, behind them (null elsewhere); and how far down the swell has them, px.</summary>
             public Boat Boat;
             public int Heave;
         }

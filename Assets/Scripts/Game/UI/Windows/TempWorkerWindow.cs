@@ -31,7 +31,7 @@ namespace Lemrov.Unity.UI
             var note = Ui.Text("", "dim", "small", "overtime-note");
             body.Add(note);
 
-            // Hiring for good: locked until the top rank, then a pointer to the Shop's first worker.
+            // Hiring for good: locked until its level, then a pointer to the Shop's first worker.
             var hire = Ui.Div("row", "temp-hire");
             var hireIcon = Art.Sprite(Art.Load("Ui", "lock"), 0, "", "temp-hire-icon");
             var hireText = Ui.Text("", "temp-hire-text");
@@ -63,7 +63,7 @@ namespace Lemrov.Unity.UI
             {
                 var st = game.State;
                 double secs = st.TempWorkerLeft(skill.Id);
-                bool hireOpen = firstWorker != null && Ranks.HireOpen(game.Content, st, firstWorker);
+                bool hireOpen = firstWorker != null && st.Level(skill.Id) >= firstWorker.LevelRequired;
                 if (!new Stamp().Add((long)Math.Ceiling(secs / 60)).Add(st.Coins).Add(st.Level(skill.Id)).Add(hireOpen).Changed(ref shown)) return;
                 bool on = secs > 0;
                 layer.EnableInClassList("active", on);
@@ -77,14 +77,13 @@ namespace Lemrov.Unity.UI
                 long cost = game.TempWorkerCost(skill.Id);
                 Ui.SetText(note, "Temp workers add items, not XP. " + Format.Compact(cost) + " an hour at " + skill.Name + " " + st.Level(skill.Id)
                     + " (" + GameRules.TempWorkerCostPerLevel + " per level).");
-                var master = Ranks.Top(skill);
                 hire.EnableInClassList("open", hireOpen);
                 Ui.Show(hireIcon, !hireOpen);
                 if (hireOpen)
-                    Ui.SetText(hireText, (master != null ? "You're a " + master.Name + ": h" : "H") + "ire a worker for good in the Shop ("
+                    Ui.SetText(hireText, "Hire a worker for good in the Shop ("
                         + Format.Compact(firstWorker.CostAt(0)) + "). It replaces the temp worker, and any time left is refunded.");
                 else
-                    Ui.SetText(hireText, "Hire workers for good at the " + (master != null ? master.Name + " rank (" + skill.Name + " " + master.Level + ")" : "Master rank") + ".");
+                    Ui.SetText(hireText, "Hire workers for good from " + skill.Name + " level " + GameRules.WorkerLevel + ".");
 
                 int n = game.TempWorkerMaxHours(skill.Id);
                 Ui.Show(max, n > 1);

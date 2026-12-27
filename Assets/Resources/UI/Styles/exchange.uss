@@ -136,7 +136,7 @@
 .work-scene { margin-bottom: 8px; }
 .foreman-nodes, .foreman-home { display: none; }
 .foreman-bar.open .foreman-nodes, .foreman-bar.open .foreman-home { display: flex; }
-/* Folded, the foreman is one line like the rank head: caret, title, status. Open shows the icon and picks. */
+/* Folded, the foreman is one line: caret, title, status. Open shows the icon and picks. */
 .foreman-bar .foreman-icon { display: none; }
 .foreman-bar.open .foreman-icon { display: flex; }
 .foreman-bar .foreman-col { width: auto; flex-grow: 1; flex-shrink: 1; margin: 0; flex-direction: row; align-items: center; }

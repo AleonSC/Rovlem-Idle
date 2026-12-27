@@ -651,7 +651,7 @@
 .tooltip-stat.last { margin-right: 0; }
 .tooltip-stat-value { font-size: 14px; -unity-font-style: bold; color: var(--text); -unity-text-align: middle-center; }
 .tooltip-stat-label { font-size: 11px; color: var(--text-dim); -unity-text-align: middle-center; white-space: normal; }
-/* One line: a requirement, found / owned, a rank. Green when met, red when not. */
+/* One line: a requirement, found / owned. Green when met, red when not. */
 .tooltip-notice { flex-direction: row; justify-content: space-between; align-items: center; margin: 2px 0; padding: 2px 0; }
 .tooltip-notice-text { font-size: 12px; color: var(--text); white-space: normal; flex-shrink: 1; }
 .tooltip-notice-value { font-size: 12px; -unity-font-style: bold; color: var(--text-dim); margin-left: 8px; }
@@ -686,7 +686,7 @@
 /* Skill page xp line and group counts (skills.uss) wrap or shrink on a narrow screen. */
 .portrait .skill-xp-row { flex-wrap: wrap; }
 .portrait .node-group-count-bar { display: none; }
-/* Skill header: the name never breaks mid-word; the rank tag and boost pill wrap under it. */
+/* Skill header: the name never breaks mid-word; the boost pill wraps under it. */
 .portrait .skill-header-main .header-col { min-width: 0; }
 .portrait .skill-header-main .header-col > .dim { white-space: normal; }
 /* The xp line: no "·"; the gap after "XP" is on the word, so a wrapped "26,151 to LV 69" still starts flush left. 5 px, not
@@ -697,30 +697,6 @@
 /* Devotion: a smaller patron portrait. */
 .portrait .devotion-patron-art, .portrait .devotion-patron-sprite { width: 72px; height: 72px; }
 .portrait .devotion-portrait { margin-right: 12px; }
-
-/* Ranks popup (RankBar) on a phone: the track runs down as a ladder (portrait, then name and what it does beside it),
-   the ◆ moves to the portrait's left edge, and the hint sits over a centred Claim ribbon. */
-.portrait .popup.rank-popup { padding: 14px; }
-.portrait .rank-track { flex-direction: column; padding-top: 4px; }
-.portrait .rank-step-wrap { flex-grow: 0; flex-basis: auto; }
-.portrait .rank-link { display: flex; width: 4px; height: 10px; margin-left: 28px; }
-.portrait .rank-link.none { display: none; }
-.portrait .rank-tile { flex-direction: row; align-items: stretch; }
-.portrait .rank-port-col { flex-direction: column; width: 60px; flex-shrink: 0; }
-.portrait .rank-arm { width: 4px; height: auto; min-height: 12px; }
-.portrait .rank-portrait { width: 60px; height: 60px; }
-.portrait .rank-portrait > .framed-portrait-sprite { width: 48px; height: 48px; }
-.portrait .rank-portrait > .rank-diamond { top: 50%; left: -6px; margin-top: -4px; margin-left: 0; }
-.portrait .rank-info { flex-grow: 1; flex-shrink: 1; align-items: flex-start; justify-content: center; margin: 8px 0 4px 12px; padding: 0; }
-.portrait .rank-about { -unity-text-align: upper-left; margin-top: 4px; }
-.portrait .rank-section { margin-top: 14px; }
-.portrait .rank-req { padding: 6px 8px; }
-.portrait .rank-req-well { width: 36px; height: 36px; margin-right: 10px; }
-.portrait .rank-req-title { font-size: 13px; }
-.portrait .rank-req-count { font-size: 13px; margin: 0 8px; }
-.portrait .rank-foot { flex-direction: column; align-items: stretch; }
-.portrait .rank-hint { margin: 0 0 10px 0; -unity-text-align: upper-center; }
-.portrait .rank-ribbon.ribbon.small { align-self: center; }
 
 /* ---- F1 dev tools (DevPanel.cs): a banner card over the game, the Window's plank head ---- */
 .dev-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: var(--scrim); }

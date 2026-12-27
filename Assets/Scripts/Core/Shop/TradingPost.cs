@@ -38,7 +38,7 @@ namespace Lemrov
     /// Cartography map (<see cref="PoiId"/>). A stall sells its skill's goods, a rotating pick of them that changes every
     /// <see cref="GameRules.TradeRotateHours"/> hours (<see cref="Offer"/>), each with a stock per restock, at
     /// <see cref="GameRules.TradeBuyMarkup"/> times their value, the same for everyone; and buys the skill's goods for
-    /// more than the shop once you rank up in it (<see cref="SellBonus"/>). The best sell price stays below the buy
+    /// more than the shop from level 40 in it (<see cref="SellBonus"/>). The best sell price stays below the buy
     /// price, so nothing can be bought and sold back at a profit. Rules in <c>Game.TradingPost.cs</c>.
     /// </summary>
     public static class TradingPost
@@ -170,26 +170,27 @@ namespace Lemrov
             return list;
         }
 
-        /// <summary>The share a stall adds to the shop's price for its skill's goods: by your rank in it (by level in a
-        /// skill without ranks): 0, then <see cref="GameRules.TradeSellPractitioner"/>, then <see cref="GameRules.TradeSellMaster"/>.</summary>
+        /// <summary>The share a stall adds to the shop's price for its skill's goods: by your level in it: 0, then
+        /// <see cref="GameRules.TradeSellGood"/>, then <see cref="GameRules.TradeSellBest"/>.</summary>
         public static double SellBonus(GameContent c, GameState s, string skillId)
         {
-            return SellBonusAt(RankOf(c, s, skillId));
+            return SellBonusAt(StandingOf(s, skillId));
         }
 
-        public static double SellBonusAt(int rank)
+        public static double SellBonusAt(int standing)
         {
-            return rank >= Ranks.Master ? GameRules.TradeSellMaster : rank >= Ranks.Practitioner ? GameRules.TradeSellPractitioner : 0;
+            return standing >= TopStanding ? GameRules.TradeSellBest : standing == 1 ? GameRules.TradeSellGood : 0;
         }
 
-        /// <summary>Your rank in a skill for the stall: the one you hold (Apprentice 0, Practitioner 1, Master 2), or what the
-        /// level would be in a skill without ranks.</summary>
-        public static int RankOf(GameContent c, GameState s, string skillId)
+        /// <summary>The best <see cref="StandingOf"/>.</summary>
+        public const int TopStanding = 2;
+
+        /// <summary>How well a stall knows you, by your level in its skill: 0, 1 from <see cref="GameRules.TradeGoodLevel"/>,
+        /// 2 from <see cref="GameRules.TradeBestLevel"/>.</summary>
+        public static int StandingOf(GameState s, string skillId)
         {
-            var sk = c.Skill(skillId);
-            if (sk != null && sk.HasRanks) return Ranks.Of(s, skillId);
             int lvl = s.Level(skillId);
-            return lvl >= Ranks.MasterLevel ? Ranks.Master : lvl >= Ranks.PractitionerLevel ? Ranks.Practitioner : Ranks.Apprentice;
+            return lvl >= GameRules.TradeBestLevel ? 2 : lvl >= GameRules.TradeGoodLevel ? 1 : 0;
         }
     }
 }

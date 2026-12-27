@@ -119,7 +119,6 @@ namespace Lemrov.Unity
                 game.ProficiencyLevelUp -= OnProficiency;
                 game.QuestCompleted -= OnQuest;
                 game.QuestStepDone -= OnQuestStep;
-                game.RankGained -= OnRank;
                 game.AreaOpened -= OnArea;
                 game.ActionChanged -= OnStopped;
                 game.DailyRolled -= OnDailyRolled;
@@ -144,7 +143,6 @@ namespace Lemrov.Unity
                 game.ProficiencyLevelUp += OnProficiency;
                 game.QuestCompleted += OnQuest;
                 game.QuestStepDone += OnQuestStep;
-                game.RankGained += OnRank;
                 game.AreaOpened += OnArea;
                 game.ActionChanged += OnStopped;
                 game.DailyRolled += OnDailyRolled;
@@ -205,7 +203,6 @@ namespace Lemrov.Unity
             if (Quiet || Quests.IsDone(game.State, q.Id)) return;
             if (step.Kind == QuestStepKind.Node || step.Kind == QuestStepKind.Boss) Play("notify", 0.7f);
         }
-        void OnRank(string skillId, RankDef rank) { if (!Quiet) Play("claim"); }
         void OnArea(AreaDef area) { if (!Quiet) Play("area", 0.8f); }
         /// <summary>An action stopped with a reason (out of inputs, ammo, food...).</summary>
         void OnStopped(string stopReason) { if (!Quiet && stopReason != null) Play("deny", 0.6f); }

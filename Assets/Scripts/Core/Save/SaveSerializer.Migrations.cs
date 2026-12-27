@@ -183,9 +183,8 @@ namespace Lemrov.Save
                 },
                 // v7 -> v8: glyphs come in tiers (basic, combination, top); Frost is gone.
                 [7] = RetireFrost,
-                // v8 -> v9: careers (Ranks.cs). The ranks a profile has earned need content (levels, hires), so
-                // the save is marked and Game seeds them once on load (Ranks.SeedOldSave).
-                [8] = d => { d["seedRanks"] = true; },
+                // v8 -> v9: skills got ranks. They're gone again (v36), so there is nothing to convert.
+                [8] = d => { },
                 // v9 -> v10: totems are worn in the gear pockets. The active skilling totem goes in the first free pocket,
                 // then the combat one, each a stack of one with its charges left; with no free pocket it goes back to the bank.
                 [9] = d =>
@@ -222,7 +221,8 @@ namespace Lemrov.Save
                 [12] = BlankStaves,
                 // v13 -> v14: Farming's plots stop being one per crop and become a field of plots you plant crops in.
                 [13] = FarmField,
-                [14] = FarmerRank,
+                // v14 -> v15: Farming's field needed a rank. Ranks are gone again (v36), so there is nothing to convert.
+                [14] = d => { },
                 // v15 -> v16: Farming's field grows to three tiers of plots, each plot unlocked on its own; a farmhand's
                 // picking jobs become chores.
                 [15] = FarmTiers,
@@ -263,10 +263,12 @@ namespace Lemrov.Save
                 [31] = SetsFromSkilling,
                 // v32 -> v33: the Crocskin set has boots of its own, so Hunter's pair is the Mirecroc Boots.
                 [32] = MirecrocBoots,
-                // v33 -> v34: ranks are bought in the Shop, so the things they were claimed with are no items any more.
+                // v33 -> v34: the things ranks were claimed with are no items any more.
                 [33] = RankThingsSold,
                 // v34 -> v35: parchment is made at Cartography's Map table, not by Inscription.
                 [34] = ParchmentToCartography,
+                // v35 -> v36: ranks are gone: a skill's levels open its nodes, plots, pens and workers.
+                [35] = RanksGone,
             };
 
         /// <summary>v34 -> v35: Inscription's inscribe_parchment is Cartography's draw_parchment, from level 25. Its proficiency, picked
@@ -311,66 +313,58 @@ namespace Lemrov.Save
                         AddInto(stats, key, key.Substring(0, key.Length - from.Length) + to);
         }
 
-        /// <summary>A thing a rank was claimed with up to v33: whose rank it was, and what the bank paid for one.</summary>
+        /// <summary>A thing a rank was claimed with up to v33, and what the bank paid for one.</summary>
         sealed class OldRankThing
         {
-            public string Id, Skill, Recipe;
-            public int Rank;
+            public string Id, Recipe;
             public long Value;
-            public OldRankThing(string id, string skill, long value, bool smithed = false, int rank = 1)
+            public OldRankThing(string id, long value, bool smithed = false)
             {
-                Id = id; Skill = skill; Value = value; Rank = rank; Recipe = (smithed ? "smith_" : "craft_") + id;
+                Id = id; Value = value; Recipe = (smithed ? "smith_" : "craft_") + id;
             }
         }
 
-        /// <summary>v33 -> v34: the 20 rank items and their recipes are gone; the Shop sells the ranks. Ranks held stay. One of the
-        /// next rank's thing in the bank claims that rank if its level (40, 60) is reached; if not, it is kept as "rankThings",
-        /// and the rank costs nothing when it is. The rest are paid out at what they sold for. Work on a recipe that's gone,
-        /// running, queued or asked for by a daily task, is dropped.</summary>
+        static readonly OldRankThing[] OldRankThings =
+        {
+            new OldRankThing("logging_camp", 150), new OldRankThing("mine_cart", 200, true), new OldRankThing("rowboat", 200),
+            new OldRankThing("foragers_basket", 60), new OldRankThing("hunting_blind", 180), new OldRankThing("crowbar", 150, true),
+            new OldRankThing("bellows", 120), new OldRankThing("iron_stove", 160, true), new OldRankThing("tool_chest", 70, true),
+            new OldRankThing("scribes_desk", 180), new OldRankThing("fletchers_bench", 160), new OldRankThing("wheelbarrow", 140, true),
+            new OldRankThing("hay_rack", 150), new OldRankThing("altar", 220), new OldRankThing("apothecary_table", 190),
+            new OldRankThing("arcane_lectern", 210), new OldRankThing("carpenters_bench", 200), new OldRankThing("raft", 250),
+            new OldRankThing("skiff", 400), new OldRankThing("ship", 2500),
+        };
+
+        /// <summary>v35 -> v36: ranks are gone. Every node they locked needs their level anyway, so nothing closes and hired
+        /// workers stay. A thing made for a rank not reached yet, kept since v34, pays out at what it sold for.</summary>
+        static void RanksGone(Dictionary<string, object> d)
+        {
+            var kept = Json.GetArray(d, "rankThings");
+            long coins = 0;
+            if (kept != null)
+                foreach (var t in OldRankThings) if (kept.Contains(t.Id)) coins += t.Value;
+            foreach (var key in new[] { "ranks", "rankThings", "seedRanks" }) d.Remove(key);
+            AddCoins(d, coins);
+        }
+
+        /// <summary>v33 -> v34: the 20 rank items and their recipes are gone. The ones in the bank are paid out at what they sold for.
+        /// Work on a recipe that's gone, running, queued or asked for by a daily task, is dropped.</summary>
         static void RankThingsSold(Dictionary<string, object> d)
         {
-            var things = new[]
-            {
-                new OldRankThing("logging_camp", "woodcutting", 150), new OldRankThing("mine_cart", "mining", 200, true), new OldRankThing("rowboat", "fishing", 200),
-                new OldRankThing("foragers_basket", "foraging", 60), new OldRankThing("hunting_blind", "hunter", 180), new OldRankThing("crowbar", "thieving", 150, true),
-                new OldRankThing("bellows", "smithing", 120), new OldRankThing("iron_stove", "cooking", 160, true), new OldRankThing("tool_chest", "crafting", 70, true),
-                new OldRankThing("scribes_desk", "inscription", 180), new OldRankThing("fletchers_bench", "fletching", 160), new OldRankThing("wheelbarrow", "farming", 140, true),
-                new OldRankThing("hay_rack", "husbandry", 150), new OldRankThing("altar", "devotion", 220), new OldRankThing("apothecary_table", "herblore", 190),
-                new OldRankThing("arcane_lectern", "arcana", 210), new OldRankThing("carpenters_bench", "construction", 200), new OldRankThing("raft", "cartography", 250),
-                new OldRankThing("skiff", "sailing", 400), new OldRankThing("ship", "sailing", 2500, false, 2), // after the skiff: both can be claimed in one go
-            };
-            var bank = Json.GetArray(d, "bank");
-            var skills = Json.GetObject(d, "skills");
-            var ranks = Json.GetObject(d, "ranks");
-            if (ranks == null) d["ranks"] = ranks = new Dictionary<string, object>();
-            var kept = new List<object>();
-            long coins = 0;
-            foreach (var t in things)
-            {
-                long have = 0;
-                if (bank != null)
-                    foreach (var o in bank)
-                    {
-                        var e = o as Dictionary<string, object>;
-                        if (e != null && Json.GetString(e, "id") == t.Id) have += Math.Max(0, Json.GetLong(e, "n"));
-                    }
-                if (have == 0) continue;
-                long held = Json.GetLong(ranks, t.Skill);
-                if (held < t.Rank)
-                {
-                    have--;
-                    var skill = skills != null ? Json.GetObject(skills, t.Skill) : null;
-                    int level = XpTable.LevelForXp(skill != null ? Json.GetDouble(skill, "xp") : 0);
-                    if (held == t.Rank - 1 && level >= (t.Rank == 1 ? 40 : 60)) ranks[t.Skill] = (long)t.Rank;
-                    else kept.Add(t.Id);
-                }
-                coins += have * t.Value;
-            }
-            if (kept.Count > 0) d["rankThings"] = kept;
-            var ids = new HashSet<string>();
+            var values = new Dictionary<string, long>();
             var recipes = new HashSet<string>();
-            foreach (var t in things) { ids.Add(t.Id); recipes.Add(t.Recipe); }
-            RetireItems(d, ids);
+            foreach (var t in OldRankThings) { values[t.Id] = t.Value; recipes.Add(t.Recipe); }
+            long coins = 0;
+            var bank = Json.GetArray(d, "bank");
+            if (bank != null)
+                foreach (var o in bank)
+                {
+                    var e = o as Dictionary<string, object>;
+                    string id = e != null ? Json.GetString(e, "id") : null;
+                    long value;
+                    if (id != null && values.TryGetValue(id, out value)) coins += Math.Max(0, Json.GetLong(e, "n")) * value;
+                }
+            RetireItems(d, new HashSet<string>(values.Keys));
             RetireNodes(d, recipes);
             AddCoins(d, coins);
         }
@@ -935,26 +929,6 @@ namespace Lemrov.Save
                 { "reap_wheat", "plant_seeds" }, { "pick_pumpkins", "mend_fences" },
             };
             RenameNodes(d, "farming", id => { string to; return id != null && chores.TryGetValue(id, out to) ? to : null; });
-        }
-
-        /// <summary>v14 -> v15: Farming's field needs the Farmer rank now (a Farmhand picks crops instead). A save that
-        /// already worked its field (something planted, or a plot bought) keeps it: Farming starts at Farmer.</summary>
-        static void FarmerRank(Dictionary<string, object> d)
-        {
-            var farm = Json.GetObject(d, "farm");
-            if (farm == null) return;
-            bool worked = Json.GetInt(farm, "open") > 1;
-            var plots = Json.GetArray(farm, "plots");
-            if (plots != null)
-                foreach (var o in plots)
-                {
-                    var p = o as Dictionary<string, object>;
-                    if (p != null && Json.GetBool(p, "planted")) worked = true;
-                }
-            if (!worked) return;
-            var ranks = Json.GetObject(d, "ranks");
-            if (ranks == null) d["ranks"] = ranks = new Dictionary<string, object>();
-            if (Json.GetInt(ranks, "farming") < 1) ranks["farming"] = 1L;
         }
 
         /// <summary>v13 -> v14: the old "plots" (crop node id → seconds grown, one plot per crop) become "farm": the

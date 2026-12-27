@@ -77,7 +77,7 @@ static partial class Tests
     {
         var g = new Game(content, GameState.CreateNew("p", "P", T0));
         var wiki = new Wiki(content);
-        // Nodes: role in the subtitle, proficiency chip, time / xp / proficiency xp boxes, level (and rank) as the notice.
+        // Nodes: role in the subtitle, proficiency chip, time / xp / proficiency xp boxes, level as the notice.
         var node = wiki.Tip(WikiKind.Node, "rock_copper", g);
         string n = TipText(node);
         Check(node.Subtitle == "Mining · gathering" && node.Summary != null && node.Summary == Descriptions.For("rock_copper"), "node card subtitle/summary: " + node.Subtitle);
@@ -127,11 +127,11 @@ static partial class Tests
             Check(cos.IsDefault ? ct.Notice != null && ct.Notice.Label == "Equipped" : cos.Cost > 0 ? HasChip(ct, WikiIcons.Coins, null) : ct.Notice != null, "cosmetic card " + cos.Id);
         }
         Check(wiki.CosmeticTip("nope", g) == null, "no card for unknown cosmetic");
-        // Skills: level / xp to next / trained boxes, rank as the notice, whole lists.
+        // Skills: level / xp to next / trained boxes, whole lists.
         var skillTip = wiki.Tip(WikiKind.Skill, "mining", g);
         string sk = TipText(skillTip);
         Check(skillTip.Subtitle == "Gathering skill" && skillTip.Summary == null, "skill card subtitle/summary: " + skillTip.Subtitle);
-        Check(FindStat(skillTip, "level").Value == "1" && HasStat(skillTip, "xp to next") && skillTip.Notice != null && skillTip.Notice.Label.StartsWith("Rank: "), "skill stats and rank");
+        Check(FindStat(skillTip, "level").Value == "1" && HasStat(skillTip, "xp to next") && skillTip.Notice == null, "skill stats");
         Check(sk.Contains("Nodes|Copper Rock|") && !sk.Contains("Ranks") && SectionLines(skillTip, "Nodes") == content.Skill("mining").Nodes.FindAll(x => !x.Hidden).Count, "skill lists (not the hidden seams): " + sk);
         Check(wiki.Tip(WikiKind.Monster, "nope", g) == null && wiki.Tip(WikiKind.Skill, "nope", g) == null, "no tip for unknowns");
         foreach (var e in wiki.Entries)
@@ -806,7 +806,6 @@ static partial class Tests
             foreach (var sk in new[] { SkillIds.Melee, SkillIds.Ranged, SkillIds.Magic, SkillIds.Hitpoints }) g.DevSetLevel(sk, 90);
             Check(g.CanStartQuest(id) == null, "ready at the requirements: " + g.CanStartQuest(id));
             g.DevSetLevel("mining", 95);
-            g.State.Ranks["mining"] = Ranks.Practitioner;
             Check(g.StartSkill("mining", "rock_rift_vein", out why), "the Rift Vein opens by level alone: " + why);
             g.Tick(30);
             Check(g.State.Bank.Count("ore_astralite") > 0, "it gives astralite ore");
@@ -1080,7 +1079,6 @@ static partial class Tests
         foreach (var boosted in new[] { false, true })
         {
             var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0 });
-            AllMasters(g);
             string why;
             if (boosted)
             {

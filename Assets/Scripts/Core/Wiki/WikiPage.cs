@@ -97,7 +97,7 @@ namespace Lemrov
         public readonly List<WikiSection> Sections = new List<WikiSection>();
         /// <summary>Hover cards: chips beside the name. Node pages: a row of chips under the name (skill, level, xp, proficiency xp).</summary>
         public readonly List<WikiChip> Chips = new List<WikiChip>();
-        /// <summary>Hover cards: one boxed line under the stats (a requirement, found / owned, a rank), or null.
+        /// <summary>Hover cards: one boxed line under the stats (a requirement, found / owned), or null.
         /// Label on the left, Value (may be empty) on the right; Tone colours it.</summary>
         public WikiLine Notice;
         /// <summary>Hover cards: a progress bar, or null.</summary>

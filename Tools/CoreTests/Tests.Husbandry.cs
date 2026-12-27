@@ -142,7 +142,6 @@ static partial class Tests
         const double Happy = 97;
         var g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 }); // no lucky doubles
         g.DevOpenAllAreas();
-        AllMasters(g);
         g.State.Skill("husbandry").Xp = XpTable.XpForLevel(60);
         string why;
         // One harvest with every need at Happy when it comes. They fall on the way there, so set them just before.

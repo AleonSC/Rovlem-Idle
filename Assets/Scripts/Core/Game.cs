@@ -161,7 +161,6 @@ namespace Lemrov
             SlayerRng = rng == null ? new SystemRng() : new SystemRng(0x51a4);
             Areas.Refresh(content, state);
             NormalizeUpgrades(content, state);
-            if (state.SeedRanks) { Ranks.SeedOldSave(content, state); state.SeedRanks = false; }
             Totems.Normalize(content, state);
             Potions.Normalize(content, state);
             Bait.Normalize(content, state);
@@ -197,6 +196,12 @@ namespace Lemrov
 
         // ---------------- Actions ----------------
 
+        /// <summary>Null if the node is open (its level reached, and its quest, shack or map), else why not.</summary>
+        public string NodeLockReason(NodeDef node) { return NodeLocks.Lock(Content, State, node); }
+
+        /// <summary>True if the node isn't open (<see cref="NodeLockReason"/> isn't null), without building a reason.</summary>
+        public bool NodeLocked(NodeDef node) { return !NodeLocks.Open(Content, State, node); }
+
         /// <summary>Null when it can start, else the reason it can't.</summary>
         public string CanStartSkill(string skillId, string nodeId)
         {
@@ -207,7 +212,7 @@ namespace Lemrov
             if (node.QuestId != null && !Quests.NodeActive(Content, State, node)) return node.Name + " is a quest step you're not on";
             if (node.Plot) return node.Name + " grows on its own once a seed is planted: harvest it when it's ripe";
             if (node.Animal) return node.Name + " lives in a pen: buy one in the shop and put it in a pen slot";
-            var locked = Ranks.NodeLock(Content, State, node);
+            var locked = NodeLocks.Lock(Content, State, node);
             if (locked != null) return locked;
             if (node.Pyre != null && Devotion.Patron(Content, State) == null) return "Choose a patron god first";
             if (!HasInputs(node)) return "Missing materials";
@@ -655,18 +660,6 @@ namespace Lemrov
             return sa != null && sa.DevKnockOut() ? null : "Start pickpocketing first: Stature only drops while thieving";
         }
 
-        /// <summary>Dev tool: every skill at Master rank, free.</summary>
-        public void DevMasterAll()
-        {
-            InvalidateStats();
-            foreach (var sk in Content.SkillList)
-                if (sk.HasRanks && Ranks.Of(State, sk.Id) < sk.Ranks.Count - 1)
-                {
-                    State.Ranks[sk.Id] = sk.Ranks.Count - 1;
-                    if (RankGained != null) RankGained(sk.Id, sk.Ranks[sk.Ranks.Count - 1]);
-                }
-        }
-
         /// <summary>
         /// Dev tool: put items straight in the bank. Not counted as obtained (completion log, statistics);
         /// tracked under "dev.spawned.&lt;id&gt;" instead. Negative counts remove.
@@ -705,7 +698,7 @@ namespace Lemrov
 
         /// <summary>
         /// Dev tool: set a skill to a level (1 resets it, <see cref="XpTable.MaxLevel"/> maxes it) without level-up
-        /// events. The rank follows: the highest one the new level reaches (max = Master, reset = Apprentice), free. Skill points spent beyond what the new level gives are refunded; HP is kept within the new max.
+        /// events. Skill points spent beyond what the new level gives are refunded; HP is kept within the new max.
         /// </summary>
         public void DevSetLevel(string skillId, int level)
         {
@@ -714,14 +707,6 @@ namespace Lemrov
             InvalidateStats();
             level = Math.Max(1, Math.Min(XpTable.MaxLevel, level));
             State.Skill(skillId).Xp = level <= 1 ? 0 : XpTable.XpForLevel(level);
-            if (skill.HasRanks)
-            {
-                int rank = 0;
-                foreach (var r in skill.Ranks) if (r.Level <= level) rank = Math.Max(rank, r.Index);
-                int was = Ranks.Of(State, skillId);
-                if (rank == 0) State.Ranks.Remove(skillId); else State.Ranks[skillId] = rank;
-                if (rank > was && RankGained != null) RankGained(skillId, skill.Ranks[rank]);
-            }
             if (Talents.PointsSpent(Content, State, skillId) > Talents.PointsEarned(level))
                 foreach (var t in Content.TalentsFor(skillId)) State.Talents.Remove(t.Id);
             if (State.PlayerHp > PlayerHealth.Max(Content, State)) State.PlayerHp = PlayerHealth.Max(Content, State); // Hitpoints level or Thick Hide

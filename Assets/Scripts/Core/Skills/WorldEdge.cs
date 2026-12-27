@@ -12,7 +12,7 @@ namespace Lemrov
     /// The Crack (<see cref="CrackFrom"/>..<see cref="CrackTo"/>): the sea runs through it into the sky.
     ///
     /// Neither is ever charted. The wall is tried by Cartography's <see cref="WallNodeId"/> once anything on the map's
-    /// border is charted; the firmament by Sailing's Captain voyage <see cref="SkyNodeId"/> once the sea at The Crack is
+    /// border is charted; the firmament by Sailing's voyage <see cref="SkyNodeId"/> once the sea at The Crack is
     /// charted. Each try gives XP and coins, and the player says something (<see cref="Remark"/>); the first try of each
     /// gives its item (<see cref="FirstItem"/>), and an achievement. Rim coordinates are map columns and rows past the
     /// grid (-1 is the ring west or north of it, <see cref="WorldMap.Cols"/> the ring east of it).
@@ -78,7 +78,7 @@ namespace Lemrov
             return site == EdgeSite.Wall ? WallReached(s) : site == EdgeSite.Sky && CrackReached(s);
         }
 
-        /// <summary>Why an edge node can't run yet (on top of its level and rank), or null.</summary>
+        /// <summary>Why an edge node can't run yet (on top of its level), or null.</summary>
         public static string Lock(GameState s, EdgeSite site)
         {
             if (site == EdgeSite.None || Reached(s, site)) return null;

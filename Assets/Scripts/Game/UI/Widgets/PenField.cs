@@ -7,11 +7,11 @@ namespace Lemrov.Unity.UI
 {
     /// <summary>
     /// Husbandry's pens at the top of its skill panel (Game.Pens.cs): the head with + Queue and the Tend all ribbon (a round
-    /// of every pen: Game.StartRound), a tab per pen (small, medium, large: one per rank),
+    /// of every pen: Game.StartRound), a tab per pen (small, medium, large and breeding),
     /// the pen's bar (happiness, produce multiplier, a bar to the next harvest), then a card per slot. An animal's card
     /// shows its needs (Fed, Fun, Clean), its happiness, what it gives at the next harvest, a Care menu (Feed costs one
     /// of its crop) and Back to stock. An empty slot has one Choose an animal box: a popup of the pen's animals in your bank
-    /// (locked with their level while yours is too low). A locked slot shows the rank, level and coins it needs and Unlock.
+    /// (locked with their level while yours is too low). A locked slot shows the level and coins it needs and Unlock.
     /// Every card in the row is one height: the part under the art scrolls, the buttons sit on the card's floor.
     /// </summary>
     public sealed class PenField
@@ -182,7 +182,7 @@ namespace Lemrov.Unity.UI
         const int Areas = GameRules.PenTiers + 1;
         static int SlotsIn(int tier) { return tier == GameRules.BreedTier ? GameRules.BreedSlots : GameRules.PenSlotsPerTier; }
 
-        /// <summary>A tab over the slots: the pen's name and a tag (its produce, the time to the next baby, slots open, or the rank it needs).</summary>
+        /// <summary>A tab over the slots: the pen's name and a tag (its produce, the time to the next baby, slots open, or the level it needs).</summary>
         sealed class PenTab
         {
             public readonly Button Root;
@@ -206,15 +206,15 @@ namespace Lemrov.Unity.UI
             {
                 var game = field.game;
                 int first = Tier * GameRules.PenSlotsPerTier;
-                bool rankLock = game.PenRankBlocked(first);
-                int animals = game.PenAnimals(Tier), open = game.PenSlotsOpen(Tier);
+                int animals = game.PenAnimals(Tier), open = game.PenSlotsOpen(Tier), need = GameRules.PenSlotLevels[first];
+                bool locked = open == 0 && game.State.Level(field.skill.Id) < need;
                 bool breed = Tier == GameRules.BreedTier;
                 int produce = breed ? 0 : (int)Math.Round(game.PenHappiness(Tier));
                 long baby = breed ? (long)Math.Ceiling(game.BreedSecondsLeft()) : -1;
-                if (!new Stamp().Add(rankLock).Add(animals).Add(open).Add(produce).Add(baby).Changed(ref stamp)) return;
-                Root.EnableInClassList("locked", rankLock);
+                if (!new Stamp().Add(locked).Add(animals).Add(open).Add(produce).Add(baby).Changed(ref stamp)) return;
+                Root.EnableInClassList("locked", locked);
                 info.EnableInClassList("off", animals == 0);
-                Ui.SetText(info, (rankLock ? field.skill.Ranks[Math.Min(Tier, field.skill.Ranks.Count - 1)].Name + " rank"
+                Ui.SetText(info, (locked ? "level " + need
                     : baby >= 0 ? "baby " + Format.Duration(baby) : !breed && animals > 0 ? produce + "% produce"
                     : open + " / " + SlotsIn(Tier) + " open").ToUpperInvariant());
             }
@@ -508,7 +508,7 @@ namespace Lemrov.Unity.UI
                 bool open = game.PenSlotUnlocked(index);
                 var animal = game.PenAnimal(index);
                 int level = game.State.Level(field.skill.Id);
-                var s = new Stamp().Add(open).Add(animal != null ? animal.Id : "").Add(level).Add(game.Rank(field.skill.Id))
+                var s = new Stamp().Add(open).Add(animal != null ? animal.Id : "").Add(level)
                     .Add(game.State.Bank.Count(ItemIds.Coins) >= GameRules.PenSlotCosts[index]);
                 RefreshGuide(game, open, animal);
                 if (animal != null)
@@ -607,8 +607,7 @@ namespace Lemrov.Unity.UI
                     int need = GameRules.PenSlotLevels[index];
                     long cost = GameRules.PenSlotCosts[index];
                     bool next = index % GameRules.PenSlotsPerTier == 0 || game.PenSlotUnlocked(index - 1);
-                    var rankLock = game.PenRankLock(index);
-                    Ui.SetText(lockInfo, (rankLock != null ? rankLock + "\n" : next ? "" : "Unlock the slot before first\n") + "Needs " + field.skill.Name + " level " + need
+                    Ui.SetText(lockInfo, (next ? "" : "Unlock the slot before first\n") + "Needs " + field.skill.Name + " level " + need
                         + "\n" + (cost > 0 ? "Costs " + Format.Whole(cost) + " coins" : "Free"));
                     bool can = game.CanUnlockPenSlot(index) == null;
                     unlock.SetEnabled(can);

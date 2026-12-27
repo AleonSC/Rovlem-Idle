@@ -36,9 +36,9 @@ namespace Lemrov
             report.Group = "Map table";
             Recipe(carto, "draw_sea_chart", "Sea Chart", 40, 7.0, 34, "sea_chart",
                 new ItemStack("parchment", 2)).Group = "Map table";
-            // Your own boat's voyages (Skipper and Captain) carry a sea chart when you have one; a shiphand's don't.
+            // Your own boat's voyages (your skiff's and your ship's) carry a sea chart when you have one; a shiphand's don't.
             foreach (var n in c.Skill("sailing").Nodes)
-                if (n.Rank > 0 && n.Survey == null) n.Supply = "sea_chart";
+                if ((n.Group == SkiffVoyages || n.Group == ShipVoyages) && n.Survey == null) n.Supply = "sea_chart";
 
             // ---- Hidden nodes: charting one tile (column, row on Homeland) turns up a richer node in another skill ----
             var mining = c.Skill("mining");
@@ -84,9 +84,8 @@ namespace Lemrov
             // Caught is a full minute's stun, four times the Royal Treasury's.
             var hoard = HideAt(c, Job(thieving, TheftKind.Heist, "heist_dragons_hoard", "The Dragon's Hoard", 88, 50.0, 640, 70, 310, 60, Coins(1500, 2800),
                 new Drop("ruby", 1, 2, 0.30), new Drop("diamond", 1, 1, 0.30), new Drop("bar_starsteel", 2, 4, 0.04)), WorldMap.Tile(43, 4), TheftDef.Group(TheftKind.Heist));
-            hoard.Rank = Ranks.Master;
 
-            // In level order with the rest of each skill's nodes; level 40+ needs a practitioner like every other node.
+            // In level order with the rest of each skill's nodes.
             foreach (var n in new[] { parchment, carto.Node("draw_treasure_map"), report, carto.Node("draw_sea_chart"), seam, royal, herbs, deeps, yew, star,
                 hive, stash, cove, geode, hoard })
             {
@@ -94,14 +93,13 @@ namespace Lemrov
                 list.Remove(n);
                 int at = list.FindIndex(o => o.LevelRequired > n.LevelRequired);
                 list.Insert(at < 0 ? list.Count : at, n);
-                if (n.Rank == 0 && n.LevelRequired >= Ranks.PractitionerLevel) n.Rank = Ranks.Practitioner;
             }
             WorldEdgeContent(c, carto, c.Skill(Cartography.SeaSkillId));
         }
 
         /// <summary>
         /// The edge of the world (WorldEdge, mockups/edge-of-world): the ice wall round the map (Cartography, tried from the
-        /// map) and the firmament past The Crack (a Sailing Captain voyage). Never charted: XP like a node of their level,
+        /// map) and the firmament past The Crack (a Sailing voyage). Never charted: XP like a node of their level,
         /// a few coins, a remark each try; the first try gives the item, which also turns up now and then after.
         /// </summary>
         static void WorldEdgeContent(GameContent c, SkillDef carto, SkillDef sailing)
@@ -109,18 +107,17 @@ namespace Lemrov
             Item(c, WorldEdge.WallItem, "Suspiciously Flat Pebble", ItemCategory.Misc, 1);
             Item(c, WorldEdge.SkyItem, "Chip of Firmament", ItemCategory.Misc, 250);
             var wall = carto.AddNode(new NodeDef { Id = WorldEdge.WallNodeId, Name = "The Ice Wall", LevelRequired = 70, ActionSeconds = 8.0, Xp = 64,
-                Edge = EdgeSite.Wall, Group = "The Edge", Rank = Ranks.Practitioner });
+                Edge = EdgeSite.Wall, Group = "The Edge" });
             wall.Outputs.Add(Coins(10, 18));
             wall.Outputs.Add(new Drop(WorldEdge.WallItem, 1, 1, 0.005));
-            var capt = sailing.Ranks[Ranks.Master];
             var sky = sailing.AddNode(new NodeDef { Id = WorldEdge.SkyNodeId, Name = "The Firmament", LevelRequired = 60, ActionSeconds = 8.0, Xp = 60,
-                Edge = EdgeSite.Sky, Group = capt.Name, Rank = capt.Index, SceneVerb = "ship" });
+                Edge = EdgeSite.Sky, Group = ShipVoyages, SceneVerb = "ship" });
             sky.Outputs.Add(Coins(8, 18));
             sky.Outputs.Add(new Drop(WorldEdge.SkyItem, 1, 1, 0.005));
-            // In level order among the Captain voyages.
+            // In level order among the ship's voyages.
             var list = sailing.Nodes;
             list.Remove(sky);
-            int at = list.FindIndex(o => o.Rank == capt.Index && o.LevelRequired > sky.LevelRequired);
+            int at = list.FindIndex(o => o.Group == ShipVoyages && o.LevelRequired > sky.LevelRequired);
             list.Insert(at < 0 ? list.Count : at, sky);
         }
 

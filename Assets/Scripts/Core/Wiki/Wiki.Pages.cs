@@ -515,25 +515,14 @@ namespace Lemrov
                 foreach (var q in c.QuestList)
                     qs.Add(q.Name, Format.Whole(q.TotalXp) + " xp  ·  +" + q.Proficiency + "% proficiency  ·  " + Quests.Status(c, st, q), Find(WikiKind.Quest, q.Id), Quests.IsDone(st, q.Id) ? ToneGood : 0);
             }
-            if (s.HasRanks)
-            {
-                // Careers (Ranks.cs): apprentice, practitioner, master (or the skill's own names). Bought in the Shop's Skills tab.
-                int at = Ranks.Of(st, s.Id);
-                var rs = p.NewSection("Ranks (buy the next in the Shop)");
-                foreach (var r in s.Ranks)
-                    rs.Add(r.Name + (r.Index == at ? "  (you)" : ""),
-                        (r.Index == 0 ? "where everyone starts" : "Lv " + r.Level + (r.Thing != null ? "  ·  " + Format.Article(r.Thing) : "")
-                            + "  ·  " + Format.Whole(r.Cost) + "g") + "  ·  " + r.About, null, r.Index <= at ? ToneGood : 0);
-            }
             if (s.Nodes.Count > 0)
             {
                 var ns = p.NewSection(s.Kind == SkillKind.Processing ? "Recipes" : "Nodes");
                 foreach (var n in s.Nodes)
                 {
                     if (!Cartography.Known(st, n)) continue;
-                    bool ok = Ranks.NodeOpen(c, st, n);
-                    var rank = Ranks.Needed(c, n);
-                    ns.Add(n.Name, "Lv " + n.LevelRequired + (rank != null ? " " + rank.Name : "") + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
+                    bool ok = NodeLocks.Open(c, st, n);
+                    ns.Add(n.Name, "Lv " + n.LevelRequired + "  ·  " + Format.Seconds(n.ActionSeconds) + "  ·  " + Format.Whole(n.Xp) + " xp", Find(WikiKind.Node, n.Id), ok ? 0 : ToneBad);
                 }
             }
             if (c.UpgradesForSkill(s.Id).Count > 0)
@@ -595,12 +584,6 @@ namespace Lemrov
             if (n.RareFind != null)
                 o.Add("Rare find", ItemName(n.RareFind) + "  ·  about 1 in " + Format.Whole(1 / n.Outputs[n.Outputs.Count - 1].Chance) + " catches", Find(WikiKind.Item, n.RareFind));
             if (n.Settles) o.Add("Settling in", Settling.Describe() + ". Leave and it starts over; a foreman gets none of it");
-            var needRank = Ranks.Needed(c, n);
-            if (needRank != null)
-            {
-                bool have = Ranks.Of(st, s.Id) >= needRank.Index;
-                o.Add("Rank needed", needRank.Name + (have ? "" : "  ·  you are " + Ranks.Current(c, st, s.Id).Name), Find(WikiKind.Skill, s.Id), have ? ToneGood : ToneBad);
-            }
             AddCurrent(o, "Current extra resource chance", Format.Percent(g.ExtraChance(n)), Format.Percent(0));
             if (n.Inputs.Count > 0) AddCurrent(o, "Current keep materials chance", Format.Percent(g.KeepChance(n)), Format.Percent(Proficiency.PreserveChance(1)));
             if (n.Butchers != null) AddCurrent(o, "Current double meat chance", Format.Percent(Butchery.DoubleChance(st, n)), Format.Percent(Butchery.StartChance));
@@ -807,10 +790,6 @@ namespace Lemrov
             o.Add("Skill", s.Name, Find(WikiKind.Skill, s.Id));
             o.Add("Type", UpgradeDef.KindName(u.Kind) + (u.Kind == UpgradeKind.Tool ? " (every tier you own stacks)" : u.Endless ? " (no level cap)" : u.Repeatable ? " (repeatable)" : ""));
             o.Add("Level needed", s.Name + " " + u.LevelRequired, null, st.Level(s.Id) >= u.LevelRequired ? ToneGood : ToneBad);
-            var master = Ranks.Top(s);
-            if (master != null && (u.Kind == UpgradeKind.Worker || u.Kind == UpgradeKind.Foreman))
-                o.Add("Rank needed", master.Name + ": only a master hires", Find(WikiKind.Skill, s.Id),
-                    Ranks.Of(st, s.Id) >= master.Index ? ToneGood : ToneBad);
             if (u.Requires != null)
             {
                 var req = c.Upgrade(u.Requires);

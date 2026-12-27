@@ -4,14 +4,13 @@ using System.Collections.Generic;
 namespace Lemrov
 {
     /// <summary>
-    /// Farming: a career in three ranks, each with its own tier of plots (<see cref="GameRules.FarmPlotTier"/>): a
-    /// Farmhand does chores (plain gathering nodes) and works vegetable beds, a Farmer adds herb planters, a Farm Owner
-    /// fruit trees and hires farmhands. The field is <see cref="GameRules.FarmPlotCount"/> plots
+    /// Farming: chores (plain gathering nodes) and a field in three tiers of plots (<see cref="GameRules.FarmPlotTier"/>):
+    /// vegetable beds, herb planters and fruit trees. The field is <see cref="GameRules.FarmPlotCount"/> plots
     /// (<see cref="GameState.FarmPlots"/>), five per tier; the first bed is open and the rest are unlocked in order
     /// within their tier at a Farming level for coins (<see cref="UnlockPlot"/>). The skill's plot nodes are crops
     /// (<see cref="NodeDef.Plot"/>), each growing only in plots of its tier (<see cref="NodeDef.PlotTier"/>): you choose
     /// which one to plant in an empty plot (<see cref="Plant"/>), which takes one of its <see cref="NodeDef.Seed"/> from
-    /// the bank and needs the crop's Farming level (and rank). Seeds are loot (monsters, pickpockets, bird nests, chores).
+    /// the bank and needs the crop's Farming level. Seeds are loot (monsters, pickpockets, bird nests, chores).
     /// A planted plot grows on its own, whatever you're doing, over the crop's grow time (<see cref="ActionSeconds(NodeDef)"/>:
     /// proficiency, tools and encyclopedia make it faster; hired workers don't), then waits ripe until harvested
     /// (<see cref="Harvest"/>, instant: the crop, XP and proficiency of one action) and is left empty; the plot remembers its
@@ -58,30 +57,12 @@ namespace Lemrov
             }
         }
 
-        /// <summary>Null if your Farming rank works this plot (its tier), else which rank it needs.</summary>
-        public string PlotRankLock(int plot)
-        {
-            return PlotRankBlocked(plot) ? Ranks.Lock(FarmSkill.Ranks[PlotRankNeeded(plot)]) : null;
-        }
-
-        /// <summary>True if your Farming rank is too low for this plot (<see cref="PlotRankLock"/> isn't null).</summary>
-        public bool PlotRankBlocked(int plot)
-        {
-            var skill = FarmSkill;
-            if (!InField(plot) || skill == null || !skill.HasRanks) return false;
-            return Ranks.Of(State, skill.Id) < PlotRankNeeded(plot);
-        }
-
-        int PlotRankNeeded(int plot) { return Math.Min(GameRules.FarmPlotTier(plot), FarmSkill.Ranks.Count - 1); }
-
-        /// <summary>Null if you can unlock the plot now (the one before it in its tier open, your rank and level, the coins), else why not.</summary>
+        /// <summary>Null if you can unlock the plot now (the one before it in its tier open, your level, the coins), else why not.</summary>
         public string CanUnlockPlot(int plot)
         {
             if (!InField(plot)) return "No such plot";
             if (PlotUnlocked(plot)) return "Already unlocked";
             if (plot % GameRules.FarmPlotsPerTier != 0 && !PlotUnlocked(plot - 1)) return "Unlock the plot before it first";
-            var rank = PlotRankLock(plot);
-            if (rank != null) return rank;
             var skill = FarmSkill;
             int level = GameRules.FarmPlotLevels[plot];
             if (skill != null && State.Level(skill.Id) < level) return "Requires " + skill.Name + " level " + level;
@@ -101,10 +82,10 @@ namespace Lemrov
             return true;
         }
 
-        /// <summary>A crop you may plant: a plot node with its level (and rank) reached.</summary>
+        /// <summary>A crop you may plant: a plot node with its level reached.</summary>
         public bool CropOpen(NodeDef crop)
         {
-            return crop != null && crop.Plot && crop.QuestId == null && Ranks.NodeOpen(Content, State, crop);
+            return crop != null && crop.Plot && crop.QuestId == null && NodeLocks.Open(Content, State, crop);
         }
 
         /// <summary>The crop growing in (or last planted in) the plot, or null.</summary>
@@ -189,12 +170,11 @@ namespace Lemrov
             reason = null;
             if (!PlotUnlocked(plot)) { if (explain) reason = "That plot is locked"; return false; }
             if (PlotPlanted(plot)) { if (explain) reason = "Something is already growing there"; return false; }
-            if (PlotRankBlocked(plot)) { if (explain) reason = PlotRankLock(plot); return false; }
             var crop = FarmSkill != null && cropId != null ? FarmSkill.Node(cropId) : null;
             if (crop == null || !crop.Plot) { if (explain) reason = "That isn't a crop"; return false; }
             if (crop.PlotTier != GameRules.FarmPlotTier(plot)) { if (explain) reason = crop.Name + " grows in " + TierPlotName(crop.PlotTier); return false; }
-            if (explain) { reason = Ranks.NodeLock(Content, State, crop); if (reason != null) return false; }
-            else if (!Ranks.NodeOpen(Content, State, crop)) return false;
+            if (explain) { reason = NodeLocks.Lock(Content, State, crop); if (reason != null) return false; }
+            else if (!NodeLocks.Open(Content, State, crop)) return false;
             if (!State.Bank.Has(crop.Seed)) { if (explain) reason = "No " + Content.ItemName(crop.Seed) + ": seeds drop from monsters, pickpockets, bird nests and chores"; return false; }
             return true;
         }

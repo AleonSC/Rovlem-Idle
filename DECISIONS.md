@@ -12,6 +12,14 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-27: No skill ranks: levels only
+- Decision: Apprentice, Practitioner and Master are gone from every skill, Mining and Smithing included. "Levels only": each thing opens at its own level, and
+  materials are the only other gate (you mine ore to smelt bars). Workers open at 60, the third farm plots and pens at 60, the deep sea at Sailing 60. Nothing to buy first.
+- Why: "I don't think I want the rank unlocks for skills. It feels way too convoluted. Gating skills should work like mining and smithing if done at all imo."
+- Replaces: "Rank items are bought in the Shop, not made" (2026-12-25), and the rank parts of every older entry (rank cards, the Ranks popup, the sidebar ◆, career names).
+- Claude chose while building: a temp worker opens at 40, and Trading Post stalls pay +25% from 40 and +50% from 60, where the ranks were. Sailing's groups are named by
+  boat (Dock chores, Crew jobs, Your skiff, Your ship). Coins already paid for ranks aren't refunded.
+
 ## 2026-12-26: Tend All looks as in its mockup
 - Decision: "Build Tend All": the gold ribbon in the YOUR PENS bar with + QUEUE beside it and a red "3 NEED CARE" tag
   (mockups/husbandry-tend-all). It covers every pen at once, the breeding pen too.

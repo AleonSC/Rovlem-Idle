@@ -19,7 +19,7 @@ namespace Lemrov.Save
         public string ActivitySkillId, ActivityNodeId;
         /// <summary>What the title screen's scene needs to match the skill panel's: the pen animal's care kind
         /// (<see cref="CareKind"/>) while tending one, else -1; the best tool's metal (null without one); everyone at work
-        /// (you, hired and temp workers: a Captain voyage's ship shows that crew).</summary>
+        /// (you, hired and temp workers: a voyage on your ship shows that crew).</summary>
         public int ActivityCare = -1;
         public string ActivityTool;
         public int ActivityCrew = 1;

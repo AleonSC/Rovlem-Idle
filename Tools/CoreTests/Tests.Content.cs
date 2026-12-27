@@ -64,7 +64,7 @@ static partial class Tests
         Check(g.QueueProblem(new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = "nope" }) != null
             && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "nope" }) != null
             && g.QueueProblem(new QueueEntry { Kind = ActionSave.KindCombat, MonsterId = "chicken" }) == null, "queue problem: unknown node or monster");
-        var mid = content.Skill("woodcutting").Nodes.Find(n => n.LevelRequired > 1 && n.RequiresQuest == null && Ranks.Needed(content, n) == null);
+        var mid = content.Skill("woodcutting").Nodes.Find(n => n.LevelRequired > 1 && n.RequiresQuest == null);
         var later = new QueueEntry { Kind = ActionSave.KindSkill, SkillId = "woodcutting", NodeId = mid.Id, Minutes = 60 };
         g.State.Queue.Add(later);
         Check(g.QueueProblem(later) != null, "queue problem: level too low with no earlier goal");
@@ -1281,19 +1281,12 @@ static partial class Tests
         var g = NewGame();
         g.DevSetAllLevels(XpTable.MaxLevel);
         foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == XpTable.MaxLevel, s.Id + " maxed");
-        foreach (var s in content.SkillList)
-            if (s.HasRanks) Check(Ranks.Of(g.State, s.Id) == s.Ranks.Count - 1, s.Id + " at its top rank");
         string style = null;
         foreach (var s in content.SkillList) if (style == null && content.TalentsFor(s.Id).Count > 0) style = s.Id;
         g.State.Talents[content.TalentsFor(style)[0].Id] = 1;
         g.State.PlayerHp = PlayerHealth.Max(g.Content, g.State);
         g.DevSetAllLevels(1);
         foreach (var s in content.SkillList) Check(g.State.Level(s.Id) == 1 && g.State.Skill(s.Id).Xp == 0, s.Id + " reset");
-        foreach (var s in content.SkillList) Check(Ranks.Of(g.State, s.Id) == 0, s.Id + " rank reset");
-        SkillDef career = null;
-        foreach (var s in content.SkillList) if (career == null && s.HasRanks) career = s;
-        g.DevSetLevel(career.Id, career.Ranks[Ranks.Practitioner].Level);
-        Check(Ranks.Of(g.State, career.Id) == Ranks.Practitioner, "rank follows a middle level");
         Check(Talents.PointsSpent(content, g.State, style) == 0, "spent skill points refunded");
         Check(g.State.PlayerHp <= PlayerHealth.Max(g.Content, g.State), "HP kept within the new max");
     }
@@ -1379,8 +1372,8 @@ static partial class Tests
                 var ng = NewGame();
                 ng.State.Skill(sk.Id).Xp = XpTable.XpForLevel(n.LevelRequired);
                 if (n.RequiresQuest != null) ng.State.Quests[n.RequiresQuest] = new QuestProgress { Done = true };
-                if (n.Rank > 0) ng.State.Ranks[sk.Id] = n.Rank; // the career step it needs (Ranks.cs)
                 if (n.Repair > 0) ng.State.ShackRepairs = n.Repair - 1; // the shack's repairs go in order (Shack.cs)
+                if (n.Survey != null && n.Survey.NeedsSkill != null) ng.DevSetLevel(n.Survey.NeedsSkill, n.Survey.NeedsLevel); // an island needs a ship
                 if (n.Survey != null || n.Hidden || n.Edge != EdgeSite.None) ng.DevChartMap(); // Cartography: its terrain in reach; hidden nodes found; the map's edge reached
                 foreach (var i in n.Inputs) ng.DevGive(i.ItemId, i.Count * 1000);
                 if (n.Pyre != null) // Devotion: a pyre burns for a patron, with one of their offerings

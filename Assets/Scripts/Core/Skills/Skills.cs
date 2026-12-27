@@ -79,13 +79,6 @@ namespace Lemrov
         public string ForemanTitle { get; set; }
         /// <summary>ForemanTitle for mid-sentence use: "first mate", "foreman".</summary>
         public string ForemanWord { get { return ForemanTitle.ToLowerInvariant(); } }
-        /// <summary>
-        /// The skill's career (Ranks.cs): empty, or exactly three steps, apprentice to master. You start at the first;
-        /// each later one is bought in the Shop at its level. Nodes need their
-        /// <see cref="NodeDef.Rank"/>, and hiring workers (and a foreman) needs the last rank.
-        /// </summary>
-        public readonly List<RankDef> Ranks = new List<RankDef>();
-        public bool HasRanks { get { return Ranks.Count > 0; } }
 
         public SkillDef() { ForemanTitle = "Foreman"; }
 
@@ -135,13 +128,6 @@ namespace Lemrov
 
         bool hasPens;
         int pensKnownFor = -1;
-
-        public RankDef AddRank(RankDef rank)
-        {
-            rank.Index = Ranks.Count;
-            Ranks.Add(rank);
-            return rank;
-        }
 
         public NodeDef AddNode(NodeDef node)
         {
@@ -198,8 +184,6 @@ namespace Lemrov
         /// <summary>One short line of flavour for the hover card (<see cref="Descriptions"/>; recipes use their output's).</summary>
         public string Description { get; set; }
         public int LevelRequired { get; set; }
-        /// <summary>Skills with ranks: the rank (index into SkillDef.Ranks) needed as well as the level. 0 = from the start.</summary>
-        public int Rank { get; set; }
         public double ActionSeconds { get; set; }
         public double Xp { get; set; }
         /// <summary>Proficiency XP per action; 0 means use the default (ActionSeconds-based).</summary>
@@ -209,10 +193,10 @@ namespace Lemrov
         /// <summary>Heading the skill panel files this node under ("Bronze"); null for none. All of a skill's nodes have one, or none do.</summary>
         public string Group { get; set; }
         /// <summary>
-        /// The work-scene verb for this node when it differs from its skill's (Sailing's Skipper voyages: "steer", you
+        /// The work-scene verb for this node when it differs from its skill's (Sailing's skiff voyages: "steer", you
         /// at the tiller of your own skiff; Farming's chores: weeding, sifting, hauling water...; Crafting's, Fletching's, Inscription's and Cooking's kinds of work, ContentDb.CraftVerb, FletchScenes,
         /// ScribeVerb, CookVerb; Devotion's pyres and incense). "ship": the node has its own clips of the whole ship with the hired crew on
-        /// board (Sailing's Captain voyages). Null: the skill's <see cref="SkillDef.Verb"/>. Display only.
+        /// board (Sailing's ship voyages). Null: the skill's <see cref="SkillDef.Verb"/>. Display only.
         /// </summary>
         public string SceneVerb { get; set; }
         /// <summary>Pickpocket target (Thieving): success roll, Stature lost and stun on failure. Null for normal nodes.</summary>

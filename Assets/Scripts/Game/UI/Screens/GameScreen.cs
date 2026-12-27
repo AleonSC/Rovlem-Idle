@@ -161,14 +161,6 @@ namespace Lemrov.Unity.UI
                 var shop = panels[ShopKey] as ShopPanel;
                 if (shop != null) shop.OpenSupplies(sid);
             };
-            SkillPanel.OpenRankShop = sid =>
-            {
-                if (!Reached(ShopKey)) { toasts.Show("The Shop opens later in First Day", "toast-danger"); return; } // the tutorial
-                Select(ShopKey);
-                Panel p;
-                var shop = panels.TryGetValue(ShopKey, out p) ? p as ShopPanel : null;
-                if (shop != null) shop.OpenRank(sid);
-            };
             AppearancePanel.OpenShop = c =>
             {
                 Select(ShopKey);
@@ -566,7 +558,6 @@ namespace Lemrov.Unity.UI
                 game.ActionCompleted -= OnDungeonFound;
                 game.WishOrbFound -= OnWishOrbFound;
                 game.AreaOpened -= OnAreaOpened;
-                game.RankGained -= OnRankGained;
                 game.OvertimeEnded -= OnOvertimeEnded;
                 game.TempWorkerEnded -= OnTempWorkerEnded;
                 game.AnimalsUnhappy -= OnAnimalsUnhappy;
@@ -624,7 +615,6 @@ namespace Lemrov.Unity.UI
             game.ActionCompleted += OnDungeonFound;
             game.WishOrbFound += OnWishOrbFound;
             game.AreaOpened += OnAreaOpened;
-            game.RankGained += OnRankGained;
             game.OvertimeEnded += OnOvertimeEnded;
             game.TempWorkerEnded += OnTempWorkerEnded;
             game.AnimalsUnhappy += OnAnimalsUnhappy;
@@ -881,7 +871,6 @@ namespace Lemrov.Unity.UI
 
             // Each label is rebuilt only when the number behind it changes.
             var skillAction = action as SkillAction;
-            bool anyRankReady = false;
             foreach (var n in navItems)
             {
                 bool active = false;
@@ -938,17 +927,10 @@ namespace Lemrov.Unity.UI
                     if (n.Changed(active ? 1 : 0)) n.SetLevel(active ? "fighting" : "");
                 }
                 n.SetClass("active", active);
-                if (n.SkillId != null)
-                {
-                    n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
-                    // A rank that can be bought keeps the gold ◆ until it is.
-                    bool rankReady = Ranks.Buyable(game.Content, st, n.SkillId);
-                    n.SetClass("rank-ready", rankReady);
-                    anyRankReady |= rankReady;
-                }
+                if (n.SkillId != null) n.SetClass("fresh", freshUnlocks.Contains(n.SkillId));
             }
             RefreshQueueButton(st);
-            tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0 || anyRankReady);
+            tabs[SkillsTab].EnableInClassList("fresh", freshUnlocks.Count > 0);
             tabs[SkillsTab].EnableInClassList("active", skillAction != null);
             tabs[CombatKey].EnableInClassList("active", action is CombatAction);
 

@@ -13,7 +13,6 @@ static partial class Tests
         {
             var g = NewGame();
             g.State.Skill("farming").Xp = XpTable.XpForLevel(99);
-            g.State.Ranks["farming"] = 2;
             g.State.Upgrades["farming_worker2"] = 1;
             for (int i = 0; i < GameRules.FarmPlotsPerTier; i++) g.State.FarmPlots[i].Open = true; // the vegetable beds
             foreach (var n in content.Skill("farming").Nodes) g.DevGive(n.Seed, 1000);
@@ -36,7 +35,6 @@ static partial class Tests
         Check(a.State.Stats.Get(Stat.NodeActions("potato_patch")) == 0 && a.PlotRipe(0), "your own plot waits for you");
         Check(a.State.Bank.Count("starwheat") >= na * 3, "the farmhand's crop goes to the bank");
         var c = NewGame();
-        c.State.Ranks["farming"] = 2;
         c.State.Upgrades["farming_worker2"] = 1;
         Check(c.FarmhandAt(0) == 0, "with one plot open the farmhand works it");
         c.DevGive("coins", 100000);
@@ -395,21 +393,20 @@ static partial class Tests
 
     static void TempWorkerRules()
     {
-        Func<int, int, Game> make = (level, rank) =>
+        Func<int, Game> make = level =>
         {
             var x = NewGame();
             x.State.Bank.Add(ItemIds.Coins, 10000000);
             x.State.Skill("woodcutting").Xp = XpTable.XpForLevel(level);
-            x.State.Ranks["woodcutting"] = rank;
             return x;
         };
         string why;
-        // Opens at the Practitioner rank, not before; never for combat or farm plots.
-        var early = make(39, Ranks.Apprentice);
-        Check(!early.TempWorkerOpen("woodcutting") && early.CanBuyTempWorker("woodcutting").StartsWith("Needs Practitioner rank"), "apprentices can't: " + early.CanBuyTempWorker("woodcutting"));
+        // Opens at level 40, not before; never for combat or farm plots.
+        var early = make(39);
+        Check(!early.TempWorkerOpen("woodcutting") && early.CanBuyTempWorker("woodcutting") == "Requires Woodcutting level 40", "not at 39: " + early.CanBuyTempWorker("woodcutting"));
         Check(!early.TempWorkerSkill("melee") && !early.TempWorkerSkill("farming") && early.TempWorkerSkill("smithing"), "skills that hire workers, not plots");
-        var g = make(45, Ranks.Practitioner);
-        Check(g.TempWorkerOpen("woodcutting"), "practitioners can");
+        var g = make(45);
+        Check(g.TempWorkerOpen("woodcutting"), "at 45 you can");
         long cost = g.TempWorkerCost("woodcutting");
         Check(cost == 45 * GameRules.TempWorkerCostPerLevel, "an hour costs 15 per level: " + cost);
         long coins = g.State.Coins;
@@ -432,8 +429,8 @@ static partial class Tests
         Check(back.TempWorkerLeft("woodcutting") == 8 * 3600 && Math.Abs(back.TempWorkersPaid["woodcutting"] - 8 * cost) < 1e-6, "saved with what it cost");
 
         // Runs out mid-tick at the exact moment: one big tick = many small ones.
-        var big = make(45, Ranks.Practitioner);
-        var small = make(45, Ranks.Practitioner);
+        var big = make(45);
+        var small = make(45);
         int ended = 0;
         big.TempWorkerEnded += id => ended++;
         foreach (var x in new[] { big, small })
@@ -444,7 +441,7 @@ static partial class Tests
         big.Tick(5000);
         for (int i = 0; i < 10000; i++) small.Tick(0.5);
         double nb = big.State.Stats.Get(Stat.SkillActions("woodcutting")), ns = small.State.Stats.Get(Stat.SkillActions("woodcutting"));
-        var plain = make(45, Ranks.Practitioner);
+        var plain = make(45);
         plain.StartSkill("woodcutting", "tree_normal", out why);
         plain.Tick(5000);
         double np = plain.State.Stats.Get(Stat.SkillActions("woodcutting"));
@@ -455,15 +452,15 @@ static partial class Tests
         Check(Math.Abs(xpTemp - xpPlain) <= xpPlain * 0.01, "XP per hour unchanged: " + xpTemp + " vs " + xpPlain);
 
         // A hire replaces it and refunds what the time left cost (paid price, not today's).
-        var h = make(60, Ranks.Practitioner);
+        var h = make(59);
         h.BuyTempWorker("woodcutting", 4, out why);
         long paid = 4 * h.TempWorkerCost("woodcutting");
         h.StartSkill("woodcutting", "tree_normal", out why);
         h.Tick(3600);
         h.StopAction();
         Check(Math.Abs(h.State.TempWorkersPaid["woodcutting"] - paid * 0.75) < 1, "an hour used: 3/4 of it is left to refund");
-        Check(!h.Buy("woodcutting_worker2", out why), "still no hiring below Master: " + why);
-        h.State.Ranks["woodcutting"] = Ranks.Master;
+        Check(!h.Buy("woodcutting_worker2", out why), "still no hiring below 60: " + why);
+        h.State.Skill("woodcutting").Xp = XpTable.XpForLevel(60);
         long before = h.State.Coins;
         Check(h.Buy("woodcutting_worker2", out why), "hire: " + why);
         long worker = content.Upgrade("woodcutting_worker2").CostAt(0);
@@ -708,7 +705,6 @@ static partial class Tests
         // Overtime runs out (it only counts with a worker hired); the skill goes on.
         string why;
         var g = NewGame();
-        g.State.Ranks["woodcutting"] = 2;
         g.State.Upgrades["woodcutting_worker2"] = 1;
         Check(g.Boosts("woodcutting").Hired == 1, "a worker is hired");
         g.State.Overtime["woodcutting"] = 200;

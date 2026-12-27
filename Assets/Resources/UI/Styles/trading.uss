@@ -98,18 +98,18 @@
 .trade-pennant { position: absolute; left: 62%; top: 15px; width: 93px; height: 60px; margin-left: -46px; }
 .trade-pennant-dye, .trade-pennant-trim { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-image: resource("Art/Ui/stall_pennant"); background-size: 100% 100%; }
 .trade-pennant-dye { background-image: resource("Art/Ui/stall_pennant_dye"); }
-.banner-card.trade-rank { flex-direction: row; align-items: center; width: 400px; padding: 7px 14px 7px 10px; }
-.banner-frame.trade-rank-icon { width: 36px; height: 36px; margin-right: 10px; flex-shrink: 0; border-width: 1px; }
-.trade-rank-icon > .banner-frame-sprite { width: 32px; height: 32px; }
-.trade-rank-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
-.trade-rank-line { align-items: center; }
-.trade-rank-name { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); }
-.trade-rank-level { flex-grow: 1; margin-left: 6px; font-size: 11px; color: var(--text-dim); }
-.trade-rank-pays { font-size: 13px; -unity-font-style: bold; color: var(--text-dim); }
-.trade-rank-pays.good { color: var(--good-bright); }
-.bar.trade-rank-bar { height: 6px; margin: 4px 0 3px 0; border-radius: 0; }
-.bar.trade-rank-bar > .bar-fill { border-radius: 0; }
-.trade-rank-next { font-size: 11px; color: var(--text-dim); }
+.banner-card.trade-level { flex-direction: row; align-items: center; width: 400px; padding: 7px 14px 7px 10px; }
+.banner-frame.trade-level-icon { width: 36px; height: 36px; margin-right: 10px; flex-shrink: 0; border-width: 1px; }
+.trade-level-icon > .banner-frame-sprite { width: 32px; height: 32px; }
+.trade-level-col { flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.trade-level-line { align-items: center; }
+.trade-level-name { font-size: 13px; -unity-font-style: bold; color: var(--gold-bright); }
+.trade-level-now { flex-grow: 1; margin-left: 6px; font-size: 11px; color: var(--text-dim); }
+.trade-level-pays { font-size: 13px; -unity-font-style: bold; color: var(--text-dim); }
+.trade-level-pays.good { color: var(--good-bright); }
+.bar.trade-level-bar { height: 6px; margin: 4px 0 3px 0; border-radius: 0; }
+.bar.trade-level-bar > .bar-fill { border-radius: 0; }
+.trade-level-next { font-size: 11px; color: var(--text-dim); }
 
 /* ---------------- The merchant's booth ---------------- */
 /* His counter is the booth's foot: the taller the page, the more wall over his head. Its art is drawn at 3 px a pixel (living_booth.py). */
@@ -309,11 +309,11 @@
 .portrait .trade-main { flex-direction: column; }
 .portrait .trade-booth, .portrait .trade-front, .portrait .trade-front-lip { display: none; }
 .portrait .trade-side-foot { flex-grow: 0; }
-.portrait .trade-lantern, .portrait .trade-pennant, .portrait .trade-sale-note, .portrait .trade-rank-next { display: none; }
+.portrait .trade-lantern, .portrait .trade-pennant, .portrait .trade-sale-note, .portrait .trade-level-next { display: none; }
 .portrait .wood-plank.trade-name { height: 36px; min-width: 176px; }
 .portrait .trade-name > .wood-plank-text { font-size: 16px; letter-spacing: 1.5px; }
 .portrait .trade-counter { height: 60px; padding: 10px 14px 0 14px; }
-.portrait .banner-card.trade-rank { width: 100%; padding: 5px 10px; }
+.portrait .banner-card.trade-level { width: 100%; padding: 5px 10px; }
 .portrait .trade-goods { bottom: 54px; }
 .portrait .trade-goods > .carousel-track { padding-top: 34px; }
 .portrait .trade-shelf-head { height: 34px; padding: 0 8px; }

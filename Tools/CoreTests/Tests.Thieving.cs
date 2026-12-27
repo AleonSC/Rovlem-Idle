@@ -289,7 +289,6 @@ static partial class Tests
         // Thieving: whoever is caught is stunned alone (always fail; a click puts you ahead of the workers).
         g = new Game(content, GameState.CreateNew("p", "T", T0), new FixedRng { Value = 0.999 });
         g.DevOpenAllAreas();
-        AllMasters(g);
         g.State.Bank.Add(ItemIds.Coins, 10000000);
         g.State.Skill("thieving").Xp = XpTable.XpForLevel(70);
         Check(g.Buy("thieving_worker2", out why), "hire a thief: " + why);
@@ -326,7 +325,6 @@ static partial class Tests
     {
         var g = new Game(content, GameState.CreateNew("p", "T", T0), rng);
         g.DevOpenAllAreas();
-        AllMasters(g);
         g.DevSetLevel("thieving", 60);
         for (int w = 2; w < 2 + hired; w++) g.State.Upgrades["thieving_worker" + w] = 1;
         g.InvalidateStats();
@@ -431,20 +429,16 @@ static partial class Tests
         Check(g.State.TeaItemId == null, "selling the last tea clears the slot");
     }
 
-    /// <summary>The three ranks' jobs: Cutpurse pickpockets and chests, Thief adds break-ins, Gang Boss heists and the
-    /// top job of every kind. Every chest takes one lockpick that Smithing makes.</summary>
+    /// <summary>Pickpockets and chests from the start, break-ins from 40, heists from 60; every kind keeps getting
+    /// higher jobs. Every chest takes one lockpick that Smithing makes.</summary>
     static void TheftKinds()
     {
         var sk = content.Skill("thieving");
-        Check(sk.Ranks[0].Name == "Cutpurse" && sk.Ranks[1].Name == "Thief" && sk.Ranks[2].Name == "Gang Boss", "Cutpurse, Thief, Gang Boss");
-        Check(sk.Ranks[1].Thing == "Crowbar", "the shop sells the Thief rank as a Crowbar");
-        var kinds = new[] { new HashSet<TheftKind>(), new HashSet<TheftKind>(), new HashSet<TheftKind>() };
+        var kinds = new[] { new HashSet<TheftKind>(), new HashSet<TheftKind>(), new HashSet<TheftKind>() }; // below 40, 40-59, 60+
         foreach (var n in sk.Nodes)
         {
-            kinds[n.Rank].Add(n.Theft.Kind);
+            kinds[n.LevelRequired >= 60 ? 2 : n.LevelRequired >= 40 ? 1 : 0].Add(n.Theft.Kind);
             Check(n.Group == TheftDef.Group(n.Theft.Kind), n.Id + " is filed under its kind");
-            Check(n.Rank == (n.LevelRequired >= Ranks.MasterLevel ? Ranks.Master : n.LevelRequired >= Ranks.PractitionerLevel ? Ranks.Practitioner : 0), n.Id + ": rank follows its level");
-            if (n.Theft.Kind == TheftKind.Heist) Check(n.Rank == Ranks.Master, n.Id + ": heists are a Gang Boss's");
             if (n.Theft.Kind == TheftKind.Chest)
             {
                 string pick = n.Inputs[0].ItemId;
@@ -454,19 +448,18 @@ static partial class Tests
             }
             else Check(n.Inputs.Count == 0, n.Id + ": only chests take inputs");
         }
-        Check(kinds[0].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest }), "Cutpurse: pickpockets and chests");
-        Check(kinds[1].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest, TheftKind.BreakIn }), "Thief: break-ins too");
-        Check(kinds[2].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest, TheftKind.BreakIn, TheftKind.Heist }), "Gang Boss: heists and every other kind");
+        Check(kinds[0].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest }), "below 40: pickpockets and chests");
+        Check(kinds[1].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest, TheftKind.BreakIn }), "from 40: break-ins too");
+        Check(kinds[2].SetEquals(new[] { TheftKind.Pickpocket, TheftKind.Chest, TheftKind.BreakIn, TheftKind.Heist }), "from 60: heists and every other kind");
 
-        // A Thief at level 99 still can't rob the Knight: that takes the Gang Boss rank.
+        // The Knight opens at his level, nothing to buy.
         var g = NewGame();
-        g.DevSetLevel("thieving", 99);
-        g.State.Ranks["thieving"] = Ranks.Practitioner;
+        g.DevSetLevel("thieving", 64);
         var knight = content.Node("thieving", "npc_knight");
-        Check(Ranks.NodeLock(content, g.State, knight).StartsWith("Needs Gang Boss rank: buy it in the Shop"), "knight needs Gang Boss: " + Ranks.NodeLock(content, g.State, knight));
-        Check(Ranks.NodeLock(content, g.State, content.Node("thieving", "breakin_jeweller")) == null, "a Thief can break in");
-        g.State.Ranks["thieving"] = Ranks.Master;
-        Check(Ranks.NodeLock(content, g.State, knight) == null, "a Gang Boss can");
+        Check(NodeLocks.Lock(content, g.State, knight) == "Requires Thieving level 65", "the Knight waits: " + NodeLocks.Lock(content, g.State, knight));
+        g.DevSetLevel("thieving", 65);
+        Check(NodeLocks.Lock(content, g.State, knight) == null, "and opens at 65");
+        g.DevSetLevel("thieving", 99);
 
         // The scene and wiki speak of each kind in its own words.
         Check(TheftDef.Phrase(TheftKind.Chest) == "pick the lock of the " && TheftDef.Noun(TheftKind.Heist) == "heist", "wording per kind");

@@ -11,7 +11,7 @@ namespace Lemrov
         Chest,
         /// <summary>Break into a building (breakin_*): slower, harder hits, mostly materials and gems.</summary>
         BreakIn,
-        /// <summary>A long, risky job (heist_*) for a Gang Boss: the biggest hits and the biggest payout.</summary>
+        /// <summary>A long, risky job (heist_*) from level 60: the biggest hits and the biggest payout.</summary>
         Heist,
     }
 

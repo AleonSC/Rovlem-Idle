@@ -127,7 +127,7 @@ namespace Lemrov
         }
 
         /// <summary>Coins a stall pays for count of an item: the shop's price (<see cref="SellPrice"/>) plus your
-        /// rank's bonus in the stall's skill, rounded down.</summary>
+        /// bonus for your level in the stall's skill, rounded down.</summary>
         public long TradeSellPrice(string itemId, long count)
         {
             var skill = StallSkill(itemId);

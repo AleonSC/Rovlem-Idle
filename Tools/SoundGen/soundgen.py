@@ -508,7 +508,7 @@ def quest():
 
 
 def claim():
-    """Claiming a reward (daily task, rank): coins spill onto a soft chime."""
+    """Claiming a reward (daily task): coins spill onto a soft chime."""
     sec = 0.8
     out = np.zeros(int(SR * sec))
     for i, s in enumerate((14, 19, 17, 21)):

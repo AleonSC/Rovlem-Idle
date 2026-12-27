@@ -406,7 +406,7 @@ namespace Lemrov.Unity.UI
                 var crop = game.PlotCrop(i);
                 SyncClips(p, crop);
                 bool bare = game.PlotEmpty(i); // nothing growing
-                // Seeds (bank), level, rank and quests (stats) decide what a click would plant.
+                // Seeds (bank), level and quests (stats) decide what a click would plant.
                 if (new Stamp().Add(bare).Add(crop).Add(game.State.Bank.Version).Add(game.StatVersion).Changed(ref p.PlantStamp))
                     p.CanPlant = bare && p.Hand == null && game.SuggestedCrop(i) != null;
                 bool isRipe = !bare && game.PlotRipe(i), glows = isRipe && !p.Hitting;
