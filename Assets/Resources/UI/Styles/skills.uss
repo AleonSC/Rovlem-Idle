@@ -579,9 +579,40 @@
 .app.portrait .skill-panel .btn.fold-all-btn { flex-grow: 1; flex-basis: 0; width: auto; height: 32px; margin: 0; }
 .app.portrait .skill-panel .btn.fold-all-btn-first { margin-right: 6px; }
 
-/* Folding group of node cards (smithing: one per metal). The header is a dim banner strip (Banner.DimCard): chevron,
-   the group's item, the title in gold, a dark square count box, then the two fold buttons. The cards below are centred
-   with ~24 px either side (SkillPanel.FitCards shares the width). */
+/* A skill's groups of nodes (smithing: one per metal), SkillPanel.Groups.cs: a row of tiles, all in view, and the open
+   one's cards under it. The open one is gold with a gem on its top edge; "working": you're at a node in it; "locked":
+   nothing in it unlocked. */
+.group-tabs { justify-content: center; margin: 6px 24px 16px 24px; flex-shrink: 0; }
+.group-tab {
+    flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-width: 0; max-width: 150px; height: 88px; margin: 0 3px; padding: 7px 2px 0 2px;
+    align-items: center; background-color: var(--panel); border-width: 1px; border-color: var(--gold-dark);
+}
+.group-tab:hover { background-color: var(--panel-hover); border-color: var(--gold); }
+.group-tab-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.group-tab-name {
+    height: 28px; width: 100%; flex-shrink: 0; margin: 0; padding: 0; font-size: 11px; -unity-font-style: bold; color: var(--text);
+    white-space: normal; -unity-text-align: middle-center;
+}
+.group-tab-count { margin: 0; padding: 0; font-size: 10px; -unity-font-style: bold; color: var(--text-dim); }
+.group-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background-color: var(--bg-deep); }
+.group-tab-fill { height: 100%; width: 0; background-color: var(--gold-dark); }
+.group-tab-gem { position: absolute; top: -4px; left: 50%; margin: 0 0 0 -3px; display: none; }
+.group-tab-work {
+    position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; align-items: center; justify-content: center;
+    background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold); display: none;
+}
+.group-tab-work-icon { width: 16px; height: 16px; }
+.group-tab.selected { background-color: var(--panel-3); border-color: var(--gold-bright); }
+.group-tab.selected > .group-tab-name { color: var(--gold-bright); }
+.group-tab.selected .group-tab-fill { background-color: var(--gold-bright); }
+.group-tab.selected > .group-tab-gem, .group-tab.working > .group-tab-work { display: flex; }
+.group-tab.locked { background-color: var(--bg-deep); border-color: var(--border); }
+.group-tab.locked > .group-tab-icon { opacity: 0.35; }
+.group-tab.locked > .group-tab-name { color: var(--text-dim); }
+.group-tab.locked.selected { border-color: var(--gold-bright); }
+.group-tab.tutorial-hidden { display: none; }
+.group-tab.tutorial-guide { border-color: var(--gold-bright); }
+/* The dim banner strip that folds a box here: Devotion's gods and altar, the farm field, the pens (their widgets). */
 .node-group { margin-bottom: 14px; }
 .node-group-head { align-items: center; margin: 0 0 12px 0; padding: 8px 12px; flex-shrink: 0; }
 .node-group-head:hover { background-color: var(--panel-hover); }
@@ -612,9 +643,6 @@
 .node-group-count-nums { font-size: 12px; -unity-font-style: bold; color: var(--text); margin-right: 8px; }
 .node-group-count-word { font-size: 10px; -unity-font-style: bold; letter-spacing: 1.5px; color: var(--text-dim); }
 .node-group.locked .node-group-count-bar { display: none; }
-.group-fold-btns { margin-left: 10px; flex-shrink: 0; }
-.app .skill-panel .btn.group-fold-btn { width: 34px; height: 26px; margin: 0 0 0 8px; }
-.group-fold-icon { width: 12px; height: 8px; margin: 1px 0; -unity-background-image-tint-color: var(--gold); }
 .node-group-grid { display: none; padding-bottom: 4px; }
 .node-group.open .node-group-grid { display: flex; }
 /* Closing (FoldMotion): shown while its height runs down to 0; clipped only while it moves. */
@@ -627,6 +655,10 @@
 .skill-panel .node-group-grid { padding-bottom: 4px; }
 .portrait .skill-panel .card-grid { padding: 0 0 12px 0; }
 .portrait .skill-panel .node-group-grid { padding-bottom: 0; }
+/* Upright: six tiles to a row (the widths leave room for their margins on narrow phones); few of them share the width. */
+.portrait .group-tabs { flex-wrap: wrap; margin: 6px 0 8px 0; }
+.portrait .group-tab { flex-basis: 15.3%; max-width: 110px; margin: 0 2px 6px 2px; }
+.portrait .group-tab-name { font-size: 10px; }
 
 /* Node cards: banner cards (Banner.Card), dim gold edge, gold while active. Inside: the art well (skill-colour bottom
    edge; LV badge and "+ Queue" top-left, fold top-right, "◆ WORKING" bottom-right), then the centred name, the compact
@@ -1248,13 +1280,10 @@
 .portrait .skill-panel .node-group.locked .node-group-count-bar { display: none; }
 .portrait .skill-panel .node-group-count-nums { margin-right: 0; }
 .portrait .skill-panel .node-group.locked .node-group-count-nums { margin-right: 8px; }
-/* A long lock note shrinks and wraps so the fold buttons stay on the row. */
+/* A long lock note shrinks and wraps so what follows stays on the row. */
 .portrait .skill-panel .node-group-title { flex-shrink: 0; }
 .portrait .skill-panel .node-group-count { margin-left: 8px; padding: 3px 6px; flex-shrink: 1; min-width: 0; }
 .portrait .skill-panel .node-group-count-word { white-space: normal; flex-shrink: 1; min-width: 0; -unity-text-align: middle-center; letter-spacing: 1px; }
-.portrait .skill-panel .group-fold-btns { margin-left: auto; padding-left: 6px; }
-.portrait .skill-panel .group-fold-btns { margin-left: 6px; flex-grow: 1; justify-content: flex-end; } /* the rule is hidden here: fill its space so the pair sits at the right end */
-.app.portrait .skill-panel .btn.group-fold-btn { width: 36px; height: 32px; margin-left: 6px; }
 .app.portrait .skill-panel .skill-header > .btn.header-fold-btn { width: 36px; height: 28px; }
 .app.portrait .skill-panel .skill-header > .btn.header-eye-btn { right: 42px; width: 36px; height: 28px; min-height: 0; } /* not .btn-small's portrait minimum: as tall as the fold button */
 .portrait .skill-header.has-eye .skill-xp-row { padding-right: 84px; }

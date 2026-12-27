@@ -43,31 +43,31 @@ namespace Lemrov
             // ---- Hidden nodes: charting one tile (column, row on Homeland) turns up a richer node in another skill ----
             var mining = c.Skill("mining");
             var wc = c.Skill("woodcutting");
-            var seam = Hide(c, Node(mining, "rock_copper_seam", "Copper Hills Seam", 15, 4.0, 15, "ore_copper"), 6, 7, "Charted Land");
+            var seam = Hide(c, Node(mining, "rock_copper_seam", "Copper Hills Seam", 15, 4.0, 15, "ore_copper"), 6, 7, ChartedLand);
             seam.Outputs[0] = new Drop("ore_copper", 2, 2);
             seam.Outputs.Add(new Drop("ore_tin", 2, 2));
-            var royal = Hide(c, Node(wc, "tree_royal_oak", "Royal Oak", 25, 5.0, 24, "log_oak"), 13, 8, "Charted Land");
+            var royal = Hide(c, Node(wc, "tree_royal_oak", "Royal Oak", 25, 5.0, 24, "log_oak"), 13, 8, ChartedLand);
             royal.Outputs[0] = new Drop("log_oak", 2, 3);
             royal.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0069));
             royal.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
-            var herbs = Hide(c, Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 6.75, 38, "mint"), 2, 8, "Charted Land");
+            var herbs = Hide(c, Node(c.Skill("foraging"), "marsh_herb_beds", "Marsh Herb Beds", 30, 6.75, 38, "mint"), 2, 8, ChartedLand);
             herbs.Outputs[0] = new Drop("mint", 1, 1);
             herbs.Outputs.Add(new Drop("sage", 1, 1, 0.04)); // under Farming's sage planters (FarmingSideRates)
             herbs.Outputs.Add(new Drop("mint_seed", 1, 1, 0.05));
             var deeps = Hide(c, Node(c.Skill("fishing"), "spot_mirror_deeps", "Mirror Lake Deeps", 48, 6.75, 40, "raw_pike"), 9, 6, "Lake");
             deeps.Outputs.Add(new Drop("raw_glimmerfin", 1, 1, 0.10));
-            var yew = Hide(c, Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 54, "log_yew"), 4, 3, "Charted Land");
+            var yew = Hide(c, Node(wc, "tree_old_growth_yew", "Old-Growth Yew", 65, 7.0, 54, "log_yew"), 4, 3, ChartedLand);
             yew.Outputs[0] = new Drop("log_yew", 1, 2);
             yew.Outputs.Add(new Drop("bird_nest", 1, 1, 0.0104));
             yew.Outputs.Add(new Drop("bark_silver", 1, 1, 0.05));
             yew.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
-            var star = Hide(c, Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 52.5, "ore_starsteel"), 7, 2, "Charted Land");
+            var star = Hide(c, Node(mining, "rock_starfall_seam", "Starfall Seam", 75, 7.5, 52.5, "ore_starsteel"), 7, 2, ChartedLand);
             star.Outputs[0] = new Drop("ore_starsteel", 1, 2);
             star.Outputs.Add(new Drop("diamond", 1, 1, 0.01));
             herbs.Forage = new ForageDef { JunkItemId = "weeds", JunkChance = 0.45 };
 
             // Five more, each with a twist of its own; two lie past Homeland.
-            var hive = Hide(c, Node(c.Skill("foraging"), "wild_hive", "Wild Hive", 22, 6.5, 33, "honeycomb"), 18, 5, "Charted Land");
+            var hive = Hide(c, Node(c.Skill("foraging"), "wild_hive", "Wild Hive", 22, 6.5, 33, "honeycomb"), 18, 5, ChartedLand);
             hive.Settles = true; // the bees calm down while you stay (Settling.cs)
             hive.Forage = new ForageDef { JunkItemId = "weeds", JunkChance = 0.40 };
             var thieving = c.Skill("thieving");
@@ -76,10 +76,10 @@ namespace Lemrov
                 new Drop("cloth", 1, 2, 0.15), new Drop("sapphire", 1, 1, 0.02)), 1, 12, TheftDef.Group(TheftKind.BreakIn));
             stash.Theft.Unguarded = true;
             stash.Theft.Perception = 0;
-            var cove = HideAt(c, Node(wc, "tree_driftwood_cove", "Driftwood Cove", 62, 6.5, 47, "log_normal"), WorldMap.Tile(25, 39), "Charted Land");
+            var cove = HideAt(c, Node(wc, "tree_driftwood_cove", "Driftwood Cove", 62, 6.5, 47, "log_normal"), WorldMap.Tile(25, 39), ChartedLand);
             cove.Outputs[0] = Drop.Random(null, 1, 2, 1, "log_normal", "log_oak", "log_willow", "log_maple", "log_yew");
             cove.Outputs.Add(new Drop("bark_basic", 1, 1, BasicBarkChance));
-            var geode = HideAt(c, Node(mining, "rock_crystal_geode", "Crystal Geode", 62, 8.0, 44, "amethyst"), WorldMap.Tile(9, 23), "Charted Land");
+            var geode = HideAt(c, Node(mining, "rock_crystal_geode", "Crystal Geode", 62, 8.0, 44, "amethyst"), WorldMap.Tile(9, 23), ChartedLand);
             geode.Outputs[0] = Drop.Random(null, 1, 1, 1, "amethyst", "sapphire", "emerald", "ruby", "diamond");
             // Caught is a full minute's stun, four times the Royal Treasury's.
             var hoard = HideAt(c, Job(thieving, TheftKind.Heist, "heist_dragons_hoard", "The Dragon's Hoard", 88, 50.0, 640, 70, 310, 60, Coins(1500, 2800),

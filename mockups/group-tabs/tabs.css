@@ -1,0 +1,29 @@
+/* Only what the row of group tiles adds (written as the USS would be). */
+.group-tabs { flex-direction: row; justify-content: center; margin: 6px 24px 16px 24px; flex-shrink: 0; }
+.group-tab {
+    flex: 1 1 0; max-width: 150px; height: 88px; margin: 0 3px; padding: 7px 2px 0 2px; align-items: center; flex-shrink: 1;
+    background-color: var(--panel); border-width: 1px; border-color: var(--gold-dark);
+}
+.group-tab-icon { width: 32px; height: 32px; flex-shrink: 0; }
+.group-tab-name { height: 26px; font-size: 11px; line-height: 12px; font-weight: 700; color: var(--text); text-align: center; align-content: center; }
+.group-tab-count { margin-top: 2px; font-size: 10px; font-weight: 700; color: var(--text-dim); white-space: nowrap; }
+.group-tab-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background-color: var(--bg-deep); }
+.group-tab-fill { height: 100%; background-color: var(--gold-dark); }
+.group-tab.selected { background-color: var(--panel-3); border-color: var(--gold-bright); }
+.group-tab.selected .group-tab-name { color: var(--gold-bright); }
+.group-tab.selected .group-tab-fill { background-color: var(--gold-bright); }
+.group-tab-gem { position: absolute; top: -5px; left: 50%; margin-left: -4px; }
+.group-tab.locked { background-color: var(--bg-deep); border-color: var(--border); }
+.group-tab.locked .group-tab-icon { opacity: 0.35; }
+.group-tab.locked .group-tab-name { color: var(--text-dim); }
+/* The group you're working in: a small anvil (the skill's icon) in the corner. */
+.group-tab-work { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; background-color: var(--bg-deep); border-width: 1px; border-color: var(--gold); align-items: center; justify-content: center; }
+.group-tab-work-icon { width: 16px; height: 16px; }
+.group-tabs.small .group-tab { flex: 0 0 58px; height: 56px; padding-top: 9px; }
+.group-tabs.small .group-tab-work { top: -7px; right: -5px; }
+.portrait .group-tabs { flex-wrap: wrap; margin: 6px 0 8px 0; }
+.portrait .group-tab { flex: 0 0 calc(16.66% - 4px); margin: 0 2px 6px 2px; height: 88px; }
+.portrait .group-tab-name { font-size: 10px; }
+.node-group.open { margin-bottom: 0; }
+.others { padding: 18px 0 8px 0; }
+.others-title { margin: 0 0 8px 27px; font-size: 14px; font-weight: 700; color: var(--gold); }

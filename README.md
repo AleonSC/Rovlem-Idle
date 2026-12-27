@@ -41,9 +41,9 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 
 ### Core rules
 - **Skills & nodes**: each skill has nodes (tree, rock, recipe) with level req, time, XP, inputs and outputs.
-  A node's `Group` puts it under a folding header in the skill panel: Smithing has one per metal (its bar and
+  A node's `Group` puts it under a tile in the skill panel's row of groups (`SkillPanel.Groups.cs`; one open at a time): Smithing has one per metal (its bar and
   the gear made from it), Crafting one per kind (Bows, Staves, Totems, Bone Totems, Jewellery, Skilling Jewellery, Bark, Leather, Robes, Hunting Gear, Hunting Sets, Pottery & Glass).
-  Group headers and Needs boxes start folded; each fold the player sets (groups and Needs boxes) is kept in `Settings` (PlayerPrefs).
+  The page opens at the group being worked, else the one left open (`Settings.OpenGroup`), else the first with something unlocked. Needs boxes start folded; each fold the player sets is kept in `Settings` (PlayerPrefs).
 - **Bank**: every output goes to the bank; processing nodes take their inputs from it. That's how skills chain.
 - **Levels gate skills** (`Core/Skills/NodeLocks.cs`): a node opens at its own level with nothing to buy or claim first (owner, 2026-12-27);
   after that only its materials hold you back. A few nodes also wait for a quest, the shack's repairs or the map (`NodeLocks.Lock` says which). What else a skill
@@ -910,7 +910,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   itself when a step begins (after the welcome-back report), the sidebar tracker reopens it, and the card a goal
   wants gets a gold edge; during a monster step the combat list shows only that step's monsters (`Tutorial.ShowsMonster`). The guide (`TutorialGuide`, picked in `GameScreen.Tutorial.cs`) glows the one thing to click
   next with a "◆ OPEN MINING" pointer: the next open goal's (`Tutorial.NextGoal`, `GoalPlace`) sidebar entry or portrait
-  tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`; a folded group's header first), the Shop's Sell tab for the sale,
+  tab, then its card on that panel (`Tutorial.Guides`; cards add `tutorial-guide`; a shut group's tile first), the Shop's Sell tab for the sale,
   the hen's Supplies tab, the hen on its shelf and the card's Buy button (a goal's `Place` sends it to the Shop; `Tutorial.GuidedBuy`), the pen's hen
   chip, Tend and Play (`Tutorial.GuidesCare`; panels mark targets with `TutorialGuide.Mark`, which also sets the
   pointer's words), and the tracker once it's time to talk to Hale; the tracker lists a step's goals as a checklist. Skip (in the dialog, twice, or Settings → Help) ends it with no rewards. While it runs
@@ -921,7 +921,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
 - **UI tour** (`Core/Tutorial/UiTour.cs`, `UiTourOffer`, `UiTourOverlay`, `GameScreen.Tour.cs`): ending First Day
   (finishing, skipping or declining it) puts `UiTour.Pending` in the tutorial's saved tip set; once nothing else is up, Hale offers the tour
   and the key is removed. The tour opens a skill page (the one being trained, else Woodcutting) and walks `UiTour.Steps`:
-  each lights its targets (`scene-card`, the node cards as one block (`SkillPanel.TourOpenNodes` unfolds the worked or first group, unsaved; `TourCards` keeps it scrolled into view), then the scene, the active `node-card` and the action
+  each lights its targets (`scene-card`, the node cards as one block (`SkillPanel.TourOpenNodes` opens the worked or first group, unsaved; `TourCards` keeps it scrolled into view), then the scene, the active `node-card` and the action
   box) through holes in a veil painted in code, with Hale's callout beside them. Settings → Help → UI tour replays it.
 - **Tips** (`Core/Tutorial/Tips.cs`, `TipPopup`): a popup the first time you start a skill action (click to speed it up), or
   proficiency (a node at 5), a pet, a wish orb, a knockout or a startable quest turns up; the proficiency and knockout
@@ -1025,7 +1025,7 @@ Player-facing design, in plain words: `DESIGN.md`. This section is the technical
   - Boxes inside a card (stats, rows, tiles, wells): square corners, `--border` edges on `--panel-2`; important ones
     get a `--gold-dark` edge. `Banner.Diamond`: the gold ◆ on the top edge of the picked/equipped tile or swatch.
     `Banner.Card("dim", ...)` / `Banner.DimCard`: the same card with a `--gold-dark` edge, for the many cards of a
-    list, secondary strips (Gains tray, foreman, node-group headers) and foldable section cards. `Banner.Seg`: a square
+    list, secondary strips (Gains tray, foreman, the farm field's and pens' headers) and foldable section cards. `Banner.Seg`: a square
     `.seg` toggle (Settings). A page of two halves: `.page-toggle` with `.page-half`s (the Shop's Skills tab, the Trading Post upright), `.back-btn` out of what one opened. `Banner.Gem`: an inline ◆ (the font has none), as in "◆ JOURNEYMAN ◆". `Banner.GemTag`: a gold tag between two
     gems ("◆ WHILE YOU'RE AWAY ◆" on the notifications question).
     `gold-tag small` (and `off`) for counts on tabs and states on tiles; `gold-tag soft`/`dim` (a `--gold-dark` edge,

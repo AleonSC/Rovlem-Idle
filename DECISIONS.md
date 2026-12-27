@@ -12,6 +12,16 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-27: Skill page headers are a row of tiles, one open at a time (mockups/group-tabs)
+- Decision: option A: every group of a skill is a small tile with its picture, name and unlocked count, side by side. "clicking on opens
+  up that header but you can only have one open at a time".
+- Why: "so you dont have to scroll vertically to see them".
+- Rejected: B, tiles with the picture only (name on hover) and today's wide header kept for the open group.
+- Claude chose while building: the page opens at the group you're working in, else the one left open, else the first with something
+  unlocked. Clicking the open tile closes it. Upright phones show six tiles to a row. Groups that make nothing or only coins show
+  their first node's picture and Charted Land a map, so tiles in a row don't look alike. Devotion's gods and altar, the farm field and
+  the pens keep their wide headers, as they aren't lists of nodes.
+
 ## 2026-12-27: The wiki and Settings open over the page, and wiki sources go to their node
 - Decision: "make it so the settings and wiki arent their own individual tabs, but rather open up a tab sized window that can be
   closed", and in the wiki "click on the nodes that the items come from to immediately go to that skill and node".

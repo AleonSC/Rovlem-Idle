@@ -311,11 +311,11 @@ gate. Don't add ranks, licences or anything like them.
       `LEMROV_XP_HOURS=1 Tools/CoreTests/run.sh` prints each). Skills whose goods players use a lot belong near 500. A node that
       becomes its skill's best XP moves this: lower its XP before touching the rest. Combat's is one number,
       `CombatFormulas.StyleXpPerDamage`; a new top monster, weapon or set can make a style quicker than 250.
-- [ ] `Group` (required, `Validate` checks): the folding header the skill panel files the node under. Smithing groups
+- [ ] `Group` (required, `Validate` checks): the tile the skill panel files the node under. Its picture is what the group's first node makes (its own picture if that is nothing or coins): no two tiles of a skill may look alike. Smithing groups
       by metal ("Bronze": the bar and everything made from it). Mining: a gem rock goes under "Gem Rocks", every other
       rock under "Core Ores". Woodcutting, Foraging, Cartography and Cooking list theirs in `ContentDb.NodeGroups`
      : add a new node of those skills
-      there. The panel orders headers by their first node and lists each group by level.
+      there. The panel orders tiles by their first node and lists each group by level.
 - [ ] Drop rarity comes from `Chance` (`Rarity.Of`): Always 100%, Common ≥ 25%, Uncommon ≥ 5%, Rare ≥ 1%,
       Very rare below. Pick chances by the tier you want; the skill panel and wiki show it.
 - [ ] Fletching recipe: its work scene is drawn from its colours: a bow's wood in `BOWS` (`Tools/ArtGen/art/fletch_bench.py`; the totem and weapon woods are there already),

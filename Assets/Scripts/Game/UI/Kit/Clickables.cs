@@ -13,7 +13,7 @@ namespace Lemrov.Unity.UI
         static readonly string[] Controls = { "chip", "switch", "set-row", "volume-seg" };
 
         /// <summary>Pick-one-of-N controls and filters: a press ticks like a page's corner instead of clicking.</summary>
-        static readonly string[] Tabs = { "tab", "bank-tab", "loadout-tab", "book-tab", "seg-btn", "book-seg-btn", "chip", "banner-chip" };
+        static readonly string[] Tabs = { "tab", "bank-tab", "loadout-tab", "book-tab", "seg-btn", "book-seg-btn", "chip", "banner-chip", "group-tab" };
 
         /// <summary>Clicked through their own ClickEvent handlers (not Ui.OnClick), so not marked "clickable": the
         /// cursor's hover sprite shows over these too.</summary>
