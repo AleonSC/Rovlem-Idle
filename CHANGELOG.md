@@ -2,6 +2,11 @@
 
 What changed in Lemrov, newest first. Each change adds a line under its date when it is committed.
 
+## 2026-12-28
+
+- Skill pages: one button now folds or unfolds all the cards, in place of two. Its arrows show which it will do
+- Skill pages: the row of group tiles sits in a box as wide as the cards under it
+
 ## 2026-12-27
 
 - Queue page: you can watch yourself work. The running step shows its scene, and when the next step starts you walk off the edge and into the next place. The new step starts at once; the walk is only for show

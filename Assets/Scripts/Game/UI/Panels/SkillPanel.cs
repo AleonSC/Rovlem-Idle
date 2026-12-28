@@ -672,6 +672,7 @@ namespace Lemrov.Unity.UI
                 {
                     blurTex.filterMode = UnityEngine.FilterMode.Bilinear; // a soft blur, not pixel art
                     foreach (var c in cards) AddBlur(c.Root, blurTex);
+                    if (groupTabs != null) AddBlur(groupTabs, blurTex);
                     if (questHead != null) AddBlur(questHead, blurTex);
                     if (farmField != null) AddBlur(farmField.Head, blurTex);
                     if (penField != null) AddBlur(penField.Head, blurTex);
@@ -712,35 +713,63 @@ namespace Lemrov.Unity.UI
             }
         }
 
-        /// <summary>Two buttons right of the node list: unfold every card of the open group (or of a plain list), or fold
-        /// them all (saved like a click on each).</summary>
+        /// <summary>The button right of the node list (over it on upright phones): folds every card of the open group (or of a
+        /// plain list), or unfolds them when all are folded already (saved like a click on each).</summary>
         VisualElement FoldAllStrip()
         {
             var strip = Ui.Div("fold-all-strip");
-            var first = FoldAllButton(false, "chevron_down", "Unfold all");
-            first.AddToClassList("fold-all-btn-first"); // USS has no :first-child
-            strip.Add(first);
-            strip.Add(FoldAllButton(true, "chevron_up", "Fold all"));
+            foldAllBtn = Ui.Btn("", () =>
+            {
+                bool fold = !AllFolded();
+                foreach (var c in ListedCards()) c.SetFolded(fold, false);
+                Settings.SaveFolds(); // once, not per card
+                UiSound.Fold(!fold);
+                RefreshFoldAll();
+            }, "btn-ghost", "fold-all-btn", "square-fold-btn");
+            // Two chevrons stacked: "all" rather than one card's fold.
+            for (int i = 0; i < foldAllIcons.Length; i++)
+                foldAllBtn.Add(foldAllIcons[i] = Art.Sprite(Art.Load("Ui", "chevron_up"), 0, "Fold all", "fold-all-icon"));
+            HoverCard.Hint(foldAllBtn, "Fold all");
+            strip.Add(foldAllBtn);
             return strip;
         }
 
-        Button FoldAllButton(bool folded, string chevron, string hint)
+        Button foldAllBtn;
+        readonly VisualElement[] foldAllIcons = new VisualElement[2];
+        bool foldAllUnfolds; // what the button shows: chevrons down, "Unfold all"
+
+        /// <summary>The cards the fold button works on: the open group's (none while all are shut), or the whole plain list.</summary>
+        List<NodeCard> ListedCards()
         {
-            var btn = Ui.Btn("", () =>
+            if (groups.Count == 0) return cards;
+            return openGroup != null ? openGroup.Cards : noCards;
+        }
+        static readonly List<NodeCard> noCards = new List<NodeCard>();
+
+        /// <summary>Every card you can see is folded (one the tutorial or the fog hides doesn't count).</summary>
+        bool AllFolded()
+        {
+            bool any = false;
+            foreach (var c in ListedCards())
             {
-                if (groups.Count > 0) { if (openGroup != null) openGroup.FoldCards(folded); }
-                else
-                {
-                    foreach (var c in cards) c.SetFolded(folded, false);
-                    Settings.SaveFolds(); // once, not per card
-                }
-                UiSound.Fold(!folded);
-            }, "btn-ghost", "fold-all-btn", "square-fold-btn");
-            // Two chevrons stacked: "all" rather than one card's fold.
-            btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
-            btn.Add(Art.Sprite(Art.Load("Ui", chevron), 0, hint, "fold-all-icon"));
-            HoverCard.Hint(btn, hint);
-            return btn;
+                if (c.Root.ClassListContains("tutorial-hidden")) continue;
+                if (!c.Folded) return false;
+                any = true;
+            }
+            return any;
+        }
+
+        /// <summary>Points the fold button's chevrons at what a press does now; off while no group is open.</summary>
+        void RefreshFoldAll()
+        {
+            if (foldAllBtn == null) return;
+            bool on = ListedCards().Count > 0;
+            if (foldAllBtn.enabledSelf != on) foldAllBtn.SetEnabled(on);
+            bool unfolds = AllFolded();
+            if (unfolds == foldAllUnfolds) return;
+            foldAllUnfolds = unfolds;
+            foreach (var icon in foldAllIcons) Art.Set(icon, Art.Load("Ui", unfolds ? "chevron_down" : "chevron_up"));
+            HoverCard.Hint(foldAllBtn, unfolds ? "Unfold all" : "Fold all");
         }
 
         /// <summary>Shows a fold's contents (live: the page keeps refreshing them) in a popup, and puts them
@@ -1340,6 +1369,8 @@ namespace Lemrov.Unity.UI
             // Guarded one by one: a card that throws must not freeze the other cards and the scene's animations.
             foreach (var c in cards) { try { c.Refresh(ss, statsChanged, doing, foremanAt); } catch (Exception e) { UiRoot.Report(e); } }
             foreach (var g in groups) { try { g.Refresh(statsChanged, doing); } catch (Exception e) { UiRoot.Report(e); } }
+            RefreshGroupTabs();
+            RefreshFoldAll();
             if (ownField) { try { scene.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
             try { foreman.Refresh(); } catch (Exception e) { UiRoot.Report(e); }
             if (overtime != null) { try { overtime.Refresh(); } catch (Exception e) { UiRoot.Report(e); } }
@@ -1794,6 +1825,8 @@ namespace Lemrov.Unity.UI
                 }
                 return needs;
             }
+
+            public bool Folded { get { return Root.ClassListContains("folded"); } }
 
             /// <param name="save">False: the caller saves once after folding many (<see cref="Settings.SaveFolds"/>).</param>
             public void SetFolded(bool folded, bool save = true)

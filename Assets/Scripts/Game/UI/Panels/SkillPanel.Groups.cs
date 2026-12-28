@@ -8,7 +8,7 @@ namespace Lemrov.Unity.UI
     // it. One is open at a time; its tile again closes it (the owner's pick, mockups/group-tabs A).
     public sealed partial class SkillPanel
     {
-        /// <summary>The row of tiles, over the groups' cards; null while the skill has no groups.</summary>
+        /// <summary>The row of tiles in its box (as wide as the cards), over the groups' cards; null while the skill has no groups.</summary>
         VisualElement groupTabs;
         /// <summary>The group whose cards show, or null.</summary>
         NodeGroup openGroup;
@@ -19,7 +19,7 @@ namespace Lemrov.Unity.UI
             foreach (var x in groups) if (x.Name == n.Group) return x;
             if (groupTabs == null)
             {
-                groupTabs = Ui.Div("row", "group-tabs");
+                groupTabs = Banner.Card("muted", "row", "group-tabs");
                 list.Add(groupTabs);
             }
             var g = new NodeGroup(this, n);
@@ -65,6 +65,15 @@ namespace Lemrov.Unity.UI
             foreach (var g in groups) if (g.Name == kept) { OpenGroup(g, false); return; }
             foreach (var g in groups) if (g.AnyOpen()) { OpenGroup(g, false); return; }
             OpenGroup(groups[0], false);
+        }
+
+        /// <summary>The tiles' box goes while the tutorial hides every tile in it.</summary>
+        void RefreshGroupTabs()
+        {
+            if (groupTabs == null) return;
+            bool any = false;
+            foreach (var g in groups) if (!g.Tab.ClassListContains("tutorial-hidden")) any = true;
+            groupTabs.EnableInClassList("tutorial-hidden", !any);
         }
 
         /// <summary>One group (NodeDef.Group): its tile in the row, and its cards.</summary>
@@ -121,6 +130,8 @@ namespace Lemrov.Unity.UI
                 return Art.Sprite(tex, 0, first.Group, "group-tab-icon");
             }
 
+            public List<NodeCard> Cards { get { return cards; } }
+
             public void Add(NodeCard card) { cards.Add(card); Grid.Add(card.Root); }
 
             public bool Has(NodeDef n) { foreach (var c in cards) if (c.Node == n) return true; return false; }
@@ -130,13 +141,6 @@ namespace Lemrov.Unity.UI
             {
                 foreach (var c in cards) if (Cartography.Known(game.State, c.Node) && !game.NodeLocked(c.Node)) return true;
                 return false;
-            }
-
-            /// <summary>Folds or unfolds every card.</summary>
-            public void FoldCards(bool folded)
-            {
-                foreach (var c in cards) c.SetFolded(folded, false);
-                Settings.SaveFolds(); // once, not per card
             }
 
             public void Refresh(bool statsChanged, SkillAction sa)

@@ -12,6 +12,13 @@ Entry format:
 - Rejected: the other options, if there were any.
 ```
 
+## 2026-12-28: Skill pages: one fold button, and the group tiles in a box
+- Decision: the "expand all" and "collapse all" buttons become "a singular button that toggles the collapse"; the group tiles
+  "sit on a background box that is as wide as the nodes".
+- Why: not given.
+- Claude chose while building: with some cards folded and some not, a press folds the rest. The button is off while no group is
+  open. The box is the node cards' own dim-gold card with the blurred scene in it.
+
 ## 2026-12-27: The queue page shows you at work, walking from step to step (mockups/queue-scene)
 - Decision: the running step's card gets the animation strip, you walk to the edge and into the next place when a step pops, and the page
   takes the node's background (its skill's when it has none). Scene change: "Build slide across".
